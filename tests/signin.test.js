@@ -2,7 +2,7 @@
 /**
  * signin.test.js — SIGNING A PERSON IN, WITH NO SURFACE ATTACHED ([TILL-183]).
  *
- * Athi: *"what we need is a user id screen same as our back office, much simpler, so someone can sign-in?
+ * The owner: *"what we need is a user id screen same as our back office, much simpler, so someone can sign-in?
  * where is the problem here?"* and *"we should not think backoffice engine, tightly coupled, it should be
  * independent and also can be called from the backoffice."*
  *

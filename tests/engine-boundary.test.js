@@ -2,7 +2,7 @@
 /**
  * engine-boundary.test.js — the ENGINE CORE is a rule, not a habit.
  *
- * Athi, 2026-08-04: *"we are slowly transforming from engine to adoption layers… we need to have the engine core
+ * The owner, 2026-08-04: *"we are slowly transforming from engine to adoption layers… we need to have the engine core
  * protected. Do we have a clear mechanism of separation so we don't need to worry about it?"*
  *
  * The worry was well-placed but the diagnosis needed one correction. The engine is not dissolving — three of its

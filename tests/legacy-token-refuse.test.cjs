@@ -6,7 +6,7 @@
  *   · flag OFF (the default): a legacy token passes, is counted as used, and nobody is signed out
  *   · flag ON: the same token answers 401 SESSION_UPGRADE with a sentence; a listed session (jti) still passes
  *   · the shop's own auto-raise token (kind 'auto' + jti, 60 s) passes either way; a long-lived 'auto' token never does
- *   · issueToken counts legacy mints, customers apart (Athi's default (a): customers exempt, counted separately)
+ *   · issueToken counts legacy mints, customers apart (the owner's default (a): customers exempt, counted separately)
  *   · /health shows the counts; lib/autoraise.js signs kind 'auto' with a jti
  * Run: node tests/legacy-token-refuse.test.cjs · no network, no DB.
  */

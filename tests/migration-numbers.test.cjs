@@ -1,7 +1,7 @@
 /**
  * migration-numbers.test.cjs — ONE NUMBER, ONE MIGRATION. Two parallel rounds both wrote b299 on 2026-10-12 (CS1's country setup and
  * M210's timestamptz) and both merged: the owner, who runs migrations in number order, could not tell which came first (api #113 renamed
- * one to b301). Athi, 2026-10-13: "as many changes are running in parallel, each change should not overwrite other's change".
+ * one to b301). the owner, 2026-10-13: "as many changes are running in parallel, each change should not overwrite other's change".
  *
  * The rule: every file in migrations/ that starts bNNN (with an optional letter: b105a is a planned follow-on, its own number) belongs to
  * ONE topic. Variants of one migration share the number on purpose — _apply / _dryrun / _verify (any case), and a bare bNNN_VERIFY —

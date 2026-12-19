@@ -2,7 +2,7 @@
 /**
  * query-shape.test.js — the SHAPE of a query is not a performance detail, it is a rule.
  *
- * Athi, 2026-08-08: *"this can be improved if we provide the right size server and index etc — I am not worried
+ * The owner, 2026-08-08: *"this can be improved if we provide the right size server and index etc — I am not worried
  * about the speed now, but it has to be checked for every query, like resolution O(1) and are we using the right
  * index."*
  *

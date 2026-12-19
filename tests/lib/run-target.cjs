@@ -19,7 +19,7 @@
  * built here from the container's TESTER_CODE + TESTER_CODE_TZ ({yymmdd}), and the e-mail domain is the one TESTER_NAMES lets in.
  *
  * PLT-101 (13 Nov 2026) widened it with apiBase(): THE ONE TARGET for the api scripts (scripts/*.js|cjs) that talk to an api over HTTP and need no
- * database. No fallback: CB_API unset = exit 2 before any request; a production host = exit 3 unless Athi sets CB_ALLOW_PROD=1. The only
+ * database. No fallback: CB_API unset = exit 2 before any request; a production host = exit 3 unless the owner sets CB_ALLOW_PROD=1. The only
  * home of the production host literal is PRODUCTION_API below; tests/scripts-target.test.cjs fails any script that writes one.
  * CARD 01-rail-core-the-chit/README
  */

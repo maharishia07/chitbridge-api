@@ -1,7 +1,7 @@
 /**
  * ── ⭐⭐⭐ EVERY COMBINATION OF "WHERE DOES THIS TICKET GO" ───────────────────────────────────────────────────────
  *
- * Athi, 2026-09-14: *"what you are saying seems to work? can you check possible combination please"* — and the
+ * The owner, 2026-09-14: *"what you are saying seems to work? can you check possible combination please"* — and the
  * three questions that produced the combinations:
  *
  *   *"how do we differentiate between raising an incident to the platform to raising an incident to the entity?"*

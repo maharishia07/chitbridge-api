@@ -1,5 +1,5 @@
 /**
- * buyer-state.test.cjs — the ONE order of a buyer's state under a state-split pack (ACC-524, Athi 11 Dec 2026).
+ * buyer-state.test.cjs — the ONE order of a buyer's state under a state-split pack (ACC-524, the owner 11 Dec 2026).
  * HAND FIGURES: the number's first two digits win ('29AAAAA0000A1Z5' = 29 even when the list says 27); with no number the list's state counts as a code ('27'), a one-digit code ('9' = '09'),
  * or a state's name ('Karnataka' = 29, spaces ignored); a code that is no state ('99', 'XX') or nothing is no state; the identity row's own state is the last resort; nothing known = null,
  * which the keyed invoice refuses (PARTY_STATE_MISSING) instead of taxing inside the shop's state.

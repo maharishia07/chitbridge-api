@@ -20,5 +20,19 @@ check('118000 Dr against 100000 Cr: not balanced', () => {
 check('lines that name no currency: balanced is null, nothing is claimed', () => {
   assert.strictEqual(D.entriesOf([line('e3', '1010', 5, 0), line('e3', '5100', 0, 5)], new Map(), null)[0].balanced, null);
 });
+/* 9zz25: balanced is judged in EACH currency; a second currency is never added to the first (the old sum threw 409 on a mixed entry) */
+const balancedOf = (rows) => D.entriesOf(rows, new Map(), null)[0].balanced;
+check('hand run: AUD 10000 Dr/Cr and NZD 5000 Dr/Cr in one entry: balanced in each currency', () => {
+  assert.strictEqual(balancedOf([line('m1', '1010', 10000, 0, 'AUD'), line('m1', '5100', 0, 10000, 'AUD'), line('m1', '1020', 5000, 0, 'NZD'), line('m1', '5200', 0, 5000, 'NZD')]), true);
+});
+check('hand run: AUD 10000 Dr against NZD 10000 Cr: NOT balanced (never added across currencies)', () => {
+  assert.strictEqual(balancedOf([line('m2', '1010', 10000, 0, 'AUD'), line('m2', '5100', 0, 10000, 'NZD')]), false);
+});
+check('hand run: AUD balanced but NZD out by 100: not balanced', () => {
+  assert.strictEqual(balancedOf([line('m3', '1010', 10000, 0, 'AUD'), line('m3', '5100', 0, 10000, 'AUD'), line('m3', '1020', 5000, 0, 'NZD'), line('m3', '5200', 0, 4900, 'NZD')]), false);
+});
+check('one line with no currency among named ones: null, nothing claimed (D0)', () => {
+  assert.strictEqual(balancedOf([line('m4', '1010', 5, 0, 'AUD'), line('m4', '5100', 0, 5)]), null);
+});
 if (fail) process.exitCode = 1;
 console.log('msc-daybook-entry-balanced: all passed');

@@ -1,6 +1,6 @@
 /**
  * tests/rail146o-books-reports-cost-blind.test.cjs — RAIL-146o (batch B4, SEC-119 / SEC-150): the books' REPORT reads are cost-blind.
- * DEC-268 (BOOKS-GATE): /pl, /trial-balance, /bs answer a whole-entity login WITHOUT can_see_costs 403 OWNER_ONLY (refused, not blinded; the blinding below still masks the daybook and the todo). Athi's open question "keep blinded?" stays on the HANDOFF list.
+ * DEC-268 (BOOKS-GATE): /pl, /trial-balance, /bs answer a whole-entity login WITHOUT can_see_costs 403 OWNER_ONLY (refused, not blinded; the blinding below still masks the daybook and the todo). the owner's open question "keep blinded?" stays on the HANDOFF list.
  *
  * OWNS      the proof that lib/dues-view.blindBooks is WIDENED (not a fifth guard, no new 403) with pl · trial_balance · bs · daybook, mounted through the one
  *           forBooksDoor in routes/books.js; SEC-119 (lib/cost.canRead spends no trip when middleware/auth already carries can_see_costs); SEC-150 (a co-assist's

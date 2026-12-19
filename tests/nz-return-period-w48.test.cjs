@@ -4,7 +4,7 @@
  * tests/nz-return-period-w48.test.cjs — W-48 (Walk 2 Dec 2026, P1): a NZ shop chose "Every two months" at setup and the To do page showed the pack's raw refusal
  * ("Say the filing frequency …"). The saved value ('2-monthly-A') now resolves THROUGH the pack's returns.periodChoices to its own { frequency, stagger } (country-asks.returnQueryOf,
  * the ONE place), and books-period.returnPeriods reads it for any pack that names its periods. Both directions: A ends Jan…Nov, B ends Feb…Dec, monthly 12, an unknown value is refused
- * with a code, 6-monthly (balance month is Athi's open decision) is refused with a code, a shop that has chosen nothing gets a "needs" answer (tasks, not a refusal).
+ * with a code, 6-monthly (balance month is the owner's open decision) is refused with a code, a shop that has chosen nothing gets a "needs" answer (tasks, not a refusal).
  * AE keeps its stagger, AU is unchanged.
  */
 const test = require('node:test');

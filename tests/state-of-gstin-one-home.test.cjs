@@ -1,5 +1,5 @@
 /**
- * state-of-gstin-one-home.test.cjs — ONE reader of the state a GSTIN opens with (STD 2b, "same value, same helper", Athi 4 Dec 2026).
+ * state-of-gstin-one-home.test.cjs — ONE reader of the state a GSTIN opens with (STD 2b, "same value, same helper", the owner 4 Dec 2026).
  * HAND FIGURES: '27AAAAA0000A1Z5' opens with state 27; '99', 'XX', '', null and a number with letters where the digits belong give 27/99/null as the fixture
  * says (tests/fixtures/state-of-gstin-old-answers.json, recorded from the old copies before they were deleted: all 100 two-digit prefixes plus junk).
  * Two parts: (1) lib/buyer-state.stateOfGstin answers every fixture row as the old copies did, and lib/tax-lines re-exports that same function, and the adopted

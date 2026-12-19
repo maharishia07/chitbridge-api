@@ -1,7 +1,7 @@
 /**
  * ── tests/jurisdiction.test.js · WHERE A PARTY IS, AND WHAT THAT DECIDES ─────────────────────────────────────
  *
- * Athi, 2026-09-11: *"write cases for points and jurisdiction."* `jurisdiction.js` is 142 lines of Tier A pure
+ * The owner, 2026-09-11: *"write cases for points and jurisdiction."* `jurisdiction.js` is 142 lines of Tier A pure
  * rule with ONE test naming it — and it sits under document numbering, tax treatment and money format. What it
  * decides, everything downstream inherits.
  *

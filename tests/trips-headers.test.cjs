@@ -10,7 +10,7 @@
  *     ⚠️ This only fails with `compression` in the stack — a test of trips alone passes on the broken code,
  *     which is presumably how it shipped. The compression layer IS the test.
  *
- * 2 · IT WAS ALL-OR-NOBODY. Athi, 2026-09-13: *"definitely for prod this feature has to be removed, or kept
+ * 2 · IT WAS ALL-OR-NOBODY. the owner, 2026-09-13: *"definitely for prod this feature has to be removed, or kept
  *     silent, or activated only for a few ids, id specific."* A diagnostic you can only have for everybody gets
  *     left on — which is exactly what happened the morning it was switched on.
  *

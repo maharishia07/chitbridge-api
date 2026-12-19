@@ -19,7 +19,7 @@ of file each thing is; this says what already does the job.
 | 175 | `withEntity` | `books-hooks.js` |  |
 | 162 | `entry` | `books-store.js` |  |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 156 | `list` | `cap-flag.js` |  |
+| 155 | `list` | `cap-flag.js` |  |
 | 152 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 139 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 136 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
@@ -75,16 +75,16 @@ of file each thing is; this says what already does the job.
 | 73 | `note` | `dbwatch.js` |  |
 | 72 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 72 | `statement` | `books-practice.js` | SPECBAL G2: |
-| 70 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
+| 69 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 68 | `money` | `cart.js` |  |
 | 68 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 68 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
+| 67 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 66 | `live` | `receivables.js` | the allocations that still count: |
 | 65 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 65 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 64 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 63 | `rate` | `convert.js` | A rate, with its evidence. |
-| 63 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 62 | `rules` | `docnumber.js` | the rule set for a country — |
 | 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 61 | `entries` | `books-store.js` |  |
@@ -153,7 +153,6 @@ of file each thing is; this says what already does the job.
 | 40 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 40 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 39 | `ensureCap` | `app.html` |  |
-| 39 | `control` | `period-pick.js` | the control: |
 | 39 | `panel` | `sides.js` |  |
 | 39 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 39 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
@@ -163,6 +162,7 @@ of file each thing is; this says what already does the job.
 | 38 | `form` | `accounts-shell-unsaved.js` | registration.key (optional): |
 | 38 | `value` | `books-doc.js` |  |
 | 38 | `account` | `cap-settings.js` |  |
+| 38 | `control` | `period-pick.js` | the control: |
 | 38 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
@@ -184,7 +184,6 @@ of file each thing is; this says what already does the job.
 | 36 | `governance` | `home-facts.js` | governance — |
 | 36 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 35 | `later` | `focus-pop.js` | var observer = null, queued = false; |
-| 35 | `chip` | `screen-id.js` | var S = { app: |
 | 35 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 35 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 35 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
@@ -192,6 +191,7 @@ of file each thing is; this says what already does the job.
 | 35 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 34 | `figures` | `bank-demo.js` |  |
 | 34 | `said` | `cap-books-focus.js` | var TABS = { tb: |
+| 34 | `chip` | `screen-id.js` | var S = { app: |
 | 34 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 33 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 33 | `side` | `books-grant-reports.js` |  |

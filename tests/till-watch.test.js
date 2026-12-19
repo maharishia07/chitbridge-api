@@ -4,7 +4,7 @@
  *
  * ── ⚠️⚠️⚠️ WHAT THIS DEFENDS ────────────────────────────────────────────────────────────────────────────
  *
- * Athi, with the line simulator on: *"can you bring what are to be affected in the test location itself?
+ * The owner, with the line simulator on: *"can you bring what are to be affected in the test location itself?
  * … what will be other issues to be listed? can we make it explicit?"* — and then *"can we bring all those
  * under watchdog?"*
  *

@@ -2,7 +2,7 @@
 /**
  * THE SIGN-UP EVIDENCE — what was derived, what only the server saw, and when somebody agreed.
  *
- * Athi, 2026-09-18: *"anything else to be captured like device information, device type, ip and so on"*, and
+ * The owner, 2026-09-18: *"anything else to be captured like device information, device type, ip and so on"*, and
  * *"possibly we have to ask for agree message"*. b264 was run on 2026-09-19, so the route now inserts.
  *
  * ⚠️⚠️ THIS FILE CANNOT REACH A DATABASE, and says so rather than pretending. What it CAN prove is the thing

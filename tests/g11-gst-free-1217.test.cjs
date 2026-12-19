@@ -1,7 +1,7 @@
 // @guard
 'use strict';
 /**
- * tests/g11-gst-free-1217.test.cjs — G11 counts GST-free and input-taxed purchases, on ROLE-LESS (moved-in or imported) ledgers too (AU pack 1.0.13, Athi 17 Dec 2026: "follow your recommendation on both G11 questions";
+ * tests/g11-gst-free-1217.test.cjs — G11 counts GST-free and input-taxed purchases, on ROLE-LESS (moved-in or imported) ledgers too (AU pack 1.0.13, the owner 17 Dec 2026: "follow your recommendation on both G11 questions";
  * spec docs/country/AU-G11-GST-FREE-PURCHASES-2026-12-17.md). Each line is decided by its tax code: the line's own `tax_rate` (journal_line.tax_rate: a rate = taxable, '0' = stated with no GST = GST-free or input-taxed,
  * null = no code). GST-free / input-taxed COUNT; no code = HELD and ASKED, never guessed. G10 / G11 are GST-INCLUSIVE for every period (the 1 Oct 2026 exclusive row is withdrawn).
  * HAND (AU, A$, period 2026-Q1 = Jul-Sep 2026; imported ledgers carry NO role; GST paid ledger 2210 role gst_paid):

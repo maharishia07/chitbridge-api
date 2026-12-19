@@ -1,6 +1,6 @@
 'use strict';
 /**
- * routes/books-money.js — THE ONE ROUTE THAT CLOSES AN OPEN MONEY ITEM (ACC-206 B · Athi 2026-10-30: an overridden sale "has to be addressed").
+ * routes/books-money.js — THE ONE ROUTE THAT CLOSES AN OPEN MONEY ITEM (ACC-206 B · the owner 2026-10-30: an overridden sale "has to be addressed").
  * OWNS      POST /api/books/money-check/resolve { chit_id, how, note? } — a sale the owner let through although the engine's money did not add up is an item on the books to-do (money_unbalanced)
  *           until someone says how it was settled. One insert in the books' change log (lib/money-check.resolve); the chit is never rewritten.
  * CALLED BY server.js (mounted beside routes/books.js at /api/books); the Ledger to-do row names it as its action.

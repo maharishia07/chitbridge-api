@@ -1,7 +1,7 @@
 /**
  * tests/bill-paper.test.cjs — CTRY-76 (Round 1 E2): A TAX INVOICE OF A$1,000 OR MORE NAMES ITS BUYER; ONE ABN CHECK FOR THE SHOP AND THE BILL.
  *
- * Athi Q1 (30 Oct 2026): a counter sale the pack wants the buyer on, with nobody named, is HELD — the sale stands, the paper is "Bill — not a
+ * The owner Q1 (30 Oct 2026): a counter sale the pack wants the buyer on, with nobody named, is HELD — the sale stands, the paper is "Bill — not a
  * tax invoice" (business_json.not_invoice 'buyer_identity', the counter's own slot) and the send answer says so (INVOICE_HELD_BUYER + the
  * pack's sentence); only a buyer tax id that fails the pack's check is refused (400 BUYER_TAX_ID_BAD). The rule is the PACK's (reg-au
  * taxInvoice: buyer_identity_from_minor 100000, GST Act s.29-70(1)(c)(ii); the ABN mod-89 check), read through lib/bill-paper with the

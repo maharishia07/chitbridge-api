@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/lib/gorilla.cjs — THE ONE SEEDED GENERATOR every gorilla pack shares (docs/api/COLUMN-13-ADDS-UP.md §4a; Athi 24 Oct: "yes add it").
+ * tests/lib/gorilla.cjs — THE ONE SEEDED GENERATOR every gorilla pack shares (docs/api/COLUMN-13-ADDS-UP.md §4a; the owner 24 Oct: "yes add it").
  *
  * owns: a seeded random source (mulberry32) · pick / int / chance / money helpers · `hammer()`, which builds N varied records for ONE
  *       route, sends each, and grades every record against the pack's checks — then reports ONE case per check through the truth

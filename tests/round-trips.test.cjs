@@ -1,7 +1,7 @@
 /**
  * tests/round-trips.test.cjs — GET /me has a round-trip BUDGET, and it is enforced.
  *
- * Athi, 2026-08-21: *"in the code if we make multiple rounds of read, that has to be addressed — possibly each
+ * The owner, 2026-08-21: *"in the code if we make multiple rounds of read, that has to be addressed — possibly each
  * API needs to be assessed how many can be changed from read to write."*
  *
  * ⚠️⚠️ `/me` IS THE HOTTEST ENDPOINT ON THE PLATFORM — every screen calls it on every boot — AND IT WAS MAKING

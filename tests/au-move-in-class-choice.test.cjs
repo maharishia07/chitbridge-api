@@ -1,7 +1,7 @@
 // @guard
 'use strict';
 /**
- * tests/au-move-in-class-choice.test.cjs - MOVEIN-DEPRECIATN-1 / MOVEIN-TYPE-NAMES-1 (15 Dec 2026, AU pack 1.0.11, Athi: "make it a switch rather than changing the type completely, it can be corrected").
+ * tests/au-move-in-class-choice.test.cjs - MOVEIN-DEPRECIATN-1 / MOVEIN-TYPE-NAMES-1 (15 Dec 2026, AU pack 1.0.11, the owner: "make it a switch rather than changing the type completely, it can be corrected").
  *   - Xero Depreciation lands as an EXPENSE by default and its row carries the switch ({ group, label, chosen }); the person's `group` answer flips it to "reduces fixed assets"
  *   - plain Assets / Liabilities (and an accumulated-depreciation NAME under a Depreciation type) are HELD with the choices, never auto-landed; an answer lands them
  *   - an answer is bound to its line + their code and is refused in words when the class is not one OFFERED, when the row has no choice, or when it is unused

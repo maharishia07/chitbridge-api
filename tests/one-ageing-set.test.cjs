@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/one-ageing-set.test.cjs — RC11 (Athi 28 Nov 2026: "due date default with MSME view for India"): ONE ageing calculation, TWO NAMED bucket sets, both in the engine
+ * tests/one-ageing-set.test.cjs — RC11 (the owner 28 Nov 2026: "due date default with MSME view for India"): ONE ageing calculation, TWO NAMED bucket sets, both in the engine
  * (CBLedger AGE_SETS_: 'followup' by due date, 'msme' by bill date). This guard fails when a second bucket set (its keys) is written anywhere in lib/ or routes/
  * outside the adopted engine files, so a copy of the 0-30 / 31-45 / 46-60 / 60+ edges cannot come back. Undo test: put the old `const BUCKETS = ['0_30', …]` back in
  * lib/books-payables.js and this goes red.

@@ -4,7 +4,7 @@
  *
  * ── ⚠️⚠️⚠️ WHAT THIS DEFENDS ────────────────────────────────────────────────────────────────────────────
  *
- * Athi, stuck in the product editor: *"I couldn't close this page at all… can you check in every screen,
+ * The owner, stuck in the product editor: *"I couldn't close this page at all… can you check in every screen,
  * close button exists, that should allow move away without performing an operation."*
  *
  * Then, having found it: *"it is my bad, there is a close button, but it was next to Change photo, I

@@ -1,7 +1,7 @@
 /**
  * tests/line-complete.test.cjs — A LINE THAT ASKED FOR NOTHING IS NOT DONE.
  *
- * Athi, 2026-08-24, looking at a WhatsApp job in design 2: *"just the status alone appearing as done."*
+ * The owner, 2026-08-24, looking at a WhatsApp job in design 2: *"just the status alone appearing as done."*
  *
  * ⚠️⚠️ TWO OF ITS SEVEN LINES SAID **done** AND NOBODY HAD TOUCHED THEM. `oil change` and `filter change`
  * came out of the message reader with `ordered = 0`, the rule was `delivered >= ordered`, and `0 >= 0` is

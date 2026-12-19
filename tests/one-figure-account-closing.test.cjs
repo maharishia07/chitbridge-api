@@ -1,6 +1,6 @@
 // @guard
 /**
- * one-figure-account-closing.test.cjs — ONE-FIGURE RC5 (Athi 28 Nov 2026, batch 1141): an account's closing is read ONE way (lib/books-closing.js closingOf).
+ * one-figure-account-closing.test.cjs — ONE-FIGURE RC5 (the owner 28 Nov 2026, batch 1141): an account's closing is read ONE way (lib/books-closing.js closingOf).
  * Two carried totals compared: the Ledger route's closing_minor (paged and not) and the books figure a bank sign-off is checked against (closingAsAt)
  * against the trial balance's row for the account (GET /trial-balance, an independent total); a mutation (the sums drop the credits) must go red.
  * HAND (INR paise; FY from 1 Apr; the shop's day 2026-10-10): opening JV 2026-10-01 Dr 1400 Cash 1,000,000 / Cr 3000 1,000,000 (period 0) · rent 2026-10-05 Cr Cash 16,500 ·

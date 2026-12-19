@@ -1,7 +1,7 @@
 'use strict';
 // @type: contract
 /**
- * retired-routes-404.test.cjs — the 7 routes Athi retired on 2026-11-12 (DECISIONS d05560bf) answer 404, as JSON, for every method and a signed-in caller.
+ * retired-routes-404.test.cjs — the 7 routes the owner retired on 2026-11-12 (DECISIONS d05560bf) answer 404, as JSON, for every method and a signed-in caller.
  *
  * OWNS      the proof that GET /api/assist/gaps, POST /api/assist/gap, GET /api/connections/list, GET /api/connections/pending, GET /api/schemas/my,
  *           POST /api/actors/check-key and PATCH /api/entities/me/locale are gone: each answers 404 (never 401/405/200) with the real server.js and a valid token,

@@ -2,7 +2,7 @@
 /**
  * write-limits.test.js — A DOOR THAT WRITES IN BULK IS RATE-LIMITED ([TILL-112]).
  *
- * Athi, 2026-09-19: *"how do we control spam… we may have to see how to control pollution."*
+ * The owner, 2026-09-19: *"how do we control spam… we may have to see how to control pollution."*
  *
  * ── ⚠️⚠️⚠️ THE GAP THIS EXISTS TO STOP REOPENING ─────────────────────────────────────────────────────────────
  *

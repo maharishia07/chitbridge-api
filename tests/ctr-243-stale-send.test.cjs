@@ -2,7 +2,7 @@
  * tests/ctr-243-stale-send.test.cjs — CTR-243: a bill rung offline at a price the shop had already changed is looked at before it is sent, and is never re-priced.
  * @type regression
  * OWNS      the proof, through the counter page's OWN functions (lifted from tools/tally-connector/till.html) over a stand-in store, that staleGate: (1) sends a PRICE-ONLY move as sold and records
- *           price_basis.stale_ack (Athi A1, 13 Nov) without asking, (2) HOLDS a rate move or a no-longer-sold line (B1: _price_hold, owner PIN to send, the popup after the run, never mid-sale),
+ *           price_basis.stale_ack (the owner A1, 13 Nov) without asking, (2) HOLDS a rate move or a no-longer-sold line (B1: _price_hold, owner PIN to send, the popup after the run, never mid-sale),
  *           (3) is silent for a change after the sale, before the snapshot, with equal figures, for a kept line, a deleted product and the door failing (sold as is, one toast),
  *           (4) says "Price changes could not be checked yet" for a plain row with no stamp, (5) reads the clock the way the door's answer shows it (a till 2 h fast or slow),
  *           (6) never touches a figure of the bill (total, taxable, tax stay what the customer holds), (7) never asks twice (asked flag; the chip asks again), (8) asks 250 products in two calls.

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// scripts/dep-method-backfill.cjs — turns a READ-ONLY export of assets with posted depreciation into the SQL file Athi runs (REQ-DEPRECIATION-METHOD rule 13, amended 3 Dec 2026)
+// scripts/dep-method-backfill.cjs — turns a READ-ONLY export of assets with posted depreciation into the SQL file the owner runs (REQ-DEPRECIATION-METHOD rule 13, amended 3 Dec 2026)
 // OWNER     cb-accounting
 // OWNS      the one-off, logged backfill of fixed_asset.dep_method: the method is READ FROM THE POSTED FIGURES (lib/dep-method-backfill), never from the shop setting or the pack's old fallback
 // FLOW      export.json (the read-only query below) ──▶ lib/dep-method-backfill per shop ──▶ docs/backfill/dep-method-<day>.sql: one UPDATE per asset set, a comment per asset left NULL, a log SELECT
 // CARD      14-accounting/month-and-year-end
 // RISK      money
-// CALLED BY Athi's land order: b923 (the column) → this file's SQL → the api deploy. This script only WRITES A FILE; it never connects to a database and never runs SQL.
+// CALLED BY the owner's land order: b923 (the column) → this file's SQL → the api deploy. This script only WRITES A FILE; it never connects to a database and never runs SQL.
 'use strict';
 /*
- * 1) Athi runs this READ-ONLY query (Supabase SQL editor, as postgres) AFTER b923 and saves the one-cell JSON result as export.json.
+ * 1) the owner runs this READ-ONLY query (Supabase SQL editor, as postgres) AFTER b923 and saves the one-cell JSON result as export.json.
  *    The books setting lives in books_setting (one row per shop: entity_id, country, functional_currency, pack_version, pack_history; baseline 000 + b914).
  *    There is NO entity_basis column anywhere today (lib/books.js entityBasisOf: "Nothing holds it today"), so the api reads every shop under the pack's default
  *    one-owner basis and this script does the same; the export carries no entity_basis. pack_version/pack_history are exported so a shop pinned to an older pack is read under it.
@@ -21,7 +21,7 @@
  *    (fixed_asset.dep_log is jsonb NOT NULL DEFAULT '[]' (b891). The script reads { entity_id, country, currency, pack_version, pack_history, assets: [...] }.
  *     Each posted year is read under the pack version in force on its last day (the export's pack_version and pack_history); a version this build does not hold stops the run with BOOKS_PACK_VERSION_UNKNOWN.)
  * 2) node scripts/dep-method-backfill.cjs export.json > dep-method-backfill.sql
- * 3) Athi reads the file (every asset set says why; every asset left NULL says why) and runs it. The UPDATEs only touch rows whose dep_method is still NULL, so it is safe to repeat.
+ * 3) the owner reads the file (every asset set says why; every asset left NULL says why) and runs it. The UPDATEs only touch rows whose dep_method is still NULL, so it is safe to repeat.
  */
 const fs = require('fs');
 const Backfill = require('../lib/dep-method-backfill');

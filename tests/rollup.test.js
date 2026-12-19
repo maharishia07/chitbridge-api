@@ -2,7 +2,7 @@
 /**
  * rollup.test.js — A DAY, A WEEK, A MONTH, AND THE ARITHMETIC THAT SURVIVES PURGING THE BILLS.
  *
- * Athi, 2026-09-19: *"each week summarise day chit to week chit. summarise, summarise month chit … after a
+ * The owner, 2026-09-19: *"each week summarise day chit to week chit. summarise, summarise month chit … after a
  * certain days, we don't need to refer the daily chit data."*
  *
  * ── ⚠️⚠️⚠️ THE PROPERTY THE WHOLE DESIGN RESTS ON ────────────────────────────────────────────────────────────

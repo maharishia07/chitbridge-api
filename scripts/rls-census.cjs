@@ -5,12 +5,12 @@
  *
  * OWNS       the comparison of the database's RLS state (enabled · forced · policy count · cb_app may read) with db/rls-baseline.json,
  *            and writing that baseline (--save). The editor form of the same census is migrations/READ-2026-10-19-1-rls-grants-census.sql.
- * CALLED BY  the regression pack, by hand (railway run, or --from Athi's editor paste); tests/rls-census-from.test.cjs proves --from.
+ * CALLED BY  the regression pack, by hand (railway run, or --from the owner's editor paste); tests/rls-census-from.test.cjs proves --from.
  * FLOW       rows (live query, or rowsFromPaste) → now{} → --save writes the baseline · else compare: lost / weaker / fresh → exit code
  *
  * ── ⚠️⚠️⚠️ WHY THIS EXISTS ─────────────────────────────────────────────────────────────────────────────────
  *
- * Athi, after b264 shipped a table with no row level security: *"do we know how many tables RLS enabled and
+ * The owner, after b264 shipped a table with no row level security: *"do we know how many tables RLS enabled and
  * cannot loose the track? do we have any health check as part of regression run? possibly need to create the
  * regression pack which has to check all those, and raise alert."*
  *
@@ -35,7 +35,7 @@
  *   node scripts/rls-census.cjs          compare against the baseline  (exit 1 on a regression)
  *   node scripts/rls-census.cjs --save   write the baseline from live
  *   node scripts/rls-census.cjs --from <census.json> [--save]
- *                                        the same, from Athi's paste of migrations/READ-2026-10-19-1-rls-grants-census.sql
+ *                                        the same, from the owner's paste of migrations/READ-2026-10-19-1-rls-grants-census.sql
  *                                        (the Supabase editor, as postgres): no DATABASE_URL, no railway (DB-1, 19 Oct)
  *
  * Needs DATABASE_URL (or --from), so it belongs in the regression pack, not in the offline guard suite.

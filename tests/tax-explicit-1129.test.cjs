@@ -1,5 +1,5 @@
 /**
- * tests/tax-explicit-1129.test.cjs — TAX-EXPLICIT (batch 1129, Athi 21 Nov: a bill line carries a value or a zero WITH its reason; no answer = refused, never 0).
+ * tests/tax-explicit-1129.test.cjs — TAX-EXPLICIT (batch 1129, the owner 21 Nov: a bill line carries a value or a zero WITH its reason; no answer = refused, never 0).
  * OWNS      lib/tax-lines lineTaxStatusOf + refuseUnavailable (the ONE place the status is decided, read off the engine's own answer).
  * CALLED BY CI / node --test tests/tax-explicit-1129.test.cjs · no DB, no network.
  * HAND FIGURES (minor units): IN 100000 at 18% → tax 18000, total 118000 · IN exempt item 100000, tax 0, reason exempt · AU 10000 GST-free → 10000, reason gst_free ·

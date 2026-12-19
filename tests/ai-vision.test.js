@@ -6,7 +6,7 @@
 // through the vision path) as required before it may deploy. Both are here, plus the caps.
 //
 // It calls NO model: the outbound request body is intercepted so the exact payload can be asserted. What a real
-// model DOES with a photo cannot be proven here and needs Athi's live run (capability review-gate).
+// model DOES with a photo cannot be proven here and needs the owner's live run (capability review-gate).
 //
 // CARD      06-catalogue-pim/media-and-photos-photo-item
 // Run: node tests/ai-vision.test.js

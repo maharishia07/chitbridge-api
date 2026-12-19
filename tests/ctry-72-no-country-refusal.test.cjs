@@ -1,5 +1,5 @@
 /**
- * tests/ctry-72-no-country-refusal.test.cjs - CTRY-72 (Athi, 11 Nov): A SHOP WITH NO COUNTRY OR PACK DATA GETS PLAIN WORDS, NEVER INDIA, 18% GST OR INR.
+ * tests/ctry-72-no-country-refusal.test.cjs - CTRY-72 (the owner, 11 Nov): A SHOP WITH NO COUNTRY OR PACK DATA GETS PLAIN WORDS, NEVER INDIA, 18% GST OR INR.
  *
  * OWNS      the api doors the CTRY-DATA census listed, each driven with a shop of NO country, an IN shop and an AU shop:
  *             lib/tax-governance.js      no country -> no slabs (NO_COUNTRY_SLABS_SAY says why); IN -> India's GST slabs; AU -> its own layer, never India's

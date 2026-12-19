@@ -1,5 +1,5 @@
 /**
- * tests/chit-proposals.test.cjs — RAIL-106 part 4: ONE proposal mechanism on ONE chit (Athi, 25 Oct 2026, DECISIONS 11:15 / 12:05 / 13:10).
+ * tests/chit-proposals.test.cjs — RAIL-106 part 4: ONE proposal mechanism on ONE chit (the owner, 25 Oct 2026, DECISIONS 11:15 / 12:05 / 13:10).
  * The buyer's request is round 1 (the chit itself); the SELLER's priced reply — currency and tax by its own pack, computed at the seller — is round 2 on the SAME chit; the buyer accepts,
  * counters (a request, never a computation: round 3) or rejects; acceptance makes that round the pro-forma on BOTH copies, byte for byte. An amendment after agreement is the same flow.
  *
@@ -7,7 +7,7 @@
  *   A  ONE installation (two local parties, on a chit that also has a party elsewhere): the seller prices, the buyer's list shows it waiting, nothing of the agreed record moves until acceptance, accept switches both copies identically,
  *      a counter is never priced, reject changes nothing, a stale or replaced round is refused in words, the buyer's side never calls the tax engine
  *   B  TWO installations: the same flow, the proposal and the decision travel as events (lib/ctpreturn), the receiver stores the seller's invoice as issued, the invoices are byte-identical
- *   C  one rule on every path (Athi 2026-11-02, "refuse both"): a round the engine cannot price is refused like a send (503 MONEY_NOT_COMPUTED), nothing written
+ *   C  one rule on every path (the owner 2026-11-02, "refuse both"): a round the engine cannot price is refused like a send (503 MONEY_NOT_COMPUTED), nothing written
  *   D  the two jurisdictions: a quotation until accepted, the pro-forma after; the buyer's duty and taxes are never computed
  *   E  the bell: a proposal, accept, reject and counter ring the other party once, here and on arrival
  *

@@ -3,7 +3,7 @@
  * An Indian shop (GSTIN state 27) invoices Rs 1,180.00 inclusive at 18% to a customer whose state sits on the shop's own list (customer_list.state_code), not on an identity row.
  * HAND FIGURES: 1,180.00 = taxable 1,000.00 + tax 180.00. Same state (27): CGST 90.00 + SGST 90.00. Another state (29): IGST 180.00, no CGST, no SGST.
  * Proves, both directions: state 29 -> IGST 180 · state 27 -> CGST 90 + SGST 90 · GSTIN only (stored in party_tax_id) -> IGST 180 · list 27 vs GSTIN 29 -> the number wins (as the counter) · a saved '99' or 'XX' is no state · the counter's buyer and the keyed invoice's read ONE helper (buyer-state.buyerStateOf) · the state's NAME ('Karnataka') -> IGST 180 ·
- * no state and no GSTIN -> the SHOP's state, CGST 90 + SGST 90, tagged assumed (Athi 13 Dec 2026, ATHI-DECISIONS 232bb5a69: it REVERSES the 11 Dec ACC-524 refusal PARTY_STATE_MISSING); a junk state still refuses; IGST once the state is saved · an Australian shop with a customer that has a state -> one GST head, no state split.
+ * no state and no GSTIN -> the SHOP's state, CGST 90 + SGST 90, tagged assumed (the owner 13 Dec 2026, ATHI-DECISIONS 232bb5a69: it REVERSES the 11 Dec ACC-524 refusal PARTY_STATE_MISSING); a junk state still refuses; IGST once the state is saved · an Australian shop with a customer that has a state -> one GST head, no state split.
  * Without the fix (buyerOf reading the party list) the 29 cases post CGST + SGST and fail.
  * Run: the api test runner on a SIT box or CI (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse

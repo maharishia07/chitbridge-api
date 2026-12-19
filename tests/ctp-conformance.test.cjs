@@ -1,7 +1,7 @@
 /**
  * ── ⭐⭐⭐ THE CONFORMANCE RULE — BOTH TRANSPORTS MUST WRITE THE SAME ROWS ────────────────────────────────────────
  *
- * Athi, 2026-09-15: *"this can be a completely different new machinery or a part of an existing engine — THE
+ * The owner, 2026-09-15: *"this can be a completely different new machinery or a part of an existing engine — THE
  * BEHAVIOUR SHOULD BE THE SAME."*
  *
  * docs/CTP-DESIGN.md §8.2 turns that into something checkable: the same delivery, run locally and run over the

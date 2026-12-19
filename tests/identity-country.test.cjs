@@ -2,7 +2,7 @@
 /**
  * tests/identity-country.test.cjs · GOV-AU1 — A COUNTRY NOBODY STATED IS NULL, NEVER INDIA.
  *
- * Athi, 14 Oct: "yes drop the DEFAULT 'IN' too". b376 drops `identities.country DEFAULT 'IN'` (000_baseline). F7 on the local walk:
+ * The owner, 14 Oct: "yes drop the DEFAULT 'IN' too". b376 drops `identities.country DEFAULT 'IN'` (000_baseline). F7 on the local walk:
  * a shop registered from Sydney was stored as India because an INSERT named no country. This guard replaces remembering, as
  * entity-kind.test.cjs did for entity_kind: every INSERT INTO identities NAMES country (the shop's for a party or actor it adds, the
  * registration's guess, or NULL when nobody knows), and the readers that used to say `|| 'IN'` never answer India for NULL.

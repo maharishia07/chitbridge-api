@@ -3,7 +3,7 @@
 /*
  * tools/paged-reads-report.cjs — which list routes really answered more rows than a line, read from the request log
  * OWNER     cb-speed
- * OWNS      the runtime half of the paged-read check (PERF1, Athi 26 Nov 2026: "if it is read, how many records it fetches, is lazy loading enabled or not"): which list routes really answered more than N rows.
+ * OWNS      the runtime half of the paged-read check (PERF1, the owner 26 Nov 2026: "if it is read, how many records it fetches, is lazy loading enabled or not"): which list routes really answered more than N rows.
  * CALLED BY by hand on a SIT box's request log; the register's static column paged_read (lib/paged-read.js) is the other half and the two are joined here (route -> its static facts).
  * FLOW      JSON log lines (the one "request" line, lib/request-log.js: route, status, rows, total, entity, seat) ──▶ per route: calls, max rows, p95 rows, max total ──▶ the routes over the line, worst first
  * CARD      28-platform-and-operations/api-standard

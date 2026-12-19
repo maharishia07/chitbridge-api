@@ -1,7 +1,7 @@
 /**
  * combo-templates.test.cjs — [OFFR-06] SAVE AS, AND A WAY TO OPEN IT AGAIN — b266.
  *
- * Athi, testing the Modifier Lab: "the example shown is very pathetic... what i want is something similar
+ * The owner, testing the Modifier Lab: "the example shown is very pathetic... what i want is something similar
  * to the combo offer in a popup window with possibly combination, and also with save as option, if we are
  * doing save as feature then we should be having a mechanism of open the same again."
  *

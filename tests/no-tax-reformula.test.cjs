@@ -4,7 +4,7 @@
 //
 // ── ⚠️⚠️ THE BUG THIS EXISTS FOR ─────────────────────────────────────────────────────────────────────────────
 //
-// Athi, 2026-09-17: *"UI should use the results given… no computation should be tightly bound to the presentation
+// The owner, 2026-09-17: *"UI should use the results given… no computation should be tightly bound to the presentation
 // logic anywhere — we are more worried about the computation and the logic."* Asked to check, till.html turned out
 // to have THREE separate, hand-written copies of the tax split (billMoney, the day-close report, goods received),
 // each taking the inclusive shortcut `net − assessable` instead of `assessable × rate ÷ 100` — the formula

@@ -2,7 +2,7 @@
 // @guard
 // @type: unit
 /**
- * circle-error-capture.test.cjs — the auditor circle's error capture cannot slip (Athi, 6 Dec 2026).
+ * circle-error-capture.test.cjs — the auditor circle's error capture cannot slip (the owner, 6 Dec 2026).
  *
  * OWNS      the pin: every circle route answers through problem() under a registered code (100%), no empty catch sits in a circle route file, and the routes whose
  *           code set the trace cannot read ([]) are no more than the ceiling below — lower it when one is fixed, never raise it.

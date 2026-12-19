@@ -2,7 +2,7 @@
 // @type: contract
 // @guard
 /**
- * tests/middleware-error-capture.test.cjs — the middleware layer answers every refusal through the one writer: 100% of exits captured (Athi, 6 Dec 2026).
+ * tests/middleware-error-capture.test.cjs — the middleware layer answers every refusal through the one writer: 100% of exits captured (the owner, 6 Dec 2026).
  *
  * OWNS      the pin on tools/middleware-error-capture.cjs: the real middleware files measure 100%, and a fixture with one raw exit of each kind
  *           (res.status(500).json, sendStatus, writeHead, res.end(JSON.stringify), a computed status) measures as NOT captured, so the pin is not hollow.

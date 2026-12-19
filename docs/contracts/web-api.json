@@ -335,11 +335,11 @@
     "status": 404,
     "detail": "No group by that name.",
     "hint": "Check the address or the name and try again.",
+    "request_id": null,
     "fix": {
      "action": "refresh",
      "label": "Reload the list"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -362,11 +362,11 @@
     "status": 409,
     "detail": "There are open dues on this party.",
     "hint": "Settle the dues first, then remove them.",
+    "request_id": null,
     "fix": {
      "action": "open-blocker",
      "label": "Open the dues"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -412,10 +412,10 @@
       "proceeds_minor": null,
       "created_by": "11111111-1111-4111-8111-111111111111",
       "method": "it_act_wdv",
+      "needs_method": false,
       "life_years": 3,
       "rate_pct": 40,
-      "wdv_minor": 4200000,
-      "needs_method": false
+      "wdv_minor": 4200000
      }
     ],
     "net_block": [
@@ -503,7 +503,7 @@
        "id": "22222222-2222-4222-8222-222222222222",
        "name": "Ravi",
        "kind": "customer",
-       "gstin": "33AAAAA0000A1Z5"
+       "gstin": null
       }
      ],
      "open_items": [
@@ -522,9 +522,7 @@
     },
     "may": {
      "ask": {
-      "ok": true,
-      "why": "read_only",
-      "say": "Your access is view-only. You can read this chit but not change it."
+      "ok": true
      }
     }
    },
@@ -552,12 +550,12 @@
     "code": "OWNER_ONLY",
     "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
     "hint": "Ask the owner of the shop to do it.",
+    "request_id": null,
     "fix": {
      "action": "ask-owner",
      "who": "owner",
      "label": "Ask the owner for access"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -583,14 +581,11 @@
       "line": "Trade receivables",
       "role": "debtors",
       "prior_month_minor": 118000,
-      "prior_year_minor": 0,
+      "prior_year_minor": null,
       "group": {
        "code": "1300",
        "name": "Customers (Sundry Debtors)"
-      },
-      "change_minor": 0,
-      "change_bp": null,
-      "change_over": false
+      }
      }
     ],
     "liabilities": [
@@ -601,7 +596,7 @@
       "line": "Trade payables",
       "role": "creditors",
       "prior_month_minor": 59000,
-      "prior_year_minor": 0,
+      "prior_year_minor": null,
       "group": {
        "code": "2100",
        "name": "Suppliers (Sundry Creditors)"
@@ -611,10 +606,7 @@
         "code": "2200",
         "name": "Output CGST"
        }
-      ],
-      "change_minor": 0,
-      "change_bp": null,
-      "change_over": false
+      ]
      }
     ],
     "equity": [
@@ -625,11 +617,8 @@
       "line": "Reserves and surplus",
       "role": "profit_to_date",
       "prior_month_minor": -70000,
-      "prior_year_minor": 0,
-      "group": null,
-      "change_minor": 0,
-      "change_bp": null,
-      "change_over": false
+      "prior_year_minor": null,
+      "group": null
      }
     ],
     "total_liabilities_minor": 188000,
@@ -645,7 +634,7 @@
        "name": "Customers (Sundry Debtors)",
        "amount_minor": 118000,
        "prior_month_minor": 118000,
-       "prior_year_minor": 0
+       "prior_year_minor": null
       }
      ],
      "liabilities": [
@@ -654,7 +643,7 @@
        "name": "Suppliers (Sundry Creditors)",
        "amount_minor": 59000,
        "prior_month_minor": 59000,
-       "prior_year_minor": 0
+       "prior_year_minor": null
       }
      ],
      "equity": [
@@ -663,7 +652,7 @@
        "name": null,
        "amount_minor": -70000,
        "prior_month_minor": -70000,
-       "prior_year_minor": 0
+       "prior_year_minor": null
       }
      ]
     },
@@ -672,7 +661,6 @@
     "compare": {
      "month": {
       "as_at": "2027-02-28",
-      "before_books": false,
       "total_assets_minor": 118000,
       "total_liabilities_minor": 188000,
       "total_equity_minor": -70000,
@@ -681,12 +669,7 @@
      },
      "year": {
       "as_at": "2026-03-31",
-      "before_books": true,
-      "total_assets_minor": 0,
-      "total_liabilities_minor": 0,
-      "total_equity_minor": 0,
-      "total_liab_equity_minor": 0,
-      "net_assets_minor": 0
+      "before_books": true
      }
     },
     "over_rule": {
@@ -792,19 +775,7 @@
     "liabilities[].change_minor",
     "liabilities[].change_over",
     "liabilities[].net_of",
-    "schedule_iii.equity_and_liabilities.heads[].ledgers[].role",
-    "compare.month.before_books",
-    "compare.year.before_books",
-    "compare.month.total_assets_minor",
-    "compare.month.total_liabilities_minor",
-    "compare.month.total_equity_minor",
-    "compare.month.total_liab_equity_minor",
-    "compare.month.net_assets_minor",
-    "compare.year.total_assets_minor",
-    "compare.year.total_liabilities_minor",
-    "compare.year.total_equity_minor",
-    "compare.year.total_liab_equity_minor",
-    "compare.year.net_assets_minor"
+    "schedule_iii.equity_and_liabilities.heads[].ledgers[].role"
    ],
    "also_optional": [
     "assets[].change_bp",
@@ -859,15 +830,15 @@
       "name": "Early rent",
       "amount_minor": 500000
      },
-     "words": "Today you are ₹30,590 short — Early rent’s ₹5,000 is due that day."
+     "words": "Today you are ₹30,590.00 short — Early rent’s ₹5,000.00 is due that day."
     },
-    "words": "Today you are ₹30,590 short — Early rent’s ₹5,000 is due that day.",
+    "words": "Today you are ₹30,590.00 short — Early rent’s ₹5,000.00 is due that day.",
     "uncounted": {
      "overdue_in_minor": 118000,
      "overdue_parties": 1,
      "disputed_in_minor": 0,
      "disputed_out_minor": 0,
-     "words": "₹1,180 overdue from 1 party is not counted until it is promised or paid."
+     "words": "₹1,180.00 overdue from 1 party is not counted until it is promised or paid."
     },
     "gst": {
      "payable_minor": 9000,
@@ -876,12 +847,7 @@
      "estimated": true,
      "why": "This is the total the books owe for tax; the return for the period itself could not be read, so the amount and its date are an estimate.",
      "form": "GSTR-3B",
-     "short": "GST",
-     "earlier": {
-      "payable_minor": 0,
-      "before": "2027-04-01",
-      "counted": false
-     }
+     "short": "GST"
     },
     "series": [
      {
@@ -972,7 +938,7 @@
     ],
     "snapshots": [
      {
-      "snapshot_id": "4b811b8e-f6b4-4365-9e94-4b33d2f849c4",
+      "snapshot_id": "ddf30e9f-6f50-468a-afd5-e416343a9752",
       "label": "Tally H1",
       "source": "tally",
       "period_from": "2026-04-01",
@@ -982,7 +948,7 @@
        "bs"
       ],
       "lines": 22,
-      "created_at": "2026-09-29T10:01:03.000Z"
+      "created_at": "2026-09-29T10:01:05.000Z"
      }
     ]
    },
@@ -994,7 +960,7 @@
    "example": {
     "currency": "INR",
     "snapshot": {
-     "snapshot_id": "4b811b8e-f6b4-4365-9e94-4b33d2f849c4",
+     "snapshot_id": "ddf30e9f-6f50-468a-afd5-e416343a9752",
      "label": "Tally H1",
      "source": "tally",
      "source_word": "Tally",
@@ -1239,7 +1205,8 @@
       "reverses_entry_id": "00000000-0000-4000-8000-000000000118",
       "reversed_by": "MJ/2026-27/000003",
       "reversed_by_id": "00000000-0000-4000-8000-000000000119",
-      "sales_minor": 0,
+      "total_minor": 0,
+      "sales_minor": 100000,
       "source": {
        "chit_id": null,
        "ref": null,
@@ -1262,6 +1229,7 @@
         "party_id": "22222222-2222-4222-8222-222222222222",
         "party_name": "Ravi",
         "party_no": "P-00001",
+        "currency": "INR",
         "dr_minor": 118000,
         "cr_minor": 0,
         "counter": null,
@@ -1269,6 +1237,7 @@
         "fx": null
        }
       ],
+      "balanced": true,
       "evidence": {
        "doc": null,
        "files": [],
@@ -1280,9 +1249,7 @@
       },
       "why": null,
       "may_reverse": true,
-      "total_minor": 0,
-      "posted_by": null,
-      "balanced": true
+      "posted_by": null
      }
     ],
     "count": 5,
@@ -1295,29 +1262,34 @@
      "cr_minor": 1297000
     },
     "sales_by_day": {
-     "2026-10-31": 0
+     "2026-09-05": 100000
     },
     "drcr_by_day": {
-     "2026-10-31": {
-      "dr_minor": 0,
-      "cr_minor": 0
+     "2026-09-05": {
+      "dr_minor": 118000,
+      "cr_minor": 118000
+     },
+     "2026-09-06": {
+      "dr_minor": 59000,
+      "cr_minor": 59000
+     },
+     "2026-09-30": {
+      "dr_minor": 120000,
+      "cr_minor": 120000
+     },
+     "2026-10-02": {
+      "dr_minor": 1000000,
+      "cr_minor": 1000000
      }
     },
     "entries_by_day": {
-     "2026-10-31": 0
-    },
-    "needs": 0,
-    "needs_by_day": {},
-    "quiet": 0,
-    "quiet_by_day": {},
-    "day_close": []
+     "2026-09-05": 1,
+     "2026-09-06": 1,
+     "2026-09-30": 1,
+     "2026-10-02": 2
+    }
    },
    "optional": [
-    "needs",
-    "needs_by_day",
-    "quiet",
-    "quiet_by_day",
-    "day_close",
     "entries[].evidence.cite",
     "entries[].evidence.cite_status",
     "entries[].evidence.flag_why",
@@ -1343,7 +1315,6 @@
       "party_id": "22222222-2222-4222-8222-222222222222",
       "side": "customer",
       "balance_minor": 118000,
-      "owes_now": true,
       "oldest_due": "2026-09-15",
       "disputed_minor": 0,
       "advance_minor": 0,
@@ -1379,6 +1350,7 @@
        "overdue_minor": 118000
       },
       "balance_words": "they owe you ₹1,180.00",
+      "owes_now": true,
       "credit_limit_minor": null,
       "credit_limit_from": null,
       "over_limit": false,
@@ -1444,7 +1416,7 @@
        "bills": [
         {
          "ref": "c0000000-0000-4000-8000-00000000000b",
-         "bill_no": null,
+         "bill_no": "PV/2026-27/000001",
          "date": "2026-09-06",
          "due_date": "2026-10-06",
          "open_minor": 59000,
@@ -1505,18 +1477,6 @@
      }
     ],
     "total_minor": 59000,
-    "total": 1,
-    "limit": 100,
-    "more": false,
-    "next": null,
-    "groups": {
-     "over": { "count": 0, "total_minor": 0 },
-     "coll": { "count": 1, "total_minor": 0 },
-     "overdue": { "count": 0, "total_minor": 0 },
-     "msme": { "count": 1, "total_minor": 59000 },
-     "week": { "count": 0, "total_minor": 0 },
-     "later": { "count": 0, "total_minor": 0 }
-    },
     "needs": {
      "customer": {
       "parties": 1,
@@ -1543,24 +1503,6 @@
       "overdue_minor": 59000
      }
     },
-    "side_groups": {
-     "rcv": {
-      "count": 1,
-      "total_minor": 118000
-     },
-     "cadv": {
-      "count": 0,
-      "total_minor": 0
-     },
-     "adv": {
-      "count": 0,
-      "total_minor": 0
-     },
-     "pay": {
-      "count": 1,
-      "total_minor": -59000
-     }
-    },
     "aged_totals": {
      "customer": {
       "not_due": 0,
@@ -1585,6 +1527,28 @@
       "balance_minor": -59000
      }
     },
+    "side_groups": {
+     "rcv": {
+      "count": 1,
+      "total_minor": 118000
+     },
+     "cadv": {
+      "count": 0,
+      "total_minor": 0
+     },
+     "adv": {
+      "count": 0,
+      "total_minor": 0
+     },
+     "pay": {
+      "count": 1,
+      "total_minor": -59000
+     }
+    },
+    "total": 2,
+    "limit": 100,
+    "more": false,
+    "next": null,
     "payables": {
      "total_minor": 59000,
      "held_minor": 0,
@@ -1614,6 +1578,32 @@
       }
      }
     },
+    "groups": {
+     "overdue": {
+      "count": 0,
+      "total_minor": 0
+     },
+     "msme": {
+      "count": 1,
+      "total_minor": 59000
+     },
+     "week": {
+      "count": 0,
+      "total_minor": 0
+     },
+     "later": {
+      "count": 0,
+      "total_minor": 0
+     },
+     "over": {
+      "count": 0,
+      "total_minor": 0
+     },
+     "coll": {
+      "count": 1,
+      "total_minor": 118000
+     }
+    },
     "follow_up_total": {
      "not_due": 0,
      "d0_30": 0,
@@ -1623,15 +1613,6 @@
      "worst": "d90_plus",
      "no_terms_minor": 0,
      "terms": "ok"
-    },
-    "tb_control": {
-     "customer": {
-      "code": "1300",
-      "list_minor": 118000,
-      "tb_minor": 118000,
-      "differs_minor": 0
-     },
-     "supplier": null
     }
    },
    "optional": [
@@ -1775,7 +1756,6 @@
     "events[].bill",
     "events[].fields",
     "events[].fields[].default",
-    "events[].fields[].default_needs_supplier_number",
     "events[].fields[].group",
     "events[].fields[].label",
     "events[].fields[].options",
@@ -1816,20 +1796,20 @@
       "source": "manual",
       "source_ref": "rates.csv",
       "entered_by": "11111111-1111-4111-8111-111111111111",
-      "created_at": "2026-09-29T10:01:47.000Z"
+      "created_at": "2026-09-29T10:01:51.000Z"
      }
     ],
+    "more": false,
+    "next": null,
+    "page": 1,
+    "limit": 500,
     "suggestion": {
      "rate": 83.25,
      "source": "manual",
      "date": "2027-04-05",
      "source_ref": null,
      "days_earlier": 3
-    },
-    "more": false,
-    "next": null,
-    "page": 1,
-    "limit": 500
+    }
    },
    "optional": [
     "suggestion"
@@ -1871,7 +1851,7 @@
     "missing": [],
     "gain_minor": 75000,
     "posted": {
-     "entry_id": "00000000-0000-4000-8000-000000000365",
+     "entry_id": "00000000-0000-4000-8000-000000000370",
      "entry_no": "MJ/2027-28/000003"
     }
    },
@@ -1892,7 +1872,7 @@
       "name": "India"
      },
      "pack": "IN",
-     "version": "1.1.1"
+     "version": "1.1.4"
     },
     "walkin_grain": "day",
     "last_check": null,
@@ -1994,10 +1974,7 @@
        "doc": null,
        "files": [],
        "count": 0,
-       "flag": null,
-       "flag_why": "No tax invoice on file",
-       "cite": "ato.gov.au",
-       "cite_status": "checked"
+       "flag": null
       }
      }
     ],
@@ -2016,15 +1993,21 @@
     "limit": 500,
     "next": null,
     "totals": {
-     "dr_minor": 0,
+     "dr_minor": 118000,
      "cr_minor": 0
     }
    },
    "optional": [
+    "limit",
     "lines[].evidence.cite",
     "lines[].evidence.cite_status",
     "lines[].evidence.flag_why",
-    "lines[].source_chit_id"
+    "lines[].source_chit_id",
+    "next",
+    "page",
+    "page_opening_minor",
+    "total",
+    "totals"
    ],
    "also_optional": [
     "lines[].evidence.cite",
@@ -2042,14 +2025,13 @@
    "status": 200,
    "note": "MIS 17 Nov: weekdays[7] = this ISO week by weekday against the same week last year (sold_minor / last_year_minor null when no sale that day). MIS A4: a reader without can_see_costs gets sales, to_collect and the bars with to_pay absent (minor null) and none of income, expenses, profit, gross, profit_by_month, cash, and cost_hidden true; a figure with nothing behind it is {minor:null, why} (never 0). PF-2: a week across the financial-year start answers with year_split {at (first day of the new year), partial (true = the books began inside the period; the part before is empty), before/after ({from,to,income_minor,expenses_minor,profit_minor}, each year's own P&L, the totals above are their sum)}, and change_bp is null with change_why when a side is partial",
    "example": {
-    "as_at": "2027-04-10",
     "currency": "INR",
+    "as_at": "2027-04-10",
     "period": {
      "word": "ytd",
      "from": "2027-04-01",
      "to": "2027-04-10"
     },
-    "books_through": "2027-04-10",
     "compare": {
      "how": "year",
      "from": "2026-04-01",
@@ -2061,17 +2043,9 @@
      "why": "no sales posted in this period",
      "prior": {
       "minor": null,
-      "why": "no sales posted in this period",
-      "currency": "INR",
-      "through": "2026-04-09",
-      "bills": 1,
-      "partial": false
+      "why": "no sales posted in this period"
      },
-     "change_bp": null,
-     "currency": "INR",
-     "through": "2027-04-09",
-     "bills": 1,
-     "partial": false
+     "change_bp": null
     },
     "bars": [
      {
@@ -2091,6 +2065,7 @@
       "last_year_minor": null
      }
     ],
+    "books_through": "2026-10-02",
     "aged_totals": {
      "customer": {
       "not_due": 0,
@@ -2160,15 +2135,6 @@
      "in_transit_minor": 0,
      "headline_includes": [],
      "headline_minor": 0,
-     "gst": {
-      "payable_minor": 9000,
-      "due_date": "2027-05-20",
-      "counted": false,
-      "estimated": true,
-      "why": "This is the total the books owe for tax; the return for the period itself could not be read, so the amount and its date are an estimate.",
-      "form": "GSTR-3B",
-      "short": "GST"
-     },
      "closing_minor": -3559000,
      "series": [
       {
@@ -2190,9 +2156,18 @@
        "name": "Early rent",
        "amount_minor": 500000
       },
-      "words": "Today you are ₹30,590 short — Early rent’s ₹5,000 is due that day."
+      "words": "Today you are ₹30,590.00 short — Early rent’s ₹5,000.00 is due that day."
      },
-     "words": "Today you are ₹30,590 short — Early rent’s ₹5,000 is due that day."
+     "words": "Today you are ₹30,590.00 short — Early rent’s ₹5,000.00 is due that day.",
+     "gst": {
+      "payable_minor": 9000,
+      "due_date": "2027-05-20",
+      "counted": false,
+      "estimated": true,
+      "why": "This is the total the books owe for tax; the return for the period itself could not be read, so the amount and its date are an estimate.",
+      "form": "GSTR-3B",
+      "short": "GST"
+     }
     }
    },
    "optional": [
@@ -2230,17 +2205,6 @@
     "code": "1300",
     "opening_minor": 118000,
     "closing_minor": 118000,
-    "payee_entries": [
-     {
-      "entry_id": "00000000-0000-4000-8000-000000000119",
-      "entry_no": "MJ/2026-27/000003",
-      "date": "2027-04-05",
-      "what": "Paid Rent",
-      "total_minor": 118000,
-      "reversed": false
-     }
-    ],
-    "payee_count": 1,
     "lines": [
      {
       "date": "2026-09-06",
@@ -2269,10 +2233,10 @@
       "entry_id": "00000000-0000-4000-8000-000000000116",
       "entry_no": "PV/2026-27/000001",
       "event_type": "purchase_bill",
-      "reverses_entry_id": "00000000-0000-4000-8000-000000000129",
+      "reverses_entry_id": "00000000-0000-4000-8000-000000000130",
       "reversed_by": "MJ/2026-27/000008",
       "reversed_why": "Paid twice",
-      "payment_id": "00000000-0000-4000-8000-000000000128",
+      "payment_id": "00000000-0000-4000-8000-000000000129",
       "unapplied_minor": 0,
       "advice": {
        "chit_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
@@ -2280,7 +2244,9 @@
        "shared_at": null
       }
      }
-    ]
+    ],
+    "payee_entries": [],
+    "payee_count": 0
    },
    "optional": []
   },
@@ -2288,7 +2254,7 @@
    "status": 200,
    "example": {
     "currency": "INR",
-    "payment_id": "00000000-0000-4000-8000-000000000128",
+    "payment_id": "00000000-0000-4000-8000-000000000129",
     "party": {
      "party_id": "33333333-3333-4333-8333-333333333333",
      "name": "Kumar Traders",
@@ -2311,7 +2277,7 @@
       "say": "Kumar Traders is on ChitBridge — send the advice instead."
      }
     },
-    "words": "Mayur Bhavan paid you ₹200 by bank on 12 Oct 2026 for bill c0000000-0000-4000-8000-00000000000b (₹200).",
+    "words": "Mayur Bhavan paid you ₹200.00 by bank on 12 Oct 2026 for bill with no number (₹200.00).",
     "body": {
      "recipients": [
       {
@@ -2321,10 +2287,10 @@
      ],
      "purpose": "general",
      "manual_subject": "Payment advice PY/2026-27/000001",
-     "client_ref": "advice:pay:00000000-0000-4000-8000-000000000128",
+     "client_ref": "advice:pay:00000000-0000-4000-8000-000000000129",
      "line_items": [
       {
-       "particulars": "Bill c0000000-0000-4000-8000-00000000000b",
+       "particulars": "Bill with no number",
        "quantity": 1,
        "unit": "bill",
        "price": 200,
@@ -2341,7 +2307,7 @@
       "currency": "INR",
       "payment_advice": {
        "action": "paid",
-       "adviser_payment_id": "00000000-0000-4000-8000-000000000128",
+       "adviser_payment_id": "00000000-0000-4000-8000-000000000129",
        "adviser_entry_no": "PY/2026-27/000001",
        "amount": 200,
        "amount_minor": 20000,
@@ -2354,14 +2320,14 @@
        "on_account_minor": 0,
        "collected_by": null,
        "reverses_advice_chit_id": null,
-       "words": "Mayur Bhavan paid you ₹200 by bank on 12 Oct 2026 for bill c0000000-0000-4000-8000-00000000000b (₹200)."
+       "words": "Mayur Bhavan paid you ₹200.00 by bank on 12 Oct 2026 for bill with no number (₹200.00)."
       }
      }
     },
     "share": {
-     "text": "Mayur Bhavan received ₹10 cash from you on 12 Oct 2026 · ₹10 as an advance.",
-     "wa": "https://wa.me/?text=Mayur%20Bhavan%20received%20%E2%82%B910%20cash%20from%20you%20on%2012%20Oct%202026%20%C2%B7%20%E2%82%B910%20as%20an%20advance.",
-     "mailto": "mailto:?subject=Payment%20advice%20RV%2F2026-27%2F000001%20%E2%80%94%20Mayur%20Bhavan&body=Mayur%20Bhavan%20received%20%E2%82%B910%20cash%20from%20you%20on%2012%20Oct%202026%20%C2%B7%20%E2%82%B910%20as%20an%20advance."
+     "text": "Mayur Bhavan received ₹10.00 cash from you on 12 Oct 2026 · ₹10.00 as an advance.",
+     "wa": "https://wa.me/?text=Mayur%20Bhavan%20received%20%E2%82%B910.00%20cash%20from%20you%20on%2012%20Oct%202026%20%C2%B7%20%E2%82%B910.00%20as%20an%20advance.",
+     "mailto": "mailto:?subject=Payment%20advice%20RV%2F2026-27%2F000001%20%E2%80%94%20Mayur%20Bhavan&body=Mayur%20Bhavan%20received%20%E2%82%B910.00%20cash%20from%20you%20on%2012%20Oct%202026%20%C2%B7%20%E2%82%B910.00%20as%20an%20advance."
     }
    },
    "optional": [
@@ -2415,19 +2381,11 @@
       },
       "reopen": {
        "may": false,
-       "why": null,
-       "first": {
-        "fiscal_year": "2026-27",
-        "period": 1,
-        "start_date": "2026-04-01"
-       }
+       "why": null
       },
       "lock_trail": [],
       "before_books": true,
-      "profit_minor": -70000,
-      "open_below_locked": true,
-      "checked": 0,
-      "of": 0
+      "profit_minor": -70000
      }
     ],
     "books_start": {
@@ -2589,13 +2547,12 @@
       "label": "This year to date"
      }
     ],
-    "compare": null,
-    "compare_before_books": true
+    "compare_before_books": true,
+    "compare": null
    },
    "optional": [
     "by_line.expense[].term",
-    "by_line.income[].term",
-    "compare_before_books"
+    "by_line.income[].term"
    ],
    "also_optional": [
     "by_line.expense[].term",
@@ -2657,19 +2614,16 @@
     },
     "periods": [
      {
-      "period": "2025-Q1",
-      "label": "FY26 Q1 (Jul–Sept 2025)",
+      "period": "2026-Q1",
+      "label": "FY27 Q1 (Jul–Sept 2026)",
       "frequency": "quarterly",
-      "start": "2025-07-01",
-      "end": "2025-09-30",
-      "due": "2025-10-28",
+      "start": "2026-07-01",
+      "end": "2026-09-30",
+      "due": "2026-10-28",
       "ended": true,
       "part_to": "2026-10-20",
-      "before_books": true,
       "stagger": 1,
-      "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file",
-      "state": "open",
-      "closed": false
+      "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file"
      }
     ],
     "period": {
@@ -2681,10 +2635,7 @@
      "due": "2026-10-28",
      "ended": true,
      "stagger": 1,
-     "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file",
-     "state": "open",
-     "closed": false,
-     "part_to": "2026-11-28"
+     "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file"
     },
     "boxes": [
      {
@@ -2703,40 +2654,32 @@
         "tax_minor": 0
        }
       ],
-      "note": "GST-inclusive (this box includes the tax)",
+      "note": "GST-inclusive (ATO BAS Step 3; 1B is the GST on them)",
       "accounts_n": 6,
       "accounts_more_n": 0,
-      "accounts_more_amount_minor": null,
-      "accounts_more_tax_minor": null,
+      "accounts_more_amount_minor": 0,
+      "accounts_more_tax_minor": 0,
       "split_ok": true
      }
     ],
-    "payable_minor": 0,
-    "refund_minor": 4000,
-    "payg_payable_minor": 0,
-    "total_payable_minor": 0,
-    "net_minor": -4000,
+    "payable_minor": 1000,
+    "refund_minor": 0,
+    "net_minor": 1000,
     "notes": [
      "Basis: non-cash (accrual): GST in the period of the invoice or the payment, whichever comes first"
     ],
     "cite": "ato.gov.au › GST labels on your BAS; Simpler BAS (turnover under A$10 million)",
-    "unsupported_input": {
+    "credit_waiting": {
      "count": 1,
      "tax_minor": 5000,
-     "gross_minor": 5000,
-     "returned_minor": 0,
-     "returned_items": [],
-     "from": "2026-07-01",
-     "to": "2026-09-30",
      "currency": "AUD",
-     "box": "1B",
-     "net_if_unclaimed_minor": 1000
-    },
-    "credit_waiting": {
-     "count": 0,
-     "tax_minor": 0,
-     "currency": "AUD",
-     "items": [],
+     "items": [
+      {
+       "entry_id": "00000000-0000-4000-8000-000000000245",
+       "tax_minor": 5000,
+       "original_period": "BAS:2026-Q1"
+      }
+     ],
      "more": 0,
      "unlinked_refunds": {
       "currency": "AUD",
@@ -2751,21 +2694,23 @@
     },
     "reconciliation": {
      "currency": "AUD",
-     "basis": "cash",
+     "basis": "accrual",
      "period": "2026-Q1",
-     "books_net_minor": 1000,
+     "books_net_minor": -4000,
      "lines": [
       {
-       "code": "sales_not_yet_paid",
-       "label": "Tax on sales invoiced but not yet paid",
-       "amount_minor": -300,
-       "cite": "s 29-5(2)(a)-(c) GST Act 1999"
+       "code": "credit_waiting",
+       "label": "Tax on purchases that wait for a tax invoice",
+       "amount_minor": 0,
+       "cite": "GST Act 1999 s.29-10(3) (no tax invoice held when the return is given: the credit is not attributable to that period but to the first period whose return is given while you hold it); s.93-5(1) (entitlement ceases to the extent the credit has not been taken into account within 4 years after the day the return was required for the period it would be attributable to under s.29-10(1) or (2), not the period the invoice arrives in)"
       }
      ],
-     "bas_net_minor": 700,
-     "unexplained_minor": 0,
-     "ties": true
+     "bas_net_minor": 1000,
+     "unexplained_minor": 5000,
+     "ties": false
     },
+    "payg_payable_minor": 0,
+    "total_payable_minor": 1000,
     "needs": "stagger",
     "why": "The FTA assigns the Tax Period (ER Art. 62): say which stagger — 1 (Feb–Apr …), 2 (Mar–May …), 3 (Apr–Jun …) or 4 (monthly) — as on the registration; it is never guessed.",
     "emirates": [
@@ -2789,6 +2734,18 @@
       "tax_year_end": "December",
       "monthly": true
      }
+    },
+    "unsupported_input": {
+     "count": 1,
+     "tax_minor": 5000,
+     "gross_minor": 5000,
+     "returned_minor": 0,
+     "returned_items": [],
+     "from": "2026-02-01",
+     "to": "2026-04-30",
+     "currency": "AED",
+     "box": "13",
+     "net_if_unclaimed_minor": 1000
     }
    },
    "optional": [
@@ -2798,7 +2755,6 @@
     "asked.stagger",
     "credit_waiting",
     "emirates",
-    "moved_in",
     "needs",
     "payg_payable_minor",
     "period.closed",
@@ -2806,7 +2762,7 @@
     "period.part_to",
     "period.stagger",
     "period.state",
-    "period_choices",
+    "periods[].before_books",
     "periods[].closed",
     "periods[].due_rule",
     "periods[].part_to",
@@ -2931,11 +2887,7 @@
       "cr_minor": 0,
       "net_minor": 118000,
       "direction": 1,
-      "moved": true,
-      "prior_net_minor": 100000,
-      "change_minor": 18000,
-      "change_bp": 1800,
-      "change_over": false,
+      "moved": false,
       "rise_good": 1
      }
     ],
@@ -2947,25 +2899,23 @@
     "compare": null,
     "total_dr_minor": 297000,
     "total_cr_minor": 297000,
-    "balanced": true,
-    "bank": []
+    "balanced": true
    },
    "optional": [
     "bank",
-    "bank[].status",
-    "bank[].why",
+    "bank[].apart_now_minor",
+    "bank[].books_now_minor",
+    "bank[].earlier_untied_minor",
+    "bank[].earlier_untied_n",
+    "bank[].later_statement",
     "bank[].moved_minor",
     "bank[].moved_signed_minor",
-    "bank[].later_statement",
-    "bank[].books_now_minor",
-    "bank[].apart_now_minor",
-    "bank[].earlier_untied_n",
-    "bank[].earlier_untied_minor",
+    "bank[].status",
+    "bank[].why",
     "rows[].change_bp",
     "rows[].change_minor",
     "rows[].change_over",
-    "rows[].prior_net_minor",
-    "rows[].clearing_unmatched"
+    "rows[].prior_net_minor"
    ],
    "also_optional": [
     "bank",
@@ -3032,14 +2982,14 @@
       "status": "sent",
       "reason": "No consent for offers on whatsapp. Ask them first.",
       "provider_msg_id": "wamid.1",
-      "created_at": "2026-11-24T13:12:35.147Z",
+      "created_at": "2026-12-14T15:49:44.104Z",
       "party_id": "10000000-0000-4000-8000-000000000001",
       "purpose": "marketing",
       "send_ref": "S1",
       "basis": {
        "code": "CONSENT",
        "pref_id": "pf1",
-       "at": "2026-11-24T13:12:35.147Z"
+       "at": "2026-12-14T15:49:44.104Z"
       },
       "party_name": "Chola Auto Care",
       "reason_code": "NO_CONSENT"
@@ -3050,7 +3000,7 @@
     "note": "Offers sent arrives after the next update.",
     "total": 0,
     "page": 1,
-    "limit": 0
+    "limit": 50
    },
    "optional": [
     "code",
@@ -3068,7 +3018,7 @@
       "stage": "lead",
       "followup_id": "f-q1",
       "what": "Ring again",
-      "due_day": "2026-11-28",
+      "due_day": "2026-12-18",
       "assignee_user_id": "E1",
       "holders": [
        {
@@ -3078,7 +3028,7 @@
       ],
       "new": false,
       "last_outcome": "No answer",
-      "last_at": "2026-11-27T13:12:32.478Z",
+      "last_at": "2026-12-17T15:49:36.416Z",
       "late": true,
       "today": false,
       "may_call": true,
@@ -3088,7 +3038,7 @@
     ],
     "total": 2,
     "page": 1,
-    "limit": 2,
+    "limit": 300,
     "count": 2,
     "late": 1,
     "today": 0,
@@ -3111,7 +3061,7 @@
       "why": null
      }
     },
-    "shop_day": "2026-11-29"
+    "shop_day": "2026-12-19"
    },
    "optional": []
   },
@@ -3126,13 +3076,13 @@
       "party_name": "Name of 0002",
       "party_listed": true,
       "what": "Ring about the quote",
-      "due_at": "2026-11-28T13:12:32.448Z",
-      "due_day": "2026-11-28",
+      "due_at": "2026-12-18T15:49:36.274Z",
+      "due_day": "2026-12-18",
       "assignee_user_id": "E1",
       "assignee_name": "Who E1",
       "source": "manual",
       "done_at": "2026-09-09T00:00:00.000Z",
-      "created_at": "2026-11-29T13:12:32.449Z",
+      "created_at": "2026-12-19T15:49:36.279Z",
       "late": true,
       "today": false,
       "bucket": "late"
@@ -3140,10 +3090,10 @@
     ],
     "total": 2,
     "page": 1,
-    "limit": 2,
+    "limit": 300,
     "late": 1,
     "today": 0,
-    "shop_day": "2026-11-29",
+    "shop_day": "2026-12-19",
     "may": {
      "write": {
       "may": true,
@@ -3247,7 +3197,7 @@
        "side": "both",
        "open_side": true,
        "overdue": true,
-       "overdue_days": 12
+       "overdue_days": 109
       },
       "is_lead": false,
       "gstin": {
@@ -3260,11 +3210,7 @@
       "unbilled": {
        "n": 0,
        "minor": 0,
-       "currency": null,
-       "by_currency": [],
-       "no_currency": 0,
-       "unpriced": 0,
-       "cost_hidden": false
+       "currency": null
       },
       "contact_prefs": {
        "migrated": false,
@@ -3350,7 +3296,7 @@
     "next": null,
     "truncated": false,
     "alerts": {
-     "dues_overdue": 2
+     "dues_overdue": 1
     },
     "may": {
      "write": {
@@ -3377,6 +3323,7 @@
     "leads_migrated",
     "parties[].contact_prefs",
     "parties[].customer",
+    "parties[].dues.sides",
     "parties[].lead",
     "parties[].may_trade.why",
     "parties[].supplier",
@@ -3406,6 +3353,7 @@
     "email": "meena@example.com",
     "phone": "+919840099999",
     "gstn": null,
+    "is_lead": false,
     "city": "Madurai",
     "status": "active",
     "kind": "business",
@@ -3480,9 +3428,8 @@
      "side": "both",
      "open_side": true,
      "overdue": true,
-     "overdue_days": 12
+     "overdue_days": 109
     },
-    "is_lead": false,
     "gstin": {
      "value": "33ABCDE1234F1Z5",
      "source": "shop",
@@ -3582,16 +3529,12 @@
     "unbilled": {
      "n": 0,
      "minor": 0,
-     "currency": null,
-     "by_currency": [],
-     "no_currency": 0,
-     "unpriced": 0,
-     "cost_hidden": false
+     "currency": null
     },
     "bills": {
      "n": 1,
-     "on_account": 0,
-     "last_at": "2026-09-01T00:00:01.000Z"
+     "on_account": 1,
+     "last_at": "2026-09-01"
     },
     "migrated": true,
     "followups": [],
@@ -3615,7 +3558,7 @@
    },
    "optional": [
     "customer",
-    "is_lead",
+    "dues.sides",
     "lead",
     "may_trade.why",
     "supplier",
@@ -3645,11 +3588,11 @@
     "status": 404,
     "detail": "Not your party.",
     "hint": "Check the address or the name and try again.",
+    "request_id": null,
     "fix": {
      "action": "refresh",
      "label": "Reload the list"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -3664,7 +3607,7 @@
       "at": "2026-09-09T00:00:00.000Z",
       "followup_id": "f1",
       "what": "Call back",
-      "due_at": "2026-11-27T13:12:32.241Z",
+      "due_at": "2026-12-17T15:49:35.337Z",
       "interaction_id": "i1",
       "interaction_kind": "call",
       "direction": "out",
@@ -3884,9 +3827,9 @@
      {
       "party_id": "10000000-0000-4000-8000-000000000001",
       "name": "Chola Auto Care",
-      "sent_at": "2026-11-24T13:12:35.147Z",
+      "sent_at": "2026-12-14T15:49:44.104Z",
       "send_ref": "S1",
-      "first_bill_at": "2026-11-25T13:12:35.147Z",
+      "first_bill_at": "2026-12-15T15:49:44.104Z",
       "bills_n": 1,
       "money": {
        "by_currency": [
@@ -3911,7 +3854,7 @@
        {
         "chit_id": "c1",
         "bill_no": "B-1",
-        "at": "2026-11-25T13:12:35.147Z",
+        "at": "2026-12-15T15:49:44.104Z",
         "value": 480,
         "currency": "INR"
        }
@@ -4430,7 +4373,7 @@
     "period": "month",
     "rows": [
      {
-      "key": "2026-10",
+      "key": "2026-11",
       "totals": {
        "count": 4,
        "returns": 0,
@@ -4460,13 +4403,13 @@
         },
         "at": null,
         "source": [
-         "2026-10-01"
+         "2026-11-01"
         ],
         "live": false
        }
       ],
       "source": [
-       "2026-10-01"
+       "2026-11-01"
       ],
       "live": false
      }
@@ -4491,7 +4434,7 @@
     "fy_start_month": 7,
     "slots": [
      {
-      "key": "2025-12",
+      "key": "2026-01",
       "gross_minor": 110000,
       "total_minor": 110000,
       "bills": 4,
@@ -4502,7 +4445,7 @@
        "partial": false
       },
       "last_year": {
-       "key": "2024-12",
+       "key": "2025-01",
        "gross_minor": 100000,
        "short": false
       },
@@ -4525,11 +4468,11 @@
     "status": 422,
     "detail": "Set the shop country first. The books never open on a guess.",
     "hint": "Set the country in Country setup.",
+    "request_id": null,
     "fix": {
      "link": "/settings.html#/country",
      "label": "Finish the setup"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -4566,7 +4509,7 @@
     },
     "lines_assigned_n": 1,
     "client": null,
-    "created_at": "2026-11-29T12:12:32.871Z",
+    "created_at": "2026-12-19T14:49:37.600Z",
     "age_days": 0,
     "actions": {
      "accept": {
@@ -4719,11 +4662,11 @@
     "code": "NOT_FOUND",
     "detail": "Chit not found or you do not have access",
     "hint": "Check the address or the name and try again.",
+    "request_id": null,
     "fix": {
      "action": "refresh",
      "label": "Reload the list"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -4801,7 +4744,7 @@
       },
       "lines_assigned_n": 1,
       "client": null,
-      "created_at": "2026-11-29T12:12:32.871Z",
+      "created_at": "2026-12-19T14:49:37.600Z",
       "age_days": 0,
       "seen_status": null,
       "actions": {
@@ -4895,11 +4838,11 @@
    "status": 200,
    "example": {
     "ok": true,
-    "payment_id": "00000000-0000-4000-8000-000000000128",
+    "payment_id": "00000000-0000-4000-8000-000000000129",
     "advice": {
      "chit_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
      "state": "sent",
-     "shared_at": "2026-11-29T13:12:36.216Z"
+     "shared_at": "2026-12-19T15:49:48.233Z"
     }
    },
    "optional": []
@@ -4916,11 +4859,11 @@
     "code": "ADVICE_EXISTS",
     "detail": "An advice is already recorded for this payment.",
     "hint": "Open the payment to see it.",
+    "request_id": null,
     "fix": {
      "action": "open-blocker",
      "label": "Open the payment to see it"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -4962,13 +4905,13 @@
      "party_name": "Name of 0002",
      "party_listed": true,
      "what": "Ring about the quote",
-     "due_at": "2026-11-28T13:12:32.448Z",
-     "due_day": "2026-11-28",
+     "due_at": "2026-12-18T15:49:36.274Z",
+     "due_day": "2026-12-18",
      "assignee_user_id": "E1",
      "assignee_name": "Who E1",
      "source": "manual",
-     "done_at": "2026-11-29T13:12:32.454Z",
-     "created_at": "2026-11-29T13:12:32.449Z",
+     "done_at": "2026-12-19T15:49:36.292Z",
+     "created_at": "2026-12-19T15:49:36.279Z",
      "late": false,
      "today": false,
      "bucket": "later"
@@ -5118,12 +5061,12 @@
     "status": 409,
     "detail": "That month is locked. Open it again (with a reason) to record this.",
     "hint": "Use a date in an open month, or ask the owner to unlock it.",
+    "request_id": null,
     "fix": {
      "action": "ask-owner",
      "who": "owner",
      "label": "Ask the owner for access"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -5196,7 +5139,7 @@
   "POST /api/books/compare/snapshots": {
    "status": 200,
    "example": {
-    "snapshot_id": "4b811b8e-f6b4-4365-9e94-4b33d2f849c4",
+    "snapshot_id": "ddf30e9f-6f50-468a-afd5-e416343a9752",
     "label": "Tally H1",
     "source": "tally",
     "period_from": "2026-04-01",
@@ -5218,11 +5161,11 @@
     "code": "BOOKS_CONFLICT",
     "detail": "This snapshot already has their trial balance — start a new snapshot for a fresh file.",
     "hint": "Read the sentence shown, fix it and try again.",
+    "request_id": null,
     "fix": {
      "action": "fix-field",
-     "label": "Fix what the message names"
-    },
-    "request_id": null
+     "label": "Fix what the sentence says"
+    }
    },
    "optional": []
   },
@@ -5230,6 +5173,8 @@
    "status": 200,
    "example": {
     "through": "2026-03-31",
+    "needs_method": [],
+    "recommendation": null,
     "by_class": [
      {
       "class": "computers",
@@ -5259,28 +5204,19 @@
     "moved": false,
     "lines": 2,
     "items": 0,
-    "note": null,
-    "duplicate": true,
-    "needs_method": [],
-    "recommendation": null
+    "note": null
    },
    "optional": [
     "basis_rule",
-    "by_asset",
-    "by_class",
     "doc_date",
-    "duplicate",
     "entry_id",
     "entry_no",
     "items",
     "lines",
     "moved",
-    "needs_method",
     "note",
     "nothing_to_post",
     "posting_date",
-    "recommendation",
-    "through",
     "why"
    ]
   },
@@ -5313,7 +5249,7 @@
       "bill_no": null
      }
     ],
-    "words": "Reversed MJ/2026-27/000002 — ₹5,000 — by MJ/2026-27/000003."
+    "words": "Reversed MJ/2026-27/000002 — ₹5,000.00 — by MJ/2026-27/000003."
    },
    "optional": []
   },
@@ -5323,19 +5259,19 @@
     "error": "Already reversed",
     "message": "This entry was already reversed by MJ/2026-27/000008.",
     "entry_no": "MJ/2026-27/000008",
-    "entry_id": "00000000-0000-4000-8000-000000000134",
-    "posting_date": "2026-10-02",
+    "entry_id": "00000000-0000-4000-8000-000000000135",
+    "posting_date": "2026-11-01",
     "type": "https://chitbridge.com/problems/already_reversed",
     "title": "Already reversed",
     "status": 409,
     "code": "ALREADY_REVERSED",
     "detail": "This entry was already reversed by MJ/2026-27/000008.",
     "hint": "Open the reversal to see it.",
+    "request_id": null,
     "fix": {
      "action": "open-blocker",
      "label": "Open the reversal to see it"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -5343,7 +5279,6 @@
    "status": 200,
    "example": {
     "kind": "expense",
-    "payee_id": null,
     "ok": true,
     "entry_id": "00000000-0000-4000-8000-000000000118",
     "entry_no": "MJ/2026-27/000002",
@@ -5352,9 +5287,12 @@
     "moved": false,
     "lines": 2,
     "items": 0,
+    "payee_id": null,
     "note": null
    },
-   "optional": [],
+   "optional": [
+    "payee_id"
+   ],
    "also_optional": [
     "payee_id"
    ]
@@ -5371,7 +5309,7 @@
      "source": "manual",
      "source_ref": null,
      "entered_by": "11111111-1111-4111-8111-111111111111",
-     "created_at": "2026-09-29T10:01:47.000Z"
+     "created_at": "2026-09-29T10:01:51.000Z"
     }
    },
    "optional": []
@@ -5396,7 +5334,7 @@
       "source": "official",
       "source_ref": "rates.csv",
       "entered_by": "11111111-1111-4111-8111-111111111111",
-      "created_at": "2026-09-29T10:01:48.000Z"
+      "created_at": "2026-09-29T10:01:52.000Z"
      }
     ]
    },
@@ -5574,7 +5512,7 @@
      "vat_minor": 0
     },
     "ok": true,
-    "entry_id": "00000000-0000-4000-8000-000000000245",
+    "entry_id": "00000000-0000-4000-8000-000000000247",
     "entry_no": "JV/2026-27/000001",
     "posting_date": "2026-09-30",
     "doc_date": "2026-09-30",
@@ -5651,7 +5589,7 @@
      "vat": 4000
     },
     "ok": true,
-    "entry_id": "00000000-0000-4000-8000-000000000246",
+    "entry_id": "00000000-0000-4000-8000-000000000248",
     "entry_no": "MJ/2026-27/000001",
     "posting_date": "2026-10-15",
     "doc_date": "2026-10-15",
@@ -5694,11 +5632,11 @@
      {
       "line": 16,
       "what": "Tracking Transfers",
-      "why": "No home for Xero type \"TRACKING\" — add it under Shop ledgers and pick its group."
+      "why": "No home for Xero type \"MYSTERYTYPE\" — add it under Shop ledgers and pick its group."
      }
     ],
     "notes": [
-     "The saved account codes arrive after the next update. A trial balance will match on names until then."
+     "Xero 090 \"Business Bank Account\" → your 1500 (merged onto the ledger you already had)."
     ],
     "source_code_written": false,
     "proof": {
@@ -5752,9 +5690,9 @@
     "import_id": null,
     "entry": {
      "entry_no": "JV/2026-27/000002",
-     "entry_id": "00000000-0000-4000-8000-000000000253",
+     "entry_id": "00000000-0000-4000-8000-000000000257",
      "posting_date": "2026-10-01",
-     "suspense_minor": -570000,
+     "suspense_minor": -350000,
      "duplicate": false
     }
    },
@@ -5777,11 +5715,11 @@
     "code": "BOOKS_REFUSED",
     "detail": "The trial balance does not balance: debits A$15,230.50, credits A$12,000.00 — the difference is A$3,230.50. Export it again as at the move date, with every account.",
     "hint": "Fix what the sentence says and try again.",
+    "request_id": null,
     "fix": {
      "action": "fix-field",
-     "label": "Fix what the message names"
-    },
-    "request_id": null
+     "label": "Fix what the sentence says"
+    }
    },
    "optional": []
   },
@@ -5897,7 +5835,7 @@
     },
     "refusal": null,
     "notes": [
-     "Suspense will hold A$5,700.00 debit. A$2,200.00 debit of it clears when the open invoices and bills are moved in. This stays until you move it: Unknown Ledger A$3,500.00 debit (not moved in). Add the ledger under Shop ledgers, then move the amount from Suspense to it with a journal."
+     "The profit and loss lines of the file (A$3,500.00 credit) were rolled into Retained earnings, not opened as lines of their own."
     ],
     "country": {
      "shop": "AU",
@@ -5912,22 +5850,24 @@
       "action": "merge",
       "why": "A ledger named \"Business bank account\" exists (1500) — keeps Xero code 090.",
       "data": {
-       "account_id": "00000000-0000-4000-8000-000000000180",
+       "account_id": "00000000-0000-4000-8000-000000000181",
        "code": "1500",
        "source_code": "090",
        "source_tax_code": "not_reported",
        "note": "default tax BAS Excluded = no GST and not reported — kept on the ledger",
        "name": "Business Savings Account",
        "group_code": "G1500",
-       "group_id": "00000000-0000-4000-8000-000000000153",
+       "group_id": "00000000-0000-4000-8000-000000000154",
        "group_name": "Bank Accounts",
+       "ref": "091",
        "candidates": [
         {
          "code": "1400",
          "name": "Cash on hand"
         }
        ],
-       "suggest": "6090",
+       "suggest": null,
+       "choices": null,
        "rec": {
         "name": "Coffee beans 1kg",
         "code": "BEANS1",
@@ -5944,6 +5884,9 @@
        ],
        "dr_minor": 1523050,
        "cr_minor": 0,
+       "unnamed_side": "debtors",
+       "unnamed_new": true,
+       "rolled_minor": -1200000,
        "unmoved_minor": 350000
       },
       "code": "tax_code"
@@ -5962,8 +5905,8 @@
      "cr_minor": 4063050
     },
     "control": {
-     "debtors_minor": 440000,
-     "creditors_minor": -220000
+     "debtors_minor": 0,
+     "creditors_minor": 0
     }
    },
    "optional": [
@@ -5971,6 +5914,7 @@
     "rows[].code",
     "rows[].data.account_id",
     "rows[].data.candidates",
+    "rows[].data.choices",
     "rows[].data.code",
     "rows[].data.cr_minor",
     "rows[].data.dr_minor",
@@ -5981,9 +5925,14 @@
     "rows[].data.note",
     "rows[].data.notes",
     "rows[].data.rec",
+    "rows[].data.ref",
+    "rows[].data.rolled_minor",
     "rows[].data.source_code",
+    "rows[].data.source_tax_code",
     "rows[].data.suggest",
     "rows[].data.unmoved_minor",
+    "rows[].data.unnamed_new",
+    "rows[].data.unnamed_side",
     "tax_codes",
     "totals"
    ],
@@ -6013,13 +5962,13 @@
    "example": {
     "ok": true,
     "payment": {
-     "payment_id": "00000000-0000-4000-8000-000000000128",
+     "payment_id": "00000000-0000-4000-8000-000000000129",
      "status": "recorded",
      "duplicate": false
     },
     "posted": {
      "ok": true,
-     "entry_id": "00000000-0000-4000-8000-000000000129",
+     "entry_id": "00000000-0000-4000-8000-000000000130",
      "entry_no": "PY/2026-27/000001",
      "posting_date": "2026-10-12",
      "doc_date": "2026-10-12",
@@ -6040,7 +5989,7 @@
      "allocated_minor": 20000
     },
     "outcome": {
-     "words": "Paid ₹200 by bank to Kumar Traders. Settled 1 bill (₹200).",
+     "words": "Paid ₹200.00 by bank to Kumar Traders. Settled 1 bill (₹200.00).",
      "settled": [
       {
        "against_ref": "c0000000-0000-4000-8000-00000000000b",
@@ -6051,10 +6000,10 @@
      "applied_minor": 20000,
      "on_account_minor": 0,
      "balance_minor": -39000,
-     "balance_words": "you owe ₹390"
+     "balance_words": "you owe ₹390.00"
     },
     "advice": {
-     "payment_id": "00000000-0000-4000-8000-000000000128",
+     "payment_id": "00000000-0000-4000-8000-000000000129",
      "party": {
       "party_id": "33333333-3333-4333-8333-333333333333",
       "name": "Kumar Traders",
@@ -6077,7 +6026,7 @@
        "say": "Kumar Traders is on ChitBridge — send the advice instead."
       }
      },
-     "words": "Mayur Bhavan paid you ₹200 by bank on 12 Oct 2026 for bill c0000000-0000-4000-8000-00000000000b (₹200).",
+     "words": "Mayur Bhavan paid you ₹200.00 by bank on 12 Oct 2026 for bill with no number (₹200.00).",
      "body": {
       "recipients": [
        {
@@ -6087,10 +6036,10 @@
       ],
       "purpose": "general",
       "manual_subject": "Payment advice PY/2026-27/000001",
-      "client_ref": "advice:pay:00000000-0000-4000-8000-000000000128",
+      "client_ref": "advice:pay:00000000-0000-4000-8000-000000000129",
       "line_items": [
        {
-        "particulars": "Bill c0000000-0000-4000-8000-00000000000b",
+        "particulars": "Bill with no number",
         "quantity": 1,
         "unit": "bill",
         "price": 200,
@@ -6107,7 +6056,7 @@
        "currency": "INR",
        "payment_advice": {
         "action": "paid",
-        "adviser_payment_id": "00000000-0000-4000-8000-000000000128",
+        "adviser_payment_id": "00000000-0000-4000-8000-000000000129",
         "adviser_entry_no": "PY/2026-27/000001",
         "amount": 200,
         "amount_minor": 20000,
@@ -6120,14 +6069,14 @@
         "on_account_minor": 0,
         "collected_by": null,
         "reverses_advice_chit_id": null,
-        "words": "Mayur Bhavan paid you ₹200 by bank on 12 Oct 2026 for bill c0000000-0000-4000-8000-00000000000b (₹200)."
+        "words": "Mayur Bhavan paid you ₹200.00 by bank on 12 Oct 2026 for bill with no number (₹200.00)."
        }
       }
      },
      "share": {
-      "text": "Mayur Bhavan received ₹10 cash from you on 12 Oct 2026 · ₹10 as an advance.",
-      "wa": "https://wa.me/?text=Mayur%20Bhavan%20received%20%E2%82%B910%20cash%20from%20you%20on%2012%20Oct%202026%20%C2%B7%20%E2%82%B910%20as%20an%20advance.",
-      "mailto": "mailto:?subject=Payment%20advice%20RV%2F2026-27%2F000001%20%E2%80%94%20Mayur%20Bhavan&body=Mayur%20Bhavan%20received%20%E2%82%B910%20cash%20from%20you%20on%2012%20Oct%202026%20%C2%B7%20%E2%82%B910%20as%20an%20advance."
+      "text": "Mayur Bhavan received ₹10.00 cash from you on 12 Oct 2026 · ₹10.00 as an advance.",
+      "wa": "https://wa.me/?text=Mayur%20Bhavan%20received%20%E2%82%B910.00%20cash%20from%20you%20on%2012%20Oct%202026%20%C2%B7%20%E2%82%B910.00%20as%20an%20advance.",
+      "mailto": "mailto:?subject=Payment%20advice%20RV%2F2026-27%2F000001%20%E2%80%94%20Mayur%20Bhavan&body=Mayur%20Bhavan%20received%20%E2%82%B910.00%20cash%20from%20you%20on%2012%20Oct%202026%20%C2%B7%20%E2%82%B910.00%20as%20an%20advance."
      }
     }
    },
@@ -6143,26 +6092,26 @@
    "note": "M26 (api #57) - a duplicate-rule warning not named in acknowledge[]; nothing is written.",
    "example": {
     "error": "More than is owed",
-    "message": "More than is owed by ₹3,820. ₹5,000 is more than the ₹1,180 open — ₹3,820 would be kept as an advance from Ravi Stores. Keep ₹3,820 as an advance?",
+    "message": "More than is owed by ₹3,820.00. ₹5,000.00 is more than the ₹1,180.00 open — ₹3,820.00 would be kept as an advance from Ravi Stores. Keep ₹3,820.00 as an advance?",
     "warnings": [
      {
       "code": "excess",
       "over_minor": 382000,
-      "over_words": "₹3,820",
-      "words": "₹5,000 is more than the ₹1,180 open — ₹3,820 would be kept as an advance from Ravi Stores."
+      "over_words": "₹3,820.00",
+      "words": "₹5,000.00 is more than the ₹1,180.00 open — ₹3,820.00 would be kept as an advance from Ravi Stores."
      }
     ],
     "type": "https://chitbridge.com/problems/already_paid",
     "title": "Already paid",
     "status": 409,
     "code": "ALREADY_PAID",
-    "detail": "More than is owed by ₹3,820. ₹5,000 is more than the ₹1,180 open — ₹3,820 would be kept as an advance from Ravi Stores. Keep ₹3,820 as an advance?",
+    "detail": "More than is owed by ₹3,820.00. ₹5,000.00 is more than the ₹1,180.00 open — ₹3,820.00 would be kept as an advance from Ravi Stores. Keep ₹3,820.00 as an advance?",
     "hint": "Check the list, then confirm if it is really a new one.",
+    "request_id": null,
     "fix": {
      "action": "open-blocker",
-     "label": "Open the item that blocks"
-    },
-    "request_id": null
+     "label": "Check the list of payments"
+    }
    },
    "optional": []
   },
@@ -6178,12 +6127,12 @@
     "status": 409,
     "detail": "That month is locked. Open it again (with a reason) to record this.",
     "hint": "Use a date in an open month, or ask the owner to unlock it.",
+    "request_id": null,
     "fix": {
      "action": "ask-owner",
      "who": "owner",
      "label": "Ask the owner for access"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -6214,7 +6163,7 @@
     "skipped": [],
     "why": null,
     "warnings": [],
-    "words": "₹200 settles 1 bill"
+    "words": "₹200.00 settles 1 bill"
    },
    "optional": []
   },
@@ -6235,7 +6184,6 @@
    "example": {
     "ok": true,
     "kind": "expense",
-    "payee_id": null,
     "voucher": {
      "series": "MJ",
      "type": "Payment"
@@ -6258,6 +6206,7 @@
     },
     "credit": null,
     "bill": null,
+    "payee_id": null,
     "flags": [],
     "refusals": [
      "What happened? expense, other_income, tax_payment, capital, drawings, staff_advance, advance_recovered, debit_note, contra, journal."
@@ -6267,7 +6216,8 @@
     "duplicate": null
    },
    "optional": [
-    "lines[].party"
+    "lines[].party",
+    "payee_id"
    ],
    "also_optional": [
     "lines[].party",
@@ -6308,16 +6258,16 @@
    "example": {
     "posted": {
      "kind": "expense",
-     "payee_id": null,
      "ok": true,
-     "entry_id": "00000000-0000-4000-8000-000000000135",
+     "entry_id": "00000000-0000-4000-8000-000000000136",
      "entry_no": "MJ/2027-28/000002",
      "posting_date": "2027-04-01",
      "doc_date": "2027-04-01",
      "moved": false,
      "lines": 2,
      "items": 0,
-     "note": null
+     "note": null,
+     "payee_id": null
     },
     "template": {
      "entity": "11111111-1111-4111-8111-111111111111",
@@ -6341,7 +6291,9 @@
     },
     "date": "2027-04-01"
    },
-   "optional": [],
+   "optional": [
+    "posted.payee_id"
+   ],
    "also_optional": [
     "posted.payee_id"
    ],
@@ -6399,11 +6351,11 @@
     "code": "YEAR_CLOSE_REFUSED",
     "detail": "Every month must be locked before the year closes — still open: 2026-04, 2026-05, 2026-06, 2026-07, 2026-08, 2026-11, 2026-12, 2027-01, 2027-02, 2027-03.",
     "hint": "Read the reasons shown and fix each one.",
+    "request_id": null,
     "fix": {
      "action": "fix-field",
      "label": "Fix each reason shown"
-    },
-    "request_id": null
+    }
    },
    "optional": [
     "refusals[].code",
@@ -6423,8 +6375,8 @@
     "locked": 13,
     "opening": {
      "rows": 11,
-     "retained_minor": 2200000,
-     "profit_minor": 2200000,
+     "retained_minor": 1320000,
+     "profit_minor": 1320000,
      "balanced": true
     },
     "warnings": [],
@@ -6450,13 +6402,13 @@
      "party_name": "Name of 0002",
      "party_listed": true,
      "what": "Ring about the quote",
-     "due_at": "2026-11-28T13:12:32.448Z",
-     "due_day": "2026-11-28",
+     "due_at": "2026-12-18T15:49:36.274Z",
+     "due_day": "2026-12-18",
      "assignee_user_id": "E1",
      "assignee_name": "Who E1",
      "source": "manual",
      "done_at": null,
-     "created_at": "2026-11-29T13:12:32.449Z",
+     "created_at": "2026-12-19T15:49:36.279Z",
      "late": true,
      "today": false,
      "bucket": "late"
@@ -6475,11 +6427,11 @@
     "status": 503,
     "detail": "Follow-ups and call notes arrive after the next update. Nothing was saved; write it down and add it after the update.",
     "hint": "Try again after the next update.",
+    "request_id": null,
     "fix": {
      "none": true,
      "label": "Tell support the code"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -6504,11 +6456,11 @@
     "status": 400,
     "detail": "Name the group: up to 40 letters, digits, spaces, - & /.",
     "hint": "Check the name and try again.",
+    "request_id": null,
     "fix": {
      "action": "fix-field",
      "label": "Check the name and try again"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -6523,11 +6475,11 @@
     "status": 503,
     "detail": "Lead stages arrive after the next update.",
     "hint": "Try again after the next update.",
+    "request_id": null,
     "fix": {
      "none": true,
      "label": "Tell support the code"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -6613,11 +6565,11 @@
     "status": 400,
     "detail": "Import up to 500 leads at a time. Split the file.",
     "hint": "Send fewer, or make a smaller group.",
+    "request_id": null,
     "fix": {
      "action": "fix-field",
-     "label": "Fix what the message names"
-    },
-    "request_id": null
+     "label": "Send fewer at a time"
+    }
    },
    "optional": []
   },
@@ -6630,9 +6582,9 @@
      "kind": "call",
      "direction": "out",
      "body": "Rang about the rate",
-     "at": "2026-11-29T13:12:32.447Z",
+     "at": "2026-12-19T15:49:36.273Z",
      "by_user_id": "E1",
-     "created_at": "2026-11-29T13:12:32.447Z"
+     "created_at": "2026-12-19T15:49:36.273Z"
     }
    },
    "optional": []
@@ -6647,9 +6599,9 @@
      "kind": "call",
      "direction": "out",
      "body": "Demo booked",
-     "at": "2026-11-29T13:12:32.480Z",
+     "at": "2026-12-19T15:49:36.421Z",
      "by_user_id": "E1",
-     "created_at": "2026-11-29T13:12:32.480Z"
+     "created_at": "2026-12-19T15:49:36.421Z"
     },
     "followup": {
      "followup_id": "00000000-0000-4000-8000-000000000005",
@@ -6658,13 +6610,13 @@
      "party_name": "Name of 0012",
      "party_listed": true,
      "what": "Demo",
-     "due_at": "2026-12-02T00:00:00.000Z",
-     "due_day": "2026-12-02",
+     "due_at": "2026-12-21T18:30:00.000Z",
+     "due_day": "2026-12-22",
      "assignee_user_id": "E1",
      "assignee_name": "Who E1",
      "source": "interaction",
      "done_at": null,
-     "created_at": "2026-11-29T13:12:32.481Z",
+     "created_at": "2026-12-19T15:49:36.422Z",
      "late": false,
      "today": false,
      "bucket": "week"
@@ -6688,11 +6640,11 @@
     "status": 400,
     "detail": "Pick what happened on the call.",
     "hint": "Tap one of the outcome buttons.",
+    "request_id": null,
     "fix": {
      "action": "fix-field",
      "label": "Tap an outcome button"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -6707,11 +6659,11 @@
     "status": 503,
     "detail": "Lead stages arrive after the next update.",
     "hint": "Try again after the next update.",
+    "request_id": null,
     "fix": {
      "none": true,
      "label": "Tell support the code"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -6738,11 +6690,11 @@
     "status": 404,
     "detail": "Not one of your leads.",
     "hint": "Check the address or the name and try again.",
+    "request_id": null,
     "fix": {
      "action": "refresh",
      "label": "Reload the list"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -6750,7 +6702,7 @@
    "status": 200,
    "example": {
     "key": "group:VIP",
-    "send_ref": "2d19315f-6014-4461-b1d6-c2e080ce17bc",
+    "send_ref": "c2271baa-f9d5-4ca7-89d5-6283963e115a",
     "dry": true,
     "channel": "whatsapp",
     "purpose": "marketing",
@@ -6794,11 +6746,11 @@
     "status": 400,
     "detail": "That is not a segment or a group.",
     "hint": "Pick one from the list.",
+    "request_id": null,
     "fix": {
      "action": "fix-field",
      "label": "Pick one from the list"
-    },
-    "request_id": null
+    }
    },
    "optional": []
   },
@@ -7879,7 +7831,7 @@
     "currency": "INR",
     "pack": {
      "id": "IN",
-     "version": "1.1.1",
+     "version": "1.1.4",
      "code": null,
      "why": null
     },

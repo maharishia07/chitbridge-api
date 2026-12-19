@@ -2,12 +2,12 @@
 /**
  * till-shippable.test.cjs — WHAT THE INSTALLABLE TILL CARRIES, MEASURED AGAINST THE PAGE ITSELF.
  *
- * Athi, 2026-09-19: *"the back office is not usable by any common man… the till is the best thing we came up
+ * The owner, 2026-09-19: *"the back office is not usable by any common man… the till is the best thing we came up
  * with which people can understand. if we can keep the till as an installable application which can use the
  * local database as its own data, the people may start using it… any module which are completely independent
  * of db and if that can be used here, we can bring it."*
  *
- * ⭐⭐ THE RULE IS NOT NEW. engine-boundary.test.js, from Athi's question of 2026-08-04, defines TIER A · PURE
+ * ⭐⭐ THE RULE IS NOT NEW. engine-boundary.test.js, from the owner's question of 2026-08-04, defines TIER A · PURE
  * as *"zero dependencies. Liftable as FILES into any Node project, today"* — and **liftable as files, today**
  * is exactly **can go in the installable till**. That file protects ten curated modules; this one protects the
  * fourteen the counter actually loads.

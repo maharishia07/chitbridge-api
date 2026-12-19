@@ -1,5 +1,5 @@
 /**
- * tests/ctr-211-send-recheck.test.cjs — CTR-211 (Athi 8 Nov 2026): AT SEND THE SERVER COMPARES WHAT THE ENGINE ALREADY WROTE TWICE, AND REFUSES A DISAGREEMENT.
+ * tests/ctr-211-send-recheck.test.cjs — CTR-211 (the owner 8 Nov 2026): AT SEND THE SERVER COMPARES WHAT THE ENGINE ALREADY WROTE TWICE, AND REFUSES A DISAGREEMENT.
  * Compute once, in the engine; the send only READS. The carried invoice holds the bridge (_cb.bridge.steps: taxable, round_off, total) and the figures
  * (ValDtls: AssVal, RndOffAmt, TotInvVal) — the same engine answer in two places. A pair that disagrees means a FAULT (not a judgement):
  * 409 MONEY_UNBALANCED naming the pair and both values, nothing stored, ONE service ticket (lib/money-check.raisePair → raiseticket, audience platform),

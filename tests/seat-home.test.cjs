@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * seat-home.test.cjs — UX-221 guard: what GET /me tells Home to hide (lib/seat-abilities seatOf) must agree with the gates (Athi 27 Nov: one source; the menu hides by the SAME answers the routes give).
+ * seat-home.test.cjs — UX-221 guard: what GET /me tells Home to hide (lib/seat-abilities seatOf) must agree with the gates (the owner 27 Nov: one source; the menu hides by the SAME answers the routes give).
  *
  * OWNS      for the owner, accountant, counter and viewer seats of tools/seat-matrix.cjs: seat.money = the books' moneyReader gate answer; seat.owner = the owner gate; the Counter staff seat leads with the till and draws only its own entries.
  * CALLED BY scripts/guards-list-1.cjs

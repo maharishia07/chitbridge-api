@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/practice-profit-tile.realstack.cjs - laneProfitTile1211 (Athi 11 Dec 2026: the firm's practice PROFIT tile reads the SAME profit as the P&L).
+ * tests/practice-profit-tile.realstack.cjs - laneProfitTile1211 (the owner 11 Dec 2026: the firm's practice PROFIT tile reads the SAME profit as the P&L).
  * On REAL Postgres as cb_app (RLS on): the practice statement's profit_quarter_minor against HAND figures, on shops that plant what the P&L counts differently from a nature-only sum:
  *   A  income 10,000 (Revenue) · expense 3,000 (Other expenses) · an ASSET-natured account on the P&L line "Cost of sales" 2,000  → the P&L profit is 5,000 (the engine counts every non-income account on a pl line);
  *      the old nature='expense' sum said 7,000.

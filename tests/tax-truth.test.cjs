@@ -1,6 +1,6 @@
 /**
  * tests/tax-truth.test.cjs — ONE INVOICE, EVERYWHERE: one counter bill read SIX ways, every figure equal to the paisa
- * (docs/tasks/TAX-TRUTH-2026-10-02.md · docs/tasks/CLOUD-TASK-tax-truth.md; Athi, 2026-10-02: "the computation should happen
+ * (docs/tasks/TAX-TRUTH-2026-10-02.md · docs/tasks/CLOUD-TASK-tax-truth.md; the owner, 2026-10-02: "the computation should happen
  * in only one place like billing, rest all the places the value has to only read, no recomputation … recomputation can be
  * done, but cannot rewrite what has been already wrote").
  *

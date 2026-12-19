@@ -1,7 +1,7 @@
 /**
  * tests/me-include.test.cjs — `/entities/me?include=` is the profile's ONE round trip.
  *
- * Athi, 2026-08-21: *"why do we need a round trip, can't the js send all the required information in one shot?
+ * The owner, 2026-08-21: *"why do we need a round trip, can't the js send all the required information in one shot?
  * We have built most of the stuff as lazy load, and for each lazy load if we have to do a round trip, that will
  * feel like waiting forever."*
  *

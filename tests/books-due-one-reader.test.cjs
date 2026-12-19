@@ -1,6 +1,6 @@
 // @guard
 /**
- * books-due-one-reader.test.cjs — ACC-412 (Athi 30 Nov): ONE due-date reader (books-engines.dueOf). A bill with no terms is due on its bill date, flagged no_terms, never "not yet due".
+ * books-due-one-reader.test.cjs — ACC-412 (the owner 30 Nov): ONE due-date reader (books-engines.dueOf). A bill with no terms is due on its bill date, flagged no_terms, never "not yet due".
  * Hostile fixture first: ONE payable (218.00, no terms, bill date 8 Jul, no due_date key at all) drives datedSide, bandMap, followUp, billBands and the Payables view; all must agree.
  * Hand figures (A$ minor, asOf 2026-11-25): payable 21,800 due 2026-07-08 (140 days late: Jul 8->Nov 25 = 23+31+30+31+25 = 140) = overdue, counted TODAY;
  * earlier BAS overdue 24,650 counted TODAY (its own series item); opening 50,000 -> today's close 50,000 - 21,800 - 24,650 = 3,550 = the lowest. Run: node tests/books-due-one-reader.test.cjs

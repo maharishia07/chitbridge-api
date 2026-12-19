@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/money-no-arithmetic.test.cjs — "IT CANNOT COMPUTE, THE COMPUTE ENGINE DOES IT, AFTERWARDS EVERYTHING IS DATA" (ACC-206, Athi 2026-10-30).
+ * tests/money-no-arithmetic.test.cjs — "IT CANNOT COMPUTE, THE COMPUTE ENGINE DOES IT, AFTERWARDS EVERYTHING IS DATA" (ACC-206, the owner 2026-10-30).
  *
  * OWNS      the scan that keeps money arithmetic out of the files that carry money from the engine to the chit: lib/send-money.js, lib/money-check.js,
  *           lib/chit-proposal.js (the change order, RAIL-106) and every send step of routes/chits.js (async function send…). A sum, a difference, a product,

@@ -1,7 +1,7 @@
 'use strict';
 // Regression — CATALOGUE VISIBILITY (b114).
 //
-// Athi's access model: a public catalogue is open to the world — the visitor may be a person, another store, or a
+// The owner's access model: a public catalogue is open to the world — the visitor may be a person, another store, or a
 // network peer, and the requester's TYPE is irrelevant; only the OWNER's setting is. A private entity is closed to
 // all of them.
 //

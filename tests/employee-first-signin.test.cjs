@@ -1,5 +1,5 @@
 /**
- * tests/employee-first-signin.test.cjs — Athi's case, 2026-10-08 (production, unsealed, DEV_OTP armed):
+ * tests/employee-first-signin.test.cjs — the owner's case, 2026-10-08 (production, unsealed, DEV_OTP armed):
  * an EMPLOYEE's first sign-in with the first-time code must end SIGNED IN and ASKED TO SET A PIN, on every door;
  * the PIN must then work. A sealed environment never accepts the fixed code.
  *

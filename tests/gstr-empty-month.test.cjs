@@ -1,6 +1,6 @@
 // @guard
 /**
- * gstr-empty-month.test.cjs - DW-01b (Athi's walk, 4 Dec 2026): Finance > Returns said "Could not read this month." on an empty month. What the api does is decided here, both directions.
+ * gstr-empty-month.test.cjs - DW-01b (the owner's walk, 4 Dec 2026): Finance > Returns said "Could not read this month." on an empty month. What the api does is decided here, both directions.
  * RULE (the GST offline tool accepts a NIL return; a return is refused only for a SHOP FACT, never because the month is empty):
  *   a registered India shop (15-character GSTIN, regular) with NO bills in the month -> GSTR-3B and GSTR-1 are built, every figure 0 (nothing to pay, nothing to file but the nil return);
  *   a shop with no usable GSTIN, a shop outside India, a composition shop -> { ok: false, why } in words (GET /api/tax/gstr answers 422 GSTR_REFUSED with that sentence, its register hint and the code), empty month or not.

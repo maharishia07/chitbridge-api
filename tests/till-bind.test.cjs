@@ -1,6 +1,6 @@
 'use strict';
 /**
- * till-bind.test.cjs — the counter follows the shop signed in now; only a FIXED counter holds a lock (Athi 21 Nov).
+ * till-bind.test.cjs — the counter follows the shop signed in now; only a FIXED counter holds a lock (the owner 21 Nov).
  * SPEC-counter-identity G1. Lifts the page's own functions into a sandbox and drives them — no DB, no network.
  *   T1 signed in to B on a device last used for A (a person for A, or a key for A not set up as fixed) -> the hand-over to B is offered
  *   T2 A's unsent sale is parked: B reads its own store only, and the one-line notice shows

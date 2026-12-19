@@ -1,7 +1,7 @@
 // @type: unit
 // @guard
 /**
- * firm-declaration.test.cjs — W3-04 (Athi, 4 Dec 2026: "add the firm option at sign-up"): a firm that DECLARES itself at sign-up is a firm.
+ * firm-declaration.test.cjs — W3-04 (the owner, 4 Dec 2026: "add the firm option at sign-up"): a firm that DECLARES itself at sign-up is a firm.
  * OWNS      govresolve.FIRM_VERTICAL / declaresFirmSql (the one declaration test) · lib/people firmSql + ownTradeSql carrying it · setupReady('practice') · verticalFrom of the firm setup
  * CALLED BY scripts/guards.cjs (GUARDS) · CI guards job.
  * FLOW      pure text and pure functions: the SQL fragments ──▶ the one declared clause, once; the grant clause stays (the data rule still makes a firm); the declaration grants nothing (only words-and-landing files read it)

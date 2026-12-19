@@ -1,5 +1,5 @@
 /**
- * books-yearclose-reopen.test.cjs — YEARCLOSE (Athi 20 Nov 2026, accepted recommendation, leader practice): the ONE lock date, through real Express over the in-memory ledger.
+ * books-yearclose-reopen.test.cjs — YEARCLOSE (the owner 20 Nov 2026, accepted recommendation, leader practice): the ONE lock date, through real Express over the in-memory ledger.
  *   1 · closing a later year while an older one is open is refused — last year included (previous_year_open)
  *   2 · reopen: owner only (a firm/staff identity gets 403), a reason is required, only the NEWEST closed year; logged; posting opens again; close again leaves the carried totals as they were (two carried totals compared)
  *   3 · a correction of a closed year that lands in the open year says "Prior-period correction (FY …)" on the entry (the Day book line reads the same narration)

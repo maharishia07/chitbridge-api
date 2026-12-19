@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * tools/baseline-from-snapshot.cjs — builds migrations/000_baseline_2026-10-21.sql out of production's own schema dump (DB-3, Athi 21 Oct 2026).
+ * tools/baseline-from-snapshot.cjs — builds migrations/000_baseline_2026-10-21.sql out of production's own schema dump (DB-3, the owner 21 Oct 2026).
  *
  *   node tools/baseline-from-snapshot.cjs --snapshot <pg_dump --schema-only --no-owner -n public> --ops <pg_dump -s -n ops>
  *        --metrics <pg_dump -s -n metrics> --data <pg_dump -a --column-inserts of the seeded tables> --out migrations/000_baseline_2026-10-21.sql

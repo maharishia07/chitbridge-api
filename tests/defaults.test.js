@@ -2,7 +2,7 @@
 /**
  * defaults.test.js — the catalogue declares it, a row overrides it, and we know which answered.
  *
- * Athi, 2026-09-02: *"that has to be like availability, system defined, but the business can change it"* and, on
+ * The owner, 2026-09-02: *"that has to be like availability, system defined, but the business can change it"* and, on
  * which of them earns a column: *"unit yes, pricing model rarely, offers never."*
  *
  * ⚠️ THE TWO TESTS THAT MATTER MOST ARE THE ONES ABOUT BLANK AND ABOUT MUTATION. Both are silent failures: one

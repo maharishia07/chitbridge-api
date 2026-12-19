@@ -8,8 +8,8 @@
  *   0 CONTROL  an ordinary counter sale as a CHIT (POST /api/chits/send, billed 20 Oct, one line gross 1,180.00 at 18%, walk-in)
  *   A  typed invoice TYP-A to a customer WITH a GSTIN (kind sale_invoice, 8 Oct, gross 11,800.00 included)
  *   B  typed invoice TYP-B to a customer with NO GSTIN (kind sale_invoice, 9 Oct, gross 2,360.00 included)
- *   C  a bank sale with GST (kind bank_sale, 12 Oct, net 3,000.00, tax 540.00 as heads 270.00 + 270.00): the door REFUSES it in India (books-bank-tax.js :287); PR 1 does not open it (Athi Q3: only with the reader that counts it)
- *   D  bank income with GST sent WITHOUT a rate (kind other_income, 14 Oct, net 1,500.00, tax 270.00 as heads 135.00 + 135.00): PR 2 (Athi 14 Dec, rule 2): the door ASKS the rate and posts nothing (counted with its rate: tests/in-bank-income-return.realstack.cjs)
+ *   C  a bank sale with GST (kind bank_sale, 12 Oct, net 3,000.00, tax 540.00 as heads 270.00 + 270.00): the door REFUSES it in India (books-bank-tax.js :287); PR 1 does not open it (the owner Q3: only with the reader that counts it)
+ *   D  bank income with GST sent WITHOUT a rate (kind other_income, 14 Oct, net 1,500.00, tax 270.00 as heads 135.00 + 135.00): PR 2 (the owner 14 Dec, rule 2): the door ASKS the rate and posts nothing (counted with its rate: tests/in-bank-income-return.realstack.cjs)
  *   E  a credit note against A, in a LATER month (the entry's own reversal door, 5 Nov, the whole of A): NOT counted in PR 1, NAMED in November; October keeps A as it was filed
  * HAND FIGURES (taxable = gross x 100 / 118, tax = gross - taxable, split in two equal halves; rupees)
  *   doc        taxable    CGST     SGST   in the return

@@ -2,7 +2,7 @@
 'use strict';
 /* tools/api-resign-moves.cjs — re-signs, by tool, only the routes whose hash moved while the code did not (D1, batch 1130)
  * OWNER     cb-api
- * OWNS      D1 of batch 1130 (Athi 25 Nov 2026): re-sign, by tool, ONLY the routes whose hash moved while the code did not: the handler is the same text
+ * OWNS      D1 of batch 1130 (the owner 25 Nov 2026): re-sign, by tool, ONLY the routes whose hash moved while the code did not: the handler is the same text
  *           in another place (or tidied in one of the ways tools/move-proof.cjs proves), the validation chain and the OpenAPI operation are byte-equal, and
  *           all 13 machine columns pass on the head register. Everything else is printed as "for a human" with the first difference, and is never touched.
  * CALLED BY cb-api, once, before a fold or a batch re-sign · tools/api-ratchet.cjs prints this tool's command when a changed route is partial (D3).

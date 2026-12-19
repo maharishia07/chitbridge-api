@@ -2,7 +2,7 @@
 // CTRY-94: an Indian seller says so — the engines no longer read India when no country is said.
  * tax-slab.test.js — the product answers, else its category, else the catalogue, and we know which.
  *
- * Athi, 2026-09-03: *"in india tax is not simple, each product has different tax criteria, so it has to be
+ * The owner, 2026-09-03: *"in india tax is not simple, each product has different tax criteria, so it has to be
  * product specific, but there are slabs, so define slab and attach the slab to the product."*
  *
  * ⭐ THESE ASSERT WHAT THE RULE ANSWERS, NOT WHICH FUNCTION IT CALLS — the lesson from isMatchable, where three

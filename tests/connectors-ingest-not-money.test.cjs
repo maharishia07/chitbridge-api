@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @type: contract
 /**
- * connectors-ingest-not-money.test.cjs — POST /api/connectors/ingest is a device reading, not a money write (Athi 12 Nov 2026, DECISIONS.md).
+ * connectors-ingest-not-money.test.cjs — POST /api/connectors/ingest is a device reading, not a money write (the owner 12 Nov 2026, DECISIONS.md).
  *
  * OWNS      the proof that docs/contracts/api-hardening-scope.json lists the route in money_reviewed_not (with its reason) and not in money_writes, so S36 idempotent_money_write does not apply to it.
  * CALLED BY scripts/guards.cjs · CI. No database, no network: reads one JSON file and the route file.

@@ -1,5 +1,5 @@
 /**
- * speech.test.js — THE SEAM, NOT THE VENDOR (2026-09-08). Athi: *"can't we use other services like whisper?"* then *"build the seam
+ * speech.test.js — THE SEAM, NOT THE VENDOR (2026-09-08). the owner: *"can't we use other services like whisper?"* then *"build the seam
  * with whisper behind it, I'll test the accuracy."*
  *
  * The accuracy is his to judge, with his own voice. What is testable here is everything AROUND the provider — the parts that would

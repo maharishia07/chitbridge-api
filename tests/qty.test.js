@@ -2,7 +2,7 @@
 /**
  * qty.test.js — MAGNITUDE, RUN WITH NO BROWSER ([TILL-186]).
  *
- * Athi: *"no data should be tied tightly to the front end."*
+ * The owner: *"no data should be tied tightly to the front end."*
  *
  * The weight and volume factors were a table inside till.html. The page's own note admitted it — *"only the
  * arithmetic is here"* — and the arithmetic came with the data. This file is the proof it moved: it runs

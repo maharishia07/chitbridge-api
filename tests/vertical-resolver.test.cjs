@@ -2,7 +2,7 @@
 /**
  * vertical-resolver.test.cjs — VERT-1 · VERT-8: ONE answer to "what trade is this shop" (govresolve.verticalOf).
  *
- * Athi, 18 Oct: "each box should do its functionality without having to worry about the vertical". The five readers that each
+ * The owner, 18 Oct: "each box should do its functionality without having to worry about the vertical". The five readers that each
  * asked the trade their own way (adopt · readiness · profile · stock-from-chit · entity-header) now ask the resolver; the Price
  * Lab's starter list is picked from the same answer, so a restaurant opens on the hotel list, never the grocer's.
  * Run: node tests/vertical-resolver.test.cjs · no DB (db/index.js is stubbed), no network.

@@ -2,7 +2,7 @@
 /**
  * catalogue-blueprint.test.js — TWO TRADES, ONE AXIOM, AND A SEQUENCE THAT CANNOT COLLIDE ([TILL-107]).
  *
- * Athi, 2026-09-19: *"can we have a proper two catalogue, one for Veg Store and another one for Hotel… we have
+ * The owner, 2026-09-19: *"can we have a proper two catalogue, one for Veg Store and another one for Hotel… we have
  * many means and complexities in the world, but how do we bring the axiom out of the lot? so we can start the
  * store in no time."*
  *

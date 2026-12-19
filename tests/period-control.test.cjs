@@ -1,5 +1,5 @@
 /**
- * period-control.test.cjs — the ONE period a firm looks at (Athi 16 Nov, W14/W15/W17/W18): the year under review, each month's state, the P&L's gross profit, the trial balance at the year end.
+ * period-control.test.cjs — the ONE period a firm looks at (the owner 16 Nov, W14/W15/W17/W18): the year under review, each month's state, the P&L's gross profit, the trial balance at the year end.
  * Hand fixture (Australia, July year, shop day 16 Nov 2026), FY 2025-26, posted in dollars, answered in cents (minor units):
  *   sales  1,000.00 (10 Aug 2025) + 500.00 (12 Sep 2025) + 200.00 (5 Mar 2026) = 1,700.00 = 170000   (GST on top is not income)
  *   buying  600.00 (20 Sep 2025) + 100.00 (2 Apr 2026)                       =   700.00 =  70000   (cost of sales: role purchases)

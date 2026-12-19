@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/acc514-default-tax-truth.realstack.cjs — ACC-514: A REGISTERED INDIA SHOP'S NEW SALES INVOICE STARTS ON 18, NOT "No GST" (Athi 11 Dec, ATHI-DECISIONS 5be812249: the same rule in every country).
+ * tests/acc514-default-tax-truth.realstack.cjs — ACC-514: A REGISTERED INDIA SHOP'S NEW SALES INVOICE STARTS ON 18, NOT "No GST" (the owner 11 Dec, ATHI-DECISIONS 5be812249: the same rule in every country).
  * Rule under test (GET /api/books/events, the grid the Add-an-entry forms read; the field `tax_rate` carries the start):
  *   IN, registered, a tax number          → default "18" (the pack's standard rate), and default_needs_supplier_number true (a BILL starts on it only when the supplier's tax number is on file)
  *   IN, said NOT registered               → default "0" (No tax), no supplier-number flag

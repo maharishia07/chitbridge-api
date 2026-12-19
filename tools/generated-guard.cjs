@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * OWNS      "a feature PR does not carry what a tool derives from the code" (Athi, 11 Nov: stop the generated-file clashes between api PRs). On a feature branch
+ * OWNS      "a feature PR does not carry what a tool derives from the code" (the owner, 11 Nov: stop the generated-file clashes between api PRs). On a feature branch
  *           (CB_GENERATED=regen) the change may not touch the derived register files, the derived contract result files, or any derived key of docs/api-ratchet.json.
  *           CI regenerates them in the runner and the batch build (batch/*) regenerates them once; the strict checks on batch/* and main compare them to the code.
  * CALLED BY CI job api-standard (regen mode only) · by hand before pushing: node tools/generated-guard.cjs --base origin/develop

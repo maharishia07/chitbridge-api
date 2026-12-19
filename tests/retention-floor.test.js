@@ -1,7 +1,7 @@
 /**
  * RECEIVER-SIDE RETENTION FLOOR (backlog 11) — the guard that ships BEFORE the thing it guards.
  *
- * Found during a spoofing sweep Athi asked for: *"if there a chance to change the setting in the middle then we
+ * Found during a spoofing sweep the owner asked for: *"if there a chance to change the setting in the middle then we
  * have to guard those… otherwise spoofing will be possible."* Retention is stored PER COPY. Without a floor
  * owned by the copy's owner, "how long I keep my own records" is decided by whoever sent them.
  *
