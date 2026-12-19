@@ -402,10 +402,7 @@ const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
   X('snapshot-part-twice', 'POST /api/books/compare/snapshots', 409, { body: { snapshot_id: PARTY, part: 'tb', source: 'tally' }, patch: { store: { compareReady: async () => true, compareParts: async () => [{ part: 'tb', label: 'x', source: 'tally' }] } }, who: 'auditor' }),
   X('advice-already-recorded', 'PATCH /api/books/payments/:id', 409, { body: { advice_chit_id: PARTY }, patch: ADVICE_PATCH(true) }),
   X('advice-not-ready', 'PATCH /api/books/payments/:id', 503, { body: { advice_chit_id: PARTY }, patch: ADVICE_PATCH(false) })
-]).concat(require('./problem-books-dues-rows.cjs')(X, MOUNT, STAFF)).concat([
-  /* last on purpose: every call takes the next idempotency key and the golden replay digests those keys, so a row put earlier moves every row after it */
-  X('import-not-loaded', 'POST /api/books/move-in/import', 503, { body: { confirm: true, decisions: [{ incoming: 'ContactName', field: 'name' }], kind: 'contacts', source: 'xero', csv: 'ContactName,PhoneNumber,EmailAddress\nAsha Traders,9999,a@x.in' }, patch: { movein_apply: { world: async () => ({}), plan: () => ({ rows: [], counts: {}, notes: [] }), apply: async () => { throw Object.assign(new Error('canceling statement due to statement timeout'), { code: '57014' }); } } } })
-]);
+]).concat(require('./problem-books-dues-rows.cjs')(X, MOUNT, STAFF)).concat([X('import-not-loaded', 'POST /api/books/move-in/import', 503, { body: { confirm: true, decisions: [{ incoming: 'ContactName', field: 'name' }], kind: 'contacts', source: 'xero', csv: 'ContactName,PhoneNumber,EmailAddress\nAsha Traders,9999,a@x.in' }, patch: { movein_apply: { world: async () => ({}), plan: () => ({ rows: [], counts: {}, notes: [] }), apply: async () => { throw Object.assign(new Error('canceling statement due to statement timeout'), { code: '57014' }); } } } })]); /* the row goes last on purpose: the golden replay digests the idempotency keys, so an earlier row moves every later one */
 
 /* FIN-63: every call is its own attempt (a fresh Idempotency-Key: the money doors require one); `noKey` leaves it off to see the refusal */
 let attempts = 0;
