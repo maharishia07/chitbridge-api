@@ -29,7 +29,7 @@ const SHOP = 'bbbbbbbb-2101-4111-8111-191219121912';
   const assets = chart().find((a) => a.is_group && /non-current assets/i.test(a.name)), expenses = chart().find((a) => a.is_group && a.nature === 'expense');
   const bank = chart().find((a) => a.role === 'bank') || chart().find((a) => a.role === 'cash');
   const mystery = await X.B.addAccount(null, SHOP, { name: 'Imported Mystery', parent_id: assets.account_id, by: SHOP });
-  const journal = (n) => X.B.postEntry(X.db, SHOP, { type: 'manual', owner: true, date: '2026-11-05', currency: 'AUD', narration: 'mystery ' + n, source_ref: 'k:' + n, lines: [{ account_id: mystery.account_id, dr_minor: 100000 }, { account_id: bank.account_id, cr_minor: 100000 }], by: SHOP });
+  const journal = (n) => X.B.postEntry(X.db, SHOP, { type: 'manual', owner: true, date: '2026-11-05', currency: 'AUD', narration: 'mystery ' + n, source_ref: 'k:' + n, lines: [{ account: mystery.code, dr: 1000 }, { account: bank.code, cr: 1000 }] });
   const first = await journal(1), second = await journal(2);
   const reason = (n) => 'r'.repeat(n);
   const attempt = async (fn) => { try { return { done: await fn() }; } catch (e) { return { error: e }; } };
