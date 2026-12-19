@@ -388,8 +388,8 @@ router.get('/catalogue-mine', auth, ...contract.checked('GET /catalogue-mine'), 
 router.put('/catalogue-source', auth, ownerOnly('Only the owner can change the catalogue source.'), ...contract.checked('PUT /catalogue-source'), async (req, res) => {
   try {
     const owner = auth.entityOf(req);
-    const b = req.body || {};
-    const source_key = typeof b.source_key === 'string' && b.source_key.trim() ? b.source_key.trim() : '';
+    const sent = req.body || {};
+    const source_key = typeof sent.source_key === 'string' && sent.source_key.trim() ? sent.source_key.trim() : '';
     if (keyRefusal(source_key)) return problem(req, res, keyRefusal(source_key));
     let exists;
     try {
@@ -399,11 +399,11 @@ router.put('/catalogue-source', auth, ownerOnly('Only the owner can change the c
     }
     const refusal = sourceRefusal(exists.rows[0], owner);
     if (refusal) return problem(req, res, { status: 403, ...refusal });
-    const schema = b.schema && typeof b.schema === 'object' ? b.schema : {};
-    const items = Array.isArray(b.items) ? b.items : [];
-    const commercials_fields = Array.isArray(b.commercials_fields) ? b.commercials_fields : [];
-    const experience = b.experience && typeof b.experience === 'object' ? b.experience : {};
-    const formatting = b.formatting && typeof b.formatting === 'object' ? b.formatting : {};
+    const schema = sent.schema && typeof sent.schema === 'object' ? sent.schema : {};
+    const items = Array.isArray(sent.items) ? sent.items : [];
+    const commercials_fields = Array.isArray(sent.commercials_fields) ? sent.commercials_fields : [];
+    const experience = sent.experience && typeof sent.experience === 'object' ? sent.experience : {};
+    const formatting = sent.formatting && typeof sent.formatting === 'object' ? sent.formatting : {};
     try {
       await withEntity(owner, (bound) => bound.query(
         `INSERT INTO catalogue_source (source_key, version, for_vertical, title, collection, schema, items, commercials_fields, owner_entity_id, experience, formatting, active)
@@ -414,10 +414,10 @@ router.put('/catalogue-source', auth, ownerOnly('Only the owner can change the c
            experience=EXCLUDED.experience, formatting=EXCLUDED.formatting`,
         [
           source_key,
-          b.version || 'v1',
-          b.for_vertical || null,
-          b.title || null,
-          b.collection || null,
+          sent.version || 'v1',
+          sent.for_vertical || null,
+          sent.title || null,
+          sent.collection || null,
           JSON.stringify(schema),
           JSON.stringify(items),
           JSON.stringify(commercials_fields),

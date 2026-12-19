@@ -756,6 +756,7 @@ const ENGINE_OTHER = [
    * white-label deployment differs from ours by one environment variable. (2026-09-14)
    */
   'platformroot.js',
+  'ownerless.js', // b954: the one ownerless-seed answer (security helper, no engine rule)
   /**
    * ⭐ ENGINE. It answers WHERE AN ENTITY LIVES, which is the question a chit has to settle before a single
    * copy is written — the first step of CTP (docs/CTP-DESIGN.md §5.1). Swap this file and delivery stops being
