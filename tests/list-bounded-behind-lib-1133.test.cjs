@@ -58,6 +58,41 @@ check('statement-files: one page of kept files, 50 unasked and 200 at most (lib/
   assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 50, 200, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
+check('books-actions: one page, 25 unasked and 100 at most (R6, 19 Dec), no causes', () => {
+  const f = facts('/api/books-actions');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 25, 100, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
+check('flags: one page, 50 unasked and 200 at most (R6, 19 Dec), no causes', () => {
+  const f = facts('/api/flags');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 50, 200, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
+check('books-grants log: one page, 50 unasked and 200 at most (R6, 19 Dec), no causes', () => {
+  const f = facts('/api/books-grants/log');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 50, 200, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
+check('bank rules: one page, 200 unasked and 500 at most (R6, 19 Dec), no causes', () => {
+  const f = facts('/api/books/bank/rules');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 200, 500, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
+check('entities search: one page, 10 unasked and 20 at most (R6, 19 Dec), no causes', () => {
+  const f = facts('/api/entities/search');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 10, 20, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
+check('till invoice-lease report: one page, 20 unasked and 100 at most (R6, 19 Dec), no causes', () => {
+  const f = facts('/api/till/invoice-lease/report');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 20, 100, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
+check('work list: one page, 50 unasked and 100 at most (R6, 19 Dec), no causes', () => {
+  const f = facts('/api/work/list');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 50, 100, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
 check('a route that is NOT in the map is never called proven', () => {
   assert.strictEqual(require('../lib/list-allowance').boundedBehindLib('routes/books.js', '/api/books/not-listed'), null);
 });

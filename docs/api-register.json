@@ -5,8 +5,8 @@
   "routes": 725,
   "no_does": 2,
   "not_started": 0,
-  "partial": 0,
-  "meets": 725,
+  "partial": 8,
+  "meets": 717,
   "columns": {
    "strict_input": {
     "applies": 374,
@@ -72,7 +72,7 @@
    },
    "paged_read": {
     "applies": 83,
-    "failing": 16
+    "failing": 6
    }
   },
   "resource_cap_causes": {},
@@ -4930,7 +4930,7 @@
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
    "line": 630,
-   "hash": "332057b120ad6cb1",
+   "hash": "9d7bcde23897068a",
    "does": "Optional screen name(s) in (public) -> we read the active help questions for that screen plus the universal ones -> the list of questions and answers.",
    "errors": {
     "count": 0,
@@ -4991,7 +4991,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -5007,9 +5007,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -5020,18 +5018,19 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-19 PR#1365 paramq-api a800b5b99: diff origin/main..HEAD of routes/assist.js read for this route. PURE: SQL fragments wrapped in frag() (String(text), identical text to the bare ${}), no input schema, output shape, error code, status code or behaviour change. 13 machine columns still true.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "9d7bcde23897068a"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "app.html",
     "cap-admin.js",
@@ -5788,10 +5787,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
-     "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "default": 25,
+     "max": 100,
+     "unasked": "bounded",
+     "via": "proven behind a lib: queueAsked cuts the action queue to one page: 25 when nothing is asked, 100 at most"
     }
    },
    "human": {
@@ -6337,10 +6336,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "keyset",
-     "default": null,
+     "default": 50,
      "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "unasked": "bounded",
+     "via": "proven behind a lib: looksPage answers one page of the access log (limit + 1 rows, a cursor): 50 when nothing is asked, 200 at most"
     }
    },
    "human": {
@@ -7700,10 +7699,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
-     "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "default": 200,
+     "max": 500,
+     "unasked": "bounded",
+     "via": "proven behind a lib: Rules.read cuts the payee rules to one page: DEFAULT_PAGE 200 when nothing is asked, MAX_PAGE 500 at most"
     }
    },
    "human": {
@@ -15379,7 +15378,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -15395,9 +15394,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -15408,8 +15405,8 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
@@ -19221,7 +19218,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/combo-templates.js",
    "line": 66,
-   "hash": "d066c4975f3d38a9",
+   "hash": "93de7625239eab51",
    "does": "Optional page in -> we read the shop's saved combos, newest first -> a page of combo templates.",
    "errors": {
     "count": 0,
@@ -19285,7 +19282,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -19301,9 +19298,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -19314,18 +19309,19 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-08 PR#1012 stage2: handler read, closed key list compared with the real answer (scenes re-run, shape pruned against handler literals), 13 columns pass, answers unchanged",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "93de7625239eab51"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "combo-mode.js"
    ],
@@ -22905,10 +22901,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "none",
-     "default": null,
-     "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "default": 10,
+     "max": 20,
+     "unasked": "bounded",
+     "via": "proven behind a lib: the search answers at most MAX_LIMIT (20) matches, DEFAULT_LIMIT (10) when nothing is asked"
     }
    },
    "human": {
@@ -23947,10 +23943,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
+     "default": 50,
      "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "unasked": "bounded",
+     "via": "proven behind a lib: listAsked cuts the open flags to one page: 50 when nothing is asked, MAX_IDS (200, lib/review-mark) at most"
     }
    },
    "human": {
@@ -28581,7 +28577,7 @@
    "owner_agent": "cb-compliance",
    "file": "routes/identity-docs.js",
    "line": 141,
-   "hash": "d07dcfc2b934bf94",
+   "hash": "a894eb7ec0897345",
    "does": "Signed-in person (an owner may ask for a co-assist) -> we read the identity documents on record, showing only the masked value and the verdict -> the record.",
    "errors": {
     "count": 1,
@@ -28652,7 +28648,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -28668,9 +28664,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -28681,18 +28675,19 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as registered, no web caller broken, 13 columns pass",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "a894eb7ec0897345"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-iddocs.js"
    ],
@@ -29609,7 +29604,7 @@
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
    "line": 686,
-   "hash": "dcecf37e0cfd7057",
+   "hash": "97e040406e295ebc",
    "does": "Signed-in shop with an optional page -> we read its connectors and when each was last seen -> a page of connector status.",
    "errors": {
     "count": 0,
@@ -29671,7 +29666,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -29687,9 +29682,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -29700,18 +29693,19 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-21 batch 1124 sit/api-2026-11-21: ERR-8 adds outside (connector-state statesOf: connected/not_set_up/down with register code) to the answer; key in the output shape; additive; 13 columns true",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "97e040406e295ebc"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-admin.js",
     "cap-settings.js"
@@ -30707,7 +30701,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -30723,9 +30717,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -30736,8 +30728,8 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
@@ -32820,7 +32812,7 @@
    "owner_agent": "cb-people",
    "file": "routes/people.js",
    "line": 32,
-   "hash": "15852cb2c5a9754f",
+   "hash": "41155444cdd8014b",
    "does": "Optionally for=add in -> we read the shop's people, not removed, with their access levels, or the add-a-person view -> the list.",
    "errors": {
     "count": 0,
@@ -32886,7 +32878,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -32902,9 +32894,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -32915,18 +32905,19 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-28 batch/api-1138 re-sign, diff origin/main...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: answer rows gain sign_in_as (handle.typedForm, O4; in the closed output shape) beside user_id; additive, same 401/422/500, same owner door.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "41155444cdd8014b"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "app.html",
     "cap-books.js",
@@ -38138,7 +38129,7 @@
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
    "line": 3796,
-   "hash": "ec4ef17400bd57ae",
+   "hash": "c36694ae462b56e7",
    "does": "Optional state in -> we read the changes our own team logged (what, why, how to undo), kept with the person who raised them -> a list of changes.",
    "errors": {
     "count": 0,
@@ -38207,7 +38198,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -38223,9 +38214,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -38236,18 +38225,19 @@
      "mode": "offset",
      "default": "PAGE.findings",
      "max": "PAGE.findings",
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-14 PR#1278: rename-only, routes/testing.js AST alpha-equal to bd75bf11; register row before and after identical apart from hash; 13 columns pass",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "c36694ae462b56e7"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -38931,7 +38921,7 @@
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
    "line": 4045,
-   "hash": "c8adbe49a073843e",
+   "hash": "8c47281efda132de",
    "does": "Nothing in -> we list the releases you recorded, each with the changes it bundles, kept with their raiser -> a list of releases.",
    "errors": {
     "count": 0,
@@ -39000,7 +38990,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -39016,9 +39006,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -39029,18 +39017,19 @@
      "mode": "offset",
      "default": "PAGE.releases",
      "max": "PAGE.releases",
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-14 PR#1278: rename-only, routes/testing.js AST alpha-equal to bd75bf11; register row before and after identical apart from hash; 13 columns pass",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "8c47281efda132de"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -40696,10 +40685,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
-     "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "default": 20,
+     "max": 100,
+     "unasked": "bounded",
+     "via": "proven behind a lib: reportFor pages the leases: REPORT_LEASE_LIMIT 20 when nothing is asked, REPORT_LEASE_MAX 100 at most"
     }
    },
    "human": {
@@ -40736,7 +40725,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
    "line": 3995,
-   "hash": "4cc02b7049e1cf09",
+   "hash": "4ca749d8326ebc06",
    "does": "Optional days in, shop owner view not the counter's -> we line up what was ordered, received and charged on supplier orders, naming each difference -> the orders to match.",
    "errors": {
     "count": 0,
@@ -40801,7 +40790,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -40817,9 +40806,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -40830,18 +40817,19 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-13 OPS-351 re-sign (independent read of the diff; builder did not sign): the answer gains lines[].billed (number or null, carried from their invoice, never 0), billed_unit (only when units differ, billed then null), billed_more (only when true) and orders[].billed_unmatched (integer); verdict is differs when a line is billed above received, open or closed; all additive, no new input, status or code; FIELDS rows present; blind readers keep the quantity keys (lib/cost-view MATCH_LINE_KEEP/MATCH_KEEP, counts not money). Earlier: OPS-83 received_with_tax and money_code (hidden from blind reader); OPS-87 other-unit rule kept; register row reads 13 of 13",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "4ca749d8326ebc06"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-match.js",
     "till.html"
@@ -42792,10 +42780,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
-     "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "default": 50,
+     "max": 100,
+     "unasked": "bounded",
+     "via": "proven behind a lib: the work list is one page of the rows: PAGE_DEFAULT 50 when nothing is asked, PAGE_MAX 100 at most"
     }
    },
    "human": {

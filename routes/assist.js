@@ -650,7 +650,7 @@ router.get('/questions', ...contract.checked('GET /questions'), async (req, res)
          FROM assist_qa WHERE ${frag(where)} ORDER BY sort, id`,
       params
     );
-    res.json(Object.assign({ ok: true }, PL.pageOut('data', r.rows, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))));
+    res.json(Object.assign({ ok: true }, PL.pageOut('data', r.rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
   } catch (err) {
     log.error('assist/questions failed', { id: req.id, err: err.message });
     problem(req, res, failed(err, req, FAULTS.questions));

@@ -63,7 +63,7 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
       r.rows.filter((x) => x.identity_id),
       { owner: isOwner(req), country, firm: !!(r.rows[0] && r.rows[0].entity_firm) }
     );
-    res.json(Object.assign(view, PL.pageOut('people', view.people, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))));
+    res.json(Object.assign(view, PL.pageOut('people', view.people, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
   } catch (err) {
     problem(req, res, failed(err, req)); /* the real error is logged with the request id (safeErr, inside failed) */
   }

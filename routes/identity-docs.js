@@ -166,7 +166,7 @@ router.get('/documents', auth, ...contract.checked('GET /documents'), async (req
        WITH a stamp counts; the pending-code counterfoil (verification_ref) is never selected, so it cannot leak. */
     const documents = r.rows.map((item) => ({ ...item, verified: item.status === 'verified' && !!item.verified_at }));
     res.json(
-      Object.assign(PL.pageOut('documents', documents, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX)), {
+      Object.assign(PL.pageOut('documents', documents, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX)), {
         catalogue: schemesFor(await shopCountry(auth.entityOf(req))).map((item) => ({
           scheme: item.scheme,
           label: item.label,

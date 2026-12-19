@@ -178,7 +178,7 @@ function projectWhere(hasTable, index) {
  * ⭐ T2-PAGING (DISCIPLINES §2): every list here answers top-level `total` · `page` · `limit`, the size clamped by
  * lib/page-limit.js. Each default is the size the list answered before, so no screen reads a shorter list than it did.
  */
-const { limitOf, pageOf, pageArgs, pageOut } = require('../lib/page-limit');
+const { limitOf, pageOf, pageArgs, firstPageOf, pageOut } = require('../lib/page-limit');
 const PAGE = {
   cases: 5000,
   results: 5000,
@@ -3833,7 +3833,7 @@ router.get('/changes', auth, ...checked('GET /changes'), async (req, res) => {
     });
     const open = all.filter((item) => item.state === 'proposed' || item.state === 'reviewed');
     const list = want === 'all' ? all : want === 'open' ? open : all.filter((item) => item.state === want);
-    const answer = Object.assign(pageOut('changes', list, pageArgs(req.query, PAGE.findings, PAGE.findings)), {
+    const answer = Object.assign(pageOut('changes', list, firstPageOf(req.query, PAGE.findings, PAGE.findings)), {
       counts: { all: all.length, open: open.length, unproven: all.filter((item) => !(item.proves || []).length).length }
     });
     /* S34: every key the pager can add is named (capped and cap_note only when the caller asked past the cap); an absent one is undefined, and JSON leaves it out */
@@ -4067,7 +4067,7 @@ router.get('/releases', auth, ...checked('GET /releases'), async (req, res) => {
           cut_by: (x.rules || {}).cut_by || null,
           at: x.updated_at
         })),
-        pageArgs(req.query, PAGE.releases, PAGE.releases)
+        firstPageOf(req.query, PAGE.releases, PAGE.releases)
       );
     /* S34: every key the pager can add is named (capped and cap_note only when the caller asked past the cap); an absent one is undefined, and JSON leaves it out */
     res.json({ releases: answer.releases, total: answer.total, page: answer.page, limit: answer.limit, capped: answer.capped, cap_note: answer.cap_note });
