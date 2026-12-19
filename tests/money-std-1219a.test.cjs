@@ -1,7 +1,7 @@
 'use strict';
 // @guard
 /**
- * tests/money-std-1219a.test.cjs — the exact-bill compare go through the books' money door (money-std 1219a, bank, api)
+ * tests/money-std-1219a.test.cjs — the exact-bill compare goes through the books' money door (money-std 1219a, bank, api)
  *
  * OWNS      bank-pay-needs exactBillsOf (an open bill is offered only when its figure equals the line's, whole numbers only; the bank-open finder is stubbed)
  * CALLED BY CI (the api test run)
@@ -31,4 +31,4 @@ const { exactBillsOf } = require('../lib/bank-pay-needs');
     assert.deepStrictEqual(await exactBillsOf(null, 'E', 'P1', undefined, 'AUD'), []);
   });
   console.log('\nmoney-std-1219a: ' + checks + ' checks passed');
-})().catch((error) => { console.error('FAIL', error); process.exit(1); });
+})().catch((error) => { console.error('FAIL', error); process.exitCode = 1; });
