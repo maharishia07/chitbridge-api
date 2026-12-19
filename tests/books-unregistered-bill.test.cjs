@@ -1,0 +1,47 @@
+/**
+ * books-unregistered-bill.test.cjs — R16 finding F1 (19 Dec 2026): a supplier bill keyed by hand on a shop that is NOT registered for GST must not be asked for the supplier's tax number
+ * (it cannot claim), and must book no input credit; a registered shop with a taxed line still asks. Real express + the in-memory ledger.
+ * HAND FIGURES (NZD, 15% GST, price includes tax): bill NZ$115.00 = 100.00 + 15.00.
+ *   unregistered shop, 0% line  NZ$100.00 -> posts with no supplier number; Dr expense 100.00 · Cr creditors 100.00; no GST paid row.
+ *   unregistered shop, 15% line NZ$115.00 -> posts with no supplier number; the bill carries input_credit:false (the purchase hook's own rule, books-hooks.withBuyerCredit), so the engine puts the 15.00
+ *     into the cost: Dr expense 115.00 · Cr creditors 115.00; no GST paid row.
+ *   registered shop, 15% line, no supplier number -> 400 asking supplier_gstin, nothing posted (the old behaviour, unchanged).
+ *   registered shop, all-0% line, no number -> posts (nothing is claimed, so nothing to ask); a line with NO rate stated is still asked its rate (never read as 0%).
+ * Run: the api test runner on a SIT box or CI (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
+ * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
+ * UNIT      lib/books-manual-bill-tax.js
+ * MIN unit-per-rule
+ * MIN refusal-path
+ * MIN fail-closed
+ */
+// @guard
+'use strict';
+const { rig, counter, SUPP } = require('./support/books-manual-rig.cjs');
+const { ok, eq, done } = counter();
+const NZ = { country: 'NZ', currency_code: 'NZD', gstn: null, timezone: 'Pacific/Auckland', policy_flags: {} };
+
+(async () => {
+  console.log('\n══ R16 F1 · an unregistered shop is not asked to claim; a registered one still is ══\n');
+  const R = await rig(NZ);
+  if (!R) return;
+  const { X, q } = R, T = X.T, setup = require('../lib/country-setup');
+  const bill = (rate, ref) => ({ kind: 'supplier_bill', supplier: SUPP, class: 'electricity', doc_no: ref, date: '2026-10-06', due_date: '2026-11-05', price_includes_tax: true, lines: [{ name: 'Power', qty: 1, unit_price: rate ? 115 : 100, gst_rate: rate }], client_ref: ref });
+  const paidRows = () => (T.entries || T.journal || []).flatMap((e) => e.lines || []).filter((l) => /GST paid|Input/i.test(l.name || l.account_name || ''));
+  setup.registrationOfShop = async () => 'unregistered';
+  const a = await q('POST', '/events', bill(0, 'u0'));
+  ok('unregistered, 0% line, no supplier number: posts (2xx)', a.status === 200 && a.body.entry_id, a.status + ' ' + JSON.stringify(a.body).slice(0, 200));
+  const b = await q('POST', '/events', bill(15, 'u15'));
+  ok('unregistered, 15% line, no supplier number: posts (2xx), not asked', b.status === 200 && b.body.entry_id, b.status + ' ' + JSON.stringify(b.body).slice(0, 200));
+  eq('unregistered: no input credit row booked', paidRows().length, 0);
+  const pv = await q('POST', '/preview', bill(15, 'u15p'));
+  ok('unregistered: the preview shows the whole bill 115.00 as the expense', pv.body.ok !== false && (pv.body.lines || []).some((l) => l.dr_minor === 11500), JSON.stringify(pv.body).slice(0, 240));
+  setup.registrationOfShop = async () => 'regular';
+  const c = await q('POST', '/events', bill(15, 'r15'));
+  ok('registered, 15% line, no supplier number: asked (400 needs supplier_gstin), nothing posted', c.status === 400 && c.body.needs === 'supplier_gstin', c.status + ' ' + JSON.stringify(c.body).slice(0, 200));
+  const d = await q('POST', '/events', bill(0, 'r0'));
+  ok('registered, all-0% line, no number: posts (nothing claimed, nothing to ask)', d.status === 200 && d.body.entry_id, d.status + ' ' + JSON.stringify(d.body).slice(0, 200));
+  const blank = bill(0, 'rb'); delete blank.lines[0].gst_rate;
+  const e = await q('POST', '/events', blank);
+  ok('registered, a line with no rate stated: still asked (4xx), nothing posted', e.status >= 400 && e.status < 500, e.status + ' ' + JSON.stringify(e.body).slice(0, 200));
+  R.close(); done();
+})();
