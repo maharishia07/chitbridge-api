@@ -406,9 +406,9 @@
    "key": "GET /api/entities/mis",
    "path": "/api/entities/mis",
    "mode": "offset",
-   "default": null,
-   "max": null,
-   "unasked": "everything"
+   "default": 100,
+   "max": 500,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/entities/search",
