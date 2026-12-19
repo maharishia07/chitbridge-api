@@ -108,6 +108,13 @@ const read = (ctx, start, end) => Docs.cashInputs(db, E, ctx, start, end);
   ok('a payment equal to the bill is matched, one cent bigger is not (boundary, both forms)', [['1100', 'unallocated'], ['1101', null]].every(([amount, want]) => Docs.heldOf(gross, [], Docs.smallestPayments([payOf(amount)])) === want && Docs.heldOf(gross, [], [payOf(amount)]) === want));
   ok('a null amount is read as the scan reads it (both forms agree)', Docs.heldOf(gross, [], Docs.smallestPayments([payOf(null)])) === Docs.heldOf(gross, [], [payOf(null)]));
 
+  /* CUR-1 D0: the compare is in the BILL's own currency; no currency or a figure that is not whole is not comparable (plainly unpaid), through the live Map form and the array form */
+  const noCur = Object.assign({}, gross, { currency: null }), noCurPay = Object.assign(payOf('1100'), { currency: null });
+  ok('D0: a bill with no currency is never matched, in either form', Docs.heldOf(noCur, [], Docs.smallestPayments([noCurPay])) === null && Docs.heldOf(noCur, [], [noCurPay]) === null);
+  ok('D0: a payment with no currency matches no bill, in either form', Docs.heldOf(gross, [], Docs.smallestPayments([noCurPay])) === null && Docs.heldOf(gross, [], [noCurPay]) === null);
+  ok('D0: a non-whole payment figure does not hide a whole one below it (Map form)', Docs.heldOf(gross, [], Docs.smallestPayments([payOf('1100.5'), payOf('1100')])) === 'unallocated' && Docs.heldOf(gross, [], Docs.smallestPayments([payOf('1100.5')])) === null);
+  ok('D0: a payment in another currency than the bill is not matched by size', Docs.heldOf(gross, [], Docs.smallestPayments([Object.assign(payOf('100'), { currency: 'NZD' })])) === null);
+
   console.log('\ncash-docs-built-once-1218: ' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
 })().catch((error) => { console.error(error); process.exitCode = 1; });
