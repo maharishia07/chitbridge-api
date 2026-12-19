@@ -7,7 +7,7 @@
  * CARD      28-platform-and-operations/hosting-and-deploy
  */
 /**
- * dept-store-demo.js — the owner's departmental store, walked.
+ * dept-store-demo.js — Athi's departmental store, walked.
  *
  * *"A departmental store has N product lines like clothing, medicine and so on. Each department will have its own
  * entity and catalogue and business model. The consumer, when they browse the network, sees all of it and can

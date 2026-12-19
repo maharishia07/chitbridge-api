@@ -9,7 +9,7 @@
 /**
  * seed-test-entities.js — rebuild a known, POPULATED cast after scripts/reset-2-wipe.sql.
  *
- * The owner: "we can create all as new and feed some data as per plan — helpdesk, paint catalogue and so on."
+ * Athi: "we can create all as new and feed some data as per plan — helpdesk, paint catalogue and so on."
  *
  * Five entities, each carrying real data so its storefront is browsable and orderable immediately. They are
  * deliberately different: between them they exercise EVERY pipeline and preset built this week, so a regression in

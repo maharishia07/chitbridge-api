@@ -9,7 +9,7 @@
 /**
  * prove-private-shop.js — make a shop private, open its storefront, and get NOTHING.
  *
- * The owner, 2026-08-06: *"I may not be able to understand it very clearly. What we can do is create a network, create
+ * Athi, 2026-08-06: *"I may not be able to understand it very clearly. What we can do is create a network, create
  * the entities, make the entity private and try to open the store using the storefront — it should say that such
  * entity does not exist. Is it not going to be simple?"*
  *

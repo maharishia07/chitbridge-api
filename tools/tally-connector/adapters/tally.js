@@ -7,7 +7,7 @@
  * "Enable ODBC/XML" on port 9000). Two functions, as every adapter: readProducts() and pushOrder(order) — plus the optional
  * readStock() · readProfile() · pushReceipt(p) (a Receipt voucher when the seller marks the chit paid, 2026-09-05).
  *
- * ✅ FIRST LIVE READ 2026-09-05 (TallyPrime EDU 7.x, the owner's laptop): the company master, the stock items, the closing stock
+ * ✅ FIRST LIVE READ 2026-09-05 (TallyPrime EDU 7.x, Athi's laptop): the company master, the stock items, the closing stock
  * and the GST/HSN details read correctly after three corrections found live — parse only the <DATA> part (the CMPINFO
  * counts collide with object names), the alias is the second NAME in NAME.LIST, "Primary" is no category.
  * ⚠️ THE VOUCHER IMPORT (pushOrder) IS STILL PROVEN AGAINST fake-tally.js ONLY. Run with --dry first: it prints the

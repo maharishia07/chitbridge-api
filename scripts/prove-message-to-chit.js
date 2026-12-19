@@ -9,7 +9,7 @@
 /**
  * prove-message-to-chit.js — THE ONE THAT MATTERS: a WhatsApp message becomes a CHIT, with the right lines on it.
  *
- * The owner, 2026-08-09: *"i wanted to check from cb… is there any way we can do that and push the content to chit,
+ * Athi, 2026-08-09: *"i wanted to check from cb… is there any way we can do that and push the content to chit,
  * that is what we have to verify, is it not?"* — yes, and it is, and it needed saying. Meta's transport is
  * well-trodden and is not ours to prove. What is OURS is the pipeline:
  *

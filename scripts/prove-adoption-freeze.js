@@ -11,7 +11,7 @@
  *
  *     author a definition → cite it on a chit → SEND → edit the shelf → THE CHIT DOES NOT MOVE
  *
- * The owner decided the rule on 2026-08-16: **"frozen by value when stamped."** prove-definitions.js proves the
+ * Athi decided the rule on 2026-08-16: **"frozen by value when stamped."** prove-definitions.js proves the
  * freeze ENDPOINT. This proves the thing that actually matters — that a chit, once sent, keeps the terms it
  * agreed, and that BOTH parties hold the same snapshot.
  *

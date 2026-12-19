@@ -10,7 +10,7 @@
 /**
  * prove-network-cap.js — a network provisions a node, and the node cannot open itself.
  *
- * The owner, 2026-08-06: *"even a private catalogue can be made public. How do we protect a private catalogue — say it
+ * Athi, 2026-08-06: *"even a private catalogue can be made public. How do we protect a private catalogue — say it
  * is done from the networking side, the entity should be private not public. We have to confirm how it works."*
  * Then: *"can we create a network model and see how it behaves, the private catalogue?"*
  *

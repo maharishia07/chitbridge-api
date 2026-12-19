@@ -7,7 +7,7 @@
 /**
  * ── routes/adopt.js · TAKING A SUPPLIER'S DELIVERY INTO YOUR OWN CATALOGUE ─────────────────────────────────────
  *
- * The owner, 2026-09-10: *"create the product and SKU etc according to your own way of doing and then accept the
+ * Athi, 2026-09-10: *"create the product and SKU etc according to your own way of doing and then accept the
  * product, but we can offer that facility so he doesn't need to create all by himself. So offer is the right way
  * of doing, but should not be so easy — just a button should not accept the product, it has to ask for
  * confirmation. If it is not his own vertical, refuse and say if you want to override then please say so."*
@@ -20,7 +20,7 @@
  * ⭐⭐⭐ THE POST CANNOT BE A ONE-TAP ACCEPT, and that is enforced rather than requested: it takes an explicit list
  * of lines, and each one must carry the shop's own `name` and `sku`. There is no "accept everything" parameter.
  * A caller that wanted to skip the confirmation would have to compose the confirmation's own output by hand,
- * which is exactly the friction the owner asked for.
+ * which is exactly the friction Athi asked for.
  *
  * ⚠️ THE RULES LIVE IN lib/adopt.js, NOT HERE. This route reads a chit, asks the engine, and mints what the engine
  * allowed. It re-checks on POST rather than trusting what the GET said, because the two calls are minutes apart

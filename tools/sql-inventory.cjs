@@ -7,7 +7,7 @@
 /**
  * tools/sql-inventory.cjs — which .sql files are REQUIRED going forward, and which are history.
  *
- * The owner, 2026-08-21: *"we have created so many migration sql, so how do we know what are the required ones and
+ * Athi, 2026-08-21: *"we have created so many migration sql, so how do we know what are the required ones and
  * what are not required going forward? If so, then the relevant one should be documented and kept as a
  * repository."*
  *

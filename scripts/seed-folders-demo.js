@@ -9,7 +9,7 @@
 /**
  * seed-folders-demo.js — fill folders with REAL chits so the metrics show genuinely different readings.
  *
- * The owner, 2026-08-10: *"can you push some data in folder and show me different results?"*
+ * Athi, 2026-08-10: *"can you push some data in folder and show me different results?"*
  *
  * ⚠️ IT FILES EXISTING CHITS RATHER THAN MINTING NEW ONES, and that is the point. Freshly-minted chits are all the
  * same age, all unread, all pending — every folder would report an identical, flattering row of numbers and prove

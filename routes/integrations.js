@@ -5,7 +5,7 @@
  * CARD      23-connectors-and-integrations/tally-connector
  */
 /**
- * /api/integrations — THE HOME OF CONNECTORS (the owner, 2026-09-05: "include the tally connector as a downloadable option in
+ * /api/integrations — THE HOME OF CONNECTORS (Athi, 2026-09-05: "include the tally connector as a downloadable option in
  * the system itself … all should reside as part of Integrations; if we build more, it should stay there").
  *
  *   GET  /api/integrations/catalogue                 → the connectors that exist: id · name · what it does · adapters · status
@@ -15,7 +15,7 @@
  *   POST /api/integrations/heartbeat  (key: connector) { name, adapter, host, version, counters } → recorded on the entity
  *   GET  /api/integrations/status     (session)      → the connectors that have checked in: last seen, counters
  *
- * ⭐ ONE CONNECTOR CONCEPT (the owner, 2026-09-05: "converge"). A downloaded kit IS a co-assist connector: its first heartbeat
+ * ⭐ ONE CONNECTOR CONCEPT (Athi, 2026-09-05: "converge"). A downloaded kit IS a co-assist connector: its first heartbeat
  * creates the connector ACTOR (identities row, connector_type 'erp', site = the host, connector_config.kit = true) the
  * co-assist rail already lists with site, health and rights; every later heartbeat writes the actor's last_seen and
  * counters, so the SAME health(last_seen) answers here and there. The API key stays the kit's credential (scoped,

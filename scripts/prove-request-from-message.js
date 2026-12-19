@@ -9,7 +9,7 @@
 /**
  * prove-request-from-message.js — a WhatsApp message becomes a REQUEST addressed to the entity.
  *
- * The owner, 2026-08-09: *"what we need is creating a chit and send it to the entity as a request"* and
+ * Athi, 2026-08-09: *"what we need is creating a chit and send it to the entity as a request"* and
  * *"we can create a self chit and you can make the order copy none, it will create a task."*
  *
  * ── WHAT IS ACTUALLY BEING PROVED ───────────────────────────────────────────────────────────────────────────────

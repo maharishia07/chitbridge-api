@@ -2,7 +2,7 @@
 /**
  * routes/identity-docs.js — a person's own identity record: phone, email, and government IDs.
  *
- * The owner, 2026-08-20: *"his phone number, and any email id, pan card, voter id, aadhar card, which he can submit
+ * Athi, 2026-08-20: *"his phone number, and any email id, pan card, voter id, aadhar card, which he can submit
  * here for verification so it become his record."*
  *
  * ⭐ THE SHAPE IS (SCHEME, VALUE) PIVOTED BY COUNTRY — the same one IAM-SPEC §3 settled for the business

@@ -8,7 +8,7 @@
 /**
  * cascade-diff.js — what the parent/child cascade actually changes.
  *
- * The owner, 2026-08-08: *"make the cascade for parent and child… and tell me what difference it makes."*
+ * Athi, 2026-08-08: *"make the cascade for parent and child… and tell me what difference it makes."*
  *
  * Runs every network × parent × child combination through BOTH rules and prints only the rows that move:
  *

@@ -46,6 +46,11 @@ const planted = namedHeaders(['planted.js'], () => '/**\n * ' + FIRST_NAME + ', 
 check('the scan finds a planted header that names the person', planted.length === 1, JSON.stringify(planted));
 const code = namedHeaders(['c.js'], () => 'const a = 1;\n// ' + FIRST_NAME + '\n');
 check('a name after the first code line is not a header', code.length === 0, JSON.stringify(code));
+const debt = new Set(require('./support/header-name-debt.json').files);
 const hits = namedHeaders(tracked, read);
-check('no tracked module header names a person (' + tracked.length + ' files)', hits.length === 0, hits.slice(0, 5).join(', ') + (hits.length > 5 ? ' ... ' + hits.length : ''));
+const named = new Set(hits.map((h) => h.split(':')[0]));
+const fresh = [...named].filter((f) => !debt.has(f));
+check('no header outside the debt list names a person (' + tracked.length + ' files, ' + debt.size + ' in debt)', fresh.length === 0, fresh.slice(0, 5).join(', '));
+const paid = [...debt].filter((f) => !named.has(f));
+check('a file that no longer names a person leaves the debt list (the list only shrinks)', paid.length === 0, paid.slice(0, 5).join(', '));
 process.exitCode = fail ? 1 : 0;

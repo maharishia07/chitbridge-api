@@ -7,7 +7,7 @@
 /**
  * tools/sim-scale.cjs — PERF1 · `sim-load --scale 10k|50k|100k`: ONE shop grown to that many journal lines, then every hot read TIMED.
  *
- * The owner, 14 Oct: "assuming a ledger has 1000 entries … are you loading all at once? … check all the data retrieval logic". Y1b's shop
+ * Athi, 14 Oct: "assuming a ledger has 1000 entries … are you loading all at once? … check all the data retrieval logic". Y1b's shop
  * (tools/sim-load.cjs, docs/SIM-LOAD.md) proves the books are RIGHT over three years; this proves they stay FAST at a big shop's size.
  * Called by sim-load AFTER its own plan has loaded (or found) the shop, with the api already running in the same process — never alone.
  *

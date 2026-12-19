@@ -6,7 +6,7 @@
 /**
  * routes/definitions.js — an entity's own named things: "Carton of 6", "Diwali 10%", a category list.
  *
- * The owner, 2026-08-16: **"frozen by value when stamped"** — the decision this whole module is shaped by.
+ * Athi, 2026-08-16: **"frozen by value when stamped"** — the decision this whole module is shaped by.
  *
  * ── ⭐ KIND vs DEFINITION vs ADOPTION ────────────────────────────────────────────────────────────────────────────
  *   KIND        'a pack model exists'          CODE — a front-end registry — changes in a release

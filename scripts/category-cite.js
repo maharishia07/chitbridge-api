@@ -7,7 +7,7 @@
 /**
  * scripts/category-cite.js — PRODUCTS ON THE LEGACY CATEGORY KEY, MADE TO CITE THE MASTER ([TILL-114]).
  *
- * The owner, 2026-09-19: *"do the migration for existing products — which existing products are we talking about
+ * Athi, 2026-09-19: *"do the migration for existing products — which existing products are we talking about
  * here?"*
  *
  * ── ⚠️⚠️⚠️ THE SECOND HALF OF THAT QUESTION IS THE POINT, AND I COULD NOT ANSWER IT ──────────────────────────
@@ -16,7 +16,7 @@
  * — it names the shop, the number, and every distinct category name it would create or cite. Nothing is
  * changed until somebody has read that.
  *
- * ── ⭐ WHY A SCRIPT AND NOT A NUMBERED MIGRATION, which is the owner's own earlier ruling ──────────────────────────
+ * ── ⭐ WHY A SCRIPT AND NOT A NUMBERED MIGRATION, which is Athi's own earlier ruling ──────────────────────────
  *
  * On 2026-08-23 he asked: *"why do we need the migration? It is nothing but the existing catalogue that we pick
  * up, so why do we need a migration?"* scripts/dedupe-catalogue.js records the answer and it holds here:

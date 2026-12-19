@@ -6,7 +6,7 @@
 /**
  * prove-line-events.js — ONE MECHANISM, BOTH DIRECTIONS (b152).
  *
- * The owner, 2026-08-14: *"assume a car service and it breaks down into multiple lines of service, then it adds more
+ * Athi, 2026-08-14: *"assume a car service and it breaks down into multiple lines of service, then it adds more
  * information like adding brake oil, brake shoe and so on, all should be accumulated under a line item. Here it is
  * the reverse, both are nothing but the same… I am just creating the ways and means."*
  *

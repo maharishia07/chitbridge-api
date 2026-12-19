@@ -13,7 +13,7 @@
  *   The catalogue half lives in lib/network-catalogue.js — a brand SUGGESTS prices, it never sets a store's.
  *
  * ⚠️ SESSION ONLY — a counter key never releases, withdraws or chooses. Those are decisions people take.
- * ⚠️ A release with no time takes effect at the NEXT OPENING. the owner: *"not to change in the middle of the day."* Releasing
+ * ⚠️ A release with no time takes effect at the NEXT OPENING. Athi: *"not to change in the middle of the day."* Releasing
  * now is possible, and has to be asked for in so many words.
  */
 /* OWNS a brand's network offers: release to the stores, withdraw, what each store holds

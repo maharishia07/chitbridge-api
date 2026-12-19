@@ -1,5 +1,5 @@
 /**
- * tools/simulate-years.cjs — THREE YEARS OF A SHOP'S LIFE IN SECONDS (round Y1; the owner 2026-10-10: "3 year testing?").
+ * tools/simulate-years.cjs — THREE YEARS OF A SHOP'S LIFE IN SECONDS (round Y1; Athi 2026-10-10: "3 year testing?").
  *
  * A fresh shop with the ledger on, then three financial years — daily cash / UPI / credit sales, supplier purchases, expenses, month
  * GST close + month lock, and the year close — every day driven by lib/shop-clock.js (set, never waited for). It runs on the in-memory

@@ -6,7 +6,7 @@
  * CARD      29-qa-test-tooling-ux-locale-and-design-system/test-board
  */
 /**
- * prove-definitions.js — the shelf, and the promise the owner made the design turn on:
+ * prove-definitions.js — the shelf, and the promise Athi made the design turn on:
  * **"frozen by value when stamped"** (2026-08-16).
  *
  * ⭐ THE TEST THAT MATTERS is not that a definition can be created. It is this:

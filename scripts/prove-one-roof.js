@@ -9,7 +9,7 @@
 /**
  * prove-one-roof.js — the whole model, end to end, against the LIVE system.
  *
- * The owner, 2026-08-06: *"I am not sure how we bring it all together, but the ideology is there. You have to help
+ * Athi, 2026-08-06: *"I am not sure how we bring it all together, but the ideology is there. You have to help
  * proving the same under one roof."*
  *
  * The ideology, in his words, assembled from this thread:

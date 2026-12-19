@@ -7,7 +7,7 @@
 /**
  * scripts/dedupe-catalogue.js — RETIRE DUPLICATE CATALOGUE ROWS, THROUGH THE PRODUCT'S OWN DOOR.
  *
- * The owner, 2026-08-23: *"why do we need the migration? It is nothing but the existing catalogue that we pick up,
+ * Athi, 2026-08-23: *"why do we need the migration? It is nothing but the existing catalogue that we pick up,
  * so why do we need a migration?"* — and he is right, on both counts.
  *
  * ⚠️⚠️ A MIGRATION IS FOR SCHEMA. It is a numbered step in a lineage that every environment must receive, in

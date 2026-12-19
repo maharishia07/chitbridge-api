@@ -6,7 +6,7 @@
 /**
  * prove-partial.js — PARTIAL DELIVERY, and the unit bug that made it lie.
  *
- * The owner, 2026-08-14: *"once we complete full round of testing for the full delivery, then focus on partial
+ * Athi, 2026-08-14: *"once we complete full round of testing for the full delivery, then focus on partial
  * delivery … let us prove one at a time."*
  *
  * Full delivery is the easy half: one number equals another. PARTIAL is where a delivery record earns its keep,

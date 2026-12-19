@@ -5,7 +5,7 @@
  * CARD      22-channels-capture-and-messaging/capture-webhooks-in-pending-structure-raise-conv
  */
 'use strict';
-// prove-numerals.js — the closed class, proved against the owner's OWN corpus.
+// prove-numerals.js — the closed class, proved against Athi's OWN corpus.
 //
 // Every phrase below is lifted from the 17 real WhatsApp messages sitting in Intake on alpha@timers.com.
 // No database, no AI call — that is the point: the closed class is a table, not a judgment.

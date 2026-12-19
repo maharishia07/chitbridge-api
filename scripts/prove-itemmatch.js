@@ -7,7 +7,7 @@
 'use strict';
 // prove-itemmatch.js — THE matcher, and the bug that invented money.
 //
-// ⚠️ THE REGRESSION THIS EXISTS FOR (found 2026-08-12 on a real Tamil order, screenshot from the owner):
+// ⚠️ THE REGRESSION THIS EXISTS FOR (found 2026-08-12 on a real Tamil order, screenshot from Athi):
 // `norm()` was `[^a-z0-9 ]`, so every non-Latin script collapsed to a single space. A bare space then
 // substring-matched the first catalogue item — "example product".includes(" ") is TRUE — and all seven lines of a
 // Tamil vegetable order resolved to a junk row called "Example product" at ₹100. The chit displayed a confident

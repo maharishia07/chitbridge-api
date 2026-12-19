@@ -7,7 +7,7 @@
 'use strict';
 // prove-groupsum.js — 🧮 the group-sum money path, proved without a database.
 //
-// The owner, 2026-08-11: *"sum all the tasks and find out the total requirement… say 10 parties ordered 1000Kg, on
+// Athi, 2026-08-11: *"sum all the tasks and find out the total requirement… say 10 parties ordered 1000Kg, on
 // click the down below need to know who are all asked."*
 //
 // ⚠️ SCOPE. This proves the two things group-sum ADDS: the per-party roster carrying a cost, and the rules that

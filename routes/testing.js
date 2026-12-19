@@ -7,7 +7,7 @@
 /**
  * /api/testing — THE TEST BOARD: cases you can append to, results you can record, and who recorded them.
  *
- * The owner, 2026-09-11: *"in the PDF we cannot update pass or fail. Can we have a simple application from our
+ * Athi, 2026-09-11: *"in the PDF we cannot update pass or fail. Can we have a simple application from our
  * framework itself to create the test cases and update the status and the result, so we know that each of the test
  * cases passed and who has tested? And we can always append the use case. Also we can qualify with engine,
  * transport, web, capability etc."* Then: *"pass/fail status for each run — unit test / T1 / T2 / regression and
