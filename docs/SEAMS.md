@@ -79,7 +79,7 @@ of file each thing is; this says what already does the job.
 | 68 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 68 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 66 | `live` | `receivables.js` | the allocations that still count: |
-| 64 | `money` | `cart.js` |  |
+| 65 | `money` | `cart.js` |  |
 | 64 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 64 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 63 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
@@ -104,9 +104,9 @@ of file each thing is; this says what already does the job.
 | 54 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 54 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 54 | `column` | `books-source-gen.js` | the extra insert column of a re-post (generation above 0 only); pushes its value → { columns, marks } |
+| 53 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 53 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 53 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
-| 52 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 52 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 51 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 51 | `order` | `cap-iddocs.js` | var LIST = null; |
@@ -124,13 +124,13 @@ of file each thing is; this says what already does the job.
 | 46 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
 | 46 | `card` | `shell.js` | one tile of the home grid: |
 | 46 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
+| 44 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 44 | `next` | `cap-stock.js` | the next level: |
 | 44 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 44 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
+| 44 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 44 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
-| 43 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
-| 43 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 42 | `modal` | `app.html` |  |
 | 42 | `held` | `books-grant-api.js` |  |
 | 42 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
