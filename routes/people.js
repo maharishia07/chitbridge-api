@@ -38,7 +38,7 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
        access_level / whole_entity are b173 columns — the row is read with `to_jsonb` so a shop that has not had it yet
        still answers (the level then comes from the old hat, lib/access.js). */
     /* CX6 (E1): the shop row is the left side, so its country comes back even with no people yet (one row, identity_id null) */
-    const [r] = await readBatch(entity_id, req.identity.identity_id, [
+    const [peopleRead] = await readBatch(entity_id, req.identity.identity_id, [
       {
         text: `SELECT i.identity_id, i.display_name, i.actor_key, i.user_id, i.actor_role, i.phone, i.hat, i.break_status,
               i.can_see_costs, i.current_task_count, i.last_active_at, i.delegate_actor_id,
@@ -58,10 +58,10 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
         params: [entity_id]
       }
     ]);
-    const country = r.rows[0] && r.rows[0].entity_country;
+    const country = peopleRead.rows[0] && peopleRead.rows[0].entity_country;
     const view = people.view(
-      r.rows.filter((x) => x.identity_id),
-      { owner: isOwner(req), country, firm: !!(r.rows[0] && r.rows[0].entity_firm) }
+      peopleRead.rows.filter((x) => x.identity_id),
+      { owner: isOwner(req), country, firm: !!(peopleRead.rows[0] && peopleRead.rows[0].entity_firm) }
     );
     res.json(Object.assign(view, PL.pageOut('people', view.people, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
   } catch (err) {
