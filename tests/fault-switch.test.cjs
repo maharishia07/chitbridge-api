@@ -1,7 +1,7 @@
 'use strict';
 // @guard
 // QA-199 (Athi 10 Dec 2026): lib/fault-switch.js — the SIT-only FAULT SWITCH. Four things at once: CB_FAULT_SWITCH=1 · NODE_ENV an open word or exactly 'staging' · a database host that parses and is not
-// a managed host · no RAILWAY_* variable · a CB_FAULT_KEY of 16+ characters; the request carries it too; only the 31 listed codes; /health is never forced. Undo any one and a row below goes red. The switch can never be enabled in a production config; off, the header is ignored; on, a registered code answers through problem().
+// a managed host · no RAILWAY_* variable · a CB_FAULT_KEY of 16+ characters; the request carries it too; only the 32 listed codes; /health is never forced. Undo any one and a row below goes red. The switch can never be enabled in a production config; off, the header is ignored; on, a registered code answers through problem().
 // Run: node tests/fault-switch.test.cjs
 const assert = require('node:assert');
 const fs = require('fs');
@@ -83,16 +83,16 @@ t('on: the boot says so (a warn); off: it says nothing', () => {
   assert.strictEqual(ask({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, CB_FAULT_HOST: 'db', DATABASE_URL: BOX_DB }, (m) => m.faultNotices()).length, 1);
   assert.strictEqual(ask({ NODE_ENV: 'staging', DATABASE_URL: BOX_DB }, (m) => m.faultNotices()).length, 0);
 });
-t('on: the request without the key, or with a wrong key, is not forced; /health is never forced; a registered code that is not one of the 31 is not forced', () => {
+t('on: the request without the key, or with a wrong key, is not forced; /health is never forced; a registered code that is not one of the 32 is not forced', () => {
   const code = require('../lib/fault-switch.js').FAULT_CODES.find((c) => c === 'DB_CONNECTION_LOST');
   for (const k of [null, 'wrong', KEY + 'x', '']) { const r = run(ON, code, k); assert.strictEqual(r.nexted, true, 'key ' + k); assert.strictEqual(r.res.body, undefined); }
   const h = run(ON, code, undefined, '/health'); assert.strictEqual(h.nexted, true); assert.strictEqual(h.res.body, undefined);
   const other = require('../docs/error-codes.json').codes.find((r) => !require('../lib/fault-switch.js').FAULT_CODES.includes(r.code));
-  const o = run(ON, other.code); assert.strictEqual(o.nexted, true, 'not in the 31: ' + other.code);
+  const o = run(ON, other.code); assert.strictEqual(o.nexted, true, 'not in the 32: ' + other.code);
 });
-t('every one of the 31 codes is registered and its status is 4xx or 5xx', () => {
+t('every one of the 32 codes is registered and its status is 4xx or 5xx', () => {
   const reg = require('../docs/error-codes.json').codes, list = require('../lib/fault-switch.js').FAULT_CODES;
-  assert.strictEqual(list.length, 31);
+  assert.strictEqual(list.length, 32);
   list.forEach((c) => assert.ok(reg.find((r) => r.code === c), c + ' is registered'));
 });
 t('on: a registered 5xx code answers through problem() with the register status, code, request id and the code reaches the log (res.locals.code)', () => {
