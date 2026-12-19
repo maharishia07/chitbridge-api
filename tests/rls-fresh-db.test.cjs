@@ -183,7 +183,14 @@ async function checkSharedTables(client) {
     check('connections: a stranger sees nothing', (await seen(C)) === 0);
     check('connections: a stranger and the sender cannot answer the request', (await answer(C)) === 0 && (await answer(A)) === 0);
     check('connections: the receiver can answer', (await answer(B)) === 1);
-    check('connections: the answered request cannot be answered again (status = pending in the policy)', (await answer(B)) === 0);
+    /* every probe statement is rolled back on its own, so the second answer runs in the SAME transaction as the first */
+    const twice = await asApp(client, B, async () => {
+      const first = (await client.query("UPDATE connections SET status = 'accepted' WHERE connection_id = $1", [cx])).rowCount;
+      let second = -1; /* -1: the database raised (a second answer let through trips the foreign key on the planted row): that is a failure, not a crash */
+      try { second = (await client.query("UPDATE connections SET status = 'rejected' WHERE connection_id = $1", [cx])).rowCount; } catch (e) { second = -1; }
+      return [first, second];
+    });
+    check('connections: the answered request cannot be answered again (status = pending in the policy)', twice[0] === 1 && twice[1] === 0);
     check("connections: the receiver cannot rewrite the sender's columns (column privilege)", await denied(B, "UPDATE connections SET from_display_name = 'x', from_entity_id = $2 WHERE connection_id = $1", [cx, B]));
     check('connections: nobody may rewrite to_entity_id either', await denied(B, 'UPDATE connections SET to_entity_id = $2 WHERE connection_id = $1', [cx, C]));
     check('connections: nobody deletes (no policy)', (await remove(A)) === 0 && (await remove(B)) === 0);
