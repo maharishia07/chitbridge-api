@@ -35,8 +35,8 @@ of file each thing is; this says what already does the job.
 | 111 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 109 | `count` | `money-check.js` | the count /health reads |
 | 104 | `read` | `books-grant-asks.js` |  |
-| 101 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
-| 101 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
+| 102 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
+| 102 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 100 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 100 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
@@ -110,7 +110,7 @@ of file each thing is; this says what already does the job.
 | 52 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 51 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 51 | `order` | `cap-iddocs.js` | var LIST = null; |
-| 49 | `says` | `adopt.js` |  |
+| 50 | `says` | `adopt.js` |  |
 | 48 | `opts` | `books-grant-filters.js` |  |
 | 48 | `names` | `shortcuts.js` |  |
 | 48 | `flags` | `cmdb.js` | the flags a record raises about itself — |
