@@ -1035,7 +1035,7 @@
    "rls": false,
    "forced": false,
    "policies": 0,
-   "app_reads": true,
+   "app_reads": false,
    "class": "platform-private",
    "why": "prospect feedback from the public simulator; no shop key. Same follow-up as sim_leads"
   },
@@ -1059,7 +1059,7 @@
    "rls": false,
    "forced": false,
    "policies": 0,
-   "app_reads": true,
+   "app_reads": false,
    "class": "platform-private",
    "why": "prospect names and e-mails from the public simulator; no shop key, so the shop policy cannot fit. Design: write-only for cb_app (cb-security follow-up)"
   },
