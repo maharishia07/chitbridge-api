@@ -6228,6 +6228,18 @@
                 },
                 "additionalProperties": false
               },
+              "settlement_gst": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "tax_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "expense": {
                 "type": "object",
                 "properties": {
