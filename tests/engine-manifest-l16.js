@@ -186,6 +186,7 @@ ENGINE.push('reg-au-v1012.js'); /* engines v1.153.0: AU pack 1.0.12 (the BAS rea
 ENGINE.push('reg-in-filing.js'); /* engines v1.152.0: IN pack 1.1.4 (the filing period is asked, monthly or quarterly; the dated quarterly limit row), adopted */
 ENGINE.push('reg-au-v1013.js'); /* engines v1.156.0: AU pack 1.0.13 (G10 / G11 GST-free and input-taxed purchases, inclusive in every period), adopted */
 ENGINE.push('reg-au-v1014.js'); /* engines v1.157.0: AU pack 1.0.14 (a bank's own words: account servicing fee, the tax office by full name), adopted */
+ENGINE.push('reg-nz-v103.js'); /* engines v1.160.0: NZ pack 1.0.3 (the fx_gain_loss ledger, W-120), adopted */
 ENGINE.push('reg-au-v1015.js'); /* engines v1.158.0: AU pack 1.0.15 (bank.payeeKey: the lead words, intermediaries and place words the one payee key drops), adopted */
 ENGINE.push('money-line-total.js'); /* engines v1.145.0 (CT-1211): the one line total, adopted; lib/line-total.js calls it */
 ENGINE.push('reg-au-v108.js', 'reg-nz-movein.js'); /* engines v1.136.0 pack members (AU 1.0.8 remitHeads, NZ 1.0.2 move-in), adopted */
