@@ -158,11 +158,11 @@ function platformScopeRefusal(req, askedScopes) {
 // @does A key name, scopes and days in -> we make an API key and show it once -> the key (owner only, signed-in session).
 router.post('/', auth, sessionOnly, ownerOnly('Only the owner can make a key.'), schemaValidate(MINT_OPERATION, MINT_REFUSAL), ...MINT_FILTER, async (req, res) => {
   try {
-    const b = req.body || {};
-    const refusal = platformScopeRefusal(req, b.scopes);
+    const body = req.body || {};
+    const refusal = platformScopeRefusal(req, body.scopes);
     if (refusal) return problem(req, res, { status: 403, code: 'NOT_PLATFORM', detail: refusal.message, legacy: refusal });
-    const r = await mint(auth.entityOf(req), req.identity, { name: b.name, scopes: Array.isArray(b.scopes) ? b.scopes : undefined, days: b.days });
-    res.status(201).json(Object.assign({ note: 'Shown once. Send it as Authorization: Bearer <key> or X-Api-Key: <key>.' }, r));
+    const minted = await mint(auth.entityOf(req), req.identity, { name: body.name, scopes: Array.isArray(body.scopes) ? body.scopes : undefined, days: body.days });
+    res.status(201).json(Object.assign({ note: 'Shown once. Send it as Authorization: Bearer <key> or X-Api-Key: <key>.' }, minted));
   } catch (e) {
     /* mint() throws status 400 with a sentence of its own (a bad scope, twenty keys); anything else is a fault of ours and says nothing of its cause (S8) */
     if (e && e.status === 400) return problem(req, res, { status: 400, code: 'INVALID_KEY_REQUEST', detail: String(e.message), legacy: { error: 'validation', message: String(e.message) } });
@@ -179,9 +179,9 @@ router.delete('/:jti', auth, sessionOnly, owner.gate(REVOKE_SAYS), schemaValidat
     const entity_id = auth.entityOf(req);
     let found = false;
     await withTransaction(async (db) => {
-      const lr = await db.query('SELECT policy_flags FROM identities WHERE identity_id = $1 FOR UPDATE', [entity_id]);
-      const pf = (lr.rows[0] && lr.rows[0].policy_flags) || {};
-      const keys = Array.isArray(pf.api_keys) ? pf.api_keys : [];
+      const lockedRow = await db.query('SELECT policy_flags FROM identities WHERE identity_id = $1 FOR UPDATE', [entity_id]);
+      const policyFlags = (lockedRow.rows[0] && lockedRow.rows[0].policy_flags) || {};
+      const keys = Array.isArray(policyFlags.api_keys) ? policyFlags.api_keys : [];
       /* ⭐ and the screen keys that counter paired go with it — auth already refuses them once their maker is gone, but
          left listed they would keep using up the shop's twenty places for keys that can no longer open anything */
       const gone = String(req.params.jti);

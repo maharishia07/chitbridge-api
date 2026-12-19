@@ -8,10 +8,10 @@
 // CALLED BY src/services/network.js   [from the knowledge graph, 2026-10-18 - regenerate: node tools/graph/trace.cjs]
 const ALPH = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 /* P2WAVE-SEC GF-platform-08#L227: an id that names a business and is shown on its card is drawn from the system's CSPRNG, never Math.random (guessable from a few outputs) */
-const rc = () => ALPH[require('crypto').randomInt(ALPH.length)];
+const randomChar = () => ALPH[require('crypto').randomInt(ALPH.length)];
 function mint() {
   let data = '';
-  for (let index = 0; index < 11; index++) data += rc();
+  for (let index = 0; index < 11; index++) data += randomChar();
   let sum = 0;
   for (const ch of data) sum += ALPH.indexOf(ch);
   const raw = data + ALPH[sum % 32]; // 12 chars
