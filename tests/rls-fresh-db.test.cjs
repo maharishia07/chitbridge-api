@@ -151,7 +151,18 @@ async function checkSharedTables(client) {
         return /row-level security/i.test(e.message);
       }
     });
-  const cx = u(), srcA = 'probe-' + u(), srcN = 'probe-' + u(), conA = 'probe-' + u(), stdA = 'probe-' + u(), stdN = 'probe-' + u(), mediaA = A + '/probe-' + u();
+  /* b953/b954: a statement the column privilege (not a policy) turns away reads 'permission denied' (42501), not 'row-level security' */
+  const denied = (entity, sql, args) =>
+    asApp(client, entity, async () => {
+      try {
+        await client.query('SAVEPOINT w');
+        await client.query(sql, args);
+        return false;
+      } catch (e) {
+        return e.code === '42501' && /permission denied/i.test(e.message);
+      }
+    });
+  const cx = u(), srcA = 'probe-' + u(), srcN = 'probe-' + u(), conA = 'probe-' + u(), conN = 'probe-' + u(), stdA = 'probe-' + u(), stdN = 'probe-' + u(), midA = u(), mediaA = A + '/' + midA;
   await client.query('BEGIN');
   await client.query("SET LOCAL session_replication_role = 'replica'");
   await client.query(
@@ -159,7 +170,7 @@ async function checkSharedTables(client) {
     [cx, A, B]
   );
   await client.query('INSERT INTO catalogue_source (source_key, owner_entity_id) VALUES ($1,$2), ($3,NULL)', [srcA, A, srcN]);
-  await client.query('INSERT INTO product_container (container_id, owner_entity_id) VALUES ($1,$2)', [conA, A]);
+  await client.query('INSERT INTO product_container (container_id, owner_entity_id) VALUES ($1,$2), ($3,NULL)', [conA, A, conN]);
   await client.query('INSERT INTO standard_source (standard_key, owner_entity_id) VALUES ($1,$2), ($3,NULL)', [stdA, A, stdN]);
   await client.query("INSERT INTO media_blobs (key, entity_id, bytes) VALUES ($1,$2,'\\x00')", [mediaA, A]);
   await client.query('COMMIT');
@@ -172,6 +183,16 @@ async function checkSharedTables(client) {
     check('connections: a stranger sees nothing', (await seen(C)) === 0);
     check('connections: a stranger and the sender cannot answer the request', (await answer(C)) === 0 && (await answer(A)) === 0);
     check('connections: the receiver can answer', (await answer(B)) === 1);
+    /* every probe statement is rolled back on its own, so the second answer runs in the SAME transaction as the first */
+    const twice = await asApp(client, B, async () => {
+      const first = (await client.query("UPDATE connections SET status = 'accepted' WHERE connection_id = $1", [cx])).rowCount;
+      let second = -1; /* -1: the database raised (a second answer let through trips the foreign key on the planted row): that is a failure, not a crash */
+      try { second = (await client.query("UPDATE connections SET status = 'rejected' WHERE connection_id = $1", [cx])).rowCount; } catch (e) { second = -1; }
+      return [first, second];
+    });
+    check('connections: the answered request cannot be answered again (status = pending in the policy)', twice[0] === 1 && twice[1] === 0);
+    check("connections: the receiver cannot rewrite the sender's columns (column privilege)", await denied(B, "UPDATE connections SET from_display_name = 'x', from_entity_id = $2 WHERE connection_id = $1", [cx, B]));
+    check('connections: nobody may rewrite to_entity_id either', await denied(B, 'UPDATE connections SET to_entity_id = $2 WHERE connection_id = $1', [cx, C]));
     check('connections: nobody deletes (no policy)', (await remove(A)) === 0 && (await remove(B)) === 0);
     check(
       "connections: a shop cannot file a request in another shop's name",
@@ -186,7 +207,11 @@ async function checkSharedTables(client) {
     for (const [table, keyCol, ownerCol, key, insertSql, insertArgs] of shared) {
       const read = (entity) => run(entity, 'SELECT 1 FROM ' + table + ' WHERE ' + keyCol + ' = $1', [key]);
       const rewrite = (entity) => run(entity, 'UPDATE ' + table + ' SET ' + ownerCol + ' = $2 WHERE ' + keyCol + ' = $1', [key, entity]);
-      check(table + ': every shop can read it (read-wide)', (await read(B)) === 1 && (await read(C)) === 1);
+      if (table === 'media_blobs') {
+        check('media_blobs: only the owning shop reads the bytes (b954): another shop, a stranger and no shop see 0 rows', (await read(B)) === 0 && (await read(C)) === 0 && (await read(null)) === 0 && (await read(A)) === 1);
+        const ownerOf = await asApp(client, null, async () => (await client.query('SELECT ops.media_owner_of($1) AS o', [midA])).rows[0].o);
+        check('media_blobs: ops.media_owner_of(media id) names the owner with no shop bound, and never returns bytes', ownerOf === A);
+      } else check(table + ': every shop can read it (read-wide)', (await read(B)) === 1 && (await read(C)) === 1);
       check(table + ': another shop cannot update it (0 rows)', (await rewrite(B)) === 0);
       check(table + ': another shop cannot delete it (0 rows)', (await run(B, 'DELETE FROM ' + table + ' WHERE ' + keyCol + ' = $1', [key])) === 0);
       check(table + ": another shop cannot insert a row in the owner's name (WITH CHECK)", await refuses(B, insertSql, insertArgs()));
@@ -196,11 +221,12 @@ async function checkSharedTables(client) {
     const seeded = (entity) => run(entity, 'UPDATE standard_source SET owner_entity_id = $2 WHERE standard_key = $1', [stdN, entity]);
     check('standard_source: no shop may claim or rewrite a platform-seeded (ownerless) standard, nor delete it', (await seeded(B)) === 0 && (await run(B, 'DELETE FROM standard_source WHERE standard_key = $1', [stdN])) === 0);
     const claim = 'UPDATE catalogue_source SET owner_entity_id = $2 WHERE source_key = $1';
-    check('catalogue_source: a shop may claim an ownerless row, and only for itself', (await run(B, claim, [srcN, B])) === 1 && (await refuses(B, claim, [srcN, A])));
+    check('catalogue_source: no shop may claim or rewrite an ownerless (platform-seeded) row (b954)', (await run(B, claim, [srcN, B])) === 0 && (await run(B, "UPDATE catalogue_source SET items = '[]'::jsonb WHERE source_key = $1", [srcN])) === 0 && (await run(B, 'DELETE FROM catalogue_source WHERE source_key = $1', [srcN])) === 0);
+    check('product_container: no shop may claim or rewrite an ownerless row either (b954)', (await run(B, 'UPDATE product_container SET owner_entity_id = $2 WHERE container_id = $1', [conN, B])) === 0 && (await run(B, "UPDATE product_container SET name = 'x' WHERE container_id = $1", [conN])) === 0);
   } finally {
     await client.query('DELETE FROM connections WHERE connection_id = $1', [cx]);
     await client.query('DELETE FROM catalogue_source WHERE source_key = ANY($1::text[])', [[srcA, srcN]]);
-    await client.query('DELETE FROM product_container WHERE container_id = $1', [conA]);
+    await client.query('DELETE FROM product_container WHERE container_id = ANY($1::text[])', [[conA, conN]]);
     await client.query('DELETE FROM standard_source WHERE standard_key = ANY($1::text[])', [[stdA, stdN]]);
     await client.query('DELETE FROM media_blobs WHERE key = $1', [mediaA]);
   }

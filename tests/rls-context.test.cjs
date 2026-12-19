@@ -135,7 +135,7 @@ const EXPECTED = {
   'lib/source.js:standard_source': 'read-wide by policy (standard_source_read_all, b865)',
   'lib/workpattern.js:standard_source': 'read-wide by policy (standard_source_read_all, b865)',
   'lib/container.js:product_container': 'read-wide by policy (b855): subscribers read the container; only the owner writes',
-  'routes/products.js:media_blobs': 'read-wide by policy (b855): public image link, the key is the secret and the route then checks the owning shop',
+  'lib/storage-object.js:media_blobs': 'ownerOfMedia fallback, only while ops.media_owner_of (b953) is missing; the lookup then reads the table as before. Remove this line and the fallback after b954 has run on production',
   'lib/netmember.js:network_revoked': 'platform fact, no entity column; cb_app policy USING (true) (b790)',
   'lib/netmember.js:membership_certificate': 'platform fact, no entity column; cb_app policy USING (true) (b790)',
   'lib/netmember.js:registry_change': 'platform fact, no entity column; cb_app policy USING (true) (b790)',

@@ -184,10 +184,10 @@ const RLS_TENANT_TABLES = ['access_events', 'account_balance', 'ai_usage', 'book
   /* round 1 (18 Nov): b868, b873, b876 carry entity_id + FORCE RLS (policy entity_id = app.current_entity); the baseline gained them in c206848e */
   'private_flag', 'review_mark', 'year_carry'];
 /* READ-WIDE BY POLICY, so a context-free READ is the design and not a forgotten withEntity: catalogue_source and standard_source (SELECT USING (true); only the owner writes: b855, b865),
-   product_container and media_blobs (everyone reads; b855), and the five platform network tables of b790 (no entity column; cb_app policy USING (true)). Listed in RLS_TENANT_TABLES so the
+   product_container (everyone reads; b855; media_blobs left this list with b954: own shop only), and the five platform network tables of b790 (no entity column; cb_app policy USING (true)). Listed in RLS_TENANT_TABLES so the
    baseline test sees them, left out of the runtime tripwire so it does not warn on every legitimate read. Their writes stay fenced by the policies themselves, and the offline scan in
    tests/rls-context.test.cjs names each file that reads them, with the reason. The exemption is for READS only (RLS_WRITE_RE below): a bare write still trips the guard. */
-const RLS_READ_WIDE = ['catalogue_source', 'standard_source', 'product_container', 'media_blobs', 'network_revoked', 'membership_certificate', 'registry_entry', 'registry_cursor', 'registry_change'];
+const RLS_READ_WIDE = ['catalogue_source', 'standard_source', 'product_container', 'network_revoked', 'membership_certificate', 'registry_entry', 'registry_cursor', 'registry_change'];
 const RLS_TENANT_RE = new RegExp('\\b(' + RLS_TENANT_TABLES.filter((t) => !RLS_READ_WIDE.includes(t)).join('|') + ')\\b', 'i');
 /* the read-wide tables are exempt for READS only: a statement that writes (INSERT/UPDATE/DELETE/MERGE/TRUNCATE anywhere in it, a CTE write included) is checked against the full list */
 const RLS_ALL_RE = new RegExp('\\b(' + RLS_TENANT_TABLES.join('|') + ')\\b', 'i');

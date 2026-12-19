@@ -76,6 +76,16 @@ check(
   audit(sql.replace(/(CREATE POLICY rls_entity ON media_blobs\s+USING[^;]*?)\s+WITH CHECK[^;]*;/, '$1;')).length > 0
 );
 
+/* b953 + b954 (critic fixes): each hole stays closed in the migration text; the live proof is rls-fresh-db.test.cjs (cb_app on a built database) */
+const add = fs.readFileSync(path.join(ROOT, 'migrations', 'b953_rls_shared_tables_additive_db103.sql'), 'utf8');
+const restrict = fs.readFileSync(path.join(ROOT, 'migrations', 'b954_rls_shared_tables_restrict_db103.sql'), 'utf8');
+const live = (text) => text.split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
+check('b953 narrows connections UPDATE to status + responded_at and pins the receiver to pending requests', /REVOKE UPDATE ON connections FROM cb_app;/.test(live(add)) && /GRANT UPDATE \(status, responded_at\) ON connections TO cb_app;/.test(live(add)) && /status = 'pending'/.test(live(add)));
+check('b953 media_owner_of takes a uuid, is a definer with an empty search_path, and is closed to PUBLIC', /media_owner_of\(p_mid uuid\)/.test(live(add)) && /SECURITY DEFINER/.test(live(add)) && /SET search_path = ''/.test(live(add)) && /REVOKE ALL ON FUNCTION ops\.media_owner_of\(uuid\) FROM PUBLIC/.test(live(add)));
+check('b954 drops both claim arms and the media read-all policy', ['catalogue_source_claim_unowned ON catalogue_source', 'product_container_claim_unowned ON product_container', 'media_blobs_read_all ON media_blobs'].every((p) => new RegExp('DROP POLICY IF EXISTS ' + p + ';').test(live(restrict))));
+check('b954 creates no policy (it only closes)', !/CREATE POLICY/.test(live(restrict)));
+check('the ownerless answer is one helper: lib/ownerless.js is called by sourceRefusal and authorContainer', /ownerless\(row\)/.test(fs.readFileSync(path.join(ROOT, 'lib', 'assist-parts.js'), 'utf8')) && /ownerless\(existing\)/.test(fs.readFileSync(path.join(ROOT, 'lib', 'container.js'), 'utf8')));
+
 /* the one source rule: a statement on these tables is bound to a shop */
 const WRITE_ONLY = ['catalogue_source', 'product_container', 'media_blobs', 'standard_source']; /* read-wide: only a write needs the binding */
 const ANY = ['connections', 'connector_connection', 'dispute_participants']; /* either-side / own: a read needs it too */

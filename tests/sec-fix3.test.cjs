@@ -122,11 +122,11 @@ const STAFF = { identity: { identity_id: 'act-1', identity_type: 'actor', parent
     assert.ok(/tester_name: tester\.name\b/.test(t) && /resultRowOf\(item, by, tester\)/.test(t) && /const tester = testerOf\(req\)/.test(t));
   });
 
-  console.log('\nS11 · an unowned shared source is claimed by the root only');
+  console.log('\nS11 · an unowned shared source is claimed by nobody through the api (b954)');
   const assist = require('../routes/assist');
   const put = (who) => { SEEN.length = 0; ANSWER = (sql) => (/FROM catalogue_source/.test(sql) ? [{ owner_entity_id: null }] : []); return call(assist, 'put', '/catalogue-source', { id: 'r', identity: { identity_id: who }, body: { source_key: 'beta-royale-play@v1', items: [{ name: 'hijack' }] } }); };
   await it('a shop is refused and nothing is written', async () => { const r = await put(SHOP_A); assert.strictEqual(r.status, 403); assert.ok(!SEEN.some((c) => /INSERT INTO catalogue_source/.test(c.sql))); });
-  await it('the root may claim it', async () => { const r = await put(ROOT); assert.ok(SEEN.some((c) => /INSERT INTO catalogue_source/.test(c.sql)), JSON.stringify(r)); });
+  await it('the root is refused too: a platform seed changes by migration only', async () => { const r = await put(ROOT); assert.strictEqual(r.status, 403); assert.ok(!SEEN.some((c) => /INSERT INTO catalogue_source/.test(c.sql))); });
 
   console.log('\n' + pass + ' passed, ' + (process.exitCode ? 'some' : 0) + ' failed · ' + pass + ' checks'); setTimeout(() => process.exit(process.exitCode || 0), 50);
 })();

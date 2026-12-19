@@ -6,7 +6,7 @@ const express = require('express');
 const log = require('../lib/logger');
 const router = express.Router();
 
-const { MEDIA_MIME_OK, mimeKey, MID_SHAPE, likeEscape, signedInAs, servedHeaders } = require('../lib/products-media-guard'); /* S12: the picture types and who may read a private one */
+const { MEDIA_MIME_OK, mimeKey, MID_SHAPE, signedInAs, servedHeaders } = require('../lib/products-media-guard'); /* S12: the picture types and who may read a private one */
 const { importAnswer, zeroWithoutReason, dropRejected } = require('../lib/products-import-rows'); /* the import's answer and its row filters */
 const { shopCountryOf } = require('../lib/shop-country'); /* one read of the shop's country (fix-till2 1128: shared with the till's starter mint) */
 const { safeErr } = require('../lib/respond');
@@ -1917,14 +1917,13 @@ router.get('/media/:item_id/:mid', ...checked('GET /media/:item_id/:mid'), async
     if (!(await objStore.available())) return problem(req, res, { status: 503, ...words.storeOff() });
     /* ⚠️ THE OWNER'S OWN PICTURE MUST SHOW WHILE THE CATALOGUE IS PRIVATE. This is a public route, so a bare query runs
        under the anonymous RLS context and a private catalogue's item is simply not there → 404 for the owner too (the
-       tour's console errors, 2026-09-04). The blob store is WITHOUT RLS and knows the entity: find it by the media id,
+       tour's console errors, 2026-09-04). The blob store knows the entity: ask the narrow door (ops.media_owner_of, b953) for it by the media id,
        then read the item IN THAT ENTITY'S CONTEXT. The ids stay unguessable, so nothing new is exposed. */
     if (!MID_SHAPE.test(String(req.params.mid))) return problem(req, res, { status: 404, ...words.noSuchPicture() }); /* S12: a media id is a UUID; anything else (a % or _ typed to widen the match) is no picture */
     let row = null;
     let ownerEntity = null;
     try {
-      const own = await query("SELECT entity_id FROM media_blobs WHERE key LIKE $1 ESCAPE '!' LIMIT 1", ['%/' + likeEscape(req.params.mid)]);
-      ownerEntity = own.rows[0] ? own.rows[0].entity_id : null;
+      ownerEntity = await objStore.ownerOfMedia(req.params.mid); /* b953: the one narrow door, not a read of the blob table */
       row = ownerEntity ? await withEntity(ownerEntity, (db) => itemRowIn(db, req.params.item_id)) : null;
     } catch (e) {
       log.fellBack('products GET /media/:item_id/:mid: the read failed — answered with nothing', e);
