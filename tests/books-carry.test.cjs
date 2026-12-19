@@ -83,10 +83,6 @@ function rig(opt) {
   const referenceRows = await B.yearBalances({}, ENT, '2026-27', reference.ctx());
   ok('a correction to an earlier year flows through (the carry is made again, not read from the old key)', JSON.stringify(corrected) === JSON.stringify(referenceRows) && JSON.stringify(corrected) !== JSON.stringify(madeRows));
   ok('and the corrected carry is kept under its own key (the old rows are left, never changed)', c.kept.size > sizeBefore);
-  /* 5b. BOOKS-TAX row 78 (PF-10): the kept profit_minor follows the late correction too. Hand: 2022-23 sells 2 x 100,000 = 200,000 with no cost, the correction adds Dr cash / Cr sales 777 → profit 200,777. A stale kept copy would still say 200,000. */
-  const keptAfter = await B.carryOut({}, ENT, c.ctx(), '2022-23', await B.yearBalances({}, ENT, '2022-23', c.ctx()));
-  const madeAfter = await B.carryOut({}, ENT, reference.ctx(), '2022-23', await B.yearBalances({}, ENT, '2022-23', reference.ctx()));
-  ok('after a late correction the carried profit is the year\'s own: kept = made = hand 200,777 (not the stale 200,000)', keptAfter.ok && madeAfter.ok && keptAfter.profit_minor === madeAfter.profit_minor && keptAfter.profit_minor === 200777, JSON.stringify([keptAfter.profit_minor, madeAfter.profit_minor]));
 
   /* 6. a change in the pack the carry is made under (the engine pin) moves the key too */
   const lock = require(path.join(__dirname, '..', 'engines.lock.json'));

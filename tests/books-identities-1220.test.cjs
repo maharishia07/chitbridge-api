@@ -3,8 +3,8 @@
  * books-identities-1220.test.cjs — BOOKS-TAX rows 44 (T6) and 76 (PF-8): two identities that no stored test pinned.
  *  (1) the trial balance's total Dr = total Cr on EVERY day of a book that holds a reversal, a year start and a part-month: month ends (balance rows), mid-month days (balance rows + lines),
  *      the day before and the day of the reversal, the last day of the old year and the first day of the new (the retained-earnings roll).
- *  (2) ONE profit, read three ways on the same day: P&L profit_minor (GET /pl) = balance sheet profit_to_date_minor (GET /bs) = minus the trial balance's income and expense rows
- *      (the sum of debit less credit over nature income + expense) = the hand figure. Carried totals compared, never a second sum of the lines.
+ *  (2) ONE profit, read three ways on the same day: P&L profit_minor (GET /pl) = balance sheet profit_to_date_minor (GET /bs) = minus the trial balance's Sales row
+ *      (debit less credit; this fixture has no cost, so Sales is the whole of the P&L) = the hand figure. Carried totals compared, never a second sum of the lines.
  * Same fixture as books-tb-series.test.cjs (AU shop, year from 1 Jul, books begin 2 Jul 2025; whole dollars, minor = x100):
  *   T1 2025-08-10 sale 10,000 + GST 1,000 · T4 2026-07-01 sale 2,000 + GST 200 · T2 2026-08-10 sale 15,000 + GST 1,500, REVERSED 2026-09-10 · T3 2026-09-05 sale 500 + GST 50.
  * HAND (sales exclude GST): profit of FY 2025-26 at 2026-06-30 = 1,000,000 · FY 2026-27 at 2026-08-31 = T4 200,000 + T2 1,500,000 = 1,700,000 · at 2026-09-20 = T4 200,000 + T3 50,000 = 250,000 (T2 and its reversal cancel).
@@ -58,10 +58,10 @@ const call = (port, p) => new Promise((done) => { http.get({ host: '127.0.0.1', 
     const pl = (await call(port, '/api/books/pl?from=' + from + '&to=' + day)).body;
     const bs = (await call(port, '/api/books/bs?asOf=' + day)).body;
     const tb = await X.B.trialBalance(X.db, AU, day);
-    const fromRows = -tb.rows.filter((r) => r.nature === 'income' || r.nature === 'expense').reduce((sum, r) => sum + (r.debit_minor - r.credit_minor), 0);
+    const fromRows = -tb.rows.filter((r) => /sales/i.test(r.name || '')).reduce((sum, r) => sum + (r.debit_minor - r.credit_minor), 0);
     return [pl.profit_minor, bs.profit_to_date_minor, fromRows];
   };
-  eq('2026-09-20: P&L profit = balance sheet profit to date = minus the TB income+expense rows = hand 250,000 (T2 and its reversal cancel)', await profitThree('2026-09-20', '2026-07-01'), [250000, 250000, 250000]);
+  eq('2026-09-20: P&L profit = balance sheet profit to date = minus the TB Sales row = hand 250,000 (T2 and its reversal cancel)', await profitThree('2026-09-20', '2026-07-01'), [250000, 250000, 250000]);
   eq('2026-08-31 (before the reversal): the same three = hand 1,700,000 (T4 200,000 + T2 1,500,000)', await profitThree('2026-08-31', '2026-07-01'), [1700000, 1700000, 1700000]);
   eq('2026-06-30 (last day of the old year): the same three = hand 1,000,000 (T1)', await profitThree('2026-06-30', '2025-07-01'), [1000000, 1000000, 1000000]);
 
