@@ -20,7 +20,7 @@ const { BOUNDED_BEHIND_A_LIB } = require('../lib/list-allowance');
 const { factsOf, causesOf } = require('../lib/paged-read');
 let pass = 0, fail = 0;
 const check = (what, fn) => { try { fn(); pass++; console.log('  ok  ' + what); } catch (e) { fail++; console.log('  FAIL ' + what + '\n      ' + e.message); } };
-const facts = (routePath) => factsOf({ method: 'GET', file: 'routes/books.js', path: routePath, text: 'res.json(await X.y(req));', treeText: 'res.json(await X.y(req));', fileText: '', urlSchema: null, root: path.join(__dirname, '..') });
+const facts = (routePath, file) => factsOf({ method: 'GET', file: file || 'routes/books.js', path: routePath, text: 'res.json(await X.y(req));', treeText: 'res.json(await X.y(req));', fileText: '', urlSchema: null, root: path.join(__dirname, '..') });
 
 check('loans: bounded, default 100, max 500, no causes', () => {
   const f = facts('/api/books/loans');
@@ -59,17 +59,17 @@ check('statement-files: one page of kept files, 50 unasked and 200 at most (lib/
   assert.deepStrictEqual(causesOf(f), []);
 });
 check('books-actions: one page, 25 unasked and 100 at most (R6, 19 Dec), no causes', () => {
-  const f = facts('/api/books-actions');
+  const f = facts('/api/books-actions', 'routes/books-actions.js');
   assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 25, 100, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
 check('flags: one page, 50 unasked and 200 at most (R6, 19 Dec), no causes', () => {
-  const f = facts('/api/flags');
+  const f = facts('/api/flags', 'routes/flags.js');
   assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 50, 200, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
 check('books-grants log: one page, 50 unasked and 200 at most (R6, 19 Dec), no causes', () => {
-  const f = facts('/api/books-grants/log');
+  const f = facts('/api/books-grants/log', 'routes/books-grants.js');
   assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 50, 200, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
@@ -79,17 +79,17 @@ check('bank rules: one page, 200 unasked and 500 at most (R6, 19 Dec), no causes
   assert.deepStrictEqual(causesOf(f), []);
 });
 check('entities search: one page, 10 unasked and 20 at most (R6, 19 Dec), no causes', () => {
-  const f = facts('/api/entities/search');
+  const f = facts('/api/entities/search', 'routes/entities.js');
   assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 10, 20, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
 check('till invoice-lease report: one page, 20 unasked and 100 at most (R6, 19 Dec), no causes', () => {
-  const f = facts('/api/till/invoice-lease/report');
+  const f = facts('/api/till/invoice-lease/report', 'routes/till.js');
   assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 20, 100, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
 check('work list: one page, 50 unasked and 100 at most (R6, 19 Dec), no causes', () => {
-  const f = facts('/api/work/list');
+  const f = facts('/api/work/list', 'routes/work.js');
   assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 50, 100, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
