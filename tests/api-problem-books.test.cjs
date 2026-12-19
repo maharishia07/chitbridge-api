@@ -402,7 +402,7 @@ const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
   X('snapshot-part-twice', 'POST /api/books/compare/snapshots', 409, { body: { snapshot_id: PARTY, part: 'tb', source: 'tally' }, patch: { store: { compareReady: async () => true, compareParts: async () => [{ part: 'tb', label: 'x', source: 'tally' }] } }, who: 'auditor' }),
   X('advice-already-recorded', 'PATCH /api/books/payments/:id', 409, { body: { advice_chit_id: PARTY }, patch: ADVICE_PATCH(true) }),
   X('advice-not-ready', 'PATCH /api/books/payments/:id', 503, { body: { advice_chit_id: PARTY }, patch: ADVICE_PATCH(false) })
-]).concat(require('./problem-books-dues-rows.cjs')(X, MOUNT, STAFF));
+]).concat(require('./problem-books-dues-rows.cjs')(X, MOUNT, STAFF)).concat([X('import-not-loaded', 'POST /api/books/move-in/import', 503, { body: { confirm: true, decisions: [{ incoming: 'ContactName', field: 'name' }], kind: 'contacts', source: 'xero', csv: 'ContactName,PhoneNumber,EmailAddress\nAsha Traders,9999,a@x.in' }, patch: { movein_apply: { world: async () => ({}), plan: () => ({ rows: [], counts: {}, notes: [] }), apply: async () => { throw Object.assign(new Error('canceling statement due to statement timeout'), { code: '57014' }); } } } })]); /* the row goes last on purpose: the golden replay digests the idempotency keys, so an earlier row moves every later one */
 
 /* FIN-63: every call is its own attempt (a fresh Idempotency-Key: the money doors require one); `noKey` leaves it off to see the refusal */
 let attempts = 0;
@@ -452,7 +452,7 @@ function scenariosOf(routes) {
 /** a scenario that needs a row the stand-in db cannot make swaps one library function for its answer, then puts the real one back */
 function applyPatch(patch) {
   const lib = (name) => require(path.join(HERE, 'lib', name));
-  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), undo: lib('bank-statement-undo'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), rules: lib('bank-rules'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense') };
+  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), undo: lib('bank-statement-undo'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), rules: lib('bank-rules'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense'), movein_apply: lib('move-in') };
   const undo = [];
   Object.keys(patch || {}).forEach((which) => Object.keys(patch[which]).forEach((name) => {
     undo.push([modules[which], name, modules[which][name]]);
@@ -521,7 +521,7 @@ async function checkRoutes(port, scenarios, recording) {
     if (answer.status >= 400) (tested[scenario.route] = tested[scenario.route] || new Set()).add(answer.status);
     if (recordingOnly()) continue;
     check(label + ': answers (not a hang)', answer.status !== 0);
-    if (scenario.expect) check(label + ': answers the status the row expects', answer.status === scenario.expect, [answer.status, scenario.expect]); /* ACC-274: a 200 where a refusal was expected used to pass silently (the status was only checked for 4xx answers) */
+    if (scenario.expect) check(label + ': answers the status the row expects', answer.status === scenario.expect, [answer.status, scenario.expect, String(answer.text || '').slice(0, 300)]); /* ACC-274: a 200 where a refusal was expected used to pass silently (the status was only checked for 4xx answers) */
     if (answer.status < 400) continue;
     check(label + ': ' + answer.status + ' is a status the contract declares for this route', allowed(scenario.route).includes(answer.status), allowed(scenario.route));
     if (inherited(scenario, answer)) continue;

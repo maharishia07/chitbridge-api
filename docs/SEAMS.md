@@ -23,9 +23,9 @@ of file each thing is; this says what already does the job.
 | 152 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 139 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 135 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
-| 133 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 134 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 133 | `pack` | `books-store-packs.js` |  |
-| 130 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
+| 131 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 130 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 121 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 121 | `next` | `dayopen.js` | the next thing to do — |
@@ -78,8 +78,8 @@ of file each thing is; this says what already does the job.
 | 70 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 68 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 68 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
+| 66 | `money` | `cart.js` |  |
 | 66 | `live` | `receivables.js` | the allocations that still count: |
-| 65 | `money` | `cart.js` |  |
 | 65 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 64 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 64 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
@@ -116,24 +116,24 @@ of file each thing is; this says what already does the job.
 | 48 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 47 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 47 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
+| 47 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
 | 47 | `guard` | `amend.js` | would disturb what has gone out. |
 | 47 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 47 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
 | 47 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
-| 46 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
 | 46 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
 | 46 | `card` | `shell.js` | one tile of the home grid: |
 | 46 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
+| 45 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 44 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 44 | `next` | `cap-stock.js` | the next level: |
 | 44 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 44 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 44 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
-| 44 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
-| 42 | `modal` | `app.html` |  |
+| 43 | `modal` | `app.html` |  |
+| 43 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
 | 42 | `held` | `books-grant-api.js` |  |
-| 42 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
 | 42 | `shown` | `country-compare.js` | one side's value for the line: |
 | 42 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
 | 42 | `group` | `identity.js` | again in a different costume. |
@@ -178,6 +178,7 @@ of file each thing is; this says what already does the job.
 | 36 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 36 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 36 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
+| 36 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 36 | `post` | `books-manual.js` | POST /events — |
 | 36 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 36 | `governance` | `home-facts.js` | governance — |
@@ -192,18 +193,17 @@ of file each thing is; this says what already does the job.
 | 34 | `figures` | `bank-demo.js` |  |
 | 34 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 34 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
+| 33 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 33 | `side` | `books-grant-reports.js` |  |
 | 33 | `check` | `network-app.js` |  |
 | 33 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
-| 32 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 32 | `shows` | `edition.js` |  |
 | 32 | `table` | `state-pick.js` | the one state table, {} while the page has not loaded it |
+| 32 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 31 | `tabs` | `books-actions-view.js` |  |
 | 31 | `label` | `books-grant-who.js` | one firm as the box shows it: |
 | 31 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 31 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
-| 31 | `currency` | `ui-money.js` | the currency a money field uses: |
-| 31 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 31 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 31 | `receipt` | `books-events-batch.js` | the receipt: |
 | 30 | `pick` | `assign-bar.js` | open the person popover (ui.dialog, the library popup) → done({ id·null, note }) on a press; nothing when it i |

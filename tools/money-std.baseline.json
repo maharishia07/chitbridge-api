@@ -13,7 +13,6 @@
   "lib/books-action.js": 2,
   "lib/books-bill-bands.js": 1,
   "lib/books-cash-docs.js": 1,
-  "lib/books-cash-negative.js": 1,
   "lib/books-cashflow-return.js": 1,
   "lib/books-cashflow-series.js": 1,
   "lib/books-cashflow.js": 1,
@@ -305,7 +304,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 381,
+ "total": 380,
  "total_notmoney": 343,
  "total_copy": 766
 }

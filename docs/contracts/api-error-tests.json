@@ -2401,7 +2401,8 @@
   403,
   404,
   409,
-  500
+  500,
+  503
  ],
  "POST /api/books/move-in/preflight": [
   400,
