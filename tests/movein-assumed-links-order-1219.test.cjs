@@ -40,4 +40,4 @@ const plan = async (rows) => { const events = await Assumed.worldOf(fakeDb(rows)
   eq(Assumed.inJournalOrder(C).map((r) => r.ref.slice(10)), ['xero:7', 'xero:20', 'xero:100000000000000000000000001', 'qb:9', 'xero:h3f9a', 'xero:MJ-12', 'xero:5'], 'C: numbered first (by value), the rest in import order, then the next day');
   eq([Assumed.xeroNumberOf(ref(12)) === 12n, Assumed.xeroNumberOf(ref('MJ-12')), Assumed.xeroNumberOf('movein-gl:qb:12')], [true, null, null], 'only a wholly-digit Xero number counts');
   console.log('movein-assumed-links-order-1219: ' + n + ' checks passed');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });
