@@ -64,4 +64,4 @@ ok(/importFailure\(failure, req\)/.test(route.slice(at, at + 2000)), 'C: the imp
     ok(calls.length === 0, 'E: nothing touched, nothing read');
   } finally { basis.isCashNow = real; }
   console.log(n + ' passed, 0 failed');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });
