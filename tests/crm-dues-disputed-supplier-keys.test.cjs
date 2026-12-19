@@ -34,7 +34,8 @@ assert.strictEqual(none.dues.supplier_overdue, false);
 const seen = View.crmDuesView(Object.assign({}, cust, { we_owe_minor: 0, side: 'customer', supplier_overdue: false }), false);
 assert.strictEqual(seen.customer_disputed_minor, 12000);
 const blind = View.crmDuesView(Object.assign({}, row.dues, { side: 'supplier' }), false), nomoney = View.crmDuesView(Object.assign({}, row.dues, { side: 'customer', we_owe_minor: 0 }), true);
-[blind, nomoney].forEach((view) => assert.deepStrictEqual([view.customer_disputed_minor, view.supplier_oldest_due, view.supplier_no_terms, view.supplier_overdue], [null, null, false, false]));
-const bothView = View.crmDuesView(row.dues, false); /* we_owe_minor is not 0 → the row hides */
-assert.deepStrictEqual([bothView.customer_disputed_minor, bothView.supplier_oldest_due], [null, null]);
+assert.deepStrictEqual([blind.customer_disputed_minor, blind.supplier_oldest_due, blind.supplier_overdue], [null, '2026-10-01', true]); /* cost-blind: the figure goes, the date and the late word stand (rail146i R2) */
+assert.deepStrictEqual([nomoney.customer_disputed_minor, nomoney.supplier_oldest_due, nomoney.supplier_no_terms, nomoney.supplier_overdue], [null, null, false, false]); /* a seat the books refuse gets none */
+const bothView = View.crmDuesView(row.dues, false); /* we_owe_minor is not 0 → the money hides */
+assert.deepStrictEqual([bothView.customer_disputed_minor, bothView.supplier_oldest_due], [null, '2026-10-01']);
 console.log('crm dues disputed + supplier keys: 15 checks');
