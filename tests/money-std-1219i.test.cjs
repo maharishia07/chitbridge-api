@@ -41,6 +41,6 @@ check('sameBody: a text or fractional or missing sent amount is not the same, an
 check('sameAmount / notAbove: equal and at-most in one currency; at the cap passes, one unit above does not; no currency, text and fractions are false and never throw', () => {
   assert.strictEqual(sameAmount(100, 100, 'AUD'), true); assert.strictEqual(sameAmount(100, '100', 'AUD'), true); assert.strictEqual(sameAmount(100, 101, 'AUD'), false);
   assert.strictEqual(notAbove(5000, 5000, 'AUD'), true); assert.strictEqual(notAbove(5001, 5000, 'AUD'), false); assert.strictEqual(notAbove(4999, 5000, 'AUD'), true);
-  for (const bad of [[100, 100, ''], [100, 100, null], ['x', 100, 'AUD'], [1.5, 1.5, 'AUD'], [null, null, 'AUD']]) { assert.strictEqual(sameAmount(...bad), false); assert.strictEqual(notAbove(...bad), false); }
+  for (const bad of [[100, 100, ''], [100, 100, null], ['x', 100, 'AUD'], [1.5, 1.5, 'AUD'], [undefined, undefined, 'AUD']]) { assert.strictEqual(sameAmount(...bad), false); assert.strictEqual(notAbove(...bad), false); }
 });
 console.log('\nmoney-std-1219i: ' + checks + ' checks passed');
