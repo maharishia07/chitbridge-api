@@ -64,15 +64,15 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
 // @does A supply name, unit and whether to keep stock in -> we add it to the shop's supplies list unless it is already there, not counting stock by default -> the supply.
 router.post('/', auth, access.writeGate, ...contract.checked('POST /'), async (req, res) => {
   try {
-    const b = req.body || {};
+    const body = req.body || {};
     const made = await supplies.ensure(
       ctx(req),
       {
-        name: b.name,
-        unit: b.unit,
-        sku: b.sku,
-        note: b.note,
-        keep_stock: b.keep_stock === true
+        name: body.name,
+        unit: body.unit,
+        sku: body.sku,
+        note: body.note,
+        keep_stock: body.keep_stock === true
       },
       withEntity,
       { actor_id: req.identity && req.identity.identity_id }
@@ -144,14 +144,14 @@ router.post('/purchase', auth, access.writeGate, onceOnly, ...contract.checked('
 // @does A supply id and a quantity used -> we record that some was used so spend can be read -> the remaining balance.
 router.post('/:id/issue', auth, access.writeGate, ...contract.checked('POST /:id/issue'), async (req, res) => {
   try {
-    const r = await supplies.issue(ctx(req), String(req.params.id), (req.body || {}).qty, withEntity, {
+    const issued = await supplies.issue(ctx(req), String(req.params.id), (req.body || {}).qty, withEntity, {
       actor_id: req.identity && req.identity.identity_id,
       ref: issueRefOf((req.body || {}).ref, req.get('Idempotency-Key'))
     });
-    if (r.notFound) return problem(req, res, { status: 404, ...words.notFound() });
-    if (r.error) return problem(req, res, { status: 400, ...words.refused(r.error) });
-    if (!r.ok) return problem(req, res, { status: 400, ...words.refused(r.why) });
-    res.json({ message: 'Recorded as used', balance: r.balance });
+    if (issued.notFound) return problem(req, res, { status: 404, ...words.notFound() });
+    if (issued.error) return problem(req, res, { status: 400, ...words.refused(issued.error) });
+    if (!issued.ok) return problem(req, res, { status: 400, ...words.refused(issued.why) });
+    res.json({ message: 'Recorded as used', balance: issued.balance });
   } catch (e) {
     problem(req, res, faultOf(e, req, 'Could not record it'));
   }
