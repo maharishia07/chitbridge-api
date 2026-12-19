@@ -521,7 +521,7 @@ async function checkRoutes(port, scenarios, recording) {
     if (answer.status >= 400) (tested[scenario.route] = tested[scenario.route] || new Set()).add(answer.status);
     if (recordingOnly()) continue;
     check(label + ': answers (not a hang)', answer.status !== 0);
-    if (scenario.expect) check(label + ': answers the status the row expects', answer.status === scenario.expect, [answer.status, scenario.expect]); /* ACC-274: a 200 where a refusal was expected used to pass silently (the status was only checked for 4xx answers) */
+    if (scenario.expect) check(label + ': answers the status the row expects', answer.status === scenario.expect, [answer.status, scenario.expect, String(answer.text || '').slice(0, 300)]); /* ACC-274: a 200 where a refusal was expected used to pass silently (the status was only checked for 4xx answers) */
     if (answer.status < 400) continue;
     check(label + ': ' + answer.status + ' is a status the contract declares for this route', allowed(scenario.route).includes(answer.status), allowed(scenario.route));
     if (inherited(scenario, answer)) continue;
