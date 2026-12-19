@@ -88,8 +88,8 @@ of file each thing is; this says what already does the job.
 | 62 | `rules` | `docnumber.js` | the rule set for a country — |
 | 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 61 | `entries` | `books-store.js` |  |
+| 60 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 60 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
-| 59 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 59 | `mine` | `crm.js` | `opt.removedOk`: |
 | 58 | `state` | `bank-waiting.js` |  |
 | 57 | `closeModal` | `app.html` |  |
