@@ -37,7 +37,6 @@
   "lib/books-reconcile.js": 1,
   "lib/books-refund-cap.js": 2,
   "lib/books-replay.js": 2,
-  "lib/books-report-period.js": 1,
   "lib/books-store.js": 1,
   "lib/books-suspense.js": 1,
   "lib/books-tally.js": 3,
@@ -304,7 +303,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 370,
+ "total": 369,
  "total_notmoney": 343,
  "total_copy": 766
 }
