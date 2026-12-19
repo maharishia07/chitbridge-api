@@ -32,7 +32,7 @@ of file each thing is; this says what already does the job.
 | 117 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 116 | `again` | `signin-ui.js` |  |
 | 115 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
-| 110 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
+| 111 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 109 | `count` | `money-check.js` | the count /health reads |
 | 104 | `read` | `books-grant-asks.js` |  |
 | 101 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
@@ -44,7 +44,7 @@ of file each thing is; this says what already does the job.
 | 96 | `items` | `books-store.js` | PERF1: |
 | 96 | `account` | `home-facts.js` | OMITTED: |
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
-| 93 | `host` | `cap-books-where.js` | the report's own body |
+| 94 | `host` | `cap-books-where.js` | the report's own body |
 | 93 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 92 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 91 | `register` | `regulation.js` | register(pack) → the pack — |
@@ -59,9 +59,9 @@ of file each thing is; this says what already does the job.
 | 83 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 83 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 82 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
+| 81 | `body` | `books-acting.js` | a write's body: |
 | 81 | `record` | `access-events.js` |  |
 | 81 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
-| 80 | `body` | `books-acting.js` | a write's body: |
 | 80 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 77 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 76 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
@@ -90,9 +90,9 @@ of file each thing is; this says what already does the job.
 | 61 | `rules` | `docnumber.js` | the rule set for a country — |
 | 60 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 59 | `mine` | `crm.js` | `opt.removedOk`: |
+| 58 | `state` | `bank-waiting.js` |  |
 | 58 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 57 | `closeModal` | `app.html` |  |
-| 57 | `state` | `bank-waiting.js` |  |
 | 57 | `sentence` | `one-person.js` |  |
 | 57 | `shell` | `pick.js` |  |
 | 57 | `status` | `books-backfill.js` | read: |
@@ -114,12 +114,12 @@ of file each thing is; this says what already does the job.
 | 48 | `opts` | `books-grant-filters.js` |  |
 | 48 | `names` | `shortcuts.js` |  |
 | 48 | `flags` | `cmdb.js` | the flags a record raises about itself — |
+| 47 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 47 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 47 | `guard` | `amend.js` | would disturb what has gone out. |
 | 47 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 47 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
 | 47 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
-| 46 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 46 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
 | 46 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
 | 46 | `card` | `shell.js` | one tile of the home grid: |
@@ -160,12 +160,13 @@ of file each thing is; this says what already does the job.
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 39 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
-| 38 | `form` | `accounts-shell-unsaved.js` |  |
+| 38 | `form` | `accounts-shell-unsaved.js` | registration.key (optional): |
 | 38 | `value` | `books-doc.js` |  |
 | 38 | `account` | `cap-settings.js` |  |
 | 38 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
+| 37 | `kept` | `cb-lock.js` | a kept value, or null |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 37 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 37 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
@@ -175,7 +176,6 @@ of file each thing is; this says what already does the job.
 | 37 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 36 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 36 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
-| 36 | `kept` | `cb-lock.js` | a kept value, or null |
 | 36 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 36 | `post` | `books-manual.js` | POST /events — |
 | 36 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
