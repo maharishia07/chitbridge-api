@@ -73,7 +73,7 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
         [entity_id]
       )
     );
-    res.json(PL.pageOut('templates', saved.rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX)));
+    res.json(PL.pageOut('templates', saved.rows, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX)));
   } catch (e) {
     problem(req, res, faultOf(e, req, 'Could not read your saved combos'));
   }

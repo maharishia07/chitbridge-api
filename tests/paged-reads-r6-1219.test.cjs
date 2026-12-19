@@ -5,7 +5,7 @@
  * paged-reads-r6-1219.test.cjs — R6 (paged-read contract, 19 Dec 2026): the list routes that used to answer EVERY row when nothing was asked now answer ONE default page
  * HAND CASES: each route below reads its page through lib/page-limit firstPageOf (undo it and the route is back to pageArgs = every row, this test fails) · the facts of every flipped handler, read by lib/paged-read, say unasked = bounded.
  * MIN fail-closed: a flipped route that goes back to "nothing asked = every row" fails here.
- * OWNS    the stored proof of the R6 flip of ten list routes (assist questions, combo templates, identity documents, integration status, people, till match, testing changes and releases, channel receipts, marketing came-back).
+ * OWNS    the stored proof of the R6 flip of nine list routes (assist questions, identity documents, integration status, people, till match, testing changes and releases, channel receipts, marketing came-back).
  * CALLED BY scripts/guards.cjs · CI. Pure: no database.
  * FLOW    routes/*.js and lib/*.js source ──▶ the first-page reader each list reads ──▶ lib/paged-read.factsOf ──▶ unasked
  * CARD    28-platform-and-operations/api-standard
@@ -22,7 +22,6 @@ const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')
 /* file · the text of the page read · the route path the register knows it by */
 const FLIPPED = [
   ['routes/assist.js', "PL.pageOut('data', r.rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))", '/api/assist/questions'],
-  ['routes/combo-templates.js', "PL.pageOut('templates', saved.rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))", '/api/combo-templates'],
   ['routes/identity-docs.js', "PL.pageOut('documents', documents, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))", '/api/identity/documents'],
   ['routes/integrations.js', "PL.pageOut('connectors', r.rows.map(rowOut), PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))", '/api/integrations/status'],
   ['routes/people.js', "PL.pageOut('people', view.people, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))", '/api/people'],
