@@ -2172,7 +2172,7 @@
    "owner_agent": "cb-security",
    "file": "routes/keys.js",
    "line": 176,
-   "hash": "8e332cc92b68afef",
+   "hash": "4d32cbfecef505c9",
    "does": "A key id in -> we revoke that key -> confirmation (owner only, signed-in session).",
    "errors": {
     "count": 2,
@@ -2280,7 +2280,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, fresh, not the builder) 2026-11-11 PR#1114-1116 batch c4 stage2: PR#1115 diff read: a fault of ours now goes to the one error handler (Problem 500 with request id), no behaviour change; 13 columns true",
+    "signed_off_by_date": "cb-api 2026-12-19 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -74581,7 +74581,7 @@
    "owner_agent": "cb-security",
    "file": "routes/keys.js",
    "line": 159,
-   "hash": "3e1a66a887f89d1a",
+   "hash": "a74b3b1efd89e6d4",
    "does": "A key name, scopes and days in -> we make an API key and show it once -> the key (owner only, signed-in session).",
    "errors": {
     "count": 3,
@@ -74689,7 +74689,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-11 PR#1092 stage2: handler re-read for the 13 columns; answer shape closed from recordings, no key the route can add is dropped (owner door, no by/parent); 428 line answers the same words as the helper that already did; no behaviour change",
+    "signed_off_by_date": "cb-api 2026-12-19 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -85628,7 +85628,7 @@
    "owner_agent": "cb-operations",
    "file": "routes/supplies.js",
    "line": 65,
-   "hash": "364fce06aaa4049b",
+   "hash": "2ac008795c846a9f",
    "does": "A supply name, unit and whether to keep stock in -> we add it to the shop's supplies list unless it is already there, not counting stock by default -> the supply.",
    "errors": {
     "count": 0,
@@ -85733,7 +85733,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-12 PR#1178 stage2: C11 10a bounds read: schema 422 names the field (figure past its column, day past tomorrow, control character, non-flag, blank name), INVALID_INPUT registered, status_codes declare 422, issue ref from Idempotency-Key, answers unchanged; the 400-to-422 move of bad quantity/NUL text was decided by the C11 10a bounds sweep, old bodies for the two issue scenarios dropped from api-legacy with the status, web callers go through the generic table and do not test 400; 13 columns true, c11-10a test and api-problem-supplies green",
+    "signed_off_by_date": "cb-api 2026-12-19 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -85763,7 +85763,7 @@
    "owner_agent": "cb-operations",
    "file": "routes/supplies.js",
    "line": 145,
-   "hash": "471fc8c79f9c2f6f",
+   "hash": "26ee462dc8aa80ca",
    "does": "A supply id and a quantity used -> we record that some was used so spend can be read -> the remaining balance.",
    "errors": {
     "count": 0,
@@ -85866,7 +85866,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-12 PR#1178 stage2: C11 10a bounds read: schema 422 names the field (figure past its column, day past tomorrow, control character, non-flag, blank name), INVALID_INPUT registered, status_codes declare 422, issue ref from Idempotency-Key, answers unchanged; the 400-to-422 move of bad quantity/NUL text was decided by the C11 10a bounds sweep, old bodies for the two issue scenarios dropped from api-legacy with the status, web callers go through the generic table and do not test 400; 13 columns true, c11-10a test and api-problem-supplies green",
+    "signed_off_by_date": "cb-api 2026-12-19 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
