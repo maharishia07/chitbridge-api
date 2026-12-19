@@ -1,3 +1,5 @@
+// @type: unit
+// @guard
 'use strict';
 /* tests/ownerless.test.cjs — the one "ownerless seed" answer and the two refusals that use it (b954).
    CARD  28-platform-and-operations/rls-census

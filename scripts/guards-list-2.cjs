@@ -186,7 +186,6 @@ const GUARDS_PART = [
   'rail-msg-type.test.cjs', // a message kind outside chk_chit_messages_msg_type is a 400 "Pick a message type" before any write (23514 never reaches the table)
   'catalogue-enquiry-msg-type.test.cjs', // the product enquiry door refuses a message kind outside message-limit MSG_TYPES with a 400 "Pick a message type" (stacks on rail-msg-type)
   'sec-fix3.test.cjs', // SEC-FIX3: S1-S11 — one scenario each, red on main, green on the fix
-  'ownerless.test.cjs', // b954: the one ownerless-seed answer; an ownerless catalogue source is refused for every caller, root included
   /* ⭐⭐ THE BOARD HEARS ABOUT IT (2026-10-07) — offline: the real route over a stand-in db */
   'junit-board.test.js', // a report folds to one row per (run, case, layer); the guards' own JUnit reads back by the board's key; the testing scope; CI posts after red
   'cost-never-to-employees.test.cjs', // [OFFR-04] cost off every export/history/till/supplies read for an actor without can_see_costs
