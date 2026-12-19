@@ -16,6 +16,8 @@ const STRANGER_ID = '66666666-6666-4666-8666-666666666666';
 const OTHER = '88888888-8888-4888-8888-888888888888';
 const HANDLER = '99999999-9999-4999-8999-999999999999';
 const AT = '2026-10-01T10:00:00.000Z';
+/* a licence's days_left counts from today, so the header scene is built with the clock held at AT: the golden must not move with the calendar (it went red on 19 Dec 2026, when 2027-01-01 came inside the expiry window) */
+const atFixedDay = (build) => { const real = Date.now; Date.now = () => Date.parse(AT); try { return build(); } finally { Date.now = real; } };
 /** an identities row as /me selects it (migrations/000_baseline_2026-10-21.sql + b176 timezone, b178/b237 supplies): every column filled, then the nullable ones null */
 const ME_COLUMNS = ['timezone', 'supplies', 'storefront_access', 'locale_prefs', 'ui_prefs', 'policy_flags', 'catalogue_visibility', 'plan', 'params_override'];
 const ME_FULL = { identity_id: SHOP, bridge_id: 'AAAA2222', display_name: 'Shop A', email: 'a@example.com', user_id: 'shop-a', self_copy_pref: 'received', dispute_handler_actor_id: HANDLER, country: 'IN', currency_code: 'INR', created_at: AT, last_active_at: AT, gstn: '29ABCDE1234F1Z5', is_verified: true, logo_url: 'https://x/y.png', address: '1 Main Rd', business_status: 'open', purpose: 'Retail', sort_order: 1, city: 'Chennai', lat: '13.082700', lng: '80.270700', service_km: 5, actor_key: 'asha', phone: '9000000000', timezone: 'Asia/Kolkata', supplies: 'goods', storefront_access: 'browse', locale_prefs: { lang: 'ta' }, ui_prefs: { theme: 'dark' }, catalogue_visibility: 'public', plan: 'test', params_override: { a: 1 }, policy_flags: { books: true }, parent_user_id: 'chain' };
@@ -98,7 +100,7 @@ function extras(tools) {
     N('search-places-fails', 'GET ' + at('/search/places'), 500, { patch: { search: { places: async () => { throw new Error(SECRET_SQL); } } } }),
     X('search-db-fails', 'GET ' + at('/search'), 500, { url: at('/search?q=shop'), setup: failing }),
     /* the header as lib/entity-header.js build() makes it from a shop row and one gathered licence the country's rules do not know (the same keys, a licence of each kind) */
-    X('header-read', 'GET ' + at('/header'), 200, { patch: { header: { read: async () => require('../../lib/entity-header').build({ me: { display_name: 'Shop A', country: 'IN', currency_code: 'INR', phone: '9000000000', address: '1 Main Rd', gstn: '29ABCDE1234F1Z5', policy_flags: {} }, profile: {}, vault: null, compliance: [{ standard_key: 'unknown_scheme', doc_key: 'some_doc', valid_until: '2027-01-01', verification: { number_masked: 'XXXX1234' } }], docs: {} }) } } }),
+    X('header-read', 'GET ' + at('/header'), 200, { patch: { header: { read: async () => atFixedDay(() => require('../../lib/entity-header').build({ me: { display_name: 'Shop A', country: 'IN', currency_code: 'INR', phone: '9000000000', address: '1 Main Rd', gstn: '29ABCDE1234F1Z5', policy_flags: {} }, profile: {}, vault: null, compliance: [{ standard_key: 'unknown_scheme', doc_key: 'some_doc', valid_until: '2027-01-01', verification: { number_masked: 'XXXX1234' } }], docs: {} })) } } }),
     X('header-fails', 'GET ' + at('/header'), 500, { patch: { header: { read: async () => { throw new Error(SECRET_SQL); } } } }),
     X('sides-read', 'GET ' + at('/sides'), 200, { patch: { sides: { read: async () => ({ lean: [], use: [], impact: null }) } } }),
     X('sides-fails', 'GET ' + at('/sides'), 500, { patch: { sides: { read: async () => { throw new Error(SECRET_SQL); } } } }),
