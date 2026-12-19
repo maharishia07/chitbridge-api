@@ -9081,6 +9081,24 @@
                         "null"
                       ]
                     },
+                    "customer_disputed_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "supplier_oldest_due": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "supplier_no_terms": {
+                      "type": "boolean"
+                    },
+                    "supplier_overdue": {
+                      "type": "boolean"
+                    },
                     "customer_oldest_due": {
                       "type": [
                         "string",
@@ -9365,6 +9383,24 @@
                   "array",
                   "null"
                 ]
+              },
+              "customer_disputed_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "supplier_oldest_due": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "supplier_no_terms": {
+                "type": "boolean"
+              },
+              "supplier_overdue": {
+                "type": "boolean"
               },
               "customer_oldest_due": {
                 "type": [
