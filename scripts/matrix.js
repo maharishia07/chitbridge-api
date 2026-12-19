@@ -9,7 +9,7 @@
 /**
  * matrix.js — THE CONFORMANCE MATRIX. One store per catalogue type; every one driven end to end.
  *
- * Athi: "I wanted to create a catalogue with each different type and all should work from storefront and supplier.
+ * The owner: "I wanted to create a catalogue with each different type and all should work from storefront and supplier.
  * One store for one type — one for cart, one for negotiation, one for document, one for helpdesk. All should work,
  * and if we combine them under a network it should work seamlessly."
  *

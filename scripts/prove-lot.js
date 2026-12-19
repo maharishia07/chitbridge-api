@@ -8,7 +8,7 @@
 /**
  * prove-lot.js — the INSTANCE, kept off the product.
  *
- * Athi, 2026-08-13: *"what about batch number, exp date — where does it count? Also the same product price
+ * The owner, 2026-08-13: *"what about batch number, exp date — where does it count? Also the same product price
  * movement, how do we manage two or three of the same SKU?"*
  *
  * ⚠️ THE DEFECT THIS EXISTS FOR: `batch_no` and `expiry` were CATALOGUE ITEM fields in the pharma starter set, and

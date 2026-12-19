@@ -8,7 +8,7 @@
  * FLOW      start → read connector.json → pair / fetch the snapshot → serve till.html → bill locally → queue → send as chits
  * CARD      09-counter/till-server
  *
- * Athi, 2026-09-07: *"someone runs a store without a computer… why can't we develop a desktop application — you download it, we still
+ * The owner, 2026-09-07: *"someone runs a store without a computer… why can't we develop a desktop application — you download it, we still
  * run everything in the cloud, but the minimum sits on the desktop so the billing works faster."*
  *
  * ── WHAT IT IS ────────────────────────────────────────────────────────────────────────────────────────────────

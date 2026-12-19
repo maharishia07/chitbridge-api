@@ -8,7 +8,7 @@
 /**
  * powerplay-itr2.js — CAPABILITY PROBE: can the catalogue, as deployed today, carry a real form workflow?
  *
- * The scenario Athi set (2026-07-29):
+ * The scenario the owner set (2026-07-29):
  *   "assume ITR2 is in the catalogue and Form 16 provided as the input, can ITR2 be filled with details?
  *    …the customer may load the Form 16, the data should autopopulate, and then the ITR2 form AND the Form 16
  *    should reach the store."

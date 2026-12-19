@@ -1,7 +1,7 @@
 /**
  * ── ⭐⭐⭐ THE CONSTITUTION MATRIX — one cascade, two doors, and it now works for a party that is not here ────────
  *
- * Athi, 2026-09-16: *"verify the constitution matrix, so it resolves correctly here; if not, bring it to the
+ * The owner, 2026-09-16: *"verify the constitution matrix, so it resolves correctly here; if not, bring it to the
  * same place, so it works for CTP"* … *"i hope you are keeping it as a single source and nothing to be found
  * from sweeping the entire code base?"*
  *

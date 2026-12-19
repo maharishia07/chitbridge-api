@@ -1,7 +1,7 @@
 /**
  * CONSOLIDATE × UNIT ALIASES — the wiring, and the line it must not cross.
  *
- * Athi approved the two-line engine change on 2026-08-17. These tests exist because that change touches the
+ * The owner approved the two-line engine change on 2026-08-17. These tests exist because that change touches the
  * MONEY PATH: consolidate.js decides what a trader sources. Its governing rule — NEVER INVENT A CONVERSION —
  * predates the aliases and must survive them.
  *

@@ -7,7 +7,7 @@
 'use strict';
 // add-catalogue-synonyms.js — teach an EXISTING catalogue the words customers actually use.
 //
-// Athi, 2026-08-13: *"add the synonyms to the existing items."*
+// The owner, 2026-08-13: *"add the synonyms to the existing items."*
 //
 // ── ⚠️ IT ADDS. IT NEVER CREATES, RENAMES, REPRICES OR DELETES ──────────────────────────────────────────────────
 // mytest already held 56 English-only rows written by hand. Those are his data. This reads each row, merges

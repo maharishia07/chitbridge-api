@@ -1,7 +1,7 @@
 /**
  * tools/round-trips.cjs — how many database round trips each endpoint costs, ranked.
  *
- * Athi, 2026-08-21: *"in the code if we make multiple rounds of read, that has to be addressed — possibly each
+ * The owner, 2026-08-21: *"in the code if we make multiple rounds of read, that has to be addressed — possibly each
  * API needs to be assessed how many can be changed from read to write, and any other optimisation technique."*
  *
  * ⭐⭐ THE COST MODEL IS NOT A GUESS, IT IS IN db/index.js. `withEntity()` wraps its callback in a transaction so

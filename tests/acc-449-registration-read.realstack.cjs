@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/acc-449-registration-read.realstack.cjs — ACC-449 (Athi 14 Dec 2026: "yes, let advisers read the registration, no changes") on a REAL Postgres as cb_app, RLS on: a firm seat with a live ADVISER grant reads
+ * tests/acc-449-registration-read.realstack.cjs — ACC-449 (the owner 14 Dec 2026: "yes, let advisers read the registration, no changes") on a REAL Postgres as cb_app, RLS on: a firm seat with a live ADVISER grant reads
  * the client's registration through the REAL grant look (lib/books-grant.look) and the REAL routes/governance.js GET /country-setup, and every refusal is seen once.
  * Only the sign-in is a stand-in (a header names who calls), as in con-165-firm-parties.realstack.cjs.
  * HAND-COMPUTED  parent P (the firm) approved under M1 (country AU, tax number 12345678901 (an ABN: a business number, not a tax registration, so registered is NOT SAID), no basis answered), M2 (grant later revoked),

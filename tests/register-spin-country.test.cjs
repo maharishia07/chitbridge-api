@@ -1,5 +1,5 @@
 /**
- * register-spin-country.test.cjs — GOV-SPIN (Athi, 14 Oct): a regional spin STATES its country at the installation layer; the registrant accepts it.
+ * register-spin-country.test.cjs — GOV-SPIN (the owner, 14 Oct): a regional spin STATES its country at the installation layer; the registrant accepts it.
  *
  * Proves, offline (stand-in db, the same stance as tests/register-country-guess.test.cjs):
  *   · govresolve reads installation.country (b382) — `installation.country` and `basics.country`, null for platform-0 (none stated), and null

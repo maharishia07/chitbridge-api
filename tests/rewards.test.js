@@ -1,7 +1,7 @@
 /**
  * rewards.test.js — WHAT A REWARD POINT IS WORTH, AND WHAT A LEDGER MAY DO.
  *
- * Athi, 2026-09-10: *"how anyone knows the value of the rewards and its interpretation"* and *"build reward as a
+ * The owner, 2026-09-10: *"how anyone knows the value of the rewards and its interpretation"* and *"build reward as a
  * capability so we can reuse it."*
  *
  * ⚠️ THIS TOUCHES MONEY. A points balance is a liability — money the shop owes — so the arithmetic is asserted

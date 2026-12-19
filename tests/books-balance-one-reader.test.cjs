@@ -1,6 +1,6 @@
 // @guard
 /**
- * books-balance-one-reader.test.cjs — SPECBAL G1/G2 (Athi 29 Nov 2026, TASK-17): ONE account on ONE day reads the SAME balance on every screen.
+ * books-balance-one-reader.test.cjs — SPECBAL G1/G2 (the owner 29 Nov 2026, TASK-17): ONE account on ONE day reads the SAME balance on every screen.
  * Four carried figures compared: the trial balance row (GET /trial-balance, the engine's own total) · the ledger's closing_minor (unpaged and paged) · the bank sign-off's books figure
  * (books-closing.closingAsAt, the figure a sign-off is checked against, what the TB's bank line calls books_now) · the practice's cash_minor (lib/books-practice statement, which
  * reads books-store-sql.roleNetSql AS AT THE SHOP'S DAY: the month rows of every year less the lines posted after the day). Nobody sums a second time.

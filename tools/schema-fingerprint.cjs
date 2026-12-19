@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * tools/schema-fingerprint.cjs — IS THIS DATABASE'S SCHEMA THE SAME AS THAT ONE? (DB-REBASE, Athi 18 Oct 2026)
+ * tools/schema-fingerprint.cjs — IS THIS DATABASE'S SCHEMA THE SAME AS THAT ONE? (DB-REBASE, the owner 18 Oct 2026)
  * CARD 28-platform-and-operations/migrations-and-schema
  *
  *   node tools/schema-fingerprint.cjs --db <url> [--out fp.json]          the fingerprint of a LOCAL database: { key: [hash, detail] } (reads only)
  *   node tools/schema-fingerprint.cjs --prod-query <fp.json> --out <file.sql> [--label "…"]
- *                                                                          the ONE read-only query Athi runs on production: it embeds
+ *                                                                          the ONE read-only query the owner runs on production: it embeds
  *                                                                          fp.json's hashes and answers only what differs (+ prod's ledger)
  *   node tools/schema-fingerprint.cjs --compare <a.json> <b.json>          a fingerprint, or a production answer, against a fingerprint
  *

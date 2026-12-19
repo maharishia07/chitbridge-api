@@ -7,7 +7,7 @@
 /**
  * generate.cjs — A SHOP AT SCALE, NOT A PILE OF ROWS (2026-09-08).
  *
- * Athi: *"i want 10000 and more items with different tax rates and offer sizes"* — after the last 10,000 (BULKSKU…) turned out to
+ * The owner: *"i want 10000 and more items with different tax rates and offer sizes"* — after the last 10,000 (BULKSKU…) turned out to
  * be worthless for judging anything: every row the same shape, one price band, no slab, no words anyone would type.
  *
  * ⚠️ THE POINT OF SCALE DATA IS THE SPREAD, NOT THE COUNT. What makes 10,000 rows useful is that they disagree with each other —

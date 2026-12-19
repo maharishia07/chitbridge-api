@@ -5,12 +5,12 @@
  * FLOW      the route's own source + its stack (leaf.chain, leaf.fns) + the evidence union ──▶ { columns, applies } ──▶ row.reported / row.reported_applies ──▶ counts.reported
  * CARD      28-platform-and-operations/api-standard
  *
- * REPORTED, NOT YET COUNTED (Athi's rule for CAP-17 slice 1): these columns are shown in the register and counted on their own line, but they are NOT in
+ * REPORTED, NOT YET COUNTED (the owner's rule for CAP-17 slice 1): these columns are shown in the register and counted on their own line, but they are NOT in
  * MACHINE_COLUMNS, so they never move a route's status or the "meets" count. Once the failing counts are filled the plan is: add the three names to MACHINE_COLUMNS
- * (and HARDENING_COLUMNS) in one PR that states the new "meets" count, with Athi's sight. Until then the ratchet only stops the failing counts from rising.
+ * (and HARDENING_COLUMNS) in one PR that states the new "meets" count, with the owner's sight. Until then the ratchet only stops the failing counts from rising.
  * OWASP API Security Top 10 2023: API5 broken function level authorisation (bfla_role_check) · API4 unrestricted resource consumption (rate_limited) · ASVS L2 V5.3.4 parameterised queries.
  *
- *   audit_logged         (column 18, Athi 18 Nov 2026; ISO/IEC 27001:2022 A.8.15 logging, SOC 2 CC7.2; API-STANDARD S40) applies to every WRITE route (POST, PUT, PATCH, DELETE). Holds when the handler call tree (same file, then
+ *   audit_logged         (column 18, the owner 18 Nov 2026; ISO/IEC 27001:2022 A.8.15 logging, SOC 2 CC7.2; API-STANDARD S40) applies to every WRITE route (POST, PUT, PATCH, DELETE). Holds when the handler call tree (same file, then
  *                        the lib functions it calls through required modules, up to HOP_LIMIT modules deep, each three levels deep) reaches an AUDIT WRITER: recordChanges / accessEvents.record, books-store logChange, auditWrite / writeAudit / recordAudit,
  *                        or an INSERT into an audit table (AUDIT_TABLES below). Or evidence `audit_logged: true`. A read route does not apply. THERE IS NO SINGLE AUDIT WRITER TODAY (state_log, books_change_log,
  *                        access_events, quick_key_audit ... each have their own): AUDIT_WRITERS lists them, and each is to be folded into the one S40 writer; the column counts routes, not writers.

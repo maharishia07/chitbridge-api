@@ -1,5 +1,5 @@
 /**
- * past-years-auditor-party.test.cjs — PAST-YEARS item 3 (Athi 16 Nov 2026; the auditor's debtor and creditor confirmations): the READ-ONLY auditor seat may read a customer's or a supplier's ledger
+ * past-years-auditor-party.test.cjs — PAST-YEARS item 3 (the owner 16 Nov 2026; the auditor's debtor and creditor confirmations): the READ-ONLY auditor seat may read a customer's or a supplier's ledger
  * (GET /api/books/party/:id/statement) through the ONE grant check (middleware/books-grant.js GRANT_READS + lib/books-grant.verdictOf), and nothing else about parties opens.
  *   · the statement door is listed for the auditor and for the adviser (the adviser reads what the auditor reads) · the party's own bills stay held back from both
  *   · every write is refused for the auditor whatever the path: verdictOf answers read_only for POST, PUT, PATCH and DELETE, even on the listed path

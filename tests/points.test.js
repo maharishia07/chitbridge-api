@@ -1,7 +1,7 @@
 /**
  * ── tests/points.test.js · A POINT CAN NEVER BE ADDED TO A RUPEE ─────────────────────────────────────────────
  *
- * Athi, 2026-09-11, looking at the engine expanded: *"write cases for points and jurisdiction."* Both are Tier A
+ * The owner, 2026-09-11, looking at the engine expanded: *"write cases for points and jurisdiction."* Both are Tier A
  * pure rules; `points.js` had NO test naming it at all, and it is 140 lines whose entire job is to stop two
  * things being confused.
  *

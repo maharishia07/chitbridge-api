@@ -1,6 +1,6 @@
 'use strict';
 /**
- * till-shop-move.test.cjs — THE PERSON SIGNING IN WINS (Athi, 2026-10-09). Runs the page's OWN usignShopMove() and
+ * till-shop-move.test.cjs — THE PERSON SIGNING IN WINS (the owner, 2026-10-09). Runs the page's OWN usignShopMove() and
  * shopMoveOf() text (sliced out of till.html, so a rewrite cannot drift from the test) against stubbed globals.
  * The rule: unknown on either side is never "keep the old shop".   Run: node tests/till-shop-move.test.cjs
  */

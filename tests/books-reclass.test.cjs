@@ -1,6 +1,6 @@
 // @guard
 /**
- * books-reclass.test.cjs — MOVEIN-RECLASS-1 (Athi 16 Dec 2026): a ledger's class change applies from the month AFTER it is made; earlier months and lodged returns keep the old class.
+ * books-reclass.test.cjs — MOVEIN-RECLASS-1 (the owner 16 Dec 2026): a ledger's class change applies from the month AFTER it is made; earlier months and lodged returns keep the old class.
  * HAND CASE (AU shop, FY 1 Jul, minor units): ledger "Imported Mystery" sits in NON-CURRENT ASSETS (an import default). Journals, each against the bank ledger:
  *   5 Nov 2026 Dr Mystery 1,000.00 · 20 Dec 2026 Dr Mystery 200.00 · (the owner moves it to EXPENSES on 10 Dec 2026: effective 1 Jan 2027) · 15 Jan 2027 Dr Mystery 300.00.
  *   Nov P&L: expenses 0 · Dec P&L: expenses 0 (still an asset) · Jan P&L: expenses 30,000 (A$300.00), profit -30,000.

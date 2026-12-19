@@ -1,5 +1,5 @@
 /**
- * tests/supply-kind-in-gstr.test.cjs - INDIA'S SUPPLY KIND ON THE API PATH (AE-F-11, Athi 21 Nov 2026 Q2: ASK THE OWNER): the api's GSTR-3B (lib/tax-lines.gstr3b) and GSTR-1 read the ONE non-GST
+ * tests/supply-kind-in-gstr.test.cjs - INDIA'S SUPPLY KIND ON THE API PATH (AE-F-11, the owner 21 Nov 2026 Q2: ASK THE OWNER): the api's GSTR-3B (lib/tax-lines.gstr3b) and GSTR-1 read the ONE non-GST
  * reader of the engine (gst-returns.zeroWordOf / asksZeroKind), so a line is filed in the same box by both.
  *
  * OWNS      the proof, on the api path, of the design's 3.1(e) 150.00 test and of the unanswered 0% line. No database: the month's rows are handed to gstr3b / gstr1 as tax-copy.ledgerFor builds them.

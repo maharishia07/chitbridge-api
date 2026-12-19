@@ -1,7 +1,7 @@
 /**
  * strings-ar.js — the Arabic label pack. Loaded by locale.js ONLY when Arabic is chosen.
  *
- * Athi, 2026-08-19: *"now let us just convert only the labels for other languages."*
+ * The owner, 2026-08-19: *"now let us just convert only the labels for other languages."*
  *
  * ⭐ LABELS ONLY, BY CONSTRUCTION. Every key here came from e2e/labels.todo.json, which l3-wrap fills — and
  * l3-wrap REFUSES sentences. So nothing in this file is explanatory copy that the trim might delete. When the

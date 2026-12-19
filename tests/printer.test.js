@@ -1,5 +1,5 @@
 /**
- * printer.test.js — THE SLIP, AS BYTES (2026-09-08). Athi connected a thermal printer over USB.
+ * printer.test.js — THE SLIP, AS BYTES (2026-09-08). the owner connected a thermal printer over USB.
  *
  * A receipt is the one thing a shop hands a customer, so the layout is not cosmetic: a total that wraps, a name that is cut off, or
  * a missing cut command is a complaint at the counter. This exercises the ESC/POS the counter will actually send — the wrapping, the

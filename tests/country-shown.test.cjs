@@ -1,7 +1,7 @@
 // @type: unit
 // @guard
 /**
- * country-shown.test.cjs — REQ-COUNTRY-FIRST 5.1 + 5.4 (Athi, 30 Nov 2026): the registration list shows ONLY the countries that are ready, from ONE register.
+ * country-shown.test.cjs — REQ-COUNTRY-FIRST 5.1 + 5.4 (the owner, 30 Nov 2026): the registration list shows ONLY the countries that are ready, from ONE register.
  * OWNS      govresolve.COUNTRY_SHOWN / countryShown (the one frozen register, beside SETUP_READY) · country-setup.atSignup's list = registered ∩ SHOWN ∩ envelope ·
  *           refusalAtRegister (422 NO_COUNTRY_PACK for junk or no pack, 422 COUNTRY_NOT_OFFERED for a real pack that is hidden) · registerNew refuses before anything is created.
  *           THE GUARD: no api file builds a country list from the packs outside the readers (country-setup.js, country-shown.js, tax-shelf.js), and the fixture that does turns it red.

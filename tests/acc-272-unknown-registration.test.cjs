@@ -5,7 +5,7 @@
  * POST /api/tax/compute and POST /api/invoice/build never asked country-setup.registrationOf: a shop with no tax number that the owner never
  * confirmed as unregistered was priced at 0% in silence (ACC-198 closed it at the till only). Both doors now answer 409 TAX_REGISTRATION_UNKNOWN,
  * with the question in the pack's word for its tax, exactly as POST /till/rate does (lib/services.sellerKnown -> the same reader, predicate, code).
- * "No GSTIN, no GST" (Athi 2026-09-05) applies once the owner confirmed unregistered. The REAL routers over the stubbed db (tests/support/tax-stub.cjs);
+ * "No GSTIN, no GST" (the owner 2026-09-05) applies once the owner confirmed unregistered. The REAL routers over the stubbed db (tests/support/tax-stub.cjs);
  * the ONE reader's answer is set on country-setup.registrationOfShop (the till tests' own patch point).
  * Run: node --test tests/acc-272-unknown-registration.test.cjs · no DB, no network.
  */

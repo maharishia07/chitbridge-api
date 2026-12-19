@@ -9,7 +9,7 @@
 /**
  * seed-bulk-catalogue.js — put a real number of products in a store, so search can be measured rather than guessed.
  *
- * Athi, 2026-08-08: *"we may have to add a catalogue from some store with 10000s of rows for testing and check how
+ * The owner, 2026-08-08: *"we may have to add a catalogue from some store with 10000s of rows for testing and check how
  * it works and accordingly fine tune."*
  *
  * Everything measured so far has been measured on catalogues of ONE ITEM, where the entire cost is round-trip

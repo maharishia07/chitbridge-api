@@ -6,7 +6,7 @@
 /**
  * prove-three-party-messaging.js — ONE ORDER, THREE PARTIES, THEIR ACTORS, ONE FULL CYCLE.
  *
- * Athi, 2026-08-15: *"are you confident it works perfect for two party? Can we elevate for three party, one
+ * The owner, 2026-08-15: *"are you confident it works perfect for two party? Can we elevate for three party, one
  * cycle, complete … create one order item, a sequence of meaningful messages from three parties and their
  * actors, one or two responses each."*
  *

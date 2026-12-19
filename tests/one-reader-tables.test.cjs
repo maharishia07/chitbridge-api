@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/one-reader-tables.test.cjs - DRIFT EXIT BAR 2 + 3 (Athi 28 Nov 2026): a guarded table has ONE owning module (docs/one-reader/<table>.json, one file per table); any SQL on it outside the owner fails the build,
+ * tests/one-reader-tables.test.cjs - DRIFT EXIT BAR 2 + 3 (the owner 28 Nov 2026): a guarded table has ONE owning module (docs/one-reader/<table>.json, one file per table); any SQL on it outside the owner fails the build,
  * except a dated waiver (file + count: it may only go down); a raw STATE predicate on it outside the owner fails with no waiver possible. Scans lib/ routes/ middleware/ scripts/ src/ recursively, comments stripped.
  * CALLED BY scripts/guards-list-1.cjs   Run: node tests/one-reader-tables.test.cjs   (SCAN_SELFTEST=1 plants a read of each table and must fail)
  */

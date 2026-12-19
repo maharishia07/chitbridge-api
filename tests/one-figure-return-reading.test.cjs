@@ -1,5 +1,5 @@
 /**
- * one-figure-return-reading.test.cjs — ONE-FIGURE RC1 (Athi 28 Nov 2026, batch 1141): the BAS / VAT201 box, its per-ledger drill and the Ledger page read the SAME ledger the SAME way.
+ * one-figure-return-reading.test.cjs — ONE-FIGURE RC1 (the owner 28 Nov 2026, batch 1141): the BAS / VAT201 box, its per-ledger drill and the Ledger page read the SAME ledger the SAME way.
  * The return leaves out the period's own set-off and tax-payment entries (books-period-taxed.settledOf); GET /ledger/:account?reading=return says so as ONE labelled line, so
  * ledger movement - that line = the box's figure for the ledger. Two carried totals compared (the ledger's, the return's), AU (BAS 1A/1B) and AE (VAT201 box 1/13); a mutation must go red.
  * Run: node tests/one-figure-return-reading.test.cjs

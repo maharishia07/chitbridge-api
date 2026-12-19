@@ -1,7 +1,7 @@
 /**
  * ── tests/auth-middleware.test.js · THE FILE 35 OTHERS TRUST ──────────────────────────────────────────────────
  *
- * Athi, 2026-09-11: *"do we have test cases for middleware as well?"* — and then, on finding auth.js was the most
+ * The owner, 2026-09-11: *"do we have test cases for middleware as well?"* — and then, on finding auth.js was the most
  * depended-upon file in the API with almost nothing checking it: *"write the guards for auth.js."*
  *
  * ⚠️⚠️ 35 FILES REQUIRE THIS ONE. Two guards mentioned it and both only read the key SCOPE MAP — nothing ever

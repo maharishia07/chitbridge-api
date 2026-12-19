@@ -4,7 +4,7 @@
  * FLOW      mount(host, opts) ──▶ id ──▶ [choose account] ──▶ secret (PIN or code) ──▶ [set PIN] ──▶ in ──▶ onIn(session, answer)
  * CARD      18-identity-sign-in-and-access/sign-in
  *
- * Athi: *"the register, sign-in module should be a common module and the very first page anyone is going to see is the index
+ * The owner: *"the register, sign-in module should be a common module and the very first page anyone is going to see is the index
  * app"* · *"only the mobile number or email should be used for sign-in … .br / .cr can be combined behind the scene"* · *"the
  * first time pin setting should appear in any app across the board"* · *"in that module only, we need to have social sign-in,
  * sso and so on."*

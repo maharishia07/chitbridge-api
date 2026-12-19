@@ -9,7 +9,7 @@
 /**
  * journey-document-store.js — THE TRAVEL PATH, end to end, against the LIVE API.
  *
- * Athi, 2026-07-29: "create a store called document, load a couple of different templates, and show me the travel path
+ * The owner, 2026-07-29: "create a store called document, load a couple of different templates, and show me the travel path
  * from the storefront… I upload the document, filling happens, I see what has been filled, send it across, and the
  * filled document should be visible in the document entity."
  *

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @type: unit
 /**
- * tests/delegation.test.cjs — lib/delegation.js, the area-neutral delegation rule: the grant is the ceiling (a LEVEL per area), the seat narrows within it (Athi 20 Nov; H-h1 critic slice 0).
+ * tests/delegation.test.cjs — lib/delegation.js, the area-neutral delegation rule: the grant is the ceiling (a LEVEL per area), the seat narrows within it (the owner 20 Nov; H-h1 critic slice 0).
  * OWNS      unit proof of seatKindOf (the seat kinds), mayActIn ({ may, code, why }: ceiling level AND seat), the hostile pairs (widest seat on the narrowest grant, an absent or unknown role, object-key role names, no via), areaOfPath (books only today), fail-closed.
  * CALLED BY CI (unit). No database. CARD 04-network/ACC-176B-ADVISER-REQUIREMENT
  */

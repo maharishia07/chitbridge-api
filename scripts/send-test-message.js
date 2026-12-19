@@ -8,7 +8,7 @@
  * CARD      28-platform-and-operations/hosting-and-deploy
  *
  *
- * Athi, 2026-08-09: *"how do i test the message given to that number becomes the chit, i wanted to see that"*.
+ * The owner, 2026-08-09: *"how do i test the message given to that number becomes the chit, i wanted to see that"*.
  * The other scripts assert; this one just delivers, then gets out of the way so you can do the rest on screen.
  *
  * ── ⚠️ WHICH NUMBER IS WHICH ────────────────────────────────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 // @guard
 /**
- * one-figure-party-statement.test.cjs — ONE-FIGURE RC12 (Athi 28 Nov 2026, batch 1141): a party's statement is assembled ONE way (books.partyStatement); GET /party/:id/statement calls it.
+ * one-figure-party-statement.test.cjs — ONE-FIGURE RC12 (the owner 28 Nov 2026, batch 1141): a party's statement is assembled ONE way (books.partyStatement); GET /party/:id/statement calls it.
  * Two carried totals: the route's closing_minor and books.partyStatement's closing_minor (the second assembler's old reader), against the HAND figure; a mutation (the route builds its own input again) goes red.
  * HAND (INR paise): supplier Kumar Traders: bill 2026-10-02 Rs 1,000.00 + 5% 50.00 = 105,000 paise on credit; bill 2026-10-06 Rs 400.00 + 20.00 = 42,000 paise on credit → owed 147,000, closing -147,000 (a creditor's balance is Cr).
  * GOLDEN: the route's answer BEFORE the change (taken from develop): opening 0 · 2 lines · closing as hand — carried in GOLDEN below; the change must not move it.

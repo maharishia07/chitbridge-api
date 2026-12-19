@@ -1,6 +1,6 @@
 'use strict';
 /**
- * field-ledger.test.cjs — NO FIELD LEFT UNTURNED (Athi, 2026-10-09). The guard for the PRODUCT field ledger.
+ * field-ledger.test.cjs — NO FIELD LEFT UNTURNED (the owner, 2026-10-09). The guard for the PRODUCT field ledger.
  *
  *   "assuming for a particular item we have say 100 different views with 100 different fields, the entire structure has to
  *    be filled and should be checked that each field makes sense … we should not be leaving any field unturned."

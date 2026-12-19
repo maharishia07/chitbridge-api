@@ -8,7 +8,7 @@
 /**
  * dbfree.cjs — WHICH MODULES COULD RUN INSIDE AN INSTALLABLE TILL, MEASURED.
  *
- * Athi, 2026-09-19: *"the till is the best thing that we came up with which people can understand… if we can
+ * The owner, 2026-09-19: *"the till is the best thing that we came up with which people can understand… if we can
  * keep the till as an installable application which can use the local database as its own data, the people may
  * start using it… any module which are completely independent of db and if that can be used here, we can bring
  * it."*

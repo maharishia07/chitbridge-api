@@ -7,7 +7,7 @@
 /**
  * scripts/close-proof-lines.js — CLOSE THE LINES MY PROOF RUNS LEFT OPEN.
  *
- * Athi, 2026-08-24: *"close the leftover lines from the proof runs."*
+ * The owner, 2026-08-24: *"close the leftover lines from the proof runs."*
  *
  * ⚠️⚠️ IT WILL ONLY EVER TOUCH THE THREE SUBJECTS `prove-usecases.js` CREATES. Everything else in that
  * account is his — the WhatsApp captures especially, which are real inbound messages with real outstanding

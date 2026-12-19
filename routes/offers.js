@@ -2,7 +2,7 @@
 /**
  * /api/offers — THE OFFER ENGINE AS A SERVICE.
  *
- * Athi, 2026-09-05: "can we create the entire offer as a capability and attach it to any other systems … an api or
+ * The owner, 2026-09-05: "can we create the entire offer as a capability and attach it to any other systems … an api or
  * micro service which can be attached to other systems?" The engine (lib/offers-engine.js, vendored verbatim from
  * app/offers.js) is PURE — lines and offers in, adjustments out — so a service is three routes and no state:
  *

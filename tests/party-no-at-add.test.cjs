@@ -1,5 +1,5 @@
 /**
- * ⭐ A PARTY IS NUMBERED WHEN IT IS ADDED (Athi, 2026-10-02: "each customer / supplier will have a customer id, and it should
+ * ⭐ A PARTY IS NUMBERED WHEN IT IS ADDED (the owner, 2026-10-02: "each customer / supplier will have a customer id, and it should
  * be used in ledger"). Before, party-fields.ensureNo ran only on a field save, books setup or the nightly job — a customer
  * added today had no number until tonight. And the add says whether bills can reach them (lib/istest mayTrade).
  * No database: db, auth, party-fields.ensureNo and istest.mayTrade are stubbed; the route is the real one.

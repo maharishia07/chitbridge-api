@@ -7,10 +7,10 @@
 /**
  * routes/service.js — a chit AS A SERVICE REQUEST. The clock, and the pause that gets argued about.
  *
- * Athi, 2026-08-13: *"are you not bridging the gap for ITIL? the SLA clock cycle or whatever required?"* — and he
+ * The owner, 2026-08-13: *"are you not bridging the gap for ITIL? the SLA clock cycle or whatever required?"* — and he
  * was right to push. The arithmetic (lib/sla.js) and the storage (b147) existed; the module did not.
  *
- * ⚠️ EVERY ROUTE DEGRADES BEFORE THE MIGRATION. b147 lands when Athi runs it, and the API deploys first — so a
+ * ⚠️ EVERY ROUTE DEGRADES BEFORE THE MIGRATION. b147 lands when the owner runs it, and the API deploys first — so a
  * missing table answers "not migrated" plainly rather than throwing a 500 that reads like a bug in the feature.
  * This has cost two evenings already: a swallowed 42P01 sent him back to the SQL editor twice for migrations that
  * had applied perfectly.

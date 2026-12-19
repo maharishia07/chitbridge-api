@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/net-agency-firm-not-network.realstack.cjs — a FIRM over its clients (an agency edge) is not a network (Athi's rule, 15 Nov 2026: confidentiality).
+ * tests/net-agency-firm-not-network.realstack.cjs — a FIRM over its clients (an agency edge) is not a network (the owner's rule, 15 Nov 2026: confidentiality).
  *
  * OWNS      the proof, on a REAL Postgres as cb_app, that: a client never sees the firm's other clients in GET /api/network-design/stores; the firm lists its clients there;
  *           a real governance network still lists a member's siblings (the positive control); the firm can be given a client's books through the agency edge (isGrantParentSql),

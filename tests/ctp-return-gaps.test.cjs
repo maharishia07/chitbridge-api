@@ -4,7 +4,7 @@
  *
  *   1  CANCEL / WITHDRAW: the void route and the sender's cancel move a SENT copy through the rail gate and tell the parties elsewhere by the status event (copy 'sent'); the flag
  *      "cancel requested" (b195) and "cancel confirmed" (b197) are set where the copy is, by the same stamps; assigning back to pending is a status move and crosses
- *   2  AMENDMENT: first pinned private to the amender (part 3); Athi then decided it is a change order — the proposal mechanism (tests/chit-proposals.test.cjs)
+ *   2  AMENDMENT: first pinned private to the amender (part 3); the owner then decided it is a change order — the proposal mechanism (tests/chit-proposals.test.cjs)
  *   3  ATTACHMENTS: carried by reference, pulled over the CTP door, size-capped
  *   4  THE BELL on the receiver, through lib/events (no res)
  *   5  a second local party gets its timeline row

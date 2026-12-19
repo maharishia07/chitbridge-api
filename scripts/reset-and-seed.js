@@ -2,7 +2,7 @@
 /**
  * reset-and-seed.js — ONE COMMAND: backup → wipe → migrate → seed → verify.
  *
- * Athi: "can't we run as a script or something in one go? otherwise I'll take the whole day."
+ * The owner: "can't we run as a script or something in one go? otherwise I'll take the whole day."
  *
  *   node scripts/reset-and-seed.js --dry-run          ← ALWAYS start here. Touches nothing.
  *   node scripts/reset-and-seed.js --go               ← does it

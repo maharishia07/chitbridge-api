@@ -2,7 +2,7 @@
 /**
  * walkthrough.js — a real price list, end to end, with nothing mocked but the database.
  *
- * Athi, 2026-09-02: *"need to see how all fits together… take a real price list and see how we can integrate with
+ * The owner, 2026-09-02: *"need to see how all fits together… take a real price list and see how we can integrate with
  * real product and pricing and how easy to adopt upload and maintain a running catalogue."*
  *
  * Every step below is the SHIPPING code path, not a demo: csv-preflight reads the file, catalogue-columns decides

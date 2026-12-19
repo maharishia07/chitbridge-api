@@ -1,5 +1,5 @@
 /**
- * stuck-close.test.cjs - A COUNTER'S OWN CHIT CLOSES WHEN THE BOOKS HOLD IT (round 2, "stuck = 0", Athi 2026-10-09).
+ * stuck-close.test.cjs - A COUNTER'S OWN CHIT CLOSES WHEN THE BOOKS HOLD IT (round 2, "stuck = 0", the owner 2026-10-09).
  *   closeDone(): moves only the shop's OWN, still-OPEN received copies, to 'completed', through moveStatus (the one status writer);
  *   a failed close never throws; nothing asked -> no read. The posting branches call it (walk-in covered / late / bill-grain,
  *   the day summary, a week/month summary). Offline: db stubbed, the mover stubbed. Run: node tests/stuck-close.test.cjs

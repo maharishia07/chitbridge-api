@@ -6,13 +6,13 @@
  * FLOW     register (HTTP) → load (storeRows, through ensureCategories + writeItems) → check (fromStore, parity) → internal.
  * CARD     06-catalogue-pim/README
  *
- * Athi: *"we have to create store and load the table, that is all. only thing is while we adopt, we can only
+ * The owner: *"we have to create store and load the table, that is all. only thing is while we adopt, we can only
  * adopt the product details, not currency"* · *"use chitbridge.com for the store emails"* · user IDs
  * cbref<list>, one owner email per list (so one list can be handed to someone who knows it).
  *
  * The decided shape (BACKLOG "A REFERENCE CATALOGUE IS A STORE"): one ordinary entity per list, linked under
  * cbincroot by registration like every entity, `entity_visibility = 'internal'` so it never inflates a count,
- * catalogue private. Since 11 Nov 2026 (CAT-124 C1+C2, Athi: "switch to the six reference stores") the Product Lab reads
+ * catalogue private. Since 11 Nov 2026 (CAT-124 C1+C2, the owner: "switch to the six reference stores") the Product Lab reads
  * each list FROM its store (lib/reference-store-lists.js); the constant is the fallback where a store is not loaded.
  *
  *   node scripts/reference-stores.cjs register                        sign up the six (HTTP, dev OTP) — idempotent

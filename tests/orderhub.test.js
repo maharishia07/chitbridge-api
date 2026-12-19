@@ -2,7 +2,7 @@
 /**
  * orderhub.test.js — ONE SET OF ORDERS, THREE DEVICES, NO INTERNET ([TILL-178b]).
  *
- * Athi: *"how do we prove without internet the entire cycle works, as a local network?"*
+ * The owner: *"how do we prove without internet the entire cycle works, as a local network?"*
  *
  * ── ⚠️⚠️⚠️ WHAT IS ACTUALLY BEING PROVED ────────────────────────────────────────────────────────────────
  *

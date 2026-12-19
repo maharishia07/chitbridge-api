@@ -3,7 +3,7 @@
  *
  * ⚠️⚠️ THE FAULT THIS EXISTS FOR, found 2026-09-11 and live in production for six days:
  *
- * On 2026-08-17 `lib/units.js` gained `normUnit()` and a multilingual alias table, on Athi's approval, because
+ * On 2026-08-17 `lib/units.js` gained `normUnit()` and a multilingual alias table, on the owner's approval, because
  * `கிலோ` and `kg` were two different units to every totalling path and SIX ITEMS ON THE LIVE SHOP were wrong.
  * On 2026-09-05 the file was rewritten around UN/ECE Rec 20 and GST UQC codes — a good change — and `normUnit`
  * went with it. `lib/consolidate.js` still called `uom.normUnit()` at three places, so every wholesaler

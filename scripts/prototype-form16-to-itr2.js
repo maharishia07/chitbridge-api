@@ -9,7 +9,7 @@
 /**
  * prototype-form16-to-itr2.js — A REAL PDF FILLS A REAL FORM, end to end.
  *
- * Athi: "prototype Form 16 to ITR-2 extraction end to end."
+ * The owner: "prototype Form 16 to ITR-2 extraction end to end."
  *
  * The chain, with nothing faked in the middle:
  *   1. build a DIGITAL Form 16 pdf (standard structure, real text layer)

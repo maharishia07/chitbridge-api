@@ -2,7 +2,7 @@
  * CARD      docs/21-compliance-attestation-and-trade/functions/privacy.md
  * CARD  11-crm-and-marketing/consent-and-privacy-requests
  * CO1 privacy — contact consent (b306), the privacy-request register (b307) and the public facts, through the REAL router (routes/crm.js)
- * and the REAL lib/privacy.js, with the two tables STUBBED in memory (the migrations are drafts Athi runs). Offline (tests/support/crm-stub.cjs).
+ * and the REAL lib/privacy.js, with the two tables STUBBED in memory (the migrations are drafts the owner runs). Offline (tests/support/crm-stub.cjs).
  * What it proves, each a Standards-register claim:
  *   K2  a "no" or a withdrawal is a NEW row (nothing updated or deleted); offers are refused without consent, with the reason; service
  *       messages ride on legitimate use until the person says no; "legitimate use" can never be the basis for offers.

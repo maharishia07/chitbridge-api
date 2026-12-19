@@ -7,7 +7,7 @@
  */
 // scripts/gold-demo.js — Dubai gold "THE NERVE" demo (v2). Runs on the live engine.
 //
-// v1 mistake (Athi caught it): it starred the subtraction (950-800=150). That's trivial — a calculator does it.
+// v1 mistake (the owner caught it): it starred the subtraction (950-800=150). That's trivial — a calculator does it.
 // THE REAL POINT: in reality no single party holds both sides. The launderer's OWN books balance; the gap only
 // appears when the input is INDEPENDENTLY attested by another party, co-held and frozen, so it can't be forged or
 // "softened" (the Kaloti/Rihan failure: a UK court found DMCC+EY pressured the auditor to soften findings).

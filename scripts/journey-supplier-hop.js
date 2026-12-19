@@ -8,7 +8,7 @@
 'use strict';
 /**
  * journey-supplier-hop.js — "I'll call the document from Alpha Timbers; in the supplier of Alpha Timbers I can call
- * the document and should be able to see the document entity." (Athi, 2026-07-29)
+ * the document and should be able to see the document entity." (the owner, 2026-07-29)
  *
  * Runs the B2B hop against the LIVE API: Alpha Timbers adds Document Services as a supplier, then tries to reach its
  * templates from inside its own account — as opposed to the public storefront link, which already works.

@@ -3,7 +3,7 @@
 /**
  * ── tests/entity-kind.test.cjs · EVERY MINT DECLARES WHAT IT IS MAKING ──────────────────────────────────────────
  *
- * Athi, 2026-09-14: *"we have to understand what are original, what are network entities, test entities and for
+ * The owner, 2026-09-14: *"we have to understand what are original, what are network entities, test entities and for
  * any other purpose?"*
  *
  * b157 added `identities.entity_kind`. The column has a DEFAULT, which is what makes this guard necessary: a new

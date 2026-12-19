@@ -1,7 +1,7 @@
 /**
  * tests/meters.test.cjs — every meter goes through one path, and never blocks the thing it measures.
  *
- * Athi, 2026-08-22: *"complete the ways and means and ensure end-to-end traceability is possible in terms of
+ * The owner, 2026-08-22: *"complete the ways and means and ensure end-to-end traceability is possible in terms of
  * usage, then we will see how to monetise."*
  *
  * ⚠️⚠️ b99 BUILT THE LEDGER AND NAMED SIX METERS IN ITS OWN HEADER — *"the identical row later meters

@@ -2,7 +2,7 @@
 // @guard
 // @type: unit
 /**
- * page-peek-1133.test.cjs — lib/page-limit.peek: the till's paging shape for every list (REQ-1133, Athi 3 Dec 2026: "use the till as the sample").
+ * page-peek-1133.test.cjs — lib/page-limit.peek: the till's paging shape for every list (REQ-1133, the owner 3 Dec 2026: "use the till as the sample").
  * HAND CASES: limit 3 over 4 rows read -> the first 3, more true, next = the key of the third; over 3 rows -> all 3, more false, next null; over none -> empty, more false; no keyOf -> next null but more still true;
  *   following the cursor to the end gives every row once, in order (250 rows, pages of 100: 100 + 100 + 50, more true, true, false).
  * OWNS      the proof of the one helper a list route calls to say "there is more" without a count query.

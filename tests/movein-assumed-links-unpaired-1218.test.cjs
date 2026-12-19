@@ -1,7 +1,7 @@
 // @guard
 'use strict';
 /**
- * tests/movein-assumed-links-unpaired-1218.test.cjs — the two WORDS-ONLY outputs of planAssumed (O5 planner; Athi 18 Dec 2026).
+ * tests/movein-assumed-links-unpaired-1218.test.cjs — the two WORDS-ONLY outputs of planAssumed (O5 planner; the owner 18 Dec 2026).
  * CARD 14-accounting/move-in-from-xero-quickbooks
  * unpaired: a reversal that cancels no receipt of the contact · prepaidProposals: a receipt on an empty account + a LATER invoice of the same contact for exactly that amount.
  * It goes red when: a lone reversal is dropped silently · a cancelled receipt is also reported unpaired · a proposal crosses contacts, uses an earlier invoice or an unequal amount · one invoice is proposed twice · a proposal names a receipt not on account · either output moves links, settled or onAccount.

@@ -1,7 +1,7 @@
 /**
  * ── tests/gherkin.test.js · WHAT GOES OUT MUST COME BACK ──────────────────────────────────────────────────────
  *
- * ⭐⭐⭐ THE ONE PROPERTY THAT MATTERS IS THE ROUND TRIP. Athi's loop is: write the spec, generate the cases, find
+ * ⭐⭐⭐ THE ONE PROPERTY THAT MATTERS IS THE ROUND TRIP. the owner's loop is: write the spec, generate the cases, find
  * something wrong, EDIT THE SPEC, regenerate, test again. Every turn of that loop passes a case through this file
  * twice. If a field is quietly dropped on the way out or misread on the way in, the case comes back thinner each
  * time — and nobody notices, because a shorter test case still looks like a test case.

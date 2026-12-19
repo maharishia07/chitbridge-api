@@ -1,7 +1,7 @@
 'use strict';
 // @guard
 /**
- * tests/gst-owed-overview.test.cjs — W6-31 (Athi 10 Dec 2026): the Dashboard's GST owed is the RETURN's own figure, read through the one return line (books-cashflow gstLine over books-cashflow-return.nextReturnFigure).
+ * tests/gst-owed-overview.test.cjs — W6-31 (the owner 10 Dec 2026): the Dashboard's GST owed is the RETURN's own figure, read through the one return line (books-cashflow gstLine over books-cashflow-return.nextReturnFigure).
  * lib/books-mis.js (the overview) and lib/home-facts.js (Home) hold NO tax reader of their own; the overview carries the Cash view's gst line as it is (cash.gst); a planted second reader is caught.
  * Pure node: reads source; no database. The word list is wider than docs/one-figure/gst-owed-overview.json (which tests/one-figure.test.cjs enforces over every file).
  */

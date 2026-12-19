@@ -10,7 +10,7 @@
 //
 // The two claims that matter:
 //   1. a line can be handed to a person, with a task and a date, and reassigned — with the history intact
-//   2. ⭐ the counterparty NEVER sees any of it. Athi, 2026-08-12: assignment private, delivery shared.
+//   2. ⭐ the counterparty NEVER sees any of it. the owner, 2026-08-12: assignment private, delivery shared.
 // Plus the payoff: one person's work list assembled across chits, which a chit-level model cannot express.
 //
 // Run: node scripts/prove-assign-live.js

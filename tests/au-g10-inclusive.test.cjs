@@ -1,5 +1,5 @@
 /**
- * au-g10-inclusive.test.cjs — AP-F-09 (ACC-351), decided by Athi 22 Nov 2026: the AU full BAS reports G10 (capital) and G11 (non-capital) GST-INCLUSIVE, per ATO BAS Step 3, for periods from 2027-01-01.
+ * au-g10-inclusive.test.cjs — AP-F-09 (ACC-351), decided by the owner 22 Nov 2026: the AU full BAS reports G10 (capital) and G11 (non-capital) GST-INCLUSIVE, per ATO BAS Step 3, for periods from 2027-01-01.
  * Hand figures (cents): one capital purchase 1,100.00 incl. GST and one non-capital 220.00 incl. GST → G10 110000, G11 22000, 1B 12000. The same bills in Oct-Dec 2026 keep the exclusive figures (100000 / 20000).
  * Needs the books engines with the AU pack row returns.g10_g11 (BOOKS_ENGINES_SRC) and the api's adopted reg-au / gst-returns at that version. Run: node tests/au-g10-inclusive.test.cjs
  */

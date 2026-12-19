@@ -1,7 +1,7 @@
 /**
  * ── ⭐⭐⭐ TWO SHOPS WITH THE SAME NAME, IN TWO COUNTRIES ─────────────────────────────────────────────────────────
  *
- * Athi, 2026-09-15:
+ * The owner, 2026-09-15:
  *
  *   *"create two shops identical in two different domain… let the user id, user name be same, ie ALPHA-TIMERS
  *    and Alpha Timers, one is in IN and another in Arab region, now they have to transfer between india to UAE…

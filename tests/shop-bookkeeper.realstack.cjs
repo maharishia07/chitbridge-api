@@ -10,7 +10,7 @@
  *         the journal holds Dr 6010 500000 / Cr cash 500000 created_by Ravi; Meena is refused POST /events (403 OWNER_ONLY) and her GET /events says may.post.ok false
  *   BK-3  Ravi adds a bank fee line paid from the bank, signs the statement (201) and matches the line (201); GET /bank/statement-files says may.write.may and may.post.ok
  *   BK-4  Ravi is refused year close, lock, unlock, write-off, settings and opening balances (the books are running): 403 OWNER_ONLY, the words name the owner; the owner closes nothing here
- *   BK-5  (20 Nov, Athi: the edit seat creates AND modifies, its id on every change) Ravi posts; created_by is Ravi (not the owner), the Day book names him (made_by); Ravi reverses it (a mirror entry, never an edit):
+ *   BK-5  (20 Nov, the owner: the edit seat creates AND modifies, its id on every change) Ravi posts; created_by is Ravi (not the owner), the Day book names him (made_by); Ravi reverses it (a mirror entry, never an edit):
  *         200, the reversal's created_by is Ravi, the original reads reversed_by the reversal; a second reverse is 409 ALREADY_REVERSED
  *   BK-6  the owner asks to approve first (books_owner_approves on): Ravi's reverse answers 202 held, nothing reversed; the owner accepts, the reversal posts once, created_by Ravi, the approver (accepted step) is the owner
  *   BK-7  an Auditor-seat employee (commenter) and a View-only employee are refused the reverse (403); neither changes the books

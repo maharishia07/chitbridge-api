@@ -7,7 +7,7 @@
 'use strict';
 // seed-catalogue-veg.js — a real vegetable/provisions catalogue, in the languages people actually type.
 //
-// Athi, 2026-08-13: *"create a price list for these items in english, tamil and few other language combination…
+// The owner, 2026-08-13: *"create a price list for these items in english, tamil and few other language combination…
 // so I can test the catalogue price pick… add few more items and do not add price for few, so we can test both."*
 //
 // ── ⚠️ THE SYNONYMS ARE THE PRODUCT, NOT THE NAMES ──────────────────────────────────────────────────────────────
@@ -16,10 +16,10 @@
 // `aloo` or `dhania`, and the reader has no way to know which language today's message is in.
 //
 // ⚠️ SEVERAL ROMANISATIONS EACH, ON PURPOSE. `irupadhu` cost us a real bug: I wrote three spellings of "twenty"
-// and missed the one Athi types. Tamil has no single correct romanisation, so every item here carries the
+// and missed the one the owner types. Tamil has no single correct romanisation, so every item here carries the
 // spellings people actually use rather than the one a dictionary would pick.
 //
-// ⚠️ SOME ITEMS HAVE NO PRICE, DELIBERATELY. Athi asked for both paths: a priced item proves the catalogue pull,
+// ⚠️ SOME ITEMS HAVE NO PRICE, DELIBERATELY. the owner asked for both paths: a priced item proves the catalogue pull,
 // an unpriced one proves that "needs a price from you" is reported rather than silently left at zero.
 //
 // Run: node scripts/seed-catalogue-veg.js --entity mytest@example.com [--name "My Test"]

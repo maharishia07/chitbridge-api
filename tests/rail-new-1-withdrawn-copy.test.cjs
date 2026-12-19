@@ -1,6 +1,6 @@
 // @guard
 /**
- * rail-new-1-withdrawn-copy.test.cjs - RAIL-new-1 (TS-2 of the two-sided run, Athi 5 Dec 2026, option B): after the sender withdraws a chit, the recipient's copy LEARNS of it
+ * rail-new-1-withdrawn-copy.test.cjs - RAIL-new-1 (TS-2 of the two-sided run, the owner 5 Dec 2026, option B): after the sender withdraws a chit, the recipient's copy LEARNS of it
  * and its status stays its own (lib/chits-cancel-flag: current_status is only the recipient's answer).
  *   words: ONE builder, withdrawnBySenderSaid(name, purpose): "Acme Supplies withdrew this bill ..." (the seller withdrew an invoice) · "Hill Cafe withdrew this order ..." (a buyer withdrew an order)
  *   the chit read: accept and complete are greyed with why withdrawn_by_sender and the SAME words as the 409; reject stays open; nothing greyed when the sender is me or has not withdrawn

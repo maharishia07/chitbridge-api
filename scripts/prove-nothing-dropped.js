@@ -9,7 +9,7 @@
 /**
  * prove-nothing-dropped.js — every fact the sender gives ends up SOMEWHERE on the chit.
  *
- * Athi, 2026-08-10: *"all the data captured is not coming as chit, it has to capture unit name, unit size and unit
+ * The owner, 2026-08-10: *"all the data captured is not coming as chit, it has to capture unit name, unit size and unit
  * price separately, similarly any other adjective etc should be captured as a comment for the same line item"* and
  * *"need to see each data the user provides, which data item in the js schema it can fit in, if not keep it as a
  * note or a comment."*

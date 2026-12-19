@@ -2,7 +2,7 @@
 // @type: unit
 /**
  * tests/rep69-cty80-fin127.test.cjs — REP-69 B (practice margin/profit parity with the P&L rule) · CTY-80 (nextReturnDue fixtures) · FIN-127 (pending fixture) — offline.
- * Contract: the practice SQL and books-report-period.grossOf use ONE role list and agree on a hand-computed month; the next return due is a FINISHED period's; the FIN-127 case waits for Athi's A or B.
+ * Contract: the practice SQL and books-report-period.grossOf use ONE role list and agree on a hand-computed month; the next return due is a FINISHED period's; the FIN-127 case waits for the owner's A or B.
  * OWNS      the offline checks of REP-69 B, CTY-80 and the pending FIN-127 case (docs/critique/REP69-CTY80-FIN127-2026-11-18-PLAN.md).   CALLED BY scripts/guards.cjs.   CARD  16-finance/cash-position
  */
 'use strict';

@@ -1,5 +1,5 @@
 /**
- * tests/sec-132-simulator-gate.test.cjs — SEC-132 (C12, 2026-11-12; Athi: gate the simulator). /api/simulator/* (content · lead · feedback) answered anyone, signed in or not, in production.
+ * tests/sec-132-simulator-gate.test.cjs — SEC-132 (C12, 2026-11-12; the owner: gate the simulator). /api/simulator/* (content · lead · feedback) answered anyone, signed in or not, in production.
  * Now it answers only OFF a sealed environment (lib/dev-otp isSealed: production · uat · staging · live · prod, NODE_ENV trimmed and lower-cased), unless SIMULATOR_ENABLED=1 is set on purpose;
  * sealed and not enabled, it is EXACTLY what an unknown path answers (same status, same body), so the tour cannot be told from any other missing route.
  * The real routes/simulator.js behind a bare app; the database is a stand-in. Run: node tests/sec-132-simulator-gate.test.cjs

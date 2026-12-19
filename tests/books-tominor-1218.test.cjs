@@ -1,6 +1,6 @@
 'use strict';
 // @guard
-/* tominor-1218 (Athi 18 Dec, ATHI-DECISIONS 06:40 item 2 + 819a5762d item 5): the major -> minor sites in books.js / books-engines.js go through the ONE rounder
+/* tominor-1218 (the owner 18 Dec, ATHI-DECISIONS 06:40 item 2 + 819a5762d item 5): the major -> minor sites in books.js / books-engines.js go through the ONE rounder
    (books-money-ops.majorToMinor over money.toMinor), and an invoice row's lines are added unrounded and rounded ONCE. Both directions: an off-grain figure (1.005 -> 101,
    -1.005 -> -101, where Math.round(x*100) said 100 / -100) and a normal figure (12.34 -> 1234). Undo the change and the off-grain cases go red. */
 const assert = require('assert');

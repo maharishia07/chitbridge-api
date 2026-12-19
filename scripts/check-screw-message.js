@@ -7,7 +7,7 @@
 'use strict';
 // check-screw-message.js — did b136 fix the line that lost three facts?
 //
-// Athi's real message, 2026-08-11:
+// The owner's real message, 2026-08-11:
 //     "screw black color 5 inch + type 2 box, hammer periya size 1, fevicol bottle 3,
 //      dr fix oru 4 packet, velachery situku anupunga"
 //

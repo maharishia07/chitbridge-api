@@ -8,7 +8,7 @@
 /**
  * prove-itemversion.js — b146, against a LIVE environment.
  *
- * Athi ran the migration; this is what says it works. The offline suites cannot touch it: the whole mechanism is a
+ * The owner ran the migration; this is what says it works. The offline suites cannot touch it: the whole mechanism is a
  * database trigger, so the only honest proof is a real write to a real table.
  *
  * ⚠️ THE ASSERTION THAT MATTERS MOST IS THE NEGATIVE ONE. Cutting a version on every write is the failure mode

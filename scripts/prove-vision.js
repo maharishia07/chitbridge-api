@@ -18,7 +18,7 @@
  *   6 · caps enforced                — >4 images and an oversize payload are refused, not silently billed
  *
  * ⚠️ WHAT IT CANNOT COVER: cases 2, 3 and 5 need a real photograph — a legible label, a five-row price list, and
- * a label carrying an injection string. Those are Athi's live run (capability review-gate), and no amount of
+ * a label carrying an injection string. Those are the owner's live run (capability review-gate), and no amount of
  * scripting substitutes for a person holding up a real picture.
  *
  * Run:  node scripts/prove-vision.js

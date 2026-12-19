@@ -7,7 +7,7 @@
 /**
  * prove-usecases.js — GOODS · PURE SERVICE · BOTH, the whole cycle, against the live API.
  *
- * Athi, 2026-08-23: *"we have to have some product in the catalogue, each of the complaint raised some product
+ * The owner, 2026-08-23: *"we have to have some product in the catalogue, each of the complaint raised some product
  * to be used and labour to be added and the final cost to be arrived for the entire complaint… as we are
  * segregating engine complaint from door complaint, need to see partial status update, external messaging,
  * internal messaging — so the holistic picture of a service is known, with the total cost as of now and the
@@ -23,7 +23,7 @@
  * outcome is the deliverable. Two closed of four is a partial job card, computed, not stored.
  *
  * ⚠️ THE CREW IS STABLE — three mechanics, reused. The first version suffixed each key with a timestamp, so
- * every run minted three more people and Athi found twelve. A workshop has three mechanics; a test that
+ * every run minted three more people and the owner found twelve. A workshop has three mechanics; a test that
  * invents new staff on every run is describing a different business each time.
  *
  * ⚠️ WRITES TO THE LIVE DATABASE. Run: node scripts/prove-usecases.js

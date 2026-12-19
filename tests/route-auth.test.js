@@ -1,7 +1,7 @@
 /**
  * ── tests/route-auth.test.js · EVERY MUTATING ROUTE IS GUARDED, OR DECLARED PUBLIC ───────────────────────────
  *
- * Athi, 2026-09-11: *"we have to write test cases for each of the security functionality checked or to be
+ * The owner, 2026-09-11: *"we have to write test cases for each of the security functionality checked or to be
  * checked, vulnerability…"* — and then, correcting me: *"I meant pen testing only, not market penetration."*
  *
  * ⚠️⚠️ THERE IS NO SECURITY TESTING ON THIS PLATFORM. `scripts/penetration.js` is MARKET penetration — a brand's

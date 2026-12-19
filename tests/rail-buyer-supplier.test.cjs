@@ -1,7 +1,7 @@
 /**
  * rail-buyer-supplier.test.cjs — AE-F-19: A B2B CHIT POSTS ON THE SELLER AT SEND AND ON THE BUYER ONCE THE SELLER IS ON THE SUPPLIER LIST.
  *   Seller W: Dr Customers 525.00 / Cr Sales 500.00 / Cr Output tax 25.00 (at send). Buyer V accepts BEFORE W is on its list: parked, nothing posted, W never auto-added
- *   (Athi, 1 Oct), the parked row carries the seller's own key + name. W is then listed under its OWN key (lib/supplier-list for_bill / a business add) and the retry posts ONCE:
+ *   (the owner, 1 Oct), the parked row carries the seller's own key + name. W is then listed under its OWN key (lib/supplier-list for_bill / a business add) and the retry posts ONCE:
  *   Dr Purchases 500.00 / Dr Input tax 25.00 / Cr Suppliers 525.00; a second retry and a second post are duplicates. A name typed on the Suppliers page mints a different key (a local twin):
  *   it does NOT post the rail bill. The trial balance of BOTH entities adds up (Sum Dr = Sum Cr).
  * Run: node tests/rail-buyer-supplier.test.cjs

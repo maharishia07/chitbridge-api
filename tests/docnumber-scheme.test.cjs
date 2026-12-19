@@ -1,7 +1,7 @@
 /**
  * docnumber-scheme.test.cjs — THE SHOP'S BILL-NUMBER SCHEME, AND WHAT EACH CHOICE COSTS.
  *
- * Athi, 2026-09-16, after watching three days of numbers side by side: *"the design is every day julian date
+ * The owner, 2026-09-16, after watching three days of numbers side by side: *"the design is every day julian date
  * changes and every month, both rotates."* And, on the tail repeating under a monthly reset: *"that is fine,
  * because the number is the combination of both — julian date and the sequence number."*
  *

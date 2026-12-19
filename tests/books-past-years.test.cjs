@@ -1,5 +1,5 @@
 /**
- * books-past-years.test.cjs — PAST-YEARS (Athi 16 Nov 2026, the 150-client / 7-year measurement): THE YEARS BEFORE LAST CLOSE, OLDEST FIRST, through real Express over the in-memory ledger.
+ * books-past-years.test.cjs — PAST-YEARS (the owner 16 Nov 2026, the 150-client / 7-year measurement): THE YEARS BEFORE LAST CLOSE, OLDEST FIRST, through real Express over the in-memory ledger.
  * An Australian GST-registered shop with three financial years of sales (2024-25, 2025-26, 2026-27); the shop's day is 2027-07-10, so 2024-25 and 2025-26 are older than last year:
  *   · a year with unclosed BAS periods is refused as before (PERIOD_RETURN_OPEN) and says it may be closed by saying the returns were lodged · the declaration closes it with NO set-off posted
  *   · oldest first: closing 2025-26 while 2024-25 is open is refused (previous_year_open) · a closed year refuses a typed write · the next year's opening is the carry (profit 1,000.00 by hand)

@@ -1,6 +1,6 @@
 /**
  * state-log-guard-migration.test.cjs — F8b (1128): the migration FILE adds the UPDATE and TRUNCATE guard, is marked NOT RUN, and nothing in the repo updates state_log.
- * Figures: 2 triggers (BEFORE UPDATE row, BEFORE TRUNCATE statement); header says "NOT RUN · Athi runs it"; 0 "UPDATE state_log" / "TRUNCATE state_log" in lib, routes, tools, scripts, migrations (other than the archive).
+ * Figures: 2 triggers (BEFORE UPDATE row, BEFORE TRUNCATE statement); header says "NOT RUN · the owner runs it"; 0 "UPDATE state_log" / "TRUNCATE state_log" in lib, routes, tools, scripts, migrations (other than the archive).
  * Run: node tests/state-log-guard-migration.test.cjs
  */
 'use strict';

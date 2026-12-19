@@ -6,7 +6,7 @@
  */
 'use strict';
 /**
- * printer.js — THE SLIP, ON PAPER (2026-09-08). Athi: *"can you detect the printer, I have now connected through USB, thermal
+ * printer.js — THE SLIP, ON PAPER (2026-09-08). the owner: *"can you detect the printer, I have now connected through USB, thermal
  * printer, not sure how to add it."*
  *
  * ── WHY THIS FILE EXISTS ──────────────────────────────────────────────────────────────────────────────────────

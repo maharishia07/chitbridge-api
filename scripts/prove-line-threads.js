@@ -6,7 +6,7 @@
 /**
  * prove-line-threads.js — THE BOUNDARY, ON A REAL TWO-PARTY CHIT.
  *
- * Athi, 2026-08-15: *"can we add the external message tab as well … create two party chit and check the external
+ * The owner, 2026-08-15: *"can we add the external message tab as well … create two party chit and check the external
  * messaging."*
  *
  * ⚠️ EVERY OTHER TEST IN THIS REPO USES A SELF-CHIT, where one entity is both sides. That is fine for arithmetic

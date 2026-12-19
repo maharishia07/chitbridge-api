@@ -7,7 +7,7 @@
 'use strict';
 // seed-livewalk.js — ONE chit in Beta's TASK track carrying every state worth looking at.
 //
-// Built for Athi's live run of Design 2. A received order (Gamma the shop → Beta the wholesaler), which is the
+// Built for the owner's live run of Design 2. A received order (Gamma the shop → Beta the wholesaler), which is the
 // shape the real WhatsApp case takes: the order ARRIVES at you.
 //
 // Everything the walk needs on one screen:

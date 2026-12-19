@@ -9,11 +9,11 @@
 /**
  * cleanup-test-data.js — tidy up after the proof scripts.
  *
- * Athi, 2026-08-11: *"clean up test data."*
+ * The owner, 2026-08-11: *"clean up test data."*
  *
  * ── ⚠️ WHAT THIS DELIBERATELY DOES NOT TOUCH ────────────────────────────────────────────────────────────────────
  * `beta@test-cb.com` and `alpha@test-cb.com` keep their CHITS and FOLDERS. They are named like test accounts, but
- * they are the ones Athi actually signs into — the folders, the seeded WhatsApp requests and the consolidation
+ * they are the ones the owner actually signs into — the folders, the seeded WhatsApp requests and the consolidation
  * demo all live there. Wiping them would delete the thing he has been reviewing all week, which is not what
  * "clean up test data" means. Their stale PENDING CAPTURES are cleared, because an unread inbox item is clutter
  * rather than a record.

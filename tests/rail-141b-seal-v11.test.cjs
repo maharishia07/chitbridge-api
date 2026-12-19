@@ -1,5 +1,5 @@
 /**
- * RAIL-141 (b) · the versioned CTP seal "1.1" — the four refusals Athi asked for (DECISIONS 14 Nov), each proved on its own:
+ * RAIL-141 (b) · the versioned CTP seal "1.1" — the four refusals the owner asked for (DECISIONS 14 Nov), each proved on its own:
  * alg none · an old sealed.at · a smuggled top-level key · and a valid 1.1 still opens; plus how a "1" envelope is treated.
  * Each refusal is placed where the seal's own hash still MATCHES (the verifier is stubbed true), so only the named check can stop it.
  * Run: node tests/rail-141b-seal-v11.test.cjs

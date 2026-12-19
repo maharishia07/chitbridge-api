@@ -1,7 +1,7 @@
 /**
  * search-engine.test.js — HOW A SHOPKEEPER FINDS A PRODUCT, PROVEN OUTSIDE A BROWSER (2026-09-08).
  *
- * Athi: *"if the regex selects product based on ac co, means aachi coriander… will it be possible?"* — and then, an hour after it
+ * The owner: *"if the regex selects product based on ac co, means aachi coriander… will it be possible?"* — and then, an hour after it
  * existed at the counter, *"search is not working"*, because a typed "BULK-000001" was one token with a hyphen in it while the text
  * being searched had already turned that hyphen into a space. One side normalised, the other did not.
  *

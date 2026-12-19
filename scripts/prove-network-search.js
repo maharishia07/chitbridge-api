@@ -10,7 +10,7 @@
 /**
  * prove-network-search.js — the single-catalogue search (b122) must AGREE with the per-store search it replaces.
  *
- * Athi, 2026-08-08: *"can we build an alternate index for the network stores as a single catalogue with the store
+ * The owner, 2026-08-08: *"can we build an alternate index for the network stores as a single catalogue with the store
  * names as well, so it works as a single catalogue?"*
  *
  * There are now two ways to answer that question: one query across the network (b122's SECURITY DEFINER function)

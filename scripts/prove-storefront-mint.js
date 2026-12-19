@@ -9,7 +9,7 @@
 /**
  * prove-storefront-mint.js — the FOURTH mint path: a public buyer's storefront order.
  *
- * Athi asked: *"do the storefront order path too, is it not the same path?"* — it is NOT, and that is exactly why
+ * The owner asked: *"do the storefront order path too, is it not the same path?"* — it is NOT, and that is exactly why
  * lib/mint.js shares the SHAPE and not the policy:
  *
  *   /api/chits/send      a signed-in ENTITY sends. Recipient resolution, caps, trace, freeze-at-send.

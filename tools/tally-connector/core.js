@@ -5,7 +5,7 @@
  * CALLED BY the adapters' runners (./index.js, ./till.js) on the shop PC.
  * FLOW      adapter reads the outside system → core.call → ChitBridge → adapter writes back
  * CARD      23-connectors-and-integrations/tally-connector
- * Athi, 2026-09-05: "read the product data from the existing system, create offers in ours and pass back to their
+ * The owner, 2026-09-05: "read the product data from the existing system, create offers in ours and pass back to their
  * system; when the order is made we take care of network connectivity and others." — and: "does it mean we can use it
  * for any system which has a similar connector? GoFrugal or any other system in the world?" Yes: this core never knows
  * what Tally is. An adapter is two functions — readProducts() and pushOrder(order) — and a name; readStock(), readProfile()

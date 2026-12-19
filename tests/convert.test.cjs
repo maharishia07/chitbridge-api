@@ -1,7 +1,7 @@
 /**
  * ── ⭐⭐ THE CONVERSION ENGINE — currency, and what a quantity is worth ─────────────────────────────────────────
  *
- * Athi, 2026-09-15: *"a conversion lab, reading data from a chit or a catalogue, convert to another currency,
+ * The owner, 2026-09-15: *"a conversion lab, reading data from a chit or a catalogue, convert to another currency,
  * and also read the qty and provide value according to current value, bullion market or commodity market."*
  *
  * ⚠️ NO DATABASE, NO NETWORK, NO CHIT. The engine is handed lines and rates; where they came from is the

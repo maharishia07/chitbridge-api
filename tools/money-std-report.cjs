@@ -9,7 +9,7 @@
  * CARD      qa/guards
  * CALLED BY CI job guards (report-only step, continue-on-error) · by hand: node tools/money-std-report.cjs · the docs measure reads --json · tests/money-std-report.test.cjs
  *
- * Athi 11 Dec 2026, ATHI-DECISIONS CUR-1 + SPEC-FIGURES; PM/CODE-STANDARD.md section 8. The same AST rule as the web guard (e2e/guard-browser-sum.cjs): a copy of its scanner core, the api has no shared tools folder with the web repo.
+ * The owner 11 Dec 2026, ATHI-DECISIONS CUR-1 + SPEC-FIGURES; PM/CODE-STANDARD.md section 8. The same AST rule as the web guard (e2e/guard-browser-sum.cjs): a copy of its scanner core, the api has no shared tools folder with the web repo.
  * STD-OK = the site goes through the engines money operators or figure(); STD-FIX = bare arithmetic on money (+=, reduce, Math.round, toFixed, a bare compare or count); EXEMPT = a `sum-ok: <why>` line.
  * It NEVER fails the build (exit 0): it is a measure; the register PM/MONEY-STD-REGISTER.json (docs) tracks each file to its fix. No money rule is changed here and no site is rewritten.
  *   node tools/money-std-report.cjs            counts + files above their baseline (information only)

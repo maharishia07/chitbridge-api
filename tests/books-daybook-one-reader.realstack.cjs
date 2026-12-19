@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/books-daybook-one-reader.realstack.cjs - DAYBOOK ONE READER (10 Dec 2026, Athi: "no duplicate calculation anywhere") ON REAL POSTGRES, cb_app, RLS on.
+ * tests/books-daybook-one-reader.realstack.cjs - DAYBOOK ONE READER (10 Dec 2026, the owner: "no duplicate calculation anywhere") ON REAL POSTGRES, cb_app, RLS on.
  * GET /api/books/daybook carries the figures the screen used to add up itself:
  *   OR-1 `total_minor` on each entry = journal_entry.total_minor (the posting writer's one total) = the entry's Dr lines (two carried totals compared). Hand case: a cash sale of 1500.00 -> 150000.
  *   OR-2 `posted_by` is sent on EVERY entry (an object, or null when nobody was recorded): ACC-501.

@@ -1,7 +1,7 @@
 /**
  * /api/counters — THE SHOP'S COUNTERS, AS STANDING IDENTITIES (2026-09-17).
  *
- * Athi: *"it has to be like a co-assist, so I know the counter number, and I should be able to open and close the
+ * The owner: *"it has to be like a co-assist, so I know the counter number, and I should be able to open and close the
  * counter again and again — but in only one PC."*
  *
  * A COUNTER is a thing the shop owns — C1 "Front desk", C2 "Office" — created once, online, and kept. A PC does not

@@ -1,5 +1,5 @@
 /**
- * CB CRM, Phase 4 — POST /api/crm/parties/:id/interactions, with party_interaction STUBBED (migration b276 is a draft Athi runs),
+ * CB CRM, Phase 4 — POST /api/crm/parties/:id/interactions, with party_interaction STUBBED (migration b276 is a draft the owner runs),
  * and the 503 every writer answers before it exists. Offline (tests/support/crm-stub.cjs). Run: node tests/crm-interactions.test.cjs
  */
 'use strict';

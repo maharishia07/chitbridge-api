@@ -7,7 +7,7 @@
 /**
  * tools/endpoint-usage.cjs — which API endpoints anything actually calls.
  *
- * Athi, 2026-08-21, mid-sweep: *"is definitions used internally? Is it having a role in the systems?"*
+ * The owner, 2026-08-21, mid-sweep: *"is definitions used internally? Is it having a role in the systems?"*
  *
  * ⚠️⚠️ HE ASKED BECAUSE I WAS OPTIMISING BY COST RANK, NOT BY USAGE — and he was right to. I had just
  * collapsed two transactions in `GET /definitions/:id` and it turned out **nothing calls that endpoint**. The

@@ -4,7 +4,7 @@
  * FLOW      sources(API, WEB, ENG) -> scanSource(file) -> matchPaths(route list) -> hits [{ route, cls, kind, file, line, strength }]
  * CARD      janitor/endpoint-usage
  *
- * 2026-10-23 (Athi: "get the usage summary and void api or endpoint which are not necessary"). The first version of this tool read
+ * 2026-10-23 (the owner: "get the usage summary and void api or endpoint which are not necessary"). The first version of this tool read
  * only app.html, shop.html and public/app/*.js, so 213 routes read as "not in the registry at all". This module widens WHO is read,
  * never what is done with it: read-only, nothing is written or removed.
  *

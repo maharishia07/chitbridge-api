@@ -2,7 +2,7 @@
 /**
  * prove-network-mint.js — the Build, walked end to end against a running API.
  *
- * Athi, 2026-08-07: *"start with build that mints, partner as invite-only… Athi is the root, then clothing is
+ * The owner, 2026-08-07: *"start with build that mints, partner as invite-only… the owner is the root, then clothing is
  * athi.clothing and so on. Every member at whatever level will have the same naming convention."*
  *
  * `tests/network-build.test.js` proves the PLAN. This proves the SEAM — the part that has broken three times in a

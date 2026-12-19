@@ -8,7 +8,7 @@
 /**
  * make-test-media.js — deterministic test images, generated rather than downloaded.
  *
- * Athi, 2026-08-15: *"create images if required, need to test those as well."*
+ * The owner, 2026-08-15: *"create images if required, need to test those as well."*
  *
  * ⚠️ NOTHING IS FETCHED FROM THE INTERNET. A fixture that downloads a stock photo is a fixture that fails on a
  * train, fails in CI behind a proxy, and raises a licence question nobody wants to answer about a test asset. The

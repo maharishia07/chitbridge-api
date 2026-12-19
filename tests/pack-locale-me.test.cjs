@@ -1,6 +1,6 @@
 // @guard
 /**
- * tests/pack-locale-me.test.cjs - every registered pack names its locale, and GET /me carries it (Athi, 2 Dec 2026: the NZ date read en-US).
+ * tests/pack-locale-me.test.cjs - every registered pack names its locale, and GET /me carries it (the owner, 2 Dec 2026: the NZ date read en-US).
  * PROVES: (1) EVERY registered pack has locale.format, a BCP 47 tag Intl accepts, so a new country cannot ship without the tag its dates and money are written in;
  *         (2) packLocaleOf(country) is the pack's own locale { format, langs, cur } - NZ is en-NZ - and null for no country, an unknown country, never a guess;
  *         (3) routes/entities.js GET /me puts it on the entity as `locale`.

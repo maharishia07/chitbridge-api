@@ -2,7 +2,7 @@
 /**
  * sheet.test.js — a spreadsheet carries ANSWERS, not RECORDS.
  *
- * Athi, 2026-09-02: *"json is too much for the user and he will not understand… for the user, availability yes or
+ * The owner, 2026-09-02: *"json is too much for the user and he will not understand… for the user, availability yes or
  * no is only matter, internally we need to set when and who"*, *"otherwise split the field and provide as 3
  * fields but not as a json for sure"*, and *"availability and qty should be stamped new even if the status or
  * value didn't change."*

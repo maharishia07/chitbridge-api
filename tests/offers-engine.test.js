@@ -1,6 +1,6 @@
 'use strict';
 /**
- * THE OFFER ENGINE AS A CAPABILITY — the combination matrix (Athi, 2026-09-06 19:3x: "we are trying to create an offer engine
+ * THE OFFER ENGINE AS A CAPABILITY — the combination matrix (the owner, 2026-09-06 19:3x: "we are trying to create an offer engine
  * exclusively; if we are mistreating, the responsibility comes to us — take it separately, create multiple combinations internally,
  * check how it works, then we can fit it anywhere").
  *

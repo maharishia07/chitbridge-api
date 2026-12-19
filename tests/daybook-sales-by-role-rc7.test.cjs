@@ -1,7 +1,7 @@
 'use strict';
 // @guard
 /**
- * tests/daybook-sales-by-role-rc7.test.cjs — DRIFT RC7 (Athi 28 Nov 2026, "all the drift issues fixed tonight"): the Day book says each entry's Sales by the account's ROLE, never by its code.
+ * tests/daybook-sales-by-role-rc7.test.cjs — DRIFT RC7 (the owner 28 Nov 2026, "all the drift issues fixed tonight"): the Day book says each entry's Sales by the account's ROLE, never by its code.
  * Run: node tests/daybook-sales-by-role-rc7.test.cjs
  * MIN hand-computed: a chart whose Sales account is code 5100 (role sales) still reads 1000.00; a 4100 account of another role reads 0.
  * MIN mutation: salesOf picking by code (/^4/) fails the 5100 case. The web side has its own guard (chitbridge-web tests/books-sales-no-code-rule.test.cjs).

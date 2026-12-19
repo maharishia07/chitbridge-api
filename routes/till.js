@@ -8,7 +8,7 @@
  *           a refusal  → problem(req, res, { status, ...badRequest(...) }) with the old keys frozen (lib/till-contract) · a thrown error → problem(req, res, failed(e, req))
  * CARD      counter/till-routes
  *
- * Athi, 2026-09-07: *"someone runs a store without a computer… why can't we develop a desktop application, you just download it and we
+ * The owner, 2026-09-07: *"someone runs a store without a computer… why can't we develop a desktop application, you just download it and we
  * still run everything in the cloud, but the minimum required sits on the desktop so the billing works faster."*
  *
  * The till is the connector kit with a screen. It bills against a LOCAL copy of the shop — items, prices, offers, tax slabs, customers
@@ -19,7 +19,7 @@
  *
  * ⚠️ IT IS A COPY, AND IT SAYS WHEN IT WAS TAKEN. Every bill records `catalogue_version`, so "what price did we sell at" has an answer
  * later instead of an argument. A shop that changes a price while the till is offline keeps selling at the snapshot's price until it
- * refreshes — decided with Athi, who is right that a price change is rare and a notice is enough.
+ * refreshes — decided with the owner, who is right that a price change is rare and a notice is enough.
  * ⚠️ NO SECRETS TRAVEL. No keys, no vault, no other entity's data: only what this shop already shows its own counter.
  *
  * ⚠️ HOW THIS FILE IS CUT (maintainability pass, 2026-10-23): each route is registered first, with the refusals it can answer written out in its own

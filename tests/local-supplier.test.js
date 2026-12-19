@@ -1,7 +1,7 @@
 /**
  * ── tests/local-supplier.test.js · A SUPPLIER WHO NEVER REGISTERED ─────────────────────────────────────────────
  *
- * Athi, 2026-09-10: *"Follow the existing path. Only thing is he is not a recipient — so you can't bring him to
+ * The owner, 2026-09-10: *"Follow the existing path. Only thing is he is not a recipient — so you can't bring him to
  * the rail. Otherwise for all practical purposes he is a bridge user."* and *"entity user id-sup-nnnn, whatever,
  * so he is specific to the user."*
  *

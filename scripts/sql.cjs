@@ -8,7 +8,7 @@
 /**
  * ── scripts/sql.cjs · RUN A MIGRATION FROM VS CODE, AND SAY WHICH SIDE OF RLS IT RAN ON ────────────────────────
  *
- * Athi, 2026-09-10: *"how do we connect supabase in VS Code itself so we can execute from there, by some command
+ * The owner, 2026-09-10: *"how do we connect supabase in VS Code itself so we can execute from there, by some command
  * or maybe you can invoke?"* — then, immediately: *"with RLS?"*
  *
  * ⭐⭐⭐ THE SECOND QUESTION IS THE WHOLE DESIGN OF THIS FILE, and the answer is one most people get wrong.
