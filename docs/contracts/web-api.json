@@ -6201,6 +6201,7 @@
    "note": "M26 (api #57) - no write. allocate \"oldest_first\"|\"none\"; W1 nothing_owed fires only when bills are being settled (owner 2026-10-08).",
    "example": {
     "currency": "INR",
+    "bills_currency": "INR",
     "party": {
      "party_id": "33333333-3333-4333-8333-333333333333",
      "name": "Kumar Traders",
