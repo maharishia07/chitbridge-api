@@ -41182,6 +41182,12 @@
           "currency": {
             "type": "string"
           },
+          "bills_currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "party": {
             "type": "object"
           },

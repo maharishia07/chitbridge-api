@@ -957,7 +957,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
       );
       /* M30: on_rail — the popup says "Tally Test is not on ChitBridge" before anything is recorded (SPEC §1.3) */
       return {
-        currency: prop.currency,
+        currency: prop.currency, bills_currency: prop.bills_currency,
         party: { party_id: question.party, name, on_rail: partyRow.on_rail },
         open_minor: prop.open_minor,
         proposal: prop.proposal,
@@ -972,7 +972,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
         checks: marking ? true : undefined /* says the rows below carry the bill checks, so a caller never mistakes an older answer for "every bill paid" */
       };
     });
-    res.json(await forPayer(req, e, 'preview', question.direction, { currency: out.currency, party: out.party, open_minor: out.open_minor, proposal: out.proposal, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why, warnings: out.warnings, words: out.words, ...(out.checks ? { mark_actions: out.mark_actions, checks: true } : {}) }, out.side));
+    res.json(await forPayer(req, e, 'preview', question.direction, { currency: out.currency, bills_currency: out.bills_currency, party: out.party, open_minor: out.open_minor, proposal: out.proposal, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why, warnings: out.warnings, words: out.words, ...(out.checks ? { mark_actions: out.mark_actions, checks: true } : {}) }, out.side));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
