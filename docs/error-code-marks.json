@@ -19,6 +19,10 @@
    "mark": "api-only",
    "why": "a shop is given its country before the books open (lib/books.js:1482), so no seated screen provokes it; two screens still read it (web accounts.html, cap-mis-trend.js) so the words are kept if one ever does"
   },
+  "BANK_ACCOUNT_NO_ROLE": {
+   "mark": "api-only",
+   "why": "raised by the web bank screen (chitbridge-web PR 1359, second-account stop-gap) before any api door is called, when a statement line sits on an account with no cash, bank, upi or card role and the line is not a transfer or a returned-cheque reversal; painted with data-cb-error-code. No api route raises it and no api status is answered (api-only is the nearest kind: the register has no web-side kind)"
+  },
   "BOOKS_FOR_NOT_HERE": {
    "mark": "middleware",
    "why": "raised in middleware/books-grant.js for any route outside the three books mounts that carries X-Books-For"
