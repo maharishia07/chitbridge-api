@@ -1941,7 +1941,8 @@
    "owner_area": "finance",
    "since": "2026-12-20",
    "raised_by": [],
-   "mark": "api-only"
+   "mark": "web",
+   "mark_test": "tests/bank-second-account-1220.test.cjs"
   },
   {
    "code": "BANK_FIGURES_DONT_ADD",
