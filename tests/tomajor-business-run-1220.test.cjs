@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/tomajor-business-run-1220.test.cjs — hand-computed business run for the toMajor adoption (STD-FOOTER 3): one bill and one part payment in AUD, JPY and KWD,
  * pressed through real Express (stand-in auth/db/store, the books engines), then the cash flow, the day book and the payment advice must show EXACTLY the figures worked out on paper below.
