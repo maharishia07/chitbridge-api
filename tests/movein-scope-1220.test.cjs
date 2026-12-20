@@ -57,18 +57,19 @@ const linksOf = (events) => { const p = Assumed.planAssumed(events, 'AUD'); retu
   eq([joined[0].slice().sort(), joined[1].slice().sort()], [whole[0].slice().sort(), whole[1].slice().sort()], 'B: whole-book plan = the contacts planned one by one');
   eq(whole[0].length > 0 && whole[1].length >= 0, true, 'B: the book has links to compare');
 
-  const tell = (has) => ({ query: async () => ({ rows: [{ has }] }) });
+  const tell = (has, fresh) => ({ query: async () => ({ rows: [{ has, fresh: fresh || null }] }) });
   eq(await Assumed.scopeFor(tell(true), 'E1', chart, {}), null, 'C: no list = whole book');
   eq(await Assumed.scopeFor(tell(false), 'E1', chart, { touchedParties: new Set([P1]) }), null, 'C: no assumed link yet = whole book');
   eq(await Assumed.scopeFor(tell(true), 'E1', chart, { touchedParties: new Set([P1, P2]) }), [P1, P2], 'C: a book with links = the touched list');
+  eq(await Assumed.scopeFor(tell(true, [P3, P1]), 'E1', chart, { touchedParties: new Set([P1, P2]) }), [P1, P2, P3], 'C: plus the contacts with debtors rows newer than the last assumed link (open bills, opening balances), once each');
 
   eq(Ledger.partiesOf({ lines: [{ party_id: P1 }, { account: 'x' }], document: { party_id: P2 } }).sort(), [P1, P2], 'D: partiesOf');
   eq(Ledger.partiesOf({ lines: [] }), [], 'D: none');
   const snaps = [];
-  const db = { query: async (sql, args) => { snaps.push({ sql, args }); return /MAX\(/.test(sql) ? { rows: [{ latest: '2026-01-20' }] } : /EXISTS \(SELECT 1 FROM party_item/.test(sql) ? { rows: [{ has: true }] } : fakeDb().query(sql, args); } };
+  const db = { query: async (sql, args) => { snaps.push({ sql, args }); return /AS latest/.test(sql) ? { rows: [{ latest: '2026-01-20' }] } : /AS has\b/.test(sql) ? { rows: [{ has: true, fresh: null }] } : fakeDb().query(sql, args); } };
   const snap = await Assumed.snapshotOf(db, 'E1', chart, 'AUD', { touchedParties: new Set([P1]) });
   eq(snap.latest, '2026-01-20', 'D: latest from the whole-book query');
-  eq(snaps.find((s) => /MAX\(/.test(s.sql)).args.length, 3, 'D: the latest query takes no contact list');
+  eq(snaps.find((s) => /AS latest/.test(s.sql)).args.length, 3, 'D: the latest query takes no contact list');
   eq([...snap.refs].sort(), ['movein-gl:xero:1', 'movein-gl:xero:2'], 'D: refs are the touched contact only');
 
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'move-in-assumed-links.js'), 'utf8');
