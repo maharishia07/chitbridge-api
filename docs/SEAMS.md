@@ -68,19 +68,19 @@ of file each thing is; this says what already does the job.
 | 76 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 75 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 75 | `name` | `role-names.js` | the one word for the role |
+| 75 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 75 | `shape` | `books-practice.js` | a client's practice row: |
 | 74 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 74 | `write` | `bank-rules.js` | write: |
-| 74 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 73 | `lines` | `cart.js` |  |
 | 73 | `view` | `books-payables.js` | group: |
 | 73 | `note` | `dbwatch.js` |  |
 | 72 | `money` | `cart.js` |  |
 | 72 | `statement` | `books-practice.js` | SPECBAL G2: |
+| 69 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 68 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
-| 68 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 68 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
-| 66 | `live` | `receivables.js` | the allocations that still count: |
+| 67 | `live` | `receivables.js` | the allocations that still count: |
 | 65 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 65 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 64 | `shell` | `pick.js` |  |
@@ -114,14 +114,14 @@ of file each thing is; this says what already does the job.
 | 51 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 50 | `names` | `shortcuts.js` |  |
 | 50 | `says` | `adopt.js` |  |
+| 50 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 49 | `start` | `app.html` |  |
 | 49 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 49 | `opts` | `books-grant-filters.js` |  |
-| 49 | `flags` | `cmdb.js` | the flags a record raises about itself — |
+| 49 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 48 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 48 | `next` | `cap-stock.js` | the next level: |
 | 48 | `guard` | `amend.js` | would disturb what has gone out. |
-| 48 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 47 | `modal` | `app.html` |  |
 | 47 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
 | 47 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
@@ -207,5 +207,5 @@ of file each thing is; this says what already does the job.
 | 32 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 31 | `pick` | `assign-bar.js` | open the person popover (ui.dialog, the library popup) → done({ id·null, note }) on a press; nothing when it i |
 | 31 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
+| 31 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
 | 31 | `textOf` | `bank-statement-file.js` | the file's text: |
-| 31 | `receipt` | `books-events-batch.js` | the receipt: |
