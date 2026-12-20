@@ -45,7 +45,8 @@ const passes = (req) => ({
   onceOnly: () => true,
   auth: () => true,
   periodsReader: () => true,
-  declaresStatuses: () => true /* names statuses for the register, refuses nothing */
+  declaresStatuses: () => true /* names statuses for the register, refuses nothing */,
+  bulkTurn: () => true /* a throttle (A0-12): the long write waits its turn, adds no seat rule, so the matrix reads it as pass-through */
 });
 const KNOWN = Object.keys(passes({}));
 /** the gate chain of every route of routes/books.js, in order: { 'GET /pl': ['auth', 'moneyReader', 'on'] } */
