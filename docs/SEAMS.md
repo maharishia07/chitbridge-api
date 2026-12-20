@@ -24,7 +24,7 @@ of file each thing is; this says what already does the job.
 | 141 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 139 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 138 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
-| 136 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
+| 137 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 136 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 133 | `pack` | `books-store-packs.js` |  |
 | 124 | `again` | `signin-ui.js` |  |
@@ -38,7 +38,7 @@ of file each thing is; this says what already does the job.
 | 109 | `count` | `money-check.js` | the count /health reads |
 | 104 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 103 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
-| 102 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
+| 103 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 102 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 101 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
@@ -103,11 +103,11 @@ of file each thing is; this says what already does the job.
 | 57 | `hold` | `orders.js` |  |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 56 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
+| 55 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 55 | `column` | `books-source-gen.js` | the extra insert column of a re-post (generation above 0 only); pushes its value → { columns, marks } |
 | 54 | `card` | `accounts-page-states.js` | A CLASSIC SCRIPT, NOT A MODULE: |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 54 | `order` | `cap-iddocs.js` | the document schemes in display order, cut to the ones this country's catalogue offers (all of them until the  |
-| 54 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 53 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 53 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 52 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
@@ -178,7 +178,6 @@ of file each thing is; this says what already does the job.
 | 37 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
 | 37 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 37 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
-| 36 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 36 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 36 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 36 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
@@ -186,6 +185,7 @@ of file each thing is; this says what already does the job.
 | 36 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 35 | `figures` | `bank-demo.js` |  |
 | 35 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
+| 35 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 35 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 35 | `later` | `focus-pop.js` | var observer = null, queued = false; |
 | 35 | `currency` | `ui-money.js` | the currency a money field uses: |
