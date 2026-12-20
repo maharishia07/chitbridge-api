@@ -35,5 +35,8 @@ ok('the cost-blind preview keeps bills_currency and hides the figure', blind.bil
 ok('proposeFor answers bills_currency through sharedCurrency over the open bills\' own rows', /bills_currency: moneyOps\.sharedCurrency\(items\.filter\(/.test(read('lib/books.js')));
 ok('the preview door sends bills_currency to the reader (owner and cut copy)', (read('routes/books.js').match(/bills_currency/g) || []).length >= 3);
 
+const shape = require('../docs/contracts/api-output-shapes.json').routes['POST /api/books/payments/preview'].schema;
+ok('the closed output shape lists bills_currency (a text or null), else the allow-list drops it from the answer', !!shape.properties.bills_currency && shape.properties.bills_currency.type.indexOf('null') >= 0 && shape.required.indexOf('bills_currency') < 0);
+
 console.log('\npay-preview-bills-currency: ' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
