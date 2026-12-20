@@ -65,6 +65,17 @@ const periodOn = async (shop, frequency, day) => {
       expect(r.status === 200 && Number(r.b.owed_before_payments_total_minor) === 16000, said(r));
       return said(r);
     });
+    await kase('BQ-4', 'July and August closed monthly, September open: the quarter is still closable (hand 16000)', async () => {
+      const shop = await newShop(pg, 'd');
+      for (const day of ['2026-07-15', '2026-08-15']) {
+        const m = await periodOn(shop, 'monthly', day);
+        ok(await j('/api/books/gst/close', { method: 'POST', token: shop.token, body: { period: m.period, frequency: 'monthly', sweep: true, through: m.period } }), 'monthly ' + m.period);
+      }
+      const q1 = await periodOn(shop, 'quarterly', '2026-08-15');
+      const r = await j('/api/books/gst/close', { method: 'POST', token: shop.token, body: { period: q1.period, frequency: 'quarterly' } });
+      expect(r.status === 200 && Number(r.b.owed_before_payments_total_minor) === 16000, said(r));
+      return said(r);
+    });
   } finally { await pg.end(); }
   finish('A0-7');
 })().catch((e) => { console.error(e); process.exit(2); });
