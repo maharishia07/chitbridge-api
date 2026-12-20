@@ -1733,6 +1733,7 @@ router.post('/opening', auth, ownerOrAccountant, openingGate, on, ...checked('PO
 });
 /* ── MOVE IN FROM XERO / QUICKBOOKS (IM1) — three doors, owner only, the ledger on: the columns guessed, the dry run, the import (lib/move-in) ── */
 const MoveIn = require('../lib/move-in');
+const { bulkSlot } = require('../lib/limits'); // A0-12: the long move-in writes take turns (lib/limits bulkSlot)
 const { moveInBody, moveInPlan, moveInReady, moveInLower } = require('../lib/books-movein'); // the move-in doors' shared reads and the plan
 /** POST /move-in/preflight { kind, source, csv | xlsx, sheet?, header_row? } → { kind, source, headers, fields, guess: [{ incoming, field, how, confidence, why }], missing, ready, rows_total, sample, sheet, sheets, header_row } — reads nothing of the shop; nothing is written */
 // @does A customer, supplier or item file from another package in -> we read its columns and guess which field each is -> the headers, guesses and sample rows (owner only).
@@ -1761,16 +1762,16 @@ router.post('/move-in/preflight', auth, owner, on, ...checked('POST /move-in/pre
 });
 /** POST /move-in/preview { kind, source, source_country, source_company?, csv | xlsx, decisions: [{ incoming, field }], side?, as_at? } → { kind, source, side, as_at, counts: { add, merge, skip, hold }, rows: [{ line, what, action, why, data, code? }], refusal, notes, country: { shop, source, how }, company_id, tax_codes? } — the DRY RUN; nothing is written. A country refusal: 422 { code: MOVE_IN_COUNTRY · _UNSTATED · _WORD · MOVE_IN_FOREIGN · MOVE_IN_COMPANY } */
 // @does The file and the owner's column choices in -> we plan the move-in without writing anything -> what would be added, merged, skipped or held (owner only).
-router.post('/move-in/preview', auth, owner, on, ...checked('POST /move-in/preview'), async (req, res) => {
+router.post('/move-in/preview', auth, owner, on, declaresStatuses([503]), ...checked('POST /move-in/preview'), async (req, res) => {
   try {
     const e = ctx(req);
-    const { m: moveMeta, pl: movePlan } = await withEntity(e, async (handle) => {
+    const { m: moveMeta, pl: movePlan } = await bulkSlot(() => withEntity(e, async (handle) => {
       const done = await moveInPlan(req, handle);
       /* AI-F-03: what Suspense will hold is the posting engine's own dry run, never the plan's sum (lib/move-in previewSuspense) */
       const said = await MoveIn.previewSuspense(handle, e, done.pl, { world: done.w, as_at: done.m.as_at, currency: curOf(req), client_ref: done.m.client_ref, by: byOf(req) });
       done.pl.notes = (done.pl.notes || []).concat(said);
       return done;
-    });
+    }));
     res.json(Object.assign({ kind: moveMeta.kind, source: moveMeta.source, side: moveMeta.side, as_at: moveMeta.as_at }, movePlan));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -1784,11 +1785,13 @@ router.post('/move-in/import', auth, owner, on, declaresStatuses([503]), ...chec
     if ((req.body || {}).confirm !== true)
       return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Not confirmed', 'Nothing was imported — this needs an explicit confirmation.');
     const entity = ctx(req);
-    const startMoved = await moveInLower(req); /* MOVEIN-PAST-YEAR-1: "books start on", on its OWN transaction before the journals' */
-    const out = await withEntity(entity, async (handle) => {
-      const { m: meta, pl: planned, w: world } = await moveInPlan(req, handle);
-      const result = await MoveIn.apply(handle, entity, planned, { world, setting: req.books, by: byOf(req), as_at: meta.as_at, currency: curOf(req), client_ref: meta.client_ref });
-      return Object.assign({ side: meta.side, as_at: meta.as_at }, result, startMoved);
+    const out = await bulkSlot(async () => {
+      const startMoved = await moveInLower(req); /* MOVEIN-PAST-YEAR-1: "books start on", on its OWN transaction before the journals' */
+      return withEntity(entity, async (handle) => {
+        const { m: meta, pl: planned, w: world } = await moveInPlan(req, handle);
+        const result = await MoveIn.apply(handle, entity, planned, { world, setting: req.books, by: byOf(req), as_at: meta.as_at, currency: curOf(req), client_ref: meta.client_ref });
+        return Object.assign({ side: meta.side, as_at: meta.as_at }, result, startMoved);
+      });
     });
     MoveIn.afterCommit(entity, out); /* committed: only now the items are metered (a refusal above threw, so a rolled-back move-in meters nothing) */
     res.json(out);
