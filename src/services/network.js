@@ -97,9 +97,7 @@ async function nodeOf(entity_id, { ensure = false } = {}, client = pool) {
 }
 /** the identity a handle or bridge id names (a read, nothing written), or null */
 async function identityOfHandle(ref, client = pool) {
-  const {
-    rows: [found]
-  } = await client.query(
+  const { rows: [found] } = await client.query(
     `select identity_id, status from identities
       where (lower(user_id) = lower($1) or upper(bridge_id) = upper($1)) and identity_type = 'entity'
       order by (status = 'active') desc limit 1`,
@@ -113,9 +111,7 @@ async function identityOfHandle(ref, client = pool) {
 /** the ONE refusal gate for a node named by id or bridge id: a node whose business has an identity that is not active is answered as not found (the same as an unknown one); a node with no local identity (a remote stub) passes on to the remote check */
 async function activeNodeOnly(node) {
   if (!node || !node.bridge_id) return node || null;
-  const {
-    rows: [owner]
-  } = await pool.query(`select status from identities where upper(bridge_id) = upper($1) and identity_type = 'entity' order by (status = 'active') desc limit 1`, [node.bridge_id]);
+  const { rows: [owner] } = await pool.query(`select status from identities where upper(bridge_id) = upper($1) and identity_type = 'entity' order by (status = 'active') desc limit 1`, [node.bridge_id]);
   if (!owner || owner.status === 'active') return node;
   require('../../lib/logger').info('network: handle not connectable', { reason: 'not_active:' + owner.status });
   return null;

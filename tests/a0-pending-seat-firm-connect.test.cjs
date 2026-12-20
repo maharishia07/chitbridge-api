@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: contract
+// @guard
 /**
  * a0-pending-seat-firm-connect.test.cjs — A0-3: a seat whose token was minted with no real first sign-in stays status 'pending'.
  * OWNS      the proof that a firm ask naming a pending business (by handle, by bridge id or by node id) gets the same 404 (status, code, message) as an unknown one
@@ -65,5 +66,5 @@ const refusal = (body) =>
   console.log('a0-pending-seat-firm-connect: ok');
 })().catch((e) => {
   console.error(e);
-  process.exit(1);
+  process.exitCode = 1;
 });
