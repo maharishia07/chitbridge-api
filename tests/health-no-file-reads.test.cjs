@@ -1,9 +1,9 @@
+// @guard
 'use strict';
 /**
  * tests/health-no-file-reads.test.cjs: 21 Dec 2026 (lane engines-recv-quad-1220). GET /health used to call capabilities.counts() (twice), and every call opened every lib/*.js and app/*.js file
  * (engineDrift) plus a stat per manifest file: about 130 ms of synchronous reads per call, 26 s of a 200 s sit-grund profile, all of it on the event loop while the practice sweep ran.
  * Files and pins change only with a deploy, so counts() is read once when the module loads. This test counts the fs calls: ZERO after load, however often it is asked; the value is exactly what a fresh read gives.
- * @guard
  */
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
