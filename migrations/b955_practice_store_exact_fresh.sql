@@ -12,7 +12,7 @@
 -- LOOKED AT (DISCIPLINES 4a): b925 (the two tables, both forced-RLS, the enumeration definer), books_insert_only (journal_entry stays insert-only: the triggers write ANOTHER table), ops.f_health_pairs (replaced here, one column added).
 --    Stamps still missing from b925, now added: ledger_account (a role or group change moves the margin and the sales figures), customer_list.credit_days (the late-debtor ageing reads it), entity_governance (the year start and registration day).
 --    NOT stamped, by decision (a rule fixed once any transaction exists, see the accounting pack): identities country / timezone / currency. The reader also compares the live grant (granted, expires, costs flag) with the stored row.
--- RESTORE NOTE: after a restore into a NEW cluster, touch_xid values from the old one may exceed the new snapshots' xmax: rows read stale (safe) until the next write; re-run the backfill below to clear it.
+-- RESTORE NOTE: after a dump/restore into a NEW cluster (not physical restore, PITR or pg_upgrade) xids restart: run UPDATE client_health_summary SET computed_snapshot = NULL (every row reads stale and is recomputed), else an old snapshot with a large xmin could make a new write look visible (stale row served as fresh). cb-continuity: add it to the restore drill.
 -- RLS: no new table. client_health_summary gets two columns (its firm policy unchanged); client_books_touch gets one (its own-entity policy unchanged). ops.f_health_fresh() is a DEFINER (the firm cannot read the touch table, by design)
 --    bound to the CALLER'S OWN binding (app.current_entity), so a firm cannot ask about another firm's clients; it returns ids and one boolean. EXECUTE to cb_app only.
 -- INDEX: none new: the function joins on the three primary keys (grant → touch by entity_id, → summary by firm, client, grant_id); b925's client_health_summary_client_idx and the grant table's grantee index serve the rest.
@@ -25,10 +25,16 @@
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
+-- the two definers below read or write FORCE-RLS tables: they work only for an owner that bypasses RLS (cb-db 20 Dec)
+DO $$ BEGIN IF NOT (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user) THEN RAISE EXCEPTION 'b955 needs an owner with BYPASSRLS'; END IF; END $$;
 
 ALTER TABLE client_books_touch ADD COLUMN IF NOT EXISTS touch_xid xid8;
 -- every existing stamp is taken as "written by this transaction": any stored row computed after this file runs sees it as visible (fresh), and a row computed before has no snapshot (stale, recomputed)
 UPDATE client_books_touch SET touch_xid = pg_current_xact_id() WHERE touch_xid IS NULL;
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM client_books_touch WHERE touch_xid IS NULL) THEN RAISE EXCEPTION 'b955 backfill left a stamp without an xid'; END IF; END $$;
+-- one dead tuple per writing transaction per client: keep the pages tidy
+ALTER TABLE client_books_touch SET (fillfactor = 70, autovacuum_vacuum_scale_factor = 0, autovacuum_vacuum_threshold = 200);
+ALTER TABLE client_health_summary SET (fillfactor = 80);
 
 ALTER TABLE client_health_summary ADD COLUMN IF NOT EXISTS computed_snapshot pg_snapshot;  -- the snapshot taken BEFORE the books were read: NULL = computed before b955 (stale)
 ALTER TABLE client_health_summary ADD COLUMN IF NOT EXISTS computed_today date;           -- the `today` the row's figures were shaped on (the firm's shop day: ages and due days move with it)
@@ -86,7 +92,7 @@ BEGIN
     DROP TRIGGER IF EXISTS books_touch_ins ON public.entity_governance;
     CREATE TRIGGER books_touch_ins AFTER INSERT ON public.entity_governance FOR EACH ROW EXECUTE FUNCTION public.books_touch_key('entity_id');
     DROP TRIGGER IF EXISTS books_touch_upd ON public.entity_governance;
-    CREATE TRIGGER books_touch_upd AFTER UPDATE ON public.entity_governance FOR EACH ROW WHEN (OLD.* IS DISTINCT FROM NEW.*) EXECUTE FUNCTION public.books_touch_key('entity_id');
+    CREATE TRIGGER books_touch_upd AFTER UPDATE ON public.entity_governance FOR EACH ROW WHEN (OLD.fy_start_month IS DISTINCT FROM NEW.fy_start_month OR OLD.tax_registration IS DISTINCT FROM NEW.tax_registration) EXECUTE FUNCTION public.books_touch_key('entity_id');
   END IF;
 END $do$;
 
