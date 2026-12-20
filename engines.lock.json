@@ -1,7 +1,7 @@
 {
   "$comment": "The engines this platform ADOPTS from chitbridge-engines â€” ONE PIN PER ENGINE, so a rollout moves one engine at a time. Change a pin, then run: node ../chitbridge-engines/tools/adopt.cjs . â€” never edit an adopted file.",
   "pins": {
-    "money": "1.149.0",
+    "money": "1.163.0",
     "tax-packs": "1.111.4",
     "tax-slab": "1.112.0",
     "tax": "1.111.4",
@@ -381,7 +381,7 @@
     ]
   },
   "sha256": {
-    "money": "193c3de190eed8f145fb6d1105033b394a2ca894cb3508d3b88d8f5265750a9b",
+    "money": "cd3f5e3c6816e5a616d3bf2ca94fcd2a8ab3268c86492f93a7b1035c6d41aa14",
     "tax-packs": "21c940119e567b2f5ede6b4369fd2ac2ee19524902f0ffcb296f2bdd590e399b",
     "tax-slab": "387e3756a90d9ec79fcfeb0477afc1699c6a2be7c08fc4aa47d37fa598906fd9",
     "tax": "98542ba9d5e13213a3061ee409ef1b42f090af5b2cd53521a26e3b7592463daa",
