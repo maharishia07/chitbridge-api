@@ -1572,7 +1572,9 @@
       "worst": "d90_plus",
       "no_terms_minor": 0,
       "terms": "ok",
-      "balance_minor": 118000
+      "balance_minor": 118000,
+      "not_itemised_minor": 0,
+      "books_minor": 118000
      },
      "supplier": {
       "not_due": 0,
@@ -1583,7 +1585,9 @@
       "worst": "d90_plus",
       "no_terms_minor": 0,
       "terms": "ok",
-      "balance_minor": -59000
+      "balance_minor": -59000,
+      "not_itemised_minor": 0,
+      "books_minor": -59000
      }
     },
     "payables": {
@@ -2102,7 +2106,9 @@
       "worst": "d90_plus",
       "no_terms_minor": 0,
       "terms": "ok",
-      "balance_minor": 118000
+      "balance_minor": 118000,
+      "not_itemised_minor": 0,
+      "books_minor": 118000
      },
      "supplier": {
       "not_due": 0,
@@ -2113,7 +2119,9 @@
       "worst": "d90_plus",
       "no_terms_minor": 0,
       "terms": "ok",
-      "balance_minor": -59000
+      "balance_minor": -59000,
+      "not_itemised_minor": 0,
+      "books_minor": -59000
      }
     },
     "to_collect": {
