@@ -94,4 +94,4 @@ const expect = (over) => Object.assign({ costsOk: true, clientDay: '2026-12-20',
     assert.ok(/computed_at timestamptz, books_fresh boolean\)/.test(pairs) && /SECURITY DEFINER/.test(pairs));
   });
   console.log(checks + ' checks passed');
-})().catch((failure) => { console.error(failure); process.exit(1); });
+})().catch((failure) => { console.error(failure); process.exitCode = 1; });

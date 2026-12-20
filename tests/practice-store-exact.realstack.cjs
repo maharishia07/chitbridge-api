@@ -101,5 +101,5 @@ const out = (...parts) => console.log(parts.join(' '));
   const asFirm = await db.withEntity(firm, async (handle) => (await handle.query('SELECT * FROM ops.f_health_fresh()')).rows);
   assert.ok(asFirm.length > 0 && asFirm.every((row) => Object.keys(row).sort().join() === 'books_fresh,client_entity,grant_id'), 'the firm gets ids and one boolean, nothing else');
   out('ALL PROOFS PASSED');
-  process.exit(0);
-})().catch((failure) => { console.error('FAILED', failure.stack || failure); process.exit(1); });
+  await db.pool.end();
+})().catch(async (failure) => { console.error('FAILED', failure.stack || failure); process.exitCode = 1; await db.pool.end().catch(() => {}); });
