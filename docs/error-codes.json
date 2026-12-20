@@ -1929,6 +1929,21 @@
    "mark_test": "tests/firmseat-wrong-statement.test.cjs"
   },
   {
+   "code": "BANK_ACCOUNT_NO_ROLE",
+   "status": "varies",
+   "title": "Account has no bank role",
+   "shopkeeper": "This line sits on an account that is not a cash, bank, UPI or card account, so it was not kept. Nothing was saved.",
+   "hint": "Pick a cash, bank, UPI or card account for the statement, then add it again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Pick the bank account"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-20",
+   "raised_by": [],
+   "mark": "api-only"
+  },
+  {
    "code": "BANK_FIGURES_DONT_ADD",
    "status": "409",
    "title": "Bank figures do not add up",
