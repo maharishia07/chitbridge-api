@@ -1781,10 +1781,8 @@ router.post('/move-in/preview', auth, owner, on, bulkTurn, declaresStatuses([503
 // @does The same file with confirm true in -> we add and merge the parties or items in one transaction and keep a match proof -> the counts and the proof (owner only).
 router.post('/move-in/import', auth, owner, on, bulkTurn, declaresStatuses([409, 503]), ...checked('POST /move-in/import'), async (req, res) => {
   try {
-    if ((req.body || {}).confirm !== true)
-      return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Not confirmed', 'Nothing was imported — this needs an explicit confirmation.');
-    const entity = ctx(req);
-    const links = linksModeOf(req.body, MoveIn.kindOf((req.body || {}).kind)); /* when the assumed links are planned (ORDER-1220) */
+    if ((req.body || {}).confirm !== true) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Not confirmed', 'Nothing was imported — this needs an explicit confirmation.');
+    const entity = ctx(req), links = linksModeOf(req.body, MoveIn.kindOf((req.body || {}).kind)); /* when the assumed links are planned (ORDER-1220) */
     if (links.bad) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Not understood', links.bad);
     const startMoved = await moveInLower(req); /* MOVEIN-PAST-YEAR-1: "books start on", on its OWN transaction before the journals' */
     const out = await withEntity(entity, async (handle) => {
