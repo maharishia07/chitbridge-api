@@ -24,7 +24,8 @@ const ROOT = path.resolve(__dirname, '..');
 const MD_FILE = path.join(ROOT, 'docs', 'ERROR-CODES.md');
 const JSON_FILE = path.join(ROOT, 'docs', 'error-codes.json');
 const MARKS_FILE = path.join(ROOT, 'docs', 'error-code-marks.json');
-const MARK_KINDS = ['api-only', 'middleware', 'dead', 'not-an-error', 'defence', 'field', 'tested']; /* not-an-error: a word inside a 200 answer (a warning, a gate outcome), never a refusal · defence: a second fence no route can reach, proven by the stored `test` that drives the inner check · field: a code that only appears in the errors[] list of INVALID_INPUT, proven by the stored `test` · tested: a code a request CAN reach (a shared middleware or helper answers it on any route) whose stored `test` drives the real middleware or function and asserts the code and status */
+const MARK_KINDS = ['api-only', 'middleware', 'dead', 'not-an-error', 'defence', 'field', 'tested', 'web']; /* web: a refusal the web screen raises itself before any api door is called (no route, no api status, no request_id), proven by the stored `test` in the WEB repo (shape checked here, existence by toolset/coverage/error-capture.cjs) · not-an-error: a word inside a 200 answer (a warning, a gate outcome), never a refusal · defence: a second fence no route can reach, proven by the stored `test` that drives the inner check · field: a code that only appears in the errors[] list of INVALID_INPUT, proven by the stored `test` · tested: a code a request CAN reach (a shared middleware or helper answers it on any route) whose stored `test` drives the real middleware or function and asserts the code and status */
+const TEST_SHAPE = /^tests\/[\w.-]+\.test\.cjs$/; /* a stored test: tests/<name>.test.cjs */
 const TESTED_KINDS = ['defence', 'field', 'tested']; /* the kinds whose mark must name an existing test file under tests/ (the measure counts them as proven only then) */
 const CIRCLE_CODE = /^(BANK|BOOKS?|BAS|LEDGER|RECON|PARTY|PARTIES|CRM|COLLECTION|PAYABLE|FINANCE|GST|PERIOD|VOUCHER|JOURNAL)/; /* the auditor circle, as toolset/coverage/error-capture.cjs names it */
 const COLUMNS = ['code', 'status', 'title', 'shopkeeper', 'hint', 'fix', 'owner_area', 'since'];
@@ -248,9 +249,10 @@ function marksProblems(rows, root) {
   const known = new Set(rows.map((row) => row.code));
   const problems = Object.keys(marks).filter((code) => !known.has(code)).map((code) => 'docs/error-code-marks.json marks ' + code + ', which is not a row of docs/ERROR-CODES.md');
   Object.keys(marks).filter((code) => !MARK_KINDS.includes(marks[code].mark) || !marks[code].why).forEach((code) => problems.push('docs/error-code-marks.json: ' + code + ' needs a mark of ' + MARK_KINDS.join(' | ') + ' and a why'));
+  Object.keys(marks).filter((code) => marks[code].mark === 'web' && !TEST_SHAPE.test(String(marks[code].test || ''))).forEach((code) => problems.push('docs/error-code-marks.json: ' + code + ' is marked web and needs a `test` naming the web repo tests/<name>.test.cjs that proves the card (got "' + (marks[code].test || '') + '")'));
   Object.keys(marks).filter((code) => TESTED_KINDS.includes(marks[code].mark)).forEach((code) => {
     const test = String(marks[code].test || '');
-    if (!/^tests\/[\w.-]+\.test\.cjs$/.test(test) || !fs.existsSync(path.join(root || ROOT, test))) problems.push('docs/error-code-marks.json: ' + code + ' is marked ' + marks[code].mark + ' and needs a `test` naming an existing tests/<name>.test.cjs file (got "' + test + '")');
+    if (!TEST_SHAPE.test(test) || !fs.existsSync(path.join(root || ROOT, test))) problems.push('docs/error-code-marks.json: ' + code + ' is marked ' + marks[code].mark + ' and needs a `test` naming an existing tests/<name>.test.cjs file (got "' + test + '")');
   });
   const open = unraisedUnmarked(rows, root);
   const circle = open.filter((code) => CIRCLE_CODE.test(code));
