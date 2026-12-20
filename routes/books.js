@@ -8,7 +8,7 @@
 'use strict';
 const { waiting } = require('../lib/not-migrated');
 const CLOCK = require('../lib/shop-clock');
-const { NOT_A_UUID_WORDS } = require('../lib/knownerr'); const { declaresStatuses } = require('../lib/contract-kit');
+const { NOT_A_UUID_WORDS } = require('../lib/knownerr'); const { declaresStatuses } = require('../lib/contract-kit'); const { bulkTurn } = require('../lib/limits');
 const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
 const { schemaValidate } = require('../middleware/validate'); // S9: the request is checked against the route's own schema
 const { readsInput } = require('../lib/contract-kit'); /* the one test of whether a route takes input the validator reads */
@@ -1761,7 +1761,7 @@ router.post('/move-in/preflight', auth, owner, on, ...checked('POST /move-in/pre
 });
 /** POST /move-in/preview { kind, source, source_country, source_company?, csv | xlsx, decisions: [{ incoming, field }], side?, as_at? } → { kind, source, side, as_at, counts: { add, merge, skip, hold }, rows: [{ line, what, action, why, data, code? }], refusal, notes, country: { shop, source, how }, company_id, tax_codes? } — the DRY RUN; nothing is written. A country refusal: 422 { code: MOVE_IN_COUNTRY · _UNSTATED · _WORD · MOVE_IN_FOREIGN · MOVE_IN_COMPANY } */
 // @does The file and the owner's column choices in -> we plan the move-in without writing anything -> what would be added, merged, skipped or held (owner only).
-router.post('/move-in/preview', auth, owner, on, ...checked('POST /move-in/preview'), async (req, res) => {
+router.post('/move-in/preview', auth, owner, on, bulkTurn, declaresStatuses([503]), ...checked('POST /move-in/preview'), async (req, res) => {
   try {
     const e = ctx(req);
     const { m: moveMeta, pl: movePlan } = await withEntity(e, async (handle) => {
@@ -1773,13 +1773,13 @@ router.post('/move-in/preview', auth, owner, on, ...checked('POST /move-in/previ
     });
     res.json(Object.assign({ kind: moveMeta.kind, source: moveMeta.source, side: moveMeta.side, as_at: moveMeta.as_at }, movePlan));
   } catch (err) {
-    problem(req, res, refusalOf(err, req));
+    problem(req, res, require('../lib/move-in-not-loaded').previewFailure(err, req));
   }
 });
 /** POST /move-in/import { …as preview, confirm: true } → { kind, source, side, as_at, added, merged, skipped, held, rows: [the skipped and the held, with why (+ code)], notes, entry?,
  *  source_code_written?, proof, proof_stored, import_id } — ONE transaction; a refusal writes nothing (422 with the code and the sentence) */
 // @does The same file with confirm true in -> we add and merge the parties or items in one transaction and keep a match proof -> the counts and the proof (owner only).
-router.post('/move-in/import', auth, owner, on, declaresStatuses([503]), ...checked('POST /move-in/import'), async (req, res) => {
+router.post('/move-in/import', auth, owner, on, bulkTurn, declaresStatuses([503]), ...checked('POST /move-in/import'), async (req, res) => {
   try {
     if ((req.body || {}).confirm !== true)
       return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Not confirmed', 'Nothing was imported — this needs an explicit confirmation.');
