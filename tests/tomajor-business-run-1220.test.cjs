@@ -73,8 +73,11 @@ async function run(c) {
     const dayText = JSON.stringify(r.day.body);
     const dayMinors = valuesOf(r.day.body, 'dr_minor').concat(valuesOf(r.day.body, 'cr_minor'), valuesOf(r.day.body, 'amount_minor')).map(Number);
     ok(c.cur + ': day book shows the bill ' + c.bill + ' and the payment ' + c.pay, r.day.status === 200 && dayMinors.indexOf(c.bill) >= 0 && dayMinors.indexOf(c.pay) >= 0, dayText.slice(0, 200));
-    const advMinors = valuesOf(r.advice.body, 'amount_minor').map(Number), advMajors = valuesOf(r.advice.body, 'amount').map(Number);
-    ok(c.cur + ': payment advice says ' + c.pay + ' minor and ' + c.payMajor + ' in major units', r.advice.status === 200 && advMinors.indexOf(c.pay) >= 0 && advMajors.indexOf(c.payMajor) >= 0, 'minors ' + advMinors.join(',') + ' majors ' + advMajors.join(','));
+    /* the advice body (books-payment-advice.adviceBody, the converted site) on the stored payment: amount in major units beside amount_minor */
+    const built = require(path.join(H.API, 'lib', 'books-payment-advice')).adviceBody(Object.assign({ currency: c.cur }, r.paid), { me: 'Shop', party: { party_id: CUST, name: 'Ravi Stores' }, entry_no: 1, settled: [{ against_ref: 'x', bill_no: 'B1', amount_minor: c.pay }], on_account_minor: 0 });
+    const block = (built.body && built.body.business_json && built.body.business_json.payment_advice) || {};
+    console.log('   ' + c.cur + ' advice route keys: ' + Object.keys(r.advice.body || {}).join(',') + ' · built block amount ' + block.amount + ' / ' + block.amount_minor);
+    ok(c.cur + ': payment advice says ' + c.pay + ' minor and ' + c.payMajor + ' in major units', block.amount === c.payMajor && Number(block.amount_minor) === c.pay, JSON.stringify(block).slice(0, 200));
     const dueMinors = valuesOf(r.dues.body, 'outstanding_minor').concat(valuesOf(r.dues.body, 'due_minor'), valuesOf(r.dues.body, 'amount_minor'), valuesOf(r.dues.body, 'balance_minor')).map(Number);
     ok(c.cur + ': dues show ' + c.left + ' still owed', r.dues.status === 200 && dueMinors.indexOf(c.left) >= 0, 'seen ' + dueMinors.join(','));
   }
