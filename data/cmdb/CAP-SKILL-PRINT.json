@@ -14,7 +14,7 @@
    "till_paper": ["80", "58"],
    "till_doc": ["cash", "supply", "tax", "receipt", "despatch"]
   },
-  "invoke": { "file": "public/bill-print.html", "fn": "render" },
+  "invoke": { "file": "public/app/bill-print-page.js", "fn": "render" },
   "owner": "cb-counter",
   "home": "CAP-PRINT",
   "gated_by": null,
