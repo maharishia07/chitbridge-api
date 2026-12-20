@@ -1,3 +1,4 @@
+// @guard
 /**
  * a0-payables-ageing-1220.test.cjs — A0-5 / A0-6: the ageing total names what the old books left unnamed (so it ties to the books' creditors), and the Finance card says 0, never missing.
  * Offline units: agedTotals (both sides alike) · the blind reader's cut · cardFigures. Both directions each; the MUTATION line proves the guard goes red when the fix is undone. Run: node tests/a0-payables-ageing-1220.test.cjs

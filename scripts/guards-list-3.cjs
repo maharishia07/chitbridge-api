@@ -404,7 +404,6 @@ const GUARDS_PART = [
   'sim-history.test.cjs', // SHRINK: the demo-history entry builders, month readings and the day loop over stand-in doors (refusals counted and said)
   'bank-open.test.cjs', // SHRINK: the split parts' unit rules, refusals and fail-closed doors
   'books-bill-bands.test.cjs', // SHRINK: the split parts' unit rules, refusals and fail-closed doors
-  'a0-payables-ageing-1220.test.cjs', // A0-5/A0-6: the ageing total names the unnamed opening balance; the card says 0, never missing
   'books-dues-units.test.cjs', // SHRINK: the split parts' unit rules, refusals and fail-closed doors
   'books-lock-note.test.cjs', // SHRINK: the split parts' unit rules, refusals and fail-closed doors
   'books-split-parts.test.cjs', // SHRINK: the split parts' unit rules, refusals and fail-closed doors
