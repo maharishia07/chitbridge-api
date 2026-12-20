@@ -50,7 +50,7 @@ function disagreements(record, sources) {
   if (sources.tillWeb) same('the web till copy #set_paper vs till_paper', readers.tillPaper(sources.tillWeb), v.till_paper);
   same('printer.js doc kinds vs till_doc', readers.printerDocKinds(sources.printer), v.till_doc);
   v.bill_kind.forEach((kind) => { if (v.till_doc.indexOf(kind) < 0) out.push('bill_kind ' + kind + ' is not a till_doc kind - the till prints the same three bills the preview paints'); });
-  if (!sources.billPrint.includes('function ' + record.skill.invoke.fn + '(')) out.push('bill-print.html has no function ' + record.skill.invoke.fn + '() - the record\'s invoke point is gone');
+  if (!sources.invokeFile.includes('function ' + record.skill.invoke.fn + '(')) out.push(record.skill.invoke.file + ' has no function ' + record.skill.invoke.fn + '() - the record\'s invoke point is gone');
   return out;
 }
 
@@ -64,6 +64,7 @@ if (!webOk && process.env.CI) { console.log('  FAIL no web checkout at ' + WEB +
 const sources = webOk ? {
   capPrint: read(path.join(WEB, 'public', 'app', 'cap-print.js')),
   billPrint: read(path.join(WEB, 'public', 'bill-print.html')),
+  invokeFile: read(path.join(WEB, record.skill.invoke.file)), /* where the record says the invoke point lives (23:06 +0530 20 Dec: bill-print's inline code moved to app/bill-print-page.js) */
   till: read(path.join(API, 'tools', 'tally-connector', 'till.html')),
   tillWeb: fs.existsSync(path.join(WEB, 'public', 'till.html')) ? read(path.join(WEB, 'public', 'till.html')) : null,
   printer: read(path.join(API, 'tools', 'tally-connector', 'printer.js')),
@@ -85,7 +86,7 @@ else {
   it('a paper id renamed in bill-print.html (a4 -> A4) fails', () => assert.ok(disagreements(record, rename('billPrint', '<option value="a4">', '<option value="A4">')).length >= 1));
   it('a paper id renamed on the till (58 -> 57) fails', () => assert.ok(disagreements(record, rename('till', '<option value="58"', '<option value="57"')).length >= 1));
   it('a document kind renamed in printer.js (despatch -> dispatch) fails', () => assert.ok(disagreements(record, rename('printer', "'despatch'", "'dispatch'")).length >= 1));
-  it('a renamed render() (the invoke point) fails', () => assert.ok(disagreements(record, rename('billPrint', 'function render(', 'function paint(')).length >= 1));
+  it('a renamed render() (the invoke point) fails', () => assert.ok(disagreements(record, rename('invokeFile', 'function render(', 'function paint(')).length >= 1));
   it('an id renamed in the RECORD fails', () => { const r = JSON.parse(JSON.stringify(record)); r.skill.variants.paper[1] = '57'; assert.ok(disagreements(r, sources).length >= 1); });
 }
 
