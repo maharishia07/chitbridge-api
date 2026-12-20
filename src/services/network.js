@@ -101,12 +101,23 @@ async function identityOfHandle(ref, client = pool) {
     rows: [found]
   } = await client.query(
     `select identity_id, status from identities
-      where (lower(user_id) = lower($1) or upper(bridge_id) = upper($1)) and identity_type = 'entity'`,
+      where (lower(user_id) = lower($1) or upper(bridge_id) = upper($1)) and identity_type = 'entity'
+      order by (status = 'active') desc limit 1`,
     [String(ref || '')]
   );
   if (found && found.status === 'active') return found.identity_id;
   /* A0-3: a seat whose token was minted without a real first sign-in stays 'pending' (mailbox unproven). The caller gets the SAME 404 as for an unknown handle (no enumeration); the true reason is logged only */
   require('../../lib/logger').info('network: handle not connectable', { reason: found ? 'not_active:' + found.status : 'unknown_handle' });
+  return null;
+}
+/** the ONE refusal gate for a node named by id or bridge id: a node whose business has an identity that is not active is answered as not found (the same as an unknown one); a node with no local identity (a remote stub) passes on to the remote check */
+async function activeNodeOnly(node) {
+  if (!node || !node.bridge_id) return node || null;
+  const {
+    rows: [owner]
+  } = await pool.query(`select status from identities where upper(bridge_id) = upper($1) and identity_type = 'entity' order by (status = 'active') desc limit 1`, [node.bridge_id]);
+  if (!owner || owner.status === 'active') return node;
+  require('../../lib/logger').info('network: handle not connectable', { reason: 'not_active:' + owner.status });
   return null;
 }
 /** a business named by its handle or bridge id → its node (made a root if it has none) */
@@ -192,15 +203,15 @@ async function askableNodeOfHandle(handle) {
 }
 /** the network end of an ask: named by node id or handle, else the actor itself */
 async function _askedParent({ parentId, parentHandle }, actor) {
-  if (parentId) return getById(parentId);
+  if (parentId) return activeNodeOnly(await getById(parentId));
   return parentHandle ? askableNodeOfHandle(parentHandle) : actor;
 }
 /** the business end of an ask: named by node id, handle or bridge id, else the actor when the actor is not the parent */
 async function _askedChild({ childId, childHandle, childBridgeId }, parent, actor) {
-  if (childId) return getById(childId);
+  if (childId) return activeNodeOnly(await getById(childId));
   if (childHandle) return askableNodeOfHandle(childHandle);
   /* NET-76: a stub node of a remote shop is found first; a local shop with no node yet gets one; a remote one is refused before anything is written */
-  if (childBridgeId) return (await _full(childBridgeId)) || askableNodeOfHandle(childBridgeId);
+  if (childBridgeId) return (await activeNodeOnly(await _full(childBridgeId))) || askableNodeOfHandle(childBridgeId);
   return String(parent.id) !== String(actor.id) ? actor : null;
 }
 /**
