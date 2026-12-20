@@ -39,6 +39,8 @@ const run = async (sql, params) => {
 const stub = { query: run, connect: async () => ({ query: run, release() {} }) };
 const dbPath = require.resolve(path.join(ROOT, 'db'));
 require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { query: run, pool: stub, withTx: async (f) => f(stub), withEntity: async (i, f) => f(stub) } };
+const srcDb = require.resolve(path.join(ROOT, 'src', 'db'));
+require.cache[srcDb] = { id: srcDb, filename: srcDb, loaded: true, exports: { pool: stub, withTx: async (f) => f(stub) } };
 const logs = [];
 const logPath = require.resolve(path.join(ROOT, 'lib/logger'));
 const real = require(logPath);
@@ -47,7 +49,7 @@ const net = require(path.join(ROOT, 'src/services/network'));
 const refusal = (body) =>
   net.requestConnect(Object.assign({ type: 'agency' }, body), ACTOR).then(
     () => null,
-    (e) => { if (!e.status) console.error('UNEXPECTED', e.stack); return { status: e.status, code: e.code, message: e.message }; }
+    (e) => ({ status: e.status, code: e.code, message: e.message })
   );
 (async () => {
   const pend = await refusal({ childHandle: 'pendingseat' });
