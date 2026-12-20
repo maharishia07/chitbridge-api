@@ -103,7 +103,7 @@ function memory(options) {
     [/^update cb_edge set state='disconnected'/, (p) => [move(edge(p[0]), 'disconnected')].filter(Boolean)],
     [/^select \* from cb_edge where parent_id\s*=\s*\$1 and child_id\s*=\s*\$2 and type\s*=\s*\$3/, (p) => data.edges.filter((one) => one.parent_id === p[0] && one.child_id === p[1] && one.type === p[2] && ['requested', 'active', 'suspended'].includes(one.state))],
     [/^insert into cb_edge/, (p) => { const made = { id: EDGE.replace(/1$/, '2'), parent_id: p[0], child_id: p[1], type: p[2], state: 'requested', requested_by: p[3] }; data.edges.push(made); return [made]; }],
-    [/from identities where \(lower\(user_id\) = lower\(\$1\) or upper\(bridge_id\) = upper\(\$1\)\)/, (p) => data.identities.filter((one) => same(one.user_id || '', p[0]) || same(one.bridge_id, p[0])).map((one) => ({ identity_id: one.identity_id }))],
+    [/from identities where \(lower\(user_id\) = lower\(\$1\) or upper\(bridge_id\) = upper\(\$1\)\)/, (p) => data.identities.filter((one) => same(one.user_id || '', p[0]) || same(one.bridge_id, p[0])).map((one) => ({ identity_id: one.identity_id, status: one.status || 'active' }))],
     /* routes/connections.js — the handshake between two businesses */
     [/^select identity_id, bridge_id, display_name from identities where identity_id = \$1 and status = 'active'/, (p) => [identity(p[0])].filter(Boolean)],
     [/^select bridge_id, display_name from identities where identity_id = \$1/, (p) => [identity(p[0])].filter(Boolean)],

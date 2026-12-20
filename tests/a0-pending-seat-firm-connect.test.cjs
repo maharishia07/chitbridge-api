@@ -12,7 +12,6 @@
  */
 'use strict';
 const path = require('path');
-const assert = require('assert');
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = '';
@@ -51,21 +50,26 @@ const refusal = (body) =>
     () => null,
     (e) => ({ status: e.status, code: e.code, message: e.message })
   );
+let failed = 0;
+let checks = 0;
+const check = (label, ok, detail) => {
+  checks++;
+  if (!ok) failed++;
+  console.log((ok ? 'ok   ' : 'FAIL ') + label + (ok ? '' : ' :: ' + JSON.stringify(detail)));
+};
 (async () => {
   const pend = await refusal({ childHandle: 'pendingseat' });
   const unk = await refusal({ childHandle: 'nobodyhere' });
-  assert.ok(pend && unk, 'both refused');
-  assert.strictEqual(pend.status, 404);
-  assert.strictEqual(pend.code, 'CHILD_NOT_FOUND');
-  assert.deepStrictEqual(pend, unk, 'pending and unknown answer byte-identically');
-  assert.ok(!/pending/i.test(pend.message), 'the answer never names the reason');
-  assert.ok(logs.some(([, c]) => c && c.reason === 'not_active:pending'), 'the true reason is logged');
-  assert.ok(logs.some(([, c]) => c && c.reason === 'unknown_handle'));
+  check('both refused with 404 CHILD_NOT_FOUND', !!pend && !!unk && pend.status === 404 && pend.code === 'CHILD_NOT_FOUND', [pend, unk]);
+  check('pending and unknown answer byte-identically', JSON.stringify(pend) === JSON.stringify(unk), [pend, unk]);
+  check('the answer never names the reason', !!pend && !/pending/i.test(pend.message), pend);
+  check('the true reason is logged (pending and unknown)', logs.some(([, c]) => c && c.reason === 'not_active:pending') && logs.some(([, c]) => c && c.reason === 'unknown_handle'), logs);
   const byId = await refusal({ childId: 'n-pend' });
-  assert.deepStrictEqual(byId, unk, 'the node-id path refuses a pending seat the same way');
-  assert.strictEqual(await net.identityOfHandle('activeseat'), 'a1', 'an active handle is found');
-  assert.strictEqual(await net.identityOfHandle('twinseat'), 'a2', 'a pending row never hides an active one');
-  console.log('a0-pending-seat-firm-connect: ok');
+  check('the node-id path refuses a pending seat the same way', JSON.stringify(byId) === JSON.stringify(unk), byId);
+  check('an active handle is found', (await net.identityOfHandle('activeseat')) === 'a1', null);
+  check('a pending row never hides an active one', (await net.identityOfHandle('twinseat')) === 'a2', null);
+  console.log(checks + ' checks, ' + failed + ' failed');
+  process.exitCode = failed ? 1 : 0;
 })().catch((e) => {
   console.error(e);
   process.exitCode = 1;
