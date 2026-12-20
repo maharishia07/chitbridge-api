@@ -1773,7 +1773,7 @@ router.post('/move-in/preview', auth, owner, on, bulkTurn, declaresStatuses([503
     });
     res.json(Object.assign({ kind: moveMeta.kind, source: moveMeta.source, side: moveMeta.side, as_at: moveMeta.as_at }, movePlan));
   } catch (err) {
-    problem(req, res, refusalOf(err, req));
+    problem(req, res, require('../lib/move-in-not-loaded').previewFailure(err, req));
   }
 });
 /** POST /move-in/import { …as preview, confirm: true } → { kind, source, side, as_at, added, merged, skipped, held, rows: [the skipped and the held, with why (+ code)], notes, entry?,
