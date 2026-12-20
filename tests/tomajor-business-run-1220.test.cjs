@@ -27,16 +27,17 @@ const call = (port, method, p, body) => new Promise((done) => {
     (res) => { let raw = ''; res.on('data', (c) => (raw += c)); res.on('end', () => { let j; try { j = JSON.parse(raw || '{}'); } catch (e) { j = { unreadable: String(raw).slice(0, 200) }; } done({ status: res.statusCode, body: j }); }); });
   r.end(b);
 });
-const TODAY = new Date().toISOString().slice(0, 10);
+const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own calendar day in its zone, never the UTC day (tzsweep) */
 const CASES = [
-  { country: 'AU', cur: 'AUD', bill: 123456, payMajor: 500.25, pay: 50025, left: 73431, payMajorWords: 500.25 },
-  { country: 'JP', cur: 'JPY', bill: 12345, payMajor: 5000, pay: 5000, left: 7345 },
-  { country: 'JP', cur: 'KWD', bill: 123456, payMajor: 45.678, pay: 45678, left: 77778 }
+  { country: 'AU', zone: 'Australia/Sydney', cur: 'AUD', bill: 123456, payMajor: 500.25, pay: 50025, left: 73431, payMajorWords: 500.25 },
+  { country: 'JP', zone: 'Asia/Tokyo', cur: 'JPY', bill: 12345, payMajor: 5000, pay: 5000, left: 7345 },
+  { country: 'JP', zone: 'Asia/Tokyo', cur: 'KWD', bill: 123456, payMajor: 45.678, pay: 45678, left: 77778 }
 ];
 /** every value stored under a key anywhere in an answer */
 const valuesOf = (node, key, out) => { out = out || []; if (node && typeof node === 'object') for (const k of Object.keys(node)) { if (k === key) out.push(node[k]); valuesOf(node[k], key, out); } return out; };
 
 async function run(c) {
+  const TODAY = shopToday(c.zone);
   const X = H.load({ auth: authStub });
   require.cache[require.resolve(path.join(H.API, 'lib', 'storage-object'))] = { exports: { available: async () => false } };
   const app = express();
