@@ -47,7 +47,7 @@ const net = require(path.join(ROOT, 'src/services/network'));
 const refusal = (body) =>
   net.requestConnect(Object.assign({ type: 'agency' }, body), ACTOR).then(
     () => null,
-    (e) => ({ status: e.status, code: e.code, message: e.message })
+    (e) => { if (!e.status) console.error('UNEXPECTED', e.stack); return { status: e.status, code: e.code, message: e.message }; }
   );
 (async () => {
   const pend = await refusal({ childHandle: 'pendingseat' });
