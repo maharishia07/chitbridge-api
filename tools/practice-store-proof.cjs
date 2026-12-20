@@ -7,6 +7,10 @@
  *      a second write seconds after a refresh (inside the old 5 s debounce window) is still seen; after the refresh the client is served from the store again
  *   4. the hostile seat: an entity with no grant sees nothing, the stored table and the freshness function answer it zero rows, a client's own binding reads no firm row
  * Run INSIDE the api container (needs /app), booked box only: FIRM_EMAIL=<firm owner seat> CLIENT_EMAIL=<one client seat of that firm> node tools/practice-store-proof.cjs
+ * OWNER     cb-accounting
+ * OWNS      the A0-13 box proof (nothing else)
+ * FLOW      sweep fills the store → hybrid list against the live list → a real write and a read → a stranger's reads
+ * CALLED BY a person, on a booked SIT box (and the real-stack wrapper that names it)
  * CARD      04-network/ACC-176-AUDITOR-GRANT
  */
 const assert = require('assert');
@@ -31,12 +35,12 @@ const out = (...parts) => console.log(parts.join(' '));
   const firmSeat = await seat(process.env.FIRM_EMAIL), clientSeat = await seat(process.env.CLIENT_EMAIL);
   const firm = firmSeat.identity_id, client = String(clientSeat.identity_id);
   const roles = [grants.ADVISER, grants.AUDITOR];
-  const ask = (extra) => Object.assign({ roles, seats: roles, actor: firm, actor_name: 'proof', owner: true, manager: false, query: { limit: '200' } }, extra || {});
-  const hybrid = () => books.practice(firm, ask()), liveOnly = () => books.practice(firm, ask({ noStored: true }));
+  const askOptions = (extra) => Object.assign({ roles, seats: roles, actor: firm, actor_name: 'proof', owner: true, manager: false, query: { limit: '200' } }, extra || {});
+  const hybrid = () => books.practice(firm, askOptions()), liveOnly = () => books.practice(firm, askOptions({ noStored: true }));
   const baseline = require('../lib/books-baseline');
   const servedNow = async () => {
     const present = await require('../lib/schema').hasTables(['review_mark', 'bank_rec_log', baseline.TABLE]);
-    const live = await books.readLiveClients(firm, ask({ noLog: true, uncapped: true }), roles, present[baseline.TABLE]);
+    const live = await books.readLiveClients(firm, askOptions({ noLog: true, uncapped: true }), roles, present[baseline.TABLE]);
     return (await read.splitFresh(firm, live, {}, require('../lib/shop-clock').today(live.zone))).served;
   };
 
@@ -59,8 +63,8 @@ const out = (...parts) => console.log(parts.join(' '));
 
   out('step 2: warm time');
   const hybridTimes = [], liveTimes = [];
-  for (let i = 0; i < 6; i++) { const t = process.hrtime.bigint(); await hybrid(); hybridTimes.push(ms(t)); }
-  for (let i = 0; i < 2; i++) { const t = process.hrtime.bigint(); await liveOnly(); liveTimes.push(ms(t)); }
+  for (let i = 0; i < 6; i++) { const startedAt = process.hrtime.bigint(); await hybrid(); hybridTimes.push(ms(startedAt)); }
+  for (let i = 0; i < 2; i++) { const startedAt = process.hrtime.bigint(); await liveOnly(); liveTimes.push(ms(startedAt)); }
   out('  hybrid ms', hybridTimes.map(Math.round).join(' '), '· median', Math.round(median(hybridTimes)), '· live ms', liveTimes.map(Math.round).join(' '));
 
   out('step 3: stale-row test, both directions');
@@ -95,7 +99,7 @@ const out = (...parts) => console.log(parts.join(' '));
 
   out('step 4: hostile seat');
   const stranger = crypto.randomUUID();
-  const nobody = wire(await books.practice(stranger, ask({ actor: stranger, owner: true })));
+  const nobody = wire(await books.practice(stranger, askOptions({ actor: stranger, owner: true })));
   assert.deepStrictEqual(nobody.clients, [], 'an entity with no grant lists no client');
   const readAs = (entity) => db.withEntity(entity, async (handle) => ({ fresh: (await handle.query('SELECT * FROM ops.f_health_fresh()')).rows, rows: (await handle.query('SELECT * FROM client_health_summary')).rows }));
   const asStranger = await readAs(stranger), asClient = await readAs(client), asFirm = await readAs(firm);
@@ -104,4 +108,4 @@ const out = (...parts) => console.log(parts.join(' '));
   assert.ok(asFirm.fresh.length > 0 && asFirm.fresh.every((row) => Object.keys(row).sort().join() === 'books_fresh,client_entity,grant_id'), 'the firm gets ids and one boolean, nothing else');
   out('ALL PROOFS PASSED');
   await db.pool.end();
-})().catch(async (failure) => { console.error('FAILED', failure.stack || failure); process.exitCode = 1; await db.pool.end().catch(() => {}); });
+})().catch(async (failure) => { console.error('FAILED', failure.stack || failure); process.exitCode = 1; await db.pool.end().catch((closing) => console.error("pool did not close", closing.message)); });
