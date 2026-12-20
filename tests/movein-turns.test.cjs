@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * A0-12 · move-in under load: the long writes take turns (lib/limits bulkSlot), a waiter past its patience answers the pool's own 503 SERVER_BUSY,
