@@ -70,8 +70,8 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /opening` | Every live opening line of a day (the first day that has one when none is named), with the ledger, party, bill, who entered it and when; by_account is the net of the party-less lines of each ledger, not the total of a control account | yes | - | - | - | reads | reads | (contract) owner > on |
 | `GET /opening/years` | Each financial year's opening and carry, read from the year close; the carried-out total set beside the next year's opening (nothing stored, nothing typed) | yes | - | - | - | reads | reads | (contract) owner > on |
 | `POST /move-in/preflight` | Read a file from another system and guess its columns, nothing written | yes | - | - | - | - | - | auth > owner > on |
-| `POST /move-in/preview` | What importing the file would add, merge, skip or hold | yes | - | - | - | - | - | auth > owner > on |
-| `POST /move-in/import` | Import the file, once confirmed | yes | - | - | - | - | - | auth > owner > on > declaresStatuses |
+| `POST /move-in/preview` | What importing the file would add, merge, skip or hold | yes | - | - | - | - | - | auth > owner > on > bulkTurn > declaresStatuses |
+| `POST /move-in/import` | Import the file, once confirmed | yes | - | - | - | - | - | auth > owner > on > bulkTurn > declaresStatuses |
 | `GET /move-in/imports` | The imports done so far | yes | - | - | - | - | - | auth > owner > on |
 | `GET /compare` | The parallel-run snapshots (owner, accountant or bookkeeper, auditor) | yes | yes | - | - | - | - | auth > noKey > on > moneyReader |
 | `POST /compare/preflight` | Read the other system's report and guess its columns, nothing stored | yes | yes | - | - | - | - | auth > noKey > on > moneyReader |

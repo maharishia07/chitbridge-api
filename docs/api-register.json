@@ -54315,7 +54315,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane cb-api-1219) 2026-12-19 api PR#1983 stage2 re-sign: read the route diff: the catch now answers lib/move-in-not-loaded importFailure(failure, req) in place of refusalOf (which it calls first, so every refusal keeps its status and code); only a retryable fault (57014, lost connection, 40001, 40P01) that was a bare 500 becomes 503 MOVE_IN_NOT_LOADED with the registered shopkeeper sentence and legacy {error,message,code} keys; a bug stays 500 INTERNAL; one no-op declaresStatuses([503]) in the chain, so the contract (lib/books-contract.js inline [400, 503]) and the register declare 503; success answer, inputs validated, gates and money writes untouched (error path only, no business rule moved: owner area connect/books). Checked: code in docs/error-codes.json + ERROR-CODES.md (owner connect, raised_by the route); 503 scenario import-not-loaded in tests/api-problem-books.test.cjs and docs/contracts/api-error-tests.json; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-2015-1220) 2026-12-20 PR#2021 7f2bbcdae stage2 RE-SIGN: bulkTurn (lib/limits.js) waits its turn at the door before any connection is taken; past API_BULK_WAIT_MS it ends in answerBusy, the same registered SERVER_BUSY 503 with Retry-After as the pool timeout (e.busy read by knownerr.isPoolBusy), nothing written; no new code (SERVER_BUSY 503 registered in ERROR-CODES.md with its sentence). Import: hash unchanged (the middleware is not in the route text), 503 already declared and tested (import-not-loaded), the retry of a finished import is idempotent on client_ref; no other change to inputs, statuses or codes; 13 of 13 columns true. PRIOR: cb-api (independent reviewer, not the builder; lane cb-api-1219) 2026-12-19 api PR#1983 stage2 re-sign: read the route diff: the catch now answers lib/move-in-not-loaded importFailure(failure, req) in place of refusalOf (which it calls first, so every refusal keeps its status and code); only a retryable fault (57014, lost connection, 40001, 40P01) that was a bare 500 becomes 503 MOVE_IN_NOT_LOADED with the registered shopkeeper sentence and legacy {error,message,code} keys; a bug stays 500 INTERNAL; one no-op declaresStatuses([503]) in the chain, so the contract (lib/books-contract.js inline [400, 503]) and the register declare 503; success answer, inputs validated, gates and money writes untouched (error path only, no business rule moved: owner area connect/books). Checked: code in docs/error-codes.json + ERROR-CODES.md (owner connect, raised_by the route); 503 scenario import-not-loaded in tests/api-problem-books.test.cjs and docs/contracts/api-error-tests.json; 13 of 13 columns true on the regenerated register.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -54481,7 +54481,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1764,
-   "hash": "18006a5d08468e3e",
+   "hash": "3279babdb6b7dcbf",
    "does": "The file and the owner's column choices in -> we plan the move-in without writing anything -> what would be added, merged, skipped or held (owner only).",
    "errors": {
     "count": 2,
@@ -54491,7 +54491,8 @@
      404,
      409,
      422,
-     500
+     500,
+     503
     ],
     "codes": [
      "LEDGER_OFF",
@@ -54536,7 +54537,8 @@
     404,
     409,
     422,
-    500
+    500,
+    503
    ],
    "notes": [
     "auth middleware answers 401 in the old body",
@@ -54588,7 +54590,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-2015-1220) 2026-12-20 PR#2021 7f2bbcdae stage2 RE-SIGN: bulkTurn (lib/limits.js) waits its turn at the door before any connection is taken; past API_BULK_WAIT_MS it ends in answerBusy, the same registered SERVER_BUSY 503 with Retry-After as the pool timeout (e.busy read by knownerr.isPoolBusy), nothing written; no new code (SERVER_BUSY 503 registered in ERROR-CODES.md with its sentence). Preview now declares 503 (inline [503] in lib/books-contract.js) and the catch is previewFailure (lib/move-in-not-loaded.js): only a retryable fault (statement timeout, busy pool, place not given in time) becomes the 503, every other refusal is still refusalOf; a stored case preview-too-slow answers 503 and docs/contracts/api-error-tests.json was regenerated by api-problem-books.test.cjs --write on sit-in (7524 checks, 0 failed, file equal to the committed one, so the hand edit is the generated text); same inputs validated, same other statuses; 13 of 13 columns true on the regenerated register. PRIOR: cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
     "lifecycle": "stable"
    },
    "status": "meets standard",

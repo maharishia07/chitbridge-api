@@ -11,8 +11,8 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 287 | `rows` | `crm-rows.js` | still in them: |
 | 272 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 255 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
-| 240 | `words` | `variant.browser.js` |  |
+| 256 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 241 | `words` | `variant.browser.js` |  |
 | 198 | `answer` | `availability.js` | from March; then nearest. |
 | 185 | `item` | `bank-band.js` |  |
 | 179 | `money` | `bill-privacy.js` | the api's line money: |
@@ -39,8 +39,8 @@ of file each thing is; this says what already does the job.
 | 104 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 102 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 102 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
+| 101 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
-| 100 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 98 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 96 | `items` | `books-store.js` | PERF1: |
 | 96 | `account` | `home-facts.js` | OMITTED: |
@@ -64,7 +64,7 @@ of file each thing is; this says what already does the job.
 | 81 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 80 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 79 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
-| 76 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
+| 77 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 76 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 75 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 75 | `name` | `role-names.js` | the one word for the role |
