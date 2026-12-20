@@ -100,11 +100,14 @@ async function identityOfHandle(ref, client = pool) {
   const {
     rows: [i]
   } = await client.query(
-    `select identity_id from identities
-      where (lower(user_id) = lower($1) or upper(bridge_id) = upper($1)) and identity_type = 'entity' and status = 'active'`,
+    `select identity_id, status from identities
+      where (lower(user_id) = lower($1) or upper(bridge_id) = upper($1)) and identity_type = 'entity'`,
     [String(ref || '')]
   );
-  return i ? i.identity_id : null;
+  if (i && i.status === 'active') return i.identity_id;
+  /* A0-3: a seat whose token was minted without a real first sign-in stays 'pending' (mailbox unproven). The caller gets the SAME 404 as for an unknown handle (no enumeration); the true reason is logged only */
+  require('../../lib/logger').info('network: handle not connectable', { reason: i ? 'not_active:' + i.status : 'unknown_handle' });
+  return null;
 }
 /** a business named by its handle or bridge id → its node (made a root if it has none) */
 async function nodeOfHandle(ref, client = pool) {
@@ -219,9 +222,9 @@ async function requestConnect({ parentId, parentHandle, childBridgeId, childId, 
   if (!actor) throw err(401, 'sign in as a business first', 'NO_ACTOR');
   if ([TREE, 'commercial', AGENCY].indexOf(type) < 0) throw err(400, 'type must be governance, commercial or agency', 'BAD_TYPE');
   const parent = await _askedParent({ parentId, parentHandle }, actor);
-  if (!parent) throw err(404, 'network not found', 'PARENT_NOT_FOUND');
+  if (!parent) throw err(404, 'no active network with that handle — it must have signed in once', 'PARENT_NOT_FOUND');
   const child = await _askedChild({ childId, childHandle, childBridgeId }, parent, actor);
-  if (!child) throw err(404, 'business not found — check the handle', 'CHILD_NOT_FOUND');
+  if (!child) throw err(404, 'no active business with that handle — check the handle; it must have signed in once', 'CHILD_NOT_FOUND');
   if (child.id === parent.id) throw err(400, 'cannot connect to self', 'SELF');
   _check('request', { actorId: actor.id, parentId: parent.id, childId: child.id });
   await refuseRemoteNodes([parent, child]);
@@ -476,6 +479,7 @@ module.exports = {
   nodeOfHandle,
   mayAct,
   requestConnect,
+  identityOfHandle,
   approve,
   decline,
   suspend,
