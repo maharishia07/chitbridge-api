@@ -63,7 +63,7 @@ async function run(c) {
 
 (async () => {
   console.log('\n== toMajor adoption: hand-computed business run (AUD, JPY, KWD) ==\n');
-  if (!H.enginesSrc().dir) { console.log('   SKIP: books engines not found'); process.exit(0); }
+  if (!H.enginesSrc().dir) { console.log('   SKIP: books engines not found'); return; }
   for (const c of CASES) {
     const r = await run(c);
     console.log('   ' + c.cur + ' answers: bill ' + r.bill.status + ' pay ' + r.pay.status + ' cashflow ' + r.cash.status + ' daybook ' + r.day.status + ' advice ' + r.advice.status + ' dues ' + r.dues.status);
@@ -83,5 +83,5 @@ async function run(c) {
     ok(c.cur + ': dues show ' + c.left + ' still owed', r.dues.status === 200 && dueMinors.indexOf(c.left) >= 0, 'seen ' + dueMinors.join(','));
   }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
