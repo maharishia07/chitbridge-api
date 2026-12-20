@@ -56,13 +56,13 @@ const periodOn = async (shop, frequency, day) => {
       expect(r.status === 200 && Number(r.b.owed_before_payments_total_minor) === 16000, 'the quarter replays what the three months carried (hand 16000): ' + said(r));
       return said(r);
     });
-    await kase('BQ-3', 'only July closed monthly, then the quarter: refused as a LOCKED month, never as a closed year', async () => {
+    await kase('BQ-3', 'only July closed monthly, then the quarter: closes at the hand figure (set-off reads the ledger balances, so nothing is counted twice), never YEAR_CLOSED', async () => {
       const shop = await newShop(pg, 'c');
       const m = await periodOn(shop, 'monthly', '2026-07-15');
       ok(await j('/api/books/gst/close', { method: 'POST', token: shop.token, body: { period: m.period, frequency: 'monthly', sweep: true, through: m.period } }), 'monthly July');
       const q1 = await periodOn(shop, 'quarterly', '2026-08-15');
       const r = await j('/api/books/gst/close', { method: 'POST', token: shop.token, body: { period: q1.period, frequency: 'quarterly' } });
-      expect(r.status === 409 && r.b.code !== 'YEAR_CLOSED', said(r));
+      expect(r.status === 200 && Number(r.b.owed_before_payments_total_minor) === 16000, said(r));
       return said(r);
     });
   } finally { await pg.end(); }
