@@ -21,9 +21,10 @@ it('older than the daily age is stale even when untouched (the figures move with
 
 const grant = { grantee_entity: 'f1', grantor_entity: 'c1', grant_id: 'g1', can_see_costs: false, grantor_timezone: 'Australia/Sydney', grantor_country: 'AU' };
 const row = { entity_id: 'c1', name: 'Zed', action_count: 3, health: { status: 'watch', codes: [] }, queries: { oldest_days: 4 }, bas: {}, bank: { state: 'reconciled' }, checked: {}, grant: { can_see_costs: false, role: 'auditor', read_only: true }, changed: { n: 9 }, last_look: { at: 'x' } };
-it('the stored values line up with the INSERT (11 values for $1..$11) and carry the grant, never a name of another firm', () => {
-  const values = R.toStore(grant, row);
-  assert.strictEqual(values.length, 11);
+it('the stored values line up with the INSERT (13 values for $1..$13: b955 added the snapshot taken before the read and the firm shop day) and carry the grant, never a name of another firm', () => {
+  const values = R.toStore(grant, row, '10:20:', '2026-12-20');
+  assert.strictEqual(values.length, 13);
+  assert.deepStrictEqual([values[11], values[12]], ['10:20:', '2026-12-20'], 'the snapshot and the shaped-on day ride last');
   assert.deepStrictEqual([values[0], values[1], values[2]], ['f1', 'c1', 'g1']);
   assert.strictEqual(values[4], false, 'costs_ok is the grant flag it was computed under');
   assert.match(String(values[3]), /^\d{4}-\d{2}-\d{2}$/, 'the CLIENT shop day');
