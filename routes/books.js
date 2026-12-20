@@ -727,10 +727,10 @@ const duesRoute = (idsOnly) => async (req, res) => {
     const entity = ctx(req),
       asOf = agedAt(req);
     const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
-    const { rows: dueRows, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1' }));
+    const { rows: dueRows, payables, tbControl, notItemised } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1' }));
     /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
     const whole = await forReader(req, entity, {
-        currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
+        currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req), notItemised), ...(tbControl ? { tb_control: tbControl } : {})
       });
     const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
