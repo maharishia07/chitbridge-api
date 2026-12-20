@@ -33544,11 +33544,11 @@
      "scenario": "request-parent-missing",
      "status": 404,
      "body_keys": {
-      "error": "network not found",
+      "error": "no active network with that handle — it must have signed in once",
       "code": "PARENT_NOT_FOUND"
      },
      "fixture": {
-      "error": "network not found",
+      "error": "no active network with that handle — it must have signed in once",
       "code": "PARENT_NOT_FOUND"
      }
     },
@@ -33556,11 +33556,11 @@
      "scenario": "request-child-missing",
      "status": 404,
      "body_keys": {
-      "error": "business not found — check the handle",
+      "error": "no active business with that handle — check the handle; it must have signed in once",
       "code": "CHILD_NOT_FOUND"
      },
      "fixture": {
-      "error": "business not found — check the handle",
+      "error": "no active business with that handle — check the handle; it must have signed in once",
       "code": "CHILD_NOT_FOUND"
      }
     },
