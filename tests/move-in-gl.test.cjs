@@ -106,6 +106,16 @@ await ta('faults are HELD with a code and say why: unbalanced · unknown ledger 
     const posted = X.T.entries ? X.T.entries.filter((e) => /journal 201/.test(e.narration || '')) : [];
     posted.forEach((e) => assert.strictEqual(String(e.posting_date || e.date).slice(0, 10), '2026-01-05', 'never moved'));
   });
+  await ta('A0-14: a journal whose every line is 0.00 is SKIPPED and counted: added + skipped + held = the journals in the file, the row names the journal', async () => {
+    const text = 'Date,Journal Number,Source,Reference,Account,Debit,Credit\n'
+      + '2026-09-14,301,MANJOURNAL,N,Advertising (400),0.00,\n2026-09-14,301,MANJOURNAL,N,Sales (200),,0.00\n'
+      + '2026-09-14,302,MANJOURNAL,O,Advertising (400),4.00,\n2026-09-14,302,MANJOURNAL,O,Sales (200),,4.00\n';
+    const { pl, out } = await run('general_ledger', text);
+    assert.deepStrictEqual([out.added, out.skipped, out.held], [1, 1, 0], JSON.stringify(out.rows));
+    assert.strictEqual(out.skipped, pl.counts.skip, 'the dry run and the answer agree');
+    assert.strictEqual(out.added + out.skipped + out.held, 2);
+    assert.ok(out.rows.some((r) => /301/.test(r.what) && /every line is 0\.00/.test(r.why)), JSON.stringify(out.rows));
+  });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
 })().catch((e) => { console.error(e); process.exitCode = 1; });
