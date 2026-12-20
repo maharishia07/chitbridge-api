@@ -576,7 +576,7 @@ const SWEEPS = [
 ];
 /** open the port, warm the identity view, say where the api answers, then start each background sweep (one that will not start is said, never fatal) */
 function startServing() { require('./lib/process-faults').install(log); /* an unhandled rejection or uncaught exception is logged with a code, then the process exits as Node does */
-  const server = app.listen(PORT, HOST, () => {
+  require('./lib/limits').tuneServer(app.listen(PORT, HOST, () => { /* A0-12: tuneServer keeps an idle connection longer than the proxy does */
     require('./lib/identity-secret').viewReady().catch((err) => log.warn('identity view not warmed', { reason: err.message })); /* warm the b874 answer so no request pays the probe */
     console.log(`Chit and Bridge API running on port ${PORT}${HOST ? ' (' + HOST + ' only)' : ''}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
@@ -588,8 +588,7 @@ function startServing() { require('./lib/process-faults').install(log); /* an un
         console.warn(what + ' not started:', e.message);
       }
     }
-  });
-  require('./lib/limits').tuneServer(server); /* A0-12: keep an idle connection longer than the proxy does */
+  }));
 }
 checkDbRole().then(startServing);
 

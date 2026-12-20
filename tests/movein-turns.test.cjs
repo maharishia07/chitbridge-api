@@ -39,12 +39,23 @@ const work = (ms) => async () => { live += 1; peak = Math.max(peak, live); await
   await limits.bulkSlot(async () => { throw new Error('boom'); }).catch(() => {});
   assert.strictEqual(limits.bulkState().active, 0, 'a refusal frees its place');
 
+  // the route door: 5 callers, 2 places, 300 ms of work, 400 ms patience: four are answered 200 in turn, the fifth 503 SERVER_BUSY with Retry-After
+  const app = require('express')();
+  app.post('/slow', limits.bulkTurn, async (req, res) => { await pause(300); res.json({ ok: true }); });
+  const listener = await new Promise((up) => { const l = app.listen(0, () => up(l)); });
+  const hit = () => new Promise((done) => { const q = http.request({ port: listener.address().port, path: '/slow', method: 'POST', agent: false }, (r) => { let d = ''; r.on('data', (c) => { d += c; }); r.on('end', () => done({ status: r.statusCode, retry: r.headers['retry-after'], body: d })); }); q.end(); });
+  const five = await Promise.all([1, 2, 3, 4, 5].map(hit));
+  listener.close();
+  assert.deepStrictEqual(five.map((r) => r.status).sort(), [200, 200, 200, 200, 503]);
+  assert.ok(/SERVER_BUSY/.test(five.find((r) => r.status === 503).body));
+  assert.deepStrictEqual(limits.bulkState().active, 0, 'every door place given back');
+
   // the keep-alive: longer than any proxy's idle reuse, headers one second more
   const srv = limits.tuneServer(http.createServer());
   assert.ok(srv.keepAliveTimeout >= 60000 && srv.headersTimeout === srv.keepAliveTimeout + 1000, 'idle connections are kept past 5 s');
   const server = fs.readFileSync(path.join(API, 'server.js'), 'utf8');
-  assert.ok(/tuneServer\(server\)/.test(server), 'server.js tunes the listener it opens');
+  assert.ok(/tuneServer\(app\.listen\(/.test(server), 'server.js tunes the listener it opens');
   const books = fs.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8');
-  assert.ok(/router\.post\('\/move-in\/import'[\s\S]{0,900}bulkSlot\(/.test(books) && /router\.post\('\/move-in\/preview'[\s\S]{0,500}bulkSlot\(/.test(books), 'preview and import take turns');
+  assert.ok(/router\.post\('\/move-in\/import', [^\n]*bulkTurn/.test(books) && /router\.post\('\/move-in\/preview', [^\n]*bulkTurn/.test(books), 'preview and import take turns');
   console.log('movein-turns: ok');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });
