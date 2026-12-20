@@ -81,7 +81,7 @@ const expect = (over) => Object.assign({ costsOk: true, clientDay: '2026-12-20',
     const split = await Read.splitFresh('F', live, { today: '2026-12-20' }, '2026-12-20', sizes({ c1: 100, c2: 41015, c3: 200, c4: 300 }));
     const big = split.served.get('c2');
     assert.ok(big && big.rollup.state === 'warn' && big.rollup.code === 'ROLLUP_REFRESHING' && big.rollup.as_of === '2026-12-20T01:00:00Z', 'flagged, with its as_of, the stored path words');
-    assert.strictEqual(big.name, 'Client 2', 'live name'); assert.strictEqual(split.stale, 1); assert.strictEqual(split.oldest, '2026-12-20T01:00:00Z');
+    assert.strictEqual(big.name, 'Client 2', 'live name'); const sum = R.staleSummary([...split.served.values()]); assert.deepStrictEqual(sum, { stale_n: 1, as_of_oldest: '2026-12-20T01:00:00Z' });
     assert.deepStrictEqual(split.rest.map((grant) => grant.grantor_entity).sort(), ['c1', 'c3', 'c4'], 'the small stale clients are recomputed');
   });
   await it('budget: the smallest are computed first until the budget is spent (20 books just under it still do not all compute)', async () => {
@@ -89,7 +89,7 @@ const expect = (over) => Object.assign({ costsOk: true, clientDay: '2026-12-20',
     const each = Math.floor(Read.ENTRY_BUDGET / 2) + 1;
     const split = await Read.splitFresh('F', live, { today: '2026-12-20' }, '2026-12-20', sizes({ c1: each, c2: each, c3: each, c4: each }));
     assert.strictEqual(split.rest.length, 1, 'only one fits');
-    assert.strictEqual(split.stale, 2, 'c2 and c4 are shown stale; c3 (other costs flag) is being prepared');
+    assert.strictEqual(R.staleSummary([...split.served.values()]).stale_n, 3, 'c2 and c4 are shown stale; c3 (other costs flag) is being prepared: all three are not current');
     assert.strictEqual(split.served.get('c3').rollup.state, 'pending');
   });
   await it('budget, other direction: a stale big row computed under ANOTHER costs flag is never shown stale: it is being prepared, not served with costed figures', async () => {
@@ -103,7 +103,15 @@ const expect = (over) => Object.assign({ costsOk: true, clientDay: '2026-12-20',
     stale4(); world.stored[1] = rowOf(2, { row_json: Object.assign({}, stored().row_json, { grant: Object.assign({}, GRANT, { expires_at: '2026-12-31T00:00:00.000Z' }) }) }); world.stored = world.stored.filter((row) => row.client_entity_id !== 'c4');
     const split = await Read.splitFresh('F', live, { today: '2026-12-20' }, '2026-12-20', sizes({ c1: 1, c2: 41015, c3: 1, c4: 41015 }));
     assert.strictEqual(split.served.get('c2').rollup.state, 'pending'); assert.strictEqual(split.served.get('c4').rollup.state, 'pending');
-    assert.strictEqual(split.stale || 0, 0, 'nothing served stale');
+    assert.strictEqual(R.staleSummary([...split.served.values()]).as_of_oldest, null, 'nothing served stale: no as-of');
+  });
+  await it('ONE rule for stale_n and as_of_oldest: the stored path and the hybrid path, given the same rows, give the same answer; a fresh list says 0 and null', async () => {
+    const rows = [{ rollup: { state: 'current', as_of: '2026-12-20T05:00:00Z' } }, { rollup: { state: 'warn', code: 'ROLLUP_REFRESHING', as_of: '2026-12-19T03:00:00Z' } }, { rollup: { state: 'older', as_of: '2026-12-20T02:00:00Z' } }, { rollup: { state: 'pending', code: 'ROLLUP_PENDING' } }, {}];
+    assert.deepStrictEqual(R.staleSummary(rows), { stale_n: 3, as_of_oldest: '2026-12-19T03:00:00Z' });
+    assert.deepStrictEqual(R.staleSummary([{}, { rollup: { state: 'current', as_of: 'x' } }]), { stale_n: 0, as_of_oldest: null });
+    const read = fs.readFileSync(path.join(__dirname, '..', 'lib', 'practice-rollup-read.js'), 'utf8'), practice = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-practice.js'), 'utf8');
+    assert.ok(/rollup\.staleSummary\(clients\)/.test(read) && /staleSummary\(clients\)/.test(practice), 'both paths call the one helper');
+    assert.ok(!/as_of_oldest:/.test(read) && !/stale_n:/.test(practice), 'no second computation in either path');
   });
   await it('budget: nothing stale = no count statement and nothing flagged; the exactly-fresh rows are untouched', async () => {
     seed([true, true, true, true]); let asked = 0;
