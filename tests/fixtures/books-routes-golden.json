@@ -1231,7 +1231,7 @@
  ],
  "GET /api/books/dues|nothing-found": [
   200,
-  "cea5a5bb122716428b184a2a7f26d835dfb22e7a69c1c5207f9f01a81c9f79ba",
+  "bed202f5bfd02f03bb36cd3fcb97a62e11c01dab35e67b2508fd2c400e0deb90",
   "a9ef8d6ef152178e10c04023d8417df722295f49de6a6f408a1d1e1ea5418270",
   8
  ],
@@ -1831,7 +1831,7 @@
  ],
  "GET /api/books/overview|nothing-found": [
   200,
-  "7ca532c70c522e8e871e8df861607c256772eca1f23b73866421b443c5932bb8",
+  "e29547b58eba9e5040b2ea815580dcdb02e768afc02b2aa3bc62ed9f67099c51",
   "642f6abef1840bda4799cdc59e4d05c206cc088f4be52e32442b3cdae0359c17",
   63
  ],
@@ -5426,6 +5426,12 @@
  "POST /api/books/move-in/import|import-not-confirmed": [
   400,
   "6db2770a1ce2f6b96e476ad83ad38117fd8584154e5d6fc7bcc9cb2372a3963a",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
+ ],
+ "POST /api/books/move-in/import|import-not-loaded": [
+  503,
+  "0f32eac13d631003619e26e42a08f543d7eeb8c3da0e79c29c54a6cc3bc1aff4",
   "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
   3
  ],

@@ -68,7 +68,7 @@ const COUNTRIES = [
       for (const [want, side] of [['customer', 'debtors'], ['supplier', 'creditors']]) {
         const mine = rows.map((row) => onList(row, want)).filter(Boolean), old = oldFollowTotal(mine), got = answer.aged_totals && answer.aged_totals[want];
         expect(got, 'no aged_totals.' + want + ' (side ' + side + '): ' + JSON.stringify(Object.keys(answer)));
-        const withoutBalance = Object.assign({}, got); delete withoutBalance.balance_minor;
+        const withoutBalance = Object.assign({}, got); delete withoutBalance.balance_minor; delete withoutBalance.not_itemised_minor; delete withoutBalance.books_minor; /* the follow-up buckets only: the money keys beside them are A0-5's (a0-payables-ageing-1220) */
         expect(same(withoutBalance, old), want + ' follow-up total: api ' + JSON.stringify(withoutBalance) + ' vs old ' + JSON.stringify(old));
       }
       const oldCustomer = oldSumNeeds(rows.filter((row) => row.side !== 'supplier')), oldSupplier = oldSumNeeds(rows.filter((row) => row.side === 'supplier'));
