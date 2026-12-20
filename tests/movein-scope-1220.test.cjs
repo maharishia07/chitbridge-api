@@ -42,6 +42,9 @@ const linksOf = (events) => { const p = Assumed.planAssumed(events, 'AUD'); retu
   const refsOf = async (list) => (await Assumed.worldOf(fakeDb(), 'E1', chart, 'AUD', list)).map((e) => e.party_id);
   eq([...new Set(await refsOf([P1]))], [P1], 'A: one contact');
   eq([...new Set(await refsOf([P1, P3]))].sort(), [P1, P3], 'A: two contacts');
+  seen.length = 0;
+  await refsOf([P1]);
+  eq(seen.map((s) => (/FROM party_item p JOIN journal_entry/.test(s.sql) ? s.args[3] : s.args[1])), [[P1], [P1]], 'A: BOTH reads (the open amounts and the rows) carry the list');
   eq([...new Set(await refsOf())].sort(), [P1, P2, P3], 'A: no list = the whole book');
   eq(await refsOf([]), [], 'A: an empty list reads nothing');
   seen.length = 0;
