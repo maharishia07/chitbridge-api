@@ -71,7 +71,7 @@ const out = (...parts) => console.log(parts.join(' '));
   const token = await tokenOf(clientSeat);
   let counter = 0;
   const write = async (amount) => {
-    const day = new Date(Date.now() + 10 * 3600000).toISOString().slice(0, 10);
+    const day = require('./lib/shop-day.cjs').shopToday('Australia/Sydney'); /* the shop's own day, never a UTC slice */
     const response = await fetch(api + '/api/books/events', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token, 'x-device-id': 'proof-device-0001' }, body: JSON.stringify({ kind: 'expense', date: day, amount, narration: 'proof write ' + (++counter), client_ref: 'proof-' + crypto.randomUUID(), class: 'telephone', paid_from: 'bank' }) });
     assert.strictEqual(response.status < 300, true, 'the write was accepted: ' + response.status + ' ' + (await response.text()).slice(0, 200));
   };
