@@ -125,17 +125,17 @@ async function hasLiveParent(childId, client = pool) {
  * the service always had.
  */
 function mayAct(op, { edge, actorId, parentId, childId }) {
-  const a = String(actorId || ''),
-    p = String(parentId || (edge && edge.parent_id) || ''),
-    c = String(childId || (edge && edge.child_id) || '');
-  if (!a) return 'sign in as a business first';
-  const side = a === p ? 'parent' : a === c ? 'child' : null;
+  const actorKey = String(actorId || ''),
+    parentKey = String(parentId || (edge && edge.parent_id) || ''),
+    childKey = String(childId || (edge && edge.child_id) || '');
+  if (!actorKey) return 'sign in as a business first';
+  const side = actorKey === parentKey ? 'parent' : actorKey === childKey ? 'child' : null;
   if (!side) return 'only the two businesses on this connection can act on it';
   if (op === 'request' || op === 'decline' || op === 'disconnect') return true;
   if (op === 'suspend' || op === 'resume') return side === 'parent' ? true : 'only the network can suspend or resume a member';
   if (op === 'approve') {
-    const asked = String((edge && edge.requested_by) || p);
-    return a !== asked ? true : 'the other business has to accept this — you asked';
+    const asked = String((edge && edge.requested_by) || parentKey);
+    return actorKey !== asked ? true : 'the other business has to accept this — you asked';
   }
   return 'unknown operation';
 }
