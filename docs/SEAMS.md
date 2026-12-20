@@ -100,9 +100,9 @@ of file each thing is; this says what already does the job.
 | 57 | `hold` | `orders.js` |  |
 | 56 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
+| 56 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 55 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 55 | `column` | `books-source-gen.js` | the extra insert column of a re-post (generation above 0 only); pushes its value → { columns, marks } |
-| 55 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 53 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 53 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
@@ -135,10 +135,10 @@ of file each thing is; this says what already does the job.
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 43 | `start` | `app.html` |  |
 | 43 | `shown` | `country-compare.js` | one side's value for the line: |
+| 43 | `group` | `identity.js` | again in a different costume. |
 | 42 | `held` | `books-grant-api.js` |  |
 | 42 | `note` | `device-id.js` | note(where, problem) — |
 | 42 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
-| 42 | `group` | `identity.js` | again in a different costume. |
 | 41 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 41 | `bkDate` | `cap-books.js` |  |
 | 41 | `step` | `cart.js` |  |
