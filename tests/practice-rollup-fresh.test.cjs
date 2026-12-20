@@ -73,6 +73,44 @@ const expect = (over) => Object.assign({ costsOk: true, clientDay: '2026-12-20',
     assert.strictEqual(split.served.size, 0); assert.strictEqual(split.rest.length, 4);
   });
 
+  /* A0-13 real size: a stale big book must never fail the list. The books stand-in answers each client's entry count. */
+  const sizes = (n) => ({ eachInSlices: async (ids) => ({ rows: ids.map((id) => ({ entity_id: id, n: n[id] })) }) });
+  const stale4 = () => seed([false, false, false, false]);
+  await it('budget: a stale client over the entry budget is shown with its LAST STORED row flagged refreshing, the small ones are computed', async () => {
+    stale4();
+    const split = await Read.splitFresh('F', live, { today: '2026-12-20' }, '2026-12-20', sizes({ c1: 100, c2: 41015, c3: 200, c4: 300 }));
+    const big = split.served.get('c2');
+    assert.ok(big && big.rollup.state === 'warn' && big.rollup.code === 'ROLLUP_REFRESHING' && big.rollup.as_of === '2026-12-20T01:00:00Z', 'flagged, with its as_of, the stored path words');
+    assert.strictEqual(big.name, 'Client 2', 'live name'); assert.strictEqual(split.stale, 1); assert.strictEqual(split.oldest, '2026-12-20T01:00:00Z');
+    assert.deepStrictEqual(split.rest.map((grant) => grant.grantor_entity).sort(), ['c1', 'c3', 'c4'], 'the small stale clients are recomputed');
+  });
+  await it('budget: the smallest are computed first until the budget is spent (20 books just under it still do not all compute)', async () => {
+    stale4();
+    const each = Math.floor(Read.ENTRY_BUDGET / 2) + 1;
+    const split = await Read.splitFresh('F', live, { today: '2026-12-20' }, '2026-12-20', sizes({ c1: each, c2: each, c3: each, c4: each }));
+    assert.strictEqual(split.rest.length, 1, 'only one fits');
+    assert.strictEqual(split.stale, 2, 'c2 and c4 are shown stale; c3 (other costs flag) is being prepared');
+    assert.strictEqual(split.served.get('c3').rollup.state, 'pending');
+  });
+  await it('budget, other direction: a stale big row computed under ANOTHER costs flag is never shown stale: it is being prepared, not served with costed figures', async () => {
+    stale4();
+    const split = await Read.splitFresh('F', live, { today: '2026-12-20' }, '2026-12-20', sizes({ c1: 1, c2: 1, c3: 41015, c4: 1 }));
+    const row = split.served.get('c3');
+    assert.ok(row && row.rollup.state === 'pending' && row.rollup.code === 'ROLLUP_PENDING', 'c3 was stored under costs_ok false while the live grant sees costs');
+    assert.ok(!split.rest.some((grant) => grant.grantor_entity === 'c3'));
+  });
+  await it('budget, other direction: a stale big row whose grant was renewed since is being prepared, never shown stale; a big never-stored client too', async () => {
+    stale4(); world.stored[1] = rowOf(2, { row_json: Object.assign({}, stored().row_json, { grant: Object.assign({}, GRANT, { expires_at: '2026-12-31T00:00:00.000Z' }) }) }); world.stored = world.stored.filter((row) => row.client_entity_id !== 'c4');
+    const split = await Read.splitFresh('F', live, { today: '2026-12-20' }, '2026-12-20', sizes({ c1: 1, c2: 41015, c3: 1, c4: 41015 }));
+    assert.strictEqual(split.served.get('c2').rollup.state, 'pending'); assert.strictEqual(split.served.get('c4').rollup.state, 'pending');
+    assert.strictEqual(split.stale || 0, 0, 'nothing served stale');
+  });
+  await it('budget: nothing stale = no count statement and nothing flagged; the exactly-fresh rows are untouched', async () => {
+    seed([true, true, true, true]); let asked = 0;
+    const split = await Read.splitFresh('F', { kept: [grantOf(1), grantOf(2), grantOf(4)] }, { today: '2026-12-20' }, '2026-12-20', { eachInSlices: async () => { asked++; return { rows: [] }; } });
+    assert.strictEqual(asked, 0); assert.strictEqual(split.served.size, 3); assert.ok(![...split.served.values()].some((row) => row.rollup));
+  });
+
   const sql = fs.readFileSync(path.join(__dirname, '..', 'migrations', 'b955_practice_store_exact_fresh.sql'), 'utf8');
   await it('b955: no debounce, one stamp per transaction, the writer xid kept', () => {
     assert.ok(!/interval '5 seconds'/.test(sql.replace(/--.*$/gm, '')), 'no debounce');
