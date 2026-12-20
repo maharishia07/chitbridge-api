@@ -1733,7 +1733,7 @@ router.post('/opening', auth, ownerOrAccountant, openingGate, on, ...checked('PO
 });
 /* ── MOVE IN FROM XERO / QUICKBOOKS (IM1) — three doors, owner only, the ledger on: the columns guessed, the dry run, the import (lib/move-in) ── */
 const MoveIn = require('../lib/move-in');
-const { moveInBody, moveInPlan, moveInReady, moveInLower } = require('../lib/books-movein'); // the move-in doors' shared reads and the plan
+const { linksModeOf, moveInBody, moveInPlan, moveInReady, moveInLower } = require('../lib/books-movein'); // the move-in doors' shared reads and the plan
 /** POST /move-in/preflight { kind, source, csv | xlsx, sheet?, header_row? } → { kind, source, headers, fields, guess: [{ incoming, field, how, confidence, why }], missing, ready, rows_total, sample, sheet, sheets, header_row } — reads nothing of the shop; nothing is written */
 // @does A customer, supplier or item file from another package in -> we read its columns and guess which field each is -> the headers, guesses and sample rows (owner only).
 router.post('/move-in/preflight', auth, owner, on, ...checked('POST /move-in/preflight'), async (req, res) => {
@@ -1784,10 +1784,12 @@ router.post('/move-in/import', auth, owner, on, declaresStatuses([503]), ...chec
     if ((req.body || {}).confirm !== true)
       return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Not confirmed', 'Nothing was imported — this needs an explicit confirmation.');
     const entity = ctx(req);
+    const links = linksModeOf(req.body, MoveIn.kindOf((req.body || {}).kind)); /* when the assumed links are planned (ORDER-1220) */
+    if (links.bad) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Not understood', links.bad);
     const startMoved = await moveInLower(req); /* MOVEIN-PAST-YEAR-1: "books start on", on its OWN transaction before the journals' */
     const out = await withEntity(entity, async (handle) => {
       const { m: meta, pl: planned, w: world } = await moveInPlan(req, handle);
-      const result = await MoveIn.apply(handle, entity, planned, { world, setting: req.books, by: byOf(req), as_at: meta.as_at, currency: curOf(req), client_ref: meta.client_ref });
+      const result = await MoveIn.apply(handle, entity, planned, { world, setting: req.books, by: byOf(req), as_at: meta.as_at, currency: curOf(req), client_ref: meta.client_ref, links_mode: links.mode });
       return Object.assign({ side: meta.side, as_at: meta.as_at }, result, startMoved);
     });
     MoveIn.afterCommit(entity, out); /* committed: only now the items are metered (a refusal above threw, so a rolled-back move-in meters nothing) */
