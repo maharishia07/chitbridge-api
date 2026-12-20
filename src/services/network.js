@@ -98,15 +98,15 @@ async function nodeOf(entity_id, { ensure = false } = {}, client = pool) {
 /** the identity a handle or bridge id names (a read, nothing written), or null */
 async function identityOfHandle(ref, client = pool) {
   const {
-    rows: [i]
+    rows: [found]
   } = await client.query(
     `select identity_id, status from identities
       where (lower(user_id) = lower($1) or upper(bridge_id) = upper($1)) and identity_type = 'entity'`,
     [String(ref || '')]
   );
-  if (i && i.status === 'active') return i.identity_id;
+  if (found && found.status === 'active') return found.identity_id;
   /* A0-3: a seat whose token was minted without a real first sign-in stays 'pending' (mailbox unproven). The caller gets the SAME 404 as for an unknown handle (no enumeration); the true reason is logged only */
-  require('../../lib/logger').info('network: handle not connectable', { reason: i ? 'not_active:' + i.status : 'unknown_handle' });
+  require('../../lib/logger').info('network: handle not connectable', { reason: found ? 'not_active:' + found.status : 'unknown_handle' });
   return null;
 }
 /** a business named by its handle or bridge id → its node (made a root if it has none) */
