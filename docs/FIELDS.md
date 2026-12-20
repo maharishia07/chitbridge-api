@@ -2006,6 +2006,8 @@ Taken only when the request carries one of `held`, `q`, `sort`, `cursor` AND mig
 | table `client_health_summary` (written only by `lib/practice-rollup-refresh.js`) | `row_json` | the shaped practice row of ONE client for ONE grant, exactly what `lib/books-practice` shape and `lib/practice-health` returned at `computed_at`, minus every per-caller part (changed, last look, role, read_only, holder). Never a second calculation. A row computed under another costs flag than the live grant (`costs_ok`) is withheld |
 | table `client_health_summary` | `facts` | the slim copy `practice-health.bandOf` reads (status, bas, bank state, queries, checked, stage), no per-caller key; costed fields dropped for a grant without costs |
 | table `client_health_summary` | `computed_at`, `computed_for_day` | when the figures were computed and the CLIENT's own shop day they are of; the list shows nothing extra on the same day, "as of" on an older row, a warning beyond one shop day (FIELD-ROLLUP-AS-OF) |
+| table `client_health_summary` | `computed_snapshot`, `computed_today` | b955: the database snapshot taken BEFORE the client's books were read (NULL = computed before b955, always stale), and the firm shop day the row was shaped on. The row is served only when `practice-rollup.isFresh` says so; never shown to a person |
+| table `client_books_touch` | `touch_xid` | b955: the id of the last transaction that wrote the client's books (no debounce). Fresh = that transaction is visible in the row's `computed_snapshot`; read only through `ops.f_health_fresh()` / `ops.f_health_pairs()` |
 
 ## The firm client list filters (stored client health, 4 Dec 2026; REQ PM/REQ-CLIENT-HEALTH-ROLLUP-2026-12-03.md)
 
