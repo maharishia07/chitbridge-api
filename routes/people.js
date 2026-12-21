@@ -14,7 +14,7 @@
  * CALLED BY server.js (mounted at /api/people)
  */
 const express = require('express');
-const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
+const pageLimit = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
 const PAGE_DEFAULT = 50,
   PAGE_MAX = 200; /* one page of this file's lists */
 const router = express.Router();
@@ -65,7 +65,7 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
       peopleRead.rows.filter((row) => row.identity_id),
       { owner: isOwner(req), country, firm: !!(peopleRead.rows[0] && peopleRead.rows[0].entity_firm) }
     );
-    res.json(Object.assign(view, PL.pageOut('people', view.people, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
+    res.json(Object.assign(view, pageLimit.pageOut('people', view.people, pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
   } catch (err) {
     problem(req, res, failed(err, req)); /* the real error is logged with the request id (safeErr, inside failed) */
   }
