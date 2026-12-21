@@ -19,8 +19,8 @@ const { flagsFor, CARD } = require(path.join(API, 'lib', 'policy-payroll'));
 const row = flagsFor({ may: 'owner', may_why: 'Only the owner.' }).pay_run_owner_approves;
 t('flag row: enum off|on, default off, owner-only', row.type === 'enum' && row.options.join() === 'off,on' && row.def === 'off' && row.may === 'owner');
 t('flag has a CARD row with a label and help', !!(CARD.pay_run_owner_approves && CARD.pay_run_owner_approves.label && CARD.pay_run_owner_approves.help));
-const policySrc = fs.readFileSync(path.join(API, 'lib', 'policy.js'), 'utf8');
-t('policy.js spreads the payroll flags and card', /payrollFlagsFor\(MONEY_TAX_OWNER\)/.test(policySrc) && /\.\.\.PAYROLL_CARD/.test(policySrc));
+const booksFlags = require(path.join(API, 'lib', 'policy-books')).flagsFor({ may: 'owner' });
+t('the shop policy carries the row through policy-books (policy.js untouched)', !!booksFlags.pay_run_owner_approves && !!require(path.join(API, 'lib', 'policy-books')).CARD.pay_run_owner_approves);
 
 /* the one predicate, with the policy read stubbed */
 let flags = null;
@@ -46,9 +46,12 @@ const approval = require(path.join(API, 'lib', 'books-approval'));
   const accounts = paySettings.accountsOf([{ code: 2420, role: 'wages_payable' }, { code: 2230, role: 'super_payable' }, { code: 2220, role: 'payg_withholding_payable' }, { code: 2100, role: 'creditors' }]);
   t('accounts read by role, codes as text', accounts.wages_payable === '2420' && accounts.super_payable === '2230' && accounts.payg_withholding_payable === '2220');
   t('a chart with no payroll role gives null, never a guess', paySettings.accountsOf([{ code: 2100, role: 'creditors' }]).wages_payable === null);
-  const contract = fs.readFileSync(path.join(API, 'lib', 'people-contract.js'), 'utf8');
-  const route = fs.readFileSync(path.join(API, 'routes', 'people.js'), 'utf8');
-  t('GET /pay-settings is owner-gated in the contract and on the route', /'GET \/pay-settings': \{[^}]*gates: \['owner'\]/.test(contract) && /router\.get\('\/pay-settings', auth, ownerOnly\(/.test(route));
+  flags = { books_owner_approves: 'off', pay_run_owner_approves: 'maybe' };
+  t('fails closed: an unknown flag value is not on, a thrown policy read is not swallowed', (await approval.approvalOn('e1', 'pay_run')) === false && await (async () => { require.cache[policyPath].exports.get = async () => { throw new Error('read failed'); }; try { await approval.approvalOn('e1', 'pay_run'); return false; } catch (e) { return e.message === 'read failed'; } })());
+  const contract = fs.readFileSync(path.join(API, 'lib', 'pay-settings-contract.js'), 'utf8');
+  const route = fs.readFileSync(path.join(API, 'routes', 'pay-settings.js'), 'utf8');
+  const server = fs.readFileSync(path.join(API, 'server.js'), 'utf8');
+  t('GET /api/people/pay-settings is owner-gated in the contract and on the route, mounted before /api/people', /gates: \['owner'\]/.test(contract) && /ownerOnly\(/.test(route) && server.indexOf("'/api/people/pay-settings'") > 0 && server.indexOf("'/api/people/pay-settings'") < server.indexOf("app.use('/api/people', require"));
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
 })();
