@@ -62,7 +62,7 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
     ]);
     const country = peopleRead.rows[0] && peopleRead.rows[0].entity_country;
     const view = people.view(
-      peopleRead.rows.filter((x) => x.identity_id),
+      peopleRead.rows.filter((row) => row.identity_id),
       { owner: isOwner(req), country, firm: !!(peopleRead.rows[0] && peopleRead.rows[0].entity_firm) }
     );
     res.json(Object.assign(view, PL.pageOut('people', view.people, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
