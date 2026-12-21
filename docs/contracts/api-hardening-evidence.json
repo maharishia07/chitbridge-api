@@ -770,6 +770,22 @@
   "GET /api/people": {
    "output_allowlist": true
   },
+  "GET /api/people/pay-items": {
+   "output_allowlist": true
+  },
+  "PUT /api/people/pay-items/:key": {
+   "strict_input": true,
+   "output_allowlist": true
+  },
+  "GET /api/people/:id/pay": {
+   "output_allowlist": true,
+   "foreign_id_404": true
+  },
+  "PUT /api/people/:id/pay": {
+   "strict_input": true,
+   "output_allowlist": true,
+   "foreign_id_404": true
+  },
   "POST /api/connectors": {
    "strict_input": true
   },

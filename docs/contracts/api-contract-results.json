@@ -1466,6 +1466,14 @@
     422
    ]
   },
+  "GET /api/people/:id/pay": {
+   "cases": 3,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/products": {
    "cases": 2,
    "failed": 0,
@@ -4988,6 +4996,22 @@
   },
   "PUT /api/network-offers/policy": {
    "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "PUT /api/people/:id/pay": {
+   "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "PUT /api/people/pay-items/:key": {
+   "cases": 4,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [

@@ -2071,6 +2071,38 @@
     "pass": true
    }
   },
+  "GET /api/people/pay-items": {
+   "output_allowlist": {
+    "pass": true
+   }
+  },
+  "PUT /api/people/pay-items/:key": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": true
+   }
+  },
+  "GET /api/people/:id/pay": {
+   "output_allowlist": {
+    "pass": true
+   },
+   "foreign_id_404": {
+    "pass": true
+   }
+  },
+  "PUT /api/people/:id/pay": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": true
+   },
+   "foreign_id_404": {
+    "pass": true
+   }
+  },
   "POST /api/connectors": {
    "strict_input": {
     "pass": true
@@ -5340,7 +5372,7 @@
    },
    "output_allowlist": {
     "pass": false,
-    "why": "not reached: answered 503"
+    "why": "not reached: answered 403"
    }
   },
   "POST /api/books-grants": {

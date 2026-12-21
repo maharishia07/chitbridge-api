@@ -9909,6 +9909,8 @@
     "GET /api/offers/kinds",
     "GET /api/offers/openapi.json",
     "GET /api/people",
+    "GET /api/people/:id/pay",
+    "GET /api/people/pay-items",
     "GET /api/pricing/kinds",
     "GET /api/privacy/me",
     "GET /api/products",
@@ -10298,6 +10300,8 @@
     "PUT /api/integrations/streams",
     "PUT /api/network-design",
     "PUT /api/network-offers/policy",
+    "PUT /api/people/:id/pay",
+    "PUT /api/people/pay-items/:key",
     "PUT /api/products/:id/availability",
     "PUT /api/products/:id/status",
     "PUT /api/quick-keys/screen-config/default",
@@ -13292,6 +13296,8 @@
     "GET /api/offers/kinds",
     "GET /api/offers/openapi.json",
     "GET /api/people",
+    "GET /api/people/:id/pay",
+    "GET /api/people/pay-items",
     "GET /api/pricing/kinds",
     "GET /api/privacy/me",
     "GET /api/products",
@@ -13699,6 +13705,8 @@
     "PUT /api/integrations/streams",
     "PUT /api/network-design",
     "PUT /api/network-offers/policy",
+    "PUT /api/people/:id/pay",
+    "PUT /api/people/pay-items/:key",
     "PUT /api/products/:id/availability",
     "PUT /api/products/:id/status",
     "PUT /api/quick-keys/screen-config/default",
@@ -15380,7 +15388,10 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": []
+   "raised_by": [
+    "PUT /api/people/:id/pay",
+    "PUT /api/people/pay-items/:key"
+   ]
   },
   {
    "code": "PAY_DETAILS_SEAT",
@@ -15395,7 +15406,12 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": []
+   "raised_by": [
+    "GET /api/people/:id/pay",
+    "GET /api/people/pay-items",
+    "PUT /api/people/:id/pay",
+    "PUT /api/people/pay-items/:key"
+   ]
   },
   {
    "code": "PAY_DETAILS_UNAVAILABLE",
@@ -15409,7 +15425,10 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": []
+   "raised_by": [
+    "PUT /api/people/:id/pay",
+    "PUT /api/people/pay-items/:key"
+   ]
   },
   {
    "code": "PAY_TFN_REFUSED",
@@ -15423,7 +15442,9 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "PUT /api/people/:id/pay"
+   ],
    "mark": "tested",
    "mark_test": "tests/pay-details.test.cjs"
   },
@@ -20145,6 +20166,7 @@
     "PUT /api/actors/change-pin",
     "PUT /api/governance/profile/vault",
     "PUT /api/identity/documents/:scheme",
+    "PUT /api/people/:id/pay",
     "PUT /api/session/pin"
    ]
   },

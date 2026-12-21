@@ -2,22 +2,22 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 725,
+  "routes": 729,
   "no_does": 2,
   "not_started": 0,
   "partial": 0,
-  "meets": 725,
+  "meets": 729,
   "columns": {
    "strict_input": {
-    "applies": 374,
+    "applies": 376,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 725,
+    "applies": 729,
     "failing": 0
    },
    "foreign_id_404": {
-    "applies": 223,
+    "applies": 225,
     "failing": 0
    },
    "idempotent_money_write": {
@@ -29,7 +29,7 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 725,
+    "applies": 729,
     "failing": 0
    }
   },
@@ -43,32 +43,32 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 725,
-    "failing": 530
+    "applies": 729,
+    "failing": 534
    },
    "role_matrix": {
-    "applies": 725,
-    "failing": 660
+    "applies": 729,
+    "failing": 664
    },
    "junk_fuzz": {
-    "applies": 725,
-    "failing": 84
+    "applies": 729,
+    "failing": 88
    },
    "resource_cap": {
-    "applies": 725,
+    "applies": 729,
     "failing": 0
    },
    "audit_logged": {
-    "applies": 422,
-    "failing": 364
+    "applies": 424,
+    "failing": 366
    },
    "stale_write_refused": {
-    "applies": 65,
-    "failing": 64
+    "applies": 67,
+    "failing": 66
    },
    "documented_example": {
-    "applies": 725,
-    "failing": 723
+    "applies": 729,
+    "failing": 727
    },
    "paged_read": {
     "applies": 83,
@@ -77,7 +77,7 @@
   },
   "resource_cap_causes": {},
   "tolerant_outward": 26,
-  "output_allowlist_from_recordings": 186
+  "output_allowlist_from_recordings": 190
  },
  "machine_columns": [
   "schema_in",
@@ -32809,8 +32809,8 @@
    "owner_area": "people",
    "owner_agent": "cb-people",
    "file": "routes/people.js",
-   "line": 32,
-   "hash": "27ab444136000bbb",
+   "line": 68,
+   "hash": "6252b9601c5deb18",
    "does": "Optionally for=add in -> we read the shop's people, not removed, with their access levels, or the add-a-person view -> the list.",
    "errors": {
     "count": 0,
@@ -32911,7 +32911,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339) re-sign, diff read per route, 13 machine columns true, paged_read true: unasked now answers ONE default page (firstPageOf, 50, max 200); same people[]+total shape beside the view keys, same statuses; the readers (cap-employees readPeople via CBList.every, cap-employees-give through it) read every page (web #1339); local rename only otherwise. Not the builder.",
+    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339) re-sign, diff read per route, 13 machine columns true, paged_read true: unasked now answers ONE default page (firstPageOf, 50, max 200); same people[]+total shape beside the view keys, same statuses; the readers (cap-employees readPeople via CBList.every, cap-employees-give through it) read every page (web #1339); local rename only otherwise. Not the builder. ; RE-SIGN PR#2037 head ac4f63e8f (cb-api lane api-sign-2037, independent, not the builder; PPL-51): hash moved 27ab444136000bbb to 6252b9601c5deb18 because the handler was split into readPeople (same SQL text, one readBatch trip) and listView (same view and pager.pageOut), and the people router gained the pay routes; GET / diff read: no contract change, same answer, same status codes; backward compatible",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -32937,6 +32937,262 @@
      "screen-id.js 1/5",
      "shell.js 1/4"
     ]
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "GET /api/people/:id/pay",
+   "method": "GET",
+   "path": "/api/people/:id/pay",
+   "owner_area": "people",
+   "owner_agent": "cb-people",
+   "file": "routes/people.js",
+   "line": 118,
+   "hash": "5cf9fac81201c55e",
+   "does": "GET :id/pay in -> a person's pay details, bank as its last four, the read logged -> { available, pay }.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     401,
+     403,
+     404,
+     422,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [
+    "employee_pay"
+   ],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "single",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": "no rows answered"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-22 NEW PR#2037 head ac4f63e8f (cb-api lane api-sign-2037, independent, not the builder; PPL-51): a person's pay details read; closed output shape {available, said?, pay|null} (pay: pay_basis, rate_minor integer, frequency, dates, bank masked, fund, pack, updated_at), hand-written in api-output-shapes; every read logged by field name; before b957 answers available:false 200; 13 machine columns pass on CI run 50915900187 (failing-per-column 0 on all six hardening columns); seat gate is the one payDetailsGate (owner or in-house accountant, else 403 PAY_DETAILS_SEAT before any read); a person of another shop answers the unknown-person 404 (person proved by join in the same statement); no tax file number anywhere in the contract, a TFN key or TFN-shaped value is refused PAY_TFN_REFUSED; bank only as last four in every answer",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 2,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "GET /api/people/pay-items",
+   "method": "GET",
+   "path": "/api/people/pay-items",
+   "owner_area": "people",
+   "owner_agent": "cb-people",
+   "file": "routes/people.js",
+   "line": 95,
+   "hash": "be1c1e917fb2b5ed",
+   "does": "GET pay-items in -> the pack's pay items with what the shop changed -> { items }.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     401,
+     403,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [
+    "pay_item"
+   ],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "single",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": "no rows answered"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-22 NEW PR#2037 head ac4f63e8f (cb-api lane api-sign-2037, independent, not the builder; PPL-51): the pack's five pay items with the shop's changes; closed shape {items[{item_key,kind,label,ledger_role,enabled}]}; 13 machine columns pass on CI run 50915900187 (failing-per-column 0 on all six hardening columns); seat gate is the one payDetailsGate (owner or in-house accountant, else 403 PAY_DETAILS_SEAT before any read); a person of another shop answers the unknown-person 404 (person proved by join in the same statement); no tax file number anywhere in the contract, a TFN key or TFN-shaped value is refused PAY_TFN_REFUSED; bank only as last four in every answer; live trips 2 measured on sit-in per the lane (budget row raised from the stub's 0)",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 2,
+    "wire": null,
+    "screens": []
    },
    "measured": {
     "server_ms_p50": null,
@@ -44658,7 +44914,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 370,
-   "hash": "7e3dbec119a6301c",
+   "hash": "d5c9285934113d04",
    "does": "Policy switches to change (signed-in, owner only for the owner-held ones) -> we merge them into the business policy -> the flags now in force, or a refusal.",
    "errors": {
     "count": 0,
@@ -44760,7 +45016,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-14 PR#1795 RE-SIGN at 950940f4eadc8528 (head 0463c5fcb; hash moved from 0485b6f18b7c36fc because of the policy code the route hashes over, register regenerated over the head: 13/13 true): diff read for lib/policy.js, lib/policy-books.js, lib/policy-pack-default.js. default_tax_rate_bp is a number flag 0..10000 (min, max in FLAGS, coerce refuses a non-number 400 in words 'default_tax_rate_bp needs a number'), owner-only (MONEY_TAX_OWNER) as before; the Settings card help text lost its two named countries and now reads 'the usual rate of your country' (no promise a number can drift from the pack); packDefaultOf moved unchanged in rule to lib/policy-pack-default.defaultOf (yes/no pack keys as before, plus the pack's own rate in basis points for packRate flags); applyPackDefaults now fills such a flag when the shop never set it, so GET policy answers the pack's rate in basis points where it used to answer null: additive for a client that reads the key, same type (number or null). No new key, status or code. Not reviewed: the rate numbers (the packs own them, cb-country). stage2 | prior: cb-api (independent re-sign, not the builder) 2026-11-29 PR#1495 CARDCASH: route unchanged, hash moved by the new owner-only set flag cash_headline_includes (options card/upi, max 8, default [], shared set validation); error shape and codes unchanged; 13 columns pass | re-signed 2026-12-11 PR#1793 (REQ-OWNER-SCREEN-LOCK) cb-api stage2: diff HEAD~3..HEAD read: the hash moved only because lib/policy-signin.js FLAGS gained screen_lock_idle (enum off|1|5|15|30, default 5, owner-only SIGNIN_OWNER, stored in policy_flags); handler, chain, error shape and codes unchanged, an old key set and an old value behave as before; 13 machine columns true on the LF register run | re-signed 2026-12-13 PR#1795 (ACC-514) cb-api: diff read: hash moved only because the flag set gained default_tax_rate_bp (type number, 0..10000 bp, owner-only via the shared flag owner data, packRate default from the pack); handler, chain, error shape and codes unchanged; out-of-range or non-number gets the same 400 (flagRefusal, shared coerce) and a non-owner the same refusal (refusalFor, tested in acc514-shop-default-tax); additive, an old key or value behaves as before; web-api.json contract line added; input and output schemas, strict input, allowlist, foreign-id n/a (own entity), idempotent (set merge), trips unchanged on this route (books/events +1 budgeted); 13 columns pass; no derived files in the PR (generated-guard ok) ; RE-SIGN 2026-12-21 PR#2033 head 106834423 (lane api-sign-2033, independent): hash moved because lib/policy.js changed (FLAGS spreads the new pay_run_owner_approves row from lib/policy-payroll.js; the writer loop lifted to cleanOf/refuseUnofferedKind). Diff read: same checks in the same order (bound key 400, coerce refusal 400 in words, proxied column, unoffered registration kind 400 with REG_KIND_NOT_OFFERED), same status codes and codes; new flag is an owner-only enum off|on (MONEY_TAX_OWNER, staff refused), default off, stored in policy_flags, no migration; response shape unchanged. No contract change, backward compatible ; RE-SIGN 2026-12-21 PR#2036 (lane api-sign-2036, independent, not the builder; PPL-59 part 2): hash moved because lib/policy-payroll.js (spread into FLAGS by lib/policy.js) gained the owner-only enum flag pay_frequency unset|weekly|fortnightly|monthly, default unset (owner data spread as pay_run_owner_approves, stored in policy_flags, no migration). Diff read: the one writer path is unchanged, so the same checks in the same order, same 400 for a value outside the options (shared coerce), same non-owner refusal, same statuses and codes; no handler, chain or response-shape change; additive, an old key behaves as before. FIELDS row present. 13 machine columns true on the head register run (tools/api-register.cjs --root over the head)",
+    "signed_off_by_date": "cb-api 2026-12-14 PR#1795 RE-SIGN at 950940f4eadc8528 (head 0463c5fcb; hash moved from 0485b6f18b7c36fc because of the policy code the route hashes over, register regenerated over the head: 13/13 true): diff read for lib/policy.js, lib/policy-books.js, lib/policy-pack-default.js. default_tax_rate_bp is a number flag 0..10000 (min, max in FLAGS, coerce refuses a non-number 400 in words 'default_tax_rate_bp needs a number'), owner-only (MONEY_TAX_OWNER) as before; the Settings card help text lost its two named countries and now reads 'the usual rate of your country' (no promise a number can drift from the pack); packDefaultOf moved unchanged in rule to lib/policy-pack-default.defaultOf (yes/no pack keys as before, plus the pack's own rate in basis points for packRate flags); applyPackDefaults now fills such a flag when the shop never set it, so GET policy answers the pack's rate in basis points where it used to answer null: additive for a client that reads the key, same type (number or null). No new key, status or code. Not reviewed: the rate numbers (the packs own them, cb-country). stage2 | prior: cb-api (independent re-sign, not the builder) 2026-11-29 PR#1495 CARDCASH: route unchanged, hash moved by the new owner-only set flag cash_headline_includes (options card/upi, max 8, default [], shared set validation); error shape and codes unchanged; 13 columns pass | re-signed 2026-12-11 PR#1793 (REQ-OWNER-SCREEN-LOCK) cb-api stage2: diff HEAD~3..HEAD read: the hash moved only because lib/policy-signin.js FLAGS gained screen_lock_idle (enum off|1|5|15|30, default 5, owner-only SIGNIN_OWNER, stored in policy_flags); handler, chain, error shape and codes unchanged, an old key set and an old value behave as before; 13 machine columns true on the LF register run | re-signed 2026-12-13 PR#1795 (ACC-514) cb-api: diff read: hash moved only because the flag set gained default_tax_rate_bp (type number, 0..10000 bp, owner-only via the shared flag owner data, packRate default from the pack); handler, chain, error shape and codes unchanged; out-of-range or non-number gets the same 400 (flagRefusal, shared coerce) and a non-owner the same refusal (refusalFor, tested in acc514-shop-default-tax); additive, an old key or value behaves as before; web-api.json contract line added; input and output schemas, strict input, allowlist, foreign-id n/a (own entity), idempotent (set merge), trips unchanged on this route (books/events +1 budgeted); 13 columns pass; no derived files in the PR (generated-guard ok) ; RE-SIGN 2026-12-21 PR#2033 head 106834423 (lane api-sign-2033, independent): hash moved because lib/policy.js changed (FLAGS spreads the new pay_run_owner_approves row from lib/policy-payroll.js; the writer loop lifted to cleanOf/refuseUnofferedKind). Diff read: same checks in the same order (bound key 400, coerce refusal 400 in words, proxied column, unoffered registration kind 400 with REG_KIND_NOT_OFFERED), same status codes and codes; new flag is an owner-only enum off|on (MONEY_TAX_OWNER, staff refused), default off, stored in policy_flags, no migration; response shape unchanged. No contract change, backward compatible ; RE-SIGN 2026-12-21 PR#2036 (lane api-sign-2036, independent, not the builder; PPL-59 part 2): hash moved because lib/policy-payroll.js (spread into FLAGS by lib/policy.js) gained the owner-only enum flag pay_frequency unset|weekly|fortnightly|monthly, default unset (owner data spread as pay_run_owner_approves, stored in policy_flags, no migration). Diff read: the one writer path is unchanged, so the same checks in the same order, same 400 for a value outside the options (shared coerce), same non-owner refusal, same statuses and codes; no handler, chain or response-shape change; additive, an old key behaves as before. FIELDS row present. 13 machine columns true on the head register run (tools/api-register.cjs --root over the head) ; RE-SIGN PR#2037 head ac4f63e8f (cb-api lane api-sign-2037, independent, not the builder; PPL-51): hash moved 7e3dbec119a6301c to d5c9285934113d04 because FLAGS gained whm_employer_registered (owner-only enum off|on, default off, policy_flags, no migration) via lib/policy-payroll; writer logic unchanged; entities golden: only the policy answers moved (new flag row), the two register scenes moved only to the 'timed' scheme the test has used since 18 Dec with the answer digest unchanged; backward compatible",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -95919,6 +96175,270 @@
     "screens": [
      "cap-admin.js 0/120"
     ]
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "PUT /api/people/:id/pay",
+   "method": "PUT",
+   "path": "/api/people/:id/pay",
+   "owner_area": "people",
+   "owner_agent": "cb-people",
+   "file": "routes/people.js",
+   "line": 146,
+   "hash": "f847ad1b98a2ccf0",
+   "does": "PUT :id/pay in -> a person's pay details checked (no tax file number), the bank sealed, saved, the write logged -> { pay }.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     400,
+     401,
+     403,
+     404,
+     409,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [
+    "employee_pay"
+   ],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    404,
+    409,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": []
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-22 NEW PR#2037 head ac4f63e8f (cb-api lane api-sign-2037, independent, not the builder; PPL-51): save a person's pay details; body closed (pay_basis, rate_minor, frequency, start_date, end_date, bank, fund_name, fund_ref, pack), merged over the stored row, first save needs basis, rate, frequency, start; bank sealed by vaultcrypto; response is the masked view; in api-hardening-scope money_reviewed_not (a pay rate is a setting, no posting); a PUT of the same body is idempotent; 409 PAY_DETAILS_UNAVAILABLE before b957; 13 machine columns pass on CI run 50915900187 (failing-per-column 0 on all six hardening columns); seat gate is the one payDetailsGate (owner or in-house accountant, else 403 PAY_DETAILS_SEAT before any read); a person of another shop answers the unknown-person 404 (person proved by join in the same statement); no tax file number anywhere in the contract, a TFN key or TFN-shaped value is refused PAY_TFN_REFUSED; bank only as last four in every answer",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 3,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "PUT /api/people/pay-items/:key",
+   "method": "PUT",
+   "path": "/api/people/pay-items/:key",
+   "owner_area": "people",
+   "owner_agent": "cb-people",
+   "file": "routes/people.js",
+   "line": 105,
+   "hash": "196be8f5b56f3562",
+   "does": "PUT pay-items/:key in -> one item switched on or off or renamed -> { item }.",
+   "errors": {
+    "count": 1,
+    "statuses": [
+     400,
+     401,
+     403,
+     404,
+     409,
+     500
+    ],
+    "codes": [
+     "PAY_DETAILS_INVALID"
+    ]
+   },
+   "reads": [
+    "pay_item"
+   ],
+   "writes": [
+    "pay_item"
+   ],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    404,
+    409,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": []
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-22 NEW PR#2037 head ac4f63e8f (cb-api lane api-sign-2037, independent, not the builder; PPL-51): switch a pay item on or off or rename it; :key confirmed a fixed pack list (lib/pay-items.js DEFAULTS, five kinds, the same for every shop; unknown key 404 before any write) so the public_ids entry in api-hardening-scope.json is right; body closed (enabled, label); money_reviewed_not; 13 machine columns pass on CI run 50915900187 (failing-per-column 0 on all six hardening columns); seat gate is the one payDetailsGate (owner or in-house accountant, else 403 PAY_DETAILS_SEAT before any read); a person of another shop answers the unknown-person 404 (person proved by join in the same statement); no tax file number anywhere in the contract, a TFN key or TFN-shaped value is refused PAY_TFN_REFUSED; bank only as last four in every answer",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 3,
+    "wire": null,
+    "screens": []
    },
    "measured": {
     "server_ms_p50": null,
