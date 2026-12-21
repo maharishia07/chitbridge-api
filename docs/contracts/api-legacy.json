@@ -82461,6 +82461,360 @@
      }
     }
    ]
+  },
+  "GET /api/people/:id/pay": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    }
+   ]
+  },
+  "GET /api/people/pay-items": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    }
+   ]
+  },
+  "PUT /api/people/:id/pay": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    }
+   ]
+  },
+  "PUT /api/people/pay-items/:key": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    }
+   ]
   }
  },
  "global": {

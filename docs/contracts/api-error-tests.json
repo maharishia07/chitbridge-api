@@ -1380,6 +1380,15 @@
   422,
   500
  ],
+ "GET /api/people/:id/pay": [
+  401,
+  403,
+  404
+ ],
+ "GET /api/people/pay-items": [
+  401,
+  403
+ ],
  "GET /api/pricing/kinds": [
   500
  ],
@@ -4628,6 +4637,17 @@
   401,
   403,
   500
+ ],
+ "PUT /api/people/:id/pay": [
+  401,
+  403,
+  404,
+  409
+ ],
+ "PUT /api/people/pay-items/:key": [
+  401,
+  403,
+  404
  ],
  "PUT /api/products/:id/availability": [
   400,

@@ -6076,6 +6076,36 @@
       "status": 422,
       "registered_only": true,
       "floor_is_cost": "max(offline stub, live): the offline stub counts 3 statements on the 4xx floor, the CI integration run measured 2 on the happy path (a three-entry statement undone in one transaction, X-DB-Trips); the ceiling is the larger"
+    },
+    "GET /api/people/:id/pay": {
+      "file": "people.js",
+      "trips": 1,
+      "wire": 1,
+      "fired": true,
+      "status": 200,
+      "registered_only": true
+    },
+    "GET /api/people/pay-items": {
+      "file": "people.js",
+      "trips": 0,
+      "wire": 0,
+      "fired": true,
+      "status": 200,
+      "registered_only": true
+    },
+    "PUT /api/people/:id/pay": {
+      "file": "people.js",
+      "trips": 50,
+      "wire": null,
+      "fired": false,
+      "why": "stub answered 409 (a floor); needs a live measure on sit-in"
+    },
+    "PUT /api/people/pay-items/:key": {
+      "file": "people.js",
+      "trips": 50,
+      "wire": null,
+      "fired": false,
+      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
     }
   }
 }
