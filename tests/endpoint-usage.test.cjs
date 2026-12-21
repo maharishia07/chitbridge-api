@@ -95,4 +95,12 @@ check('the page names the gap list and the route, and the run module exposes run
   assert.strictEqual(typeof wideRun.runWide, 'function');
 });
 
+check('a lab page keeps its class when its own code moves into web app/<lab>-page*.js (no call of it becomes a screen caller)', () => {
+  for (const moved of ['network-design-page.js', 'product-lab-page.js', 'product-lab-page-views.js', 'design-mock-page.js', 'signin-lab-page.js', 'offer-lab-next-page.js']) {
+    assert.deepStrictEqual(callers.webClass('public/app/' + moved), { cls: 'B', kind: 'lab' }, moved + ' is a lab');
+  }
+  assert.strictEqual(callers.webClass('public/app/cap-books.js').cls, 'A', 'a screen script is still a screen caller');
+  assert.strictEqual(callers.webClass('public/app/crm-page.js').cls, 'A', 'crm-page.js is a screen, not a lab');
+});
+
 console.log('\n  ' + checks + ' checks · 0 failed');
