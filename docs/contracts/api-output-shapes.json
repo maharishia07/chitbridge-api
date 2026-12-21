@@ -41351,6 +41351,12 @@
           "needs": {},
           "code": {},
           "duplicate": {},
+          "owed_minor": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "payee_id": {
             "type": [
               "string",
