@@ -1,11 +1,8 @@
--- RUN-2026-12-22-b933-pay-item.sql — for Athi: paste into the Supabase SQL editor AS postgres, SIT first. Byte-for-byte body of b933_pay_item.sql; run ONE of the two on a database, never both.
--- schema-lint: allow R8 byte-for-byte copy of b933_pay_item.sql: Athi runs ONE of the two on a database, never both
-
--- b933_pay_item.sql — a shop's pay items: only what it CHANGED from the pack's list (PPL-51, people; REQUIREMENT-PAYROLL-MIN M2; plan docs/critique/people-pay-details-1222.md).
+-- b958_pay_item.sql — a shop's pay items: only what it CHANGED from the pack's list (PPL-51, people; REQUIREMENT-PAYROLL-MIN M2; plan docs/critique/people-pay-details-1222.md).
 --
 -- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first. Safe to repeat. It touches no row of any existing table.
 --    Before it runs, GET /api/people/pay-items answers the pack's default list (nothing is read from this table) and PUT answers 409 in words.
--- NUMBER. b933 reserved with b932 (PM/PLAN-LEAVE-PAYROLL-BUILD-2026-12-05.md).
+-- NUMBER. b958 follows b957 (same slice, the next free number).
 -- WHAT IT IS. The DEFAULT list (ordinary, overtime, allowance, deduction, super) lives in lib/pay-items.js; a row here overrides only `enabled` and `label` for one item_key. kind and ledger_role are
 --    copied from the default when the row is written, so a later reader needs no join. A deduction maps to the wages-payable role, never to the PAYG withholding role (cb-accounting rule).
 --    No personal data: this is the shop's own list.

@@ -1,11 +1,11 @@
--- RUN-2026-12-22-b932-employee-pay.sql — for Athi: paste into the Supabase SQL editor AS postgres, SIT first. Byte-for-byte body of b932_employee_pay.sql; run ONE of the two on a database, never both.
--- schema-lint: allow R8 byte-for-byte copy of b932_employee_pay.sql: Athi runs ONE of the two on a database, never both
+-- RUN-2026-12-22-b957-employee-pay.sql — for Athi: paste into the Supabase SQL editor AS postgres, SIT first. Byte-for-byte body of b957_employee_pay.sql; run ONE of the two on a database, never both.
+-- schema-lint: allow R8 byte-for-byte copy of b957_employee_pay.sql: Athi runs ONE of the two on a database, never both
 
--- b932_employee_pay.sql — a person's pay details (PPL-51, people; REQUIREMENT-PAYROLL-MIN M1; answers PM/PEOPLE-STATE-2026-12-21.md 5b Q1; plan docs/critique/people-pay-details-1222.md).
+-- b957_employee_pay.sql — a person's pay details (PPL-51, people; REQUIREMENT-PAYROLL-MIN M1; answers PM/PEOPLE-STATE-2026-12-21.md 5b Q1; plan docs/critique/people-pay-details-1222.md).
 --
 -- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first. Safe to repeat. It touches no row of any existing table.
 --    The api is correct BEFORE and AFTER this file runs: until it runs, GET /api/people/:id/pay answers available:false in words and PUT answers 409 in words (schema.hasTables), never a 500.
--- NUMBER. b932 and b933 are the numbers reserved for this slice (PM/PLAN-LEAVE-PAYROLL-BUILD-2026-12-05.md); api develop's newest is b956 (checked 22 Dec 2026). Rename before landing if another round took them.
+-- NUMBER. b957 and b958: the next free numbers (api develop's newest is b956, checked 22 Dec 2026; no open PR holds them; the plan's b932/b933 gaps were not used so the chain stays in order). Rename before landing if another round took them.
 -- WHAT IT IS. One row per person per shop (PK entity_id + person_id = the actor's identity_id). NEUTRAL columns carry what every country needs (basis, rate, frequency, dates, bank, fund name, member no);
 --    the country's own facts (AU: tax-free threshold claimed, TFN-declaration-HELD flag, scale, student loan, WHM, fund ABN/USI) sit in pack_json, written only through the per-pack key allowlist in lib/pay-details.js.
 -- PRIVACY. NO TFN is stored: there is no column for one and the api refuses a TFN-shaped value; tfn_declaration_held is a FLAG that the employee's declaration is held in the shop's own records.

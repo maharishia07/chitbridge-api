@@ -100,11 +100,11 @@ t('an override outside enabled/label is refused', !!items.overrideOf({ ledger_ro
 
 /* migrations, the flag and the routes */
 const mig = (name) => fs.readFileSync(path.join(API, 'migrations', name), 'utf8');
-for (const [file, table] of [['b932_employee_pay.sql', 'employee_pay'], ['b933_pay_item.sql', 'pay_item']]) {
+for (const [file, table] of [['b957_employee_pay.sql', 'employee_pay'], ['b958_pay_item.sql', 'pay_item']]) {
   const sql = mig(file).split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
   t(table + ': RLS enabled and forced, entity policy with CHECK, no DELETE for cb_app', new RegExp('ALTER TABLE ' + table + ' ENABLE ROW LEVEL SECURITY').test(sql) && new RegExp('ALTER TABLE ' + table + ' FORCE').test(sql) && /WITH CHECK \(entity_id = NULLIF/.test(sql) && new RegExp('REVOKE DELETE ON ' + table + ' FROM cb_app').test(sql) && !/GRANT[^;]*DELETE/.test(sql));
 }
-const colsOf = mig('b932_employee_pay.sql').split('\n').filter((l) => !/^\s*--/.test(l) && /^\s{2}[a-z_]+\s/.test(l)).map((l) => l.trim().split(/\s+/)[0]);
+const colsOf = mig('b957_employee_pay.sql').split('\n').filter((l) => !/^\s*--/.test(l) && /^\s{2}[a-z_]+\s/.test(l)).map((l) => l.trim().split(/\s+/)[0]);
 t('employee_pay has no column that could hold a TFN or a plain bank number', colsOf.length > 8 && !colsOf.some((c) => /tfn|tax_file|bsb|account_no|bank_account/.test(c)) && colsOf.includes('bank_enc'));
 const flag = require('../lib/policy-payroll').flagsFor({ may: 'owner' }).whm_employer_registered;
 t('the WHM employer flag is off by default, owner only', flag.def === 'off' && flag.options.join() === 'off,on' && flag.may === 'owner');
@@ -126,7 +126,7 @@ async function storeCases() {
   delete require.cache[storePath];
   const store = require(storePath);
   Module._load = load;
-  t('store: ready says which tables exist (before b933: items false)', JSON.stringify(await store.ready()) === JSON.stringify({ pay: true, items: false }));
+  t('store: ready says which tables exist (before b958: items false)', JSON.stringify(await store.ready()) === JSON.stringify({ pay: true, items: false }));
   t('store: a person who is not the shop\'s is unknown, on read and on save', (await store.read('e1', 'a1', 'zz')).known === true && ((personRows = []), (await store.read('e1', 'a1', 'zz')).known === false) && (await store.save('e1', 'a1', 'zz', { rate_minor: 1 })).known === false);
   personRows = [{ identity_id: 'p1', country: 'AU' }];
   const before = calls.length;
@@ -143,6 +143,6 @@ async function storeCases() {
   process.env.VAULT_ENC_KEY = keyBefore;
   t('store: FAIL CLOSED, with no vault key a bank save throws VAULT_ENC_UNCONFIGURED and writes nothing', !!thrown && thrown.code === 'VAULT_ENC_UNCONFIGURED' && calls.filter((call) => /INSERT INTO employee_pay/.test(call.text)).length === writesBefore);
   const list = await store.items('e1', 'a1', false);
-  t('store: before b933 the pay items are the pack list, nothing is read', list.length === 5 && list.every((item) => item.enabled === true));
+  t('store: before b958 the pay items are the pack list, nothing is read', list.length === 5 && list.every((item) => item.enabled === true));
 }
 storeCases().then(() => { console.log(pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0; }, (err) => { console.log('  FAIL store cases threw ' + err.message); process.exitCode = 1; });

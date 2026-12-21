@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/pay-details.realstack.cjs — PPL-51 on the REAL stack (a booked SIT box with b932 and b933 run on its own test database).
+ * tests/pay-details.realstack.cjs — PPL-51 on the REAL stack (a booked SIT box with b957 and b958 run on its own test database).
  * CARD 17-people-employees-hr-and-payroll/payroll-wage-advances-payslip-pay · OWNER cb-people
  * PD-01 the owner saves pay details, reloads and reads the same; the bank is the last four only, never the number
  * PD-02 the in-house accountant (hat manager, editor) reads and writes; an employee, and a manager who cannot edit, get 403 PAY_DETAILS_SEAT on every pay route
@@ -27,7 +27,7 @@ const seatRefused = (r) => r.status === 403 && r.b.code === 'PAY_DETAILS_SEAT';
   const B = await freshShop(RUN + 'b', 'Pay details B');
   const asha = (await addActor(A, 'Asha Wage', 'a')).actor.identity_id;
   const probe = await pay(A.token, asha);
-  if (probe.b && probe.b.available === false) { console.log('SKIP: b932 is not run on this box (the api answered in words, as designed)'); return finish(); }
+  if (probe.b && probe.b.available === false) { console.log('SKIP: b957 is not run on this box (the api answered in words, as designed)'); return finish(); }
 
   await kase('PD-01', 'the owner saves, reloads and reads the same; the bank is the last four only', async () => {
     const saved = ok(await pay(A.token, asha, GOOD), 'save').b.pay;
