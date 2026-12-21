@@ -21,6 +21,8 @@
   "POST /api/chits/jobs/open": "ASSIGN-1 (2026-11-18, cb-api; cb-accounting to see it): not a money write. It opens one JOB chit per client (purpose general, total 0) through the existing send path and posts and prices nothing. A retry is safe by design: the natural key client_ref job:<plug>:<role>:<subject>:<period> against ux_chit_client_ref_per_entity answers the existing chit, so an Idempotency-Key would add nothing (DECISIONS-SLICE1 api contract, column 11)."
  },
  "money_reviewed_not": [
+  "PUT /api/people/:id/pay",
+  "PUT /api/people/pay-items/:key",
   "POST /api/books/payments/:id/propose",
   "POST /api/books-actions",
   "POST /api/books/payments/preview",
