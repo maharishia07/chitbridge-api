@@ -14,7 +14,7 @@
  * CALLED BY server.js (mounted at /api/people)
  */
 const express = require('express');
-const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
+const pager = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
 const PAGE_DEFAULT = 50,
   PAGE_MAX = 200; /* one page of this file's lists */
 const router = express.Router();
@@ -28,6 +28,42 @@ const { failed, contract } = require('../lib/people-contract'); // the contract 
 /** W6: one small read says whether this shop is a practice, so the Add-a-person picker speaks its words (Bookkeeper · Reviewer); no list is read */
 const isPractice = async (entity_id, identity_id) => (await people.practiceOf(entity_id, identity_id)) === true;
 
+/** the shop's human people (one statement, one trip) and the owner's handle, in the shop's own binding */
+async function readPeople(entity_id, identity_id) {
+  const [peopleRead] = await readBatch(entity_id, identity_id, [
+    {
+      text: `SELECT i.identity_id, i.display_name, i.actor_key, i.user_id, i.actor_role, i.phone, i.hat, i.break_status,
+            i.can_see_costs, i.current_task_count, i.last_active_at, i.delegate_actor_id,
+            (i.access_level::text) AS access_level, ((i.whole_entity::text)::boolean) AS whole_entity,
+            i.email, (i.email IS NOT NULL AND i.email <> '') AS has_email,
+            e.user_id AS entity_handle, e.country AS entity_country, ${people.firmSql('e')} AS entity_firm,
+            ci.at AS code_at, ci.by_name AS code_by, ci.channel AS code_channel
+       FROM identities e
+       LEFT JOIN identities i ON i.parent_entity_id = e.identity_id AND ${people.peopleSql('i')}
+       LEFT JOIN LATERAL (
+            SELECT ev.at, ev.after_value->>'channel' AS channel, g.display_name AS by_name
+              FROM access_events ev LEFT JOIN identities g ON g.identity_id = ev.changed_by
+             WHERE ev.subject_identity_id = i.identity_id AND ev.action = 'code_issued'
+             ORDER BY ev.at DESC LIMIT 1) ci ON true
+      WHERE e.identity_id = $1
+      ORDER BY (i.break_status = 'deactivated'), i.display_name`,
+      params: [entity_id]
+    }
+  ]);
+  return peopleRead;
+}
+
+/** the people list of the shop, one page of it, with what this login may do to each */
+async function listView(req, entity_id) {
+  const peopleRead = await readPeople(entity_id, req.identity.identity_id);
+  const first = peopleRead.rows[0] || {};
+  const view = people.view(
+    peopleRead.rows.filter((row) => row.identity_id),
+    { owner: isOwner(req), country: first.entity_country, firm: !!first.entity_firm }
+  );
+  return Object.assign(view, pager.pageOut('people', view.people, pager.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX)));
+}
+
 // @does Optionally for=add in -> we read the shop's people, not removed, with their access levels, or the add-a-person view -> the list.
 router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
   try {
@@ -38,34 +74,81 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
        access_level / whole_entity are b173 columns — the row is read with `to_jsonb` so a shop that has not had it yet
        still answers (the level then comes from the old hat, lib/access.js). */
     /* CX6 (E1): the shop row is the left side, so its country comes back even with no people yet (one row, identity_id null) */
-    const [peopleRead] = await readBatch(entity_id, req.identity.identity_id, [
-      {
-        text: `SELECT i.identity_id, i.display_name, i.actor_key, i.user_id, i.actor_role, i.phone, i.hat, i.break_status,
-              i.can_see_costs, i.current_task_count, i.last_active_at, i.delegate_actor_id,
-              (i.access_level::text) AS access_level, ((i.whole_entity::text)::boolean) AS whole_entity,
-              i.email, (i.email IS NOT NULL AND i.email <> '') AS has_email,
-              e.user_id AS entity_handle, e.country AS entity_country, ${people.firmSql('e')} AS entity_firm,
-              ci.at AS code_at, ci.by_name AS code_by, ci.channel AS code_channel
-         FROM identities e
-         LEFT JOIN identities i ON i.parent_entity_id = e.identity_id AND ${people.peopleSql('i')}
-         LEFT JOIN LATERAL (
-              SELECT ev.at, ev.after_value->>'channel' AS channel, g.display_name AS by_name
-                FROM access_events ev LEFT JOIN identities g ON g.identity_id = ev.changed_by
-               WHERE ev.subject_identity_id = i.identity_id AND ev.action = 'code_issued'
-               ORDER BY ev.at DESC LIMIT 1) ci ON true
-        WHERE e.identity_id = $1
-        ORDER BY (i.break_status = 'deactivated'), i.display_name`,
-        params: [entity_id]
-      }
-    ]);
-    const country = peopleRead.rows[0] && peopleRead.rows[0].entity_country;
-    const view = people.view(
-      peopleRead.rows.filter((x) => x.identity_id),
-      { owner: isOwner(req), country, firm: !!(peopleRead.rows[0] && peopleRead.rows[0].entity_firm) }
-    );
-    res.json(Object.assign(view, PL.pageOut('people', view.people, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
+    res.json(await listView(req, entity_id));
   } catch (err) {
     problem(req, res, failed(err, req)); /* the real error is logged with the request id (safeErr, inside failed) */
+  }
+});
+
+/* ===== PPL-51: pay details and pay items. The owner and the in-house accountant only (lib/pay-details payDetailsGate); every read and write is logged by field name. ===== */
+const details = require('../lib/pay-details');
+const payStore = require('../lib/pay-details-store');
+const payItems = require('../lib/pay-items');
+const { uuidParam } = require('../lib/problem');
+const SEAT = { status: 403, code: 'PAY_DETAILS_SEAT', detail: details.WORDS.seat };
+const NOT_READY = { status: 409, code: 'PAY_DETAILS_UNAVAILABLE', detail: details.WORDS.none };
+const NO_PERSON = { status: 404, code: 'NOT_FOUND', detail: 'We could not find that person.' };
+const seatGate = (req, res, next) => (details.payDetailsGate(req) ? next() : problem(req, res, SEAT));
+router.param('id', uuidParam(() => NO_PERSON));
+
+// @does GET pay-items in -> the pack's pay items with what the shop changed -> { items }.
+router.get('/pay-items', auth, seatGate, ...contract.checked('GET /pay-items'), async (req, res) => {
+  try {
+    const ready = await payStore.ready();
+    res.json({ items: await payStore.items(auth.entityOf(req), req.identity.identity_id, ready.items) });
+  } catch (err) {
+    problem(req, res, failed(err, req));
+  }
+});
+
+// @does PUT pay-items/:key in -> one item switched on or off or renamed -> { item }.
+router.put('/pay-items/:key', auth, seatGate, ...contract.checked('PUT /pay-items/:key'), async (req, res) => {
+  try {
+    if (!payItems.defaultOf(req.params.key)) return problem(req, res, { ...NO_PERSON, detail: 'We could not find that pay item.' });
+    const change = payItems.overrideOf(req.body);
+    if (change.refuse) return problem(req, res, { status: 400, code: 'PAY_DETAILS_INVALID', detail: change.refuse });
+    if (!(await payStore.ready()).items) return problem(req, res, NOT_READY);
+    res.json({ item: await payStore.saveItem(auth.entityOf(req), req.identity.identity_id, req.params.key, change) });
+  } catch (err) {
+    problem(req, res, failed(err, req));
+  }
+});
+
+// @does GET :id/pay in -> a person's pay details, bank as its last four, the read logged -> { available, pay }.
+router.get('/:id/pay', auth, seatGate, ...contract.checked('GET /:id/pay'), async (req, res) => {
+  try {
+    if (!(await payStore.ready()).pay) return res.json({ available: false, said: details.WORDS.none });
+    const found = await payStore.read(auth.entityOf(req), req.identity.identity_id, req.params.id);
+    if (!found.known) return problem(req, res, NO_PERSON);
+    details.logAccess(req, req.params.id, 'read', []);
+    res.json({ available: true, pay: found.row ? details.shape(found.row) : null });
+  } catch (err) {
+    problem(req, res, failed(err, req));
+  }
+});
+
+/** one pay-details write → { problem } to answer with, or { pay } on success (the person proved, the body checked, the row sealed and saved, the write logged) */
+async function writePay(req) {
+  if (!(await payStore.ready()).pay) return { problem: NOT_READY };
+  const entity = auth.entityOf(req);
+  const found = await payStore.read(entity, req.identity.identity_id, req.params.id);
+  if (!found.known) return { problem: NO_PERSON };
+  const checked = details.check(req.body, found.country);
+  if (checked.refuse) return { problem: { status: 400, ...checked.refuse } };
+  const out = await payStore.save(entity, req.identity.identity_id, req.params.id, checked.value);
+  if (!out.known) return { problem: NO_PERSON };
+  if (out.incomplete) return { problem: { status: 400, code: 'PAY_DETAILS_INVALID', detail: 'A first save needs the pay basis, the rate, the frequency and the start date.' } };
+  details.logAccess(req, req.params.id, 'write', Object.keys(req.body || {}));
+  return { pay: out.saved };
+}
+
+// @does PUT :id/pay in -> a person's pay details checked (no tax file number), the bank sealed, saved, the write logged -> { pay }.
+router.put('/:id/pay', auth, seatGate, ...contract.checked('PUT /:id/pay'), async (req, res) => {
+  try {
+    const done = await writePay(req);
+    return done.problem ? problem(req, res, done.problem) : res.json({ pay: done.pay });
+  } catch (err) {
+    problem(req, res, err && err.code === 'VAULT_ENC_UNCONFIGURED' ? NOT_READY : failed(err, req));
   }
 });
 

@@ -6076,6 +6076,42 @@
       "status": 422,
       "registered_only": true,
       "floor_is_cost": "max(offline stub, live): the offline stub counts 3 statements on the 4xx floor, the CI integration run measured 2 on the happy path (a three-entry statement undone in one transaction, X-DB-Trips); the ceiling is the larger"
+    },
+    "GET /api/people/:id/pay": {
+      "file": "people.js",
+      "trips": 2,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from sit-in 2026-12-22 (b957/b958 run, X-DB-Trips): 1 warm; cold adds the one table probe (schema.hasTables, cached after a yes) = 2"
+    },
+    "GET /api/people/pay-items": {
+      "file": "people.js",
+      "trips": 2,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from sit-in 2026-12-22 (b957/b958 run, X-DB-Trips): 2 on the first call (the table probe, then one readBatch), 1 after"
+    },
+    "PUT /api/people/:id/pay": {
+      "file": "people.js",
+      "trips": 3,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from sit-in 2026-12-22 (b957/b958 run, X-DB-Trips): 2 warm (one readBatch, one transaction for the save); cold adds the one table probe = 3"
+    },
+    "PUT /api/people/pay-items/:key": {
+      "file": "people.js",
+      "trips": 3,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from sit-in 2026-12-22 (b957/b958 run, X-DB-Trips): 2 (one transaction for the write, one readBatch for the list; the table probe was already cached by the first call); cold adds the probe = 3"
     }
   }
 }

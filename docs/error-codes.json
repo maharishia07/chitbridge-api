@@ -15369,6 +15369,65 @@
    ]
   },
   {
+   "code": "PAY_DETAILS_INVALID",
+   "status": "400",
+   "title": "Pay detail not accepted",
+   "shopkeeper": "One of the pay details is not in a form we can keep. Nothing was saved.",
+   "hint": "Check the value named and save again.",
+   "fix": {
+    "none": true,
+    "label": "Check the value"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": []
+  },
+  {
+   "code": "PAY_DETAILS_SEAT",
+   "status": "403",
+   "title": "Pay details are private",
+   "shopkeeper": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+   "hint": "Ask the owner of the shop to do it.",
+   "fix": {
+    "action": "ask-owner",
+    "who": "owner",
+    "label": "Ask the owner for access"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": []
+  },
+  {
+   "code": "PAY_DETAILS_UNAVAILABLE",
+   "status": "409",
+   "title": "Pay details not ready",
+   "shopkeeper": "Pay details cannot be saved yet. They will be available shortly.",
+   "hint": "Try again later.",
+   "fix": {
+    "none": true,
+    "label": "Try again later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": []
+  },
+  {
+   "code": "PAY_TFN_REFUSED",
+   "status": "400",
+   "title": "Tax file number not kept",
+   "shopkeeper": "Do not enter a tax file number here. Tick \"declaration held\" instead: the number stays in your own records.",
+   "hint": "Remove the number and save again.",
+   "fix": {
+    "none": true,
+    "label": "Remove the number"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-details.test.cjs"
+  },
+  {
    "code": "PENETRATION_STORE_MISSING",
    "status": "503",
    "title": "Reach figures not ready",

@@ -379,13 +379,13 @@
  ],
  "GET /api/entities/policy|nothing-found": [
   200,
-  "1cb545d793d9eea68990dd089f14f9571304c7254710903edd71c29cfe78e74d",
+  "4fdd852c1342b21f9342290ff5ca44945dd08f27ec475f60745f043e27f7779d",
   "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
   1
  ],
  "GET /api/entities/policy|policy-read": [
   200,
-  "4d7f94b1f999fc980ff7a5138f107ce26b76d62226142d8e68d8eed85928f950",
+  "fb5a4c5a1c86415f3523503d49e0e9a6a09505a2935a3460d7c2983242300cae",
   "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
   1
  ],
@@ -403,13 +403,13 @@
  ],
  "GET /api/entities/policy|staff-asks": [
   200,
-  "7acaaf6b7a2879a0ba3057ef654f0c8046de52a20c10d4a9f27b5fcc286acdd7",
+  "858fab71d31ca6f139334dd3f78b9766b373140123dfd6589407df366ef9f7d5",
   "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
   1
  ],
  "GET /api/entities/policy|stranger-asks": [
   200,
-  "1cb545d793d9eea68990dd089f14f9571304c7254710903edd71c29cfe78e74d",
+  "4fdd852c1342b21f9342290ff5ca44945dd08f27ec475f60745f043e27f7779d",
   "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
   1
  ],
@@ -1063,7 +1063,7 @@
  ],
  "PATCH /api/entities/policy|nothing-found": [
   200,
-  "0c9806897f3052248d36bcbc62c81f89fd8fdd3d3b88e6f251918ed02b305e40",
+  "2ec6700bf71c375681963195ef8b5705cfc98b520d1c78dc02f32b0321a5274d",
   "ffb3aadc54654536e2534829e41fed62cc530ec45c9c945748ac4bae5307c2a5",
   1
  ],
@@ -1093,7 +1093,7 @@
  ],
  "PATCH /api/entities/policy|policy-set": [
   200,
-  "8603880aa13120c0cf6b9e19f64f35fefe24526e7d274b8b024800ab4f5ba7ab",
+  "221d78842060f89a4d6254f0d159a9000d51536cb751efff0233fcaedc5bb173",
   "38a0ec57ce9ca454fc7bd0a2abbaa60a1844fc95977e70cee96936950fe90049",
   2
  ],
@@ -1117,13 +1117,13 @@
  ],
  "PATCH /api/entities/policy|staff-asks": [
   200,
-  "0c9806897f3052248d36bcbc62c81f89fd8fdd3d3b88e6f251918ed02b305e40",
+  "2ec6700bf71c375681963195ef8b5705cfc98b520d1c78dc02f32b0321a5274d",
   "ffb3aadc54654536e2534829e41fed62cc530ec45c9c945748ac4bae5307c2a5",
   1
  ],
  "PATCH /api/entities/policy|stranger-asks": [
   200,
-  "0c9806897f3052248d36bcbc62c81f89fd8fdd3d3b88e6f251918ed02b305e40",
+  "2ec6700bf71c375681963195ef8b5705cfc98b520d1c78dc02f32b0321a5274d",
   "ffb3aadc54654536e2534829e41fed62cc530ec45c9c945748ac4bae5307c2a5",
   1
  ],
@@ -1466,14 +1466,14 @@
  "POST /api/entities/register|register-made": [
   200,
   "8acd9f105dc4f072b119e394277b3102a33e8ede03c7ce512d1fa4844f9effe6",
-  "d07438c671ee2394cb54c5b39ede288f5b494971339d210954741e584e44af9c",
-  16
+  "timed",
+  "timed"
  ],
  "POST /api/entities/register|register-made-with-a-chosen-id": [
   200,
   "8acd9f105dc4f072b119e394277b3102a33e8ede03c7ce512d1fa4844f9effe6",
-  "1f8f4707564b3dc14770238b95eac2775984d568ed34e829dcf6cf05d1eec2e6",
-  15
+  "timed",
+  "timed"
  ],
  "POST /api/entities/register|register-name-too-short": [
   400,

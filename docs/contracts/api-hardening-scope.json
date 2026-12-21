@@ -21,6 +21,8 @@
   "POST /api/chits/jobs/open": "ASSIGN-1 (2026-11-18, cb-api; cb-accounting to see it): not a money write. It opens one JOB chit per client (purpose general, total 0) through the existing send path and posts and prices nothing. A retry is safe by design: the natural key client_ref job:<plug>:<role>:<subject>:<period> against ux_chit_client_ref_per_entity answers the existing chit, so an Idempotency-Key would add nothing (DECISIONS-SLICE1 api contract, column 11)."
  },
  "money_reviewed_not": [
+  "PUT /api/people/:id/pay",
+  "PUT /api/people/pay-items/:key",
   "POST /api/books/payments/:id/propose",
   "POST /api/books-actions",
   "POST /api/books/payments/preview",
@@ -54,6 +56,7 @@
  "public_ids": {
   "GET /api/signin/provider/:key/start": "public door: :key names an outside sign-in provider from the installation's fixed registry (never a shop's row), and the visit is made signed out; an unknown key answers 404 PROVIDER_UNKNOWN",
   "GET /api/signin/provider/:key/callback": "public door: :key names an outside sign-in provider from the installation's fixed registry (never a shop's row), and the visit is made signed out; an unknown key answers 404 PROVIDER_UNKNOWN",
+  "PUT /api/people/pay-items/:key": "fixed list, not a shop row: :key names one of the pack's five pay items (lib/pay-items.js DEFAULTS), the same for every shop; an unknown key answers 404 and the shop's own change is written under its own entity (PPL-51; cb-api to confirm)",
   "GET /api/catalogue/:bridge_id": "public door: the storefront addresses a shop by its published bridge_id; any visitor may, signed in or not",
   "GET /api/catalogue/:bridge_id/capture-fields": "public door: the storefront addresses a shop by its published bridge_id; any visitor may, signed in or not",
   "POST /api/catalogue/:bridge_id/order/start": "public door: the storefront addresses a shop by its published bridge_id; any visitor may, signed in or not",

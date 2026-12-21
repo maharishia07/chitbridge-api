@@ -38,6 +38,7 @@ const lab = harness({
   mounts: MOUNTS.map((one) => one.mount),
   routeFiles: Object.fromEntries(MOUNTS.map((one) => [one.mount, one.file])),
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
+  before: () => require('../lib/schema')._reset(), /* the table probe is cached (a no for a minute): each scenario starts with it empty, as a fresh process */
   inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out',
   notFrozen: (one, scenario) => one.status === 401 && scenario === 'signed-out'
 });
@@ -63,6 +64,26 @@ const DELIVERY = (sql) =>
       ? { rows: [{ item_id: '77777777-7777-4777-8777-777777777777' }], rowCount: 1 }
       : null;
 const ACCEPT = { accept: [{ line: 0, name: 'Tea 250g', sku: 'TEA-250' }] };
+/** PPL-51 pay routes over the stand-in: both tables there, the person this shop's, a pay row with a sealed bank (the vault key is a test one) */
+process.env.VAULT_ENC_KEY = process.env.VAULT_ENC_KEY || Buffer.alloc(32, 7).toString('base64');
+const PAY_PERSON = '66666666-6666-4666-8666-000000000009';
+const PAY_URL = '/api/people/' + PAY_PERSON + '/pay';
+const PAY_TABLES = { rows: [{ table_name: 'employee_pay' }, { table_name: 'pay_item' }], rowCount: 2 };
+const payRow = (more) => Object.assign({ person_id: PAY_PERSON, pay_basis: 'salary', rate_minor: '7800000', frequency: 'fortnightly', start_date: '2026-07-01', end_date: null, bank_enc: require('../lib/pay-details').sealBank({ routing: '062000', account: '40817654' }), fund_name: 'Example Super Fund', fund_ref: '123456782', pack_json: { tax_free_threshold: true, scale: '2' }, updated_at: '2026-12-01T10:00:00.000Z' }, more);
+const payRows = (more) => (sql) =>
+  /information_schema\.tables/.test(sql) ? PAY_TABLES
+    : /JOIN identities i/.test(sql) ? { rows: [{ identity_id: PAY_PERSON, country: 'AU' }], rowCount: 1 }
+      : /employee_pay/.test(sql) ? { rows: [payRow(more)], rowCount: 1 }
+        : /pay_item/.test(sql) ? { rows: [{ item_key: 'overtime', label: 'Penalty rates', enabled: false }], rowCount: 1 }
+          : null;
+const PAY_ROWS = payRows();
+const PAY_ENDED = payRows({ end_date: '2027-06-30' }); /* a fixed-term pay row: the end date is a day as text, as the database gives it */
+const PAY_NO_PERSON = (sql) => (/JOIN identities i/.test(sql) ? { rows: [], rowCount: 0 } : PAY_ROWS(sql));
+const PAY_FIRST_SAVE = (sql) => (/employee_pay/.test(sql) && !/INSERT/.test(sql) ? { rows: [], rowCount: 0 } : PAY_ROWS(sql));
+const PAY_FAILS = (sql) => {
+  if (/information_schema\.tables/.test(sql)) return PAY_TABLES;
+  throw new Error(SECRET_SQL);
+};
 /** the extras: a refusal inside a handler the generic worlds cannot reach (they send an empty body, which is itself the handler's 400) */
 const EXTRAS = [
   X('delivery-unknown', 'POST /api/adopt/:chit_id', 404, { url: '/api/adopt/' + CHIT, body: ACCEPT }),
@@ -76,7 +97,27 @@ const EXTRAS = [
   X('people-colleague-reads', 'GET /api/people', 200, { setup: { who: STAFF, sqlRows: PEOPLE_ROWS } }),
   X('people-page-too-big', 'GET /api/people', 200, { url: '/api/people?page=1&limit=300', setup: { sqlRows: MANY_PEOPLE } }),
   X('people-add-form', 'GET /api/people', 200, { url: '/api/people?for=add' }),
-  X('db-fails-for-people', 'GET /api/people', 500, { setup: { db: 'fail' } })
+  X('db-fails-for-people', 'GET /api/people', 500, { setup: { db: 'fail' } }),
+  /* PPL-51 pay details: the answers of the four pay routes, recorded for their answer allow-list, with the refusals each declares */
+  X('pay-items-read', 'GET /api/people/pay-items', 200, { setup: { sqlRows: PAY_ROWS } }),
+  X('pay-items-change', 'PUT /api/people/pay-items/:key', 200, { url: '/api/people/pay-items/overtime', body: { enabled: false, label: 'Penalty rates' }, setup: { sqlRows: PAY_ROWS } }),
+  X('pay-items-unknown-key', 'PUT /api/people/pay-items/:key', 404, { url: '/api/people/pay-items/nothing', body: { enabled: false }, setup: { sqlRows: PAY_ROWS } }),
+  X('pay-items-bad-label', 'PUT /api/people/pay-items/:key', 400, { url: '/api/people/pay-items/overtime', body: { label: '<b>' }, setup: { sqlRows: PAY_ROWS } }),
+  X('pay-items-not-ready', 'PUT /api/people/pay-items/:key', 409, { url: '/api/people/pay-items/overtime', body: { enabled: false }, setup: {} }),
+  X('pay-items-db-fails', 'GET /api/people/pay-items', 500, { setup: { sqlRows: PAY_FAILS } }),
+  X('pay-items-change-db-fails', 'PUT /api/people/pay-items/:key', 500, { url: '/api/people/pay-items/overtime', body: { enabled: false }, setup: { sqlRows: PAY_FAILS } }),
+  X('pay-read', 'GET /api/people/:id/pay', 200, { url: PAY_URL, setup: { sqlRows: PAY_ROWS } }),
+  X('pay-read-not-ready', 'GET /api/people/:id/pay', 200, { url: PAY_URL, setup: {} }),
+  X('pay-read-unknown-person', 'GET /api/people/:id/pay', 404, { url: PAY_URL, setup: { sqlRows: PAY_NO_PERSON } }),
+  X('pay-read-db-fails', 'GET /api/people/:id/pay', 500, { url: PAY_URL, setup: { sqlRows: PAY_FAILS } }),
+  X('pay-keep-same', 'PUT /api/people/:id/pay', 200, { url: PAY_URL, body: {}, setup: { sqlRows: PAY_ENDED } }),
+  X('pay-save', 'PUT /api/people/:id/pay', 200, { url: PAY_URL, body: { rate_minor: 7900000 }, setup: { sqlRows: PAY_ROWS } }),
+  X('pay-save-fraction-rate', 'PUT /api/people/:id/pay', 400, { url: PAY_URL, body: { rate_minor: 12.5 }, setup: { sqlRows: PAY_ROWS } }),
+  X('pay-save-tfn-refused', 'PUT /api/people/:id/pay', 400, { url: PAY_URL, body: { fund_name: 'Fund 123 456 782' }, setup: { sqlRows: PAY_ROWS } }),
+  X('pay-save-first-incomplete', 'PUT /api/people/:id/pay', 400, { url: PAY_URL, body: { fund_name: 'Example Fund' }, setup: { sqlRows: PAY_FIRST_SAVE } }),
+  X('pay-save-unknown-person', 'PUT /api/people/:id/pay', 404, { url: PAY_URL, body: { rate_minor: 7900000 }, setup: { sqlRows: PAY_NO_PERSON } }),
+  X('pay-save-not-ready', 'PUT /api/people/:id/pay', 409, { url: PAY_URL, body: { rate_minor: 7900000 }, setup: {} }),
+  X('pay-save-db-fails', 'PUT /api/people/:id/pay', 500, { url: PAY_URL, body: { rate_minor: 7900000 }, setup: { sqlRows: PAY_FAILS } })
 ];
 const contractOf = (one) => require(path.join(HERE, one.contract)).contract;
 
