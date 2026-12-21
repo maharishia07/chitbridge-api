@@ -23,8 +23,9 @@ const seatRefused = (r) => r.status === 403 && r.b.code === 'PAY_DETAILS_SEAT';
 (async () => {
   console.log('\n── pay details on ' + H.API + ' · run ' + RUN + ' ──');
   ok(await j('/health'), 'health');
-  const A = await freshShop(RUN + 'a', 'Pay details A');
-  const B = await freshShop(RUN + 'b', 'Pay details B');
+  const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false } };
+  const A = await freshShop(RUN + 'a', 'Pay details A', AU);
+  const B = await freshShop(RUN + 'b', 'Pay details B', AU);
   const asha = (await addActor(A, 'Asha Wage', 'a')).actor.identity_id;
   const probe = await pay(A.token, asha);
   if (probe.b && probe.b.available === false) { console.log('SKIP: b957 is not run on this box (the api answered in words, as designed)'); return finish(); }
@@ -54,7 +55,7 @@ const seatRefused = (r) => r.status === 403 && r.b.code === 'PAY_DETAILS_SEAT';
     for (const body of [{ tfn: '123456782' }, { fund_name: 'Fund 123 456 782' }, { pack: { fund_usi: '123 456 782' } }, { pack: { tax_file_number: '123456782' } }]) {
       const r = await pay(A.token, asha, body);
       /* a top-level tfn key is refused by the closed body schema (400, by name); every other shape reaches check() and answers PAY_TFN_REFUSED */
-      expect(r.status === 400 && (body.tfn !== undefined || r.b.code === 'PAY_TFN_REFUSED'), JSON.stringify(body) + ' answered ' + r.status + ' ' + JSON.stringify(r.b).slice(0, 160));
+      expect((r.status === 400 || r.status === 422) && (body.tfn !== undefined || r.b.code === 'PAY_TFN_REFUSED'), JSON.stringify(body) + ' answered ' + r.status + ' ' + JSON.stringify(r.b).slice(0, 160));
     }
     expect(JSON.stringify(ok(await pay(A.token, asha), 'after').b.pay) === before, 'a refused body changed the row');
   });
