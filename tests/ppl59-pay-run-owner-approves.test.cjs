@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+// @type: unit
+/**
+ * tests/ppl59-pay-run-owner-approves.test.cjs — PPL-59: the flag pay_run_owner_approves holds ONLY a pay run for the shop's Bookkeeper (lib/books-approval.heldGate, the ONE predicate heldHere). No database: the real gate, the setting and the queue writer swapped.
+ * OWNS      flag off: the Bookkeeper's pay run goes on (posts) · flag on: it answers 202 held, nothing posted · an ordinary event, and the owner, are not held by it · a staff seat gets 403 on GET /api/people/pay-settings, nothing read · the gate source still carries the predicate (the test fails if it is removed)
+ * CALLED BY scripts/guards.cjs · CI
+ */
+'use strict';
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
+process.env.DATABASE_URL = '';
+const path = require('path');
+const fs = require('fs');
+const assert = require('assert');
+const HERE = path.join(__dirname, '..');
+const SHOP = '11111111-1111-4111-8111-111111111111';
+const seat = () => ({ identity_id: '44444444-4444-4444-8444-444444444444', parent_entity_id: SHOP, identity_type: 'actor', display_name: 'Ravi Books', access_level: 'editor', whole_entity: true, can_see_costs: true, hat: 'manager' });
+const OWNER = { identity_id: SHOP, identity_type: 'entity', display_name: 'Test shop' };
+let pass = 0, fail = 0;
+const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok   ' + name); } catch (e) { fail++; console.log('  FAIL ' + name + '\n         ' + String((e && e.message) || e).slice(0, 400)); } };
+const world = { flags: {}, held: [] };
+require(path.join(HERE, 'lib', 'policy')).get = async () => world.flags;
+require(path.join(HERE, 'lib', 'books-action')).prepareAction = async (entity, maker, input) => { world.held.push(input); return { state: 'waiting_accept', entry: null }; };
+const approval = require(path.join(HERE, 'lib', 'books-approval'));
+const PAY_RUN = { kind: 'pay_run', gross: 100, period_to: '2026-12-14' };
+async function through(identity, body) {
+  const req = { identity, body, params: {}, books: { enabled: true }, headers: {}, get: () => null };
+  const out = { nexted: false, status: null, body: null };
+  const res = { status(c) { out.status = c; return res; }, json(p) { out.body = p; return res; }, setHeader() {}, type() { return res; }, send(p) { out.body = p; return res; } };
+  await approval.heldGate('event', (err) => ({ status: 500, code: 'X', detail: String(err) }))(req, res, () => { out.nexted = true; });
+  return out;
+}
+(async () => {
+  console.log('\nPPL-59 pay run owner approves');
+  await t('flag off: the Bookkeeper pay run goes on and posts (not held)', async () => {
+    world.flags = { pay_run_owner_approves: 'off' }; world.held = [];
+    const out = await through(seat(), PAY_RUN);
+    assert.strictEqual(out.nexted, true);
+    assert.strictEqual(world.held.length, 0);
+  });
+  await t('flag on: the Bookkeeper pay run answers 202 held, nothing posted', async () => {
+    world.flags = { pay_run_owner_approves: 'on' }; world.held = [];
+    const out = await through(seat(), PAY_RUN);
+    assert.strictEqual(out.nexted, false);
+    assert.strictEqual(out.status, 202);
+    assert.strictEqual(world.held.length, 1);
+    assert.strictEqual(world.held[0].body.kind, 'pay_run');
+  });
+  await t('flag on: an ordinary event is NOT held by it', async () => {
+    world.flags = { pay_run_owner_approves: 'on' }; world.held = [];
+    assert.strictEqual((await through(seat(), { kind: 'sale', amount_minor: 100 })).nexted, true);
+    assert.strictEqual(world.held.length, 0);
+  });
+  await t('flag on: the owner own pay run goes on', async () => {
+    world.flags = { pay_run_owner_approves: 'on' };
+    assert.strictEqual((await through(OWNER, PAY_RUN)).nexted, true);
+  });
+  await t('GET /api/people/pay-settings: a staff seat gets 403 OWNER_ONLY and nothing is read', async () => {
+    const stack = require(path.join(HERE, 'routes', 'people')).stack.find((layer) => layer.route && layer.route.path === '/pay-settings').route.stack;
+    const handler = stack[stack.length - 1].handle, out = { status: null, body: null };
+    const res = { status(c) { out.status = c; return res; }, json(p) { out.body = p; return res; }, setHeader() {}, type() { return res; }, send(p) { out.body = p; return res; } };
+    await handler({ identity: seat(), headers: {}, get: () => null, query: {}, params: {} }, res);
+    assert.strictEqual(out.status, 403);
+    assert.strictEqual(out.body.code, 'OWNER_ONLY');
+  });
+  await t('the gate source carries the one predicate (removing it is red)', () => {
+    const src = fs.readFileSync(path.join(HERE, 'lib', 'books-approval.js'), 'utf8');
+    assert.ok(/isPersonal\(kind, body\) && payRunApproves\(flags\)/.test(src));
+    assert.ok(/await heldHere\(req, entity, kind, body\)/.test(src));
+  });
+  console.log('\n' + pass + ' passed, ' + fail + ' failed');
+  process.exitCode = fail ? 1 : 0;
+})();

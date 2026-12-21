@@ -25,6 +25,8 @@ const people = require('../lib/people');
 const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error writer; its old body is frozen in docs/contracts/api-legacy.json
 const { failed, contract } = require('../lib/people-contract'); // the contract (the route's operation) and the words of a fault
 
+const PAY_OWNER_ONLY = 'Only the owner can see or change how pay runs are approved.';
+
 /** W6: one small read says whether this shop is a practice, so the Add-a-person picker speaks its words (Bookkeeper · Reviewer); no list is read */
 const isPractice = async (entity_id, identity_id) => (await people.practiceOf(entity_id, identity_id)) === true;
 
@@ -66,6 +68,16 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
     res.json(Object.assign(view, PL.pageOut('people', view.people, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
   } catch (err) {
     problem(req, res, failed(err, req)); /* the real error is logged with the request id (safeErr, inside failed) */
+  }
+});
+
+/* PPL-59: the owner's pay settings: the flag and the read-only facts behind it (the accounts a pay run posts to, the pack version). Owner only: a staff seat gets 403 and nothing is read. */
+router.get('/pay-settings', auth, ...contract.checked('GET /pay-settings'), async (req, res) => {
+  if (!isOwner(req)) return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: PAY_OWNER_ONLY, legacy: { error: PAY_OWNER_ONLY, message: PAY_OWNER_ONLY } });
+  try {
+    res.json(await require('../lib/pay-settings').read(auth.entityOf(req), req.identity.identity_id));
+  } catch (err) {
+    problem(req, res, failed(err, req));
   }
 });
 
