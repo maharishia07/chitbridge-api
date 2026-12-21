@@ -84,5 +84,49 @@ const mutant = load(SRC.replace(/function judge\([^)]*\) \{/, 'function judge() 
 t('MUTANT (gate removed): above owed is no longer refused', verdict(mutant, 99800, note('net_wages', 99900)) === 'posts');
 t('MUTANT (gate removed): a part payment is no longer asked', verdict(mutant, 99800, note('net_wages', 50000)) === 'posts');
 t('the real gate and the mutant differ (the tests above fail when the gate is undone)', verdict(real, 99800, note('net_wages', 99900)) !== verdict(mutant, 99800, note('net_wages', 99900)));
-console.log(pass + ' passed, ' + fail + ' failed');
-process.exitCode = fail ? 1 : 0;
+
+/* PPL-54c: POST /preview runs the SAME gate read-only: its refusal is the post's refusal (same code, same owed_minor); the owed figure comes from the one owedAt reader */
+const stub = (file, exported) => { const id = path.join(API, 'lib', file); require.cache[id] = { id, filename: id, loaded: true, exports: exported }; };
+let owedNow = null, locks = 0;
+stub('../db.js', { withEntity: async (entity, work) => work({}) });
+stub('books-bs-read.js', { owedAt: async () => owedNow });
+stub('xact-lock.js', { lockKeys: async () => { locks++; } });
+const previewVerdict = async (lib, owed, n, composed) => {
+  owedNow = owed === null ? null : { wages_payable_minor: owed, super_payable_minor: owed };
+  const out = { refusals: [], code: null, needs: null };
+  const refused = (e) => { out.refusals.push(e.message); out.needs = e.needs || null; out.code = e.code; };
+  await lib.previewGate('e', { staff_payment: n }, composed || {}, out, refused);
+  return out.code ? out.code + (out.needs ? ':' + out.needs : '') + ':' + out.owed_minor : 'ok';
+};
+const postVerdict = async (lib, owed, n) => {
+  owedNow = owed === null ? null : { wages_payable_minor: owed, super_payable_minor: owed };
+  try { await lib.beforePost('e', n)({}); return 'posts'; } catch (e) { return e.code + (e.needs ? ':' + e.needs : '') + ':' + e.owed_minor; }
+};
+(async () => {
+  const same = async (name, owed, n) => {
+    const seen = await previewVerdict(real, owed, n), posted = await postVerdict(real, owed, n);
+    t('PPL-54c preview = post: ' + name + ' (' + seen + ')', (seen === 'ok' ? 'posts' : seen) === posted, seen + ' vs ' + posted);
+    return seen;
+  };
+  t('PPL-54c over owed: preview refuses, owed_minor beside it', (await same('over', 99800, note('net_wages', 99900))) === 'STAFF_PAYMENT_ABOVE_OWED:99800');
+  t('PPL-54c under without part: preview asks (needs part_payment)', (await same('under, no part', 99800, note('net_wages', 50000))) === 'STAFF_PAYMENT_NEEDS_PART:part_payment:99800');
+  t('PPL-54c nothing owed: preview refuses', (await same('nothing owed', 0, note('net_wages', 100))) === 'STAFF_PAYMENT_NOTHING_OWED:0');
+  t('PPL-54c equal: preview ok', (await same('equal', 99800, note('net_wages', 99800))) === 'ok');
+  t('PPL-54c under with part: true: preview ok', (await same('under with part', 99800, note('net_wages', 50000, true))) === 'ok');
+  t('PPL-54c no payroll ledger: refused as the post does', (await same('no ledger', null, note('super', 100))).indexOf('STAFF_PAYMENT_NOT_APPLICABLE') === 0);
+  t('PPL-54c a replay (composed.duplicate) is not refused by the preview', (await previewVerdict(real, 0, note('net_wages', 100), { duplicate: { entry_id: 1 } })) === 'ok');
+  const plain = { refusals: [] };
+  await real.previewGate('e', {}, {}, plain, () => plain.refusals.push('x'));
+  t('PPL-54c a non-staff event is untouched', plain.refusals.length === 0);
+  const before = locks;
+  await previewVerdict(real, 0, note('net_wages', 100));
+  t('PPL-54c the preview takes no lock (the post does)', locks === before && before === 6, 'locks ' + locks);
+  const gone = load(SRC.replace(/function judge\([^)]*\) \{/, 'function judge() { return;'));
+  t('MUTANT (gate removed): the preview lets an over-owed payment through', (await previewVerdict(gone, 99800, note('net_wages', 99900))) === 'ok');
+  const callSite = fs.readFileSync(path.join(API, 'lib', 'books-manual.js'), 'utf8');
+  t('POST /preview calls previewGate after the journal composed and before it is filled', /previewGate\(entity, built, composed, out, refused\);[^\n]*\n\s*return fillPreview/.test(callSite));
+  const callers = require('child_process').execSync('git grep -l "owedAt(" -- lib routes', { cwd: API, encoding: 'utf8', windowsHide: true }).split('\n').filter(Boolean).sort();
+  t('owedAt is read only by books-staff-payment.js (defined in books-bs-read.js): one judge, one reader', callers.join() === 'lib/books-bs-read.js,lib/books-staff-payment.js', callers.join());
+  console.log(pass + ' passed, ' + fail + ' failed');
+  process.exitCode = fail ? 1 : 0;
+})();

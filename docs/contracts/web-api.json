@@ -6293,11 +6293,13 @@
     "duplicate": null
    },
    "optional": [
-    "lines[].party"
+    "lines[].party",
+    "owed_minor"
    ],
    "also_optional": [
     "lines[].party",
-    "payee_id"
+    "payee_id",
+    "owed_minor"
    ]
   },
   "POST /api/books/recurring": {

@@ -92,4 +92,24 @@ const first = {};
     expect(posted === 1 && refused === 1 && got.super_payable_minor === 0, 'expected 1 posted + 1 refused and super 0, got ' + both.map((r) => r.status).join(',') + ' ' + said(got));
     return both.map((r) => r.status).join(',');
   });
+  /* PPL-54c: POST /preview answers what POST /events would (same code, same owed_minor), posting nothing. Shop B is fully paid now: nothing owed. */
+  const look = (token, body) => books(token, '/preview', { method: 'POST', body: { event: Object.assign({ kind: 'staff_payment', date: DAY, paid_from: 'bank' }, body) } }).then((r) => ok(r, 'preview').b);
+  await kase('SP-9', 'preview = post: nothing owed (shop B settled) is refused with the same code, nothing posted', async () => {
+    const seen = await look(B.token, { pays: 'net_wages', amount_minor: 100 }), posted = await pay(B.token, { pays: 'net_wages', amount_minor: 100 });
+    expect(seen.ok === false && seen.code === 'STAFF_PAYMENT_NOTHING_OWED' && seen.code === code(posted) && seen.owed_minor === posted.b.owed_minor, 'preview ' + said(seen).slice(0, 200) + ' vs post ' + posted.status + ' ' + said(posted.b).slice(0, 160));
+    return seen.code;
+  });
+  await kase('SP-10', 'preview = post on shop A (owed super 0 net 0 → use case 10 totals): above owed refused, same code as the post', async () => {
+    const C = await freshShop(RUN + 'c', 'Cafe, one run', AU);
+    ok(await j('/api/books/enable', { method: 'POST', token: C.token }), 'books on (C)');
+    ok(await payRun(C.token, { gross_minor: 120000, withheld_minor: 20200, super_minor: 14400, narration: 'Case 1' }), 'case 1 run (C)');
+    const over = await look(C.token, { pays: 'net_wages', amount_minor: 99900 }), under = await look(C.token, { pays: 'net_wages', amount_minor: 50000 });
+    const partOk = await look(C.token, { pays: 'net_wages', amount_minor: 50000, part: true }), equal = await look(C.token, { pays: 'net_wages', amount_minor: 99800 });
+    const postOver = await pay(C.token, { pays: 'net_wages', amount_minor: 99900 }), postUnder = await pay(C.token, { pays: 'net_wages', amount_minor: 50000 });
+    expect(over.code === 'STAFF_PAYMENT_ABOVE_OWED' && over.code === code(postOver) && over.owed_minor === 99800, 'over: ' + said(over).slice(0, 200));
+    expect(under.code === 'STAFF_PAYMENT_NEEDS_PART' && under.needs === 'part_payment' && under.code === code(postUnder) && under.owed_minor === 99800, 'under: ' + said(under).slice(0, 200));
+    expect(partOk.ok === true && equal.ok === true, 'part:true and equal preview ok, got ' + said(partOk).slice(0, 120) + ' / ' + said(equal).slice(0, 120));
+    expect(said(await owed(C.token)).includes('99800'), 'a preview posts nothing: still 99800 owed');
+    return over.code + ' · ' + under.code + ' · ok · ok';
+  });
 })().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => finish('staff-payment', process.env.PR_JSON || null));
