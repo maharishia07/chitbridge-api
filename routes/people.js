@@ -41,7 +41,24 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
        still answers (the level then comes from the old hat, lib/access.js). */
     /* CX6 (E1): the shop row is the left side, so its country comes back even with no people yet (one row, identity_id null) */
     const [peopleRead] = await readBatch(entity_id, req.identity.identity_id, [
-      require('../lib/people-list-sql').listQuery(entity_id)
+      {
+        text: `SELECT i.identity_id, i.display_name, i.actor_key, i.user_id, i.actor_role, i.phone, i.hat, i.break_status,
+              i.can_see_costs, i.current_task_count, i.last_active_at, i.delegate_actor_id,
+              (i.access_level::text) AS access_level, ((i.whole_entity::text)::boolean) AS whole_entity,
+              i.email, (i.email IS NOT NULL AND i.email <> '') AS has_email,
+              e.user_id AS entity_handle, e.country AS entity_country, ${people.firmSql('e')} AS entity_firm,
+              ci.at AS code_at, ci.by_name AS code_by, ci.channel AS code_channel
+         FROM identities e
+         LEFT JOIN identities i ON i.parent_entity_id = e.identity_id AND ${people.peopleSql('i')}
+         LEFT JOIN LATERAL (
+              SELECT ev.at, ev.after_value->>'channel' AS channel, g.display_name AS by_name
+                FROM access_events ev LEFT JOIN identities g ON g.identity_id = ev.changed_by
+               WHERE ev.subject_identity_id = i.identity_id AND ev.action = 'code_issued'
+               ORDER BY ev.at DESC LIMIT 1) ci ON true
+        WHERE e.identity_id = $1
+        ORDER BY (i.break_status = 'deactivated'), i.display_name`,
+        params: [entity_id]
+      }
     ]);
     const country = peopleRead.rows[0] && peopleRead.rows[0].entity_country;
     const view = people.view(
