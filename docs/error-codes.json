@@ -18322,6 +18322,82 @@
    ]
   },
   {
+   "code": "STAFF_PAYMENT_ABOVE_OWED",
+   "status": "409",
+   "title": "More than is owed",
+   "shopkeeper": "The amount paid is more than the wages or super still owed on that day, so nothing was posted.",
+   "hint": "Pay no more than is owed.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Lower the amount"
+   },
+   "owner_area": "people",
+   "since": "2026-12-21",
+   "raised_by": [
+    "POST /api/books/check",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
+   "code": "STAFF_PAYMENT_NEEDS_PART",
+   "status": "409",
+   "title": "Confirm a part payment",
+   "shopkeeper": "This pays less than the wages or super still owed, so nothing was posted until you say it is a part payment.",
+   "hint": "Confirm the part payment, or enter the full amount owed.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Confirm part payment"
+   },
+   "owner_area": "people",
+   "since": "2026-12-21",
+   "raised_by": [
+    "POST /api/books/check",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
+   "code": "STAFF_PAYMENT_NOTHING_OWED",
+   "status": "409",
+   "title": "Nothing owed",
+   "shopkeeper": "No wages or super are owed on that day, so nothing was posted.",
+   "hint": "Check the pay run and the date.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Check the date"
+   },
+   "owner_area": "people",
+   "since": "2026-12-21",
+   "raised_by": [
+    "POST /api/books/check",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
+   "code": "STAFF_PAYMENT_NOT_APPLICABLE",
+   "status": "409",
+   "title": "No payroll ledger",
+   "shopkeeper": "This shop has no wages or super ledger to pay off, so nothing was posted.",
+   "hint": "Record the pay run first.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Record the pay run"
+   },
+   "owner_area": "people",
+   "since": "2026-12-21",
+   "raised_by": [
+    "POST /api/books/check",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
    "code": "STALE_FOLLOWUP",
    "status": "409",
    "title": "Follow-ups moved meanwhile",
