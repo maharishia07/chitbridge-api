@@ -8150,7 +8150,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 812,
-   "hash": "e6bf97f429998f6e",
+   "hash": "9c92bde0c9f7e8f8",
    "does": "An as-at date in -> we read assets, liabilities and equity -> the balance sheet and whether it balances.",
    "errors": {
     "count": 2,
@@ -8254,7 +8254,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (lifted to lib/books-bs-read: same statements and figures, currency passed as curOf(req); the cost-blind stop, asOf choice and withEntity bound are still in the route); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-ppl54) 2026-12-21 PR#2031 75cbf588b stage2 RE-SIGN (route hash moved e6bf97f429998f6e to 9c92bde0c9f7e8f8 because lib/books-bs-read.js changed; routes/books.js unchanged): diff read by hand. ONE additive key wages_owed { wages_payable_minor, super_payable_minor, payg_payable_minor } or null, picked by role from the sheet liabilities in lib/wages-owed.js (no SQL, no sum, no second reader; fail closed to null); no new route, input, status or problem() code; cost-blind reader still stopped 403 COST_BLIND before the read, and a seat without costs gets the *_minor cut by forBooksDoor as before. The answer schema is closed (additionalProperties false), so wages_owed was added to docs/contracts/api-output-shapes.json (object or null, three number-or-null keys, closed, optional) or the allowlist would have stripped it; FIELDS.md row present; additive so backward_compatible stays true. 13 of 13 columns true on the regenerated register. PRIOR: cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (lifted to lib/books-bs-read: same statements and figures, currency passed as curOf(req); the cost-blind stop, asOf choice and withEntity bound are still in the route); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
