@@ -1330,8 +1330,8 @@
     },
     "GET /api/entities/policy": {
       "file": "entities.js",
-      "trips": 1,
-      "wire": 1,
+      "trips": 2,
+      "wire": 3,
       "fired": true,
       "status": 200
     },
