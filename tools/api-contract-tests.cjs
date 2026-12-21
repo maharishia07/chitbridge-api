@@ -278,9 +278,9 @@ function rowVisible(sql, params, entity) {
 /** the stand-in database's answer to every statement (tools/load-app.cjs stubDatabase answer) */
 function worldAnswer(sql, params, entity) {
   if (/\bidempotency_key\b/i.test(sql)) return keyTableAnswer(sql, params);
+  if (/information_schema\.tables[\s\S]*ANY\(/i.test(sql)) return { rows: params[0].map((name) => ({ table_name: name })), rowCount: params[0].length }; /* a table probe (lib/schema hasTables) asks about the schema, not a shop's rows: every asked table is there, in every world */
   if (world.mode === 'none' || !rowVisible(sql, params, entity)) return NO_ROWS;
-  const returnsRows = /^\s*(select|with)\b/i.test(sql) || /\breturning\b/i.test(sql);
-  return { rows: returnsRows ? [rowOf(world.fields, world.mode === 'foreign' ? OTHER_SHOP : CALLER_SHOP)] : [], rowCount: 1 };
+  return { rows: /^\s*(select|with)\b/i.test(sql) || /\breturning\b/i.test(sql) ? [rowOf(world.fields, world.mode === 'foreign' ? OTHER_SHOP : CALLER_SHOP)] : [], rowCount: 1 };
 }
 
 /** every field an answer schema declares, nested ones too (a list's items are rows), as { name: schema } */

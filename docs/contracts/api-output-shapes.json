@@ -55503,10 +55503,7 @@
             "type": "string"
           },
           "pay": {
-            "type": [
-              "object",
-              "null"
-            ],
+            "type": "object",
             "required": [
               "person_id",
               "pay_basis",
@@ -55528,7 +55525,7 @@
                 "type": "string"
               },
               "rate_minor": {
-                "type": "integer"
+                "type": "number"
               },
               "frequency": {
                 "type": "string"
@@ -55536,17 +55533,9 @@
               "start_date": {
                 "type": "string"
               },
-              "end_date": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
+              "end_date": {},
               "bank": {
-                "type": [
-                  "object",
-                  "null"
-                ],
+                "type": "object",
                 "required": [
                   "routing_masked",
                   "account_masked"
@@ -55559,37 +55548,48 @@
                     "type": "string"
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
               },
               "fund_name": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string"
               },
               "fund_ref": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string"
               },
               "pack": {
-                "type": "object"
+                "type": "object",
+                "required": [
+                  "tax_free_threshold",
+                  "scale"
+                ],
+                "properties": {
+                  "tax_free_threshold": {
+                    "type": "boolean"
+                  },
+                  "scale": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
               },
               "updated_at": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           }
         },
         "additionalProperties": false
       },
-      "observed": [],
-      "open": []
+      "observed": 4,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/22222222-2222-4222-8222-222222222222/pay"
+      }
     },
     "PUT /api/people/:id/pay": {
       "status": "200",
@@ -55622,7 +55622,7 @@
                 "type": "string"
               },
               "rate_minor": {
-                "type": "integer"
+                "type": "number"
               },
               "frequency": {
                 "type": "string"
@@ -55637,10 +55637,7 @@
                 ]
               },
               "bank": {
-                "type": [
-                  "object",
-                  "null"
-                ],
+                "type": "object",
                 "required": [
                   "routing_masked",
                   "account_masked"
@@ -55653,37 +55650,49 @@
                     "type": "string"
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
               },
               "fund_name": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string"
               },
               "fund_ref": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string"
               },
               "pack": {
-                "type": "object"
+                "type": "object",
+                "required": [
+                  "tax_free_threshold",
+                  "scale"
+                ],
+                "properties": {
+                  "tax_free_threshold": {
+                    "type": "boolean"
+                  },
+                  "scale": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
               },
               "updated_at": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           }
         },
         "additionalProperties": false
       },
-      "observed": [],
-      "open": []
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/66666666-6666-4666-8666-000000000009/pay",
+        "body": {}
+      }
     },
     "GET /api/people/pay-items": {
       "status": "200",
@@ -55721,14 +55730,19 @@
                   "type": "boolean"
                 }
               },
-              "additionalProperties": false
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
             }
           }
         },
         "additionalProperties": false
       },
-      "observed": [],
-      "open": []
+      "observed": 3,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/pay-items"
+      }
     },
     "PUT /api/people/pay-items/:key": {
       "status": "200",
@@ -55764,13 +55778,22 @@
                 "type": "boolean"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           }
         },
         "additionalProperties": false
       },
-      "observed": [],
-      "open": []
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/pay-items/overtime",
+        "body": {
+          "enabled": false,
+          "label": "Penalty rates"
+        }
+      }
     }
   },
   "listed": {
