@@ -14,7 +14,7 @@
  * CALLED BY server.js (mounted at /api/people)
  */
 const express = require('express');
-const pageLimit = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
+const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
 const PAGE_DEFAULT = 50,
   PAGE_MAX = 200; /* one page of this file's lists */
 const router = express.Router();
@@ -24,8 +24,6 @@ const { isOwner } = require('../lib/owner');
 const people = require('../lib/people');
 const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error writer; its old body is frozen in docs/contracts/api-legacy.json
 const { failed, contract } = require('../lib/people-contract'); // the contract (the route's operation) and the words of a fault
-
-const PAY_OWNER_ONLY = 'Only the owner can see or change how pay runs are approved.';
 
 /** W6: one small read says whether this shop is a practice, so the Add-a-person picker speaks its words (Bookkeeper · Reviewer); no list is read */
 const isPractice = async (entity_id, identity_id) => (await people.practiceOf(entity_id, identity_id)) === true;
@@ -62,23 +60,12 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
     ]);
     const country = peopleRead.rows[0] && peopleRead.rows[0].entity_country;
     const view = people.view(
-      peopleRead.rows.filter((row) => row.identity_id),
+      peopleRead.rows.filter((x) => x.identity_id),
       { owner: isOwner(req), country, firm: !!(peopleRead.rows[0] && peopleRead.rows[0].entity_firm) }
     );
-    res.json(Object.assign(view, pageLimit.pageOut('people', view.people, pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
+    res.json(Object.assign(view, PL.pageOut('people', view.people, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
   } catch (err) {
     problem(req, res, failed(err, req)); /* the real error is logged with the request id (safeErr, inside failed) */
-  }
-});
-
-/* PPL-59: the owner's pay settings: the flag and the read-only facts behind it (the accounts a pay run posts to, the pack version). Owner only: a staff seat gets 403 and nothing is read. */
-// @does Optionally nothing in -> we read the shop's pay settings (the approve flag, the pay accounts, the pack version), owner only -> one answer.
-router.get('/pay-settings', auth, ...contract.checked('GET /pay-settings'), async (req, res) => {
-  if (!isOwner(req)) return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: PAY_OWNER_ONLY, legacy: { error: PAY_OWNER_ONLY, message: PAY_OWNER_ONLY } });
-  try {
-    res.json(await require('../lib/pay-settings').read(auth.entityOf(req), req.identity.identity_id));
-  } catch (err) {
-    problem(req, res, failed(err, req));
   }
 });
 

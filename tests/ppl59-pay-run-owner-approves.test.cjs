@@ -3,7 +3,7 @@
 // @type: unit
 /**
  * tests/ppl59-pay-run-owner-approves.test.cjs — PPL-59: the flag pay_run_owner_approves holds ONLY a pay run for the shop's Bookkeeper (lib/books-approval.heldGate, the ONE predicate heldHere). No database: the real gate, the setting and the queue writer swapped.
- * OWNS      flag off: the Bookkeeper's pay run goes on (posts) · flag on: it answers 202 held, nothing posted · an ordinary event, and the owner, are not held by it · a staff seat gets 403 on GET /api/people/pay-settings, nothing read · the gate source still carries the predicate (the test fails if it is removed)
+ * OWNS      flag off: the Bookkeeper's pay run goes on (posts) · flag on: it answers 202 held, nothing posted · an ordinary event, and the owner, are not held by it · a staff seat gets no pay facts on GET /api/entities/policy, nothing read · the gate source still carries the predicate (the test fails if it is removed)
  * CALLED BY scripts/guards.cjs · CI
  */
 'use strict';
@@ -19,12 +19,12 @@ const seat = () => ({ identity_id: '44444444-4444-4444-8444-444444444444', paren
 const OWNER = { identity_id: SHOP, identity_type: 'entity', display_name: 'Test shop' };
 let pass = 0, fail = 0;
 const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok   ' + name); } catch (e) { fail++; console.log('  FAIL ' + name + '\n         ' + String((e && e.message) || e).slice(0, 400)); } };
-const world = { flags: {}, held: [] };
+const world = { flags: {}, held: [], readCalls: 0 };
 require(path.join(HERE, 'lib', 'policy')).get = async () => world.flags;
 require(path.join(HERE, 'lib', 'books-action')).prepareAction = async (entity, maker, input) => { world.held.push(input); return { state: 'waiting_accept', entry: null }; };
 const approval = require(path.join(HERE, 'lib', 'books-approval'));
 const payPolicy = require(path.join(HERE, 'lib', 'policy-payroll'));
-require(path.join(HERE, 'db')).readBatch = async (entity, identity, queries) => queries.map((query) => ({ rows: /ledger_account/.test(query.text) ? [{ role: 'wages', code: '5100', name: 'Wages' }, { role: 'payg_withholding_payable', code: '2220', name: 'PAYG withholding payable' }, { role: 'wages_payable', code: '2230', name: 'Wages payable' }] : [{ pack_version: '1.0.8' }] }));
+require(path.join(HERE, 'db')).readBatch = async (entity, identity, queries) => { world.readCalls++; return queries.map((query) => ({ rows: /ledger_account/.test(query.text) ? [{ role: 'wages', code: '5100', name: 'Wages' }, { role: 'payg_withholding_payable', code: '2220', name: 'PAYG withholding payable' }, { role: 'wages_payable', code: '2230', name: 'Wages payable' }] : [{ pack_version: '1.0.8' }] })); };
 const paySettings = require(path.join(HERE, 'lib', 'pay-settings'));
 const PAY_RUN = { kind: 'pay_run', gross: 100, period_to: '2026-12-14' };
 async function through(identity, body) {
@@ -59,13 +59,24 @@ async function through(identity, body) {
     world.flags = { pay_run_owner_approves: 'on' };
     assert.strictEqual((await through(OWNER, PAY_RUN)).nexted, true);
   });
-  await t('GET /api/people/pay-settings: a staff seat gets 403 OWNER_ONLY and nothing is read', async () => {
-    const stack = require(path.join(HERE, 'routes', 'people')).stack.find((layer) => layer.route && layer.route.path === '/pay-settings').route.stack;
-    const handler = stack[stack.length - 1].handle, out = { status: null, body: null };
-    const res = { status(c) { out.status = c; return res; }, json(p) { out.body = p; return res; }, setHeader() {}, type() { return res; }, send(p) { out.body = p; return res; } };
-    await handler({ identity: seat(), headers: {}, get: () => null, query: {}, params: {} }, res);
-    assert.strictEqual(out.status, 403);
-    assert.strictEqual(out.body.code, 'OWNER_ONLY');
+  await t('GET /api/entities/policy: a staff seat gets no pay facts and nothing of them is read; the owner gets them', async () => {
+    const policy = require(path.join(HERE, 'lib', 'policy')), was = policy.read;
+    policy.read = async () => ({ flags: { pay_run_owner_approves: 'on' }, country: 'AU', asked: {} });
+    const layer = require(path.join(HERE, 'routes', 'entities')).stack.find((item) => item.route && item.route.path === '/policy' && item.route.methods.get);
+    const handler = layer.route.stack[layer.route.stack.length - 1].handle;
+    const ask = async (identity) => {
+      const out = { body: null };
+      await handler({ identity, headers: {}, get: () => null, query: {}, params: {} }, { json(p) { out.body = p; return this; }, status() { return this; }, setHeader() {}, type() { return this; }, send(p) { out.body = p; return this; } });
+      return out.body;
+    };
+    try {
+      world.readCalls = 0;
+      assert.strictEqual((await ask(seat())).pay, undefined, 'a staff seat is refused the facts: no pay key');
+      assert.strictEqual(world.readCalls, 0, 'nothing read for a staff seat');
+      const owner = await ask(OWNER);
+      assert.strictEqual(owner.flags.pay_run_owner_approves, 'on');
+      assert.deepStrictEqual(owner.pay.accounts.map((row) => row.role), paySettings.ROLES);
+    } finally { policy.read = was; }
   });
   await t('the reader is closed: only an explicit on holds; a missing or unknown value never does', () => {
     assert.strictEqual(payPolicy.payRunApproves({ pay_run_owner_approves: 'on' }), true);
@@ -80,10 +91,8 @@ async function through(identity, body) {
       assert.ok(out.status >= 400);
     } finally { policy.get = was; }
   });
-  await t('pay settings read: the flag, the three accounts a pay run posts to, the pack version', async () => {
-    world.flags = { pay_run_owner_approves: 'on' };
+  await t('pay facts read: the three accounts a pay run posts to and the pack version', async () => {
     const out = await paySettings.read(SHOP, OWNER.identity_id);
-    assert.strictEqual(out.pay_run_owner_approves, 'on');
     assert.deepStrictEqual(out.accounts.map((row) => row.role), paySettings.ROLES);
     assert.strictEqual(out.pack_version, '1.0.8');
   });

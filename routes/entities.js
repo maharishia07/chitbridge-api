@@ -360,7 +360,9 @@ router.get('/policy', auth, async (req, res) => {
      floor); the country comes in the same read as the flags (policy.read), still 1 trip. No country → neutral words, never India's. */
   try {
     const { flags, country, asked } = await policy.read(policyEntity(req));
-    res.json({ flags, country, asked: asked || {}, schema: policy.schemaFor(country), bound: policy.BOUND, bound_schema: policy.BOUND_SCHEMA, may: policyMay(req) });
+    const answer = { flags, country, asked: asked || {}, schema: policy.schemaFor(country), bound: policy.BOUND, bound_schema: policy.BOUND_SCHEMA, may: policyMay(req) };
+    if (require('../lib/owner').isOwner(req)) answer.pay = await require('../lib/pay-settings').read(policyEntity(req), req.identity.identity_id); /* PPL-59: the owner's read-only pay facts, additive */
+    res.json(answer);
   } catch (err) {
     problem(req, res, failed(err, req, 'Policy read failed'));
   }
