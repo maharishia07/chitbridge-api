@@ -30,7 +30,7 @@ of file each thing is; this says what already does the job.
 | 129 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 126 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 124 | `again` | `signin-ui.js` |  |
-| 122 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
+| 123 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 121 | `next` | `dayopen.js` | the next thing to do — |
 | 120 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 118 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
@@ -168,6 +168,7 @@ of file each thing is; this says what already does the job.
 | 38 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 38 | `control` | `period-pick.js` | the control: |
 | 38 | `currency` | `ui-money.js` | the currency a money field uses: |
+| 38 | `post` | `books-manual.js` | POST /events — |
 | 38 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 38 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
@@ -176,7 +177,6 @@ of file each thing is; this says what already does the job.
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 37 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 37 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
-| 37 | `post` | `books-manual.js` | POST /events — |
 | 37 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 37 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 37 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |

@@ -18337,6 +18337,7 @@
     "POST /api/books/check",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/preview",
     "POST /api/books/recurring/:id/post"
    ]
   },
@@ -18356,6 +18357,7 @@
     "POST /api/books/check",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/preview",
     "POST /api/books/recurring/:id/post"
    ]
   },
@@ -18375,6 +18377,7 @@
     "POST /api/books/check",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/preview",
     "POST /api/books/recurring/:id/post"
    ]
   },
@@ -18394,6 +18397,7 @@
     "POST /api/books/check",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/preview",
     "POST /api/books/recurring/:id/post"
    ]
   },
