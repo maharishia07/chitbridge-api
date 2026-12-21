@@ -6,6 +6,7 @@
 -- WHAT IT IS. The DEFAULT list (ordinary, overtime, allowance, deduction, super) lives in lib/pay-items.js; a row here overrides only `enabled` and `label` for one item_key. kind and ledger_role are
 --    copied from the default when the row is written, so a later reader needs no join. A deduction maps to the wages-payable role, never to the PAYG withholding role (cb-accounting rule).
 --    No personal data: this is the shop's own list.
+-- OWNER: lib/pay-items.js · lib/pay-details-store.js · cb-db for the gate (DB-79)
 -- ROLL BACK: DROP TABLE IF EXISTS pay_item;
 -- CHECK (read-only): SELECT 'RLS enabled and forced' AS what, (SELECT count(*) FROM pg_class WHERE relname = 'pay_item' AND relrowsecurity AND relforcerowsecurity) = 1 AS ok;
 -- RLS: ENABLE + FORCE; policy on entity_id = the binding's app.current_entity, USING and WITH CHECK. cb_app SELECT, INSERT, UPDATE. cb_backup SELECT.
