@@ -4269,6 +4269,33 @@
           },
           "shown_as_at": {
             "type": "string"
+          },
+          "wages_owed": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "wages_payable_minor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "super_payable_minor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "payg_payable_minor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
