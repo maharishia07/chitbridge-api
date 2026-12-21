@@ -16645,6 +16645,9 @@
           },
           "asked": {
             "type": "object"
+          },
+          "pay": {
+            "type": "object"
           }
         },
         "additionalProperties": false

@@ -39,7 +39,7 @@ const byRole = (pay, role) => ((pay.accounts || []).find((row) => row.role === r
     const R = await signIn(ravi), M = await signIn(meena);
     const books = (token, path, body) => j('/api/books' + path, { method: 'POST', token, body });
     const policy = (token, body) => j('/api/entities/policy', { method: 'PATCH', token, body });
-    const settings = (token) => j('/api/entities/policy', { token });
+    const settings = (token) => j('/api/entities/policy?with=pay', { token });
     const held = async (id) => (await pg.query('SELECT 1 FROM journal_entry WHERE entity_id = $1 AND source_ref = $2', [shop.entity, 'action:' + id])).rows.length;
 
     await kase('PS-1', 'flag OFF (the default): the Bookkeeper pay run posts as today', async () => {

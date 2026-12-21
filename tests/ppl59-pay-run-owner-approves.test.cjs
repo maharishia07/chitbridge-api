@@ -66,7 +66,7 @@ async function through(identity, body) {
     const handler = layer.route.stack[layer.route.stack.length - 1].handle;
     const ask = async (identity) => {
       const out = { body: null };
-      await handler({ identity, headers: {}, get: () => null, query: {}, params: {} }, { json(p) { out.body = p; return this; }, status() { return this; }, setHeader() {}, type() { return this; }, send(p) { out.body = p; return this; } });
+      await handler({ identity, headers: {}, get: () => null, query: { with: 'pay' }, params: {} }, { json(p) { out.body = p; return this; }, status() { return this; }, setHeader() {}, type() { return this; }, send(p) { out.body = p; return this; } });
       return out.body;
     };
     try {
