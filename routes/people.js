@@ -72,6 +72,7 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
 });
 
 /* PPL-59: the owner's pay settings: the flag and the read-only facts behind it (the accounts a pay run posts to, the pack version). Owner only: a staff seat gets 403 and nothing is read. */
+// @does Optionally nothing in -> we read the shop's pay settings (the approve flag, the pay accounts, the pack version), owner only -> one answer.
 router.get('/pay-settings', auth, ...contract.checked('GET /pay-settings'), async (req, res) => {
   if (!isOwner(req)) return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: PAY_OWNER_ONLY, legacy: { error: PAY_OWNER_ONLY, message: PAY_OWNER_ONLY } });
   try {

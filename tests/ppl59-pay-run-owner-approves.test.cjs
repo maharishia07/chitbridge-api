@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 // @type: unit
 /**
  * tests/ppl59-pay-run-owner-approves.test.cjs — PPL-59: the flag pay_run_owner_approves holds ONLY a pay run for the shop's Bookkeeper (lib/books-approval.heldGate, the ONE predicate heldHere). No database: the real gate, the setting and the queue writer swapped.
@@ -22,6 +23,9 @@ const world = { flags: {}, held: [] };
 require(path.join(HERE, 'lib', 'policy')).get = async () => world.flags;
 require(path.join(HERE, 'lib', 'books-action')).prepareAction = async (entity, maker, input) => { world.held.push(input); return { state: 'waiting_accept', entry: null }; };
 const approval = require(path.join(HERE, 'lib', 'books-approval'));
+const payPolicy = require(path.join(HERE, 'lib', 'policy-payroll'));
+require(path.join(HERE, 'db')).readBatch = async (entity, identity, queries) => queries.map((query) => ({ rows: /ledger_account/.test(query.text) ? [{ role: 'wages', code: '5100', name: 'Wages' }, { role: 'payg_withholding_payable', code: '2220', name: 'PAYG withholding payable' }, { role: 'wages_payable', code: '2230', name: 'Wages payable' }] : [{ pack_version: '1.0.8' }] }));
+const paySettings = require(path.join(HERE, 'lib', 'pay-settings'));
 const PAY_RUN = { kind: 'pay_run', gross: 100, period_to: '2026-12-14' };
 async function through(identity, body) {
   const req = { identity, body, params: {}, books: { enabled: true }, headers: {}, get: () => null };
@@ -62,6 +66,26 @@ async function through(identity, body) {
     await handler({ identity: seat(), headers: {}, get: () => null, query: {}, params: {} }, res);
     assert.strictEqual(out.status, 403);
     assert.strictEqual(out.body.code, 'OWNER_ONLY');
+  });
+  await t('the reader is closed: only an explicit on holds; a missing or unknown value never does', () => {
+    assert.strictEqual(payPolicy.payRunApproves({ pay_run_owner_approves: 'on' }), true);
+    for (const flags of [null, {}, { pay_run_owner_approves: 'off' }, { pay_run_owner_approves: 'yes' }]) assert.strictEqual(payPolicy.payRunApproves(flags), false);
+  });
+  await t('an unreadable setting is refused, never let through: the pay run is not posted', async () => {
+    const policy = require(path.join(HERE, 'lib', 'policy')), was = policy.get;
+    policy.get = async () => { throw new Error('unavailable'); };
+    try {
+      const out = await through(seat(), PAY_RUN);
+      assert.strictEqual(out.nexted, false);
+      assert.ok(out.status >= 400);
+    } finally { policy.get = was; }
+  });
+  await t('pay settings read: the flag, the three accounts a pay run posts to, the pack version', async () => {
+    world.flags = { pay_run_owner_approves: 'on' };
+    const out = await paySettings.read(SHOP, OWNER.identity_id);
+    assert.strictEqual(out.pay_run_owner_approves, 'on');
+    assert.deepStrictEqual(out.accounts.map((row) => row.role), paySettings.ROLES);
+    assert.strictEqual(out.pack_version, '1.0.8');
   });
   await t('the gate source carries the one predicate (removing it is red)', () => {
     const src = fs.readFileSync(path.join(HERE, 'lib', 'books-approval.js'), 'utf8');
