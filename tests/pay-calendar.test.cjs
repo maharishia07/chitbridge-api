@@ -25,7 +25,7 @@ function load(source) {
 const SRC = fs.readFileSync(FILE, 'utf8');
 const real = load(SRC);
 const next = (frequency, last) => real.nextPayDate(frequency, last);
-const engines = require('../lib/books-engines'), months = require('../lib/books-months');
+const engines = require('../lib/books-engines'), monthStep = require('../lib/books-months');
 
 /* the doc's own pay days */
 t('case 2: fortnightly from 2026-07-03 is 2026-07-17', next('fortnightly', '2026-07-03') === '2026-07-17');
@@ -38,7 +38,7 @@ t('weekly across the year end: 2026-12-28 + 7 is 2027-01-04', next('weekly', '20
 t('fortnightly across a leap February: 2028-02-22 + 14 is 2028-03-07', next('fortnightly', '2028-02-22') === '2028-03-07');
 
 /* the month-end fixtures (hand-computed) */
-const months = [
+const monthCases = [
   ['31 Jan 2026 → 28 Feb 2026', '2026-01-31', '2026-02-28'], ['28 Feb 2026 → 31 Mar 2026 (a month end stays one)', '2026-02-28', '2026-03-31'],
   ['31 Mar 2026 → 30 Apr 2026', '2026-03-31', '2026-04-30'], ['30 Apr 2026 → 31 May 2026', '2026-04-30', '2026-05-31'],
   ['31 Jan 2028 (leap) → 29 Feb 2028', '2028-01-31', '2028-02-29'], ['29 Feb 2028 → 31 Mar 2028', '2028-02-29', '2028-03-31'],
@@ -46,11 +46,12 @@ const months = [
   ['30 Jan 2026 (not a month end) clamps → 28 Feb 2026', '2026-01-30', '2026-02-28'], ['15 Jan 2026 → 15 Feb 2026', '2026-01-15', '2026-02-15'],
   ['30 Nov 2026 → 31 Dec 2026', '2026-11-30', '2026-12-31'], ['31 Dec 2026 → 31 Jan 2027 (year rolls)', '2026-12-31', '2027-01-31']
 ];
-months.forEach(([name, from, to]) => t('monthly: ' + name, next('monthly', from) === to, 'got ' + next('monthly', from)));
-t('isMonthEnd: 28 Feb 2026 and 29 Feb 2028 are month ends, 28 Feb 2028 and 30 Jan 2026 are not', months.isMonthEnd('2026-02-28') && months.isMonthEnd('2028-02-29') && !months.isMonthEnd('2028-02-28') && !months.isMonthEnd('2026-01-30'));
+monthCases.forEach(([name, from, to]) => t('monthly: ' + name, next('monthly', from) === to, 'got ' + next('monthly', from)));
+t('isMonthEnd: 28 Feb 2026 and 29 Feb 2028 are month ends, 28 Feb 2028 and 30 Jan 2026 are not', monthStep.isMonthEnd('2026-02-28') && monthStep.isMonthEnd('2028-02-29') && !monthStep.isMonthEnd('2028-02-28') && !monthStep.isMonthEnd('2026-01-30'));
 t('the new month step leaves the addYears rule alone (29 Feb 2028 + 1 year is 28 Feb 2029)', engines.addYears('2028-02-29', 1) === '2029-02-28');
 
 /* nothing to say */
+t('fail-closed: a day that is not a date answers null, never a made-up date', monthStep.addMonths('soon', 1) === null && monthStep.addMonths(null, 1) === null && monthStep.isMonthEnd('soon') === false);
 t('no frequency set (unset) answers no date', next('unset', '2026-07-03') === null);
 t('an unknown or missing frequency answers no date', next('daily', '2026-07-03') === null && next(undefined, '2026-07-03') === null);
 t('no pay run yet answers no date', next('monthly', null) === null && next('weekly', undefined) === null);
