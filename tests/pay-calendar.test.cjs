@@ -25,7 +25,7 @@ function load(source) {
 const SRC = fs.readFileSync(FILE, 'utf8');
 const real = load(SRC);
 const next = (frequency, last) => real.nextPayDate(frequency, last);
-const engines = require('../lib/books-engines');
+const engines = require('../lib/books-engines'), months = require('../lib/books-months');
 
 /* the doc's own pay days */
 t('case 2: fortnightly from 2026-07-03 is 2026-07-17', next('fortnightly', '2026-07-03') === '2026-07-17');
@@ -47,8 +47,8 @@ const months = [
   ['30 Nov 2026 → 31 Dec 2026', '2026-11-30', '2026-12-31'], ['31 Dec 2026 → 31 Jan 2027 (year rolls)', '2026-12-31', '2027-01-31']
 ];
 months.forEach(([name, from, to]) => t('monthly: ' + name, next('monthly', from) === to, 'got ' + next('monthly', from)));
-t('isMonthEnd: 28 Feb 2026 and 29 Feb 2028 are month ends, 28 Feb 2028 and 30 Jan 2026 are not', engines.isMonthEnd('2026-02-28') && engines.isMonthEnd('2028-02-29') && !engines.isMonthEnd('2028-02-28') && !engines.isMonthEnd('2026-01-30'));
-t('addMonths keeps the old addYears rule beside it (29 Feb 2028 + 1 year is 28 Feb 2029)', engines.addYears('2028-02-29', 1) === '2029-02-28');
+t('isMonthEnd: 28 Feb 2026 and 29 Feb 2028 are month ends, 28 Feb 2028 and 30 Jan 2026 are not', months.isMonthEnd('2026-02-28') && months.isMonthEnd('2028-02-29') && !months.isMonthEnd('2028-02-28') && !months.isMonthEnd('2026-01-30'));
+t('the new month step leaves the addYears rule alone (29 Feb 2028 + 1 year is 28 Feb 2029)', engines.addYears('2028-02-29', 1) === '2029-02-28');
 
 /* nothing to say */
 t('no frequency set (unset) answers no date', next('unset', '2026-07-03') === null);
@@ -69,10 +69,10 @@ t('nothing stores it: no pay_next_date anywhere in lib or migrations', !/pay_nex
 t('the frequency is read from the policy answer the route already has (one trip kept)', /answer\.flags && answer\.flags\.pay_frequency/.test(settings));
 
 /* the mutant: the month rule removed (a month is 30 days) must fail the doc's cases */
-const mutant = load(SRC.replace("engines.addMonths(lastDay, 1)", "engines.addDays(lastDay, 30)"));
+const mutant = load(SRC.replace("require('./books-months').addMonths(lastDay, 1)", "engines.addDays(lastDay, 30)"));
 t('MUTANT (a month = 30 days): 31 Jan 2026 no longer gives 28 Feb', mutant.nextPayDate('monthly', '2026-01-31') !== '2026-02-28');
 t('MUTANT (a month = 30 days): 30 Apr 2026 no longer gives 31 May', mutant.nextPayDate('monthly', '2026-04-30') !== '2026-05-31');
-const noEnd = load(SRC.replace("engines.addMonths(lastDay, 1)", "engines.addYears(lastDay, 0)"));
+const noEnd = load(SRC.replace("require('./books-months').addMonths(lastDay, 1)", "engines.addYears(lastDay, 0)"));
 t('MUTANT (no calendar step): the fortnight and week cases still stand, the monthly ones fail', noEnd.nextPayDate('fortnightly', '2026-07-03') === '2026-07-17' && noEnd.nextPayDate('monthly', '2026-07-31') !== '2026-08-31');
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
