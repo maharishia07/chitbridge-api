@@ -22,7 +22,7 @@ const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: ZONE, 
 const said = (reply) => JSON.stringify([reply.status, reply.b]).slice(0, 300);
 const addActor = async (shop, name, tag, extra) => ok(await j('/api/actors', { method: 'POST', token: shop.token, body: Object.assign({ display_name: name, actor_key: key(tag), email: key(tag) + '@local.test', access_level: 'editor', whole_entity: true, can_see_costs: true }, extra || {}) }), 'add ' + name).b;
 const signIn = async (person) => ok(await j('/api/actors/login', { method: 'POST', body: { username: person.actor.login_format, otp: H.ENTITY_OTP } }), 'sign-in of ' + person.actor.login_format).b.token;
-const payRun = (ref) => ({ kind: 'pay_run', class: 'wages', date: DAY, gross_minor: 120000, withheld_minor: 20200, narration: 'Case 1', client_ref: RUN + ref });
+const payRun = (ref) => ({ kind: 'pay_run', class: 'wages', date: DAY, period_from: shopDayAt(-7, ZONE), period_to: DAY, gross_minor: 120000, withheld_minor: 20200, narration: 'Case 1', client_ref: RUN + ref });
 const expense = (ref) => ({ kind: 'expense', class: 'rent', date: DAY, amount_minor: 50000, narration: 'Shop rent', paid_from: 'cash', client_ref: RUN + ref });
 
 (async () => {
