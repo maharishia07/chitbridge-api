@@ -817,6 +817,18 @@
    "policies": 1,
    "app_reads": true
   },
+  "employee_pay": {
+   "rls": true,
+   "forced": true,
+   "policies": 1,
+   "app_reads": true
+  },
+  "pay_item": {
+   "rls": true,
+   "forced": true,
+   "policies": 1,
+   "app_reads": true
+  },
   "pay_run_line": {
    "rls": true,
    "forced": true,

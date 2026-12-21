@@ -660,6 +660,10 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | OVERDUE | varies | Overdue bill | They have an overdue bill and were not chosen for this send. | Tick them in the list to include them. | action:fix-field ~ Tick them to include them | crm-groups | 2026-12-04 |
 | OVER_LIMIT | 409 | Over the credit limit | This sale would take the customer past their credit limit. | Ask the owner to allow it, or take a payment first. | - | chits | 2026-10-23 |
 | OWNER_ONLY | 403 | Owner only | Only the owner can do this. | Ask the owner of the shop to do it. | action:ask-owner:owner ~ Ask the owner for access | people | 2026-10-22 |
+| PAY_DETAILS_SEAT | 403 | Pay details are private | Only the owner and your own bookkeeper can see or change what a person is paid. | Ask the owner of the shop to do it. | action:ask-owner:owner ~ Ask the owner for access | people | 2026-12-22 |
+| PAY_TFN_REFUSED | 400 | Tax file number not kept | Do not enter a tax file number here. Tick "declaration held" instead: the number stays in your own records. | Remove the number and save again. | none ~ Remove the number | people | 2026-12-22 |
+| PAY_DETAILS_INVALID | 400 | Pay detail not accepted | One of the pay details is not in a form we can keep. Nothing was saved. | Check the value named and save again. | none ~ Check the value | people | 2026-12-22 |
+| PAY_DETAILS_UNAVAILABLE | 409 | Pay details not ready | Pay details cannot be saved yet. They will be available shortly. | Try again later. | none ~ Try again later | people | 2026-12-22 |
 | PACK_NO_FILE | 409 | Pack has no file | This pack has no file to download. | Build it again, download it, then confirm. | action:open-blocker ~ Open the pack | books | 2026-10-22 |
 | PAGE_UNKNOWN | 400 | Unknown chit page | That chit page is not one this server knows. | Use a page from the list, or none. | - | chits | 2026-10-23 |
 | PAIR_CODE_UNKNOWN | 404 | Pairing code not known | That code is wrong or has expired. | Ask ChitBridge for a new code. | - | till | 2026-10-23 |

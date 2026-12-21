@@ -2,6 +2,11 @@
  "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | defence (a second fence no route can reach: the stored `test` drives the inner check and asserts the code shape; the measure counts it proven) | field (only ever an entry of INVALID_INPUT errors[]; the stored `test` shows it there) | web (a refusal only the web screen raises before any api door is called: no route, no status, no request_id; the stored `test` names the web repo test that proves the card) | tested (a reachable code in a shared middleware or helper whose stored `test` drives the real code and asserts code and status) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
  "unraised_unmarked_max": 91,
  "marks": {
+  "PAY_TFN_REFUSED": {
+   "mark": "tested",
+   "why": "raised in lib/pay-details.js check() and passed on by the route as the problem; the stored test drives the real check and asserts a TFN-shaped key or value gives this code",
+   "test": "tests/pay-details.test.cjs"
+  },
   "ASSIGN_AT_CAPACITY": {
    "mark": "dead",
    "why": "RETIRED 3 Dec 2026 (DECISIONS-SLICE1 line 151: a hand-assign never refuses on the task limit; the bulk door warns): no door raises it now; the row stays registered so an old client reading it still resolves"
