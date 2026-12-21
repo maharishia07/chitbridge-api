@@ -88,7 +88,7 @@ t('the real gate and the mutant differ (the tests above fail when the gate is un
 /* PPL-54c: POST /preview runs the SAME gate read-only: its refusal is the post's refusal (same code, same owed_minor); the owed figure comes from the one owedAt reader */
 const stub = (file, exported) => { const id = path.join(API, 'lib', file); require.cache[id] = { id, filename: id, loaded: true, exports: exported }; };
 let owedNow = null, locks = 0;
-stub('../db.js', { withEntity: async (entity, work) => work({}) });
+stub('../db/index.js', { withEntity: async (entity, work) => work({}) });
 stub('books-bs-read.js', { owedAt: async () => owedNow });
 stub('xact-lock.js', { lockKeys: async () => { locks++; } });
 const previewVerdict = async (lib, owed, n, composed) => {
