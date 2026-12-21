@@ -77,6 +77,49 @@ const byRole = (pay, role) => ((pay.accounts || []).find((row) => row.role === r
       expect(own.status === 200 && own.b.ok, "the owner's own pay run is never held " + said(own));
       return 'pay run 202 · ordinary ' + plain.status + ' · owner ' + own.status;
     });
+
+    /* PPL-59 part 2: the next pay day, derived. Expected dates are worked out below on the calendar, not by the code under test. A fresh shop: its runs are the only ones. */
+    const cal = await freshShop(RUN + 'c', 'Cafe, pay calendar', AU);
+    ok(await j('/api/books/enable', { method: 'POST', token: cal.token }), 'books on (calendar shop)');
+    const calPolicy = (body) => j('/api/entities/policy', { method: 'PATCH', token: cal.token, body });
+    const plusDays = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+    const monthLater = (day) => {
+      const y = Number(day.slice(0, 4)), m = Number(day.slice(5, 7)), d = Number(day.slice(8, 10)), lastOf = (yy, mm) => new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+      const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1, end = d === lastOf(y, m) ? lastOf(ny, nm) : Math.min(d, lastOf(ny, nm));
+      return ny + '-' + String(nm).padStart(2, '0') + '-' + String(end).padStart(2, '0');
+    };
+    const runOn = (day, ref) => Object.assign(payRun(ref), { date: day, period_from: plusDays(day, -6), period_to: day });
+    const nextOf = async () => ok(await settings(cal.token), 'owner read').b.pay.next_pay_date;
+    const D1 = shopDayAt(-12, ZONE), D2 = shopDayAt(-5, ZONE);
+    await kase('PS-5', 'no frequency set (unset): no next_pay_date even after a run; a staff seat may not set it', async () => {
+      ok(await books(cal.token, '/events', runOn(D1, 'e')), 'run D1');
+      const own = ok(await settings(cal.token), 'owner read').b;
+      expect(own.flags.pay_frequency === 'unset' && own.pay.next_pay_date === undefined, 'unset read ' + JSON.stringify(own.flags.pay_frequency) + ' ' + JSON.stringify(own.pay));
+      expect((await policy(R, { pay_frequency: 'weekly' })).status === 403, 'staff may not set it');
+      return 'unset · no key';
+    });
+    await kase('PS-6', 'weekly = last run + 7, fortnightly = + 14, a later run moves it, monthly = the next month (month end kept)', async () => {
+      ok(await calPolicy({ pay_frequency: 'weekly' }), 'weekly');
+      const weekly = await nextOf();
+      ok(await calPolicy({ pay_frequency: 'fortnightly' }), 'fortnightly');
+      const fortnightly = await nextOf();
+      ok(await books(cal.token, '/events', runOn(D2, 'f')), 'run D2');
+      const later = await nextOf();
+      ok(await calPolicy({ pay_frequency: 'monthly' }), 'monthly');
+      const monthly = await nextOf();
+      expect(weekly === plusDays(D1, 7) && fortnightly === plusDays(D1, 14) && later === plusDays(D2, 14) && monthly === monthLater(D2), 'got ' + [weekly, fortnightly, later, monthly].join(' ') + ' want ' + [plusDays(D1, 7), plusDays(D1, 14), plusDays(D2, 14), monthLater(D2)].join(' '));
+      return D1 + ' → ' + weekly + ' · ' + fortnightly + ' · D2 ' + D2 + ' → ' + later + ' · monthly ' + monthly;
+    });
+    await kase('PS-7', 'reversing the latest run falls back to the run before it; unset removes the date', async () => {
+      const latest = (await pg.query("SELECT entry_id FROM journal_entry WHERE entity_id = $1 AND event_type = 'pay_run' AND reverses_entry_id IS NULL ORDER BY posting_date DESC, entry_id DESC LIMIT 1", [cal.entity])).rows[0];
+      ok(await calPolicy({ pay_frequency: 'weekly' }), 'weekly');
+      ok(await j('/api/books/entries/' + latest.entry_id + '/reverse', { method: 'POST', token: cal.token, body: { reason: 'wrong run' } }), 'reverse the latest run');
+      const back = await nextOf();
+      ok(await calPolicy({ pay_frequency: 'unset' }), 'unset');
+      expect(back === plusDays(D1, 7), 'after the reversal the date comes from the run before (' + plusDays(D1, 7) + '), got ' + back);
+      expect((await nextOf()) === undefined, 'unset removes the date');
+      return 'fell back to ' + back;
+    });
   } finally {
     await pg.end();
   }
