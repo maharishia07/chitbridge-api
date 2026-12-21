@@ -11,14 +11,14 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 287 | `rows` | `crm-rows.js` | still in them: |
 | 272 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 257 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 258 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 241 | `words` | `variant.browser.js` |  |
 | 204 | `item` | `bank-band.js` |  |
 | 198 | `answer` | `availability.js` | from March; then nearest. |
 | 179 | `money` | `bill-privacy.js` | the api's line money: |
 | 175 | `withEntity` | `books-hooks.js` |  |
 | 168 | `list` | `cap-flag.js` |  |
-| 162 | `entry` | `books-store.js` |  |
+| 163 | `entry` | `books-store.js` |  |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 153 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 146 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
@@ -30,7 +30,7 @@ of file each thing is; this says what already does the job.
 | 128 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 125 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 124 | `again` | `signin-ui.js` |  |
-| 121 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
+| 122 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 121 | `next` | `dayopen.js` | the next thing to do — |
 | 120 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 118 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
@@ -56,7 +56,7 @@ of file each thing is; this says what already does the job.
 | 87 | `body` | `books-acting.js` | a write's body: |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 86 | `failed` | `service.js` | what every catch answers: |
-| 84 | `facts` | `bill-steps.js` | MY state_log — |
+| 85 | `facts` | `bill-steps.js` | MY state_log — |
 | 84 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 83 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 82 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
@@ -78,8 +78,8 @@ of file each thing is; this says what already does the job.
 | 73 | `note` | `dbwatch.js` |  |
 | 72 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 69 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
+| 69 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 68 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
-| 68 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 67 | `shell` | `know-your-business-page.js` | draws the tab strip and the area under it, and puts the keyboard focus back on the tab that had it |
 | 67 | `live` | `receivables.js` | the allocations that still count: |
 | 65 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
@@ -114,10 +114,10 @@ of file each thing is; this says what already does the job.
 | 53 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 52 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 52 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
+| 51 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 50 | `start` | `app.html` |  |
 | 50 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 50 | `says` | `adopt.js` |  |
-| 50 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 49 | `opts` | `books-grant-filters.js` |  |
 | 49 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 48 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
@@ -153,13 +153,13 @@ of file each thing is; this says what already does the job.
 | 40 | `panel` | `sides.js` |  |
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 40 | `plan` | `books-missed-years.js` |  |
+| 40 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 40 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 40 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `account` | `cap-settings.js` |  |
 | 39 | `inline` | `ui.js` | LEVEL 2: |
 | 39 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
-| 39 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 39 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |

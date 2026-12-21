@@ -759,7 +759,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/actors** · actors · cb-people · meets standard
 - does: Optional status, type and page in -> we list your co-assists with their role, load and access level, for you or a colleague -> a page of co-assists.
 - errors: 0 code(s) [-] · statuses 400, 401, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire 5; share app.html 2/109, cap-admin.js 2/119, cap-chit2.js 2/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 5; share app.html 2/109, cap-admin.js 2/120, cap-chit2.js 2/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: app.html, cap-admin.js, cap-chit2.js, cap-workforce.js, cap-worklist.js, core.js · actions: -
 
 **GET /api/actors/:id/tasks** · actors · cb-people · meets standard
@@ -783,7 +783,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/actors/settings** · actors · cb-people · meets standard
 - does: Nothing in -> we read your shop's rules for handing out work (pull or push, default load, auto-assign) and make the defaults if there are none -> the settings.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire 8; share cap-admin.js 2/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 8; share cap-admin.js 2/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): entity_actor_settings, identities · writes (derived): - · callers: cap-admin.js · actions: -
 
 **PATCH /api/actors/:id** · actors · cb-people · meets standard
@@ -843,7 +843,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **PUT /api/actors/assign/:chit_id** · actors · cb-people · meets standard
 - does: A chit and pull, push or return in -> we move the assignment: take it, hand it to a named co-assist, or give it back to the pool -> the new assignment.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 409, 500 · money n (derived)
-- effect: offline queueable · round trips 0 (wire 0; share app.html 0/109, cap-admin.js 0/119, cap-tasks.js 0/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline queueable · round trips 0 (wire 0; share app.html 0/109, cap-admin.js 0/120, cap-tasks.js 0/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: app.html, cap-admin.js, cap-tasks.js, core.js, workflow.js · actions: -
 
 **PUT /api/actors/break** · actors · cb-people · meets standard
@@ -855,13 +855,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **PUT /api/actors/change-pin** · actors · cb-people · meets standard
 - does: Current PIN, new PIN and its repeat in -> we check the current one and save the new PIN for the signed-in co-assist -> a confirmation.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): identities · callers: cap-admin.js · actions: -
 
 **PUT /api/actors/settings** · actors · cb-people · meets standard
 - does: Assignment model, default load, visibility and auto-assign rules in -> we let the owner save how work is handed out in the shop -> the saved settings (owner only).
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
-- effect: offline queueable · round trips 2 (wire 8; share cap-admin.js 2/119, core.js 2/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline queueable · round trips 2 (wire 8; share cap-admin.js 2/120, core.js 2/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): entity_actor_settings, identities · writes (derived): entity_actor_settings · callers: cap-admin.js, core.js · actions: -
 
 ### adopt (cb-operations, 2 of 2 with a description)
@@ -895,7 +895,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/assist/catalogue-sources** · assist · cb-ai · meets standard
 - does: Nothing in (public) -> we list the catalogue sources the assistant can structure -> the list that fills the source picker.
 - errors: 0 code(s) [-] · statuses 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-catsetup.js 1/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-catsetup.js 1/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): catalogue_source · writes (derived): - · callers: cap-catsetup.js · actions: -
 
 **GET /api/assist/container/:id** · assist · cb-ai · meets standard
@@ -919,7 +919,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/assist/questions** · assist · cb-ai · meets standard
 - does: Optional screen name(s) in (public) -> we read the active help questions for that screen plus the universal ones -> the list of questions and answers.
 - errors: 0 code(s) [-] · statuses 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share app.html 1/109, cap-admin.js 1/119, cap-assist.js 1/2) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share app.html 1/109, cap-admin.js 1/120, cap-assist.js 1/2) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): assist_qa · writes (derived): - · callers: app.html, cap-admin.js, cap-assist.js · actions: -
 
 **GET /api/assist/regions** · assist · cb-ai · meets standard
@@ -973,7 +973,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/assist/publish** · assist · cb-ai · meets standard
 - does: A question, an answer and screens (signed-in help desk only) -> we publish that answer to the help desk catalogue so it serves live -> the published entry, or a refusal.
 - errors: 0 code(s) [-] · statuses 401, 403, 422, 500 · money n (derived)
-- effect: offline queueable · round trips 0 (wire 0; share app.html 0/109, cap-admin.js 0/119, cap-assist.js 0/2) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline queueable · round trips 0 (wire 0; share app.html 0/109, cap-admin.js 0/120, cap-assist.js 0/2) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): entity_schemas · writes (derived): catalogue_items · callers: app.html, cap-admin.js, cap-assist.js, core.js · actions: -
 
 **PUT /api/assist/catalogue-source** · assist · cb-ai · meets standard
@@ -1271,7 +1271,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/books/status** · books · cb-accounting · meets standard
 - does: Nothing in -> we read whether the shop's books are switched on and whether its country allows them -> the switch state, walk-in grain and country verdict (owner only).
 - errors: 1 code(s) [OWNER_ONLY] · statuses 401, 403, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 6; share cap-admin.js 1/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 6; share cap-admin.js 1/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js · actions: -
 
 **GET /api/books/terms** · books · cb-accounting · meets standard
@@ -1989,13 +1989,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/catalogue-face** · catalogue-face · cb-catalogue · meets standard
 - does: Nothing in -> we read this shop's saved catalogue face -> the face and when it was saved, or null.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 4; share app.html 1/109, cap-catalogue.js 1/13, cap-catsetup.js 1/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 4; share app.html 1/109, cap-catalogue.js 1/13, cap-catsetup.js 1/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): catalogue_face · writes (derived): - · callers: app.html, cap-catalogue.js, cap-catsetup.js · actions: -
 
 **PUT /api/catalogue-face** · catalogue-face · cb-catalogue · meets standard
 - does: A whole face config in -> we check it is an object within the size limit and save it as the shop's face -> the saved face.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 413, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share app.html 0/109, cap-catsetup.js 0/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share app.html 0/109, cap-catsetup.js 0/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): catalogue_face, entity_schemas, schema_fields · writes (derived): catalogue_face · callers: app.html, cap-catsetup.js · actions: -
 
 ### channels (cb-connect, 10 of 10 with a description)
@@ -2003,13 +2003,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **DELETE /api/channels/:id** · channels · cb-connect · meets standard
 - does: A channel id of yours -> we remove that binding -> a confirmation that it is gone.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 4; share cap-admin.js 1/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 4; share cap-admin.js 1/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): channel_binding · writes (derived): channel_binding · callers: cap-admin.js · actions: -
 
 **GET /api/channels** · channels · cb-connect · meets standard
 - does: Nothing in -> we read your channels, whether each provider is set up and your bound numbers in one go -> the list for the Channels panel.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): channel_binding · writes (derived): - · callers: cap-admin.js · actions: -
 
 **GET /api/channels/outbound** · channels · cb-connect · meets standard
@@ -2021,7 +2021,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/channels** · channels · cb-connect · meets standard
 - does: A channel, an address and a label -> we bind that address to your shop, waiting for platform approval -> the new binding.
 - errors: 0 code(s) [-] · statuses 400, 401, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): channel_binding · writes (derived): - · callers: cap-admin.js · actions: -
 
 **POST /api/channels/:id/approve** · channels · cb-connect · meets standard
@@ -2033,7 +2033,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/channels/:id/auto-raise** · channels · cb-connect · meets standard
 - does: On or off for one of your channels -> we switch hands-free raising of chits for that line (a line not yet verified still raises nothing) -> the updated channel.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 4; share cap-admin.js 1/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 4; share cap-admin.js 1/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): channel_binding · writes (derived): channel_binding · callers: cap-admin.js · actions: -
 
 **POST /api/channels/:id/provider-ref** · channels · cb-connect · meets standard
@@ -2051,7 +2051,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/channels/:id/template** · channels · cb-connect · meets standard
 - does: A template name and state you were shown on Meta's approval screen -> we record it against your channel -> the updated channel.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): channel_binding · writes (derived): channel_binding · callers: cap-admin.js · actions: -
 
 **POST /api/channels/:id/template-approve** · channels · cb-connect · meets standard
@@ -2083,7 +2083,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/chits/:chit_id** · chits · cb-rail · meets standard
 - does: A chit id in -> we read your own copy with its lines, status, history and who holds it, and mark it read for you -> the full chit, with cost hidden from actors who may not see costs.
 - errors: 0 code(s) [-] · statuses 401, 404, 422, 500 · money y (derived)
-- effect: offline online-only · round trips 1 (wire 4; share app.html 1/109, authority-forms.html 1/30, cap-admin.js 1/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 4; share app.html 1/109, authority-forms.html 1/30, cap-admin.js 1/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_detail, chit_header, chit_line, chit_line_amendment, chit_line_assignment, chit_line_delivery, chit_status, identities, state_log · writes (derived): chit_reads, chit_status, state_log · callers: app.html, authority-forms.html, cap-admin.js, cap-books.js, cap-chit2.js, cap-crm-chits.js, cap-crm-record.js, cap-crm.js, cap-dispute.js, cap-messages.js, cap-quotes.js, cap-register.js, cap-worklist.js, chit-sheet.js, core.js, intake.html, rail-thread.js, screen-id.js, tasks.html, till.html · actions: -
 
 **GET /api/chits/:chit_id/catalogue-overlay** · chits · cb-rail · meets standard
@@ -2149,13 +2149,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/chits/disputes/queue** · chits · cb-rail · meets standard
 - does: Status, side, search words and paging in -> we list the disputes on your own copies across all chits, open ones by default -> a page of disputes.
 - errors: 1 code(s) [DISPUTES_NOT_SET_UP] · statuses 401, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire 6; share cap-admin.js 2/119, cap-dispute.js 2/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 6; share cap-admin.js 2/120, cap-dispute.js 2/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_disputes, chit_header, identities · writes (derived): - · callers: cap-admin.js, cap-dispute.js · actions: -
 
 **GET /api/chits/folder** · chits · cb-rail · meets standard
 - does: A view of drafts, trash or archive with search and paging in -> we list that mailbox folder of yours, drafts only your own -> a page of chits.
 - errors: 1 code(s) [FILTER_INVALID] · statuses 400, 401, 422, 500 · money y (derived)
-- effect: offline online-only · round trips 3 (wire 7; share app.html 3/109, cap-admin.js 3/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 3 (wire 7; share app.html 3/109, cap-admin.js 3/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_disputes, chit_header, chit_messages, identities · writes (derived): - · callers: app.html, cap-admin.js · actions: -
 
 **GET /api/chits/holds** · chits · cb-rail · meets standard
@@ -2167,7 +2167,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/chits/inbox** · chits · cb-rail · meets standard
 - does: Status, search, filters and paging in -> we list the chits you received that are not trashed or archived -> a page of chits.
 - errors: 1 code(s) [FILTER_INVALID] · statuses 400, 401, 422, 500 · money y (derived)
-- effect: offline online-only · round trips 2 (wire 6; share app.html 2/109, authority-forms.html 2/30, cap-admin.js 2/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 6; share app.html 2/109, authority-forms.html 2/30, cap-admin.js 2/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_disputes, chit_header, chit_messages, chit_status, identities, state_log · writes (derived): - · callers: app.html, authority-forms.html, cap-admin.js · actions: -
 
 **GET /api/chits/my-work** · chits · cb-rail · meets standard
@@ -2221,7 +2221,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/chits/sent** · chits · cb-rail · meets standard
 - does: Search words, filters and paging in -> we list the chits you sent that are not drafts, trashed or archived -> a page of chits.
 - errors: 1 code(s) [FILTER_INVALID] · statuses 400, 401, 422, 500 · money y (derived)
-- effect: offline online-only · round trips 1 (wire 5; share app.html 1/109, authority-forms.html 1/30, cap-admin.js 1/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 5; share app.html 1/109, authority-forms.html 1/30, cap-admin.js 1/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_detail, chit_disputes, chit_header, chit_status, identities, state_log · writes (derived): chit_reads, chit_status, state_log · callers: app.html, authority-forms.html, cap-admin.js, cap-bank.js, cap-connector.js, cap-crm-groups-send.js, cap-marketing.js, cap-mis.js, cap-repeat.js, rail-advice.js, screen-id.js, till.html · actions: -
 
 **GET /api/chits/trace/batches** · chits · cb-rail · meets standard
@@ -2269,7 +2269,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/chits/:chit_id/books-request** · chits · cb-rail · meets standard
 - does: A chit id in -> we mark the chit as sent to your books and signal the books screen, for a signed-in person only -> ok and the request time.
 - errors: 0 code(s) [-] · statuses 401, 403, 404, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 4; share app.html 1/109, cap-admin.js 1/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 4; share app.html 1/109, cap-admin.js 1/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_header · writes (derived): chit_header · callers: app.html, cap-admin.js · actions: -
 
 **POST /api/chits/:chit_id/costs** · chits · cb-rail · meets standard
@@ -2613,19 +2613,19 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/counters** · counters · cb-counter · meets standard
 - does: A signed-in session in -> we read your shop's till counters with who holds each and the phone assigned -> the counters, how many are free and whether you may manage them.
 - errors: 0 code(s) [-] · statuses 401, 403, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 3; share app.html 1/109, cap-admin.js 1/119, cap-settings.js 1/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 3; share app.html 1/109, cap-admin.js 1/120, cap-settings.js 1/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: app.html, cap-admin.js, cap-settings.js, screen-id.js, settings.html · actions: -
 
 **PATCH /api/counters/:id** · counters · cb-counter · meets standard
 - does: A counter id and a name in -> we rename that till counter, owner only -> ok with the new name, or 404.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-settings.js 0/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-settings.js 0/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-settings.js · actions: -
 
 **POST /api/counters** · counters · cb-counter · meets standard
 - does: A counter name in -> we make the next free till counter id for your shop, owner only, refusing when none is left -> the new counter.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 8; share cap-admin.js 1/119, cap-settings.js 1/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 8; share cap-admin.js 1/120, cap-settings.js 1/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_header, identities · writes (derived): - · callers: cap-admin.js, cap-settings.js · actions: -
 
 **POST /api/counters/:id/assign** · counters · cb-counter · meets standard
@@ -2637,13 +2637,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/counters/:id/open** · counters · cb-counter · meets standard
 - does: A counter id in -> we open that till counter for the owner and hand it a key, refusing one already open -> the open counter, or a 409 naming who holds it.
 - errors: 1 code(s) [COUNTER_HELD] · statuses 400, 401, 403, 404, 409, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 3; share cap-admin.js 1/119, cap-settings.js 1/21, screens.js 1/6) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 3; share cap-admin.js 1/120, cap-settings.js 1/22, screens.js 1/6) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-admin.js, cap-settings.js, screens.js · actions: -
 
 **POST /api/counters/:id/release** · counters · cb-counter · meets standard
 - does: A counter id in -> we close the till key held on that counter and free it, owner only -> a confirmation, or 404.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 3; share cap-admin.js 1/119, cap-settings.js 1/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 3; share cap-admin.js 1/120, cap-settings.js 1/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-admin.js, cap-settings.js · actions: -
 
 ### crm (cb-crm, 25 of 25 with a description)
@@ -2687,7 +2687,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/crm/parties/:id** · crm · cb-crm · meets standard
 - does: A party id in -> we read that party's record with its relationship totals, points and open follow-ups -> the party record, or not-your-party.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 14; share cap-books.js 1/43, cap-crm-groups-window.js 1/4, cap-crm-record.js 1/8) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 14; share cap-books.js 1/43, cap-crm-groups-window.js 1/5, cap-crm-record.js 1/8) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_disputes, chit_messages · writes (derived): - · callers: cap-books.js, cap-crm-groups-window.js, cap-crm-record.js · actions: -
 
 **GET /api/crm/parties/:id/contact-prefs** · crm · cb-crm · meets standard
@@ -2759,7 +2759,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/crm/parties/:id/interactions** · crm · cb-crm · meets standard
 - does: A party id and a call, message, visit or note in -> we check the contact rules for outbound contact and log it against that party -> the saved interaction.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 4; share cap-crm-groups-window.js 1/4, cap-crm-record.js 1/8) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 4; share cap-crm-groups-window.js 1/5, cap-crm-record.js 1/8) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_disputes, chit_messages, identities, party_contact_pref · writes (derived): party_interaction · callers: cap-crm-groups-window.js, cap-crm-record.js · actions: -
 
 **POST /api/crm/parties/:id/outcome** · crm · cb-crm · meets standard
@@ -2837,7 +2837,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/definitions** · definitions · cb-catalogue · meets standard
 - does: Optional filters in -> we list the shop's own rules (offers, tax slabs, terms) with their current version, plus the region's tax slabs -> the definitions.
 - errors: 0 code(s) [-] · statuses 400, 401, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share app.html 1/109, cap-categories.js 1/6, cap-catsetup.js 1/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share app.html 1/109, cap-categories.js 1/6, cap-catsetup.js 1/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): definition, definition_version, identities, region_layer · writes (derived): - · callers: app.html, cap-categories.js, cap-catsetup.js, core.js · actions: -
 
 **GET /api/definitions/:id** · definitions · cb-catalogue · meets standard
@@ -2849,7 +2849,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/definitions** · definitions · cb-catalogue · meets standard
 - does: A rule's kind, name and rules in -> we create the definition and its first version together, refusing a rule without its value -> the new definition.
 - errors: 0 code(s) [-] · statuses 400, 401, 409, 422, 428, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-categories.js 0/6, cap-catsetup.js 0/14, cap-definitions.js 0/17) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-categories.js 0/6, cap-catsetup.js 0/15, cap-definitions.js 0/17) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): catalogue_items, definition, definition_version · writes (derived): definition, definition_version · callers: cap-categories.js, cap-catsetup.js, cap-definitions.js, core.js · actions: -
 
 **POST /api/definitions/freeze** · definitions · cb-catalogue · meets standard
@@ -2875,7 +2875,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/entities/entitlements** · entities · cb-network · meets standard
 - does: Signed-in business -> we read its plan and work out each quota and what its rules allow -> the plan, the quota states and the allowed envelope.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire 5; share cap-settings.js 2/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 5; share cap-settings.js 2/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-settings.js · actions: -
 
 **GET /api/entities/header** · entities · cb-network · meets standard
@@ -2887,13 +2887,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/entities/me** · entities · cb-network · meets standard
 - does: Signed-in caller -> we read its own profile, settings and identity details -> the caller's own business record.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 500 · money n (derived)
-- effect: offline online-only · round trips 7 (wire 2; share app.html 7/109, avatar.js 7/8, cap-admin.js 7/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 7 (wire 2; share app.html 7/109, avatar.js 7/8, cap-admin.js 7/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): identities · callers: app.html, avatar.js, cap-admin.js, cap-country.js, cap-finance-returns.js, cap-print.js, cap-shop.js, cap-workforce.js, catalogue.html, till.html · actions: -
 
 **GET /api/entities/me/can-see-costs** · entities · cb-network · meets standard
 - does: Signed-in caller -> we check whether it may see cost prices and set rates -> yes or no for costs, whether it is the owner, and whether it may set a rate.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-catalogue.js 0/13, cap-catsetup.js 0/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-catalogue.js 0/13, cap-catsetup.js 0/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-catalogue.js, cap-catsetup.js · actions: -
 
 **GET /api/entities/mis** · entities · cb-network · meets standard
@@ -2905,7 +2905,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/entities/policy** · entities · cb-network · meets standard
 - does: Signed-in business -> we read its policy switches with the wording for its country and who may change each -> the flags, the schema and what the caller may do.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/119, cap-catsetup.js 1/14, cap-country.js 1/13) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 3; share cap-admin.js 2/120, cap-catsetup.js 2/15, cap-country.js 2/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js, cap-catsetup.js, cap-country.js, cap-crm-groups-window.js, cap-settings.js · actions: -
 
 **GET /api/entities/populations** · entities · cb-network · meets standard
@@ -2917,7 +2917,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/entities/routing** · entities · cb-network · meets standard
 - does: Signed-in business -> we read where each kind of work is routed, plus its folders, people and teams to choose from -> the routing rows and the choices.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire 8; share cap-admin.js 2/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 8; share cap-admin.js 2/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): cb_entity, entity_work_routing, folder, identities · writes (derived): - · callers: cap-admin.js · actions: -
 
 **GET /api/entities/routing/preview** · entities · cb-network · meets standard
@@ -2947,7 +2947,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/entities/usage** · entities · cb-network · meets standard
 - does: Signed-in business with an optional number of days -> we read its usage per day from the ledger -> the usage totals and the daily rows.
 - errors: 0 code(s) [-] · statuses 400, 401, 500 · money y (derived)
-- effect: offline online-only · round trips 1 (wire 6; share cap-admin.js 1/119, cap-settings.js 1/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 6; share cap-admin.js 1/120, cap-settings.js 1/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): usage_ledger · writes (derived): - · callers: cap-admin.js, cap-settings.js · actions: -
 
 **PATCH /api/entities/:id/erase** · entities · cb-network · meets standard
@@ -2959,7 +2959,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **PATCH /api/entities/me/exposure** · entities · cb-network · meets standard
 - does: Switches for what is shown to customers (signed-in) -> we merge the known yes or no keys into the business defaults -> the saved switches.
 - errors: 0 code(s) [-] · statuses 400, 401, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): identities · callers: cap-admin.js · actions: -
 
 **PATCH /api/entities/me/prefs/:kind** · entities · cb-network · meets standard
@@ -2971,13 +2971,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **PATCH /api/entities/policy** · entities · cb-network · meets standard
 - does: Policy switches to change (signed-in, owner only for the owner-held ones) -> we merge them into the business policy -> the flags now in force, or a refusal.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/119, cap-catsetup.js 1/14, cap-country.js 1/13) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/120, cap-catsetup.js 1/15, cap-country.js 1/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): population · writes (derived): identities, population · callers: cap-admin.js, cap-catsetup.js, cap-country.js, cap-crm-groups-window.js, cap-settings.js · actions: -
 
 **PATCH /api/entities/profile** · entities · cb-network · meets standard
 - does: Shop details to change (owner or an editor, and only the owner may change the tax number) -> we validate and save them, saying which rule failed -> the saved profile.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 409, 422, 500 · money n (derived)
-- effect: offline queueable · round trips 1 (wire 1; share app.html 1/109, cap-admin.js 1/119, cap-country.js 1/13) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline queueable · round trips 1 (wire 1; share app.html 1/109, cap-admin.js 1/120, cap-country.js 1/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): entity_schemas, identities · callers: app.html, cap-admin.js, cap-country.js, cap-network.js, cap-shop.js, core.js · actions: -
 
 **POST /api/entities/me/preview-token** · entities · cb-network · meets standard
@@ -3013,7 +3013,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **PUT /api/entities/routing** · entities · cb-network · meets standard
 - does: A work kind with a folder, person and team, or empty to clear (signed-in) -> we save where that kind of work goes -> an ok with the kind, or a refusal.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 409, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): folder, identities · writes (derived): entity_work_routing · callers: cap-admin.js · actions: -
 
 ### events (cb-rail, 3 of 3 with a description)
@@ -3171,13 +3171,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/folders/messages** · folders · cb-rail · meets standard
 - does: Optional all or count flag in -> we read the message threads on your chits, an actor only those about their own work -> a page of messages, or just the unread count.
 - errors: 0 code(s) [-] · statuses 401, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 4; share cap-admin.js 1/119, cap-messages.js 1/4) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 4; share cap-admin.js 1/120, cap-messages.js 1/4) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_header, chit_line, chit_line_assignment, chit_messages, chit_status, journal_entry, review_mark · writes (derived): - · callers: cap-admin.js, cap-messages.js · actions: -
 
 **GET /api/folders/mis** · folders · cb-rail · meets standard
 - does: An optional since-date in -> we measure the chits you received and sent from that date, overdue by the rail's one rule -> the MIS figures for both sides.
 - errors: 0 code(s) [-] · statuses 400, 401, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire 5; share cap-admin.js 2/119, cap-mis.js 2/3) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 5; share cap-admin.js 2/120, cap-mis.js 2/3) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js, cap-mis.js · actions: -
 
 **GET /api/folders/reconcile** · folders · cb-rail · meets standard
@@ -3331,7 +3331,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/governance/country-setup** · governance · cb-settings · meets standard
 - does: Nothing in -> we read your shop's country, currency, financial year start and whether setup is done -> the country profile.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire 7; share cap-bank-sheet.js 2/7, cap-country.js 2/13) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 7; share cap-bank-sheet.js 2/7, cap-country.js 2/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-bank-sheet.js, cap-country.js · actions: -
 
 **GET /api/governance/entities/:id** · governance · cb-settings · meets standard
@@ -3361,7 +3361,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/governance/profile** · governance · cb-settings · meets standard
 - does: Nothing in -> we read your trade profile: mode, markets, sectors, adopted certificates and the vault -> the profile.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 4 (wire 10; share app.html 4/109, cap-admin.js 4/119, cap-print.js 4/17) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 4 (wire 10; share app.html 4/109, cap-admin.js 4/120, cap-print.js 4/17) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: app.html, cap-admin.js, cap-print.js, cap-readiness.js, cap-shop.js · actions: -
 
 **GET /api/governance/profile/path** · governance · cb-settings · meets standard
@@ -3379,7 +3379,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/governance/readiness** · governance · cb-settings · meets standard
 - does: Optional destination, vertical and origin in -> we check your trade standards, for that destination if given, with guidance per gap -> your readiness and what you may do.
 - errors: 0 code(s) [-] · statuses 401, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 10 (wire 22; share cap-admin.js 10/119, cap-definitions.js 10/17, cap-readiness.js 10/25) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 10 (wire 22; share cap-admin.js 10/120, cap-definitions.js 10/17, cap-readiness.js 10/25) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-admin.js, cap-definitions.js, cap-readiness.js · actions: -
 
 **GET /api/governance/readiness/:bridge_id** · governance · cb-settings · meets standard
@@ -3469,13 +3469,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **PUT /api/governance/country-setup** · governance · cb-settings · meets standard
 - does: Country, currency and year start in -> we let the owner save the shop's country setup and refresh the books switches -> the saved profile (owner only).
 - errors: 1 code(s) [OWNER_ONLY] · statuses 401, 403, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 3; share cap-country.js 1/13) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 3; share cap-country.js 1/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): entity_governance, identities · callers: cap-country.js · actions: -
 
 **PUT /api/governance/profile** · governance · cb-settings · meets standard
 - does: Trade mode, markets, sectors and supplier details in -> we save your trade profile and tell open screens it changed -> the saved profile (owner or editor).
 - errors: 0 code(s) [-] · statuses 401, 403, 422, 500 · money n (derived)
-- effect: offline queueable · round trips 5 (wire 14; share cap-admin.js 5/119, cap-readiness.js 5/25, core.js 5/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline queueable · round trips 5 (wire 14; share cap-admin.js 5/120, cap-readiness.js 5/25, core.js 5/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js, cap-readiness.js, core.js · actions: -
 
 **PUT /api/governance/profile/vault** · governance · cb-settings · meets standard
@@ -3523,7 +3523,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/integrations/catalogue** · integrations · cb-connect · meets standard
 - does: Optionally signed in, with the shop country -> we list the connectors available for that country with download links -> the connector catalogue.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 0; share cap-admin.js 1/119, cap-settings.js 1/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 0; share cap-admin.js 1/120, cap-settings.js 1/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-admin.js, cap-settings.js · actions: -
 
 **GET /api/integrations/docs/:id** · integrations · cb-connect · meets standard
@@ -3535,7 +3535,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/integrations/download/:id** · integrations · cb-connect · meets standard
 - does: A connector id in the address, optionally signed in -> we pack that connector, with the shop key when signed in -> the connector kit file, or a refusal if not allowed here.
 - errors: 1 code(s) [NOT_FOUND] · statuses 401, 404, 409, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire null; share cap-settings.js 2/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire null; share cap-settings.js 2/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-settings.js · actions: -
 
 **GET /api/integrations/kit** · integrations · cb-connect · meets standard
@@ -3553,19 +3553,19 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/integrations/profile-map** · integrations · cb-connect · meets standard
 - does: Signed-in shop -> we read its profile and show what we look for, where each piece can come from and how far it is trusted -> the profile map.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire 5; share cap-admin.js 2/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 5; share cap-admin.js 2/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-admin.js · actions: -
 
 **GET /api/integrations/reconcile** · integrations · cb-connect · meets standard
 - does: Signed-in shop with an optional number of days -> we check each order for an answer from the books system -> one row per order with its state and the counts.
 - errors: 0 code(s) [-] · statuses 401, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 3 (wire 6; share cap-admin.js 3/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 3 (wire 6; share cap-admin.js 3/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-admin.js · actions: -
 
 **GET /api/integrations/status** · integrations · cb-connect · meets standard
 - does: Signed-in shop with an optional page -> we read its connectors and when each was last seen -> a page of connector status.
 - errors: 0 code(s) [-] · statuses 401, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/119, cap-settings.js 1/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/120, cap-settings.js 1/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js, cap-settings.js · actions: -
 
 **GET /api/integrations/stock/:handle** · integrations · cb-connect · meets standard
@@ -3577,13 +3577,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/integrations/streams** · integrations · cb-connect · meets standard
 - does: Signed-in shop -> we read which data streams exist, which system owns each, and its connectors -> the streams, their owners and connectors.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire 2; share cap-admin.js 2/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 2; share cap-admin.js 2/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js · actions: -
 
 **POST /api/integrations/:actor_id/approve** · integrations · cb-connect · meets standard
 - does: A connector id in the address (signed-in owner, never a key) -> we approve its enrolment so it may connect -> the enrolment now approved.
 - errors: 4 code(s) [CONNECTOR_HAS_NO_KEY, KEY_CANNOT_DECIDE, NOT_FOUND, OWNER_ONLY] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/119, cap-settings.js 1/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/120, cap-settings.js 1/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): identities · callers: cap-admin.js, cap-settings.js · actions: -
 
 **POST /api/integrations/ask/:handle/stock** · integrations · cb-connect · meets standard
@@ -3601,7 +3601,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/integrations/books/skip** · integrations · cb-connect · meets standard
 - does: A chit id and on or off (signed-in person, never a key) -> we mark that order as not meant for the books, or lift it, with who and when -> a skipped true or false.
 - errors: 2 code(s) [KEY_CANNOT_DECIDE, NOT_FOUND] · statuses 400, 401, 403, 404, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): chit_header · callers: cap-admin.js · actions: -
 
 **POST /api/integrations/heartbeat** · integrations · cb-connect · meets standard
@@ -3619,7 +3619,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **PUT /api/integrations/streams** · integrations · cb-connect · meets standard
 - does: Which system owns each data stream (signed-in person, never a key) -> we save those owners for the shop -> the streams as saved.
 - errors: 4 code(s) [INTEGRATION_BAD_REQUEST, KEY_CANNOT_DECIDE, NO_STREAM_NAMED, STREAM_OWNER_UNKNOWN] · statuses 400, 401, 403, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): identities · callers: cap-admin.js · actions: -
 
 ### invoice (cb-accounting, 2 of 2 with a description)
@@ -3641,19 +3641,19 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **DELETE /api/keys/:jti** · keys · cb-security · meets standard
 - does: A key id in -> we revoke that key -> confirmation (owner only, signed-in session).
 - errors: 2 code(s) [KEY_CANNOT_MANAGE_KEYS, KEY_NOT_FOUND] · statuses 401, 403, 404, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 3; share cap-admin.js 1/119, cap-settings.js 1/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 3; share cap-admin.js 1/120, cap-settings.js 1/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): identities · callers: cap-admin.js, cap-settings.js · actions: -
 
 **GET /api/keys** · keys · cb-security · meets standard
 - does: Nothing in -> we list this shop's API keys and the kinds this login may make -> the keys and whether revoking is allowed (signed-in session only, not a key).
 - errors: 1 code(s) [KEY_CANNOT_MANAGE_KEYS] · statuses 401, 403, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire null; share cap-admin.js 1/119, cap-settings.js 1/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire null; share cap-admin.js 1/120, cap-settings.js 1/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): identities · callers: cap-admin.js, cap-settings.js · actions: -
 
 **POST /api/keys** · keys · cb-security · meets standard
 - does: A key name, scopes and days in -> we make an API key and show it once -> the key (owner only, signed-in session).
 - errors: 3 code(s) [INVALID_KEY_REQUEST, KEY_CANNOT_MANAGE_KEYS, NOT_PLATFORM] · statuses 400, 401, 403, 500 · money n (derived)
-- effect: offline online-only · round trips 3 (wire null; share app.html 3/109, cap-admin.js 3/119, cap-settings.js 3/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 3 (wire null; share app.html 3/109, cap-admin.js 3/120, cap-settings.js 3/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): identities · callers: app.html, cap-admin.js, cap-settings.js · actions: -
 
 ### kyb (cb-compliance, 5 of 5 with a description)
@@ -3769,37 +3769,37 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/network/connections** · network · cb-network · meets standard
 - does: Two sides of a connection (signed-in) -> we raise a connection request between those businesses -> the new connection.
 - errors: 0 code(s) [-] · statuses 400, 401, 500, 503 · money n (derived)
-- effect: offline online-only · round trips 3 (wire null; share cap-admin.js 3/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 3 (wire null; share cap-admin.js 3/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js · actions: -
 
 **POST /api/network/connections/:id/approve** · network · cb-network · meets standard
 - does: A connection id in the address (business owner only) -> we approve that requested connection -> the connection now live.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 500, 503 · money n (derived)
-- effect: offline queueable · round trips 3 (wire null; share cap-admin.js 3/119, core.js 3/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline queueable · round trips 3 (wire null; share cap-admin.js 3/120, core.js 3/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js, core.js · actions: -
 
 **POST /api/network/connections/:id/decline** · network · cb-network · meets standard
 - does: A connection id in the address (business owner only) -> we decline that requested connection -> the connection as declined.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 500, 503 · money n (derived)
-- effect: offline queueable · round trips 3 (wire null; share cap-admin.js 3/119, core.js 3/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline queueable · round trips 3 (wire null; share cap-admin.js 3/120, core.js 3/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js, core.js · actions: -
 
 **POST /api/network/connections/:id/disconnect** · network · cb-network · meets standard
 - does: A connection id in the address (business owner only) -> we end that connection -> the connection as ended.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 500, 503 · money n (derived)
-- effect: offline queueable · round trips 3 (wire null; share cap-admin.js 3/119, core.js 3/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline queueable · round trips 3 (wire null; share cap-admin.js 3/120, core.js 3/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js, core.js · actions: -
 
 **POST /api/network/connections/:id/resume** · network · cb-network · meets standard
 - does: A connection id in the address (business owner only) -> we turn a suspended connection back on -> the connection as active.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 500, 503 · money n (derived)
-- effect: offline queueable · round trips 3 (wire null; share cap-admin.js 3/119, core.js 3/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline queueable · round trips 3 (wire null; share cap-admin.js 3/120, core.js 3/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js, core.js · actions: -
 
 **POST /api/network/connections/:id/suspend** · network · cb-network · meets standard
 - does: A connection id in the address (business owner only) -> we pause that connection without ending it -> the connection as suspended.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 500, 503 · money n (derived)
-- effect: offline queueable · round trips 3 (wire null; share cap-admin.js 3/119, core.js 3/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline queueable · round trips 3 (wire null; share cap-admin.js 3/120, core.js 3/57) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js, core.js · actions: -
 
 **POST /api/network/entities** · network · cb-network · meets standard
@@ -3875,49 +3875,49 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/network-offers** · network-offers · cb-network · meets standard
 - does: Signed-in session (not a key) -> we read the offers the brand made, the ones its stores received and what was released -> both halves of the offers screen.
 - errors: 1 code(s) [SESSION_ONLY] · statuses 401, 403, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/119, network-app.js 1/11) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/120, network-app.js 1/11) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js, network-app.js · actions: -
 
 **POST /api/network-offers/:id/choice** · network-offers · cb-network · meets standard
 - does: An offer id and in or out (signed-in session, not a key) -> we record whether this store takes that brand offer -> the store's choice.
 - errors: 3 code(s) [NOT_FOUND, OFFER_UNKNOWN, SESSION_ONLY] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 4 (wire 14; share cap-admin.js 4/119, network-app.js 4/11) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 4 (wire 14; share cap-admin.js 4/120, network-app.js 4/11) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js, network-app.js · actions: -
 
 **POST /api/network-offers/:id/release** · network-offers · cb-network · meets standard
 - does: An offer id (brand owner) -> we release that live offer to the stores that may take it -> the offer now released, or a refusal.
 - errors: 4 code(s) [NOT_FOUND, OFFER_ENDS_BEFORE_START, OFFER_NOT_LIVE, SESSION_ONLY] · statuses 400, 401, 403, 404, 409, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 4; share cap-admin.js 1/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 4; share cap-admin.js 1/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): definition, identities · writes (derived): - · callers: cap-admin.js · actions: -
 
 **POST /api/network-offers/:id/withdraw** · network-offers · cb-network · meets standard
 - does: An offer id (brand owner) -> we withdraw that offer from its stores -> the offer now withdrawn, or a refusal.
 - errors: 3 code(s) [NOT_FOUND, OFFER_NOT_RELEASED, SESSION_ONLY] · statuses 400, 401, 403, 404, 409, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 4; share cap-admin.js 1/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 4; share cap-admin.js 1/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): definition, identities · writes (derived): - · callers: cap-admin.js · actions: -
 
 **POST /api/network-offers/catalogue/cancel** · network-offers · cb-network · meets standard
 - does: A catalogue source key (brand owner) -> we cancel that catalogue offer to the network -> the result.
 - errors: 1 code(s) [SESSION_ONLY] · statuses 401, 403, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): catalogue_adoption · callers: cap-admin.js · actions: -
 
 **POST /api/network-offers/catalogue/price** · network-offers · cb-network · meets standard
 - does: A source key, item name and prices (brand owner) -> we record the brand price answer for that catalogue item -> the saved answer.
 - errors: 1 code(s) [SESSION_ONLY] · statuses 401, 403, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): catalogue_adoption · callers: cap-admin.js · actions: -
 
 **POST /api/network-offers/catalogue/publish** · network-offers · cb-network · meets standard
 - does: A source key with items to add (brand owner) -> we publish that catalogue to its network stores -> the published result.
 - errors: 1 code(s) [SESSION_ONLY] · statuses 400, 401, 403, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-admin.js 1/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): catalogue_adoption · writes (derived): catalogue_adoption · callers: cap-admin.js · actions: -
 
 **PUT /api/network-offers/policy** · network-offers · cb-network · meets standard
 - does: A policy of opt_in or opt_out (brand owner) -> we save how its offers reach the stores by default -> the saved policy.
 - errors: 2 code(s) [POLICY_NOT_VALID, SESSION_ONLY] · statuses 400, 401, 403, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js · actions: -
 
 ### notifications (cb-rail, 3 of 3 with a description)
@@ -4089,7 +4089,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/products/starter-columns** · products · cb-catalogue · meets standard
 - does: Optionally a trade -> we read the standard column sets we offer for each trade -> the trades, or the starter columns for the one asked.
 - errors: 0 code(s) [-] · statuses 400, 401, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share app.html 0/109, cap-catsetup.js 0/14, catalogue-lines.js 0/46) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share app.html 0/109, cap-catsetup.js 0/15, catalogue-lines.js 0/46) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: app.html, cap-catsetup.js, catalogue-lines.js · actions: -
 
 **GET /api/products/template** · products · cb-catalogue · meets standard
@@ -4173,7 +4173,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/products/starter-columns** · products · cb-catalogue · meets standard
 - does: A trade in -> we add that trade's standard columns to the shop's catalogue, keeping every column already in use -> a summary of the columns created.
 - errors: 0 code(s) [-] · statuses 400, 401, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share app.html 0/109, cap-catsetup.js 0/14, catalogue-lines.js 0/46) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share app.html 0/109, cap-catsetup.js 0/15, catalogue-lines.js 0/46) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): schema_fields · writes (derived): - · callers: app.html, cap-catsetup.js, catalogue-lines.js · actions: -
 
 **POST /api/products/status/bulk** · products · cb-catalogue · meets standard
@@ -4291,7 +4291,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/relationships/suppliers** · relationships · cb-crm · meets standard
 - does: Nothing but the signed-in shop -> we list its suppliers with what each publicly shares and whether they have a catalogue -> the suppliers.
 - errors: 0 code(s) [-] · statuses 400, 401, 500 · money y (derived)
-- effect: offline online-only · round trips 4 (wire 10; share app.html 4/109, cap-admin.js 4/119, cap-chit2.js 4/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 4 (wire 10; share app.html 4/109, cap-admin.js 4/120, cap-chit2.js 4/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities, installation, supplier_list · writes (derived): - · callers: app.html, cap-admin.js, cap-chit2.js, cap-suppliers.js · actions: -
 
 **GET /api/relationships/suppliers/:supplier_entity_id/catalogue** · relationships · cb-crm · meets standard
@@ -4427,25 +4427,25 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **DELETE /api/schemas/fields/:field_key** · schemas · cb-capability · meets standard
 - does: A column key in -> we remove that column only while no product holds a value in it, leaving product data alone -> the removed column, or a conflict with the count.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 409, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-catsetup.js 1/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-catsetup.js 1/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): catalogue_items, entity_schemas, schema_fields · writes (derived): schema_fields · callers: cap-catsetup.js · actions: -
 
 **GET /api/schemas/fields** · schemas · cb-capability · meets standard
 - does: The signed-in shop asks for its catalogue columns -> we read them with how many products use each -> the column list.
 - errors: 0 code(s) [-] · statuses 401, 500 · money n (derived)
-- effect: offline online-only · round trips 5 (wire 6; share app.html 5/109, cap-catalogue.js 5/13, cap-catsetup.js 5/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 5 (wire 6; share app.html 5/109, cap-catalogue.js 5/13, cap-catsetup.js 5/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): entity_schemas, schema_fields · writes (derived): - · callers: app.html, cap-catalogue.js, cap-catsetup.js · actions: -
 
 **PATCH /api/schemas/fields/:field_key** · schemas · cb-capability · meets standard
 - does: A column key and a new label, type, unit or required flag -> we change the column, refusing a type change once products hold values -> the saved column.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 409, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-catsetup.js 1/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-catsetup.js 1/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): catalogue_items, entity_schemas, schema_fields · writes (derived): schema_fields · callers: cap-catsetup.js · actions: -
 
 **PATCH /api/schemas/fields/order** · schemas · cb-capability · meets standard
 - does: Column keys in their new order -> we save the order, keeping unnamed columns where they were -> the new column order.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-catsetup.js 0/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-catsetup.js 0/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): catalogue_items, entity_schemas, schema_fields · writes (derived): schema_fields · callers: cap-catsetup.js · actions: -
 
 **PATCH /api/schemas/visibility** · schemas · cb-capability · meets standard
@@ -4541,13 +4541,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/signin/devices** · signin · cb-security · meets standard
 - does: Nothing in -> we list every device signed in to the shop with who used it and how many live sessions it holds -> the device list (owner only).
 - errors: 0 code(s) [-] · statuses 401, 403, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-settings.js 1/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-settings.js 1/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-settings.js · actions: -
 
 **GET /api/signin/sessions** · signin · cb-security · meets standard
 - does: Nothing in -> we list your own live sign-ins across devices, marking this one, and whether you may see all devices -> your sessions.
 - errors: 0 code(s) [-] · statuses 401, 403, 500 · money n (derived)
-- effect: offline online-only · round trips 1 (wire 1; share cap-settings.js 1/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 1 (wire 1; share cap-settings.js 1/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-settings.js · actions: -
 
 **POST /api/signin/ask** · signin · cb-security · meets standard
@@ -4577,7 +4577,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/signin/sessions/revoke** · signin · cb-security · meets standard
 - does: A session id or a device id in -> we end that sign-in, your own or anyone's if you are the owner, or a whole device (owner only) -> a confirmation.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-settings.js 0/21) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-settings.js 0/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: cap-settings.js · actions: -
 
 **POST /api/signin/verify** · signin · cb-security · meets standard
@@ -4705,31 +4705,31 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **GET /api/tax/gstr** · tax · cb-accounting · meets standard
 - does: Signed-in shop with a month and form gstr1 or gstr3b -> we build the return from its ledger and refuse a short month -> the offline filing JSON, to validate before filing.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire 5; share cap-admin.js 2/119, helpers.js 2/2) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 5; share cap-admin.js 2/120, helpers.js 2/2) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities, journal_entry · writes (derived): - · callers: cap-admin.js, helpers.js · actions: -
 
 **GET /api/tax/invoice/:chit_id** · tax · cb-accounting · meets standard
 - does: A chit id in the address (signed-in) -> we read the tax invoice block of the caller's own copy, hiding purchases from a cost-blind assistant -> the invoice, or not found.
 - errors: 1 code(s) [NOT_FOUND] · statuses 401, 404, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire null; share cap-admin.js 2/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire null; share cap-admin.js 2/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js · actions: -
 
 **GET /api/tax/ledger** · tax · cb-accounting · meets standard
 - does: Signed-in shop with a month -> we total output tax, input credit and the net for that month with the rows behind them -> the monthly tax ledger.
 - errors: 0 code(s) [-] · statuses 400, 401, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 2 (wire 5; share cap-admin.js 2/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 2 (wire 5; share cap-admin.js 2/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-admin.js · actions: -
 
 **POST /api/tax/compute** · tax · cb-accounting · meets standard
 - does: Lines with items, quantities and prices (signed-in, tax scope) -> we work out the tax on each line from the shop's catalogue and country -> the tax per line and the totals.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 409, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 0 (wire 0; share cap-admin.js 0/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): catalogue_items · writes (derived): - · callers: cap-admin.js · actions: -
 
 **POST /api/tax/rate** · tax · cb-accounting · meets standard
 - does: Lines naming items (signed-in, tax scope) -> we look up the tax rate that applies to each, with no quantity or price needed -> the rate per line.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 422, 500 · money n (derived)
-- effect: offline online-only · round trips 6 (wire null; share cap-admin.js 6/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 6 (wire null; share cap-admin.js 6/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): catalogue_items · writes (derived): - · callers: cap-admin.js · actions: -
 
 ### testing (cb-qa, 33 of 33 with a description)

@@ -641,7 +641,7 @@
     "trips": 1,
     "wire": 4,
     "screens": [
-     "cap-admin.js 1/119"
+     "cap-admin.js 1/120"
     ]
    },
    "measured": {
@@ -2293,8 +2293,8 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-admin.js 1/119",
-     "cap-settings.js 1/21"
+     "cap-admin.js 1/120",
+     "cap-settings.js 1/22"
     ]
    },
    "measured": {
@@ -3239,7 +3239,7 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-catsetup.js 1/14"
+     "cap-catsetup.js 1/15"
     ]
    },
    "measured": {
@@ -3509,7 +3509,7 @@
     "wire": 5,
     "screens": [
      "app.html 2/109",
-     "cap-admin.js 2/119",
+     "cap-admin.js 2/120",
      "cap-chit2.js 2/15",
      "cap-workforce.js 2/20",
      "cap-worklist.js 2/12",
@@ -4018,7 +4018,7 @@
     "trips": 2,
     "wire": 8,
     "screens": [
-     "cap-admin.js 2/119"
+     "cap-admin.js 2/120"
     ]
    },
    "measured": {
@@ -4534,7 +4534,7 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-catsetup.js 1/14"
+     "cap-catsetup.js 1/15"
     ]
    },
    "measured": {
@@ -5041,7 +5041,7 @@
     "wire": 1,
     "screens": [
      "app.html 1/109",
-     "cap-admin.js 1/119",
+     "cap-admin.js 1/120",
      "cap-assist.js 1/2"
     ]
    },
@@ -12701,7 +12701,7 @@
     "trips": 1,
     "wire": 6,
     "screens": [
-     "cap-admin.js 1/119"
+     "cap-admin.js 1/120"
     ]
    },
    "measured": {
@@ -14012,7 +14012,7 @@
     "screens": [
      "app.html 1/109",
      "cap-catalogue.js 1/13",
-     "cap-catsetup.js 1/14"
+     "cap-catsetup.js 1/15"
     ]
    },
    "measured": {
@@ -15293,7 +15293,7 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-admin.js 1/119"
+     "cap-admin.js 1/120"
     ]
    },
    "measured": {
@@ -15588,7 +15588,7 @@
     "screens": [
      "app.html 1/109",
      "authority-forms.html 1/30",
-     "cap-admin.js 1/119",
+     "cap-admin.js 1/120",
      "cap-books.js 1/43",
      "cap-chit2.js 1/15",
      "cap-crm-chits.js 1/3",
@@ -17078,7 +17078,7 @@
     "trips": 2,
     "wire": 6,
     "screens": [
-     "cap-admin.js 2/119",
+     "cap-admin.js 2/120",
      "cap-dispute.js 2/5"
     ]
    },
@@ -17217,7 +17217,7 @@
     "wire": 7,
     "screens": [
      "app.html 3/109",
-     "cap-admin.js 3/119"
+     "cap-admin.js 3/120"
     ]
    },
    "measured": {
@@ -17485,7 +17485,7 @@
     "screens": [
      "app.html 2/109",
      "authority-forms.html 2/30",
-     "cap-admin.js 2/119"
+     "cap-admin.js 2/120"
     ]
    },
    "measured": {
@@ -18671,7 +18671,7 @@
     "screens": [
      "app.html 1/109",
      "authority-forms.html 1/30",
-     "cap-admin.js 1/119",
+     "cap-admin.js 1/120",
      "cap-bank.js 1/8",
      "cap-connector.js 1/11",
      "cap-crm-groups-send.js 1/1",
@@ -20003,8 +20003,8 @@
     "wire": 3,
     "screens": [
      "app.html 1/109",
-     "cap-admin.js 1/119",
-     "cap-settings.js 1/21",
+     "cap-admin.js 1/120",
+     "cap-settings.js 1/22",
      "screen-id.js 1/5",
      "settings.html 1/1"
     ]
@@ -20536,7 +20536,7 @@
     "wire": 14,
     "screens": [
      "cap-books.js 1/43",
-     "cap-crm-groups-window.js 1/4",
+     "cap-crm-groups-window.js 1/5",
      "cap-crm-record.js 1/8"
     ]
    },
@@ -21342,7 +21342,7 @@
     "screens": [
      "app.html 1/109",
      "cap-categories.js 1/6",
-     "cap-catsetup.js 1/14",
+     "cap-catsetup.js 1/15",
      "core.js 1/57"
     ]
    },
@@ -21732,7 +21732,7 @@
     "trips": 2,
     "wire": 5,
     "screens": [
-     "cap-settings.js 2/21"
+     "cap-settings.js 2/22"
     ]
    },
    "measured": {
@@ -22001,8 +22001,8 @@
     "screens": [
      "app.html 7/109",
      "avatar.js 7/8",
-     "cap-admin.js 7/119",
-     "cap-country.js 7/13",
+     "cap-admin.js 7/120",
+     "cap-country.js 7/14",
      "cap-finance-returns.js 7/7",
      "cap-print.js 7/17",
      "cap-shop.js 7/18",
@@ -22137,7 +22137,7 @@
     "wire": 0,
     "screens": [
      "cap-catalogue.js 0/13",
-     "cap-catsetup.js 0/14"
+     "cap-catsetup.js 0/15"
     ]
    },
    "measured": {
@@ -22288,7 +22288,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 358,
-   "hash": "0485b6f18b7c36fc",
+   "hash": "483ef13c4056a125",
    "does": "Signed-in business -> we read its policy switches with the wording for its country and who may change each -> the flags, the schema and what the caller may do.",
    "errors": {
     "count": 0,
@@ -22383,7 +22383,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-08 PR#996 head 2e2b116c: the builder had typed a cb-api line on this row; re-read by cb-api: additive optional asked map {flag: bool}, closed in api-output-shapes, 13 columns pass",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-08 PR#996 head 2e2b116c: the builder had typed a cb-api line on this row; re-read by cb-api: additive optional asked map {flag: bool}, closed in api-output-shapes, 13 columns pass ; RE-SIGN 2026-12-21 PR#2033 head 106834423 + cb-api fix (lane api-sign-2033, independent, not the builder; PPL-59): diff read. ONE additive OPTIONAL key pay {accounts[{role,code,name}],pack_version} in the closed shape (api-output-shapes.json properties, the contract's extra properties, never in required), added by lib/pay-settings.addTo ONLY for the owner asking ?with=pay (staff seat or plain read: answer unchanged, nothing read), no staff name or amount in it, no new status or code, FIELDS rows for the key and the flag present. query: [with] was NOT kept in the contract: declaring it makes schema_in, missing_input_answer and error_tests apply (a validation chain and a 400 test) which would change behaviour, so the param is a known doc gap (summary names it); a bad with simply returns the plain answer. Round-trips: the one budget row per route now says 2 trips (owner with=pay: the policy read plus one readBatch); accepted for the plain read too, as the row cannot be per query; follow-up: fold pay read into the policy read if the plain ceiling matters. Hash from the CI register after this commit. 13 machine columns to be shown by CI api-standard",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -22396,14 +22396,14 @@
    ],
    "offline": "online-only",
    "round_trips": {
-    "trips": 1,
-    "wire": 1,
+    "trips": 2,
+    "wire": 3,
     "screens": [
-     "cap-admin.js 1/119",
-     "cap-catsetup.js 1/14",
-     "cap-country.js 1/13",
-     "cap-crm-groups-window.js 1/4",
-     "cap-settings.js 1/21"
+     "cap-admin.js 2/120",
+     "cap-catsetup.js 2/15",
+     "cap-country.js 2/14",
+     "cap-crm-groups-window.js 2/5",
+     "cap-settings.js 2/22"
     ]
    },
    "measured": {
@@ -22665,7 +22665,7 @@
     "trips": 2,
     "wire": 8,
     "screens": [
-     "cap-admin.js 2/119"
+     "cap-admin.js 2/120"
     ]
    },
    "measured": {
@@ -23304,8 +23304,8 @@
     "trips": 1,
     "wire": 6,
     "screens": [
-     "cap-admin.js 1/119",
-     "cap-settings.js 1/21"
+     "cap-admin.js 1/120",
+     "cap-settings.js 1/22"
     ]
    },
    "measured": {
@@ -25134,7 +25134,7 @@
     "trips": 1,
     "wire": 4,
     "screens": [
-     "cap-admin.js 1/119",
+     "cap-admin.js 1/120",
      "cap-messages.js 1/4"
     ]
    },
@@ -25265,7 +25265,7 @@
     "trips": 2,
     "wire": 5,
     "screens": [
-     "cap-admin.js 2/119",
+     "cap-admin.js 2/120",
      "cap-mis.js 2/3"
     ]
    },
@@ -26907,7 +26907,7 @@
     "wire": 7,
     "screens": [
      "cap-bank-sheet.js 2/7",
-     "cap-country.js 2/13"
+     "cap-country.js 2/14"
     ]
    },
    "measured": {
@@ -27547,7 +27547,7 @@
     "wire": 10,
     "screens": [
      "app.html 4/109",
-     "cap-admin.js 4/119",
+     "cap-admin.js 4/120",
      "cap-print.js 4/17",
      "cap-readiness.js 4/25",
      "cap-shop.js 4/18"
@@ -27923,7 +27923,7 @@
     "trips": 10,
     "wire": 22,
     "screens": [
-     "cap-admin.js 10/119",
+     "cap-admin.js 10/120",
      "cap-definitions.js 10/17",
      "cap-readiness.js 10/25"
     ]
@@ -28822,8 +28822,8 @@
     "trips": 1,
     "wire": 0,
     "screens": [
-     "cap-admin.js 1/119",
-     "cap-settings.js 1/21"
+     "cap-admin.js 1/120",
+     "cap-settings.js 1/22"
     ]
    },
    "measured": {
@@ -29081,7 +29081,7 @@
     "trips": 2,
     "wire": null,
     "screens": [
-     "cap-settings.js 2/21"
+     "cap-settings.js 2/22"
     ]
    },
    "measured": {
@@ -29456,7 +29456,7 @@
     "trips": 2,
     "wire": 5,
     "screens": [
-     "cap-admin.js 2/119"
+     "cap-admin.js 2/120"
     ]
    },
    "measured": {
@@ -29585,7 +29585,7 @@
     "trips": 3,
     "wire": 6,
     "screens": [
-     "cap-admin.js 3/119"
+     "cap-admin.js 3/120"
     ]
    },
    "measured": {
@@ -29713,8 +29713,8 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-admin.js 1/119",
-     "cap-settings.js 1/21"
+     "cap-admin.js 1/120",
+     "cap-settings.js 1/22"
     ]
    },
    "measured": {
@@ -29968,7 +29968,7 @@
     "trips": 2,
     "wire": 2,
     "screens": [
-     "cap-admin.js 2/119"
+     "cap-admin.js 2/120"
     ]
    },
    "measured": {
@@ -30232,8 +30232,8 @@
     "trips": 1,
     "wire": null,
     "screens": [
-     "cap-admin.js 1/119",
-     "cap-settings.js 1/21"
+     "cap-admin.js 1/120",
+     "cap-settings.js 1/22"
     ]
    },
    "measured": {
@@ -31551,7 +31551,7 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-admin.js 1/119",
+     "cap-admin.js 1/120",
      "network-app.js 1/11"
     ]
    },
@@ -33442,7 +33442,7 @@
      "app.html 2/109",
      "cap-catalogue.js 2/13",
      "cap-categories.js 2/6",
-     "cap-catsetup.js 2/14",
+     "cap-catsetup.js 2/15",
      "cap-chit2.js 2/15",
      "cap-definitions.js 2/17",
      "combo-mode.js 2/15"
@@ -34234,7 +34234,7 @@
     "wire": 0,
     "screens": [
      "app.html 0/109",
-     "cap-catsetup.js 0/14",
+     "cap-catsetup.js 0/15",
      "catalogue-lines.js 0/46"
     ]
    },
@@ -35528,7 +35528,7 @@
     "wire": 10,
     "screens": [
      "app.html 4/109",
-     "cap-admin.js 4/119",
+     "cap-admin.js 4/120",
      "cap-chit2.js 4/15",
      "cap-suppliers.js 4/5"
     ]
@@ -36182,7 +36182,7 @@
     "screens": [
      "app.html 5/109",
      "cap-catalogue.js 5/13",
-     "cap-catsetup.js 5/14"
+     "cap-catsetup.js 5/15"
     ]
    },
    "measured": {
@@ -36574,7 +36574,7 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-settings.js 1/21"
+     "cap-settings.js 1/22"
     ]
    },
    "measured": {
@@ -37192,7 +37192,7 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-settings.js 1/21"
+     "cap-settings.js 1/22"
     ]
    },
    "measured": {
@@ -37582,7 +37582,7 @@
     "trips": 2,
     "wire": 5,
     "screens": [
-     "cap-admin.js 2/119",
+     "cap-admin.js 2/120",
      "helpers.js 2/2"
     ]
    },
@@ -37715,7 +37715,7 @@
     "trips": 2,
     "wire": null,
     "screens": [
-     "cap-admin.js 2/119"
+     "cap-admin.js 2/120"
     ]
    },
    "measured": {
@@ -37844,7 +37844,7 @@
     "trips": 2,
     "wire": 5,
     "screens": [
-     "cap-admin.js 2/119"
+     "cap-admin.js 2/120"
     ]
    },
    "measured": {
@@ -43988,7 +43988,7 @@
     "trips": 0,
     "wire": 0,
     "screens": [
-     "cap-settings.js 0/21"
+     "cap-settings.js 0/22"
     ]
    },
    "measured": {
@@ -44509,7 +44509,7 @@
     "trips": 0,
     "wire": 0,
     "screens": [
-     "cap-admin.js 0/119"
+     "cap-admin.js 0/120"
     ]
    },
    "measured": {
@@ -44658,7 +44658,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 370,
-   "hash": "950940f4eadc8528",
+   "hash": "d5ec74c2af78f97b",
    "does": "Policy switches to change (signed-in, owner only for the owner-held ones) -> we merge them into the business policy -> the flags now in force, or a refusal.",
    "errors": {
     "count": 0,
@@ -44760,7 +44760,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-14 PR#1795 RE-SIGN at 950940f4eadc8528 (head 0463c5fcb; hash moved from 0485b6f18b7c36fc because of the policy code the route hashes over, register regenerated over the head: 13/13 true): diff read for lib/policy.js, lib/policy-books.js, lib/policy-pack-default.js. default_tax_rate_bp is a number flag 0..10000 (min, max in FLAGS, coerce refuses a non-number 400 in words 'default_tax_rate_bp needs a number'), owner-only (MONEY_TAX_OWNER) as before; the Settings card help text lost its two named countries and now reads 'the usual rate of your country' (no promise a number can drift from the pack); packDefaultOf moved unchanged in rule to lib/policy-pack-default.defaultOf (yes/no pack keys as before, plus the pack's own rate in basis points for packRate flags); applyPackDefaults now fills such a flag when the shop never set it, so GET policy answers the pack's rate in basis points where it used to answer null: additive for a client that reads the key, same type (number or null). No new key, status or code. Not reviewed: the rate numbers (the packs own them, cb-country). stage2 | prior: cb-api (independent re-sign, not the builder) 2026-11-29 PR#1495 CARDCASH: route unchanged, hash moved by the new owner-only set flag cash_headline_includes (options card/upi, max 8, default [], shared set validation); error shape and codes unchanged; 13 columns pass | re-signed 2026-12-11 PR#1793 (REQ-OWNER-SCREEN-LOCK) cb-api stage2: diff HEAD~3..HEAD read: the hash moved only because lib/policy-signin.js FLAGS gained screen_lock_idle (enum off|1|5|15|30, default 5, owner-only SIGNIN_OWNER, stored in policy_flags); handler, chain, error shape and codes unchanged, an old key set and an old value behave as before; 13 machine columns true on the LF register run | re-signed 2026-12-13 PR#1795 (ACC-514) cb-api: diff read: hash moved only because the flag set gained default_tax_rate_bp (type number, 0..10000 bp, owner-only via the shared flag owner data, packRate default from the pack); handler, chain, error shape and codes unchanged; out-of-range or non-number gets the same 400 (flagRefusal, shared coerce) and a non-owner the same refusal (refusalFor, tested in acc514-shop-default-tax); additive, an old key or value behaves as before; web-api.json contract line added; input and output schemas, strict input, allowlist, foreign-id n/a (own entity), idempotent (set merge), trips unchanged on this route (books/events +1 budgeted); 13 columns pass; no derived files in the PR (generated-guard ok)",
+    "signed_off_by_date": "cb-api 2026-12-14 PR#1795 RE-SIGN at 950940f4eadc8528 (head 0463c5fcb; hash moved from 0485b6f18b7c36fc because of the policy code the route hashes over, register regenerated over the head: 13/13 true): diff read for lib/policy.js, lib/policy-books.js, lib/policy-pack-default.js. default_tax_rate_bp is a number flag 0..10000 (min, max in FLAGS, coerce refuses a non-number 400 in words 'default_tax_rate_bp needs a number'), owner-only (MONEY_TAX_OWNER) as before; the Settings card help text lost its two named countries and now reads 'the usual rate of your country' (no promise a number can drift from the pack); packDefaultOf moved unchanged in rule to lib/policy-pack-default.defaultOf (yes/no pack keys as before, plus the pack's own rate in basis points for packRate flags); applyPackDefaults now fills such a flag when the shop never set it, so GET policy answers the pack's rate in basis points where it used to answer null: additive for a client that reads the key, same type (number or null). No new key, status or code. Not reviewed: the rate numbers (the packs own them, cb-country). stage2 | prior: cb-api (independent re-sign, not the builder) 2026-11-29 PR#1495 CARDCASH: route unchanged, hash moved by the new owner-only set flag cash_headline_includes (options card/upi, max 8, default [], shared set validation); error shape and codes unchanged; 13 columns pass | re-signed 2026-12-11 PR#1793 (REQ-OWNER-SCREEN-LOCK) cb-api stage2: diff HEAD~3..HEAD read: the hash moved only because lib/policy-signin.js FLAGS gained screen_lock_idle (enum off|1|5|15|30, default 5, owner-only SIGNIN_OWNER, stored in policy_flags); handler, chain, error shape and codes unchanged, an old key set and an old value behave as before; 13 machine columns true on the LF register run | re-signed 2026-12-13 PR#1795 (ACC-514) cb-api: diff read: hash moved only because the flag set gained default_tax_rate_bp (type number, 0..10000 bp, owner-only via the shared flag owner data, packRate default from the pack); handler, chain, error shape and codes unchanged; out-of-range or non-number gets the same 400 (flagRefusal, shared coerce) and a non-owner the same refusal (refusalFor, tested in acc514-shop-default-tax); additive, an old key or value behaves as before; web-api.json contract line added; input and output schemas, strict input, allowlist, foreign-id n/a (own entity), idempotent (set merge), trips unchanged on this route (books/events +1 budgeted); 13 columns pass; no derived files in the PR (generated-guard ok) ; RE-SIGN 2026-12-21 PR#2033 head 106834423 (lane api-sign-2033, independent): hash moved because lib/policy.js changed (FLAGS spreads the new pay_run_owner_approves row from lib/policy-payroll.js; the writer loop lifted to cleanOf/refuseUnofferedKind). Diff read: same checks in the same order (bound key 400, coerce refusal 400 in words, proxied column, unoffered registration kind 400 with REG_KIND_NOT_OFFERED), same status codes and codes; new flag is an owner-only enum off|on (MONEY_TAX_OWNER, staff refused), default off, stored in policy_flags, no migration; response shape unchanged. No contract change, backward compatible",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -44776,11 +44776,11 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-admin.js 1/119",
-     "cap-catsetup.js 1/14",
-     "cap-country.js 1/13",
-     "cap-crm-groups-window.js 1/4",
-     "cap-settings.js 1/21"
+     "cap-admin.js 1/120",
+     "cap-catsetup.js 1/15",
+     "cap-country.js 1/14",
+     "cap-crm-groups-window.js 1/5",
+     "cap-settings.js 1/22"
     ]
    },
    "measured": {
@@ -44922,8 +44922,8 @@
     "wire": 1,
     "screens": [
      "app.html 1/109",
-     "cap-admin.js 1/119",
-     "cap-country.js 1/13",
+     "cap-admin.js 1/120",
+     "cap-country.js 1/14",
      "cap-network.js 1/3",
      "cap-shop.js 1/18",
      "core.js 1/57"
@@ -46008,7 +46008,7 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-catsetup.js 1/14"
+     "cap-catsetup.js 1/15"
     ]
    },
    "measured": {
@@ -46141,7 +46141,7 @@
     "trips": 0,
     "wire": 0,
     "screens": [
-     "cap-catsetup.js 0/14"
+     "cap-catsetup.js 0/15"
     ]
    },
    "measured": {
@@ -48130,7 +48130,7 @@
     "wire": 0,
     "screens": [
      "app.html 0/109",
-     "cap-admin.js 0/119",
+     "cap-admin.js 0/120",
      "cap-assist.js 0/2",
      "core.js 0/57"
     ]
@@ -59878,7 +59878,7 @@
     "trips": 0,
     "wire": 0,
     "screens": [
-     "cap-admin.js 0/119"
+     "cap-admin.js 0/120"
     ]
    },
    "measured": {
@@ -60141,7 +60141,7 @@
     "trips": 1,
     "wire": 4,
     "screens": [
-     "cap-admin.js 1/119"
+     "cap-admin.js 1/120"
     ]
    },
    "measured": {
@@ -60534,7 +60534,7 @@
     "trips": 0,
     "wire": 0,
     "screens": [
-     "cap-admin.js 0/119"
+     "cap-admin.js 0/120"
     ]
    },
    "measured": {
@@ -61219,7 +61219,7 @@
     "wire": 4,
     "screens": [
      "app.html 1/109",
-     "cap-admin.js 1/119"
+     "cap-admin.js 1/120"
     ]
    },
    "measured": {
@@ -66465,8 +66465,8 @@
     "trips": 1,
     "wire": 8,
     "screens": [
-     "cap-admin.js 1/119",
-     "cap-settings.js 1/21"
+     "cap-admin.js 1/120",
+     "cap-settings.js 1/22"
     ]
    },
    "measured": {
@@ -66736,8 +66736,8 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-admin.js 1/119",
-     "cap-settings.js 1/21",
+     "cap-admin.js 1/120",
+     "cap-settings.js 1/22",
      "screens.js 1/6"
     ]
    },
@@ -66873,8 +66873,8 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-admin.js 1/119",
-     "cap-settings.js 1/21"
+     "cap-admin.js 1/120",
+     "cap-settings.js 1/22"
     ]
    },
    "measured": {
@@ -67697,7 +67697,7 @@
     "trips": 1,
     "wire": 4,
     "screens": [
-     "cap-crm-groups-window.js 1/4",
+     "cap-crm-groups-window.js 1/5",
      "cap-crm-record.js 1/8"
     ]
    },
@@ -69072,7 +69072,7 @@
     "wire": 0,
     "screens": [
      "cap-categories.js 0/6",
-     "cap-catsetup.js 0/14",
+     "cap-catsetup.js 0/15",
      "cap-definitions.js 0/17",
      "core.js 0/57"
     ]
@@ -73752,8 +73752,8 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-admin.js 1/119",
-     "cap-settings.js 1/21"
+     "cap-admin.js 1/120",
+     "cap-settings.js 1/22"
     ]
    },
    "measured": {
@@ -74146,7 +74146,7 @@
     "trips": 0,
     "wire": 0,
     "screens": [
-     "cap-admin.js 0/119"
+     "cap-admin.js 0/120"
     ]
    },
    "measured": {
@@ -74690,8 +74690,8 @@
     "wire": null,
     "screens": [
      "app.html 3/109",
-     "cap-admin.js 3/119",
-     "cap-settings.js 3/21"
+     "cap-admin.js 3/120",
+     "cap-settings.js 3/22"
     ]
    },
    "measured": {
@@ -75911,7 +75911,7 @@
     "trips": 4,
     "wire": 14,
     "screens": [
-     "cap-admin.js 4/119",
+     "cap-admin.js 4/120",
      "network-app.js 4/11"
     ]
    },
@@ -76056,7 +76056,7 @@
     "trips": 1,
     "wire": 4,
     "screens": [
-     "cap-admin.js 1/119"
+     "cap-admin.js 1/120"
     ]
    },
    "measured": {
@@ -76199,7 +76199,7 @@
     "trips": 1,
     "wire": 4,
     "screens": [
-     "cap-admin.js 1/119"
+     "cap-admin.js 1/120"
     ]
    },
    "measured": {
@@ -76333,7 +76333,7 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-admin.js 1/119"
+     "cap-admin.js 1/120"
     ]
    },
    "measured": {
@@ -76467,7 +76467,7 @@
     "trips": 0,
     "wire": 0,
     "screens": [
-     "cap-admin.js 0/119"
+     "cap-admin.js 0/120"
     ]
    },
    "measured": {
@@ -76605,7 +76605,7 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-admin.js 1/119"
+     "cap-admin.js 1/120"
     ]
    },
    "measured": {
@@ -76735,7 +76735,7 @@
     "trips": 3,
     "wire": null,
     "screens": [
-     "cap-admin.js 3/119"
+     "cap-admin.js 3/120"
     ]
    },
    "measured": {
@@ -76868,7 +76868,7 @@
     "trips": 3,
     "wire": null,
     "screens": [
-     "cap-admin.js 3/119",
+     "cap-admin.js 3/120",
      "core.js 3/57"
     ]
    },
@@ -77002,7 +77002,7 @@
     "trips": 3,
     "wire": null,
     "screens": [
-     "cap-admin.js 3/119",
+     "cap-admin.js 3/120",
      "core.js 3/57"
     ]
    },
@@ -77136,7 +77136,7 @@
     "trips": 3,
     "wire": null,
     "screens": [
-     "cap-admin.js 3/119",
+     "cap-admin.js 3/120",
      "core.js 3/57"
     ]
    },
@@ -77270,7 +77270,7 @@
     "trips": 3,
     "wire": null,
     "screens": [
-     "cap-admin.js 3/119",
+     "cap-admin.js 3/120",
      "core.js 3/57"
     ]
    },
@@ -77404,7 +77404,7 @@
     "trips": 3,
     "wire": null,
     "screens": [
-     "cap-admin.js 3/119",
+     "cap-admin.js 3/120",
      "core.js 3/57"
     ]
    },
@@ -80348,7 +80348,7 @@
     "wire": 0,
     "screens": [
      "app.html 0/109",
-     "cap-catsetup.js 0/14",
+     "cap-catsetup.js 0/15",
      "catalogue-lines.js 0/46"
     ]
    },
@@ -85223,7 +85223,7 @@
     "trips": 0,
     "wire": 0,
     "screens": [
-     "cap-settings.js 0/21"
+     "cap-settings.js 0/22"
     ]
    },
    "measured": {
@@ -86136,7 +86136,7 @@
     "trips": 0,
     "wire": 0,
     "screens": [
-     "cap-admin.js 0/119"
+     "cap-admin.js 0/120"
     ]
    },
    "measured": {
@@ -86270,7 +86270,7 @@
     "trips": 6,
     "wire": null,
     "screens": [
-     "cap-admin.js 6/119"
+     "cap-admin.js 6/120"
     ]
    },
    "measured": {
@@ -92297,7 +92297,7 @@
     "wire": 0,
     "screens": [
      "app.html 0/109",
-     "cap-admin.js 0/119",
+     "cap-admin.js 0/120",
      "cap-tasks.js 0/7",
      "core.js 0/57",
      "workflow.js 0/1"
@@ -92567,7 +92567,7 @@
     "trips": 0,
     "wire": 0,
     "screens": [
-     "cap-admin.js 0/119"
+     "cap-admin.js 0/120"
     ]
    },
    "measured": {
@@ -92700,7 +92700,7 @@
     "trips": 2,
     "wire": 8,
     "screens": [
-     "cap-admin.js 2/119",
+     "cap-admin.js 2/120",
      "core.js 2/57"
     ]
    },
@@ -93229,7 +93229,7 @@
     "wire": 0,
     "screens": [
      "app.html 0/109",
-     "cap-catsetup.js 0/14"
+     "cap-catsetup.js 0/15"
     ]
    },
    "measured": {
@@ -93969,18 +93969,18 @@
      "books-grant-member.js 0/5",
      "books-grant-view.js 0/0",
      "books-practice.js 0/4",
-     "cap-admin.js 0/119",
+     "cap-admin.js 0/120",
      "cap-assist.js 0/2",
      "cap-bank-sheet.js 0/7",
      "cap-bank-statements.js 0/20",
      "cap-books.js 0/43",
      "cap-catalogue.js 0/13",
      "cap-compare.js 0/6",
-     "cap-country.js 0/13",
+     "cap-country.js 0/14",
      "cap-crm-calls.js 0/3",
      "cap-crm-groups-send.js 0/1",
      "cap-crm-groups-sheet.js 0/2",
-     "cap-crm-groups-window.js 0/4",
+     "cap-crm-groups-window.js 0/5",
      "cap-crm-leads.js 0/4",
      "cap-crm-privacy.js 0/5",
      "cap-crm-record.js 0/8",
@@ -93996,7 +93996,7 @@
      "cap-period.js 0/69",
      "cap-quotes.js 0/7",
      "cap-register.js 0/23",
-     "cap-settings.js 0/21",
+     "cap-settings.js 0/22",
      "cap-shop.js 0/18",
      "cap-suppliers.js 0/5",
      "cap-tasks.js 0/7",
@@ -94835,7 +94835,7 @@
     "trips": 0,
     "wire": 0,
     "screens": [
-     "cap-admin.js 0/119"
+     "cap-admin.js 0/120"
     ]
    },
    "measured": {
@@ -95098,7 +95098,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-country.js 1/13"
+     "cap-country.js 1/14"
     ]
    },
    "measured": {
@@ -95227,7 +95227,7 @@
     "trips": 5,
     "wire": 14,
     "screens": [
-     "cap-admin.js 5/119",
+     "cap-admin.js 5/120",
      "cap-readiness.js 5/25",
      "core.js 5/57"
     ]
@@ -95651,7 +95651,7 @@
     "trips": 1,
     "wire": 1,
     "screens": [
-     "cap-admin.js 1/119"
+     "cap-admin.js 1/120"
     ]
    },
    "measured": {
@@ -95917,7 +95917,7 @@
     "trips": 0,
     "wire": 0,
     "screens": [
-     "cap-admin.js 0/119"
+     "cap-admin.js 0/120"
     ]
    },
    "measured": {
