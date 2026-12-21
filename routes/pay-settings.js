@@ -1,5 +1,7 @@
 'use strict';
 /**
+ * OWNER     cb-people
+ * RISK      money
  * OWNS      GET /api/people/pay-settings: the owner's read of the payroll wiring (the pay-run approval setting, the accounts a pay run posts to, the pack version).
  * routes/pay-settings.js — PPL-59. Facts only, nothing written: the flag is changed through the one PATCH /api/entities/policy. A staff seat is refused 403 OWNER_ONLY.
  * FLOW   auth → ownerOnly → lib/pay-settings.read → JSON
