@@ -776,6 +776,10 @@
     }
    },
    "optional": [
+    "wages_owed",
+    "wages_owed.payg_payable_minor",
+    "wages_owed.super_payable_minor",
+    "wages_owed.wages_payable_minor",
     "assets[].change_bp",
     "assets[].change_minor",
     "assets[].change_over",
@@ -807,6 +811,10 @@
     "compare.year.net_assets_minor"
    ],
    "also_optional": [
+    "wages_owed",
+    "wages_owed.payg_payable_minor",
+    "wages_owed.super_payable_minor",
+    "wages_owed.wages_payable_minor",
     "assets[].change_bp",
     "assets[].change_minor",
     "assets[].change_over",
