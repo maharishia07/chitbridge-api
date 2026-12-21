@@ -170,7 +170,6 @@ const GUARDS_PART = [
   'network-offers-shape.test.cjs', // EFF-TRIPS: GET /api/network-offers answers the pre-change shape row for row, in ≤ 4 trips (golden)
   'network-offers-visibility.test.cjs',
   'network-offers-choice.test.cjs', // NET-98: POST /:id/choice answers 404 for an offer the shop cannot see (unknown, another network, withdrawn) and writes nothing; a stale record is still cleared // SEC-134: GET /api/network-offers tells each caller only its offers and carries no unnamed column (two networks, member, outsider, brand)
-  'wages-owed.test.cjs', // PPL-54 part 1: wagesOwedOf reads wages, super and PAYG owed by role (hand cases 1 and 10); null when the chart has none, negative stays negative
   'people.test.cjs', // ⭐ P1: GET /api/people — one statement, the caller's shop only, may/why per action, owner-only greyed with its sentence
   'network-validate.test.cjs', // P2: the dry-run validate of a designed network — names what would break, posts nothing
   'sim-load.test.cjs', // ⭐⭐⭐ Y1b: the simulator's loader refuses every non-local database; one plan for Y1 and Y1b; the chit carries the shop clock

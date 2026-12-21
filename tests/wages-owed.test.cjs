@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * CARD  17-people-employees-hr-and-payroll/payroll-wage-advances-payslip-pay
