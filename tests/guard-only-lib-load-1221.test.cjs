@@ -186,4 +186,4 @@ const refused = (fn) => { try { fn(); } catch (e) { return e; } return null; };
   });
 
   console.log(pass + ' passed');
-})().catch((e) => { console.error('FAIL ' + (e && e.stack || e)); process.exit(1); });
+})().catch((e) => { console.error('FAIL ' + (e && e.stack || e)); process.exitCode = 1; });
