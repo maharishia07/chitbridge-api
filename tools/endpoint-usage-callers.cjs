@@ -23,7 +23,9 @@ const path = require('path');
 const SKIP_DIR = /^(node_modules|\.git|vendor|engine|out|png|assets|pics|illustrations|data|docs|design-handoff|design-style2?|migrations|screenshots)$/;
 const CODE_EXT = /\.(html|js|cjs|mjs|yml|yaml|sh)$/;
 const STOREFRONT_PAGES = /^(shop|embed|store|network-shop)\.html$/;
-const LAB_PAGES = /^(.*-lab(-next)?|.*-design|design-mock|screen-gallery|standards|testing|lifecycle-test|iot-howitworks)\.html$/;
+const LAB_NAMES = '(.*-lab(-next)?|.*-design|design-mock|screen-gallery|standards|testing|lifecycle-test|iot-howitworks)';
+const LAB_PAGES = new RegExp('^' + LAB_NAMES + '\\.html$');
+const LAB_OWN_SCRIPTS = new RegExp('^' + LAB_NAMES + '-page[\\w-]*\\.js$'); /* a lab page's own code, moved out of its html into web app/<lab>-page*.js, stays a lab */
 const LAB_SCRIPTS = /^(cap-testing|cap-standards|lab-kit|country-compare|country-ready)\.js$/;
 const METHOD_WORD = '(GET|POST|PUT|PATCH|DELETE)';
 const LITERAL = /(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g;
@@ -61,7 +63,7 @@ function webClass(relPath) {
   if (/^e2e\//.test(relPath)) return { cls: 'B', kind: /^e2e\/walk-/.test(relPath) ? 'walk' : 'e2e' };
   if (/^(tests|scripts|tools|\.github)\//.test(relPath)) return { cls: 'B', kind: 'web-tooling' };
   if (STOREFRONT_PAGES.test(base)) return { cls: 'C', kind: 'storefront' };
-  if (LAB_PAGES.test(base) || LAB_SCRIPTS.test(base)) return { cls: 'B', kind: 'lab' };
+  if (LAB_PAGES.test(base) || LAB_SCRIPTS.test(base) || LAB_OWN_SCRIPTS.test(base)) return { cls: 'B', kind: 'lab' };
   return { cls: 'A', kind: base.endsWith('.html') ? 'page' : 'screen-script' };
 }
 
@@ -283,4 +285,4 @@ function scanAll(srcs, routes, registryKeys) {
   return { hits: out, walkTexts: texts };
 }
 
-module.exports = { sources, scanAll, stripComments, piecesOf, candidateOf, shapeMatches };
+module.exports = { webClass, sources, scanAll, stripComments, piecesOf, candidateOf, shapeMatches };
