@@ -20,7 +20,7 @@ const PAGE_DEFAULT = 50,
 const router = express.Router();
 const auth = require('../middleware/auth');
 const { readBatch } = require('../db'); /* R112: access_events is under RLS, so the list is read in the shop's own scope — still ONE trip */
-const { isOwner } = require('../lib/owner');
+const { isOwner, ownerOnly } = require('../lib/owner');
 const people = require('../lib/people');
 const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error writer; its old body is frozen in docs/contracts/api-legacy.json
 const { failed, contract } = require('../lib/people-contract'); // the contract (the route's operation) and the words of a fault
@@ -66,6 +66,16 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
     res.json(Object.assign(view, PL.pageOut('people', view.people, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
   } catch (err) {
     problem(req, res, failed(err, req)); /* the real error is logged with the request id (safeErr, inside failed) */
+  }
+});
+
+/** the owner's read of the payroll wiring: the approval flag, the accounts a pay run posts to, the pack version (lib/pay-settings.js); a staff seat is refused 403 OWNER_ONLY */
+// @does Nothing in -> we read the shop's pay-run approval setting, payroll accounts and pack version -> those three facts, for the owner only.
+router.get('/pay-settings', auth, ownerOnly('Only the owner can see the payroll settings.'), ...contract.checked('GET /pay-settings'), async (req, res) => {
+  try {
+    res.json(await require('../lib/pay-settings').read(auth.entityOf(req)));
+  } catch (err) {
+    problem(req, res, failed(err, req));
   }
 });
 
