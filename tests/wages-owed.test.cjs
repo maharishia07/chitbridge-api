@@ -30,6 +30,7 @@ const AE = [{ code: '2420', role: 'wages_payable' }];
 const ae = wagesOwedOf(AE, [{ code: '2420', amount_minor: 7000 }]);
 t('a pack with only wages payable: its own balance, the other two null', ae.wages_payable_minor === 7000 && ae.super_payable_minor === null && ae.payg_payable_minor === null);
 const bsRead = fs.readFileSync(path.join(API, 'lib', 'books-bs-read.js'), 'utf8');
+t('fails closed: an unreadable sheet or chart is null, never 0 owed', wagesOwedOf(AU, undefined) === null && wagesOwedOf(null, []) === null);
 t('the balance sheet answer carries wages_owed through the one selector', /wages_owed: wagesOwedOf\(chart\.accounts, liabilities\)/.test(bsRead) && /accounts: chart/.test(bsRead));
 console.log(pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
