@@ -74,7 +74,7 @@ t('the amounts are compared with the money operators, never ===', /diffMinor/.te
 const guard = fs.readFileSync(path.join(API, 'lib', 'books-event-guard.js'), 'utf8');
 const bsRead = fs.readFileSync(path.join(API, 'lib', 'books-bs-read.js'), 'utf8');
 t('posted() hands the staff payment to opts.before (inside the posting transaction)', /built\.staff_payment \? \{ before: require\('\.\/books-staff-payment'\)\.beforePost\(entity, built\.staff_payment\) \}/.test(guard));
-t('the guard takes a lock per payable before it reads what is owed', /lockKeys\(handle, entity, \['staff_payment\|' \+ note\.pays\]\)[\s\S]*owedAt\(handle, entity, note\.settings, note\.cur, note\.day\)/.test(SRC));
+t('the guard takes a lock per payable before it reads what is owed (checkOwed: owedAt then judge)', /lockKeys\(handle, entity, \['staff_payment\|' \+ note\.pays\]\)\s*;\s*await checkOwed\(handle, entity, note\)/.test(SRC) && /async function checkOwed[\s\S]*owedAt\(handle, entity, note\.settings, note\.cur, note\.day\)[\s\S]*judge\(/.test(SRC));
 t('what is owed is read at the entry day through the one sheet reader GET /bs uses', /async function owedAt/.test(bsRead) && /wagesOwedOf\(chart\.accounts, sheet\.liabilities\)/.test(bsRead) && /\.\.\.wagesOwedKey\(chart\.accounts, liabilities\)/.test(bsRead));
 const manualSrc = fs.readFileSync(path.join(API, 'lib', 'books-manual.js'), 'utf8');
 t('the kind is on POST /events and hidden from the typed-kind prompt', /staff_payment: \(x, body\) => require\('\.\/books-staff-payment'\)\.build/.test(manualSrc) && /'pay_run', 'staff_payment'\]/.test(fs.readFileSync(path.join(API, 'lib', 'books-bank-return.js'), 'utf8')));
