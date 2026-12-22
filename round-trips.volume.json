@@ -4000,6 +4000,19 @@
    "grows": false,
    "exercised": true
   },
+  "GET /api/people/attendance/week": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": false
+  },
   "GET /api/people/pay-items": {
    "0": {
     "trips": 0
