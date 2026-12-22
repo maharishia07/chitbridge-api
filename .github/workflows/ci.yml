@@ -597,6 +597,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/biz-pay-side-cheque.realstack.cjs
+      - name: BANK-SECOND-ACCOUNT-1 · a statement of a second bank ledger B settles in B (500.00 in, 300.00 out: B +200.00, A 0), a cheque cleared into B and reversed, refusals, replay under the other ledger - on real Postgres as cb_app, hand figures written before the run
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-second-account.realstack.cjs
       - name: CAT-264a · the commercial stamp (b845) on real Postgres as cb_app, RLS on — each key of the one list moves it; is_active, a rename and the CUR-1 backfill do not
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
