@@ -38397,6 +38397,9 @@
               "median_age_days": {},
               "median_first_touch_days": {},
               "median_to_close_days": {},
+              "aged_from_filed": {
+                "type": "number"
+              },
               "never_read": {
                 "type": "number"
               },
