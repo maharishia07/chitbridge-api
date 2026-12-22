@@ -1,7 +1,7 @@
 'use strict';
 // @guard
 /**
- * tests/ratio-rounder-ratchet.test.cjs — ONE BIGINT HALF-UP RATIO ROUNDER (Athi 22 Dec 2026, payroll standards audit P1: pay-calc and posting-bad-debt each carried their own).
+ * tests/ratio-rounder-ratchet.test.cjs — ONE BIGINT HALF-UP RATIO ROUNDER (the owner, 22 Dec 2026, payroll standards audit P1: pay-calc and posting-bad-debt each carried their own).
  *
  * OWNS      a scan of lib/ and routes/ for the half-up BigInt shape `2n * … / (2n * …)` / `BigInt(2) *`: it may live only in lib/books-money-ops.js (ratioMinor) and in the NAMED exceptions below.
  *           A third copy fails and prints its file and line. Also checks ratioMinor itself: half away from zero both ways, a zero denominator refused, a value past 2^53 exact.

@@ -69,7 +69,7 @@ process.env.VAULT_ENC_KEY = process.env.VAULT_ENC_KEY || Buffer.alloc(32, 7).toS
 const PAY_PERSON = '66666666-6666-4666-8666-000000000009';
 const PAY_URL = '/api/people/' + PAY_PERSON + '/pay';
 const PAY_TABLES = { rows: [{ table_name: 'employee_pay' }, { table_name: 'pay_item' }], rowCount: 2 };
-const payRow = (more) => Object.assign({ person_id: PAY_PERSON, pay_basis: 'salary', rate_minor: '7800000', frequency: 'fortnightly', start_date: '2026-07-01', end_date: null, bank_enc: require('../lib/pay-details').sealBank({ routing: '062000', account: '40817654' }), fund_name: 'Example Super Fund', fund_ref: '123456782', pack_json: { tax_free_threshold: true, scale: '2' }, updated_at: '2026-12-01T10:00:00.000Z' }, more);
+const payRow = (more) => Object.assign({ person_id: PAY_PERSON, pay_basis: 'salary', rate_minor: '7800000', rate_currency: 'AUD', frequency: 'fortnightly', start_date: '2026-07-01', end_date: null, bank_enc: require('../lib/pay-details').sealBank({ routing: '062000', account: '40817654' }), fund_name: 'Example Super Fund', fund_ref: '123456782', pack_json: { tax_free_threshold: true, scale: '2' }, updated_at: '2026-12-01T10:00:00.000Z' }, more);
 const payRows = (more) => (sql) =>
   /information_schema\.tables/.test(sql) ? PAY_TABLES
     : /JOIN identities i/.test(sql) ? { rows: [{ identity_id: PAY_PERSON, country: 'AU' }], rowCount: 1 }

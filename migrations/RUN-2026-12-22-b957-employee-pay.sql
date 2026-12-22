@@ -1,4 +1,5 @@
 -- RUN-2026-12-22-b957-employee-pay.sql — for Athi: paste into the Supabase SQL editor AS postgres, SIT first. Byte-for-byte body of b957_employee_pay.sql; run ONE of the two on a database, never both.
+-- schema-lint: allow R5 rate_currency is an ISO 4217 code, never an amount (the rate_ in its name is the rate of pay)
 -- schema-lint: allow R8 byte-for-byte copy of b957_employee_pay.sql: Athi runs ONE of the two on a database, never both
 
 -- b957_employee_pay.sql — a person's pay details (PPL-51, people; REQUIREMENT-PAYROLL-MIN M1; answers PM/PEOPLE-STATE-2026-12-21.md 5b Q1; plan docs/critique/people-pay-details-1222.md).

@@ -1,4 +1,5 @@
 -- b957_employee_pay.sql — a person's pay details (PPL-51, people; REQUIREMENT-PAYROLL-MIN M1; answers PM/PEOPLE-STATE-2026-12-21.md 5b Q1; plan docs/critique/people-pay-details-1222.md).
+-- schema-lint: allow R5 rate_currency is an ISO 4217 code, never an amount (the rate_ in its name is the rate of pay)
 --
 -- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first. Safe to repeat. It touches no row of any existing table.
 --    The api is correct BEFORE and AFTER this file runs: until it runs, GET /api/people/:id/pay answers available:false in words and PUT answers 409 in words (schema.hasTables), never a 500.
