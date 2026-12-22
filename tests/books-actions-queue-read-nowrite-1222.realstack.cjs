@@ -88,7 +88,7 @@ async function main() {
     const list = accounts.accounts || accounts.rows || accounts || [];
     const cash = (list.find((a) => /cash/i.test(a.name || '')) || {}).code || '1000';
     const sales = (list.find((a) => /^sales/i.test(a.name || '')) || {}).code || '4000';
-    const grant = await call(ownerOf(M), 'POST', '/api/books-grants', { body: { grantee: P.id, purpose: 'adviser of the books', consent: true, posting: 'owner_approves' } });
+    const grant = await call(ownerOf(M), 'POST', '/api/books-grants', { body: { grantee: P.id, purpose: 'adviser of the books', consent: true, preset: 'adviser', posting: 'owner_approves' } });
     const prepared = await call(A, 'POST', '/api/books-actions', { member: M.id, role: 'adviser', body: { store_id: M.id, kind: 'journal', client_ref: RUN + 'j', body: { narration: 'q1222 ' + RUN, date: shopToday(), lines: [{ code: cash, dr_minor: 10000 }, { code: sales, cr_minor: 10000 }] } } });
     ok('setup: the grant is given and the firm prepared one journal (201)', grant.status === 201 && prepared.status === 201, JSON.stringify([grant.status, prepared.status, prepared.body]));
     await grants.change(M.id, M.id, grant.body.grant_id, { expires_at: new Date(Date.now() + 1500).toISOString() });
