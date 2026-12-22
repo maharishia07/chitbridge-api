@@ -28,5 +28,5 @@ const Todo = require('../lib/books-todo');
 ok(Todo.KINDS.includes('move_in_links_waiting'), 'B: the kind is listed');
 const Order = require('../lib/books-todo-order');
 ok(Order.toneOf({ kind: 'move_in_links_waiting' }, '2026-12-23') === 'late', 'B: it sorts as late');
-ok(/linksWaiting\(h, entity\)/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-todo.js'), 'utf8')) && /addLinksWaiting/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-todo.js'), 'utf8')), 'C: todo() asks and adds the row');
+ok(/linksWaiting: await require/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-todo.js'), 'utf8')) && /addLinksWaiting/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-todo.js'), 'utf8')), 'C: todo() asks and adds the row');
 console.log(n + ' checks passed');
