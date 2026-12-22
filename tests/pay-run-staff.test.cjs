@@ -167,6 +167,7 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
     assert.ok(/deductions_minor >= 0 AND withheld_minor \+ deductions_minor <= gross_minor/.test(sql));
     assert.ok(/ADD COLUMN IF NOT EXISTS deductions_minor/.test(sql) && /ADD COLUMN IF NOT EXISTS deduction_items/.test(sql) && /DROP CONSTRAINT IF EXISTS pay_run_line_amounts/.test(sql));
     assert.ok(/pay_run_line_items_sum\(items jsonb\)[\s\S]*IMMUTABLE/.test(sql) && /jsonb_typeof\(items\) <> 'array'/.test(sql) && /DROP FUNCTION IF EXISTS public.pay_run_line_items_sum\(jsonb\)/.test(sql));
+    assert.ok(/COALESCE\(public\.pay_run_line_items_sum\(deduction_items\) = deductions_minor, false\)/.test(sql), 'a NULL sum must refuse, not pass');
     assert.ok(/money-group: currency covers [^\n]*deductions_minor/.test(sql));
   });
   await it('migration: unique per entry+person, a non-blank key, the period index, ONE purge exit past retain_until; an ordinary update or delete stays refused; the test-data purge skips the table', async () => {

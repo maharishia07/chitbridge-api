@@ -29,7 +29,7 @@
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 
--- the sum of a deduction breakdown: NULL (so the CHECK refuses) unless it is a list of {label (1 to 60 characters), amount_minor (a whole number, not negative)}; [] sums to 0
+-- the sum of a deduction breakdown: NULL (the CHECK reads NULL as refused: COALESCE(... , false)) unless it is a list of {label (1 to 60 characters), amount_minor (a whole number, not negative)}; [] sums to 0
 CREATE OR REPLACE FUNCTION public.pay_run_line_items_sum(items jsonb) RETURNS bigint LANGUAGE sql IMMUTABLE AS $$
   SELECT CASE
     WHEN jsonb_typeof(items) <> 'array' THEN NULL
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS pay_run_line (
   retain_until  date        NOT NULL,                 -- period_to + 7 years: the day this row may go, by ops.f_pay_run_line_purge() ONLY
   created_at    timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT pay_run_line_amounts CHECK (gross_minor > 0 AND withheld_minor >= 0 AND deductions_minor >= 0 AND withheld_minor + deductions_minor <= gross_minor AND super_minor >= 0 AND net_minor = gross_minor - withheld_minor - deductions_minor),
-  CONSTRAINT pay_run_line_deduction_items CHECK (public.pay_run_line_items_sum(deduction_items) = deductions_minor),
+  CONSTRAINT pay_run_line_deduction_items CHECK (COALESCE(public.pay_run_line_items_sum(deduction_items) = deductions_minor, false)),
   CONSTRAINT pay_run_line_currency CHECK (currency ~ '^[A-Z]{3}$'),
   CONSTRAINT pay_run_line_period CHECK (period_from <= period_to),
   CONSTRAINT pay_run_line_retention CHECK (retain_until >= period_to + interval '7 years'),
@@ -72,7 +72,7 @@ ALTER TABLE pay_run_line ADD COLUMN IF NOT EXISTS deduction_items jsonb NOT NULL
 ALTER TABLE pay_run_line DROP CONSTRAINT IF EXISTS pay_run_line_amounts;
 ALTER TABLE pay_run_line ADD CONSTRAINT pay_run_line_amounts CHECK (gross_minor > 0 AND withheld_minor >= 0 AND deductions_minor >= 0 AND withheld_minor + deductions_minor <= gross_minor AND super_minor >= 0 AND net_minor = gross_minor - withheld_minor - deductions_minor);
 ALTER TABLE pay_run_line DROP CONSTRAINT IF EXISTS pay_run_line_deduction_items;
-ALTER TABLE pay_run_line ADD CONSTRAINT pay_run_line_deduction_items CHECK (public.pay_run_line_items_sum(deduction_items) = deductions_minor);
+ALTER TABLE pay_run_line ADD CONSTRAINT pay_run_line_deduction_items CHECK (COALESCE(public.pay_run_line_items_sum(deduction_items) = deductions_minor, false));
 -- WHY: a shop's pay runs for a period (the payslip reader, PPL-56)
 CREATE INDEX IF NOT EXISTS pay_run_line_period_idx ON pay_run_line (entity_id, period_from, period_to);
 -- WHY: the overlap check and a person's year to date read by person and period
