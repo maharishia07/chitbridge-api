@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * books-actions-queue-accountant-1222.test.cjs - path check run 2 (22 Dec 2026), red E: the shop's own accountant seat READS the approval queue (GET /api/books-actions), nothing more.
  *
@@ -58,8 +59,8 @@ const { check, world } = lab;
   check('only the two allowed reads reached the queue', asked.length === 2, asked.length);
   server.close();
   console.log('\n  ' + lab.count.passed + ' checks, ' + lab.count.failed + ' failed');
-  process.exit(lab.count.failed ? 1 : 0);
+  process.exitCode = lab.count.failed ? 1 : 0;
 })().catch((failure) => {
   console.log('  FAIL  the test itself failed: ' + (failure && failure.stack ? failure.stack.split('\n').slice(0, 4).join(' | ') : failure));
-  process.exit(1);
+  process.exitCode = 1;
 });
