@@ -162,7 +162,7 @@ const SUPP = '33333333-3333-4333-8333-333333333333';
   let sn = null; try { await B.balanceSheet(db, SHOP, '2027-04-30'); } catch (e) { sn = e; }
   ok('while last year\'s Suspense is not nil the next year is READ with Suspense a carried row (never refused, never an empty carry that "balances")', !sn && (await B.trialBalance(db, SHOP, '2027-04-30')).balanced === true, sn && sn.message);
   const susCarried = ((await B.trialBalance(db, SHOP, '2027-04-30')).rows || []).find((r) => r.code === '2900'); /* the break 'a read of the next year drops Suspense' (scripts/books-breaks.cjs) answered an empty carry that still balanced */
-  ok('…and Suspense stands in that next-year read as a carried row: 6000.00 Cr in 2900, not dropped', !!susCarried && susCarried.cr_minor === 600000 && !susCarried.dr_minor, JSON.stringify(susCarried));
+  ok('…and Suspense stands in that next-year read as a carried row: 6000.00 Cr in 2900, not dropped', !!susCarried && susCarried.credit_minor === 600000 && !susCarried.debit_minor, JSON.stringify(susCarried));
   await B.postEntry(db, SHOP, { type: 'manual', owner: true, narration: 'Opening difference was the owner\'s capital', date: '2026-09-30', currency: 'INR', lines: [{ account: '2900', dr: 6000 }, { account: '3000', cr: 6000 }] });
   const cash = T.accounts.find((a) => a.role === 'cash');
   const closing = (await B.trialBalance(db, SHOP, '2027-03-31')).rows.find((r) => r.code === cash.code);
