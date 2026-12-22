@@ -14,7 +14,7 @@ if (!URL) { console.log('  - pay-run-line-fresh-db: CB_FRESH_DB_URL not set — 
 const { Pool } = require(path.join(__dirname, '..', 'node_modules', 'pg'));
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('  ok   ' + name); } else { fail++; console.log('  FAIL ' + name + (why ? ' — ' + why : '')); } };
-const ROW = 'INSERT INTO pay_run_line (entity_id, entry_id, person_key, person_name, class, period_from, period_to, retain_until, gross_minor, withheld_minor, super_minor, net_minor) VALUES ($1, $2, $3, $3, \'wages\', $4::date, $4::date, ($4::date + interval \'7 years\')::date, 100000, 10000, 12000, 90000)';
+const ROW = 'INSERT INTO pay_run_line (entity_id, entry_id, currency, person_key, person_name, class, period_from, period_to, retain_until, gross_minor, withheld_minor, super_minor, net_minor) VALUES ($1, $2, \'AUD\', $3, $3, \'wages\', $4::date, $4::date, ($4::date + interval \'7 years\')::date, 100000, 10000, 12000, 90000)';
 /** run one statement in a savepoint; true when the database refused it (the savepoint is rolled back either way) */
 async function refused(db, sql, args) {
   await db.query('SAVEPOINT attempt');

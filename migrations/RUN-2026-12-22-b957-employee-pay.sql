@@ -11,7 +11,8 @@
 -- PRIVACY. NO TFN is stored: there is no column for one and the api refuses a TFN-shaped value; tfn_declaration_held is a FLAG that the employee's declaration is held in the shop's own records.
 --    Bank details are bank_enc, an AES-256-GCM envelope (lib/vaultcrypto.js, fail closed without VAULT_ENC_KEY), never plaintext; reads show the last four only.
 --    Who may read or write: the owner and the in-house accountant seat only (lib/pay-details.js payDetailsGate); firm seats and every other seat are refused.
--- MONEY. rate_minor is whole minor units of the SHOP's currency: per year when pay_basis = salary, per hour when hourly. No currency column (the shop's own).
+-- MONEY (CUR-1, amended 22 Dec 2026 before it was ever run). rate_minor is whole minor units, per year when pay_basis = salary, per hour when hourly, and it CARRIES ITS OWN CURRENCY: rate_currency (ISO 4217, three capitals, NOT NULL).
+--    The api fills it from the shop's stated money (lib/country-setup shopMoney) when the person is first saved, and checks the code against money's ISO list; it never converts. Amended in place: if a SIT box already ran the first version, drop the table there (DROP TABLE employee_pay) and run this file again.
 -- RETENTION. Payroll records are kept 7 years (Fair Work Regulations 2009, note before reg 3.31; AU-PAYROLL-ROWS-VERIFIED.md). cb_app has NO DELETE. retain_until = end_date + 7 years, set by the api when a person leaves.
 --    DESTRUCTION PATH (cb-compliance, 22 Dec): a later ops purge function in the style of ops.f_pay_run_line_purge (b935) removes rows past retain_until; it is NOT in this file (nothing can be past it before 2033);
 --    it is listed for cb-db as a follow-up before the first row ages. Backups age out under cb-continuity's schedule.
@@ -31,7 +32,8 @@ CREATE TABLE IF NOT EXISTS employee_pay (
   entity_id     uuid        NOT NULL,
   person_id     uuid        NOT NULL,                 -- the actor's identities.identity_id (a user id is never changed); the route proves the person belongs to the shop
   pay_basis     text        NOT NULL,
-  rate_minor    bigint      NOT NULL,                 -- minor units of the shop's currency: per year (salary) or per hour (hourly)
+  rate_minor    bigint      NOT NULL,                 -- minor units of rate_currency: per year (salary) or per hour (hourly)
+  rate_currency text        NOT NULL,                 -- ISO 4217, upper case: the money rate_minor is in (CUR-1); never the shop's by silence
   frequency     text        NOT NULL,
   start_date    date        NOT NULL,
   end_date      date,
@@ -45,6 +47,7 @@ CREATE TABLE IF NOT EXISTS employee_pay (
   PRIMARY KEY (entity_id, person_id),
   CONSTRAINT employee_pay_basis CHECK (pay_basis IN ('salary', 'hourly')),
   CONSTRAINT employee_pay_rate CHECK (rate_minor >= 0),
+  CONSTRAINT employee_pay_rate_currency CHECK (rate_currency ~ '^[A-Z]{3}$'),
   CONSTRAINT employee_pay_frequency CHECK (frequency IN ('weekly', 'fortnightly', 'monthly')),
   CONSTRAINT employee_pay_dates CHECK (end_date IS NULL OR end_date >= start_date),
   CONSTRAINT employee_pay_retention CHECK (retain_until IS NULL OR end_date IS NULL OR retain_until >= end_date + interval '7 years'));
