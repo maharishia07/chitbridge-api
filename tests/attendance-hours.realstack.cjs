@@ -120,5 +120,22 @@ const ATT = '/api/people/attendance';
     expect(done.worked_minutes === 360 && done.overtime_minutes === 0 && done.engagement === 'casual' && done.ordinary_week_minutes === null, 'week ' + JSON.stringify(done));
   });
 
+  await kase('AH-07', 'the round trips of each route, read from X-DB-Trips (written into round-trips.budget.json by the builder; nothing asserted here)', async () => {
+    const trips = async (label, path, method, token, body) => {
+      const r = await H.raw(path, token, { method, headers: { 'content-type': 'application/json', 'idempotency-key': 'trips-' + label + '-' + RUN }, body: body ? JSON.stringify(body) : undefined });
+      console.log('     TRIPS ' + label + ' → ' + r.status + ' X-DB-Trips ' + r.headers.get('x-db-trips'));
+      return r;
+    };
+    await trips('GET week', ATT + '/week?week_start=2026-07-13', 'GET', patToken);
+    await trips('GET week (again, warm)', ATT + '/week?week_start=2026-07-13', 'GET', patToken);
+    const made = await trips('POST record', ATT + '/record', 'POST', patToken, { work_date: '2026-10-05', hours: '1' });
+    const row = (await made.json()).shift;
+    await trips('POST cancel', ATT + '/cancel', 'POST', patToken, { shift_id: row.id, note: 'trips probe' });
+    await trips('POST record (again)', ATT + '/record', 'POST', patToken, { work_date: '2026-10-06', hours: '1' });
+    await trips('POST approve', ATT + '/approve', 'POST', shop.token, { person_id: patId, week_start: '2026-10-05' });
+    await trips('POST reopen', ATT + '/reopen', 'POST', shop.token, { person_id: patId, week_start: '2026-10-05', note: 'trips probe' });
+    await trips('PUT pay with facts', '/api/people/' + raeId + '/pay', 'PUT', shop.token, { engagement: 'casual' });
+  });
+
   finish();
 })().catch((e) => { console.error(e); process.exitCode = 1; });

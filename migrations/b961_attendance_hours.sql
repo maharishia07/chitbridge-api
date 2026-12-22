@@ -78,7 +78,7 @@ CREATE POLICY own_rows ON attendance_shift FOR ALL
   WITH CHECK (entity_id = NULLIF(current_setting('app.current_entity', true), '')::uuid);
 REVOKE ALL ON attendance_shift FROM PUBLIC;
 GRANT SELECT, INSERT ON attendance_shift TO cb_app;
-REVOKE DELETE, UPDATE ON attendance_shift FROM cb_app;
+REVOKE UPDATE, DELETE ON attendance_shift FROM cb_app;
 GRANT UPDATE (voided_at, voided_by, void_note) ON attendance_shift TO cb_app;  -- after the REVOKE: a table-level REVOKE also removes column grants
 GRANT SELECT ON attendance_shift TO cb_backup;
 CREATE OR REPLACE FUNCTION attendance_shift_guard() RETURNS trigger LANGUAGE plpgsql AS $f$
@@ -96,7 +96,7 @@ CREATE POLICY own_rows ON attendance_week FOR ALL
   WITH CHECK (entity_id = NULLIF(current_setting('app.current_entity', true), '')::uuid);
 REVOKE ALL ON attendance_week FROM PUBLIC;
 GRANT SELECT, INSERT ON attendance_week TO cb_app;
-REVOKE DELETE, UPDATE ON attendance_week FROM cb_app;
+REVOKE UPDATE, DELETE ON attendance_week FROM cb_app;
 GRANT UPDATE (reversed_at, reversed_by, reverse_note) ON attendance_week TO cb_app;  -- after the REVOKE: a table-level REVOKE also removes column grants
 GRANT SELECT ON attendance_week TO cb_backup;
 CREATE OR REPLACE FUNCTION attendance_week_guard() RETURNS trigger LANGUAGE plpgsql AS $f$

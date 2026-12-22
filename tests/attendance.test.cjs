@@ -71,7 +71,7 @@ const codeOf = (out) => (out.refused ? out.refused.code : out.known === false ? 
   await it('a shift is times OR hours: both, neither, a finish before the start, a break as long as the shift, a bad day, a stray key are refused', () => {
     const bad = [{ work_date: MONDAY }, { work_date: MONDAY, start: '09:00', finish: '17:00', hours: '8' }, { work_date: MONDAY, start: '17:00', finish: '09:00' }, { work_date: MONDAY, start: '09:00', finish: '10:00', break_minutes: 60 }, { work_date: '2026-13-40', hours: '8' }, { work_date: MONDAY, hours: '8', rate_minor: 5 }, { work_date: MONDAY, hours: '8', break_minutes: 30 }, { work_date: MONDAY, start: '25:00', finish: '26:00' }];
     bad.forEach((body) => assert.ok(att.shiftOf(body).refuse, JSON.stringify(body)));
-    assert.deepStrictEqual(timed(MONDAY, '09:00', '17:30', 30), { person_id: undefined, work_date: MONDAY, start_min: 540, finish_min: 1050, break_min: 30, minutes: 450, note: null });
+    assert.deepStrictEqual(timed(MONDAY, '09:00', '17:30', 30), { person_id: undefined, work_date: MONDAY, start_min: 540, finish_min: 1050, break_min: 30, minutes: 480, note: null });
     assert.strictEqual(typed(MONDAY, '7.5').minutes, 450);
   });
   await it('the week starts on a Monday: Sunday 20 Dec 2026 belongs to the week of 14 Dec', () => {
@@ -158,7 +158,7 @@ const codeOf = (out) => (out.refused ? out.refused.code : out.known === false ? 
     const a = sql('b961_attendance_hours.sql'), b = sql('b962_employee_facts.sql');
     for (const table of ['attendance_shift', 'attendance_week']) {
       assert.ok(new RegExp('ALTER TABLE ' + table + ' ENABLE ROW LEVEL SECURITY').test(a) && new RegExp('ALTER TABLE ' + table + ' FORCE').test(a), table + ' RLS');
-      assert.ok(new RegExp('REVOKE DELETE, UPDATE ON ' + table + ' FROM cb_app').test(a), table + ' no table-wide UPDATE');
+      assert.ok(new RegExp('REVOKE UPDATE, DELETE ON ' + table + ' FROM cb_app').test(a), table + ' no table-wide UPDATE');
       assert.ok(new RegExp('CREATE TRIGGER ' + table + '_guard BEFORE UPDATE').test(a), table + ' trigger');
     }
     assert.ok(/GRANT UPDATE \(voided_at, voided_by, void_note\)/.test(a) && /GRANT UPDATE \(reversed_at, reversed_by, reverse_note\)/.test(a));

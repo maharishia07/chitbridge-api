@@ -44,7 +44,7 @@ const it = async (what, fn) => { try { await fn(); pass++; console.log('  ok  ' 
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   const base = 'http://127.0.0.1:' + server.address().port + '/api/people/attendance';
   const call = async (method, url, as, body) => {
-    const res = await fetch(base + url, { method, headers: Object.assign({ 'content-type': 'application/json' }, as ? { 'x-as': as } : {}), body: body ? JSON.stringify(body) : undefined });
+    const res = await fetch(base + url, { method, headers: Object.assign({ 'content-type': 'application/json' }, as ? { 'x-as': as } : {}), body: body && method !== 'GET' ? JSON.stringify(body) : undefined });
     const text = await res.text();
     return { status: res.status, json: text ? JSON.parse(text) : null };
   };
