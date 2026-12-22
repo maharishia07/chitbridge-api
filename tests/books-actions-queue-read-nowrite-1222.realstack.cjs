@@ -2,7 +2,7 @@
 /**
  * tests/books-actions-queue-read-nowrite-1222.realstack.cjs — a READ of the approval queue never writes for a seat that may not write it (review finding 2, 22 Dec 2026, api #2052), on a REAL Postgres as cb_app (RLS on),
  * through the REAL routers and the REAL lib/books-action.js (no stub of listActions: the #2052 test stubs it and could not see this). Only the sign-in is a stand-in (as tests/acc-176b-adviser.realstack.cjs).
- * HAND-COMPUTED  shop M (India, INR, ledger on) gives firm P an adviser grant; firm person A prepares one journal (Dr cash 10000 / Cr sales 10000 minor); the grant then runs out (expires_at 1.5 s ahead). M has an accountant seat (hat manager, editor).
+ * HAND-COMPUTED  shop M (Australia, AUD, ledger on) gives firm P an adviser grant; firm person A prepares one journal (Dr cash 10000 / Cr sales 10000 minor); the grant then runs out (expires_at 1.5 s ahead). M has an accountant seat (hat manager, editor).
  *   1 the accountant GET /api/books-actions: 200, books_action_step rows of M unchanged (2 before: none; 1 prepared before and after), NO 'withdrawn' step, the action still listed open with access_ended true.
  *   2 the accountant asks state=withdrawn: still nothing, still no row written.
  *   3 the OWNER GET: exactly one 'withdrawn' step, role 'owner', actor = the owner's identity, reason 'withdrawn: grant expired'; a second owner GET adds none (the closing-step index).
@@ -45,12 +45,12 @@ const made = [];
 
 async function business(tag) {
   const bridgeId = 'CB' + RUN + tag;
-  const { rows: [identity] } = await query(`INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'IN', 'INR', $3) RETURNING identity_id, display_name`, [bridgeId, 'Q1222 ' + tag + ' ' + RUN, bridgeId.toLowerCase()]);
+  const { rows: [identity] } = await query(`INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id, display_name`, [bridgeId, 'Q1222 ' + tag + ' ' + RUN, bridgeId.toLowerCase()]);
   made.push(identity.identity_id);
   return { tag, bridgeId, id: identity.identity_id, name: identity.display_name, node: await net.nodeOf(identity.identity_id, { ensure: true }) };
 }
 async function person(biz, tag, hat, whole) {
-  const { rows: [row] } = await query(`INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'IN', 'INR', $4, 'editor', $5, true, $6) RETURNING identity_id, display_name`, [biz.bridgeId + tag, 'Person ' + tag + ' ' + RUN, biz.id, (biz.bridgeId + tag).toLowerCase(), whole, hat]);
+  const { rows: [row] } = await query(`INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, 'editor', $5, true, $6) RETURNING identity_id, display_name`, [biz.bridgeId + tag, 'Person ' + tag + ' ' + RUN, biz.id, (biz.bridgeId + tag).toLowerCase(), whole, hat]);
   made.push(row.identity_id);
   return { identity_id: row.identity_id, identity_type: 'actor', parent_entity_id: biz.id, bridge_id: biz.bridgeId, display_name: row.display_name };
 }
@@ -74,7 +74,7 @@ async function main() {
   await net.approve({ edgeId: asked.id }, M.node);
   const A = await person(P, 'a', 'act', true);
   const ACCOUNTANT = await person(M, 'k', 'manager', true);
-  await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
+  await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false }, particulars: { basis: 'accrual', period: 'monthly' }, source: { tax: 'typed' } }, M.id));
   const app = express();
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));

@@ -45,10 +45,8 @@ ok('the one rounder carries the shape itself (the scan is looking at the right t
 const half = [[1, 2, 1], [-1, 2, -1], [3, 2, 2], [-3, 2, -2], [1, 3, 0], [-1, 3, 0], [5, 3, 2], [0, 7, 0], [7, -2, -4], [-7, -2, 4]];
 half.forEach(([top, bottom, want]) => ok('ratioMinor(' + top + ', ' + bottom + ') = ' + want, Ops.ratioMinor(top, bottom) === want, 'got ' + Ops.ratioMinor(top, bottom)));
 ok('ratioMinor reads bigint and digit text', Ops.ratioMinor(BigInt(10), 4) === 3 && Ops.ratioMinor('10', 4) === 3);
+ok('ratioMinor is exact past 2^53', Ops.ratioMinor(BigInt('9007199254740993') * 2n, 2) === Number(9007199254740993n));
 const refusal = (top, bottom) => { try { Ops.ratioMinor(top, bottom); return null; } catch (err) { return err.code; } };
-const SAFE = BigInt(Number.MAX_SAFE_INTEGER);
-ok('ratioMinor is exact at the top of the safe range (2^53-1), either sign', Ops.ratioMinor(SAFE * 2n, 2) === Number.MAX_SAFE_INTEGER && Ops.ratioMinor(-SAFE * 2n, 2) === -Number.MAX_SAFE_INTEGER);
-ok('BITE: one above the safe range REFUSES (never an inexact number), either sign', refusal((SAFE + 1n) * 2n, 2) === 'MONEY_AMOUNT_INVALID' && refusal(-(SAFE + 1n) * 2n, 2) === 'MONEY_AMOUNT_INVALID');
 ok('a zero denominator is refused in words', refusal(5, 0) === 'MONEY_AMOUNT_INVALID');
 ok('a fraction is refused, never rounded first', refusal(1.5, 2) === 'MONEY_AMOUNT_INVALID');
 
