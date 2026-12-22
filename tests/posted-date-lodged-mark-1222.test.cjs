@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/posted-date-lodged-mark-1222.test.cjs — b959 data slice: a moved-in journal keeps the day its SOURCE posted it (Xero "Posted Date"), and the owner's lodged word reads in one place. NO figure changes.
@@ -95,5 +96,5 @@ const QB = ['Transaction date', 'Transaction type', 'Name', 'Account Name', 'Deb
     assert.deepStrictEqual(Mark.markOfMonths([{ fiscal_year: 'FY27', period: 1, row: null }], days([[1, '2026-10-21']])), { said: false, on: null }, 'a month the books hold no row for is not said');
   });
   console.log(pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
