@@ -833,6 +833,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/acc-176b-adviser.realstack.cjs
+      - name: "Queue read never writes (22 Dec 2026) - the shop accountant's GET of the approval queue writes 0 rows over an ended grant, the owner's GET still withdraws it as owner, once (real lib, real Postgres, cb_app, RLS on)"
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-actions-queue-read-nowrite-1222.realstack.cjs
       - name: ACC-176b · the same flow through the REAL sign-in (signed tokens, the real revocation check and hat gate), a firm token cannot accept (real Postgres, api role cb_app, RLS on)
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
