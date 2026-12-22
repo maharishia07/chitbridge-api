@@ -168,6 +168,7 @@ it('facts that disagree are refused PAY_CALC_FACTS_CONFLICT: threshold against s
 it('a person with no pay details, a pay day before they started, and bad inputs are refused in words with a code', () => {
   assert.strictEqual(calc.calcLine(rulesOn('2026-07-10'), undefined, { person_id: 'p' }).refused.code, 'PAY_CALC_NO_PAY_DETAILS');
   assert.strictEqual(refusedWith('2025-12-31', BASE(), {}), 'PAY_CALC_BEFORE_START');
+  assert.strictEqual(refusedWith('2026-07-10', { ...BASE(), rate_currency: 'NZD' }, {}), 'PAY_CALC_INPUT_INVALID', 'a rate held in another currency is refused, never converted (CUR-1)');
   const hourly = person('hourly', 2500, 'weekly', { tax_free_threshold: true });
   assert.strictEqual(refusedWith('2026-07-10', hourly, {}), 'PAY_CALC_INPUT_MISSING');
   ['0', '-3', '7.123', 'abc', '1001', 12].forEach((hours) => assert.strictEqual(refusedWith('2026-07-10', hourly, { hours }), 'PAY_CALC_INPUT_INVALID'));

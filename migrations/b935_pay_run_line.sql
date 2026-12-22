@@ -7,6 +7,9 @@
 -- WHAT IT IS. pay_run_line: one row per person per posted pay run, written in the SAME transaction as the journal entry by lib/pay-run-staff.js (the only writer). Insert-only, like the books:
 --    a wrong run is reversed (the reversal entry), never edited. The journal stays ONE summary entry; these rows are what a payslip, a year to date and the overlap check read.
 --    PRIVACY: per-person pay is personal. Nothing reads this table yet; the reader that comes (payslip) must sit behind the owner-or-accountant gate and log access with code + request_id.
+-- MONEY (CUR-1, amended 22 Dec 2026 before it was ever run): every figure of a row is in the run's own currency, `currency` (ISO 4217, NOT NULL), written from the journal entry's currency by lib/pay-run-staff.js store().
+-- money-group: currency covers gross_minor, withheld_minor, super_minor, net_minor
+--    If a SIT box already ran the first version, drop the table there (DROP TABLE pay_run_line) and run this file again.
 -- OWNER: lib/pay-run-staff.js · tests/pay-run-staff.test.cjs · cb-db for the gate (DB-79), cb-compliance for the privacy points.
 -- RETENTION: payroll records are kept 7 years (Fair Work Regulations 2009, note before reg 3.31; docs AU-PAYROLL-ROWS-VERIFIED.md): retain_until = period_to + 7 years; the ONLY delete is ops.f_pay_run_line_purge() (cb_ops), rows past retain_until; purge_test_entities skips the table.
 -- FOR ATHI: run this file AS postgres (it must own the purge function). The function refuses to run without bypass: if its owner has neither BYPASSRLS nor superuser it raises, it never silently deletes 0 rows.
@@ -32,6 +35,7 @@ CREATE TABLE IF NOT EXISTS pay_run_line (
   class         text        NOT NULL DEFAULT 'wages', -- wages | salary, as the entry's debit class
   period_from   date        NOT NULL,
   period_to     date        NOT NULL,
+  currency      text        NOT NULL,                 -- ISO 4217: the money of the four figures below (CUR-1)
   gross_minor   bigint      NOT NULL,
   withheld_minor bigint     NOT NULL,                 -- the payroll tool's figure: nothing here is calculated
   super_minor   bigint      NOT NULL DEFAULT 0,
@@ -39,6 +43,7 @@ CREATE TABLE IF NOT EXISTS pay_run_line (
   retain_until  date        NOT NULL,                 -- period_to + 7 years: the day this row may go, by ops.f_pay_run_line_purge() ONLY
   created_at    timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT pay_run_line_amounts CHECK (gross_minor > 0 AND withheld_minor >= 0 AND withheld_minor <= gross_minor AND super_minor >= 0 AND net_minor = gross_minor - withheld_minor),
+  CONSTRAINT pay_run_line_currency CHECK (currency ~ '^[A-Z]{3}$'),
   CONSTRAINT pay_run_line_period CHECK (period_from <= period_to),
   CONSTRAINT pay_run_line_retention CHECK (retain_until >= period_to + interval '7 years'),
   CONSTRAINT pay_run_line_key CHECK (length(btrim(person_key)) > 0),

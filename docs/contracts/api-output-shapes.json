@@ -55508,6 +55508,7 @@
               "person_id",
               "pay_basis",
               "rate_minor",
+              "rate_currency",
               "frequency",
               "start_date",
               "end_date",
@@ -55526,6 +55527,9 @@
               },
               "rate_minor": {
                 "type": "number"
+              },
+              "rate_currency": {
+                "type": "string"
               },
               "frequency": {
                 "type": "string"
@@ -55605,6 +55609,7 @@
               "person_id",
               "pay_basis",
               "rate_minor",
+              "rate_currency",
               "frequency",
               "start_date",
               "end_date",
@@ -55623,6 +55628,9 @@
               },
               "rate_minor": {
                 "type": "number"
+              },
+              "rate_currency": {
+                "type": "string"
               },
               "frequency": {
                 "type": "string"
