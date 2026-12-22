@@ -3129,6 +3129,21 @@
   "POST /api/network/firm-invites/:id/cancel": {
    "output_allowlist": true,
    "bfla_role_check": true
+  },
+  "GET /api/people/attendance/week": {
+   "output_allowlist": true
+  },
+  "POST /api/people/attendance/approve": {
+   "output_allowlist": true
+  },
+  "POST /api/people/attendance/cancel": {
+   "output_allowlist": true
+  },
+  "POST /api/people/attendance/record": {
+   "output_allowlist": true
+  },
+  "POST /api/people/attendance/reopen": {
+   "output_allowlist": true
   }
  },
  "junk_fuzz": {

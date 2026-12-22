@@ -83721,6 +83721,1292 @@
      }
     }
    ]
+  },
+  "GET /api/people/attendance/week": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "att-week-names-another",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "att-week-unknown-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-week-bad-day",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "att-week-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/attendance/approve": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say whose week it is.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say whose week it is.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say whose week it is.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say whose week it is.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "att-approve-unknown-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-approve-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-approve-already",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_week_already",
+      "title": "Week already approved",
+      "status": 409,
+      "code": "ATT_WEEK_ALREADY",
+      "detail": "That week is already approved.",
+      "hint": "Nothing more to do.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_week_already",
+      "title": "Week already approved",
+      "status": 409,
+      "code": "ATT_WEEK_ALREADY",
+      "detail": "That week is already approved.",
+      "hint": "Nothing more to do.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-approve-empty-week",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_week_empty",
+      "title": "No hours to approve",
+      "status": 409,
+      "code": "ATT_WEEK_EMPTY",
+      "detail": "There are no hours in that week to approve.",
+      "hint": "Record the hours first.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_week_empty",
+      "title": "No hours to approve",
+      "status": 409,
+      "code": "ATT_WEEK_EMPTY",
+      "detail": "There are no hours in that week to approve.",
+      "hint": "Record the hours first.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-approve-overtime-over",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_overtime_over",
+      "title": "Overtime too large",
+      "status": 409,
+      "code": "ATT_OVERTIME_OVER",
+      "detail": "Overtime is more than the hours worked in the week.",
+      "hint": "Type overtime that is no more than the hours worked.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the overtime"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_overtime_over",
+      "title": "Overtime too large",
+      "status": 409,
+      "code": "ATT_OVERTIME_OVER",
+      "detail": "Overtime is more than the hours worked in the week.",
+      "hint": "Type overtime that is no more than the hours worked.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the overtime"
+      }
+     }
+    },
+    {
+     "scenario": "att-approve-sunday",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "A week starts on a Monday, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "A week starts on a Monday, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "att-approve-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/attendance/cancel": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-cancel-no-note",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_note_needed",
+      "title": "A note is needed",
+      "status": 400,
+      "code": "ATT_NOTE_NEEDED",
+      "detail": "Say why, in a few words.",
+      "hint": "Add a short note and send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Add a note"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_note_needed",
+      "title": "A note is needed",
+      "status": 400,
+      "code": "ATT_NOTE_NEEDED",
+      "detail": "Say why, in a few words.",
+      "hint": "Add a short note and send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Add a note"
+      }
+     }
+    },
+    {
+     "scenario": "att-cancel-unknown-shift",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-cancel-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-cancel-week-approved",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_week_approved",
+      "title": "Week is approved",
+      "status": 409,
+      "code": "ATT_WEEK_APPROVED",
+      "detail": "That week is approved. Ask the owner to reopen it, with a note, before changing it.",
+      "hint": "Ask the owner to reopen the week.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to reopen it"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_week_approved",
+      "title": "Week is approved",
+      "status": 409,
+      "code": "ATT_WEEK_APPROVED",
+      "detail": "That week is approved. Ask the owner to reopen it, with a note, before changing it.",
+      "hint": "Ask the owner to reopen the week.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to reopen it"
+      }
+     }
+    },
+    {
+     "scenario": "att-cancel-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/attendance/record": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the day, written like 2026-03-15.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the day, written like 2026-03-15.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the day, written like 2026-03-15.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the day, written like 2026-03-15.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the day, written like 2026-03-15.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the day, written like 2026-03-15.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "att-record-names-another",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "att-record-unknown-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-record-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-record-week-approved",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_week_approved",
+      "title": "Week is approved",
+      "status": 409,
+      "code": "ATT_WEEK_APPROVED",
+      "detail": "That week is approved. Ask the owner to reopen it, with a note, before changing it.",
+      "hint": "Ask the owner to reopen the week.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to reopen it"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_week_approved",
+      "title": "Week is approved",
+      "status": 409,
+      "code": "ATT_WEEK_APPROVED",
+      "detail": "That week is approved. Ask the owner to reopen it, with a note, before changing it.",
+      "hint": "Ask the owner to reopen the week.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to reopen it"
+      }
+     }
+    },
+    {
+     "scenario": "att-record-overlap",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_shift_overlap",
+      "title": "Shift overlaps",
+      "status": 409,
+      "code": "ATT_SHIFT_OVERLAP",
+      "detail": "That overlaps another shift of the same person on that day.",
+      "hint": "Change the times, or cancel the other shift first.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Change the times"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_shift_overlap",
+      "title": "Shift overlaps",
+      "status": 409,
+      "code": "ATT_SHIFT_OVERLAP",
+      "detail": "That overlaps another shift of the same person on that day.",
+      "hint": "Change the times, or cancel the other shift first.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Change the times"
+      }
+     }
+    },
+    {
+     "scenario": "att-record-both-kinds",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Give the start and finish times, or the hours worked, not both and not neither.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Give the start and finish times, or the hours worked, not both and not neither.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "att-record-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/attendance/reopen": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-reopen-no-note",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_note_needed",
+      "title": "A note is needed",
+      "status": 400,
+      "code": "ATT_NOTE_NEEDED",
+      "detail": "Say why, in a few words.",
+      "hint": "Add a short note and send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Add a note"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_note_needed",
+      "title": "A note is needed",
+      "status": 400,
+      "code": "ATT_NOTE_NEEDED",
+      "detail": "Say why, in a few words.",
+      "hint": "Add a short note and send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Add a note"
+      }
+     }
+    },
+    {
+     "scenario": "att-reopen-unknown-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-reopen-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-reopen-not-approved",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_week_not_approved",
+      "title": "Week is not approved",
+      "status": 409,
+      "code": "ATT_WEEK_NOT_APPROVED",
+      "detail": "That week is not approved, so there is nothing to reopen.",
+      "hint": "Nothing more to do.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_week_not_approved",
+      "title": "Week is not approved",
+      "status": 409,
+      "code": "ATT_WEEK_NOT_APPROVED",
+      "detail": "That week is not approved, so there is nothing to reopen.",
+      "hint": "Nothing more to do.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-reopen-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
   }
  },
  "global": {

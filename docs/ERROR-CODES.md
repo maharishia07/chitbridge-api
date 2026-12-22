@@ -959,4 +959,17 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | use_refused | 409 | What the goods are for was not saved | What the goods are for could not be saved, so the bill was not accepted. | Look at the bill, then try again. | - | chits | 2026-11-11 |
 | cash_basis_ground_missing | 200 | Cash basis: no ground on file | No cash-basis ground is on file. Pick the ground you rely on and ask your accountant. This is a note, never a block. | Pick a ground on the setup question, or ask your accountant. | - | accounting | 2026-12-10 |
 | cash_basis_limit | 200 | Cash basis: sales look over the limit | Your recorded sales look over the limit for the ground you chose. This is a warning, not a refusal, and the limit is unconfirmed. | Ask your accountant which ground fits. | - | accounting | 2026-12-10 |
+| ATT_INPUT_INVALID | 400 | Hours not accepted | Something in those hours is not in a form we can use. Nothing was saved. | Check the day, the times and the hours, then send again. | action:fix-field ~ Fix the hours | people | 2026-12-22 |
+| ATT_SEAT | 403 | Hours are private | Only the owner and your own bookkeeper can do that. A person records their own hours. | Ask the owner of the shop to do it. | action:ask-owner:owner ~ Ask the owner for access | people | 2026-12-22 |
+| ATT_UNAVAILABLE | 409 | Hours not ready | Hours cannot be recorded yet. They will be available shortly. | Try again later. | - | people | 2026-12-22 |
+| ATT_SHIFT_OVERLAP | 409 | Shift overlaps | That overlaps another shift of the same person on that day. | Change the times, or cancel the other shift first. | action:fix-field ~ Change the times | people | 2026-12-22 |
+| ATT_DAY_TOO_LONG | 409 | More than 24 hours | That makes more than 24 hours on one day. | Check the hours for that day. | action:fix-field ~ Check the hours | people | 2026-12-22 |
+| ATT_WEEK_APPROVED | 409 | Week is approved | That week is approved. Ask the owner to reopen it, with a note, before changing it. | Ask the owner to reopen the week. | action:ask-owner:owner ~ Ask the owner to reopen it | people | 2026-12-22 |
+| ATT_WEEK_EMPTY | 409 | No hours to approve | There are no hours in that week to approve. | Record the hours first. | - | people | 2026-12-22 |
+| ATT_WEEK_ALREADY | 409 | Week already approved | That week is already approved. | Nothing more to do. | - | people | 2026-12-22 |
+| ATT_WEEK_NOT_APPROVED | 409 | Week is not approved | That week is not approved, so there is nothing to reopen. | Nothing more to do. | - | people | 2026-12-22 |
+| ATT_OVERTIME_OVER | 409 | Overtime too large | Overtime is more than the hours worked in the week. | Type overtime that is no more than the hours worked. | action:fix-field ~ Fix the overtime | people | 2026-12-22 |
+| ATT_NOTE_NEEDED | 400 | A note is needed | Say why, in a few words. | Add a short note and send again. | action:fix-field ~ Add a note | people | 2026-12-22 |
+| PAY_CALC_HOURS_NOT_APPROVED | 200 | Hours not approved | A week named for this person is not approved, so their pay was not worked out. | Approve the week in Hours, then work the pay out again. | none ~ Approve the week | people | 2026-12-22 |
+| PAY_CALC_HOURS_CONFLICT | 200 | Hours sent two ways | Hours were sent in two ways for this person, so their pay was not worked out. | Send approved weeks, or typed hours and overtime, not both. | none ~ Send one way | people | 2026-12-22 |
 <!-- codes:end -->

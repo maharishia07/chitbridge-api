@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @type: contract
 /**
- * api-problem-small.test.cjs — API-4 sweep for two small routers that had none: every answer of routes/adopt.js (2 routes) and routes/people.js (1 route).
+ * api-problem-small.test.cjs — API-4 sweep for two small routers that had none: every answer of routes/adopt.js (2 routes), routes/people.js and the hours-worked routes of routes/people-attendance.js (5 routes).
  *
  * OWNS      the proof that each refusal of the adoption doors and the people list is a Problem body AND keeps the keys it answered before (docs/contracts/api-legacy.json, frozen
  *           at this sweep's first run: Lane B2, 4 Nov 2026), that no answer says a failure's cause, this file's rows of docs/contracts/api-error-tests.json (the statuses each
@@ -29,10 +29,12 @@ process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = '';
 const MOUNTS = [
   { mount: '/api/adopt', file: 'routes/adopt.js', contract: 'lib/adopt-contract.js' },
+  { mount: '/api/people/attendance', file: 'routes/people-attendance.js', contract: 'lib/attendance-contract.js' }, /* before /api/people, as server.js mounts it */
   { mount: '/api/people', file: 'routes/people.js', contract: 'lib/people-contract.js' }
 ];
 const EVIDENCE_FILE = path.join(HERE, 'docs', 'contracts', 'api-hardening-evidence-areas.json');
-const CALC_ROUTE = 'POST /api/people/pay-calc'; /* the one route here whose 200 sits behind a flag: the generator's stand-in world has the door off, so its 200 is proved from the scenes below */
+const CALC_ROUTE = 'POST /api/people/pay-calc';
+const proves = (route) => route === CALC_ROUTE || route.includes('/api/people/attendance/'); /* the routes whose output_allowlist this test proves from its own live answers */ /* the one route here whose 200 sits behind a flag: the generator's stand-in world has the door off, so its 200 is proved from the scenes below */
 const TESTED_FILE = path.join(HERE, 'docs', 'contracts', 'api-error-tests.json');
 const REGISTER_FILE = path.join(HERE, 'docs', 'error-codes.json');
 const CHIT = '33333333-3333-4333-8333-333333333333';
@@ -107,6 +109,75 @@ const calcRows = (world) => (sql) =>
             : null;
 const calc = (world, more) => Object.assign({ setup: { sqlRows: calcRows(world || {}) }, url: CALC_URL, body: calcBody() }, more);
 const CALC_MANY = { lines: Array.from({ length: 201 }, (one, at) => ({ person_id: '66666666-6666-4666-8666-' + String(at + 1000).padStart(12, '0') })) };
+/** hours worked (b961) over the stand-in: both tables there and the person the shop's unless the world says otherwise; the rows are the columns lib/attendance-store.js selects, timed and typed */
+const AT = '/api/people/attendance';
+const AT_SHIFT = '66666666-6666-4666-8666-0000000000a1';
+const AT_OWNER = '66666666-6666-4666-8666-000000000001';
+const shiftRow = (more) => Object.assign({ id: AT_SHIFT, person_id: PAY_PERSON, work_date: '2026-12-15', start_min: 540, finish_min: 1050, break_min: 30, minutes: 480, note: null, recorded_by: AT_OWNER, recorded_at: '2026-12-15T10:00:00.000Z' }, more);
+const typedRow = () => shiftRow({ id: '66666666-6666-4666-8666-0000000000a2', work_date: '2026-12-16', start_min: null, finish_min: null, break_min: 0, minutes: 450, note: 'Stocktake' });
+const weekRow = (more) => Object.assign({ id: '66666666-6666-4666-8666-0000000000a3', person_id: PAY_PERSON, week_start: '2026-12-14', worked_minutes: 930, overtime_minutes: 60, overtime_note: 'Stocktake', engagement: 'casual', ordinary_week_minutes: 2280, self_approved: false, approved_by: AT_OWNER, approved_at: '2026-12-21T09:00:00.000Z' }, more);
+const attRows = (world) => (sql) => {
+  if (/information_schema\.tables/.test(sql)) return rowsOf(world.tables === false ? [] : [{ table_name: 'attendance_shift' }, { table_name: 'attendance_week' }]);
+  if (/information_schema\.columns/.test(sql)) return rowsOf(world.facts ? [{ column_name: 'engagement' }, { column_name: 'ordinary_week_minutes' }] : []);
+  if (world.fails) throw new Error(SECRET_SQL);
+  if (/JOIN identities i/.test(sql)) return rowsOf(world.person === false ? [] : [{ identity_id: PAY_PERSON, country: 'AU', currency_code: 'AUD' }]);
+  if (/INSERT INTO attendance_shift/.test(sql)) return rowsOf([world.typed ? typedRow() : shiftRow()]);
+  if (/INSERT INTO attendance_week/.test(sql)) return rowsOf([weekRow(world.facts ? {} : { engagement: null, ordinary_week_minutes: null })]);
+  if (/UPDATE attendance_shift/.test(sql)) return { rows: [], rowCount: 1 };
+  if (/UPDATE attendance_week/.test(sql)) return { rows: [], rowCount: world.approved === false ? 0 : 1 };
+  if (/SUM\(minutes\)/.test(sql)) return rowsOf([{ worked: world.worked === undefined ? 930 : world.worked }]);
+  if (/FOR UPDATE/.test(sql)) return rowsOf(world.shift === false ? [] : [shiftRow()]);
+  if (/FROM attendance_week/.test(sql)) return rowsOf(world.sealed ? [weekRow()] : []);
+  if (/work_date BETWEEN/.test(sql)) return rowsOf([shiftRow(), typedRow()]);
+  if (/FROM attendance_shift/.test(sql)) return rowsOf(world.live || []);
+  return null;
+};
+const att = (world, more) => Object.assign({ setup: { sqlRows: attRows(world || {}) } }, more);
+const attAs = (world, who, more) => att(world, Object.assign({ setup: { who, sqlRows: attRows(world || {}) } }, more));
+const DAY_TIMED = { person_id: PAY_PERSON, work_date: '2026-12-15', start: '09:00', finish: '17:30', break_minutes: 30 };
+const DAY_TYPED = { person_id: PAY_PERSON, work_date: '2026-12-16', hours: '7.5', note: 'Stocktake' };
+const WEEK_OF = { person_id: PAY_PERSON, week_start: '2026-12-14' };
+const WEEK_URL = AT + '/week?week_start=2026-12-14';
+/** hours worked: every answer of the five doors (a shift recorded, cancelled, a week read, approved, reopened) and every refusal, over the stand-in */
+const ATTENDANCE = [
+  X('att-record-timed', 'POST ' + AT + '/record', 201, att({}, { body: DAY_TIMED })),
+  X('att-record-typed', 'POST ' + AT + '/record', 201, att({ typed: true }, { body: DAY_TYPED })),
+  X('att-record-names-another', 'POST ' + AT + '/record', 403, attAs({}, STAFF, { body: DAY_TYPED })),
+  X('att-record-unknown-person', 'POST ' + AT + '/record', 404, att({ person: false }, { body: DAY_TYPED })),
+  X('att-record-not-ready', 'POST ' + AT + '/record', 409, att({ tables: false }, { body: DAY_TYPED })),
+  X('att-record-week-approved', 'POST ' + AT + '/record', 409, att({ sealed: true }, { body: DAY_TYPED })),
+  X('att-record-overlap', 'POST ' + AT + '/record', 409, att({ live: [{ start_min: 600, finish_min: 700, minutes: 100 }] }, { body: DAY_TIMED })),
+  X('att-record-both-kinds', 'POST ' + AT + '/record', 400, att({}, { body: Object.assign({ hours: '8' }, DAY_TIMED) })),
+  X('att-record-db-fails', 'POST ' + AT + '/record', 500, att({ fails: true }, { body: DAY_TYPED })),
+  X('att-cancel-ok', 'POST ' + AT + '/cancel', 200, att({}, { body: { shift_id: AT_SHIFT, note: 'Typed on the wrong day' } })),
+  X('att-cancel-no-note', 'POST ' + AT + '/cancel', 400, att({}, { body: { shift_id: AT_SHIFT } })),
+  X('att-cancel-unknown-shift', 'POST ' + AT + '/cancel', 404, att({ shift: false }, { body: { shift_id: AT_SHIFT, note: 'Typed on the wrong day' } })),
+  X('att-cancel-not-ready', 'POST ' + AT + '/cancel', 409, att({ tables: false }, { body: { shift_id: AT_SHIFT, note: 'Typed on the wrong day' } })),
+  X('att-cancel-week-approved', 'POST ' + AT + '/cancel', 409, att({ sealed: true }, { body: { shift_id: AT_SHIFT, note: 'Typed on the wrong day' } })),
+  X('att-cancel-db-fails', 'POST ' + AT + '/cancel', 500, att({ fails: true }, { body: { shift_id: AT_SHIFT, note: 'Typed on the wrong day' } })),
+  X('att-week-read', 'GET ' + AT + '/week', 200, att({}, { url: WEEK_URL })),
+  X('att-week-approved', 'GET ' + AT + '/week', 200, att({ sealed: true }, { url: WEEK_URL + '&person_id=' + PAY_PERSON })),
+  X('att-week-not-ready', 'GET ' + AT + '/week', 200, att({ tables: false }, { url: WEEK_URL })),
+  X('att-week-names-another', 'GET ' + AT + '/week', 403, attAs({}, STAFF, { url: WEEK_URL + '&person_id=' + PAY_PERSON })),
+  X('att-week-unknown-person', 'GET ' + AT + '/week', 404, att({ person: false }, { url: WEEK_URL })),
+  X('att-week-bad-day', 'GET ' + AT + '/week', 400, att({}, { url: AT + '/week?week_start=14/12/2026' })),
+  X('att-week-db-fails', 'GET ' + AT + '/week', 500, att({ fails: true }, { url: WEEK_URL })),
+  X('att-approve-ok', 'POST ' + AT + '/approve', 201, att({ facts: true }, { body: Object.assign({ overtime_minutes: 60, overtime_note: 'Stocktake' }, WEEK_OF) })),
+  X('att-approve-no-facts', 'POST ' + AT + '/approve', 201, att({}, { body: WEEK_OF })),
+  X('att-approve-unknown-person', 'POST ' + AT + '/approve', 404, att({ person: false }, { body: WEEK_OF })),
+  X('att-approve-not-ready', 'POST ' + AT + '/approve', 409, att({ tables: false }, { body: WEEK_OF })),
+  X('att-approve-already', 'POST ' + AT + '/approve', 409, att({ sealed: true }, { body: WEEK_OF })),
+  X('att-approve-empty-week', 'POST ' + AT + '/approve', 409, att({ worked: 0 }, { body: WEEK_OF })),
+  X('att-approve-overtime-over', 'POST ' + AT + '/approve', 409, att({ worked: 30 }, { body: Object.assign({ overtime_minutes: 60, overtime_note: 'Stocktake' }, WEEK_OF) })),
+  X('att-approve-sunday', 'POST ' + AT + '/approve', 400, att({}, { body: { person_id: PAY_PERSON, week_start: '2026-12-20' } })),
+  X('att-approve-db-fails', 'POST ' + AT + '/approve', 500, att({ fails: true }, { body: WEEK_OF })),
+  X('att-reopen-ok', 'POST ' + AT + '/reopen', 200, att({}, { body: Object.assign({ note: 'A shift was missed' }, WEEK_OF) })),
+  X('att-reopen-no-note', 'POST ' + AT + '/reopen', 400, att({}, { body: WEEK_OF })),
+  X('att-reopen-unknown-person', 'POST ' + AT + '/reopen', 404, att({ person: false }, { body: Object.assign({ note: 'A shift was missed' }, WEEK_OF) })),
+  X('att-reopen-not-ready', 'POST ' + AT + '/reopen', 409, att({ tables: false }, { body: Object.assign({ note: 'A shift was missed' }, WEEK_OF) })),
+  X('att-reopen-not-approved', 'POST ' + AT + '/reopen', 409, att({ approved: false }, { body: Object.assign({ note: 'A shift was missed' }, WEEK_OF) })),
+  X('att-reopen-db-fails', 'POST ' + AT + '/reopen', 500, att({ fails: true }, { body: Object.assign({ note: 'A shift was missed' }, WEEK_OF) }))
+];
 /** the extras: a refusal inside a handler the generic worlds cannot reach (they send an empty body, which is itself the handler's 400) */
 const EXTRAS = [
   X('delivery-unknown', 'POST /api/adopt/:chit_id', 404, { url: '/api/adopt/' + CHIT, body: ACCEPT }),
@@ -157,7 +228,7 @@ const EXTRAS = [
   X('calc-malformed-person', 'POST /api/people/pay-calc', 404, calc({ flags: CALC_FLAGS_ON }, { body: calcBody({ lines: [{ person_id: 'not-an-id' }] }) })),
   X('calc-other-shops-person', 'POST /api/people/pay-calc', 404, calc({ flags: CALC_FLAGS_ON, people: false }, { live: true })),
   X('calc-db-fails', 'POST /api/people/pay-calc', 500, { url: CALC_URL, body: calcBody(), setup: { sqlRows: PAY_FAILS } })
-];
+].concat(ATTENDANCE);
 const contractOf = (one) => require(path.join(HERE, one.contract)).contract;
 
 /** the contracts as units: every route has an operation and every operation a route; every refusal an operation declares is a Problem; the words never carry a cause */
@@ -178,7 +249,8 @@ function checkContracts(routes) {
 /** S34 for the flag-gated preview: its recorded 200s (door live, in calc-ok and calc-line-refused) hold only the keys its closed schema lists; the evidence rows of this one route only */
 function checkCalcAllowList(recording) {
   console.log('\n-- the pay-calc 200 answers hold only the keys their schema lists --');
-  const operations = { [CALC_ROUTE]: contractOf(MOUNTS[1]).OPERATIONS[CALC_ROUTE] };
+  const attendance = contractOf(MOUNTS.find((one) => one.mount === '/api/people/attendance')).OPERATIONS; /* the five hours routes: their 200 and 201 answers are rows passed through, closed from recordings, so the generated canary case cannot judge them; their own scenes do */
+  const operations = Object.assign({ [CALC_ROUTE]: contractOf(MOUNTS.find((one) => one.mount === '/api/people')).OPERATIONS[CALC_ROUTE] }, attendance);
   return allowlistWorld.checkAllowList(recording, operations, check);
 }
 
@@ -220,8 +292,8 @@ function checkCodesRegistered(recording) {
     const others = Object.fromEntries(Object.keys(onDisk).filter((route) => !lab.mine(route)).map((route) => [route, onDisk[route]]));
     const merged = Object.assign(others, coverage);
     fs.writeFileSync(TESTED_FILE, JSON.stringify(Object.fromEntries(Object.keys(merged).sort().map((route) => [route, merged[route]])), null, 1) + '\n');
-    allowlistWorld.writeEvidence(EVIDENCE_FILE, (route) => route === CALC_ROUTE, proved);
-  } else check('docs/contracts/api-hardening-evidence-areas.json says output_allowlist for the pay-calc route when its live answers held', sameValue(allowlistWorld.evidenceOf(EVIDENCE_FILE, (route) => route === CALC_ROUTE), proved), { proved: Object.keys(proved) });
+    allowlistWorld.writeEvidence(EVIDENCE_FILE, proves, proved);
+  } else check('docs/contracts/api-hardening-evidence-areas.json says output_allowlist for the pay-calc route when its live answers held', sameValue(allowlistWorld.evidenceOf(EVIDENCE_FILE, proves), proved), { proved: Object.keys(proved) });
   if (!lab.argv.includes('--write')) check('docs/contracts/api-error-tests.json lists exactly the statuses these scenarios cover for routes/adopt.js and routes/people.js', sameValue(mine, coverage), { onDisk: mine, covered: coverage });
   console.log('\n  ' + lab.count.passed + ' checks, ' + lab.count.failed + ' failed');
   process.exit(lab.count.failed ? 1 : 0);
