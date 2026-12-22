@@ -108,8 +108,8 @@ function fakeDatabase() {
   eq(planOne.onAccount.length, 0, 'F: nothing is left on account');
   const used = new Map();
   planOne.links.concat(planOne.settled).forEach((l) => { used.set(l.credit_ref, (used.get(l.credit_ref) || 0) + l.amount_minor); used.set(l.against_ref, (used.get(l.against_ref) || 0) + l.amount_minor); });
-  const second = events.map((event) => Object.assign({}, event, { amount: event.amount - (used.get(event.ref) || 0) })).filter((event) => event.amount > 0);
-  const again = Assumed.planAssumed(second, 'AUD');
+  const secondPass = events.map((event) => Object.assign({}, event, { amount: event.amount - (used.get(event.ref) || 0) })).filter((event) => event.amount > 0);
+  const again = Assumed.planAssumed(secondPass, 'AUD');
   eq([again.links.length, again.settled.length], [0, 0], 'F: the second pass over the stored result adds nothing');
   console.log('movein-import-turn-1222: ' + n + ' checks passed');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
