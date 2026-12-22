@@ -10,7 +10,6 @@
  * AH-06 a casual with no agreed ordinary hours: the employment facts save, a casual who is full-time is refused 400, every approved minute is ordinary and none is overtime
  * Run: node tests/attendance-hours.realstack.cjs (on the box, after b961 and b962 are applied to its test DB; the register row set live by hand for AH-04 and AH-05)
  */
-process.env.CB_TRIPS = '1'; /* the round trips of the five attendance routes are measured here (X-DB-Trips) for round-trips.budget.json */
 const H = require('./lib/truth-harness.cjs');
 const { j, ok, kase, expect, freshShop, finish } = H;
 const RUN = 'ahx' + (Date.now() % 1e8).toString(36).padStart(6, '0');
@@ -122,6 +121,7 @@ const ATT = '/api/people/attendance';
   });
 
   await kase('AH-07', 'the round trips of each route, read from X-DB-Trips (written into round-trips.budget.json by the builder; nothing asserted here)', async () => {
+    ok(await j('/api/testing/trace', { method: 'POST', token: shop.token, body: { minutes: 10 } }), 'switch the shop round-trip trace on (the api is a separate process here, so CB_TRIPS cannot be set from this file)');
     const trips = async (label, path, method, token, body) => {
       const r = await H.raw(path, token, { method, headers: { 'content-type': 'application/json', 'idempotency-key': 'trips-' + label + '-' + RUN }, body: body ? JSON.stringify(body) : undefined });
       console.log('     TRIPS ' + label + ' → ' + r.status + ' X-DB-Trips ' + r.headers.get('x-db-trips'));
