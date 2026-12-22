@@ -13,14 +13,14 @@ const express = require('express');
 const router = express.Router();
 router.use(require('../middleware/books-grant')); /* ACC-176: a request that names a member's books is read-only for a live grant */
 const auth = require('../middleware/auth');
-const { withEntity } = require('../db');
+const { withEntity } = require('../db'); const { declaresStatuses } = require('../lib/contract-kit'); /* the 503 STATEMENT_NOT_READY is raised in lib/bank-statement-file.noteLines, not in this file: declared for the register */
 const { problem } = require('../lib/problem');
 const bankStatementFile = require('../lib/bank-statement-file');
 const { UUID } = require('../lib/books-daybook');
 const { noKey, editor, on, checked, bankWriter, statementFail, stampOfReq, ctx } = require('./books').gates;
 
 // @does A kept statement's id and how many of its lines still need an answer in -> we keep the count against the file (newest wins) -> the id and the count.
-router.post('/bank/statement-files/:id/count', auth, noKey, editor, bankWriter, on, ...checked('POST /bank/statement-files/:id/count'), async (req, res) => {
+router.post('/bank/statement-files/:id/count', auth, noKey, editor, bankWriter, on, declaresStatuses([503]), ...checked('POST /bank/statement-files/:id/count'), async (req, res) => {
   try {
     const entity = ctx(req), id = String(req.params.id);
     if (!UUID.test(id)) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'No such statement.' });
