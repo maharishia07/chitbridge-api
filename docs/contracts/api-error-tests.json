@@ -1386,6 +1386,13 @@
   404,
   500
  ],
+ "GET /api/people/attendance/week": [
+  400,
+  401,
+  403,
+  404,
+  500
+ ],
  "GET /api/people/pay-items": [
   401,
   403,
@@ -3732,6 +3739,37 @@
   400,
   401,
   403,
+  500
+ ],
+ "POST /api/people/attendance/approve": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  500
+ ],
+ "POST /api/people/attendance/cancel": [
+  400,
+  401,
+  404,
+  409,
+  500
+ ],
+ "POST /api/people/attendance/record": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  500
+ ],
+ "POST /api/people/attendance/reopen": [
+  400,
+  401,
+  403,
+  404,
+  409,
   500
  ],
  "POST /api/people/pay-calc": [
