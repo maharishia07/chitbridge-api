@@ -5743,6 +5743,18 @@
         "since": "2026-11-15"
       }
     },
+    "POST /api/books/bank/statement-files/:id/count": {
+      "file": "books-statement-count.js",
+      "trips": 7,
+      "wire": null,
+      "fired": true,
+      "status": 422,
+      "basis": "FW4-04 hand count by reading the code path (no run: the ledger switch read of the on gate, two table probes, the open_lines column probe, then ONE transaction with the file read and the count insert = 6; one spare for an uncached settings read); the offline stub reaches a 422 floor; live measure on sit-au pending",
+      "awaiting_client": {
+        "pr": "FW4-04 web: Bank page keeps the count of lines to answer (public/app/cap-bank-statements.js bkstKeepCount)",
+        "since": "2026-12-22"
+      }
+    },
     "GET /api/books/bank/statement-files/:id/file": {
       "file": "books.js",
       "trips": 7,
