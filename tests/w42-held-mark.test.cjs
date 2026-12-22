@@ -59,7 +59,7 @@ const tableOf = (rows) => ({ query: async (sql, params) => {
   ok('an auditor grant is refused', Policies.answer(adopter.set, { owner: false, via: { kind: 'grant', id: 'g', preset: 'auditor' } }).ok === false);
   ok('an adviser grant is refused', Policies.answer(adopter.set, { owner: false, via: { kind: 'grant', id: 'g', preset: 'adviser' } }).ok === false);
   ok('a seat that is neither the owner nor the in-house accountant is refused', Policies.answer(adopter.set, { owner: false, inHouse: false, via: { kind: 'self', id: null, preset: null } }).ok === false);
-  ok('FW4-01: the in-house accountant on the self door is admitted', Policies.answer(adopter.set, { owner: false, inHouse: true, via: { kind: 'self', id: null, preset: null } }).ok === true);
+  ok('FW4-01: the in-house accountant at the answer door is admitted', Policies.answer(adopter.set, { owner: false, inHouse: true, answerDoor: true, via: { kind: 'self', id: null, preset: null } }).ok === true);
   ok('FW4-01: the same person on a grant door is refused', Policies.answer(adopter.set, { owner: false, inHouse: true, via: { kind: 'grant', id: 'g', preset: 'adviser' } }).ok === false);
   ok('FW4-01: recordHeld asks the one policy answer, never its own owner test', /mark-policies'\)\.answer/.test(fs.readFileSync(path.join(API, 'lib', 'books-tax-invoice-mark.js'), 'utf8')) && !/ctx\.owner|ctx\.inHouse/.test(fs.readFileSync(path.join(API, 'lib', 'books-tax-invoice-mark.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')));
 
