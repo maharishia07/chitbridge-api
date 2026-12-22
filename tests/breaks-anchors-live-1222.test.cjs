@@ -43,6 +43,6 @@ for (const driver of DRIVERS) {
 if (problems.length) {
   console.log(problems.map((line) => '   FAIL ' + line).join('\n'));
   console.log('breaks-anchors-live-1222: ' + problems.length + ' of ' + total + ' breaks no longer apply: refresh the anchor, or drop the break with its reason');
-  process.exit(1);
+  process.exitCode = 1;
 }
-console.log('breaks-anchors-live-1222: all ' + total + ' anchors occur exactly once');
+else console.log('breaks-anchors-live-1222: all ' + total + ' anchors occur exactly once');
