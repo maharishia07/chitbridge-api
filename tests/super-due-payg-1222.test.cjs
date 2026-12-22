@@ -26,7 +26,7 @@ t('12,000 owed = 10,000 (22 Dec) + 2,000 (15 Dec)', b.parts.length === 2 && b.pa
 t('17,000 owed = 16,000 dated + 1,000 undated, never given a date', c.parts.length === 2 && c.undated === 1000);
 t('the dates are the engine\'s own (superDue), carried with provisional and the safe date', a.parts[0].provisional === true && typeof a.parts[0].earliest_safe_date === 'string');
 t('a run before 1 Jul 2026 gets no date and says not_built', superDue.layBalanceOverRuns(PAYROLL, [{ day: '2026-06-30', super_minor: 500 }], 500, 'AUD').parts[0].not_built === true);
-const fakeHandle = (rows) => ({ query: async () => ({ rows: rows.map((r) => ({ day: r.day, super_minor: String(r.super_minor) })) }) });
+const fakeHandle = (rows) => ({ query: async () => ({ rows: rows.map((r) => ({ entry_id: r.day, day: r.day, cr_minor: r.super_minor, dr_minor: 0 })) }) });
 const answer = (owed, pack) => superDue.superDueOf(fakeHandle(runs), 'e1', { payroll: pack, owedMinor: owed, asOf: '2026-12-31', currency: 'AUD' });
 
 const FILE = path.join(API, 'lib', 'books-staff-payment.js');
