@@ -310,7 +310,7 @@ const BOX_ROWS = [
   X('statement-files-read', 'GET /api/books/bank/statement-files', 200, { url: MOUNT + '/bank/statement-files?accounts=1510&months=2', patch: { bsp: { list: async () => Object.assign({ total: 1, next: null }, SF_LIST) } } }), /* PG-4: no limit is still the page reader (first 50) */
   X('statement-files-paged', 'GET /api/books/bank/statement-files', 200, { url: MOUNT + '/bank/statement-files?accounts=1510&months=2&limit=25', patch: { bsp: { list: async () => Object.assign({ total: 1, next: null }, SF_LIST, { accounts: [{ account_id: PARTY, code: '1510', name: 'Bank', label: '..1234', layout: { preset: 'cba', columns: { date: 0, narration: 1 } } }] }) } } }),
   X('statement-files-months-too-many', 'GET /api/books/bank/statement-files', 400, { url: MOUNT + '/bank/statement-files?accounts=1510&months=99' }),
-  X('statement-files-months-asked-twice', 'GET /api/books/bank/statement-files', 422, { url: MOUNT + '/bank/statement-files?months=3&months=4' }),
+  X('statement-files-months-asked-twice', 'GET /api/books/bank/statement-files', 422, { url: MOUNT + '/bank/statement-files?months=3&months=4' }), ...require('./support/api-problem-books-count.cjs')(X, BSF), /* FW4-04: the count route's rows */
   X('statement-file-bytes', 'GET /api/books/bank/statement-files/:id/file', 200, { patch: { bsf: { open: async () => ({ file: { name: 'oct.csv', mime: 'text/csv', data: Buffer.from('a,b') } }) } }, inWorlds: SF_READY }),
   X('statement-file-bytes-lost', 'GET /api/books/bank/statement-files/:id/file', 503, { patch: { bsf: { open: async () => { throw BSF.refuse('The kept file could not be opened. Nothing was lost; try again in a minute.', 'FILE_NOT_OPENED', 503); } } } }),
   X('statement-file-kept', 'POST /api/books/bank/statement-files', 201, { body: SF_BODY, patch: SF_ADD({ file: SF_FILE, overlaps: [{ id: PARTY, name: 'sep.csv', period_from: '2026-09-15', period_to: '2026-10-05' }], words: 'Kept. It overlaps 1 other statement of this account.' }) }),
@@ -704,7 +704,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   const mounted = MOUNTS.map((mount) => ({ mount, router: require(path.join(HERE, ROUTE_FILES[mount])) }));
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-opening.js')) }); /* l16: the opening balances page's doors, its own file under the same mount */
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-money.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-suspense.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-evidence.js')) }); /* FW2-03 */ /* ACC-206 B: a second router under the same mount (the ledger's own gates, its own file) */
-  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-events-batch.js')) }); /* SPD bank Add: POST /events/batch, its own file under the same mount (1129) */
+  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-events-batch.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-statement-count.js')) }); /* SPD bank Add: POST /events/batch, its own file under the same mount (1129) */
   const routes = Object.assign({}, ...mounted.map((one) => routesOf(one.router, one.mount)));
   const app = express();
   app.use((req, res, next) => {

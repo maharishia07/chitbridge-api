@@ -3493,6 +3493,12 @@
                     "object",
                     "null"
                   ]
+                },
+                "starts_on": {
+                 "type": [
+                  "string",
+                  "null"
+                 ]
                 }
               },
               "additionalProperties": false,
@@ -3604,6 +3610,12 @@
                 "read_at": {},
                 "reads": {
                   "type": "number"
+                },
+                "open_lines": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ]
                 },
                 "closing_minor": {}
               },

@@ -2214,6 +2214,16 @@
   500,
   503
  ],
+ "POST /api/books/bank/statement-files/:id/count": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
  "POST /api/books/bank/statements": [
   400,
   401,
