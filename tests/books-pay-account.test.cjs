@@ -57,4 +57,4 @@ const refused = async (payment, code) => { try { await P.settledIn({}, 'e', paym
   assert.ok(/settledIn\(handle, entity, payment\)/.test(src('lib/books.js')), 'recordPayment checks the account before it writes');
   assert.ok(/sameAccount\(handle, entity, sent, first\)/.test(src('lib/books-event-guard.js')), 'the replay compare reads the account');
   console.log('books-pay-account: ok');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });
