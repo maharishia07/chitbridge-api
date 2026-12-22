@@ -2,10 +2,10 @@
 // @guard
 // @type: unit
 /**
- * books-statement-count.test.cjs — FW4-04 (b961): POST /bank/statement-files/:id/count keeps how many lines of a kept file still need an answer; the list returns it as open_lines.
+ * books-statement-count.test.cjs — FW4-04 (b963): POST /bank/statement-files/:id/count keeps how many lines of a kept file still need an answer; the list returns it as open_lines.
  *
  * OWNS      the route's contract (200 { id, open_lines }, the route sits behind the books gates: a seat the gates refuse never reaches it, 401 / 403 forbidden), a bad id and a file that is not this shop's (404), a bad count refused in words (400, the statement box's own problem), the same count sent twice (idempotent replay: two 200s, insert-only, the newest wins) and an unexpected error answered through the one failure door, never its message (no leak, never a 500 body with e.message);
- *           lib/bank-statement-file.noteLines: whole numbers 0 to 100000 only, the b961 column absent = 503 STATEMENT_NOT_READY with nothing written, a file of another shop = null.
+ *           lib/bank-statement-file.noteLines: whole numbers 0 to 100000 only, the b963 column absent = 503 STATEMENT_NOT_READY with nothing written, a file of another shop = null.
  * CALLED BY scripts/guards-discover.cjs · CI.
  * FLOW      stubbed gates + store ──▶ the router's handler / noteLines ──▶ the answer
  * CARD      16-finance/bank-reconciliation-and-bank-rail
@@ -48,7 +48,7 @@ const GOOD = '3f2c1f0e-0000-4000-8000-000000000001';
   }
   const before = seen.writes.length; seen.hasColumn = false;
   res = await call(GOOD, { open_lines: 2 });
-  assert.strictEqual(res.code, 503, 'the b961 column absent: 503, STATEMENT_NOT_READY');
+  assert.strictEqual(res.code, 503, 'the b963 column absent: 503, STATEMENT_NOT_READY');
   assert.strictEqual(seen.writes.length, before, 'nothing written before the migration');
   seen.hasColumn = true;
   assert.ok(Object.keys(verdict).length === 0 && seen.failed.every((err) => err.statementBox === true), 'every refusal is the statement box\'s own (no e.message leak, no 500)');

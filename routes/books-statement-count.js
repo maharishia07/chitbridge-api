@@ -1,6 +1,6 @@
 'use strict';
 /**
- * routes/books-statement-count.js — POST /api/books/bank/statement-files/:id/count (FW4-04, b961): the Bank page says how many lines of a kept file still need an answer.
+ * routes/books-statement-count.js — POST /api/books/bank/statement-files/:id/count (FW4-04, b963): the Bank page says how many lines of a kept file still need an answer.
  * OWNS      the one door that keeps the count (lib/bank-statement-file.noteLines: insert-only, the newest wins); GET /bank/statement-files returns it per file as open_lines
  * CALLED BY server.js (mounted beside routes/books.js at /api/books); the Bank page (web public/app/cap-bank-statements.js bkstKeepCount)
  * FLOW      auth → noKey → editor → bankWriter (the owner, the in-house accountant, an adviser under a live grant) → on → noteLines → { id, open_lines }; a refusal → the statement box's own problem()

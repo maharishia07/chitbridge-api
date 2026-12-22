@@ -1,7 +1,7 @@
--- b961_bank_statement_open_lines.sql — how many lines of a kept statement still need an answer, kept by the SERVER (FW4-04, P2; lane fw4-02-second-bank-1222, 22 Dec 2026).
+-- b963_bank_statement_open_lines.sql — how many lines of a kept statement still need an answer, kept by the SERVER (FW4-04, P2; lane fw4-02-second-bank-1222, 22 Dec 2026).
 --
 -- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first (gate DB-79, cb-db). Safe to repeat. It changes no existing row.
--- NUMBER. b961 follows b960 (highest on develop, 22 Dec 2026; no open api PR holds b961).
+-- NUMBER. b963 follows b962 (highest on develop, 22 Dec 2026: attendance holds b961 and b962).
 -- WHAT. (1) bank_statement_file_event.open_lines integer NULL: the number of lines of the file still to answer, as counted by the Bank page when it read the file (insert-only: each count is a new event row, the newest wins).
 --       (2) the event check also names 'counted'.
 --    The hub reads the newest count of each file from GET /bank/statement-files (open_lines: null = never counted, which the hub says as "Check the lines" and never as "Sign off").
