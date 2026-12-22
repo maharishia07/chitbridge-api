@@ -85,7 +85,8 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
     const seen = [];
     await staff.store(fake([], seen), 'e1', 'en1', asEvent({ employees: run.employees, period_from: run.period_from, period_to: run.period_to }), 'AUD');
     assert.ok(seen.length === 3 && /pg_advisory_xact_lock/.test(seen[0].sql) && /reverses_entry_id/.test(seen[1].sql) && /INSERT INTO pay_run_line/.test(seen[2].sql));
-    assert.deepStrictEqual(seen[2].args.slice(5), [['ava', 'ben', 'cara', 'dev', 'eli'], ['Ava', 'Ben', 'Cara', 'Dev', 'Eli'], [70000, 95000, 120000, 50000, 35000], [6500, 12200, 20200, 2100, 0], [8400, 11400, 14400, 6000, 4200], [63500, 82800, 99800, 47900, 35000], [null, null, null, null, null]]);
+    assert.deepStrictEqual(seen[2].args.slice(5), [['ava', 'ben', 'cara', 'dev', 'eli'], ['Ava', 'Ben', 'Cara', 'Dev', 'Eli'], [70000, 95000, 120000, 50000, 35000], [6500, 12200, 20200, 2100, 0], [8400, 11400, 14400, 6000, 4200], [63500, 82800, 99800, 47900, 35000], [null, null, null, null, null], 'AUD']);
+    assert.ok(/currency/.test(seen[2].sql) && seen[2].args[12] === 'AUD', 'the run currency is written with every row (CUR-1)');
     assert.ok(/retain_until/.test(seen[2].sql) && /interval '7 years'/.test(seen[2].sql));
   });
   await it('store: a person already on an overlapping, not reversed run refuses the whole run (409) and writes nothing', async () => {

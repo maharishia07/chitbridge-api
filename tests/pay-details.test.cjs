@@ -29,7 +29,7 @@ function load(source) {
 process.env.VAULT_ENC_KEY = Buffer.alloc(32, 7).toString('base64');
 const SRC = fs.readFileSync(FILE, 'utf8');
 const real = load(SRC);
-const good = { pay_basis: 'salary', rate_minor: 7800000, frequency: 'fortnightly', start_date: '2026-07-01' };
+const good = { pay_basis: 'salary', rate_minor: 7800000, rate_currency: 'AUD', frequency: 'fortnightly', start_date: '2026-07-01' };
 const codeOf = (body, country) => { const r = real.check(body, country || 'AU'); return r.refuse ? r.refuse.code : 'OK'; };
 
 /* seat */
@@ -69,8 +69,11 @@ t('a bank of digits is kept', !checked.refuse && checked.value.bank.account === 
 t('a bank with a sentence in it is refused', codeOf({ ...good, bank: { routing: '062000', account: 'my tfn is 1' } }) === 'PAY_DETAILS_INVALID');
 const sealed = real.sealBank(checked.value.bank);
 t('the sealed bank holds no digit of the number', !JSON.stringify(sealed).includes('12345678') && !JSON.stringify(sealed).includes('062000'));
-const view = real.shape({ person_id: 'p', pay_basis: 'salary', rate_minor: '7800000', frequency: 'fortnightly', start_date: '2026-07-01', end_date: null, bank_enc: sealed, fund_name: 'F', fund_ref: null, pack_json: { whm: false }, updated_at: 'x' });
-t('the read shows the last four only', view.bank.account_masked === '****5678' && view.bank.routing_masked === '****2000' && !JSON.stringify(view).includes('12345678') && view.rate_minor === 7800000);
+const view = real.shape({ person_id: 'p', pay_basis: 'salary', rate_minor: '7800000', rate_currency: 'AUD', frequency: 'fortnightly', start_date: '2026-07-01', end_date: null, bank_enc: sealed, fund_name: 'F', fund_ref: null, pack_json: { whm: false }, updated_at: 'x' });
+t('the read shows the last four only', view.bank.account_masked === '****5678' && view.bank.routing_masked === '****2000' && !JSON.stringify(view).includes('12345678') && view.rate_minor === 7800000 && view.rate_currency === 'AUD');
+for (const bad of ['aud', 'XYZ', 'AU', 5, null]) t('rate_currency ' + String(bad) + ' is refused (CUR-1: an ISO 4217 code)', codeOf({ ...good, rate_currency: bad }) === 'PAY_DETAILS_INVALID');
+const firstBody = { pay_basis: 'salary', rate_minor: 1, frequency: 'weekly', start_date: '2026-07-01' };
+t('a first save with no currency named takes the shop\'s stated money; none stated = incomplete (never a guess)', real.mergeRow(null, firstBody, 'AUD').rate_currency === 'AUD' && real.mergeRow(null, firstBody, null) === null);
 const lines = [];
 const logger = require('../lib/logger');
 const original = logger.info;
@@ -86,7 +89,7 @@ t('a scale outside 1-6 is refused', codeOf({ ...good, pack: { scale: '9' } }) ==
 t('a shop of another country keeps no pack facts', codeOf({ ...good, pack: { whm: true } }, 'NZ') === 'PAY_DETAILS_INVALID' && codeOf(good, 'NZ') === 'OK');
 
 /* merge and retention */
-const old = { pay_basis: 'salary', rate_minor: '100', frequency: 'weekly', start_date: '2026-01-01', end_date: null, fund_name: 'A', fund_ref: null, pack_json: { whm: false, scale: '2' } };
+const old = { pay_basis: 'salary', rate_minor: '100', rate_currency: 'AUD', frequency: 'weekly', start_date: '2026-01-01', end_date: null, fund_name: 'A', fund_ref: null, pack_json: { whm: false, scale: '2' } };
 const merged = real.mergeRow(old, { rate_minor: 200, pack: { whm: true } });
 t('a change keeps the fields not sent and merges the pack', merged.rate_minor === 200 && merged.frequency === 'weekly' && merged.pack.whm === true && merged.pack.scale === '2');
 t('a first save without a rate is incomplete', real.mergeRow(null, { pay_basis: 'salary' }) === null);
@@ -134,7 +137,11 @@ async function storeCases() {
   t('store: a first save without a basis writes nothing', incomplete.incomplete === true && !calls.slice(before).some((call) => /INSERT INTO employee_pay/.test(call.text)));
   const savedFirst = await store.save('e1', 'a1', 'p1', { ...good, bank: { routing: '062000', account: '12345678' } });
   const insert = calls.filter((call) => /INSERT INTO employee_pay/.test(call.text)).pop();
-  t('store: a save writes the person, the sealed bank (no digit of it) and the retention day, and answers the masked view', !!savedFirst.saved && !JSON.stringify(insert.params).includes('12345678') && insert.params[0] === 'e1' && insert.params[1] === 'p1' && insert.params[12] === 'a1');
+  t('store: a save writes the person, the sealed bank (no digit of it) and the retention day, and answers the masked view', !!savedFirst.saved && !JSON.stringify(insert.params).includes('12345678') && insert.params[0] === 'e1' && insert.params[1] === 'p1' && insert.params[13] === 'a1' && insert.params[4] === 'AUD');
+  oldRow = { person_id: 'p1', pay_basis: 'salary', rate_minor: '5', rate_currency: 'AUD', frequency: 'weekly', start_date: '2026-07-01', end_date: null, pack_json: {} };
+  const moved = await store.save('e1', 'a1', 'p1', { rate_currency: 'NZD' });
+  oldRow = null;
+  t('store: a rate held in AUD is never restated in NZD by a save (refused, nothing written)', moved.currencyChange === 'AUD');
   const keyBefore = process.env.VAULT_ENC_KEY;
   delete process.env.VAULT_ENC_KEY;
   const writesBefore = calls.filter((call) => /INSERT INTO employee_pay/.test(call.text)).length;

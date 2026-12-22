@@ -24,10 +24,13 @@ const ONCE_ONLY_KEY = /^(client_ref|source_ref|external_id|idempotency_key|provi
 const MONEY_NAME = /(^|_)(amount|price|total|cost|fee|tax|balance|paid|due|rate)(_|$)/;
 const BAD_MONEY_TYPE =
   /^(text|varchar(\(\d+\))?|character varying(\(\d+\))?|real|float\d*|double precision|numeric\(\s*\d+\s*,\s*2\s*\)|decimal\(\s*\d+\s*,\s*2\s*\))$/i;
+/** the only five files R18 newly fails when widened to every `*_minor` (22 Dec 2026, enumerated by cb-db). Prod status UNCONFIRMED (Athi: `node tools/migrate.cjs --db <prod> --status`); a file that shows pending is dropped from this list and amended with a money-group line. A run migration is never edited (checksum). May only shrink. */
+const R18_APPLIED_BEFORE_WIDENING = new Set(['b864_bank_rec_log.sql', 'b873_year_carry.sql', 'b891_fixed_asset_schedule.sql', 'b922_bank_closing_source.sql', 'b937_bank_rec_log_timing_items.sql']);
 /** CUR-1 R18: a new money column (a number named like an amount) must carry its own currency: a sibling `<stem>_currency` (stem = the name without `_minor`),
  *  or sit under a header line `-- money-group: <currency column> covers a, b` (one row currency for a declared group, e.g. journal_line dr, cr). */
 /* `limit` and `due` alone are not money (rate_limit, retry_limit, page_limit, days_due are counts): only credit_limit, amount_due, balance_due are */
-const MONEY_COLUMN_NAME = /(^|_)(amount|price|total|cost|fee|balance|paid|value|credit_limit|amount_due|balance_due)(_minor)?$/;
+/* 22 Dec 2026 (payroll standards audit): EVERY `*_minor` column is money whatever its name (rate, gross, withheld, super, net, opening, closing …); the named words still catch a money column kept in major units */
+const MONEY_COLUMN_NAME = /(_minor$)|((^|_)(amount|price|total|cost|fee|balance|paid|value|credit_limit|amount_due|balance_due)$)/;
 const NUMBER_TYPE = /^(numeric|decimal|bigint|integer|int|int4|int8|smallint|money|real|float\d*|double precision)\b/i;
 const TIMESTAMP_WITHOUT_ZONE = /^timestamp(\s+without\s+time\s+zone)?(\(\d\))?(\s+without\s+time\s+zone)?$/;
 /** a check that can only pass on production rows: IF NOT FOUND / IF count(…) <> n … THEN RAISE EXCEPTION */
@@ -342,7 +345,7 @@ const RULES = {
     ),
   R15: (facts, model, ctx) => (facts.destructive.length && !header(ctx.source, /^--\s*DESTRUCTIVE:\s*approved\s+\S+\s+\S+/m) ? objects(facts.destructive) : []),
   R16: (facts, model, ctx) => (facts.created.length && !header(ctx.source, /^--\s*OWNER:\s*\S+/m) ? objects(facts.created.map((made) => made.table)) : []),
-  R18: (facts, model, ctx) => objects(moneyWithoutCurrency(facts, model, ctx.source)),
+  R18: (facts, model, ctx) => (R18_APPLIED_BEFORE_WIDENING.has(ctx.fileName) ? [] : objects(moneyWithoutCurrency(facts, model, ctx.source))),
   R17: (facts, model, ctx) =>
     /^(000_baseline|migration_b|net0|sim0|purge_|READ-|RUN-)/.test(ctx.fileName) || /^b\d+[a-z]?_[A-Za-z0-9_]+\.sql$/.test(ctx.fileName)
       ? []

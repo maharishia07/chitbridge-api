@@ -16,7 +16,7 @@ const RUN = 'pdx' + (Date.now() % 1e8).toString(36).padStart(6, '0');
 const key = (tag) => ('k' + tag + RUN.slice(-6)).slice(0, 12);
 const addActor = async (shop, name, tag, extra) => ok(await j('/api/actors', { method: 'POST', token: shop.token, body: { display_name: name, actor_key: key(tag), email: key(tag) + '@test.chitbridge', access_level: 'editor', ...(extra || {}) } }), 'add ' + name).b;
 const tokenOf = async (person) => ok(await j('/api/actors/login', { method: 'POST', body: { username: person.actor.login_format, otp: H.ENTITY_OTP } }), 'first sign-in').b.token;
-const GOOD = { pay_basis: 'salary', rate_minor: 7800000, frequency: 'fortnightly', start_date: '2026-07-01', bank: { routing: '062000', account: '40817654' }, fund_name: 'Example Super Fund', fund_ref: '123456782', pack: { tax_free_threshold: true, tfn_declaration_held: true, scale: '2', student_loan: false, whm: false } };
+const GOOD = { pay_basis: 'salary', rate_minor: 7800000, rate_currency: 'AUD', frequency: 'fortnightly', start_date: '2026-07-01', bank: { routing: '062000', account: '40817654' }, fund_name: 'Example Super Fund', fund_ref: '123456782', pack: { tax_free_threshold: true, tfn_declaration_held: true, scale: '2', student_loan: false, whm: false } };
 const pay = (token, id, body) => j('/api/people/' + id + '/pay', body === undefined ? { token } : { method: 'PUT', token, body });
 /* a read-only login is stopped by the hat gate first on a write (403 READ_ONLY); either way nothing is written */
 const seatRefused = (r) => r.status === 403 && (r.b.code === 'PAY_DETAILS_SEAT' || r.b.code === 'READ_ONLY');
@@ -34,7 +34,7 @@ const seatRefused = (r) => r.status === 403 && (r.b.code === 'PAY_DETAILS_SEAT' 
   await kase('PD-01', 'the owner saves, reloads and reads the same; the bank is the last four only', async () => {
     const saved = ok(await pay(A.token, asha, GOOD), 'save').b.pay;
     const read = ok(await pay(A.token, asha), 'reload').b.pay;
-    expect(read.rate_minor === 7800000 && read.pay_basis === 'salary' && read.frequency === 'fortnightly' && read.pack.scale === '2' && read.pack.tfn_declaration_held === true, 'reload differs: ' + JSON.stringify(read));
+    expect(read.rate_minor === 7800000 && read.rate_currency === 'AUD' && read.pay_basis === 'salary' && read.frequency === 'fortnightly' && read.pack.scale === '2' && read.pack.tfn_declaration_held === true, 'reload differs: ' + JSON.stringify(read));
     expect(read.bank.account_masked === '****7654' && !JSON.stringify([saved, read]).includes('40817654'), 'bank shown: ' + JSON.stringify(read.bank));
   });
 

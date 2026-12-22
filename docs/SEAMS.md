@@ -15,13 +15,13 @@ of file each thing is; this says what already does the job.
 | 243 | `words` | `variant.browser.js` |  |
 | 206 | `item` | `bank-band.js` |  |
 | 202 | `answer` | `availability.js` | from March; then nearest. |
-| 184 | `money` | `bill-privacy.js` | the api's line money: |
+| 185 | `money` | `bill-privacy.js` | the api's line money: |
 | 176 | `withEntity` | `books-hooks.js` |  |
 | 168 | `list` | `cap-flag.js` |  |
 | 163 | `entry` | `books-store.js` |  |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 157 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 147 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 148 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 142 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 140 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 139 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
@@ -176,6 +176,7 @@ of file each thing is; this says what already does the job.
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 37 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
+| 37 | `later` | `focus-pop.js` | var observer = null, queued = false; |
 | 37 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 37 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 37 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
@@ -186,7 +187,6 @@ of file each thing is; this says what already does the job.
 | 37 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 36 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 36 | `side` | `books-grant-reports.js` |  |
-| 36 | `later` | `focus-pop.js` | var observer = null, queued = false; |
 | 36 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 36 | `governance` | `home-facts.js` | governance — |
 | 36 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
