@@ -14984,6 +14984,9 @@
               "contacts": {},
               "differences": {
                 "type": "number"
+              },
+              "links_waiting": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false,
