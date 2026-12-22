@@ -248,7 +248,6 @@ const GUARDS_PART = [
   'measure.test.cjs', // INT7b: lib/measure's own unit test — median to one decimal (never NaN), OPEN/CLOSED = the rail's one status table, an empty set measures to zeros
   'home-facts.test.cjs', // N18: GET /api/facts/:card — each Home card's shape, <= 2 trips, a figure the server cannot compute is omitted (never 0), cost never travels, unknown card 404
   'home-narrow-fields.test.cjs', // 1129 homeNarrow: field trace — Home's counts read only select COUNT_FIELDS; a rule reading a dropped field fails
-  'measure-doc-date.test.cjs', // REPORT-AGE-DOCDATE-1: an age counts from the document's own date (tax-lines.documentDayOf, the one reader); no date falls back to created_at and is flagged; both directions
   'b5a-counter-reads.test.cjs', // B5a (CTR-205/195/209): till reads by= in SQL, today's live bills in the day summary with live_capped, the shop day for offers
   'till-trend.test.cjs', // RPT2: GET /api/till/summary?compare=1 — Reports › Trend is rollup.series over the summaries, the shop's own year (never April), 422 NO_COUNTRY/NO_MONEY, one trip
   'settings-owner-gate.test.cjs', // T3-SETTINGS: ONE owner gate (lib/owner.gate) on every counters write - a co-assist 403 OWNER_ONLY, db never asked; GET /counters + GET /entities/policy say may/why with the refusal's own sentence

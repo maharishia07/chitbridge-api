@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 // tests/measure-doc-date.test.cjs - REPORT-AGE-DOCDATE-1 (Fable walk 4): an age counts from the document's OWN date, read through the ONE reader (tax-lines.documentDayOf -> withDocDtls).
 // Hand-computed: 1 Oct -> 22 Dec 2026 = 31 (Oct) + 30 (Nov) + 21 (1 Dec to 22 Dec) = 82 days; the row is created 22 Dec 05:00 and now is 22 Dec 06:00.
