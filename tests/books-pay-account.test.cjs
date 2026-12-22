@@ -53,7 +53,7 @@ const refused = async (payment, code) => { try { await P.settledIn({}, 'e', paym
   const src = (f) => fs.readFileSync(path.join(root, f), 'utf8');
   assert.ok(/account: payment\.account_code \|\| undefined/.test(src('lib/books.js')), 'paymentEvent hands the account to the engine');
   assert.ok(/payment\.account_code \|\| pack\.chart\.paymentModes\[/.test(src('lib/books-pay-side.js')), 'a refund posts to the named ledger, not the mode\'s role');
-  assert.ok(src('lib/books-store.js').includes("${named ? ', account_code' : ''}"), 'insertPayment writes the column only when one is named');
+  assert.ok(src('lib/books-store.js').includes('created_by${named.column}'), 'insertPayment writes the column only when one is named');
   assert.ok(/settledIn\(handle, entity, payment\)/.test(src('lib/books.js')), 'recordPayment checks the account before it writes');
   assert.ok(/sameAccount\(handle, entity, sent, first\)/.test(src('lib/books-event-guard.js')), 'the replay compare reads the account');
   console.log('books-pay-account: ok');
