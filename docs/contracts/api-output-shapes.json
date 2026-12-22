@@ -3604,7 +3604,8 @@
                 "read_at": {},
                 "reads": {
                   "type": "number"
-                }
+                },
+                "closing_minor": {}
               },
               "additionalProperties": false,
               "x-closed-by": "recordings"
