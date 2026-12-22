@@ -2103,6 +2103,15 @@
     "pass": true
    }
   },
+  "POST /api/people/pay-calc": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 409"
+   }
+  },
   "POST /api/connectors": {
    "strict_input": {
     "pass": true

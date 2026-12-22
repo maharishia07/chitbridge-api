@@ -84,6 +84,8 @@ router.get('/', auth, ...contract.checked('GET /'), async (req, res) => {
 const details = require('../lib/pay-details');
 const payStore = require('../lib/pay-details-store');
 const payItems = require('../lib/pay-items');
+const payCalc = require('../lib/pay-calc-run'); const { declaresStatuses } = require('../lib/contract-kit'); /* the 404 and 409 the pay-calc library answers (its door, its people), named for the register */
+const noStore = require('../middleware/no-store-signed-in'); /* the pay of a person is never kept by a browser or a shared cache (the one header setter, GOR-09) */
 const { uuidParam } = require('../lib/problem');
 const SEAT = { status: 403, code: 'PAY_DETAILS_SEAT', detail: details.WORDS.seat };
 const NOT_READY = { status: 409, code: 'PAY_DETAILS_UNAVAILABLE', detail: details.WORDS.none };
@@ -150,6 +152,16 @@ router.put('/:id/pay', auth, seatGate, ...contract.checked('PUT /:id/pay'), asyn
     return done.problem ? problem(req, res, done.problem) : res.json({ pay: done.pay });
   } catch (err) {
     problem(req, res, err && err.code === 'VAULT_ENC_UNCONFIGURED' ? NOT_READY : failed(err, req));
+  }
+});
+
+// @does POST pay-calc in -> a pay run's people, what they worked and the pay date -> each person's gross, tax withheld, super and net worked out (nothing saved, each person logged by field names) -> { pay_date, lines, totals }.
+router.post('/pay-calc', auth, seatGate, noStore, declaresStatuses([404, 409]), ...contract.checked('POST /pay-calc'), async (req, res) => {
+  try {
+    const done = await payCalc.preview(req, auth.entityOf(req), req.identity.identity_id, { notReady: NOT_READY, noPerson: NO_PERSON });
+    return done.problem ? problem(req, res, done.problem) : res.json({ pay_date: done.answer.pay_date, lines: done.answer.lines, totals: done.answer.totals });
+  } catch (err) {
+    problem(req, res, failed(err, req));
   }
 });
 

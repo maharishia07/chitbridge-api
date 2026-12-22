@@ -1466,6 +1466,120 @@
    "mark_test": "tests/legacy-token-refuse.test.cjs"
   },
   {
+   "code": "AU_PAYG_AMOUNT",
+   "status": "200",
+   "title": "Amount not usable",
+   "shopkeeper": "An amount sent to the tax rows is not a whole number of cents, so nothing was worked out.",
+   "hint": "Check the amounts.",
+   "fix": {
+    "none": true,
+    "label": "Check the amounts"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "api-only"
+  },
+  {
+   "code": "AU_PAYG_CURRENCY",
+   "status": "200",
+   "title": "Currency not usable",
+   "shopkeeper": "The tax rows work in Australian dollars only, so this pay was not worked out.",
+   "hint": "Check the shop currency.",
+   "fix": {
+    "none": true,
+    "label": "Check the currency"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "api-only"
+  },
+  {
+   "code": "AU_PAYG_INPUT_MISSING",
+   "status": "200",
+   "title": "An answer is needed",
+   "shopkeeper": "An answer the tax rules ask for is missing, so this person was not worked out.",
+   "hint": "Say it in their pay details and try again.",
+   "fix": {
+    "none": true,
+    "label": "Add the answer"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_NOT_COVERED",
+   "status": "200",
+   "title": "Pay not covered yet",
+   "shopkeeper": "This kind of pay is not in the tax rows yet, so it was not guessed.",
+   "hint": "Work this one out by hand.",
+   "fix": {
+    "none": true,
+    "label": "Work it out by hand"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_NO_SCHEDULE_FOR_DATE",
+   "status": "200",
+   "title": "No tax rows for this date",
+   "shopkeeper": "The tax rows we hold do not cover this pay date, so nothing was worked out.",
+   "hint": "Check the pay date.",
+   "fix": {
+    "none": true,
+    "label": "Check the pay date"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_WHM_BAND_GAP",
+   "status": "200",
+   "title": "Pay in a gap of the rows",
+   "shopkeeper": "This pay falls in a gap in the working holiday maker rows, so it was not guessed.",
+   "hint": "Work this one out by hand.",
+   "fix": {
+    "none": true,
+    "label": "Work it out by hand"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_WHM_UNREGISTERED",
+   "status": "200",
+   "title": "Not registered for working holiday makers",
+   "shopkeeper": "This shop is not registered to employ working holiday makers, so their pay was not worked out.",
+   "hint": "Say Yes in the shop settings once registered.",
+   "fix": {
+    "none": true,
+    "label": "Check the settings"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
    "code": "A_INVARIANT",
    "status": "422",
    "title": "Rule would be loosened",
@@ -2985,6 +3099,7 @@
     "POST /api/crm/segments/:key/send",
     "POST /api/crm/walk-ins/add",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-calc",
     "POST /api/relationships/customers",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
@@ -3917,6 +4032,7 @@
     "POST /api/chits/send",
     "POST /api/crm/segments/:key/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-calc",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -10190,6 +10306,7 @@
     "POST /api/notifications/seen",
     "POST /api/offers/evaluate",
     "POST /api/offers/explain",
+    "POST /api/people/pay-calc",
     "POST /api/pricing/price",
     "POST /api/privacy/me/consent",
     "POST /api/privacy/me/requests",
@@ -12151,6 +12268,7 @@
     "POST /api/crm/segments/:key/send",
     "POST /api/crm/walk-ins/add",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-calc",
     "POST /api/relationships/customers",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
@@ -13593,6 +13711,7 @@
     "POST /api/notifications/seen",
     "POST /api/offers/evaluate",
     "POST /api/offers/explain",
+    "POST /api/people/pay-calc",
     "POST /api/pricing/price",
     "POST /api/privacy/me/consent",
     "POST /api/privacy/me/requests",
@@ -15377,6 +15496,160 @@
    ]
   },
   {
+   "code": "PAY_CALC_BEFORE_START",
+   "status": "200",
+   "title": "Before start date",
+   "shopkeeper": "The pay date is before this person started, so their pay was not worked out.",
+   "hint": "Check the pay date and the start date.",
+   "fix": {
+    "none": true,
+    "label": "Check the dates"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "PAY_CALC_DOOR_OFF",
+   "status": "409",
+   "title": "Pay is not worked out here",
+   "shopkeeper": "Working out pay is switched off for this shop. Nothing was worked out.",
+   "hint": "Ask the owner to switch it on when it is offered.",
+   "fix": {
+    "none": true,
+    "label": "Try again later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ]
+  },
+  {
+   "code": "PAY_CALC_FACTS_CONFLICT",
+   "status": "200",
+   "title": "Pay facts disagree",
+   "shopkeeper": "The facts on file for this person disagree, so their pay was not worked out.",
+   "hint": "Fix their pay details and try again.",
+   "fix": {
+    "none": true,
+    "label": "Fix pay details"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "PAY_CALC_INPUT_INVALID",
+   "status": "400",
+   "title": "Pay run not accepted",
+   "shopkeeper": "Something in the pay run is not in a form we can use. Nothing was worked out.",
+   "hint": "Check the pay date and each line, then send again.",
+   "fix": {
+    "none": true,
+    "label": "Check the pay run"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ]
+  },
+  {
+   "code": "PAY_CALC_INPUT_MISSING",
+   "status": "200",
+   "title": "Hours needed",
+   "shopkeeper": "Hours are needed for hourly pay. This person was not worked out.",
+   "hint": "Add the hours for this person.",
+   "fix": {
+    "none": true,
+    "label": "Add the hours"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "PAY_CALC_NO_PAY_DETAILS",
+   "status": "200",
+   "title": "No pay details",
+   "shopkeeper": "This person has no pay details saved yet, so their pay was not worked out.",
+   "hint": "Save their pay details first.",
+   "fix": {
+    "none": true,
+    "label": "Save pay details"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc-route.test.cjs"
+  },
+  {
+   "code": "PAY_CALC_NO_RULES",
+   "status": "409",
+   "title": "No pay rules",
+   "shopkeeper": "This shop reads rules that hold no pay figures, so pay is not worked out here.",
+   "hint": "Check the shop books setup.",
+   "fix": {
+    "none": true,
+    "label": "Try again later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ]
+  },
+  {
+   "code": "PAY_CALC_PACK_DRAFT",
+   "status": "409",
+   "title": "Pay rules not ready",
+   "shopkeeper": "The rules for working out pay in this country pack are still a draft, so pay is not worked out here yet.",
+   "hint": "Try again when the rules are released.",
+   "fix": {
+    "none": true,
+    "label": "Try again later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ]
+  },
+  {
+   "code": "PAY_CALC_SUPER_BASE",
+   "status": "200",
+   "title": "Pay above the super limit",
+   "shopkeeper": "This pay is above the limit under which super is worked out here, so it was not guessed.",
+   "hint": "Work this one out by hand.",
+   "fix": {
+    "none": true,
+    "label": "Work it out by hand"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
    "code": "PAY_DETAILS_INVALID",
    "status": "400",
    "title": "Pay detail not accepted",
@@ -15409,6 +15682,7 @@
    "raised_by": [
     "GET /api/people/:id/pay",
     "GET /api/people/pay-items",
+    "POST /api/people/pay-calc",
     "PUT /api/people/:id/pay",
     "PUT /api/people/pay-items/:key"
    ]
@@ -15426,6 +15700,7 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
+    "POST /api/people/pay-calc",
     "PUT /api/people/:id/pay",
     "PUT /api/people/pay-items/:key"
    ]
@@ -15443,6 +15718,7 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
+    "POST /api/people/pay-calc",
     "PUT /api/people/:id/pay"
    ],
    "mark": "tested",
