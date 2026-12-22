@@ -552,6 +552,7 @@ const fakeDb = {
   countryRow: { country: 'IN', currency_code: 'INR', gstn: '33AAAAA0000A1Z5', timezone: 'Asia/Kolkata', policy_flags: { gst_registration: 'regular' } },
   query: async (text, v) => {
     const t = String(text);
+    const freeLock = require('./lock-answer.cjs').lockAnswer(t); if (freeLock) return freeLock; /* the shop's try-lock (lib/xact-lock): free in a one-process world */
     if (t.includes('country-setup') && t.includes('FROM identities')) return { rows: fakeDb.countryRow ? [fakeDb.countryRow] : [] };
     if (fakeDb.govRow && t.includes('country-setup') && t.includes('FROM entity_governance')) return { rows: [fakeDb.govRow] }; /* W-28: a shop's answered setup (fakeDb.govRow); the return's own held-answer read (below) still sees none */
     if ((t.includes('country-setup') || /^SELECT tax_registration FROM entity_governance/.test(t.trim())) && t.includes('FROM entity_governance')) return { rows: [] }; /* AE-F-03 heldAnswersInto reads tax_registration too: in memory none is held, so a value sent is the only one */

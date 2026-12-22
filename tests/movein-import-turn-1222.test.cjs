@@ -71,7 +71,8 @@ function fakeDatabase() {
   assert.ok(/if \(takesTurn\(req\)\) await moveInTurn/.test(planSource), 'D: the turn is taken through takesTurn'); n++;
   const { takesTurn } = require('../lib/books-movein');
   eq([takesTurn({ path: '/move-in/import', body: {} }), takesTurn({ path: '/move-in/preview', body: { confirm: true } }), takesTurn({ path: '/move-in/preflight', body: { confirm: true } })], [true, false, false], 'D: a preview, even with confirm true, never takes the turn');
-  eq(await tryLockKey({ query: async () => ({ rows: [] }) }, 'shop-9', 'move-in-import'), true, 'D: a database with no answer for the lock is not another importer');
+  eq([await tryLockKey({ query: async () => ({ rows: [] }) }, 'shop-9', 'move-in-import'), await tryLockKey({ query: async () => ({ rows: [{ got: null }] }) }, 'shop-9', 'move-in-import')], [false, false], 'D: an unknown answer from the lock refuses (fails closed)');
+  eq(require('./support/lock-answer.cjs').lockAnswer(require('../lib/xact-lock').TRY_LOCK_SQL).rows[0].got, true, 'D: the shared stand-in answers the lock free');
   const ledgerSource = fs.readFileSync(path.join(__dirname, '..', 'lib', 'move-in-ledger.js'), 'utf8');
   const guardAt = ledgerSource.indexOf('duplicates === journalCount) return out'), applyAt = ledgerSource.indexOf("require('./move-in-assumed-links').applyAssumed(");
   assert.ok(guardAt > 0 && applyAt > guardAt, 'D: a replay returns before the links are planned'); n++;
