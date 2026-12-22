@@ -33,6 +33,15 @@
         "kind": "code",
         "min": 9,
         "max": 14
+      },
+      "offsets_claimed": {
+        "kind": "flag"
+      },
+      "medicare_adjustment": {
+        "kind": "flag"
+      },
+      "foreign_resident": {
+        "kind": "flag"
       }
     }
   }

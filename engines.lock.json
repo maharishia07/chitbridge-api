@@ -45,6 +45,7 @@
     "reg-au-movein": "1.98.0",
     "reg-au": "1.165.1",
     "reg-au-v1017": "1.165.1",
+    "reg-au-payg": "1.165.1",
     "reg-au-v104": "1.128.0",
     "reg-ae-law": "1.116.0",
     "reg-ae": "1.116.0",
@@ -341,6 +342,9 @@
     "reg-au-v1017": [
       "lib/reg-au-v1017.js"
     ],
+    "reg-au-payg": [
+      "lib/reg-au-payg.js"
+    ],
     "reg-in-filing": [
       "lib/reg-in-filing.js"
     ]
@@ -469,6 +473,7 @@
     "reg-au-v1015": "2fb3025c85800bedffcea3821006c87552d06c0f8924c99840228a56a5bcee9a",
     "reg-au-v1016": "f301395df23029cbbf35a316aa890887717cf4c2916de9c4056198f6ad70b396",
     "reg-au-v1017": "c21dd1cf497c201415dbf9aacda4c8a0c4be23333a63e3f22b24d5dc7b0314a4",
+    "reg-au-payg": "94345a6fb3e837ca1f9e0eddf3fc4efbac7a23743571ef4e132fdd2da55b0d93",
     "reg-in-filing": "2b151906b44ff62a22b9efa8e47a644782cd73ad1afe24ad3fb7a5f94a55f288"
   }
 }
