@@ -75,5 +75,5 @@ const verdict = async (lib, n) => { try { await lib.checkOwed({}, 'e1', n); retu
   t('the mutant source differs (the period judge cut out)', cut !== SRC);
   t('MUTANT: with the period judge removed a paid period is NOT refused (so the "already paid" case above fails without the fix)', (await verdict(load(cut, 80000, true), note('P-PAID', 100))) === 'posts');
   console.log(pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
