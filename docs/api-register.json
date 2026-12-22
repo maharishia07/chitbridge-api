@@ -32953,7 +32953,7 @@
    "owner_agent": "cb-people",
    "file": "routes/people.js",
    "line": 120,
-   "hash": "5cf9fac81201c55e",
+   "hash": "37fadb329d98e722",
    "does": "GET :id/pay in -> a person's pay details, bank as its last four, the read logged -> { available, pay }.",
    "errors": {
     "count": 0,
@@ -33057,7 +33057,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-22 NEW PR#2037 head ac4f63e8f (cb-api lane api-sign-2037, independent, not the builder; PPL-51): a person's pay details read; closed output shape {available, said?, pay|null} (pay: pay_basis, rate_minor integer, frequency, dates, bank masked, fund, pack, updated_at), hand-written in api-output-shapes; every read logged by field name; before b957 answers available:false 200; 13 machine columns pass on CI run 50915900187 (failing-per-column 0 on all six hardening columns); seat gate is the one payDetailsGate (owner or in-house accountant, else 403 PAY_DETAILS_SEAT before any read); a person of another shop answers the unknown-person 404 (person proved by join in the same statement); no tax file number anywhere in the contract, a TFN key or TFN-shaped value is refused PAY_TFN_REFUSED; bank only as last four in every answer",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-22 NEW PR#2037 head ac4f63e8f (cb-api lane api-sign-2037, independent, not the builder; PPL-51): a person's pay details read; closed output shape {available, said?, pay|null} (pay: pay_basis, rate_minor integer, frequency, dates, bank masked, fund, pack, updated_at), hand-written in api-output-shapes; every read logged by field name; before b957 answers available:false 200; 13 machine columns pass on CI run 50915900187 (failing-per-column 0 on all six hardening columns); seat gate is the one payDetailsGate (owner or in-house accountant, else 403 PAY_DETAILS_SEAT before any read); a person of another shop answers the unknown-person 404 (person proved by join in the same statement); no tax file number anywhere in the contract, a TFN key or TFN-shaped value is refused PAY_TFN_REFUSED; bank only as last four in every answer ; RE-SIGN 2026-12-22 PR#2044 head 0315eb026 (cb-api lane api-sign-2044, independent, not the builder; payroll money P1, CUR-1): diff read. rate_minor now carries rate_currency (b957 amended before it ever ran: column NOT NULL, ISO 4217 CHECK); GET: the answer gains rate_currency (a required string in the hand-patched closed shape, checked against lib/pay-details.shape: row.rate_currency, never null because the column is NOT NULL); read through the same COLUMNS; no new status or code. The route handler body of GET did not change, the hash moved through the shape and the store. 13 machine columns 0 failing on CI run 50997208379",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -78719,7 +78719,7 @@
    "owner_area": "people",
    "owner_agent": "cb-people",
    "file": "routes/people.js",
-   "line": 158,
+   "line": 159,
    "hash": "5934197ddd3a8cb7",
    "does": "POST pay-calc in -> a pay run's people, what they worked and the pay date -> each person's gross, tax withheld, super and net worked out (nothing saved, each person logged by field names) -> { pay_date, lines, totals }.",
    "errors": {
@@ -96320,8 +96320,8 @@
    "owner_area": "people",
    "owner_agent": "cb-people",
    "file": "routes/people.js",
-   "line": 148,
-   "hash": "f847ad1b98a2ccf0",
+   "line": 149,
+   "hash": "1ff4e7361a0c416c",
    "does": "PUT :id/pay in -> a person's pay details checked (no tax file number), the bank sealed, saved, the write logged -> { pay }.",
    "errors": {
     "count": 0,
@@ -96425,7 +96425,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-22 NEW PR#2037 head ac4f63e8f (cb-api lane api-sign-2037, independent, not the builder; PPL-51): save a person's pay details; body closed (pay_basis, rate_minor, frequency, start_date, end_date, bank, fund_name, fund_ref, pack), merged over the stored row, first save needs basis, rate, frequency, start; bank sealed by vaultcrypto; response is the masked view; in api-hardening-scope money_reviewed_not (a pay rate is a setting, no posting); a PUT of the same body is idempotent; 409 PAY_DETAILS_UNAVAILABLE before b957; 13 machine columns pass on CI run 50915900187 (failing-per-column 0 on all six hardening columns); seat gate is the one payDetailsGate (owner or in-house accountant, else 403 PAY_DETAILS_SEAT before any read); a person of another shop answers the unknown-person 404 (person proved by join in the same statement); no tax file number anywhere in the contract, a TFN key or TFN-shaped value is refused PAY_TFN_REFUSED; bank only as last four in every answer",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-22 NEW PR#2037 head ac4f63e8f (cb-api lane api-sign-2037, independent, not the builder; PPL-51): save a person's pay details; body closed (pay_basis, rate_minor, frequency, start_date, end_date, bank, fund_name, fund_ref, pack), merged over the stored row, first save needs basis, rate, frequency, start; bank sealed by vaultcrypto; response is the masked view; in api-hardening-scope money_reviewed_not (a pay rate is a setting, no posting); a PUT of the same body is idempotent; 409 PAY_DETAILS_UNAVAILABLE before b957; 13 machine columns pass on CI run 50915900187 (failing-per-column 0 on all six hardening columns); seat gate is the one payDetailsGate (owner or in-house accountant, else 403 PAY_DETAILS_SEAT before any read); a person of another shop answers the unknown-person 404 (person proved by join in the same statement); no tax file number anywhere in the contract, a TFN key or TFN-shaped value is refused PAY_TFN_REFUSED; bank only as last four in every answer ; RE-SIGN 2026-12-22 PR#2044 head 0315eb026 (cb-api lane api-sign-2044, independent, not the builder; payroll money P1, CUR-1): diff read. rate_minor now carries rate_currency (b957 amended before it ever ran: column NOT NULL, ISO 4217 CHECK); PUT: body key rate_currency added to the closed list (NEUTRAL and the contract body), judged by FIELD_RULES as three upper-case letters and a currency the money library reads (a bad one is the existing 400 PAY_DETAILS_INVALID); a first save with no currency takes the shop's own stated money (country-setup.shopMoney) or stays missing and is refused as an incomplete first save, never guessed; a save naming another currency than the one held answers 409 (route writePay, currencyChange: the rate is never converted), declared inline 409 on this operation. Note for people: that 409 reuses the code PAY_DETAILS_INVALID, registered as 400; a code of its own would be cleaner (follow-up, not a block). Saved row and answer carry rate_currency; no new status, no TFN, bank still masked. 13 machine columns 0 failing on CI run 50997208379; hash from that register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
