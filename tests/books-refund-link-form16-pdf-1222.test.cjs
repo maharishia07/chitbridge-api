@@ -89,7 +89,7 @@ const ok = async (name, fn) => { await fn(); pass++; console.log('   ok   ' + na
   await ok('form16 pdf: the stream length is the byte length of its content (a text of 3 lines is 69 bytes)', async () => {
     const s = text(pdf.makeForm16Pdf(['a', 'b', 'c']));
     const length = Number(s.match(/<< \/Length (\d+) >>\nstream\n/)[1]);
-    const content = s.split('stream\n')[1].split('endstream')[0];
+    const content = s.split('\nstream\n')[1].split('endstream')[0];
     assert.strictEqual(content.length, length);
     /* header 'BT\n/F1 9 Tf\n1 0 0 1 40 780 Tm\n12 TL\n' is 36 bytes, each line '(a) Tj\nT*\n' is 10, 'ET\n' is 3 → 36 + 30 + 3 */
     assert.strictEqual(length, 69);

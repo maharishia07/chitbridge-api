@@ -87,7 +87,8 @@ function pageWith(engine) {
 
   /* the adopted engine bundle: every pack puts its name on the page's window, and pack-kit helpers answer */
   const bundleFile = path.join(ROOT, 'lib', 'tax-engine.browser.js');
-  const page = { window: {} };
+  const page = {};
+  page.window = page; /* a page: window is the global, as the bundle's own packs read root.CBPackKit */
   vm.createContext(page);
   vm.runInContext(fs.readFileSync(bundleFile, 'utf8'), page, { filename: bundleFile });
   const kit = page.window.CBPackKit;
