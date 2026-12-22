@@ -9,18 +9,18 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 290 | `rows` | `crm-rows.js` | still in them: |
+| 291 | `rows` | `crm-rows.js` | still in them: |
 | 273 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 260 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 243 | `words` | `variant.browser.js` |  |
 | 206 | `item` | `bank-band.js` |  |
 | 199 | `answer` | `availability.js` | from March; then nearest. |
-| 182 | `money` | `bill-privacy.js` | the api's line money: |
+| 184 | `money` | `bill-privacy.js` | the api's line money: |
 | 176 | `withEntity` | `books-hooks.js` |  |
 | 168 | `list` | `cap-flag.js` |  |
 | 163 | `entry` | `books-store.js` |  |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 155 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 156 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 147 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 141 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 140 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
@@ -49,15 +49,15 @@ of file each thing is; this says what already does the job.
 | 94 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 93 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 93 | `register` | `regulation.js` | register(pack) → the pack — |
-| 91 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
+| 92 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
+| 90 | `named` | `bank-rec-log.js` | W15-71: |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
-| 89 | `named` | `bank-rec-log.js` | W15-71: |
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 88 | `body` | `books-acting.js` | a write's body: |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
+| 86 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 86 | `failed` | `service.js` | what every catch answers: |
 | 85 | `facts` | `bill-steps.js` | MY state_log — |
-| 85 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 84 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 82 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 81 | `record` | `access-events.js` | write one access-event row for a change (before/after per field), inside a savepoint when the caller hands in  |
@@ -103,9 +103,9 @@ of file each thing is; this says what already does the job.
 | 57 | `gate` | `country-setup.js` | gate(h, entity): |
 | 57 | `hold` | `orders.js` |  |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
+| 56 | `column` | `books-source-gen.js` | the extra insert column of a re-post (generation above 0 only); pushes its value → { columns, marks } |
 | 56 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 55 | `card` | `accounts-page-states.js` | A CLASSIC SCRIPT, NOT A MODULE: |
-| 55 | `column` | `books-source-gen.js` | the extra insert column of a re-post (generation above 0 only); pushes its value → { columns, marks } |
 | 55 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 54 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
@@ -121,9 +121,9 @@ of file each thing is; this says what already does the job.
 | 49 | `opts` | `books-grant-filters.js` |  |
 | 49 | `guard` | `amend.js` | would disturb what has gone out. |
 | 49 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
+| 49 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
 | 48 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 48 | `next` | `cap-stock.js` | the next level: |
-| 48 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
 | 48 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 47 | `modal` | `app.html` |  |
 | 47 | `shown` | `country-compare.js` | one side's value for the line: |
@@ -156,12 +156,12 @@ of file each thing is; this says what already does the job.
 | 40 | `kept` | `cb-lock.js` | a kept value, or null |
 | 40 | `panel` | `sides.js` |  |
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
+| 40 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 40 | `plan` | `books-missed-years.js` |  |
 | 40 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 40 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 40 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 39 | `ensureCap` | `app.html` |  |
-| 39 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 39 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
