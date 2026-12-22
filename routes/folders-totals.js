@@ -1,11 +1,9 @@
 // routes/folders-totals.js — the cross-chit sums of /api/folders
-/**
- * OWNS      GET /groupsum · GET /reconcile · GET /mis: what a pile of chits adds up to, whether the folders add up to the track, and the MIS view.
- * PART OF  routes/folders.js (mounted there with router.use at the end, so every path keeps its order under /api/folders). Moved verbatim with its leading comments (MNT-59); the only changes to the moved code are the one-line require and `ent` declarations each part needs and, in routes/folders.js, `checked`, PAGE_DEFAULT and PAGE_MAX (now from lib/folders-contract.js). The short names PL, ent, INV are renamed here to pageLimit, entityIdOf, folderInventory (alpha-equal, MNT-59 cleanup).
- * CALLED BY routes/folders.js (router.use), the web group-sum pane, the metrics pane and the MIS screens.
- * FLOW      auth → schema check → select.rows → lib/measure through costView → res.json; a refusal → problem(req, res, said(...) | failed(...))
- * CARD      01-rail-core-the-chit/folders
- */
+// OWNS      GET /groupsum · GET /reconcile · GET /mis: what a pile of chits adds up to, whether the folders add up to the track, and the MIS view.
+// PART OF  routes/folders.js (mounted there with router.use at the end, so every path keeps its order under /api/folders). Moved verbatim with its leading comments (MNT-59); the only changes to the moved code are the one-line require and `ent` declarations each part needs and, in routes/folders.js, `checked`, PAGE_DEFAULT and PAGE_MAX (now from lib/folders-contract.js). The short names PL, ent, INV are renamed here to pageLimit, entityIdOf, folderInventory (alpha-equal, MNT-59 cleanup).
+// CALLED BY routes/folders.js (router.use), the web group-sum pane, the metrics pane and the MIS screens.
+// FLOW      auth → schema check → select.rows → lib/measure through costView → res.json; a refusal → problem(req, res, said(...) | failed(...))
+// CARD      01-rail-core-the-chit/folders
 const express = require('express');
 const router = express.Router();
 const { withEntity } = require('../db');
@@ -15,6 +13,7 @@ const { said, failed, routeChecks: checked } = require('../lib/folders-contract'
 const { UUID } = require('../lib/namedentity');
 const auth = require('../middleware/auth');
 const folderInventory = require('../lib/folder-inventory');
+const docSide = require('../lib/doc-side');
 const select = require('../lib/select');
 const cost = require('../lib/cost');
 const costView = require('../lib/cost-view');
@@ -26,6 +25,79 @@ function entityIdOf(req) {
 }
 const groupsum = require('../lib/groupsum');
 const { textOf } = require('../lib/input-hygiene');
+/** the rows of one read by their folder, and how many sit in none */
+function groupByFolder(rows) {
+  const byFolder = new Map();
+  let unfiled = 0;
+  for (const row of rows) {
+    if (!row.folder_id) {
+      unfiled++;
+      continue;
+    }
+    byFolder.set(row.folder_id, (byFolder.get(row.folder_id) || []).concat([row]));
+  }
+  return { byFolder, unfiled };
+}
+/** treeRows(folderId): the rows filed in a folder plus everything beneath it, so `tree` is this folder and its descendants */
+function treeRowsOf(folders, byFolder) {
+  const kids = {};
+  folders.forEach((item) => {
+    (kids[item.parent_id || 'root'] = kids[item.parent_id || 'root'] || []).push(item);
+  });
+  /* a folder that is its own ancestor (a parent_id loop) is counted once, not followed round again: the loop used to overflow the stack and answer 500 */
+  const treeRows = (folderId, walked = new Set()) => {
+    if (walked.has(folderId)) return [];
+    walked.add(folderId);
+    return (byFolder.get(folderId) || []).concat((kids[folderId] || []).flatMap((item) => treeRows(item.folder_id, walked)));
+  };
+  return treeRows;
+}
+/** a segment: lib/measure's figures for a list, plus how many of it are assigned to a person (⚠️ ASSIGNED vs UNASSIGNED is a SEGREGATION, not a status: conflating them hides the pile nobody has picked up, the one worth seeing) */
+function segmentOf(measureSeg, list) {
+  return Object.assign(measureSeg(list), {
+    assigned: list.filter((row) => row.assigned_to_actor_id).length,
+    unassigned: list.filter((row) => !row.assigned_to_actor_id).length
+  });
+}
+/** one folder's line: what is filed in it directly (own), what is in it and beneath it (tree), and its segments */
+function folderLine(item, byFolder, treeRows, segmentFor) {
+  const own = byFolder.get(item.folder_id) || [];
+  return { folder_id: item.folder_id, parent_id: item.parent_id, name: item.name, own: own.length, tree: treeRows(item.folder_id).length, segments: segmentFor(own) };
+}
+/** how many unfiled copies are bills (they sit in the Bills folders, not the inbox): the folder inventory's LEAVES over doc_kind */
+function unfiledBills(rows) {
+  const leaves = new Set(folderInventory.LEAVES);
+  return rows.filter((row) => !row.folder_id && leaves.has(row.doc_kind)).length;
+}
+/**
+ * the reconcile answer from ONE read: the track's rows, the folders and the measurer. ⭐ THE BILLS LEFT THE INBOX, SO THEY ARE COUNTED, NOT LOST (2026-10-01): an unfiled bill is in the Bills folders,
+ * not in Task: unfiled = inbox + in_bills, by the same classification the inbox uses (lib/folder-inventory LEAVES over doc_kind).
+ */
+function reconcileAnswer(track, rows, folders, measureSeg) {
+  const { byFolder, unfiled } = groupByFolder(rows);
+  const treeRows = treeRowsOf(folders, byFolder);
+  const segmentFor = (list) => segmentOf(measureSeg, list);
+  const out = folders.map((item) => folderLine(item, byFolder, treeRows, segmentFor));
+  const filed = rows.length - unfiled;
+  const summed = out.reduce((total, item) => total + item.own, 0);
+  const inBills = unfiledBills(rows);
+  const inbox = unfiled - inBills;
+  return {
+    scope: track.scope,
+    direction: track.direction,
+    total: rows.length,
+    unfiled,
+    inbox,
+    in_bills: inBills,
+    filed,
+    folders: out,
+    overall: segmentFor(rows),
+    // ⚠️ The assertion, returned rather than described: `filed` counted from the chits must equal the sum of the folders' own counts. If it does not, a chit is filed into a folder this entity cannot see.
+    reconciles: filed === summed && inbox + inBills + filed === rows.length,
+    /* S34: named, not spread: present only when a chit is unaccounted for (undefined is left out of the answer) */
+    discrepancy: filed === summed ? undefined : { filed, sum_of_folders: summed, missing: filed - summed }
+  };
+}
 /**
  * GET /groupsum?scope=task|order&folder_id= — 🧮 WHAT DOES THIS PILE ADD UP TO?
  *
@@ -105,66 +177,7 @@ router.get('/reconcile', auth, ...checked('GET /reconcile'), async (req, res) =>
     const folders = (await withEntity(shopId, (db) => db.query(`SELECT folder_id, parent_id, name FROM folder WHERE entity_id = $1 ORDER BY sort, name`, [shopId])))
       .rows;
 
-    const byFolder = new Map();
-    let unfiled = 0;
-    for (const r of rows) {
-      if (!r.folder_id) {
-        unfiled++;
-        continue;
-      }
-      byFolder.set(r.folder_id, (byFolder.get(r.folder_id) || []).concat([r]));
-    }
-    // Roll a folder's own rows up through its ancestors, so `tree` is this folder plus everything beneath it.
-    const kids = {};
-    folders.forEach((item) => {
-      (kids[item.parent_id || 'root'] = kids[item.parent_id || 'root'] || []).push(item);
-    });
-    /* a folder that is its own ancestor (a parent_id loop) is counted once, not followed round again: the loop used to overflow the stack and answer 500 */
-    const treeRows = (fid, walked = new Set()) => {
-      if (walked.has(fid)) return [];
-      walked.add(fid);
-      return (byFolder.get(fid) || []).concat((kids[fid] || []).flatMap((item) => treeRows(item.folder_id, walked)));
-    };
-
-    const seg = (list) =>
-      Object.assign(measureSeg(list), {
-        /* ⚠️ ASSIGNED vs UNASSIGNED is a SEGREGATION, not a status. A chit can be open and unassigned, or open and
-         assigned — conflating them hides the pile nobody has picked up, which is the one worth seeing. */
-        assigned: list.filter((x) => x.assigned_to_actor_id).length,
-        unassigned: list.filter((x) => !x.assigned_to_actor_id).length
-      });
-
-    const out = folders.map((item) => {
-      const own = byFolder.get(item.folder_id) || [];
-      const tree = treeRows(item.folder_id);
-      return { folder_id: item.folder_id, parent_id: item.parent_id, name: item.name, own: own.length, tree: tree.length, segments: seg(own) };
-    });
-
-    const filed = rows.length - unfiled;
-    const summed = out.reduce((total, item) => total + item.own, 0);
-    /**
-     * ⭐ THE BILLS LEFT THE INBOX, SO THEY ARE COUNTED, NOT LOST (2026-10-01). An unfiled bill is in the Bills folders, not in
-     * Task: unfiled = inbox + in_bills, by the same classification the inbox uses (lib/folder-inventory LEAVES over doc_kind).
-     */
-    const leaves = new Set(folderInventory.LEAVES);
-    const inBills = rows.filter((x) => !x.folder_id && leaves.has(x.doc_kind)).length;
-    const inbox = unfiled - inBills;
-    res.json({
-      scope,
-      direction,
-      total: rows.length,
-      unfiled,
-      inbox,
-      in_bills: inBills,
-      filed,
-      folders: out,
-      overall: seg(rows),
-      // ⚠️ The assertion, returned rather than described: `filed` counted from the chits must equal the sum of the
-      //    folders' own counts. If it does not, a chit is filed into a folder this entity cannot see.
-      reconciles: filed === summed && inbox + inBills + filed === rows.length,
-      /* S34: named, not spread: present only when a chit is unaccounted for (undefined is left out of the answer) */
-      discrepancy: filed === summed ? undefined : { filed, sum_of_folders: summed, missing: filed - summed }
-    });
+    res.json(reconcileAnswer({ scope, direction }, rows, folders, measureSeg));
   } catch (err) {
     problem(req, res, failed(err, req, 'Reconcile failed'));
   }
@@ -208,11 +221,10 @@ router.get('/mis', auth, queryDay('since'), ...checked('GET /mis'), async (req, 
        Same discipline as /reconcile above, and the same limit. */
     const rows = await select.rows(shopId, { limit: 5000, since });
     const measured = await costView.measurerFor(req, shopId, rows, opts); /* RAIL-146k: the reader sides ride in opts.sides */
-    const received = rows.filter((item) => item.direction === 'received');
-    const sent = rows.filter((item) => item.direction === 'sent');
+    const { received, sent } = docSide.partitionBySide(rows); /* REPORTS-DOC-DIRECTION-1: by whose document it is (doc_kind), not the copy's direction: an invoice the shop issued is held as a copy to its own shop */
     /* T3-P4-ACCOUNT: `overdue` follows the rail's one rule (lib/home-facts railMeasure — the shop's own notes are never overdue), so CB Finance › Reports'
        overdue opens CB CRM's stuck list and counts the same chits as Home's rail. Every other figure is lib/measure's own, as before. */
-    const measureRows = (xs) => require('../lib/home-facts').railMeasure(xs, shopId, measured.opts);
+    const measureRows = (list) => require('../lib/home-facts').railMeasure(list, shopId, measured.opts);
     res.json({
       overdue_days: flags.overdue_days,
       /* ⚠️ Echoed back so the caller can prove the window it asked for is the window it got — an ignored `since`
