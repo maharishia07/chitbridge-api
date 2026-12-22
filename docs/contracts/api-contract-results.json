@@ -3946,6 +3946,14 @@
     422
    ]
   },
+  "POST /api/people/pay-calc": {
+   "cases": 5,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "POST /api/pricing/price": {
    "cases": 3,
    "failed": 0,
