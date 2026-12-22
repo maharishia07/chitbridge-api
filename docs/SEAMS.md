@@ -23,8 +23,8 @@ of file each thing is; this says what already does the job.
 | 161 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 152 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 145 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
-| 142 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 142 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
+| 141 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 139 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 138 | `pack` | `books-store-packs.js` |  |
 | 129 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
@@ -64,12 +64,12 @@ of file each thing is; this says what already does the job.
 | 81 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 80 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 80 | `money` | `cart.js` |  |
+| 80 | `name` | `role-names.js` | the one word for the role |
 | 80 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
-| 79 | `name` | `role-names.js` | the one word for the role |
 | 79 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
+| 78 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 78 | `shape` | `books-practice.js` | a client's practice row: |
 | 77 | `lines` | `cart.js` |  |
-| 76 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 76 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 76 | `note` | `dbwatch.js` |  |
 | 76 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
@@ -84,14 +84,14 @@ of file each thing is; this says what already does the job.
 | 69 | `live` | `receivables.js` | the allocations that still count: |
 | 68 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 67 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
-| 65 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
+| 66 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 64 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 64 | `rate` | `convert.js` | A rate, with its evidence. |
 | 63 | `rules` | `docnumber.js` | the rule set for a country — |
 | 62 | `closeModal` | `app.html` |  |
+| 62 | `state` | `bank-waiting.js` |  |
 | 62 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
-| 61 | `state` | `bank-waiting.js` |  |
 | 61 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 61 | `entries` | `books-store.js` |  |
 | 60 | `sentence` | `one-person.js` |  |
@@ -124,10 +124,10 @@ of file each thing is; this says what already does the job.
 | 49 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 49 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
 | 48 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
+| 48 | `shown` | `country-compare.js` | one side's value for the line: |
 | 48 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 47 | `modal` | `app.html` |  |
 | 47 | `held` | `books-grant-api.js` |  |
-| 47 | `shown` | `country-compare.js` | one side's value for the line: |
 | 47 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
 | 46 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
 | 46 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
@@ -137,11 +137,11 @@ of file each thing is; this says what already does the job.
 | 45 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 45 | `head` | `list-ctl.js` |  |
 | 44 | `form` | `accounts-shell-unsaved.js` | registration.key (optional): |
-| 44 | `bkDate` | `cap-books.js` |  |
 | 44 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
+| 44 | `kept` | `cb-lock.js` | a kept value, or null |
 | 44 | `group` | `identity.js` | again in a different costume. |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
-| 43 | `kept` | `cb-lock.js` | a kept value, or null |
+| 43 | `bkDate` | `cap-books.js` |  |
 | 43 | `note` | `device-id.js` | note(where, problem) — |
 | 43 | `place` | `focus-pop.js` | the buttons follow their boxes: |
 | 42 | `step` | `cart.js` |  |
