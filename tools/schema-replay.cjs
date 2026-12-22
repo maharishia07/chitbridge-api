@@ -24,7 +24,7 @@ const ONCE_ONLY_KEY = /^(client_ref|source_ref|external_id|idempotency_key|provi
 const MONEY_NAME = /(^|_)(amount|price|total|cost|fee|tax|balance|paid|due|rate)(_|$)/;
 const BAD_MONEY_TYPE =
   /^(text|varchar(\(\d+\))?|character varying(\(\d+\))?|real|float\d*|double precision|numeric\(\s*\d+\s*,\s*2\s*\)|decimal\(\s*\d+\s*,\s*2\s*\))$/i;
-/** files already RUN in production when R18 was widened to every `*_minor` (22 Dec 2026). A migration is never edited after it runs (its checksum is recorded), so these are named here, not allowed by a header line; the list may only shrink, no file is added. */
+/** the only five files R18 newly fails when widened to every `*_minor` (22 Dec 2026, enumerated by cb-db). Prod status UNCONFIRMED (Athi: `node tools/migrate.cjs --db <prod> --status`); a file that shows pending is dropped from this list and amended with a money-group line. A run migration is never edited (checksum). May only shrink. */
 const R18_APPLIED_BEFORE_WIDENING = new Set(['b864_bank_rec_log.sql', 'b873_year_carry.sql', 'b891_fixed_asset_schedule.sql', 'b922_bank_closing_source.sql', 'b937_bank_rec_log_timing_items.sql']);
 /** CUR-1 R18: a new money column (a number named like an amount) must carry its own currency: a sibling `<stem>_currency` (stem = the name without `_minor`),
  *  or sit under a header line `-- money-group: <currency column> covers a, b` (one row currency for a declared group, e.g. journal_line dr, cr). */

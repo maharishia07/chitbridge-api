@@ -50,5 +50,12 @@ const refusal = (top, bottom) => { try { Ops.ratioMinor(top, bottom); return nul
 ok('a zero denominator is refused in words', refusal(5, 0) === 'MONEY_AMOUNT_INVALID');
 ok('a fraction is refused, never rounded first', refusal(1.5, 2) === 'MONEY_AMOUNT_INVALID');
 
+/* move-in's FX home figure (homeFrom_) only ever feeds this a magnitude over a positive rate (the sign is applied after): for every non-negative input the shared rounder equals the shape it replaced */
+const oldShape = (top, bottom) => Number((2n * top + bottom) / (2n * bottom));
+let same = true;
+for (let top = 0n; top <= 60n && same; top++) for (let bottom = 1n; bottom <= 13n; bottom++) if (Ops.ratioMinor(top, bottom) !== oldShape(top, bottom)) same = false;
+for (const top of [10n ** 18n + 7n, 123456789012345678901234n]) for (const bottom of [3n, 1000000n, 7n * 10n ** 9n]) if (Ops.ratioMinor(top, bottom) !== oldShape(top, bottom)) same = false;
+ok('for non-negative figures ratioMinor equals the shape pay-calc and move-in carried (no books figure moves)', same);
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
