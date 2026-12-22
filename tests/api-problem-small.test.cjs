@@ -21,6 +21,7 @@
 const path = require('path');
 const fs = require('fs');
 const { harness, STAFF, SECRET_SQL, sameValue } = require('./lib/problem-world.cjs');
+const allowlistWorld = require('./lib/allowlist-world.cjs');
 
 const HERE = path.join(__dirname, '..');
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
@@ -30,6 +31,8 @@ const MOUNTS = [
   { mount: '/api/adopt', file: 'routes/adopt.js', contract: 'lib/adopt-contract.js' },
   { mount: '/api/people', file: 'routes/people.js', contract: 'lib/people-contract.js' }
 ];
+const EVIDENCE_FILE = path.join(HERE, 'docs', 'contracts', 'api-hardening-evidence-areas.json');
+const CALC_ROUTE = 'POST /api/people/pay-calc'; /* the one route here whose 200 sits behind a flag: the generator's stand-in world has the door off, so its 200 is proved from the scenes below */
 const TESTED_FILE = path.join(HERE, 'docs', 'contracts', 'api-error-tests.json');
 const REGISTER_FILE = path.join(HERE, 'docs', 'error-codes.json');
 const CHIT = '33333333-3333-4333-8333-333333333333';
@@ -38,7 +41,10 @@ const lab = harness({
   mounts: MOUNTS.map((one) => one.mount),
   routeFiles: Object.fromEntries(MOUNTS.map((one) => [one.mount, one.file])),
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
-  before: () => require('../lib/schema')._reset(), /* the table probe is cached (a no for a minute): each scenario starts with it empty, as a fresh process */
+  before: (scenario) => {
+    require('../lib/schema')._reset(); /* the table probe is cached (a no for a minute): each scenario starts with it empty, as a fresh process */
+    require('../data/pay-door-register.json').packs.AU['1.0.17'] = scenario.live ? 'live' : 'draft'; /* PPL-61: the pack's register row is live for the scenarios that say so, in this process only; the file is never written */
+  },
   inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out',
   notFrozen: (one, scenario) => one.status === 401 && scenario === 'signed-out'
 });
@@ -84,6 +90,23 @@ const PAY_FAILS = (sql) => {
   if (/information_schema\.tables/.test(sql)) return PAY_TABLES;
   throw new Error(SECRET_SQL);
 };
+/** PPL-61 part 2, POST /api/people/pay-calc over the stand-in: the shop's flags, its books setting (AU, pack 1.0.17), the people proved and their pay rows. `live` puts the pack's register row live for that one scenario only (the `before` below restores it) */
+const CALC_URL = '/api/people/pay-calc';
+const CALC_LINE = { person_id: PAY_PERSON };
+const calcBody = (more) => Object.assign({ pay_date: '2026-07-17', extra_pay_period: false, lines: [CALC_LINE] }, more);
+const CALC_FLAGS_ON = { pay_calc_door: 'on', whm_employer_registered: 'on' };
+const CALC_BOOKS = { entity_id: '66666666-6666-4666-8666-000000000001', enabled: true, walkin_grain: null, fy_start_month: 7, functional_currency: 'AUD', country: 'AU', pack_version: '1.0.17', pack_history: null, enabled_at: '2026-07-01T00:00:00.000Z', live_from: null, moved_in_until: null, last_check: null, timezone: 'Australia/Sydney' };
+const CALC_PAY = { person_id: PAY_PERSON, pay_basis: 'salary', rate_minor: '8500000', frequency: 'fortnightly', start_date: '2026-01-01', pack_json: { tax_free_threshold: true, tfn_declaration_held: true, scale: '2', student_loan: false, offsets_claimed: false, medicare_adjustment: false, foreign_resident: false } };
+const rowsOf = (rows) => ({ rows, rowCount: rows.length });
+const calcRows = (world) => (sql) =>
+  /information_schema\.tables/.test(sql) ? PAY_TABLES
+    : /policy_flags/.test(sql) ? rowsOf([{ policy_flags: world.flags || {} }])
+      : /FROM books_setting/.test(sql) ? rowsOf(world.books === false ? [] : [CALC_BOOKS])
+        : /JOIN identities i/.test(sql) ? rowsOf(world.people === false ? [] : [{ identity_id: PAY_PERSON }])
+          : /FROM employee_pay/.test(sql) ? rowsOf(world.pay === false ? [] : [CALC_PAY])
+            : null;
+const calc = (world, more) => Object.assign({ setup: { sqlRows: calcRows(world || {}) }, url: CALC_URL, body: calcBody() }, more);
+const CALC_MANY = { lines: Array.from({ length: 201 }, (one, at) => ({ person_id: '66666666-6666-4666-8666-' + String(at + 1000).padStart(12, '0') })) };
 /** the extras: a refusal inside a handler the generic worlds cannot reach (they send an empty body, which is itself the handler's 400) */
 const EXTRAS = [
   X('delivery-unknown', 'POST /api/adopt/:chit_id', 404, { url: '/api/adopt/' + CHIT, body: ACCEPT }),
@@ -118,6 +141,22 @@ const EXTRAS = [
   X('pay-save-unknown-person', 'PUT /api/people/:id/pay', 404, { url: PAY_URL, body: { rate_minor: 7900000 }, setup: { sqlRows: PAY_NO_PERSON } }),
   X('pay-save-not-ready', 'PUT /api/people/:id/pay', 409, { url: PAY_URL, body: { rate_minor: 7900000 }, setup: {} }),
   X('pay-save-db-fails', 'PUT /api/people/:id/pay', 500, { url: PAY_URL, body: { rate_minor: 7900000 }, setup: { sqlRows: PAY_FAILS } })
+,
+  /* PPL-61 part 2: a pay run worked out and not saved. The door shut (flag off, register row draft, no books), the tables not there, a body refused, a person that is not this shop's, a fault, and the two answers (a worked line, a refused line) */
+  X('calc-ok', 'POST /api/people/pay-calc', 200, calc({ flags: CALC_FLAGS_ON }, { live: true })),
+  X('calc-line-refused', 'POST /api/people/pay-calc', 200, calc({ flags: CALC_FLAGS_ON, pay: false }, { live: true })),
+  X('calc-door-off', 'POST /api/people/pay-calc', 409, calc({})),
+  X('calc-pack-draft', 'POST /api/people/pay-calc', 409, calc({ flags: CALC_FLAGS_ON })),
+  X('calc-no-books', 'POST /api/people/pay-calc', 409, calc({ flags: CALC_FLAGS_ON, books: false }, { live: true })),
+  X('calc-not-ready', 'POST /api/people/pay-calc', 409, { url: CALC_URL, body: calcBody() }),
+  X('calc-no-pay-date', 'POST /api/people/pay-calc', 400, calc({ flags: CALC_FLAGS_ON }, { body: { lines: [CALC_LINE] } })),
+  X('calc-bad-pay-date', 'POST /api/people/pay-calc', 400, calc({ flags: CALC_FLAGS_ON }, { body: calcBody({ pay_date: '17/07/2026' }) })),
+  X('calc-tfn-key', 'POST /api/people/pay-calc', 400, calc({ flags: CALC_FLAGS_ON }, { body: calcBody({ lines: [{ person_id: PAY_PERSON, tfn: '123 456 782' }] }) })),
+  X('calc-person-twice', 'POST /api/people/pay-calc', 400, calc({ flags: CALC_FLAGS_ON }, { body: calcBody({ lines: [CALC_LINE, CALC_LINE] }) })),
+  X('calc-too-many-lines', 'POST /api/people/pay-calc', 400, calc({ flags: CALC_FLAGS_ON }, { body: calcBody(CALC_MANY) })),
+  X('calc-malformed-person', 'POST /api/people/pay-calc', 404, calc({ flags: CALC_FLAGS_ON }, { body: calcBody({ lines: [{ person_id: 'not-an-id' }] }) })),
+  X('calc-other-shops-person', 'POST /api/people/pay-calc', 404, calc({ flags: CALC_FLAGS_ON, people: false }, { live: true })),
+  X('calc-db-fails', 'POST /api/people/pay-calc', 500, { url: CALC_URL, body: calcBody(), setup: { sqlRows: PAY_FAILS } })
 ];
 const contractOf = (one) => require(path.join(HERE, one.contract)).contract;
 
@@ -134,6 +173,13 @@ function checkContracts(routes) {
   check('adopt words.notFound: the old one key { error: "Not found" } under the Problem fields', sameValue(Object.keys(words.notFound().legacy), ['error']) && words.notFound().legacy.error === 'Not found', words.notFound());
   const people = require(path.join(HERE, 'lib', 'people-contract.js')).failed(new Error(SECRET_SQL), { id: 'r1' });
   check('people failed(): the old { error, message } and no cause', people.status === 500 && people.legacy.error === 'Failed to list people' && !JSON.stringify(people).includes('vault'), people);
+}
+
+/** S34 for the flag-gated preview: its recorded 200s (door live, in calc-ok and calc-line-refused) hold only the keys its closed schema lists; the evidence rows of this one route only */
+function checkCalcAllowList(recording) {
+  console.log('\n-- the pay-calc 200 answers hold only the keys their schema lists --');
+  const operations = { [CALC_ROUTE]: contractOf(MOUNTS[1]).OPERATIONS[CALC_ROUTE] };
+  return allowlistWorld.checkAllowList(recording, operations, check);
 }
 
 /** every code the answers carry is a register row with its sentence written */
@@ -165,6 +211,7 @@ function checkCodesRegistered(recording) {
   }
   checkContracts(routes);
   checkCodesRegistered(recording);
+  const proved = checkCalcAllowList(recording);
   check('a caller who is not signed in is refused with 401 on every route', Object.keys(recording).filter((key) => key.endsWith('|signed-out')).every((key) => recording[key].status === 401));
   const coverage = lab.coverageOf(tested);
   const onDisk = JSON.parse(fs.readFileSync(TESTED_FILE, 'utf8'));
@@ -173,7 +220,9 @@ function checkCodesRegistered(recording) {
     const others = Object.fromEntries(Object.keys(onDisk).filter((route) => !lab.mine(route)).map((route) => [route, onDisk[route]]));
     const merged = Object.assign(others, coverage);
     fs.writeFileSync(TESTED_FILE, JSON.stringify(Object.fromEntries(Object.keys(merged).sort().map((route) => [route, merged[route]])), null, 1) + '\n');
-  } else check('docs/contracts/api-error-tests.json lists exactly the statuses these scenarios cover for routes/adopt.js and routes/people.js', sameValue(mine, coverage), { onDisk: mine, covered: coverage });
+    allowlistWorld.writeEvidence(EVIDENCE_FILE, (route) => route === CALC_ROUTE, proved);
+  } else check('docs/contracts/api-hardening-evidence-areas.json says output_allowlist for the pay-calc route when its live answers held', sameValue(allowlistWorld.evidenceOf(EVIDENCE_FILE, (route) => route === CALC_ROUTE), proved), { proved: Object.keys(proved) });
+  if (!lab.argv.includes('--write')) check('docs/contracts/api-error-tests.json lists exactly the statuses these scenarios cover for routes/adopt.js and routes/people.js', sameValue(mine, coverage), { onDisk: mine, covered: coverage });
   console.log('\n  ' + lab.count.passed + ' checks, ' + lab.count.failed + ' failed');
   process.exit(lab.count.failed ? 1 : 0);
 })().catch((failure) => {

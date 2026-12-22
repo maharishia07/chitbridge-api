@@ -2575,6 +2575,9 @@
    "output_allowlist": true,
    "junk_fuzz": true
   },
+  "POST /api/people/pay-calc": {
+   "output_allowlist": true
+  },
   "POST /api/pricing/price": {
    "junk_fuzz": true
   },

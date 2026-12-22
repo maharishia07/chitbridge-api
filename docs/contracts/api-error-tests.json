@@ -3734,6 +3734,14 @@
   403,
   500
  ],
+ "POST /api/people/pay-calc": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  500
+ ],
  "POST /api/pricing/price": [
   400,
   401,
