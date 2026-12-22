@@ -23,9 +23,9 @@ const { noKey, editor, on, checked, bankWriter, statementFail, stampOfReq, ctx }
 router.post('/bank/statement-files/:id/count', auth, noKey, editor, bankWriter, on, ...checked('POST /bank/statement-files/:id/count'), async (req, res) => {
   try {
     const entity = ctx(req), id = String(req.params.id);
-    if (!UUID.test(id)) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'No such statement.', legacy: { error: 'Not found', message: 'No such statement.' } });
+    if (!UUID.test(id)) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'No such statement.' });
     const out = await bankStatementFile.noteLines(withEntity, entity, id, (req.body || {}).open_lines, stampOfReq(req));
-    if (!out) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'No such statement in this shop.', legacy: { error: 'Not found', message: 'No such statement in this shop.' } });
+    if (!out) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'No such statement in this shop.' });
     res.json(out);
   } catch (err) {
     statementFail(req, res, err);
