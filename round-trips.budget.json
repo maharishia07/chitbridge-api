@@ -452,7 +452,7 @@
     },
     "GET /api/books/bs": {
       "file": "books.js",
-      "trips": 2,
+      "trips": 3,
       "wire": 3,
       "fired": true,
       "status": 422,

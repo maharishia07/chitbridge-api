@@ -4297,6 +4297,36 @@
               }
             },
             "additionalProperties": false
+          },
+          "super_due": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "assumes": {
+                "type": "string"
+              },
+              "runs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pay_day": { "type": "string" },
+                    "amount_minor": { "type": "number" },
+                    "due_date": { "type": ["string", "null"] },
+                    "earliest_safe_date": { "type": ["string", "null"] },
+                    "provisional": { "type": "boolean" },
+                    "not_built": { "type": "boolean" }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "undated_minor": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
