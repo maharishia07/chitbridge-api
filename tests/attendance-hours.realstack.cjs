@@ -10,6 +10,7 @@
  * AH-06 a casual with no agreed ordinary hours: the employment facts save, a casual who is full-time is refused 400, every approved minute is ordinary and none is overtime
  * Run: node tests/attendance-hours.realstack.cjs (on the box, after b961 and b962 are applied to its test DB; the register row set live by hand for AH-04 and AH-05)
  */
+process.env.CB_TRIPS = '1'; /* the round trips of the five attendance routes are measured here (X-DB-Trips) for round-trips.budget.json */
 const H = require('./lib/truth-harness.cjs');
 const { j, ok, kase, expect, freshShop, finish } = H;
 const RUN = 'ahx' + (Date.now() % 1e8).toString(36).padStart(6, '0');
