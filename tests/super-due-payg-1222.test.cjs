@@ -19,13 +19,13 @@ const t = (name, cond, extra) => { if (cond) { pass++; console.log('  ok   ' + n
 const { PAYROLL } = require('../lib/reg-au-v1017');
 const superDue = require('../lib/super-due');
 const runs = [{ day: '2026-12-22', super_minor: 10000 }, { day: '2026-12-15', super_minor: 6000 }];
-const layOf = (owed) => superDue.lay(PAYROLL, runs, owed, 'AUD');
+const layOf = (owed) => superDue.layBalanceOverRuns(PAYROLL, runs, owed, 'AUD');
 const a = layOf(9000), b = layOf(12000), c = layOf(17000);
 t('9,000 owed is the newest run only, due Tue 5 Jan 2027', a.parts.length === 1 && a.parts[0].amount_minor === 9000 && a.parts[0].due_date === '2027-01-05' && a.undated === 0, JSON.stringify(a));
 t('12,000 owed = 10,000 (22 Dec) + 2,000 (15 Dec)', b.parts.length === 2 && b.parts[0].amount_minor === 10000 && b.parts[1].amount_minor === 2000 && b.parts[1].pay_day === '2026-12-15', JSON.stringify(b));
 t('17,000 owed = 16,000 dated + 1,000 undated, never given a date', c.parts.length === 2 && c.undated === 1000);
 t('the dates are the engine\'s own (superDue), carried with provisional and the safe date', a.parts[0].provisional === true && typeof a.parts[0].earliest_safe_date === 'string');
-t('a run before 1 Jul 2026 gets no date and says not_built', superDue.lay(PAYROLL, [{ day: '2026-06-30', super_minor: 500 }], 500, 'AUD').parts[0].not_built === true);
+t('a run before 1 Jul 2026 gets no date and says not_built', superDue.layBalanceOverRuns(PAYROLL, [{ day: '2026-06-30', super_minor: 500 }], 500, 'AUD').parts[0].not_built === true);
 const fakeHandle = (rows) => ({ query: async () => ({ rows: rows.map((r) => ({ day: r.day, super_minor: String(r.super_minor) })) }) });
 const answer = (owed, pack) => superDue.superDueOf(fakeHandle(runs), 'e1', { payroll: pack, owedMinor: owed, asOf: '2026-12-31', currency: 'AUD' });
 
