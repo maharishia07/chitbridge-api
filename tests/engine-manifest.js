@@ -1062,6 +1062,7 @@ const TILL_CANDIDATES = [
   'measure.js', 'match.js', 'inventory.js',
 ];
 INFRA_LIBS.push('books-movedin-tax.js', 'books-store-movedin.js', 'books-line-tax-code.js' /* 17 Dec: a line's tax code put on the composed journal lines: no rule */); /* BAS-FROM-IMPORT-1: the reader-side relabel of moved-in journals (the pack's bas() does the arithmetic) and its one SQL read: infra, no engine rule */
+INFRA_LIBS.push('doc-side.js', 'reconcile-answer.js'); /* REPORTS-DOC-DIRECTION-1 (22 Dec): doc-side = whose document a copy is (issued vs accepted) for the Reports counts; reconcile-answer = the folder reconcile figures moved out of the route. Counts of copies, no money or tax rule; CB plumbing */
 INFRA_LIBS.push('chit-document.js', 'books-reach.js'); /* FW-07 / FW-09 (18 Dec): chit-document = the one rule that a source chit IS its entry's document (a label and a count, over folder-inventory and chit-paid); books-reach = the newest entry's day (a date read). CB plumbing, no tax or money rule */
 INFRA_LIBS.push('books-class-as-at.js', 'books-reclass.js', 'books-store-reclass.js', 'books-store-source-tax.js'); /* MOVEIN-RECLASS-1: the one reader of a ledger's class as at a day, its write path and its SQL: remaps rows by date, decides no money rule (the engine's packWith still classifies) */
 const L16 = require('./engine-manifest-l16'); INFRA_LIBS.push(...L16.INFRA); PENDING_LIBS.push(...L16.PENDING); ENGINE_OTHER.push(...L16.ENGINE); /* the l16 build's lib files */
