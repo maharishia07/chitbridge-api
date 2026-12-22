@@ -9,10 +9,10 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 293 | `rows` | `crm-rows.js` | still in them: |
+| 294 | `rows` | `crm-rows.js` | still in them: |
 | 275 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 263 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
-| 243 | `words` | `variant.browser.js` |  |
+| 244 | `words` | `variant.browser.js` |  |
 | 207 | `item` | `bank-band.js` |  |
 | 204 | `answer` | `availability.js` | from March; then nearest. |
 | 185 | `money` | `bill-privacy.js` | the api's line money: |
@@ -49,7 +49,7 @@ of file each thing is; this says what already does the job.
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 93 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 93 | `register` | `regulation.js` | register(pack) → the pack — |
-| 92 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
+| 93 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 91 | `named` | `bank-rec-log.js` | W15-71: |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 89 | `body` | `books-acting.js` | a write's body: |
@@ -139,9 +139,9 @@ of file each thing is; this says what already does the job.
 | 44 | `form` | `accounts-shell-unsaved.js` | registration.key (optional): |
 | 44 | `bkDate` | `cap-books.js` |  |
 | 44 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
+| 44 | `group` | `identity.js` | again in a different costume. |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 43 | `note` | `device-id.js` | note(where, problem) — |
-| 43 | `group` | `identity.js` | again in a different costume. |
 | 42 | `step` | `cart.js` |  |
 | 42 | `kept` | `cb-lock.js` | a kept value, or null |
 | 42 | `place` | `focus-pop.js` | the buttons follow their boxes: |
@@ -168,12 +168,12 @@ of file each thing is; this says what already does the job.
 | 39 | `currency` | `cap-pay-details.js` | the shops currency (the pack of the country); empty when it cannot be told yet |
 | 39 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
+| 39 | `chart` | `fx-rates.js` |  |
 | 39 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 38 | `control` | `period-pick.js` | the control: |
 | 38 | `post` | `books-manual.js` | POST /events — |
 | 38 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
-| 38 | `chart` | `fx-rates.js` |  |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
