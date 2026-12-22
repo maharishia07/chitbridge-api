@@ -7,8 +7,9 @@
  *   B  moveInTurn: the second import is refused at once with code IMPORT_RUNNING, status 409, a plain sentence; the first passes
  *   C  importFailure answers that refusal as 409 IMPORT_RUNNING with Retry-After seconds in params (not the 503 MOVE_IN_NOT_LOADED)
  *   D  moveInPlan takes the turn only for a confirmed import, before any read (source pin); applyLedger skips the link planning for a file whose every journal was already in (source pin)
+ *   F  planAssumed over what it already wrote adds no link (a receipt a reversal cancelled never holds an invoice)
  *   E  planAssumed gives the same links for any order of the same rows (a receipt, its reversal and a re-entered receipt of one amount on one day, Xero journal numbers breaking the tie)
- * It goes red when: the try-lock is removed (A, B) · the refusal code or status changes (B, C) · the turn is taken for a preview or after a read (D) · the replay guard is removed (D) · the order tie-break stops being total (E).
+ * It goes red when: the try-lock is removed (A, B) · the refusal code or status changes (B, C) · the turn is taken for a preview or after a read (D) · the replay guard is removed (D) · the order tie-break stops being total (E) · cancelled receipts are planned around again (F).
  * CARD      14-accounting/move-in-from-xero-quickbooks
  */
 process.env.NODE_ENV = 'test';
@@ -93,5 +94,19 @@ function fakeDatabase() {
     const shuffled = rows.map((row) => ({ row, at: next() })).sort((x, y) => x.at - y.at).map((entry) => entry.row);
     eq(linksOf(shuffled), want, 'E: round ' + round + ' = the same links in any row order');
   }
+
+  /* F: a second planning pass over what the first wrote adds no link. Invoice A 59.14 (day 1) paid by receipt R0 (day 2); on day 5 U cancels R0, P 58.64 takes part of A, Q 59.14 follows, V cancels P.
+     HAND: P and V cancel each other, U and R0 cancel each other; A is fully open for Q, so Q pays A (rule a). Read in order without removing the cancelled P, Q met only 0.50 open and stayed on account until a second pass linked it. */
+  const ev = (kind, no, day, amount) => ({ kind, party_id: party, ref: 'movein-gl:xero:' + no, day, amount, seq: 0 });
+  const events = [ev('inv', 10, '2026-07-01', 5914), ev('pay', 20, '2026-07-02', 5914), ev('unpay', 30, '2026-07-05', 5914), ev('pay', 31, '2026-07-05', 5864), ev('pay', 32, '2026-07-05', 5914), ev('unpay', 33, '2026-07-05', 5864)].map((event, seq) => Object.assign(event, { seq }));
+  const first = Assumed.planAssumed(events, 'AUD');
+  eq(first.links.map((l) => [l.credit_ref.slice(-2), l.against_ref.slice(-2), l.amount_minor, l.rule].join('|')), ['32|10|5914|a'], 'F: Q pays A on the first pass');
+  eq(first.settled.map((s) => s.credit_ref.slice(-2) + '>' + s.against_ref.slice(-2)).sort(), ['20>30', '31>33'], 'F: both cancelled pairs are named');
+  eq(first.onAccount.length, 0, 'F: nothing is left on account');
+  const used = new Map();
+  first.links.concat(first.settled).forEach((l) => { used.set(l.credit_ref, (used.get(l.credit_ref) || 0) + l.amount_minor); used.set(l.against_ref, (used.get(l.against_ref) || 0) + l.amount_minor); });
+  const second = events.map((event) => Object.assign({}, event, { amount: event.amount - (used.get(event.ref) || 0) })).filter((event) => event.amount > 0);
+  const again = Assumed.planAssumed(second, 'AUD');
+  eq([again.links.length, again.settled.length], [0, 0], 'F: the second pass over the stored result adds nothing');
   console.log('movein-import-turn-1222: ' + n + ' checks passed');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
