@@ -2043,6 +2043,38 @@
    "mark_test": "tests/firmseat-wrong-statement.test.cjs"
   },
   {
+   "code": "BANK_ACCOUNT_INVALID",
+   "status": "422",
+   "title": "Bank account not usable",
+   "shopkeeper": "The account this payment names is not an active cash or bank account of this business, or it is kept in another currency, so nothing was saved.",
+   "hint": "Pick the bank or cash account the money went through, then add it again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Pick the bank account"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/books/payments"
+   ]
+  },
+  {
+   "code": "BANK_ACCOUNT_NOT_READY",
+   "status": "422",
+   "title": "Bank account not stored yet",
+   "shopkeeper": "This payment names the bank account it belongs to, and the database update that stores it has not been run yet. Nothing was saved.",
+   "hint": "Ask the owner of the service to run the update, then add it again.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/books/payments"
+   ]
+  },
+  {
    "code": "BANK_ACCOUNT_NO_ROLE",
    "status": "varies",
    "title": "Account has no bank role",

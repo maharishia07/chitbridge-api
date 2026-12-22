@@ -1015,7 +1015,7 @@ async function recordPaymentIn(handle, e, req, body, question, extras) {
     amount_minor,
     currency: currency,
     fx_rate: body.fx_rate, settles: body.settles, setting: req.books, /* ACC-377: the bank's rate, or how much foreign bill this payment settles */
-    mode,
+    mode, account: body.account, /* BANK-SECOND-ACCOUNT-1: the shop's own cash or bank ledger the payment settles in (a code); absent = the mode's role */
     reference: body.reference,
     cheque_no: cheque.number || cheque.no || body.cheque_no,
     cheque_bank: cheque.bank || body.cheque_bank,
