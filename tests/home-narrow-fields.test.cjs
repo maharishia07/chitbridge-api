@@ -59,7 +59,7 @@ assert.throws(() => home.railMeasure(narrow, ME, { ...opts, money: true }), /nar
 
 /* the SQL carries every field COUNT_FIELDS names (an alias or a column) */
 const sql = require('fs').readFileSync(require.resolve('../lib/select.js'), 'utf8');
-const block = sql.slice(sql.indexOf('const COUNT_COLS'), sql.indexOf('/** `status`'));
+const block = sql.slice(sql.indexOf('const DOC_DATE_SQL'), sql.indexOf('const COLS')) + sql.slice(sql.indexOf('const COUNT_COLS'), sql.indexOf('/** `status`')); /* the shared document-date fragment is part of the narrow select */
 for (const field of FIELDS) assert.ok(new RegExp('\\b' + field + '\\b').test(block), 'COUNT_COLS selects ' + field);
 console.log('home-narrow-fields: ok (' + FIELDS.length + ' fields traced, ' + wide.length + ' rows)');
 console.log(FIELDS.length + ' checks');
