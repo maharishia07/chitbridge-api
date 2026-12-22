@@ -174,7 +174,7 @@ const problemCode = (out) => (out.problem ? out.problem.code : null);
   const route = fs.readFileSync(path.join(API, 'routes', 'people.js'), 'utf8');
   const line = route.split('\n').find((text) => text.includes("router.post('/pay-calc'")) || '';
   await it('the route: auth, then the one seat gate, then the no-store header, then the contract; it saves nothing', () => {
-    assert.ok(/auth, seatGate, noStore, \.\.\.contract\.checked\('POST \/pay-calc'\)/.test(line), line);
+    assert.ok(/auth, seatGate, noStore, declaresStatuses\(\[404, 409\]\), \.\.\.contract\.checked\('POST \/pay-calc'\)/.test(line), line);
     assert.ok(/require\('\.\.\/middleware\/no-store-signed-in'\)/.test(route));
     const handler = route.slice(route.indexOf("router.post('/pay-calc'"), route.indexOf('router.openapi'));
     assert.ok(!/INSERT|UPDATE|DELETE|withEntity|save\(/.test(handler));
