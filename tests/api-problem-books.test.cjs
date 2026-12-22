@@ -65,10 +65,9 @@ const foreignRow = () => new Proxy({}, { get: (target, name) => (typeof name !==
 
 /** the rows a statement gets: the ledger's switch, then a scenario's own rows, then nothing (or the secret failure when the db is down) */
 function rowsFor(sql, params) {
-  if (world.sqlLog) world.sqlLog.push(String(sql)); golden.trace.push([String(sql), params]); /* the golden replay digests every statement */
+  const freeLock = require('./support/lock-answer.cjs').lockAnswer(sql); if (freeLock && !(world.sqlRows && world.sqlRows(String(sql)))) return freeLock; /* the try-lock is free unless a scene says another import holds it */ if (world.sqlLog) world.sqlLog.push(String(sql)); golden.trace.push([String(sql), params]); /* the golden replay digests every statement */
   /* K-1: a db that answers as Postgres does to a value that is no uuid (22P02), so a route that lets one through shows as a 500 */
   if (world.db === 'uuid' && (params || []).some((value) => typeof value === 'string' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value))) throw Object.assign(new Error('invalid input syntax for type uuid: "' + params[0] + '"'), { code: '22P02' });
-  const freeLock = require('./support/lock-answer.cjs').lockAnswer(sql); if (freeLock && !(world.sqlRows && world.sqlRows(String(sql)))) return freeLock; /* the try-lock is free unless a scene says another import holds it */
   if (/FROM books_setting/.test(sql)) return world.ledgerOn ? { rows: [SETTING_ROW], rowCount: 1 } : { rows: [], rowCount: 0 };
   /* S35 (Wave M · M3): the path id names ANOTHER shop's row — hidden from a statement that names the caller (SHOP: a scoped read, as RLS hides it), shown to any statement that does not (a read by the id alone surfaces it) */
   if (world.rowOwner && (params || []).includes(PARTY)) return params.includes(SHOP) ? { rows: [], rowCount: 0 } : { rows: [foreignRow()], rowCount: 1 };
