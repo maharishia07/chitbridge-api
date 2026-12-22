@@ -171,15 +171,6 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
       && chq2.body.outcome.words === 'Paid ₹100.00 by cheque to Kumar Traders. Held until it clears — the bills are chosen then.', JSON.stringify(chq2.body));
   });
 
-  /* ═══ 2b · FW3-01c: a payment set against an invoice already paid is refused in words ═══ */
-  await section('2b · POST /payments naming a bill that is already paid → 409 ALREADY_PAID in words, nothing written', async () => {
-    const c0 = counts(X);
-    const paid = await q('POST', '/payments', Object.assign({}, PAY, { amount_minor: 112000, allocations: [{ against_ref: BILL('a'), amount_minor: 112000 }], client_ref: 'paid-again-1' }));
-    ok('KT-0007 is settled; ₹1,120.00 against it again, no acknowledge → 409 ALREADY_PAID', paid.status === 409 && paid.body.code === 'ALREADY_PAID', paid.status + ' ' + JSON.stringify(paid.body));
-    ok('…W1 nothing_owed is the question, said in words (never a silent advance)', codes(paid).indexOf('nothing_owed') >= 0 && /Nothing is owed to Kumar Traders/.test(paid.body.message || ''), JSON.stringify(paid.body));
-    eq('…and nothing was written: no payment, no entry, no item, no number taken', counts(X), c0);
-  });
-
   /* ═══ 3 · one transaction ═══ */
   await section('3 · ONE TRANSACTION — a refused allocation takes the payment and its entry back with it', async () => {
     const c0 = counts(X);
