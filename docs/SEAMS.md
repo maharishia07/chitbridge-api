@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 292 | `rows` | `crm-rows.js` | still in them: |
-| 273 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 274 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 262 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 243 | `words` | `variant.browser.js` |  |
 | 206 | `item` | `bank-band.js` |  |
@@ -46,7 +46,7 @@ of file each thing is; this says what already does the job.
 | 99 | `items` | `books-store.js` | PERF1: |
 | 97 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 97 | `account` | `home-facts.js` | OMITTED: |
-| 94 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
+| 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 93 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 93 | `register` | `regulation.js` | register(pack) → the pack — |
 | 92 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
