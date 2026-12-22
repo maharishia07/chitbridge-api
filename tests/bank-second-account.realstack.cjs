@@ -106,6 +106,7 @@ async function main() {
     const named = (role) => list.find((x) => x.role === role);
     const wrong = [['Sales', named('sales')], ['Debtors', named('debtors')], ['Suspense', named('suspense')], ['an expense ledger', list.find((x) => !x.is_group && /^(5|6)/.test(String(x.code)) && !x.role)]].filter((x) => x[1]);
     ok('5b the chart has the ledgers to try (Sales, Debtors, Suspense)', wrong.length >= 3, JSON.stringify(wrong.map((x) => x[0])));
+    const debtorsBefore = debtors ? await closing(debtors.code) : null; /* after step 4's receipt, so the refusals are compared with the right figure */
     let n5 = 0;
     for (const [what, acct] of wrong) for (const direction of ['out', 'in']) {
       const bad = await pay({ direction, amount_minor: 30000, account: acct.code, reference: 'wrong', client_ref: 'bank:' + FP + '-w' + (n5++) });
@@ -114,7 +115,7 @@ async function main() {
     const badChq = await pay({ amount_minor: 4000, mode: 'cheque', account: wrong[wrong.length - 1][1].code, cheque_no: '000399', cheque_bank: 'Test Bank', cheque_date: day, reference: 'chq-bad', client_ref: 'chq-bad-' + RUN });
     ok('5b a cheque naming a non-bank ledger is refused when recorded, not when it clears', badChq.status === 422 && badChq.body && badChq.body.code === 'BANK_ACCOUNT_INVALID', JSON.stringify([badChq.status, badChq.body]));
     const afterWrong = await state('after the wrong-ledger refusals');
-    ok('5b nothing moved: A 100.00, B 200.00, debtors as before', afterWrong.A === 10000 && afterWrong.B === 20000 && (debtors ? (await closing(debtors.code)) === d : true), JSON.stringify(afterWrong));
+    ok('5b nothing moved: A 100.00, B 200.00, debtors as before', afterWrong.A === 10000 && afterWrong.B === 20000 && (debtors ? (await closing(debtors.code)) === debtorsBefore : true), JSON.stringify(afterWrong));
     /* 6 the same line again replays; under the OTHER ledger it is another body */
     const again = await pay({ amount_minor: 50000, account: bankB.code, reference: L1, client_ref: L1 });
     ok('6 the same line with the same account replays (duplicate)', again.status === 200 && again.body && again.body.payment && again.body.payment.duplicate === true, JSON.stringify([again.status, again.body]));

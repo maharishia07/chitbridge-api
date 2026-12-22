@@ -52,6 +52,10 @@ const refused = async (payment, code) => { try { await P.settledIn({}, 'e', paym
   assert.strictEqual(await P.settledIn({}, 'e', { currency: 'AUD', account: '1510', direction: 'out' }), '1510', 'the second bank ledger still settles a refund');
   assert.strictEqual(await P.settledIn({}, 'e', { currency: 'AUD', account: '1000', direction: 'out' }), '1000', 'the cash ledger settles');
   assert.strictEqual(await P.settledIn({}, 'e', { currency: 'AUD', account: '1010' }), '1010', 'a role-less ledger in the cash group settles');
+  /* a cheque stored before the guard: clearing refuses a non-cash/bank ledger (BANK_ACCOUNT_INVALID), lets a bank, cash or no account through */
+  await P.mustStillFit({}, 'e', null); await P.mustStillFit({}, 'e', '1510'); await P.mustStillFit({}, 'e', '1000');
+  for (const code of ['4000', '1200', '2900', '9999']) { try { await P.mustStillFit({}, 'e', code); } catch (e) { assert.strictEqual(e.code, 'BANK_ACCOUNT_INVALID'); continue; } assert.fail('clearing into ' + code + ' not refused'); }
+  assert.ok(/mustStillFit\(handle, entity, payment\.account_code\)/.test(fs.readFileSync(path.join(root, 'lib/books.js'), 'utf8')), 'cheque clearing asks the same test');
   const BR = require(path.join(root, 'lib', 'cash-roles.js'));
   assert.strictEqual(BR.isCashOrBankLedger(accounts, accounts.find((x) => x.code === '2910')), false, 'a role-less ledger of the suspense group is not cash or bank');
   assert.strictEqual(BR.isBankLedger(accounts, accounts.find((x) => x.code === '1000')), false, 'cash is not a BANK ledger (bankOnly keeps refusing it for a reconciliation)');
