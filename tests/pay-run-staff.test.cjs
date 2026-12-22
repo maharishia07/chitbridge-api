@@ -85,7 +85,7 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
     const seen = [];
     await staff.store(fake([], seen), 'e1', 'en1', asEvent({ employees: run.employees, period_from: run.period_from, period_to: run.period_to }), 'AUD');
     assert.ok(seen.length === 3 && /pg_advisory_xact_lock/.test(seen[0].sql) && /reverses_entry_id/.test(seen[1].sql) && /INSERT INTO pay_run_line/.test(seen[2].sql));
-    assert.deepStrictEqual(seen[2].args.slice(5), [['ava', 'ben', 'cara', 'dev', 'eli'], ['Ava', 'Ben', 'Cara', 'Dev', 'Eli'], [70000, 95000, 120000, 50000, 35000], [6500, 12200, 20200, 2100, 0], [8400, 11400, 14400, 6000, 4200], [63500, 82800, 99800, 47900, 35000], [null, null, null, null, null], 'AUD']);
+    assert.deepStrictEqual(seen[2].args.slice(5), [['ava', 'ben', 'cara', 'dev', 'eli'], ['Ava', 'Ben', 'Cara', 'Dev', 'Eli'], [70000, 95000, 120000, 50000, 35000], [6500, 12200, 20200, 2100, 0], [8400, 11400, 14400, 6000, 4200], [63500, 82800, 99800, 47900, 35000], [null, null, null, null, null], 'AUD', [0, 0, 0, 0, 0], ['[]', '[]', '[]', '[]', '[]']]);
     assert.ok(/currency/.test(seen[2].sql) && seen[2].args[12] === 'AUD', 'the run currency is written with every row (CUR-1)');
     assert.ok(/retain_until/.test(seen[2].sql) && /interval '7 years'/.test(seen[2].sql));
   });
@@ -129,6 +129,46 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
     const run = await staff.staffRun(shop, Object.assign({ paste: 'name,gross,employee id\nAva,700,' + id }, WEEK));
     assert.strictEqual(run.employees[0].employee_id, id);
     assert.strictEqual(run.employees[0].id, 'ava');
+  });
+  await it('PAY-DED-1: a 50.00 post-tax deduction: take-home 850.00 stored, the journal credits deductions payable 50.00 and wages payable 850.00, balanced', async () => {
+    const pack = { ledgers: [] }, ctx = { pack, P: { accountOf: () => ({}) } };
+    const run = await staff.staffRun(shop, Object.assign({ paste: 'Name\tGross\tWithheld\tSuper\tDeduction\nAva\t1000\t100\t120\t50' }, WEEK));
+    assert.strictEqual(run.employees[0].deduction, 50);
+    const lines = payRun.rules(host).pay_run(asEvent({ employees: run.employees }), 'AUD', ctx);
+    assert.deepStrictEqual(lines.map((l) => [l.role, l.dr, l.cr]), [['wages', 100000, 0], ['superannuation', 12000, 0], ['payg_withholding_payable', 0, 10000], ['super_payable', 0, 12000], ['deductions_payable', 0, 5000], ['wages_payable', 0, 85000]]);
+    assert.strictEqual(lines.reduce((n, l) => n + l.dr, 0), lines.reduce((n, l) => n + l.cr, 0));
+    const seen = [];
+    await staff.store(fake([], seen), 'e1', 'en5', asEvent({ employees: run.employees, period_from: run.period_from, period_to: run.period_to }), 'AUD');
+    const args = seen[2].args;
+    assert.deepStrictEqual([args[7], args[8], args[9], args[10], args[13], args[14]], [[100000], [10000], [12000], [85000], [5000], ['[{"label":"Deductions","amount_minor":5000}]']]);
+    assert.ok(/deductions_minor, deduction_items/.test(seen[2].sql));
+  });
+  await it('PAY-DED-1: named items are kept with their names (minor units); a header "Post-tax deductions" is read; items beside no total add up or are refused', async () => {
+    const run = await staff.staffRun(shop, Object.assign({ employees: [{ name: 'Ava', gross: 1000, withheld: 100, deduction: 50, deduction_items: [{ label: 'Union fee', amount: 20 }, { label: 'Loan repayment', amount: 30 }] }] }, WEEK));
+    const seen = [];
+    await staff.store(fake([], seen), 'e1', 'en6', asEvent({ employees: run.employees, period_from: run.period_from, period_to: run.period_to }), 'AUD');
+    assert.deepStrictEqual(JSON.parse(seen[2].args[14][0]), [{ label: 'Union fee', amount_minor: 2000 }, { label: 'Loan repayment', amount_minor: 3000 }]);
+    const pasted = await staff.staffRun(shop, Object.assign({ paste: 'name,gross,post-tax deductions\nAva,1000,50' }, WEEK));
+    assert.strictEqual(pasted.employees[0].deduction, 50);
+  });
+  await it('PAY-DED-1: refused in words, naming Row N and no amount: a deduction over what is left, a negative one, items that do not add up, a malformed item; the net is never taken from the sender', async () => {
+    const people = (row) => staff.staffRun(shop, Object.assign({ employees: [Object.assign({ name: 'Zed Zebra', gross: 1000, withheld: 100 }, row)] }, WEEK));
+    for (const row of [{ deduction: 950 }, { deduction: -5 }, { deduction: 50, deduction_items: [{ label: 'Union fee', amount: 20 }] }, { deduction: 50, deduction_items: [null] }, { deduction: 50, deduction_items: 'x' }]) {
+      const said = await refusal(() => people(row));
+      assert.ok(said, 'refused: ' + JSON.stringify(row));
+      assert.ok(!/Zed|Zebra|950/.test(said), said);
+    }
+    const run = await people({ deduction: 50, net: 900 });
+    assert.ok(!('net' in run.employees[0]), 'a net sent with a row is ignored: the engine works the take-home out');
+  });
+  await it('PAY-DED-1 migration: the amounts CHECK is net = gross - withheld - deductions, the items-sum function validates, the file converges on a table of the first version, ROLL BACK drops the function', async () => {
+    const sql = fs.readFileSync(path.join(__dirname, '..', 'migrations', 'b935_pay_run_line.sql'), 'utf8');
+    assert.ok(/net_minor = gross_minor - withheld_minor - deductions_minor/.test(sql) && !/net_minor = gross_minor - withheld_minor\)/.test(sql));
+    assert.ok(/deductions_minor >= 0 AND withheld_minor \+ deductions_minor <= gross_minor/.test(sql));
+    assert.ok(/ADD COLUMN IF NOT EXISTS deductions_minor/.test(sql) && /ADD COLUMN IF NOT EXISTS deduction_items/.test(sql) && /DROP CONSTRAINT IF EXISTS pay_run_line_amounts/.test(sql));
+    assert.ok(/pay_run_line_items_sum\(items jsonb\)[\s\S]*IMMUTABLE/.test(sql) && /jsonb_typeof\(items\) <> 'array'/.test(sql) && /DROP FUNCTION IF EXISTS public.pay_run_line_items_sum\(jsonb\)/.test(sql));
+    assert.ok(/COALESCE\(public\.pay_run_line_items_sum\(deduction_items\) = deductions_minor, false\)/.test(sql), 'a NULL sum must refuse, not pass');
+    assert.ok(/money-group: currency covers [^\n]*deductions_minor/.test(sql));
   });
   await it('migration: unique per entry+person, a non-blank key, the period index, ONE purge exit past retain_until; an ordinary update or delete stays refused; the test-data purge skips the table', async () => {
     const root = path.join(__dirname, '..');

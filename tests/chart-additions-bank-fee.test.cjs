@@ -12,7 +12,7 @@ const S = require('../lib/books-store'), SP = require('../lib/books-store-pack')
 const AU = Reg.packFor('AU');
 const NEW = { role: 'bank_account_fees', code: '6095', name: 'Bank account fees', group: 'operating_expenses', line: 'finance_costs', since_version: '1.0.2' };
 /* the real AU pack now carries 6095 itself (since 1.0.4); the fixture starts from AU WITHOUT it so each case controls the row */
-const AU_PLAIN = Object.assign({}, AU, { expense_classes: (AU.expense_classes || []).filter((row) => row.code !== '6095') });
+const AU_PLAIN = Object.assign({}, AU, { expense_classes: (AU.expense_classes || []).filter((row) => row.code !== '6095'), ledgers: (AU.ledgers || []).filter((row) => !row.since_version) }); /* no since_version rows at all: 6095 (expense class) and 2440 (AU 1.0.18, deductions payable) both carry one */
 const withRow = (version) => Object.assign({}, AU_PLAIN, { version, expense_classes: AU_PLAIN.expense_classes.concat([NEW]) });
 const groupRow = Engines.chartRows(withRow('1.0.2')).find((r) => r.key === 'operating_expenses');
 let chart, inserted, logged;
