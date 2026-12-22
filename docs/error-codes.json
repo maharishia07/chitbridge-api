@@ -1460,7 +1460,9 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "POST /api/people/attendance/record"
+   ],
    "mark": "tested",
    "mark_test": "tests/attendance.test.cjs"
   },
@@ -1476,7 +1478,12 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "GET /api/people/attendance/week",
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen"
+   ],
    "mark": "tested",
    "mark_test": "tests/attendance.test.cjs"
   },
@@ -1492,7 +1499,10 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/reopen"
+   ],
    "mark": "tested",
    "mark_test": "tests/attendance.test.cjs"
   },
@@ -1508,7 +1518,9 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "POST /api/people/attendance/approve"
+   ],
    "mark": "tested",
    "mark_test": "tests/attendance.test.cjs"
   },
@@ -1525,7 +1537,12 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "GET /api/people/attendance/week",
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen"
+   ],
    "mark": "tested",
    "mark_test": "tests/attendance.test.cjs"
   },
@@ -1541,7 +1558,9 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "POST /api/people/attendance/record"
+   ],
    "mark": "tested",
    "mark_test": "tests/attendance.test.cjs"
   },
@@ -1553,7 +1572,13 @@
    "hint": "Try again later.",
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen",
+    "POST /api/people/pay-calc"
+   ],
    "mark": "tested",
    "mark_test": "tests/attendance.test.cjs"
   },
@@ -1565,7 +1590,9 @@
    "hint": "Nothing more to do.",
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "POST /api/people/attendance/approve"
+   ],
    "mark": "tested",
    "mark_test": "tests/attendance.test.cjs"
   },
@@ -1582,7 +1609,10 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/record"
+   ],
    "mark": "tested",
    "mark_test": "tests/attendance.test.cjs"
   },
@@ -1594,7 +1624,9 @@
    "hint": "Record the hours first.",
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "POST /api/people/attendance/approve"
+   ],
    "mark": "tested",
    "mark_test": "tests/attendance.test.cjs"
   },
@@ -1606,7 +1638,9 @@
    "hint": "Nothing more to do.",
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "POST /api/people/attendance/reopen"
+   ],
    "mark": "tested",
    "mark_test": "tests/attendance.test.cjs"
   },
@@ -10254,6 +10288,7 @@
     "GET /api/offers/openapi.json",
     "GET /api/people",
     "GET /api/people/:id/pay",
+    "GET /api/people/attendance/week",
     "GET /api/people/pay-items",
     "GET /api/pricing/kinds",
     "GET /api/privacy/me",
@@ -10534,6 +10569,10 @@
     "POST /api/notifications/seen",
     "POST /api/offers/evaluate",
     "POST /api/offers/explain",
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen",
     "POST /api/people/pay-calc",
     "POST /api/pricing/price",
     "POST /api/privacy/me/consent",
@@ -12329,6 +12368,7 @@
     "POST /api/network-design/build",
     "POST /api/network-design/reissue",
     "POST /api/network-design/validate",
+    "POST /api/people/attendance/reopen",
     "POST /api/signin/pin",
     "PUT /api/catalogue-face",
     "PUT /api/connections/:id/respond",
@@ -13643,6 +13683,7 @@
     "GET /api/offers/openapi.json",
     "GET /api/people",
     "GET /api/people/:id/pay",
+    "GET /api/people/attendance/week",
     "GET /api/people/pay-items",
     "GET /api/pricing/kinds",
     "GET /api/privacy/me",
@@ -13939,6 +13980,10 @@
     "POST /api/notifications/seen",
     "POST /api/offers/evaluate",
     "POST /api/offers/explain",
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen",
     "POST /api/people/pay-calc",
     "POST /api/pricing/price",
     "POST /api/privacy/me/consent",
@@ -15787,7 +15832,9 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
    "mark": "tested",
    "mark_test": "tests/pay-calc-attendance.test.cjs"
   },
@@ -15803,7 +15850,9 @@
    },
    "owner_area": "people",
    "since": "2026-12-22",
-   "raised_by": [],
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
    "mark": "tested",
    "mark_test": "tests/pay-calc-attendance.test.cjs"
   },
@@ -20530,6 +20579,7 @@
     "POST /api/network-design/build",
     "POST /api/network-design/reissue",
     "POST /api/network-design/validate",
+    "POST /api/people/attendance/reopen",
     "POST /api/signin/pin",
     "PUT /api/catalogue-face",
     "PUT /api/connections/:id/respond",
@@ -20982,6 +21032,7 @@
     "POST /api/network-design/build",
     "POST /api/network-design/reissue",
     "POST /api/network-design/validate",
+    "POST /api/people/attendance/reopen",
     "POST /api/signin/pin",
     "PUT /api/catalogue-face",
     "PUT /api/connections/:id/respond",

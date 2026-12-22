@@ -2066,6 +2066,47 @@
     "pass": true
    }
   },
+  "POST /api/people/attendance/record": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 409"
+   }
+  },
+  "POST /api/people/attendance/cancel": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 500"
+   }
+  },
+  "GET /api/people/attendance/week": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 400"
+   }
+  },
+  "POST /api/people/attendance/approve": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 409"
+   }
+  },
+  "POST /api/people/attendance/reopen": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": true
+   }
+  },
   "GET /api/people": {
    "output_allowlist": {
     "pass": true

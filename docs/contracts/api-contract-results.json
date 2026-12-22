@@ -1474,6 +1474,14 @@
     422
    ]
   },
+  "GET /api/people/attendance/week": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/products": {
    "cases": 2,
    "failed": 0,
@@ -3940,6 +3948,38 @@
   },
   "POST /api/offers/explain": {
    "cases": 5,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/people/attendance/approve": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/people/attendance/cancel": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/people/attendance/record": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/people/attendance/reopen": {
+   "cases": 2,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [

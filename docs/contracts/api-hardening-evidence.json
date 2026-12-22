@@ -767,6 +767,19 @@
    "strict_input": true,
    "foreign_id_404": true
   },
+  "POST /api/people/attendance/record": {
+   "strict_input": true
+  },
+  "POST /api/people/attendance/cancel": {
+   "strict_input": true
+  },
+  "POST /api/people/attendance/approve": {
+   "strict_input": true
+  },
+  "POST /api/people/attendance/reopen": {
+   "strict_input": true,
+   "output_allowlist": true
+  },
   "GET /api/people": {
    "output_allowlist": true
   },
