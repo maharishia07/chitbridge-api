@@ -1,5 +1,6 @@
 {
   "about": "PPL-61: which country-pack versions may work out pay (lib/pay-calc.js doorRefusal). A version is OFF unless it reads \"live\". Only Athi turns a row live, in his own PR, after the first hand-run business run passes (PEOPLE-STATE 5b Q2 and B-Q6). A shop also needs its own flag pay_calc_door on: both are needed.",
+  "currency": "AUD",
   "packs": {
     "AU": {
       "1.0.17": "draft"
