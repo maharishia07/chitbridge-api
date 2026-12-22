@@ -4,7 +4,7 @@
 -- NUMBER. b960 follows b959 (highest on develop, 22 Dec 2026; no open branch holds b960).
 -- WHAT. books_payment.account_code — the CODE of the shop's own cash or bank ledger the payment settled in (a statement line of a second bank ledger B reaches B, never the role-bank ledger A). NULL = the pack's mode role,
 --    exactly as before (every payment that exists today). The code is a ledger_account.code of the same shop; the api checks it (own shop, a cash or bank ledger, active, the payment's currency) before it is written.
--- BEFORE THE MIGRATION RUNS the api is correct: a POST /payments that names no account is unchanged; one that NAMES an account is refused in words (lib/books-store.js paymentAccountReady), never posted to the main bank.
+-- BEFORE THE MIGRATION RUNS the api is correct: a POST /payments that names no account is unchanged; one that NAMES an account is refused in words (lib/books-pay-account.js columnReady), never posted to the main bank.
 -- OWNER: lib/books.js recordPayment · lib/books-store.js insertPayment · cb-finance · cb-db for the gate.
 -- RLS / GRANTS: books_payment already has RLS enabled and forced and its own grants; ADD COLUMN adds none and touches none.
 -- ROLL BACK: BEGIN; ALTER TABLE books_payment DROP COLUMN account_code; COMMIT;
