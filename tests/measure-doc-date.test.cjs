@@ -11,7 +11,8 @@ const taxLines = require('../lib/tax-lines');
 
 const now = '2026-12-22T06:00:00Z';
 const row = (id, over) => Object.assign({ chit_id: id, current_status: 'pending', direction: 'out', role: 'Issuer', read_at: null, created_at: '2026-12-22T05:00:00Z', doc_dtls: null, billed_at: null }, over);
-const age = (over) => measure([row('a', over)], { now, overdue_days: 7 });
+/* the way a chit reaches measure: lib/select.rows makes doc_day from the two stored paths through the one reader (select.withDocDay) */
+const age = (over) => measure([select.withDocDay(row('a', over))], { now, overdue_days: 7 });
 
 const stored = age({ doc_dtls: { Dt: '01/10/2026' } });
 assert.strictEqual(Math.round(stored.clock.oldest_age_days), 82, 'a stored DocDtls.Dt of 1 Oct (engine DD/MM/YYYY), filed 22 Dec, is 82 days old');
@@ -32,9 +33,12 @@ assert.ok(age({ doc_dtls: { Dt: '2027-01-15' } }).clock.oldest_age_days < 1, 'a 
 assert.strictEqual(taxLines.documentDayOf({ doc_dtls: { Dt: '05/11/2026' } }), '2026-11-05', 'the reader turns the engine day into a day');
 assert.strictEqual(taxLines.documentDayOf({}), null, 'no path, no day');
 
-assert.ok(select.COUNT_FIELDS.includes('doc_dtls') && select.COUNT_FIELDS.includes('billed_at'), "Home's narrow read carries both paths, so Home and Reports age one way");
+const made = select.withDocDay(row('z', { doc_dtls: { Dt: '01/10/2026' }, billed_at: 'x' }));
+assert.ok(made.doc_day === '2026-10-01' && !('doc_dtls' in made) && !('billed_at' in made), 'select hands on the day only, never the stored paths');
+assert.ok(select.COUNT_FIELDS.includes('doc_day'), "Home's narrow read carries the day, so Home and Reports age one way");
 const sel = fs.readFileSync(path.join(__dirname, '..', 'lib', 'select.js'), 'utf8');
 assert.strictEqual((sel.match(/\$\{DOC_DATE_SQL\}/g) || []).length, 2, 'COLS and COUNT_COLS both take the ONE fragment');
 const measureSrc = fs.readFileSync(path.join(__dirname, '..', 'lib', 'measure.js'), 'utf8');
-assert.ok(!/DocDtls/.test(measureSrc.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n')), 'measure never reads DocDtls itself');
+assert.ok(!/DocDtls|tax-lines/.test(measureSrc.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n')), 'measure never reads DocDtls itself');
 console.log('measure-doc-date: ok');
+console.log('16 checks');
