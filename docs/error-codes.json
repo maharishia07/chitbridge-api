@@ -1466,6 +1466,120 @@
    "mark_test": "tests/legacy-token-refuse.test.cjs"
   },
   {
+   "code": "AU_PAYG_AMOUNT",
+   "status": "200",
+   "title": "Amount not usable",
+   "shopkeeper": "An amount sent to the tax rows is not a whole number of cents, so nothing was worked out.",
+   "hint": "Check the amounts.",
+   "fix": {
+    "none": true,
+    "label": "Check the amounts"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "api-only"
+  },
+  {
+   "code": "AU_PAYG_CURRENCY",
+   "status": "200",
+   "title": "Currency not usable",
+   "shopkeeper": "The tax rows work in Australian dollars only, so this pay was not worked out.",
+   "hint": "Check the shop currency.",
+   "fix": {
+    "none": true,
+    "label": "Check the currency"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "api-only"
+  },
+  {
+   "code": "AU_PAYG_INPUT_MISSING",
+   "status": "200",
+   "title": "An answer is needed",
+   "shopkeeper": "An answer the tax rules ask for is missing, so this person was not worked out.",
+   "hint": "Say it in their pay details and try again.",
+   "fix": {
+    "none": true,
+    "label": "Add the answer"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_NOT_COVERED",
+   "status": "200",
+   "title": "Pay not covered yet",
+   "shopkeeper": "This kind of pay is not in the tax rows yet, so it was not guessed.",
+   "hint": "Work this one out by hand.",
+   "fix": {
+    "none": true,
+    "label": "Work it out by hand"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_NO_SCHEDULE_FOR_DATE",
+   "status": "200",
+   "title": "No tax rows for this date",
+   "shopkeeper": "The tax rows we hold do not cover this pay date, so nothing was worked out.",
+   "hint": "Check the pay date.",
+   "fix": {
+    "none": true,
+    "label": "Check the pay date"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_WHM_BAND_GAP",
+   "status": "200",
+   "title": "Pay in a gap of the rows",
+   "shopkeeper": "This pay falls in a gap in the working holiday maker rows, so it was not guessed.",
+   "hint": "Work this one out by hand.",
+   "fix": {
+    "none": true,
+    "label": "Work it out by hand"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_WHM_UNREGISTERED",
+   "status": "200",
+   "title": "Not registered for working holiday makers",
+   "shopkeeper": "This shop is not registered to employ working holiday makers, so their pay was not worked out.",
+   "hint": "Say Yes in the shop settings once registered.",
+   "fix": {
+    "none": true,
+    "label": "Check the settings"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
    "code": "A_INVARIANT",
    "status": "422",
    "title": "Rule would be loosened",
@@ -15395,7 +15509,9 @@
    "since": "2026-12-22",
    "raised_by": [
     "POST /api/people/pay-calc"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
   },
   {
    "code": "PAY_CALC_DOOR_OFF",
@@ -15427,7 +15543,9 @@
    "since": "2026-12-22",
    "raised_by": [
     "POST /api/people/pay-calc"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
   },
   {
    "code": "PAY_CALC_INPUT_INVALID",
@@ -15459,7 +15577,9 @@
    "since": "2026-12-22",
    "raised_by": [
     "POST /api/people/pay-calc"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
   },
   {
    "code": "PAY_CALC_NO_PAY_DETAILS",
@@ -15475,7 +15595,9 @@
    "since": "2026-12-22",
    "raised_by": [
     "POST /api/people/pay-calc"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
   },
   {
    "code": "PAY_CALC_NO_RULES",
@@ -15523,7 +15645,9 @@
    "since": "2026-12-22",
    "raised_by": [
     "POST /api/people/pay-calc"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
   },
   {
    "code": "PAY_DETAILS_INVALID",
