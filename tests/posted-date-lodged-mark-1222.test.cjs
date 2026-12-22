@@ -78,9 +78,9 @@ const QB = ['Transaction date', 'Transaction type', 'Name', 'Account Name', 'Deb
     assert.ok(!/posted/i.test(key), 'the journal grouping key must not read posted');
   });
   await t('column(): adds source_posted_at only when a day is named AND b959 has run', async () => {
-    const schemaPath = require.resolve('../lib/schema');
-    const real = require.cache[schemaPath].exports;
-    const stub = (has) => (require.cache[schemaPath].exports = { hasColumn: async () => has });
+    const schema = require('../lib/schema'),
+      real = schema.hasColumn;
+    const stub = (has) => (schema.hasColumn = async () => has); /* ready() reads schema.hasColumn at call time */
     try {
       stub(true);
       const values = ['a'];
@@ -92,7 +92,7 @@ const QB = ['Transaction date', 'Transaction type', 'Name', 'Account Name', 'Deb
       stub(false);
       assert.deepStrictEqual(await Posted.within('2026-11-25', () => Posted.column([])), { columns: '', marks: '' }, 'before b959 the insert is what it was');
     } finally {
-      require.cache[schemaPath].exports = real;
+      schema.hasColumn = real;
     }
   });
   const month = (period, reason, status) => ({ fiscal_year: 'FY27', period, row: { status: status || 'hard_locked', reason } });
