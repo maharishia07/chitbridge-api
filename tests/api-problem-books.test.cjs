@@ -299,6 +299,7 @@ const RAIL_PATCH = {
   bankopen: { openDocuments: async () => ({ parties: [{ id: PARTY, name: 'Asha Stores', kind: 'customer' }], open_items: [{ ref: 'INV-1', bill_no: 'B-101', party: PARTY, side: 'receivable', open_minor: 50000, currency: 'INR', due_date: DAY }], card_sales: [] }) }
 };
 const SF_READY = { schema: { hasTable: async () => true } }; /* the box's tables exist in the worlds that look for a file, so an unknown or another shop's id reaches the read and is the one 404 */
+const SF_COUNT = { schema: { hasTable: async () => true, hasColumn: async () => true } }; /* FW4-04: the count's own column exists too, so an unknown or another shop's id reaches the read and is the one 404 */
 const SF_FILE = { id: PARTY, account_id: PARTY, label: '..1234', period_from: '2026-10-01', period_to: '2026-10-31', currency: 'INR', name: 'oct.csv', size: 120, mime: 'text/csv', kind: 'csv', source: 'owner', overlaps: false, by_name: 'Test shop', by_firm: null, for_client: false, added_at: DAY + 'T05:00:00.000Z', read_at: null, reads: 0 };
 const SF_LIST = { months: ['2026-10', '2026-11'], accounts: [{ account_id: PARTY, code: '1510', name: 'Bank', label: '..1234', layout: null }], cells: [{ account_id: PARTY, month: '2026-10', missing: false, file_ids: [PARTY] }, { account_id: PARTY, month: '2026-11', missing: true, file_ids: [] }], files: [SF_FILE], older: 0 };
 const SF_BODY = { account: '1510', name: 'oct.csv', text: 'a,b', sha256: 'a'.repeat(64), period_from: '2026-10-01', period_to: '2026-10-31', currency: 'INR' };
@@ -311,6 +312,11 @@ const BOX_ROWS = [
   X('statement-files-paged', 'GET /api/books/bank/statement-files', 200, { url: MOUNT + '/bank/statement-files?accounts=1510&months=2&limit=25', patch: { bsp: { list: async () => Object.assign({ total: 1, next: null }, SF_LIST, { accounts: [{ account_id: PARTY, code: '1510', name: 'Bank', label: '..1234', layout: { preset: 'cba', columns: { date: 0, narration: 1 } } }] }) } } }),
   X('statement-files-months-too-many', 'GET /api/books/bank/statement-files', 400, { url: MOUNT + '/bank/statement-files?accounts=1510&months=99' }),
   X('statement-files-months-asked-twice', 'GET /api/books/bank/statement-files', 422, { url: MOUNT + '/bank/statement-files?months=3&months=4' }),
+  /* FW4-04 (b963): the count of lines still to answer, kept against a statement (routes/books-statement-count.js) */
+  X('statement-count-kept', 'POST /api/books/bank/statement-files/:id/count', 200, { body: { open_lines: 3 }, patch: { bsf: { noteLines: async (withEntity, entity, id, open) => ({ id, open_lines: open }) } }, inWorlds: SF_COUNT }),
+  X('statement-count-invalid', 'POST /api/books/bank/statement-files/:id/count', 400, { body: { open_lines: -1 }, patch: { bsf: { noteLines: async () => { throw BSF.refuse('The count of lines still to answer must be a whole number from 0 to 100000.', 'COUNT_INVALID', 400); } } }, inWorlds: SF_READY }),
+  X('statement-count-not-ready', 'POST /api/books/bank/statement-files/:id/count', 503, { body: { open_lines: 3 }, patch: { bsf: { noteLines: async () => { throw BSF.refuse('The database update that keeps the count of lines to answer has not been run yet. Nothing was changed.', 'STATEMENT_NOT_READY', 503); } } }, inWorlds: SF_READY }),
+  X('statement-count-no-such-file', 'POST /api/books/bank/statement-files/:id/count', 404, { body: { open_lines: 3 }, patch: { bsf: { noteLines: async () => null } }, inWorlds: SF_READY }),
   X('statement-file-bytes', 'GET /api/books/bank/statement-files/:id/file', 200, { patch: { bsf: { open: async () => ({ file: { name: 'oct.csv', mime: 'text/csv', data: Buffer.from('a,b') } }) } }, inWorlds: SF_READY }),
   X('statement-file-bytes-lost', 'GET /api/books/bank/statement-files/:id/file', 503, { patch: { bsf: { open: async () => { throw BSF.refuse('The kept file could not be opened. Nothing was lost; try again in a minute.', 'FILE_NOT_OPENED', 503); } } } }),
   X('statement-file-kept', 'POST /api/books/bank/statement-files', 201, { body: SF_BODY, patch: SF_ADD({ file: SF_FILE, overlaps: [{ id: PARTY, name: 'sep.csv', period_from: '2026-09-15', period_to: '2026-10-05' }], words: 'Kept. It overlaps 1 other statement of this account.' }) }),
@@ -704,6 +710,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   const mounted = MOUNTS.map((mount) => ({ mount, router: require(path.join(HERE, ROUTE_FILES[mount])) }));
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-opening.js')) }); /* l16: the opening balances page's doors, its own file under the same mount */
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-money.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-suspense.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-evidence.js')) }); /* FW2-03 */ /* ACC-206 B: a second router under the same mount (the ledger's own gates, its own file) */
+  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-statement-count.js')) }); /* FW4-04: POST /bank/statement-files/:id/count, its own file */
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-events-batch.js')) }); /* SPD bank Add: POST /events/batch, its own file under the same mount (1129) */
   const routes = Object.assign({}, ...mounted.map((one) => routesOf(one.router, one.mount)));
   const app = express();
