@@ -7111,7 +7111,7 @@
  ],
  "POST /api/tax/compute|computed-non-india-seller": [
   200,
-  "022b4142b1d515f7abc66c05ab0e58b64384f766a1051919776051ed474e9c93",
+  "4f70c5bcfefeb7d73e4014a2c939d56cb96e9c684bae49a114d1f4abad590838",
   "0f368f6c305490b71be81e431258e603e5da5e82209f078d53bc3b829946fba7",
   1
  ],
