@@ -19,14 +19,14 @@ of file each thing is; this says what already does the job.
 | 176 | `withEntity` | `books-hooks.js` |  |
 | 168 | `list` | `cap-flag.js` |  |
 | 163 | `entry` | `books-store.js` |  |
+| 158 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 157 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 151 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
-| 142 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
+| 143 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 141 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 139 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 138 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
-| 135 | `pack` | `books-store-packs.js` |  |
+| 136 | `pack` | `books-store-packs.js` |  |
 | 129 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 127 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 127 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
@@ -44,13 +44,13 @@ of file each thing is; this says what already does the job.
 | 100 | `host` | `cap-books-where.js` | the report's own body |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 99 | `items` | `books-store.js` | PERF1: |
+| 98 | `account` | `home-facts.js` | OMITTED: |
 | 97 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
-| 97 | `account` | `home-facts.js` | OMITTED: |
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 93 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 93 | `register` | `regulation.js` | register(pack) → the pack — |
 | 92 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
-| 90 | `named` | `bank-rec-log.js` | W15-71: |
+| 91 | `named` | `bank-rec-log.js` | W15-71: |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 89 | `body` | `books-acting.js` | a write's body: |
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
@@ -118,8 +118,8 @@ of file each thing is; this says what already does the job.
 | 51 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 50 | `start` | `app.html` |  |
 | 50 | `says` | `adopt.js` |  |
+| 50 | `guard` | `amend.js` | would disturb what has gone out. |
 | 49 | `opts` | `books-grant-filters.js` |  |
-| 49 | `guard` | `amend.js` | would disturb what has gone out. |
 | 49 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 49 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
 | 48 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
@@ -160,13 +160,13 @@ of file each thing is; this says what already does the job.
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 40 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 40 | `plan` | `books-missed-years.js` |  |
+| 40 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 40 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `value` | `books-doc.js` |  |
 | 39 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 39 | `currency` | `cap-pay-details.js` | the shops currency (the pack of the country); empty when it cannot be told yet |
 | 39 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
-| 39 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 38 | `control` | `period-pick.js` | the control: |

@@ -2055,7 +2055,24 @@
    "owner_area": "finance",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/books/payments"
+    "GET /api/books/daybook",
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books/backfill",
+    "POST /api/books/check",
+    "POST /api/books/enable",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/payments",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
    ]
   },
   {
@@ -2071,7 +2088,24 @@
    "owner_area": "finance",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/books/payments"
+    "GET /api/books/daybook",
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books/backfill",
+    "POST /api/books/check",
+    "POST /api/books/enable",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/payments",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
    ]
   },
   {
