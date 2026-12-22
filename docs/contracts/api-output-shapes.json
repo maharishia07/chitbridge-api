@@ -6402,6 +6402,9 @@
           "credit_waiting": {
             "type": "object"
           },
+          "links_waiting": {
+            "type": "boolean"
+          },
           "reconciliation": {
             "type": "object"
           },
@@ -14993,6 +14996,9 @@
               "contacts": {},
               "differences": {
                 "type": "number"
+              },
+              "links_waiting": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false,

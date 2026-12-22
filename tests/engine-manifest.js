@@ -598,6 +598,7 @@ const ENGINE_OTHER = [
   'me-shop.js', 'party-phone.js', 'lead-may.js', 'books-advice-in.js', /* drift display 29/35b/21: me-shop, party-phone, lead-may are views over existing decisions, no engine rule; */ /* B-F-17: a received payment advice read as my receipt - split from books-hooks.js, the chit decides, the posting is recordChitPayment; infra, no rule of an engine */
   'books-allocation-sql.js',  /* BANK-PICK-PARTY-1: the one SQL text "was this allocation row taken back" - rows and SQL, no money or tax rule; the GST share read and the bank-line compare both use it */
   'books-chart-rows.js',      /* BIZ-new-1 (16 Dec): which group a seeded ledger hangs under (a group-only key map), the account row and the re-label periods - chart bookkeeping of books.js, the pack's rule stays in the engine */
+  'books-return-waiting.js',  /* PLAN-ONCE-1222: the words and one flag a cash return carries while the last move-in file has not come - no figure moves */
   'books-moved-role.js',      /* F-66 (batch 1126): a ledger role handed back when the pack moved its code - chart bookkeeping of books.js, the pack's rule stays in the engine */
   'consent-counts.js',        /* A-F-58: the one count of who agreed to offers, beside consent-standing.js - rows and SQL, no money or tax */
   'country-shown.js',         /* REQ-COUNTRY-FIRST: the one list of countries a registrant may choose and the register / setup gates that judge a choice against it; reads the pack list through country-setup, no rule of an engine */

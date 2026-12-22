@@ -2748,7 +2748,8 @@
       }
      ],
      "contacts": [],
-     "differences": 1
+     "differences": 1,
+     "links_waiting": false
     },
     "proof_stored": false,
     "import_id": null
