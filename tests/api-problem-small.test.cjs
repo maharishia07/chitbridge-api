@@ -21,6 +21,7 @@
 const path = require('path');
 const fs = require('fs');
 const { harness, STAFF, SECRET_SQL, sameValue } = require('./lib/problem-world.cjs');
+const allowlistWorld = require('./lib/allowlist-world.cjs');
 
 const HERE = path.join(__dirname, '..');
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
@@ -30,6 +31,8 @@ const MOUNTS = [
   { mount: '/api/adopt', file: 'routes/adopt.js', contract: 'lib/adopt-contract.js' },
   { mount: '/api/people', file: 'routes/people.js', contract: 'lib/people-contract.js' }
 ];
+const EVIDENCE_FILE = path.join(HERE, 'docs', 'contracts', 'api-hardening-evidence-areas.json');
+const CALC_ROUTE = 'POST /api/people/pay-calc'; /* the one route here whose 200 sits behind a flag: the generator's stand-in world has the door off, so its 200 is proved from the scenes below */
 const TESTED_FILE = path.join(HERE, 'docs', 'contracts', 'api-error-tests.json');
 const REGISTER_FILE = path.join(HERE, 'docs', 'error-codes.json');
 const CHIT = '33333333-3333-4333-8333-333333333333';
@@ -172,6 +175,13 @@ function checkContracts(routes) {
   check('people failed(): the old { error, message } and no cause', people.status === 500 && people.legacy.error === 'Failed to list people' && !JSON.stringify(people).includes('vault'), people);
 }
 
+/** S34 for the flag-gated preview: its recorded 200s (door live, in calc-ok and calc-line-refused) hold only the keys its closed schema lists; the evidence rows of this one route only */
+function checkCalcAllowList(recording) {
+  console.log('\n-- the pay-calc 200 answers hold only the keys their schema lists --');
+  const operations = { [CALC_ROUTE]: contractOf(MOUNTS[1]).OPERATIONS[CALC_ROUTE] };
+  return allowlistWorld.checkAllowList(recording, operations, check);
+}
+
 /** every code the answers carry is a register row with its sentence written */
 function checkCodesRegistered(recording) {
   console.log('\n-- the codes these routes answer under are in the register --');
@@ -201,6 +211,7 @@ function checkCodesRegistered(recording) {
   }
   checkContracts(routes);
   checkCodesRegistered(recording);
+  const proved = checkCalcAllowList(recording);
   check('a caller who is not signed in is refused with 401 on every route', Object.keys(recording).filter((key) => key.endsWith('|signed-out')).every((key) => recording[key].status === 401));
   const coverage = lab.coverageOf(tested);
   const onDisk = JSON.parse(fs.readFileSync(TESTED_FILE, 'utf8'));
@@ -209,7 +220,9 @@ function checkCodesRegistered(recording) {
     const others = Object.fromEntries(Object.keys(onDisk).filter((route) => !lab.mine(route)).map((route) => [route, onDisk[route]]));
     const merged = Object.assign(others, coverage);
     fs.writeFileSync(TESTED_FILE, JSON.stringify(Object.fromEntries(Object.keys(merged).sort().map((route) => [route, merged[route]])), null, 1) + '\n');
-  } else check('docs/contracts/api-error-tests.json lists exactly the statuses these scenarios cover for routes/adopt.js and routes/people.js', sameValue(mine, coverage), { onDisk: mine, covered: coverage });
+    allowlistWorld.writeEvidence(EVIDENCE_FILE, (route) => route === CALC_ROUTE, proved);
+  } else check('docs/contracts/api-hardening-evidence-areas.json says output_allowlist for the pay-calc route when its live answers held', sameValue(allowlistWorld.evidenceOf(EVIDENCE_FILE, (route) => route === CALC_ROUTE), proved), { proved: Object.keys(proved) });
+  if (!lab.argv.includes('--write')) check('docs/contracts/api-error-tests.json lists exactly the statuses these scenarios cover for routes/adopt.js and routes/people.js', sameValue(mine, coverage), { onDisk: mine, covered: coverage });
   console.log('\n  ' + lab.count.passed + ' checks, ' + lab.count.failed + ' failed');
   process.exit(lab.count.failed ? 1 : 0);
 })().catch((failure) => {
