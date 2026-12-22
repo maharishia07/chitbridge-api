@@ -31,7 +31,7 @@ const lodged = '2025-04-28';
 const world = (receipt, reversal) => [ev('inv', xero(100), '2025-01-10', 21450, 0), ev('pay', xero(34489), '2025-02-18', 21450, 1, receipt), ev('unpay', xero(49065), '2025-02-18', 21450, 2, reversal)];
 
 ok('A late: the link stays, one dated take-back (2026-03-11), one settled u, nothing unpaired', () => {
-  const out = plan(world({ lodgedOn: lodged }, { posted: '2026-03-11 09:30' }));
+  const out = plan(world({ lodgedOn: lodged, posted: '2025-02-19 08:00' }, { posted: '2026-03-11 09:30' }));
   assert.deepStrictEqual(out.links.map((link) => [link.credit_ref, link.against_ref, link.amount_minor, link.date]), [[xero(34489), xero(100), 21450, '2025-02-18']]);
   assert.deepStrictEqual(out.lateReversals.map((row) => [row.credit_ref, row.amount_minor, row.date, row.receipt_day]), [[xero(34489), 21450, '2026-03-11', '2025-02-18']]);
   assert.strictEqual(out.settled.length, 1);
@@ -44,9 +44,10 @@ const notLate = (what, receipt, reversal) => ok(what + ': not late, the receipt 
   assert.deepStrictEqual(out.lateReversals, []);
   assert.strictEqual(out.settled.length, 1);
 });
-notLate('B reversal posted before the lodged day', { lodgedOn: lodged }, { posted: '2025-04-01' });
-notLate('C posted ON the lodged day', { lodgedOn: lodged }, { posted: '2025-04-28 17:00' });
-notLate('D no posted day (QuickBooks, rows before b959)', { lodgedOn: lodged }, {});
+notLate('B reversal posted before the lodged day', { lodgedOn: lodged, posted: '2025-02-19' }, { posted: '2025-04-01' });
+notLate('C posted ON the lodged day', { lodgedOn: lodged, posted: '2025-02-19' }, { posted: '2025-04-28 17:00' });
+notLate('C2 the receipt has no posted day of its own (never assumed)', { lodgedOn: lodged }, { posted: '2026-03-11' });
+notLate('D no posted day (QuickBooks, rows before b959)', { lodgedOn: lodged, posted: '2025-02-19' }, {});
 notLate('E period not said lodged on one day', {}, { posted: '2026-03-11' });
 notLate('F the receipt itself was posted after the lodged day', { lodgedOn: lodged, posted: '2025-06-01' }, { posted: '2026-03-11' });
 ok('G QuickBooks refs (no Xero number), lodged, no posted day: not late (never read from the journal date)', () => {
@@ -54,6 +55,12 @@ ok('G QuickBooks refs (no Xero number), lodged, no posted day: not late (never r
   assert.deepStrictEqual(out.links, []);
   assert.deepStrictEqual(out.lateReversals, []);
   assert.strictEqual(out.settled.length, 1);
+});
+ok('H2 a twin receipt re-pays the invoice (back-dated, entered later): the late pair is dropped, the twin pays on its own day (no paid-twice window)', () => {
+  const twin = ev('pay', xero(60000), '2025-02-18', 21450, 3);
+  const out = plan(world({ lodgedOn: lodged, posted: '2025-02-19' }, { posted: '2026-03-11' }).concat([twin]));
+  assert.deepStrictEqual(out.lateReversals, []);
+  assert.deepStrictEqual(out.links.map((link) => [link.credit_ref, link.against_ref, link.amount_minor]), [[xero(60000), xero(100), 21450]]);
 });
 ok('H a shop with no facts at all reads exactly as before', () => {
   const out = plan(world({}, {}));
