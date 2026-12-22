@@ -62,7 +62,7 @@ const run10 = () => {
 it('hand case 10: three people, each line and the run totals to the cent', () => {
   const run = run10();
   assert.deepStrictEqual(run.lines.map(cents), [[326923, 68200, 39231, 258723], [224200, 57400, 26904, 166800], [200000, 30000, 24000, 170000]]);
-  assert.deepStrictEqual(run.totals, { gross_minor: 751123, withheld_minor: 155600, super_minor: 90135, net_minor: 595523 });
+  assert.deepStrictEqual(run.totals, { by_currency: [{ currency: 'AUD', n: 3, gross_minor: 751123, withheld_minor: 155600, super_minor: 90135, net_minor: 595523 }] });
 });
 
 /* the key check */
