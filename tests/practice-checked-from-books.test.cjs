@@ -17,4 +17,4 @@ assert.strictEqual(practice.checkedFromOf(row('2026-07-01')), '2026-07-01', 'boo
 owed = null;
 assert.strictEqual(practice.checkedFromOf(row('2026-07-01')), '2026-07-01', 'no owed-from day: the quarter start stands');
 assert.strictEqual(practice.checkedFromOf(row(null)), null, 'no quarter yet stays none');
-console.log('practice-checked-from-books: ok');
+console.log('4 checks');
