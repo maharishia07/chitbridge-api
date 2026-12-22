@@ -6,7 +6,10 @@
  * FLOW      rows + folders + a measurer → reconcileAnswer → the figures the route sends
  */
 'use strict';
-const assert = require('assert');
+const realAssert = require('assert');
+let pass = 0;
+/** assert that counts each check it passes (a failed one throws and ends the run red) */
+const assert = new Proxy(realAssert, { get: (target, key) => (typeof target[key] === 'function' ? (...args) => { target[key](...args); pass++; } : target[key]) });
 const { reconcileAnswer } = require('../lib/reconcile-answer');
 
 const measureSeg = (list) => ({ n: list.length });
@@ -44,4 +47,5 @@ assert.deepStrictEqual([unknownKind.inbox, unknownKind.in_bills], [1, 0]);
 const empty = reconcileAnswer({ scope: 'order', direction: 'sent' }, [], [], measureSeg);
 assert.deepStrictEqual([empty.total, empty.filed, empty.reconciles, empty.folders], [0, 0, true, []]);
 
-console.log('reconcile-answer-1222: ok');
+console.log('\n' + pass + ' passed, 0 failed');
+process.exitCode = 0;

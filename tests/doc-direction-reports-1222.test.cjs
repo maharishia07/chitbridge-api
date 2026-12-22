@@ -8,7 +8,10 @@
  * FLOW      a made-up AU shop's copies → docOf (the same table docSql compiles) → doc_kind → partitionBySide → the received / sent lists the route measures
  */
 'use strict';
-const assert = require('assert');
+const realAssert = require('assert');
+let pass = 0;
+/** assert that counts each check it passes (a failed one throws and ends the run red) */
+const assert = new Proxy(realAssert, { get: (target, key) => (typeof target[key] === 'function' ? (...args) => { target[key](...args); pass++; } : target[key]) });
 const fs = require('fs');
 const path = require('path');
 const inv = require('../lib/folder-inventory');
@@ -67,4 +70,5 @@ assert.ok(/docSide\.partitionBySide\(rows\)/.test(route), 'GET /mis partitions t
 const misBody = route.split("router.get('/mis'")[1] || '';
 assert.ok(!/item\.direction === '(received|sent)'/.test(misBody), 'GET /mis no longer filters on the copy direction');
 
-console.log('doc-direction-reports-1222: ok');
+console.log('\n' + pass + ' passed, 0 failed');
+process.exitCode = 0;
