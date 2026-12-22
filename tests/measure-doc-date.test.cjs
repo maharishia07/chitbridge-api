@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 // tests/measure-doc-date.test.cjs - FW4-09 (Fable walk 22 Dec 2026, round 4): an age counts from the document's OWN date.
 // A document dated 1 Oct 2026 and filed on 22 Dec is 82 days old, not 0.1 (it was filed today). Hand-computed: 1 Oct -> 22 Dec 2026 = 30 + 30 + 22 - 0 = 82 days (Oct has 31: 1 Oct to 1 Nov 31, to 1 Dec 30, to 22 Dec 21 = 82).
 // A row with no document date ages from the day it was filed, as before; the select reads the date at the one path (select COLS and COUNT_COLS).

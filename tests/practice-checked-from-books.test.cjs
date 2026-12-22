@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 // tests/practice-checked-from-books.test.cjs - FW4-09 (Fable walk 22 Dec 2026, round 4): the practice list's "checked" quarter starts where the client's books do.
 // A client whose books begin 1 Oct 2026 was headed "FY27 Q1 (Jul-Sep 2026)". checkedFromOf is the ONE start of the label and of the window: the later of the row's quarter start and the day the books are owed from.
 // The owed-from day is books-start.owedFromIn (the owner's To do reads it too); it is stubbed here so the test needs no database.
