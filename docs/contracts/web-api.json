@@ -776,6 +776,10 @@
     }
    },
    "optional": [
+    "super_due",
+    "super_due.assumes",
+    "super_due.runs",
+    "super_due.undated_minor",
     "wages_owed",
     "wages_owed.payg_payable_minor",
     "wages_owed.super_payable_minor",
@@ -811,6 +815,10 @@
     "compare.year.net_assets_minor"
    ],
    "also_optional": [
+    "super_due",
+    "super_due.assumes",
+    "super_due.runs",
+    "super_due.undated_minor",
     "wages_owed",
     "wages_owed.payg_payable_minor",
     "wages_owed.super_payable_minor",

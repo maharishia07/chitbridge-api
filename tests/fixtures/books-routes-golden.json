@@ -890,7 +890,7 @@
  "GET /api/books/compare/:id/csv|compare-read-csv": [
   200,
   "2412a3763e47fe06a1e7f12fafee0afef90435a8868ff39b19f8e68810407f03",
-  "cdbfc33760b84ec757f6b228219bc113c7a7f3a35a1a7375d8f176249cb8912b",
+  "37a8f36dc6db5363a77abb83509c7f89c8eb0ab091e4d4c8dc43b7765e40a90e",
   12
  ],
  "GET /api/books/compare/:id/csv|db-fails": [
@@ -944,7 +944,7 @@
  "GET /api/books/compare/:id|compare-read": [
   200,
   "f1f9c4476aea59bd00428b100b108862261242c78a74d44bb69bac1e42804c61",
-  "cdbfc33760b84ec757f6b228219bc113c7a7f3a35a1a7375d8f176249cb8912b",
+  "37a8f36dc6db5363a77abb83509c7f89c8eb0ab091e4d4c8dc43b7765e40a90e",
   12
  ],
  "GET /api/books/compare/:id|db-fails": [
@@ -1058,7 +1058,7 @@
  "GET /api/books/daybook|nothing-found": [
   200,
   "9ffbba54b664e25497d6e8aa4ccbc88396b4b4cd4574b6a83c6b808f1aa8a2d5",
-  "2467306e143785bd442838c1b5802dd1defa724d1799f82dc62792d9086d1e07",
+  "35499c9f0bb31f6a83e59c901222ff319539909aebd3be32e0ef3ac33c49668d",
   9
  ],
  "GET /api/books/daybook|signed-out": [
@@ -1580,13 +1580,13 @@
  "GET /api/books/ledger/:account|ledger-read": [
   200,
   "267a1122a1ee682911152625eafed334f73c5a8a3ceaec3fe8c58f7eae420197",
-  "36c459650b46ba3ab62f3cf1742a1b4e5b3094390d9f5be65742ce810592c212",
+  "5ea7e88497476694a0b968d623b8a26b30b98f872fbc566eea17da247a997b91",
   6
  ],
  "GET /api/books/ledger/:account|ledger-read-party": [
   200,
   "391d6d58bf1a7048db8669ad35ad71ff124fe23dfa1bab3cd1684e7ea839e434",
-  "9bf58483efdbfbea6208ab98eb1e8a46614268c8c913132f3ee8eeffb7c99242",
+  "f80e302d75d53a7b690ad2da9743633f28d39c456f0d8a1ccadae4ef34957d49",
   6
  ],
  "GET /api/books/ledger/:account|nothing-found": [

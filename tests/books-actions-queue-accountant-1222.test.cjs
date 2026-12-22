@@ -8,6 +8,7 @@
  *           PREPARE into this queue) read the list: 200; REFUSED the same seat is 403 on one action (GET /:id), on review, on return and on accept; a plain staff member (no manager hat)
  *           and a device key stay 403 on the list; and the queue is read for the accountant with owner:false, so a held pay run's body (PPL-68, viewOf) stays closed to it while the owner's read keeps owner:true.
  * CALLED BY CI (T1). No database, no network: lib/books-action listActions is a recorder, the gates are the REAL routes/books-actions.js.
+ * NOT PROVED HERE (listActions is a recorder): that the read WRITES nothing for this seat. That is tests/books-actions-queue-read-nowrite-1222.realstack.cjs, on the real lib and a real database.
  * FLOW      seat -> real route gate -> recorded actor -> asserts on status and on actor.owner
  * CARD      04-network/ACC-176B-ADVISER-REQUIREMENT
  */

@@ -459,6 +459,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | IDOC_SUBJECT_FORBIDDEN | 403 | Not your co-assist | That person is not one of your co-assists. | Only the account owner can record a document for their own co-assists. | - | identity-docs | 2026-10-24 |
 | IDOC_UNKNOWN_DOCUMENT | 400 | Document not recognised | That document is not offered for your country. | Pick one from the list. | - | identity-docs | 2026-10-24 |
 | IDOC_VALUE_UNAVAILABLE | varies | Idoc value unavailable | The saved number or e-mail cannot be read. | Enter it again, then ask for a code. | - | iddoc-verify | 2026-10-22 |
+| IMPORT_RUNNING | 409 | Import still running | An import of this shop is still running. Nothing was imported. | Wait for it to finish, then send the file again. | action:retry ~ Send the file again | connect | 2026-12-22 |
 | INR | varies | Inr | Not an error. INR stands for the rupee. | Nothing to do. | - | locale.browser | 2026-10-22 |
 | INTEGRATION_BAD_REQUEST | 400 | Request not usable | Something this needs is missing or not valid. | Check the order or the fields named, then send it again. | action:fix-field ~ Check the fields named | integrations | 2026-10-23 |
 | INTERNAL | 500 | Something went wrong | This did not work, and the fault is on our side. Try again in a moment. | If it keeps happening, tell us the request id. | none ~ Tell support the code | api | 2026-10-22 |

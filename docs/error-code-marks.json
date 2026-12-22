@@ -195,6 +195,11 @@
    "mark": "api-only",
    "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
   },
+  "IMPORT_RUNNING": {
+   "mark": "defence",
+   "why": "race-only: a second import of one shop while the first still runs; a sequential SIT run cannot hold one open. Proven by the stored test that holds the first import open and asserts the 409 and its code",
+   "test": "tests/movein-import-turn-1222.test.cjs"
+  },
   "INTERNAL": {
    "mark": "defence",
    "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven",

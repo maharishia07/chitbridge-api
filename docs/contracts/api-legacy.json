@@ -8708,6 +8708,46 @@
       "error": "Not confirmed",
       "message": "Nothing was imported — this needs an explicit confirmation."
      }
+    },
+    {
+     "scenario": "import-running",
+     "status": 409,
+     "body_keys": {
+      "error": "Import running",
+      "message": "An import of this shop is still running. Nothing was imported. Wait for it to finish, then send the file again.",
+      "code": "IMPORT_RUNNING",
+      "type": "https://chitbridge.com/problems/import_running",
+      "title": "Import still running",
+      "status": 409,
+      "detail": "An import of this shop is still running. Nothing was imported. Wait for it to finish, then send the file again.",
+      "hint": "Wait for the running import to finish, then send the file again.",
+      "request_id": "req-test",
+      "params": {
+       "retry_after_seconds": 30
+      },
+      "fix": {
+       "action": "retry",
+       "label": "Send the file again"
+      }
+     },
+     "fixture": {
+      "error": "Import running",
+      "message": "An import of this shop is still running. Nothing was imported. Wait for it to finish, then send the file again.",
+      "code": "IMPORT_RUNNING",
+      "type": "https://chitbridge.com/problems/import_running",
+      "title": "Import still running",
+      "status": 409,
+      "detail": "An import of this shop is still running. Nothing was imported. Wait for it to finish, then send the file again.",
+      "hint": "Wait for the running import to finish, then send the file again.",
+      "request_id": "req-test",
+      "params": {
+       "retry_after_seconds": 30
+      },
+      "fix": {
+       "action": "retry",
+       "label": "Send the file again"
+      }
+     }
     }
    ]
   },
