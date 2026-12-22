@@ -6,6 +6,7 @@
  *   A  build(): a file whose out.assumed.deferred is true stores links_waiting true; a normal file false
  *   B  linksWaiting reads the NEWEST general ledger import only: later → true · later then last → false · last then later → true · no import → false · other kinds ignored
  *   C  flagLinksWaiting puts "Waiting for the last move-in file: sales not yet linked to payments" FIRST among the notes and sets links_waiting; nothing waiting → {} (notes untouched)
+ *   E  fail-closed: before b765 (no import table) the reader answers false, never an error, and the return carries no flag
  *   D  source: addBasisKeys asks only when the return is read on cash (basis.opts)
  * It goes red when: build drops the flag (A) · the reader looks at an older import (B) · the sentence is not first or the flag is missing (C) · an accrual return is flagged (D).
  * CARD      14-accounting/move-in-from-xero-quickbooks
@@ -45,6 +46,9 @@ const realHas = schema.hasTable;
     eq(flag.notes[0], 'Waiting for the last move-in file: sales not yet linked to payments. Until it comes these sales read as unpaid, so the figures are not ready to lodge.', 'C: the sentence is first');
     eq(flag.notes[1], 'The basis line.', 'C: the other notes follow');
     eq(await Waiting.flagLinksWaiting(conn([gl(false)]), 'e1', out), {}, 'C: nothing waits = nothing added');
+    schema.hasTable = async () => false;
+    eq(await Proof.linksWaiting({ query: async () => { throw new Error('read the table'); } }, 'e1'), false, 'E: fail-closed: no table, not waiting');
+    schema.hasTable = async () => true;
     const basis = fs.readFileSync(path.join(__dirname, '..', 'lib/books-return-tax-basis.js'), 'utf8');
     eq(/if \(basis\.opts\) Object\.assign\(out, await require\('\.\/books-return-waiting'\)\.flagLinksWaiting/.test(basis), true, 'D: asked only on a cash-basis return');
   } finally { schema.hasTable = realHas; }
