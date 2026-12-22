@@ -5,6 +5,8 @@
  * CALLED BY server.js (mounted beside routes/books.js at /api/books); the Bank page (web public/app/cap-bank-statements.js bkstKeepCount)
  * FLOW      auth → noKey → editor → bankWriter (the owner, the in-house accountant, an adviser under a live grant) → on → noteLines → { id, open_lines }; a refusal → the statement box's own problem()
  * CARD      16-finance/bank-reconciliation-and-bank-rail
+ * OWNER     cb-finance
+ * RISK      money (it writes a count only; no figure of the books)
  * Its own file because routes/books.js may not grow past its baseline; it keeps the ledger's gates through `require('./books').gates`.
  */
 const express = require('express');
