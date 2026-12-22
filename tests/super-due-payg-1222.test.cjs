@@ -74,6 +74,8 @@ const verdict = async (lib, n) => { try { await lib.checkOwed({}, 'e1', n); retu
   const cut = SRC.replace('await remit.refuseRemitOverpay(', 'void (');
   t('the mutant source differs (the period judge cut out)', cut !== SRC);
   t('MUTANT: with the period judge removed a paid period is NOT refused (so the "already paid" case above fails without the fix)', (await verdict(load(cut, 80000, true), note('P-PAID', 100))) === 'posts');
+  const shapes = fs.readFileSync(path.join(API, 'docs', 'contracts', 'api-output-shapes.json'), 'utf8');
+  t('the closed GET /bs output shape carries super_due (else OUTPUT_ALLOWLIST strips the key)', shapes.indexOf('"wages_owed": {') > 0 && shapes.indexOf('"super_due": {') > shapes.indexOf('"wages_owed": {'));
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
 })();
