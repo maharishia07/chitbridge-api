@@ -22,8 +22,8 @@ const BREAKS = [
   [
     'tax-truth',
     'tools/tally-connector/till.html',
-    '             Pos: CBTax.placeOfSupply({ delivery: BILL_DELIVERY }, sc) },',
-    '             Pos: g ? g.slice(0, 2) : sc },',
+    '             Pos: CBTax.placeOfSupply({ delivery: BILL_DELIVERY, buyer: { tax_id: g },',
+    '             Pos: g ? g.slice(0, 2) : sc, PosEngine: CBTax.placeOfSupply({ delivery: BILL_DELIVERY, buyer: { tax_id: g },',
     "the counter takes the buyer's GSTIN state as place of supply"
   ],
   ['tax-truth', 'tools/tally-connector/till.html', '    invoice: m.invoice,', '    invoice: undefined,', "the bill leaves determine()'s invoice behind"],
@@ -31,7 +31,7 @@ const BREAKS = [
   [
     'tax-truth',
     'tools/tally-connector/till.html',
-    "  if (!m.invoice) { say('Prices cannot be worked out on this counter right now.\\n\\nPress refresh while online.'); return; }",
+    '  if (!m.invoice) { saleStop(saleStopWords(m)); return { ok: false }; }',
     '',
     'the counter sells at ₹0 with the tax engine missing'
   ],
@@ -42,36 +42,42 @@ const BREAKS = [
   [
     'tax-truth',
     'routes/chits.js',
-    '        moneyBlock = moneyOfInvoice(carried, currency_code);',
-    '',
+    'moneyBlock: mapped ? moneyOfInvoice(carried, currency_code) : sendState.moneyBlock,',
+    'moneyBlock: sendState.moneyBlock,',
     'summary_json.money is not mapped off the stored invoice'
   ],
   [
     'tax-truth',
     'routes/chits.js',
-    '  return { gross: m.gross, savings: m.savings, net: m.net, taxable: m.taxable, tax: m.tax, total: m.total,',
-    '  return { gross: m.gross, savings: m.savings, net: m.net, taxable: m.taxable, tax: m.tax, total: m.net,',
+    '      total: money.total,\n      round_off: money.round_off,',
+    '      total: money.net,\n      round_off: money.round_off,',
     "the header's total is taken from a field the engine did not name total"
   ],
-  ['tax-truth', 'routes/chits.js', '      if (issuedTotal != null) summary.total_value = issuedTotal;', '', 'the stored total is the sum of line nets'],
+  [
+    'tax-truth',
+    'routes/chits.js',
+    '  summary.total_value = moneyBlock && Number.isFinite(Number(moneyBlock.total)) ? moneyBlock.total : null;',
+    '  summary.total_value = moneyBlock && Number.isFinite(Number(moneyBlock.total)) ? moneyBlock.net : null;',
+    'the stored total is the sum of line nets'
+  ],
   [
     'tax-truth',
     'lib/tax-copy.js',
-    '  const inv = frozen ? { invoice: frozen, rated: null, unrated: null, provisional: false }',
-    '  const inv = (frozen && !issued) ? { invoice: frozen, rated: null, unrated: null, provisional: false }',
+    '  const invoice = frozen\n',
+    '  const invoice = (frozen && !issued)\n',
     'the server posts its recompute instead of the stored invoice'
   ],
   [
     'tax-truth',
     'lib/tax-copy.js',
-    '      taxCheck = I.check(frozen, server);',
-    '      taxCheck = I.check(frozen, server); Object.assign(frozen, server);',
+    '    const server = taxLines.invoiceFor(asked).invoice;',
+    '    const server = taxLines.invoiceFor(asked).invoice; Object.assign(frozen, server);',
     'the check writes its recompute over the stored invoice'
   ],
   [
     'tax-truth',
     'lib/issued-invoice.js',
-    "  return { ok: out.length === 0, differences: out, says: out.map((d) => d.what + ': issued ' + d.issued + ', server ' + d.server).join(' · ') };",
+    "  return { ok: differences.length === 0, differences, says: differences.map((item) => item.what + ': issued ' + item.issued + ', server ' + item.server).join(' · ') };",
     "  return { ok: true, differences: [], says: '' };",
     'a difference is silently swallowed'
   ],
@@ -79,21 +85,21 @@ const BREAKS = [
   [
     'tax-truth',
     'lib/tax-copy.js',
-    '    if (counterIssued(bj)) b.Pos = placeOfSupply(bj, meParty.State);',
-    '    if (false) b.Pos = placeOfSupply(bj, meParty.State);',
+    '  if (counterIssued(business)) buyerBlock.Pos = placeOfSupply(business, meParty.State);',
+    '  if (false) buyerBlock.Pos = placeOfSupply(business, meParty.State);',
     "the seller's copy checks against the buyer's state as place of supply"
   ],
   [
     'tax-truth',
     'lib/tax-copy.js',
-    '  if (!sent && counterIssued(hdr.business_json) && buyer && seller && seller.State) buyer.Pos = placeOfSupply(hdr.business_json, seller.State);',
+    '  if (boughtCounterBill(sent, header, buyer, seller)) buyer.Pos = placeOfSupply(header.business_json, seller.State);',
     '',
     "the buyer's copy checks against the buyer's own state as place of supply"
   ],
   [
     'tax-truth',
     'lib/tax-copy.js',
-    "const { placeOfSupply } = require('./tax');   // ⭐ the ONE place-of-supply rule — the engine's, the counter's CBTax.placeOfSupply",
+    "const { placeOfSupply } = require('./tax');",
     'const placeOfSupply = (rec, shopState) => shopState;',
     'the server keeps a rule of its own that ignores a recorded delivery'
   ],
@@ -101,8 +107,8 @@ const BREAKS = [
   [
     'tax-truth',
     'routes/till.js',
-    "               invoice: (b.invoice && typeof b.invoice === 'object' && b.invoice.ValDtls) ? b.invoice : null,",
-    '               invoice: null,',
+    "invoice: business.invoice && typeof business.invoice === 'object' && business.invoice.ValDtls ? business.invoice : null",
+    'invoice: null',
     'the earlier-bills row leaves the stored invoice behind'
   ],
   ['tax-truth', 'tools/tally-connector/till.html', '  b = slipOfRow(b);', '', 'the reprint ignores the stored invoice'],
@@ -115,9 +121,9 @@ const BREAKS = [
   ],
   [
     'tax-truth',
-    'tools/tally-connector/till.html',
-    "    + (bill.kind === 'tax' ? (bill.tax_lost ? t('Tax detail not kept for this bill', '') : taxSummaryHTML(bill, t, dash)) : '')",
-    "    + (bill.kind === 'tax' ? taxSummaryHTML(bill, t, dash) : '')",
+    'tools/tally-connector/till-slip.js',
+    "(bill.tax_lost ? row('Tax detail not kept for this bill', '') : taxSummaryHTML(bill, row, dash))",
+    'taxSummaryHTML(bill, row, dash)',
     'a reprint with no stored invoice prints GST 0.00'
   ]
 ];
@@ -146,6 +152,7 @@ for (const [test, file, from, to, what] of BREAKS) {
   if (wentRed) caught++;
   else missed.push(test + ': ' + what);
   console.log('  ' + (wentRed ? 'caught' : 'MISSED') + '  ' + test.padEnd(12) + what);
+  if (wentRed) console.log('          red because: ' + (String(testRun.stdout + testRun.stderr).split('\n').find((row) => /FAIL|Error/.test(row)) || '(no FAIL line)').trim().slice(0, 150)); /* the break turned the guard red for ITS reason, not a crash: the first FAIL line of the guard's own output */
 }
 console.log('\n' + caught + '/' + BREAKS.length + ' caught' + (missed.length ? ' · MISSED: ' + missed.join(' | ') : ''));
 process.exit(missed.length ? 1 : 0);
