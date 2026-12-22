@@ -597,7 +597,7 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/biz-pay-side-cheque.realstack.cjs
-      - name: BANK-SECOND-ACCOUNT-1 · a statement of a second bank ledger B settles in B (500.00 in, 300.00 out: B +200.00, A 0), a cheque cleared into B and reversed, refusals, replay under the other ledger - on real Postgres as cb_app, hand figures written before the run
+      - name: BANK-SECOND-ACCOUNT-1 · a statement of a second bank ledger B settles in B (500.00 in, 300.00 out gives B +200.00 and A 0), a cheque cleared into B and reversed, refusals, replay under the other ledger - on real Postgres as cb_app, hand figures written before the run
         env:
           API_BASE: http://127.0.0.1:3000
           TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
