@@ -51,6 +51,16 @@ require.cache[require.resolve('../lib/books-store')] = Object.assign(new Module(
     assert.deepStrictEqual([out.rules[0].id, out.rules[0].key, out.rules[0].side, out.rules[0].max_minor, out.rules[0].on, out.rules[0].by], ['out:HARBOUR FUEL', 'HARBOUR FUEL', 'out', 6000, true, 'ident-1']);
     assert.deepStrictEqual(out.rules[0].answer, ANSWER);
   });
+  await t('FW3-01: the owner\'s word on the tax invoice is a flat kind word of the answer: kept, returned, and a changed word is a new row', async () => {
+    const db = fakeDb(), withWord = (word) => ({ answer: Object.assign({}, ANSWER, { tax_invoice: word }) });
+    const kept = await Rules.write(db, E1, teach(11000, withWord('held')), 'i', null);
+    assert.strictEqual(kept.written, 1);
+    assert.strictEqual(kept.rules[0].answer.tax_invoice, 'held');
+    assert.strictEqual((await Rules.write(db, E1, teach(11000, withWord('held')), 'i', null)).written, 0, 'the same word writes nothing');
+    const changed = await Rules.write(db, E1, teach(11000, withWord('none')), 'i', null);
+    assert.strictEqual(changed.written, 1);
+    assert.strictEqual((await Rules.read(db, E1, { page: 1, limit: 10 })).rules[0].answer.tax_invoice, 'none', 'a read gives back the newest word');
+  });
   await t('the same answer again writes nothing; a higher largest amount or a changed answer is a new row (newest wins)', async () => {
     const db = fakeDb();
     await Rules.write(db, E1, teach(6000), 'i', null);
