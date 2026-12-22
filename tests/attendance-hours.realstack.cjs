@@ -127,12 +127,13 @@ const ATT = '/api/people/attendance';
       console.log('     TRIPS ' + label + ' → ' + r.status + ' X-DB-Trips ' + r.headers.get('x-db-trips'));
       return r;
     };
-    await trips('GET week', ATT + '/week?week_start=2026-07-13', 'GET', patToken);
-    await trips('GET week (again, warm)', ATT + '/week?week_start=2026-07-13', 'GET', patToken);
-    const made = await trips('POST record', ATT + '/record', 'POST', patToken, { work_date: '2026-10-05', hours: '1' });
+    /* the counter answers for the shop's OWNER token only (lib/trips allowed(entity)), so the probes come from the owner naming the person: the gate path, the dearer one */
+    await trips('GET week', ATT + '/week?week_start=2026-07-13&person_id=' + patId, 'GET', shop.token);
+    await trips('GET week (again, warm)', ATT + '/week?week_start=2026-07-13&person_id=' + patId, 'GET', shop.token);
+    const made = await trips('POST record', ATT + '/record', 'POST', shop.token, { person_id: patId, work_date: '2026-10-05', hours: '1' });
     const row = (await made.json()).shift;
-    await trips('POST cancel', ATT + '/cancel', 'POST', patToken, { shift_id: row.id, note: 'trips probe' });
-    await trips('POST record (again)', ATT + '/record', 'POST', patToken, { work_date: '2026-10-06', hours: '1' });
+    await trips('POST cancel', ATT + '/cancel', 'POST', shop.token, { shift_id: row.id, note: 'trips probe' });
+    await trips('POST record (again)', ATT + '/record', 'POST', shop.token, { person_id: patId, work_date: '2026-10-06', hours: '1' });
     await trips('POST approve', ATT + '/approve', 'POST', shop.token, { person_id: patId, week_start: '2026-10-05' });
     await trips('POST reopen', ATT + '/reopen', 'POST', shop.token, { person_id: patId, week_start: '2026-10-05', note: 'trips probe' });
     await trips('PUT pay with facts', '/api/people/' + raeId + '/pay', 'PUT', shop.token, { engagement: 'casual' });
