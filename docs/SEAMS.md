@@ -21,7 +21,7 @@ of file each thing is; this says what already does the job.
 | 163 | `entry` | `books-store.js` |  |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 157 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 150 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 151 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 142 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 141 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 139 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
@@ -194,13 +194,13 @@ of file each thing is; this says what already does the job.
 | 35 | `figures` | `bank-demo.js` |  |
 | 35 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 35 | `said` | `cap-books-focus.js` | var TABS = { tb: |
+| 35 | `country` | `cap-catalogue.js` | the shop's country, off its own record (the pack the chip's words come from) |
 | 35 | `shows` | `edition.js` |  |
 | 35 | `chip` | `screen-id.js` | var S = { app: |
 | 35 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 35 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 35 | `heads` | `tax-lines.js` | The heads, summed. |
 | 34 | `tabs` | `books-actions-view.js` |  |
-| 34 | `country` | `cap-catalogue.js` | the shop's country, off its own record (the pack the chip's words come from) |
 | 34 | `check` | `network-app.js` |  |
 | 34 | `table` | `state-pick.js` | the one state table, {} while the page has not loaded it |
 | 34 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
