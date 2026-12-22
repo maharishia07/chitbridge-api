@@ -55,12 +55,15 @@ assert.strictEqual(split.sent.length + split.received.length, mixed.length, 'eve
 assert.strictEqual(docSide.sideOfDoc(copy('o1', { purpose: 'order', sender: SHOP, direction: 'sent' })), 'sent');
 assert.strictEqual(docSide.sideOfDoc(copy('o2', { purpose: 'order', sender: OTHER, direction: 'received' })), 'received');
 
-/* fail-closed and refusal paths: no doc_kind or an unknown one falls back to the copy's direction; no row is Received, never a throw, never in both lists */
+/* fail-closed and refusal paths: no doc_kind or an unknown one falls back to the copy's direction; no row or an unknown direction has no side, never a throw, never in both lists */
 assert.strictEqual(docSide.sideOfDoc({ direction: 'sent' }), 'sent', 'no doc_kind: its direction');
 assert.strictEqual(docSide.sideOfDoc({ doc_kind: 'unheard-of', direction: 'sent' }), 'sent', 'unknown doc_kind: its direction');
 assert.strictEqual(docSide.sideOfDoc({ doc_kind: 'receipt', direction: 'received' }), 'received', 'a receipt keeps its direction');
-assert.strictEqual(docSide.sideOfDoc(null), 'received', 'no row');
-assert.strictEqual(docSide.sideOfDoc({}), 'received', 'an empty row');
+assert.strictEqual(docSide.sideOfDoc(null), null, 'no row: no side');
+assert.strictEqual(docSide.sideOfDoc({}), null, 'an empty row: no side, not guessed');
+assert.strictEqual(docSide.sideOfDoc({ direction: 'sideways' }), null, 'an unknown direction: no side');
+const odd = docSide.partitionBySide([{ chit_id: 'x1', direction: 'sideways' }, { chit_id: 'x2' }, issued('i1')]);
+assert.deepStrictEqual([odd.sent.length, odd.received.length], [1, 0], 'an unknown direction is in neither column (All still counts it)');
 assert.deepStrictEqual(docSide.partitionBySide(undefined), { received: [], sent: [] }, 'no list');
 assert.deepStrictEqual(docSide.partitionBySide(null), { received: [], sent: [] }, 'null list');
 
