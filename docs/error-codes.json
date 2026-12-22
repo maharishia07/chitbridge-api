@@ -9716,7 +9716,8 @@
    "owner_area": "connect",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/books/move-in/import"
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview"
    ],
    "mark": "defence",
    "mark_test": "tests/movein-import-turn-1222.test.cjs"
