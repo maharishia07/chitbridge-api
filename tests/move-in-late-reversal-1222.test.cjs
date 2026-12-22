@@ -100,10 +100,13 @@ ok('K the quarter that holds the posted day, Jan-Mar 2026: GST -19.50, sales -19
 ok('L a quarter between, Oct-Dec 2025: nothing', () => {
   assert.deepStrictEqual(readOf(lateRow, '2025-10-01', '2025-12-31'), []);
 });
-ok('M an ordinary reversed allocation (no late day) still holds the document: nothing counted in any quarter', () => {
+const waitingOf = (rows, start, end) => au.returns.basis.attribute({ period: { start, end }, timeline, documents: [doc], allocations: Cash.allocationsOf(rows) }).waiting.map((one) => one.code);
+ok('M an ordinary reversed allocation (no late day) still HOLDS the document (R9, reversed) in both quarters; the late pair is held in neither', () => {
   const plain = [{ doc: 'INV', day: '2025-02-18', amount_minor: 21450, currency: 'AUD', reversed: true, late_day: null }];
-  assert.deepStrictEqual(readOf(plain, '2025-01-01', '2025-03-31'), []);
-  assert.deepStrictEqual(readOf(plain, '2026-01-01', '2026-03-31'), []);
+  assert.deepStrictEqual(waitingOf(plain, '2025-01-01', '2025-03-31'), ['reversed']);
+  assert.deepStrictEqual(waitingOf(plain, '2026-01-01', '2026-03-31'), ['reversed']);
+  assert.deepStrictEqual(waitingOf(lateRow, '2025-01-01', '2025-03-31'), []);
+  assert.deepStrictEqual(waitingOf(lateRow, '2026-01-01', '2026-03-31'), []);
 });
 ok('N allocationsOf: a late row is two (own day +, posted day -, neither reversed); a plain row is one', () => {
   assert.deepStrictEqual(Cash.allocationsOf(lateRow), [{ doc: 'INV', on: '2025-02-18', amount_minor: 21450, currency: 'AUD', reversed: false }, { doc: 'INV', on: '2026-03-11', amount_minor: -21450, currency: 'AUD', reversed: false }]);
