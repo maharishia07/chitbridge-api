@@ -66,7 +66,7 @@ function fakeDatabase() {
   eq([spec.status, spec.code, spec.params.retry_after_seconds >= 1], [409, 'IMPORT_RUNNING', true], 'C: answered 409 with Retry-After seconds');
 
   const planSource = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-movein.js'), 'utf8');
-  const turnAt = planSource.indexOf('await moveInTurn(db, e)'), readAt = planSource.indexOf('moveInLib.cells(');
+  const turnAt = planSource.indexOf('await moveInTurn(db, e)'), readAt = planSource.indexOf('moveInLib.cells(', planSource.indexOf('async function moveInPlan'));
   assert.ok(turnAt > 0 && readAt > turnAt, 'D: the turn comes before the first read'); n++;
   assert.ok(/if \(takesTurn\(req\)\) await moveInTurn/.test(planSource), 'D: the turn is taken through takesTurn'); n++;
   const { takesTurn } = require('../lib/books-movein');
