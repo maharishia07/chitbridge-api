@@ -137,8 +137,15 @@ router.post('/:id/return', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses(
   const byFirm = actingAdviser(req);
   return actions.returnAction(storeOf(req), byFirm ? firmActor(req) : ownerActor(req), req.params.id, req.body, !byFirm);
 }));
-// @does An action id, the body hash and the confirmed total in -> the owner accepts and the existing writer posts once -> the action and the entry numbered.
-router.post('/:id/accept', auth, noKey, ownerOnly, onceOnly, ledgerOn, declaresStatuses([503]), ...contract.checked('POST /:id/accept'), rightStore, door((req) => actions.acceptAction(storeOf(req), ownerActor(req), req.params.id, req.body)));
+/** FW4-01: accepting a held Day book event that said tax_invoice 'held' keeps that word as the OWNER's (the same helper POST /events uses; the owner accepted the body that carries it) */
+// @does An action id, the body hash and the confirmed total in -> the owner accepts the held action and its tax invoice word is kept -> the action and the entry numbered.
+async function acceptedWithWord(req) {
+  const out = await actions.acceptAction(storeOf(req), ownerActor(req), req.params.id, req.body);
+  const word = out.action && out.action.kind === 'event' && out.action.body ? out.action.body.tax_invoice : undefined;
+  await require('../lib/books-tax-invoice-mark').recordHeld(req, [{ word, out: { ok: true, entry_id: out.entry && out.entry.entry_id } }]);
+  return out;
+}
+router.post('/:id/accept', auth, noKey, ownerOnly, onceOnly, ledgerOn, declaresStatuses([503]), ...contract.checked('POST /:id/accept'), rightStore, door(acceptedWithWord));
 
 router.openapi = { paths: contract.pathsOf() };
 module.exports = router;
