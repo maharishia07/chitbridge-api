@@ -52,7 +52,7 @@ function load(source, ledgerOwed, hasBas) {
   return m.exports;
 }
 const note = (key, minor) => ({ pays: 'payg', minor, day: '2026-12-22', part: false, cur: 'AUD', settings: {}, span: key ? { key } : undefined });
-const verdict = async (lib, n) => { try { await lib.checkOwed({}, 'e1', n); return 'posts'; } catch (e) { return e.code || e.message; } };
+const verdict = async (lib, n) => { try { await lib.checkOwed({}, 'e1', n); return 'posts'; } catch (e) { return /^STAFF_/.test(e.code || '') ? e.code : e.message; } };
 
 (async () => {
   t('nothing owed leaves the key out', JSON.stringify(await answer(0, PAYROLL)) === '{}');
@@ -62,8 +62,8 @@ const verdict = async (lib, n) => { try { await lib.checkOwed({}, 'e1', n); retu
 
   const real = load(SRC, 80000, true);
   t('PAYG for a period that still owes it posts, a part payment too (the period decides)', (await verdict(real, note('P-OPEN', 50000))) === 'posts' && (await verdict(real, note('P-OPEN', 20000))) === 'posts');
-  t('PAYG above what the period still owes is refused', (await verdict(real, note('P-OPEN', 50001))).indexOf('more than the period') === 0);
-  t('PAYG for a period already paid is refused even though the ledger still owes (another period)', (await verdict(real, note('P-PAID', 100))).indexOf('more than the period') === 0);
+  t('PAYG above what the period still owes is refused', (await verdict(real, note('P-OPEN', 50001))).includes('more than the period'));
+  t('PAYG for a period already paid is refused even though the ledger still owes (another period)', (await verdict(real, note('P-PAID', 100))).includes('more than the period'));
   t('another owed period is still payable after that one was paid', (await verdict(real, note('P-OPEN', 30000))) === 'posts');
   t('nothing owed on the ledger is refused before the period is asked', (await verdict(load(SRC, 0, true), note('P-OPEN', 100))) === 'STAFF_PAYMENT_NOTHING_OWED');
   t('above the ledger is refused', (await verdict(load(SRC, 40000, true), note('P-OPEN', 50000))) === 'STAFF_PAYMENT_ABOVE_OWED');

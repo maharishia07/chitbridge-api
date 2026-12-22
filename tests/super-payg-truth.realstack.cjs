@@ -4,7 +4,7 @@
  * HAND FIGURES (A$ minor units, worked BEFORE the run): one weekly run on DAY (yesterday): gross 120000 · PAYG withheld 20200 · super 14400 · net 99800.
  *   wages_owed = { wages_payable 99800, super_payable 14400, payg_payable 20200 }; super_due = ONE part 14400 for pay day DAY, due on the engine's superDue(DAY) (Mon 21 Dec 2026 → Mon 4 Jan 2027).
  *   PAYG for the BAS quarter holding DAY: 20201 refused (above); 20200 posts → payg owed 0 exactly; the same again → NOTHING_OWED; a BAS payment of PAYG for that quarter afterwards → refused (nothing still owed).
- *   Shop B pays its PAYG through the BAS door first (POST /gst/pay payg_minor 20200): a staff PAYG after it is refused, owed 0. Super 14400 paid → super_due gone, owed 0.
+ *   Shop B pays its PAYG through the BAS door first (POST /gst/pay payg_withholding_minor 20200): a staff PAYG after it is refused, owed 0. Super 14400 paid → super_due gone, owed 0.
  * Run: API_BASE=http://127.0.0.1:<port> against a local stack or a named SIT box other than sit-au. Writes through routes only.
  */
 const H = require('./lib/truth-harness.cjs');
@@ -31,7 +31,7 @@ const quarterOf = async (token) => {
   expect(row, 'no quarter holds ' + DAY + ' ' + said(table).slice(0, 300));
   return Object.assign({ period: row.period }, table.fy ? { fy: table.fy } : {});
 };
-const gstPay = (token, q, minor) => books(token, '/gst/pay', { method: 'POST', body: Object.assign({ amounts: { payg_minor: minor }, bank: 'bank', challan_no: 'C-' + ref(), date: DAY }, q) });
+const gstPay = (token, q, minor) => books(token, '/gst/pay', { method: 'POST', body: Object.assign({ amounts: { payg_withholding_minor: minor }, bank: 'bank', challan_no: 'C-' + ref(), date: DAY }, q) });
 
 (async () => {
   console.log('\n══ super due + PAYG through the staff door · real stack · ' + RUN + ' ══\n');
