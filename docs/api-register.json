@@ -3,7 +3,7 @@
  "stage": "2b",
  "counts": {
   "routes": 735,
-  "no_does": 2,
+  "no_does": 3,
   "not_started": 0,
   "partial": 0,
   "meets": 735,
@@ -48819,9 +48819,9 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 141,
+   "line": 148,
    "hash": "bb45c64011f84629",
-   "does": "An action id, the body hash and the confirmed total in -> the owner accepts and the existing writer posts once -> the action and the entry numbered.",
+   "does": "",
    "errors": {
     "count": 3,
     "statuses": [

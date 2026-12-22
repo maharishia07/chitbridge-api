@@ -11949,6 +11949,7 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books-actions/:id/accept",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/marks"
@@ -11980,6 +11981,7 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books-actions/:id/accept",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/marks"
@@ -12123,6 +12125,7 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books-actions/:id/accept",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/marks"
@@ -12188,6 +12191,7 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books-actions/:id/accept",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/marks"
