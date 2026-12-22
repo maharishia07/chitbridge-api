@@ -510,6 +510,12 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/firmseat-isolation.realstack.cjs
+      - name: FIRM INVITE TABLE (22 Dec) · one send makes one row, the caps live in the table (a fresh lib refuses the address), another business sees 0 rows and cannot change it, cb_app has no direct INSERT or DELETE, two sends at once pass once, an 8-day row is purged, real Postgres as cb_app (b944 is in the built database)
+        env:
+          ADMIN_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/firm-invite-table.realstack.cjs
       - name: BANK LINE MONEY IN (14 Dec) · a customer bill paid through a bank line - GST 1A 1.82 on 20.00 of 150.00, the same press, a changed answer, kept on account then settled in Dues, real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
