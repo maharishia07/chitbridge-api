@@ -627,6 +627,71 @@
    "mark": "tested",
    "why": "shared helper: a firm sign-in without a named person, or an unreadable business status, is refused by the helper before the route answers; the stored test drives the helper and asserts the code",
    "test": "tests/error-tested-shared-1218.test.cjs"
+  },
+  "ATT_INPUT_INVALID": {
+   "mark": "tested",
+   "why": "ATT_INPUT_INVALID is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_SEAT": {
+   "mark": "tested",
+   "why": "ATT_SEAT is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_UNAVAILABLE": {
+   "mark": "tested",
+   "why": "ATT_UNAVAILABLE is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_SHIFT_OVERLAP": {
+   "mark": "tested",
+   "why": "ATT_SHIFT_OVERLAP is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_DAY_TOO_LONG": {
+   "mark": "tested",
+   "why": "ATT_DAY_TOO_LONG is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_WEEK_APPROVED": {
+   "mark": "tested",
+   "why": "ATT_WEEK_APPROVED is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_WEEK_EMPTY": {
+   "mark": "tested",
+   "why": "ATT_WEEK_EMPTY is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_WEEK_ALREADY": {
+   "mark": "tested",
+   "why": "ATT_WEEK_ALREADY is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_WEEK_NOT_APPROVED": {
+   "mark": "tested",
+   "why": "ATT_WEEK_NOT_APPROVED is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_OVERTIME_OVER": {
+   "mark": "tested",
+   "why": "ATT_OVERTIME_OVER is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_NOTE_NEEDED": {
+   "mark": "tested",
+   "why": "ATT_NOTE_NEEDED is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "PAY_CALC_HOURS_NOT_APPROVED": {
+   "mark": "tested",
+   "why": "PAY_CALC_HOURS_NOT_APPROVED is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/pay-calc-attendance.test.cjs"
+  },
+  "PAY_CALC_HOURS_CONFLICT": {
+   "mark": "tested",
+   "why": "PAY_CALC_HOURS_CONFLICT is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/pay-calc-attendance.test.cjs"
   }
  },
  "why_lint_max": 13

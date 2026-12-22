@@ -121,7 +121,8 @@ async function storeCases() {
   const fakeClient = { query: async (text, params) => { calls.push({ text, params }); if (/FROM identities e JOIN/.test(text)) return { rows: personRows }; if (/FOR UPDATE/.test(text)) return { rows: oldRow ? [oldRow] : [] }; return { rows: [{ person_id: 'p1', pay_basis: 'salary', rate_minor: '5', frequency: 'weekly', start_date: '2026-07-01', pack_json: {} }] }; } };
   const stubs = {
     '../db': { readBatch: async (entity, identity, list) => list.map((item) => (/identities e JOIN/.test(item.text) ? { rows: personRows } : { rows: [] })), withEntity: async (entity, fn) => fn(fakeClient) },
-    './schema': { hasTables: async () => tables }
+    './schema': { hasTables: async () => tables },
+    './pay-facts-store': { readOf: async () => ({}), plan: async () => ({ off: true, old: {}, next: {}, sent: [] }), apply: async () => ({}) } /* b962: the employment facts and the change history have their own test (tests/pay-facts.test.cjs) */
   };
   const storePath = path.join(API, 'lib', 'pay-details-store.js');
   const load = Module._load;

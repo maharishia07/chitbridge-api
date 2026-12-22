@@ -55562,6 +55562,18 @@
               "fund_ref": {
                 "type": "string"
               },
+              "hours_basis": {
+                "type": "string"
+              },
+              "engagement": {
+                "type": "string"
+              },
+              "ordinary_week_minutes": {
+                "type": "number"
+              },
+              "fund_chosen_on": {
+                "type": "string"
+              },
               "pack": {
                 "type": "object",
                 "required": [
@@ -55666,6 +55678,18 @@
                 "type": "string"
               },
               "fund_ref": {
+                "type": "string"
+              },
+              "hours_basis": {
+                "type": "string"
+              },
+              "engagement": {
+                "type": "string"
+              },
+              "ordinary_week_minutes": {
+                "type": "number"
+              },
+              "fund_chosen_on": {
                 "type": "string"
               },
               "pack": {
@@ -55835,6 +55859,12 @@
                   "type": "number"
                 },
                 "overtime_minor": {
+                  "type": "number"
+                },
+                "ordinary_minutes": {
+                  "type": "number"
+                },
+                "overtime_minutes": {
                   "type": "number"
                 },
                 "sacrifice_minor": {

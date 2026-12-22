@@ -1449,6 +1449,168 @@
    ]
   },
   {
+   "code": "ATT_DAY_TOO_LONG",
+   "status": "409",
+   "title": "More than 24 hours",
+   "shopkeeper": "That makes more than 24 hours on one day.",
+   "hint": "Check the hours for that day.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Check the hours"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_INPUT_INVALID",
+   "status": "400",
+   "title": "Hours not accepted",
+   "shopkeeper": "Something in those hours is not in a form we can use. Nothing was saved.",
+   "hint": "Check the day, the times and the hours, then send again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Fix the hours"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_NOTE_NEEDED",
+   "status": "400",
+   "title": "A note is needed",
+   "shopkeeper": "Say why, in a few words.",
+   "hint": "Add a short note and send again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Add a note"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_OVERTIME_OVER",
+   "status": "409",
+   "title": "Overtime too large",
+   "shopkeeper": "Overtime is more than the hours worked in the week.",
+   "hint": "Type overtime that is no more than the hours worked.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Fix the overtime"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_SEAT",
+   "status": "403",
+   "title": "Hours are private",
+   "shopkeeper": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+   "hint": "Ask the owner of the shop to do it.",
+   "fix": {
+    "action": "ask-owner",
+    "who": "owner",
+    "label": "Ask the owner for access"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_SHIFT_OVERLAP",
+   "status": "409",
+   "title": "Shift overlaps",
+   "shopkeeper": "That overlaps another shift of the same person on that day.",
+   "hint": "Change the times, or cancel the other shift first.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Change the times"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_UNAVAILABLE",
+   "status": "409",
+   "title": "Hours not ready",
+   "shopkeeper": "Hours cannot be recorded yet. They will be available shortly.",
+   "hint": "Try again later.",
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_WEEK_ALREADY",
+   "status": "409",
+   "title": "Week already approved",
+   "shopkeeper": "That week is already approved.",
+   "hint": "Nothing more to do.",
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_WEEK_APPROVED",
+   "status": "409",
+   "title": "Week is approved",
+   "shopkeeper": "That week is approved. Ask the owner to reopen it, with a note, before changing it.",
+   "hint": "Ask the owner to reopen the week.",
+   "fix": {
+    "action": "ask-owner",
+    "who": "owner",
+    "label": "Ask the owner to reopen it"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_WEEK_EMPTY",
+   "status": "409",
+   "title": "No hours to approve",
+   "shopkeeper": "There are no hours in that week to approve.",
+   "hint": "Record the hours first.",
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_WEEK_NOT_APPROVED",
+   "status": "409",
+   "title": "Week is not approved",
+   "shopkeeper": "That week is not approved, so there is nothing to reopen.",
+   "hint": "Nothing more to do.",
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
    "code": "AUTO_TOKEN",
    "status": "varies",
    "title": "Auto token",
@@ -15612,6 +15774,38 @@
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "PAY_CALC_HOURS_CONFLICT",
+   "status": "200",
+   "title": "Hours sent two ways",
+   "shopkeeper": "Hours were sent in two ways for this person, so their pay was not worked out.",
+   "hint": "Send approved weeks, or typed hours and overtime, not both.",
+   "fix": {
+    "none": true,
+    "label": "Send one way"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc-attendance.test.cjs"
+  },
+  {
+   "code": "PAY_CALC_HOURS_NOT_APPROVED",
+   "status": "200",
+   "title": "Hours not approved",
+   "shopkeeper": "A week named for this person is not approved, so their pay was not worked out.",
+   "hint": "Approve the week in Hours, then work the pay out again.",
+   "fix": {
+    "none": true,
+    "label": "Approve the week"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc-attendance.test.cjs"
   },
   {
    "code": "PAY_CALC_INPUT_INVALID",

@@ -1,6 +1,9 @@
 {
   "about": "PPL-61: which country-pack versions may work out pay (lib/pay-calc.js doorRefusal). A version is OFF unless it reads \"live\". Only Athi turns a row live, in his own PR, after the first hand-run business run passes (PEOPLE-STATE 5b Q2 and B-Q6). A shop also needs its own flag pay_calc_door on: both are needed.",
   "currency": "AUD",
+  "blockers_before_live": [
+    "An approved attendance week can be named in two pay runs: attendance_week has no paid_in_run link yet and the posted-run table (pay_run_line) is the pay-run lane's. The link must land with that work, in the same landing, before any row here reads live (cb-critic 22 Dec 2026, lane attendance-hours-1222)."
+  ],
   "packs": {
     "AU": {
       "1.0.17": "draft"
