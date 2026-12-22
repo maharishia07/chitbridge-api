@@ -51,6 +51,9 @@ const realHas = schema.hasTable;
     schema.hasTable = async () => true;
     const basis = fs.readFileSync(path.join(__dirname, '..', 'lib/books-return-tax-basis.js'), 'utf8');
     eq(/if \(basis\.opts\) Object\.assign\(out, await require\('\.\/books-return-waiting'\)\.flagLinksWaiting/.test(basis), true, 'D: asked only on a cash-basis return');
+    const reply = require('../lib/books-box-rows').returnReply({ links_waiting: true, notes: ['x'] });
+    eq(reply.links_waiting, true, 'D: the route reply (the output allow-list) carries links_waiting');
+    eq(require('../lib/books-box-rows').returnReply({}).links_waiting, undefined, 'D: absent when nothing waits');
   } finally { schema.hasTable = realHas; }
   console.log('move-in-links-waiting-1222: ' + n + ' checks passed');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
