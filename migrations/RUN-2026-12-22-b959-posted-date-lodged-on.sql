@@ -1,6 +1,7 @@
 -- RUN-2026-12-22-b959-posted-date-lodged-on.sql — for Athi: paste into the Supabase SQL editor AS postgres, SIT first. Byte-for-byte body of b959_posted_date_lodged_on.sql; run ONE of the two on a database, never both.
 -- schema-lint: allow R8 byte-for-byte copy of b959_posted_date_lodged_on.sql: Athi runs ONE of the two on a database, never both
 
+-- schema-lint: allow R4 source_posted_at is the SOURCE file's own clock (Xero Posted Date carries no zone): timestamptz would invent an instant nobody gave; read as a date and minute, never compared with an instant
 -- b959_posted_date_lodged_on.sql — two stored facts, data only, no figure reads them yet (lane posted-date-1222, 22 Dec 2026; Athi's decision of 22 Dec: a cash-basis GST receipt reversed after its period was lodged reports in the period POSTED).
 --
 -- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first (gate DB-79, cb-db). Safe to repeat. It changes no existing row and no existing column.
