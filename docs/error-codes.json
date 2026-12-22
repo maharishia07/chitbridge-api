@@ -15597,7 +15597,7 @@
     "POST /api/people/pay-calc"
    ],
    "mark": "tested",
-   "mark_test": "tests/pay-calc.test.cjs"
+   "mark_test": "tests/pay-calc-route.test.cjs"
   },
   {
    "code": "PAY_CALC_NO_RULES",
