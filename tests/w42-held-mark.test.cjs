@@ -58,7 +58,10 @@ const tableOf = (rows) => ({ query: async (sql, params) => {
   ok('the owner on the self door is admitted', Policies.answer(adopter.set, owner).ok === true);
   ok('an auditor grant is refused', Policies.answer(adopter.set, { owner: false, via: { kind: 'grant', id: 'g', preset: 'auditor' } }).ok === false);
   ok('an adviser grant is refused', Policies.answer(adopter.set, { owner: false, via: { kind: 'grant', id: 'g', preset: 'adviser' } }).ok === false);
-  ok('the in-house accountant / a seat (not the owner) is refused', Policies.answer(adopter.set, { owner: false, via: { kind: 'self', id: null, preset: null } }).ok === false);
+  ok('a seat that is neither the owner nor the in-house accountant is refused', Policies.answer(adopter.set, { owner: false, inHouse: false, via: { kind: 'self', id: null, preset: null } }).ok === false);
+  ok('FW4-01: the in-house accountant on the self door is admitted', Policies.answer(adopter.set, { owner: false, inHouse: true, via: { kind: 'self', id: null, preset: null } }).ok === true);
+  ok('FW4-01: the same person on a grant door is refused', Policies.answer(adopter.set, { owner: false, inHouse: true, via: { kind: 'grant', id: 'g', preset: 'adviser' } }).ok === false);
+  ok('FW4-01: recordHeld asks the one policy answer, never its own owner test', /mark-policies'\)\.answer/.test(fs.readFileSync(path.join(API, 'lib', 'books-tax-invoice-mark.js'), 'utf8')) && !/ctx\.owner|ctx\.inHouse/.test(fs.readFileSync(path.join(API, 'lib', 'books-tax-invoice-mark.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')));
 
   console.log('— the writer: a seat that is not the owner posts as before, no mark, and says so; a fault never fails the post —');
   const seat = { identity: { identity_id: 'i1', parent_entity_id: 'p1' }, body: {} };
