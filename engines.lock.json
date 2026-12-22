@@ -44,7 +44,7 @@
     "reg-in": "1.152.0",
     "reg-au-movein": "1.98.0",
     "reg-au": "1.165.1",
-    "reg-au-v1017": "1.166.0",
+    "reg-au-v1017": "1.167.0",
     "reg-au-payg": "1.166.0",
     "reg-au-v104": "1.128.0",
     "reg-ae-law": "1.116.0",
@@ -472,7 +472,7 @@
     "reg-au-v1014": "55a5a9f84510379abe48e2c0f32bf89bdbbc29ac308e1d5e5a2eac1fed7e675e",
     "reg-au-v1015": "2fb3025c85800bedffcea3821006c87552d06c0f8924c99840228a56a5bcee9a",
     "reg-au-v1016": "f301395df23029cbbf35a316aa890887717cf4c2916de9c4056198f6ad70b396",
-    "reg-au-v1017": "901efda1a8e3a5bb5b7b027e50defdad697fdfdd9b4f49c0e6929161eb10ae30",
+    "reg-au-v1017": "fa3af8fd3d1147ffb76d9029fc6c985565d15660332dfbf76be16cf4f04d79d0",
     "reg-au-payg": "80b6eed131528a7b704369f76ec65d7e141a3ec7530b7497e4b64536e78ebee2",
     "reg-in-filing": "2b151906b44ff62a22b9efa8e47a644782cd73ad1afe24ad3fb7a5f94a55f288"
   }
