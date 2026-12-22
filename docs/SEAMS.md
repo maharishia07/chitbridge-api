@@ -14,15 +14,15 @@ of file each thing is; this says what already does the job.
 | 264 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 246 | `words` | `variant.browser.js` |  |
 | 208 | `item` | `bank-band.js` |  |
-| 207 | `answer` | `availability.js` | from March; then nearest. |
-| 185 | `money` | `bill-privacy.js` | the api's line money: |
+| 208 | `answer` | `availability.js` | from March; then nearest. |
+| 186 | `money` | `bill-privacy.js` | the api's line money: |
 | 177 | `withEntity` | `books-hooks.js` |  |
 | 168 | `list` | `cap-flag.js` |  |
 | 165 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 163 | `entry` | `books-store.js` |  |
-| 160 | `problem` | `problem.js` | problem(req, res, spec) — |
+| 164 | `entry` | `books-store.js` |  |
+| 161 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 152 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
-| 144 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
+| 145 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 142 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 142 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 139 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
@@ -35,7 +35,7 @@ of file each thing is; this says what already does the job.
 | 124 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 124 | `next` | `dayopen.js` | the next thing to do — |
 | 112 | `read` | `books-grant-asks.js` |  |
-| 109 | `count` | `money-check.js` | the count /health reads |
+| 110 | `count` | `money-check.js` | the count /health reads |
 | 108 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 107 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 106 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
@@ -60,7 +60,7 @@ of file each thing is; this says what already does the job.
 | 86 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 84 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 83 | `record` | `access-events.js` | write one access-event row for a change (before/after per field), inside a savepoint when the caller hands in  |
-| 82 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
+| 83 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 81 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 80 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 80 | `money` | `cart.js` |  |
@@ -76,7 +76,7 @@ of file each thing is; this says what already does the job.
 | 75 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 74 | `write` | `bank-rules.js` | write: |
 | 74 | `view` | `books-payables.js` | group: |
-| 72 | `statement` | `books-practice.js` | SPECBAL G2: |
+| 73 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 72 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 72 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 69 | `shell` | `know-your-business-page.js` | draws the tab strip and the area under it, and puts the keyboard focus back on the tab that had it |

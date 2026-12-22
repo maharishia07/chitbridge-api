@@ -2322,6 +2322,14 @@
     422
    ]
   },
+  "POST /api/books/bank/statement-files/:id/count": {
+   "cases": 5,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "POST /api/books/bank/statements": {
    "cases": 3,
    "failed": 0,
