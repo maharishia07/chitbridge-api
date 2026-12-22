@@ -9,13 +9,13 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 289 | `rows` | `crm-rows.js` | still in them: |
+| 290 | `rows` | `crm-rows.js` | still in them: |
 | 273 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 259 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 242 | `words` | `variant.browser.js` |  |
 | 206 | `item` | `bank-band.js` |  |
 | 199 | `answer` | `availability.js` | from March; then nearest. |
-| 179 | `money` | `bill-privacy.js` | the api's line money: |
+| 180 | `money` | `bill-privacy.js` | the api's line money: |
 | 176 | `withEntity` | `books-hooks.js` |  |
 | 168 | `list` | `cap-flag.js` |  |
 | 163 | `entry` | `books-store.js` |  |
@@ -36,9 +36,9 @@ of file each thing is; this says what already does the job.
 | 119 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 111 | `read` | `books-grant-asks.js` |  |
 | 109 | `count` | `money-check.js` | the count /health reads |
-| 104 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
+| 105 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
+| 104 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 103 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
-| 103 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 102 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 102 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
@@ -58,7 +58,7 @@ of file each thing is; this says what already does the job.
 | 86 | `failed` | `service.js` | what every catch answers: |
 | 85 | `facts` | `bill-steps.js` | MY state_log — |
 | 85 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
-| 83 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
+| 84 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 82 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 81 | `record` | `access-events.js` | write one access-event row for a change (before/after per field), inside a savepoint when the caller hands in  |
 | 81 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
