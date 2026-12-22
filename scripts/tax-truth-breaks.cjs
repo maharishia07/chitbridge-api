@@ -152,6 +152,7 @@ for (const [test, file, from, to, what] of BREAKS) {
   if (wentRed) caught++;
   else missed.push(test + ': ' + what);
   console.log('  ' + (wentRed ? 'caught' : 'MISSED') + '  ' + test.padEnd(12) + what);
+  if (wentRed) console.log('          red because: ' + (String(testRun.stdout + testRun.stderr).split('\n').find((row) => /FAIL|Error/.test(row)) || '(no FAIL line)').trim().slice(0, 150)); /* the break turned the guard red for ITS reason, not a crash: the first FAIL line of the guard's own output */
 }
 console.log('\n' + caught + '/' + BREAKS.length + ' caught' + (missed.length ? ' · MISSED: ' + missed.join(' | ') : ''));
 process.exit(missed.length ? 1 : 0);
