@@ -9,19 +9,19 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 292 | `rows` | `crm-rows.js` | still in them: |
-| 274 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 262 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 293 | `rows` | `crm-rows.js` | still in them: |
+| 275 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 263 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 243 | `words` | `variant.browser.js` |  |
 | 207 | `item` | `bank-band.js` |  |
-| 202 | `answer` | `availability.js` | from March; then nearest. |
+| 203 | `answer` | `availability.js` | from March; then nearest. |
 | 185 | `money` | `bill-privacy.js` | the api's line money: |
 | 176 | `withEntity` | `books-hooks.js` |  |
 | 168 | `list` | `cap-flag.js` |  |
 | 163 | `entry` | `books-store.js` |  |
 | 158 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 151 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 152 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 143 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 141 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 139 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |

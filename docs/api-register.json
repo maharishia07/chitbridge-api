@@ -24766,7 +24766,7 @@
    "owner_area": "folders",
    "owner_agent": "cb-rail",
    "file": "routes/folders-totals.js",
-   "line": 43,
+   "line": 42,
    "hash": "bfc0ae8ac3563e78",
    "does": "Track, optional folder and ticked chits in -> we add up the lines and money across those chits you hold -> one combined sum, cost-blind for readers who may not see costs.",
    "errors": {
@@ -25151,8 +25151,8 @@
    "owner_area": "folders",
    "owner_agent": "cb-rail",
    "file": "routes/folders-totals.js",
-   "line": 196,
-   "hash": "ac83ada790075c88",
+   "line": 136,
+   "hash": "0ef14352957475f6",
    "does": "An optional since-date in -> we measure the chits you received and sent from that date, overdue by the rail's one rule -> the MIS figures for both sides.",
    "errors": {
     "count": 0,
@@ -25251,7 +25251,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-18 batch 1118v2: handler and diff vs main and vs cfea8a18f read; a text query/body value is now read through the one textOf (FUZZ-8): an object, list or number is refused 400 INVALID_INPUT in the one error shape (accepted by Athi, DECISIONS 18 Nov evening), strings answer as before, no key, status or code removed; additive refusal only; 13 columns true",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-18 batch 1118v2: handler and diff vs main and vs cfea8a18f read; a text query/body value is now read through the one textOf (FUZZ-8): an object, list or number is refused 400 INVALID_INPUT in the one error shape (accepted by Athi, DECISIONS 18 Nov evening), strings answer as before, no key, status or code removed; additive refusal only; 13 columns true ; RE-SIGN 2026-12-22 PR#2056 head 5d4b2c6d0 (cb-api lane api-sign-2056, independent, not the builder; REPORTS-DOC-DIRECTION-1): diff read. the Received and Sent document lists are now split by lib/doc-side.partitionBySide (bill_issued is Sent, bill_received is Received, any other copy by its own direction) instead of the copy direction, because a counter invoice the shop issues is held as a copy to its own shop and was counted as received. Same keys, same nesting, same status codes; only the values of the received and sent figures are corrected; every row lands in exactly one list. A copy whose direction is neither sent nor received now counts as received (it was in neither list before): a small, intended widening so the two figures cover all. Hash from CI register run 51061564061; 13 machine columns 0 failing; the only red was the stale hashes",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -25282,8 +25282,8 @@
    "owner_area": "folders",
    "owner_agent": "cb-rail",
    "file": "routes/folders-totals.js",
-   "line": 94,
-   "hash": "95710217ec720112",
+   "line": 93,
+   "hash": "9cc6cc9d94858adb",
    "does": "Task or Order track in -> we count every chit on the track once and check total equals unfiled plus each folder -> the counts per folder and whether they reconcile.",
    "errors": {
     "count": 0,
@@ -25382,7 +25382,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-14 re-sign after MNT-59 split + cleanup (api #1284, #1285; verified unchanged)",
+    "signed_off_by_date": "cb-api 2026-11-14 re-sign after MNT-59 split + cleanup (api #1284, #1285; verified unchanged) ; RE-SIGN 2026-12-22 PR#2056 head 5d4b2c6d0 (cb-api lane api-sign-2056, independent, not the builder; REPORTS-DOC-DIRECTION-1): diff read. the handler body moved to lib/reconcile-answer.reconcileAnswer (groupByFolder, treeRowsOf, segmentOf, folderLine, unfiledBills): read line by line against the old inline code, same computations, same loop guard for a parent_id cycle, same unfiled = inbox + in_bills, same key order and the same discrepancy only when a chit is unaccounted for; the lane reports identical answers on sit-au for task and order scopes. No contract, status or key change. Backward compatible",
     "lifecycle": "stable"
    },
    "status": "meets standard",
