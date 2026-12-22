@@ -9704,6 +9704,24 @@
    ]
   },
   {
+   "code": "IMPORT_RUNNING",
+   "status": "409",
+   "title": "Import still running",
+   "shopkeeper": "An import of this shop is still running. Nothing was imported.",
+   "hint": "Wait for it to finish, then send the file again.",
+   "fix": {
+    "action": "retry",
+    "label": "Send the file again"
+   },
+   "owner_area": "connect",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/books/move-in/import"
+   ],
+   "mark": "defence",
+   "mark_test": "tests/movein-import-turn-1222.test.cjs"
+  },
+  {
    "code": "INR",
    "status": "varies",
    "title": "Inr",
