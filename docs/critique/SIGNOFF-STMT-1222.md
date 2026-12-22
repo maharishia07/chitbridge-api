@@ -1,0 +1,13 @@
+# SIGNOFF-STMT-1222 — critique before build (finance, 22 Dec 2026; FW3-02 sign-off by statement, FW3-01c open items kept)
+(a) Assumptions checked against the code
+- TRUE: a month reads signed when ANY sign-off's period crosses it (public/app/cap-bank-home.js bkhCovers/bkhSignedIn); S1 (20 Oct-2 Dec) therefore signs December while S2 (5-18 Dec) is unsigned. The hub (bank-hub-next.js, bank-hub-card.js bhcRows), the chips, the Months tab and "n of m" (bkhHeldCount) all read bankHomeStateOf, so ONE change there fixes them all.
+- TRUE: "3 of 2": bkhHeldCount counts every signed month, and the api's months_due excludes the month in progress.
+- TRUE: the opening check compares with the last SIGNED row only (bank-add-page.js bkaCheckInput, cap-bank-sheet.js bkshLoggedStatements feed engine bank-statement-check.js lastBefore_ from GET /bank/log). A kept, unsigned S2 is invisible to it.
+- TRUE: kept files carry closing_minor in the table (b922) but GET /bank/statement-files does not return it (lib/bank-statement-file.js COLS, shown()).
+- TRUE: the suggestions' open invoices are copied once: cap-bank-sheet.js suggestOpts.open_items: bkbOpenItems() is evaluated when the controller is built, while its neighbours (own_accounts, card_sales) are getters; bankRun re-reads the rail after an Add but the controller keeps the old list.
+- TRUE (cause of "Still to explain A$48.00"): the books window of a kept statement is its kept period only while BANK_PAGE.keptPeriod is set; bkstOpenInReader clears it after the first read, so the re-read after Add (bankRun) widens to the calendar month (bkbLedgerWindow) and pulls in the 2 Dec bread line of S1.
+- UNKNOWN: "tabs forget the lines on reload": bhtAutoRead (FW-03, 18 Dec) already reads the newest file once. Not reproduced on a box yet; will be proved or fixed on the box.
+(b) Conflicts: none with the decided truths: Finance suggests, owner decides, nothing posts by itself; no second ledger; no posting.js change (bank-second-account lane owns it).
+(c) Simpler way: no new api "signed" field; the sign-offs and the kept files are already both on the page, so one web helper (statement-keyed) reads both. The api only adds closing_minor to the kept file it already stores.
+(d) Risks: money status (a month said Signed); the hub next-action order; "n of m" semantics change (due months only); an api key added to a shared answer (FIELDS row + contract fixture byte copy, twin landing: api first); other lane bsa-api-1222 touches lib/books*.js, not lib/bank-statement-file.js.
+(e) VERDICT: BUILD WITH CHANGES (drafted by the builder; the cb-critic verdict is in the PR body).
