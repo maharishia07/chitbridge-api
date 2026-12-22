@@ -6086,7 +6086,7 @@
     "trips": 1,
     "wire": 4,
     "screens": [
-     "books-grant-api.js 1/15",
+     "books-grant-api.js 1/16",
      "books-grant-member.js 1/5"
     ]
    },
@@ -6629,7 +6629,7 @@
     "screens": [
      "cap-bank-sheet.js 4/7",
      "cap-bank.js 4/8",
-     "cap-books.js 4/43",
+     "cap-books.js 4/44",
      "cap-entry.js 4/10",
      "cap-opening.js 4/13"
     ]
@@ -7583,7 +7583,7 @@
     "wire": 3,
     "screens": [
      "cap-bank.js 2/8",
-     "cap-books.js 2/43"
+     "cap-books.js 2/44"
     ]
    },
    "measured": {
@@ -8149,7 +8149,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 812,
-   "hash": "9c92bde0c9f7e8f8",
+   "hash": "ef7e1a5e274aa172",
    "does": "An as-at date in -> we read assets, liabilities and equity -> the balance sheet and whether it balances.",
    "errors": {
     "count": 2,
@@ -8253,7 +8253,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-ppl54) 2026-12-21 PR#2031 75cbf588b stage2 RE-SIGN (route hash moved e6bf97f429998f6e to 9c92bde0c9f7e8f8 because lib/books-bs-read.js changed; routes/books.js unchanged): diff read by hand. ONE additive key wages_owed { wages_payable_minor, super_payable_minor, payg_payable_minor } or null, picked by role from the sheet liabilities in lib/wages-owed.js (no SQL, no sum, no second reader; fail closed to null); no new route, input, status or problem() code; cost-blind reader still stopped 403 COST_BLIND before the read, and a seat without costs gets the *_minor cut by forBooksDoor as before. The answer schema is closed (additionalProperties false), so wages_owed was added to docs/contracts/api-output-shapes.json (object or null, three number-or-null keys, closed, optional) or the allowlist would have stripped it; FIELDS.md row present; additive so backward_compatible stays true. 13 of 13 columns true on the regenerated register. PRIOR: cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (lifted to lib/books-bs-read: same statements and figures, currency passed as curOf(req); the cost-blind stop, asOf choice and withEntity bound are still in the route); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; super_due is a new optional closed key in api-output-shapes (and web-api optional list), read in lib/super-due.js by ONE extra query only when super is owed (trips 2 to 3 in round-trips.budget.json, fired row; cb-speed to confirm), no second calculation (amount from wagesOwedOf, date from the engine superDue); output allowlist keeps the key; no new input, status or code stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -8263,11 +8263,11 @@
    ],
    "offline": "online-only",
    "round_trips": {
-    "trips": 2,
+    "trips": 3,
     "wire": 3,
     "screens": [
-     "books-grant-api.js 2/15",
-     "cap-books.js 2/43"
+     "books-grant-api.js 3/16",
+     "cap-books.js 3/44"
     ]
    },
    "measured": {
@@ -8537,7 +8537,7 @@
     "trips": 5,
     "wire": 3,
     "screens": [
-     "cap-books.js 5/43"
+     "cap-books.js 5/44"
     ]
    },
    "measured": {
@@ -9076,8 +9076,8 @@
     "trips": 2,
     "wire": 3,
     "screens": [
-     "books-grant-api.js 2/15",
-     "cap-books.js 2/43"
+     "books-grant-api.js 2/16",
+     "cap-books.js 2/44"
     ]
    },
    "measured": {
@@ -9350,8 +9350,8 @@
     "trips": 3,
     "wire": 3,
     "screens": [
-     "books-grant-api.js 3/15",
-     "cap-books.js 3/43",
+     "books-grant-api.js 3/16",
+     "cap-books.js 3/44",
      "cap-finance-pay.js 3/5",
      "cap-finance.js 3/4"
     ]
@@ -10291,7 +10291,7 @@
     "screens": [
      "accounts.html 2/16",
      "app.html 2/109",
-     "cap-books.js 2/43",
+     "cap-books.js 2/44",
      "cap-move-in.js 2/5",
      "crm.html 2/2",
      "index.html 2/2"
@@ -10439,9 +10439,9 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "books-grant-api.js 1/15",
+     "books-grant-api.js 1/16",
      "cap-bank.js 1/8",
-     "cap-books.js 1/43",
+     "cap-books.js 1/44",
      "cap-period.js 1/69"
     ]
    },
@@ -11352,7 +11352,7 @@
     "trips": 2,
     "wire": 3,
     "screens": [
-     "cap-books.js 2/43"
+     "cap-books.js 2/44"
     ]
    },
    "measured": {
@@ -11486,7 +11486,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-books.js 1/43"
+     "cap-books.js 1/44"
     ]
    },
    "measured": {
@@ -11882,7 +11882,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-books.js 1/43"
+     "cap-books.js 1/44"
     ]
    },
    "measured": {
@@ -12161,8 +12161,8 @@
     "trips": 2,
     "wire": 3,
     "screens": [
-     "books-grant-api.js 2/15",
-     "cap-books.js 2/43",
+     "books-grant-api.js 2/16",
+     "cap-books.js 2/44",
      "cap-period.js 2/69"
     ]
    },
@@ -12300,8 +12300,8 @@
     "trips": 2,
     "wire": 3,
     "screens": [
-     "books-grant-api.js 2/15",
-     "cap-books.js 2/43"
+     "books-grant-api.js 2/16",
+     "cap-books.js 2/44"
     ]
    },
    "measured": {
@@ -13245,8 +13245,8 @@
     "trips": 2,
     "wire": 24,
     "screens": [
-     "books-grant-api.js 2/15",
-     "cap-books.js 2/43"
+     "books-grant-api.js 2/16",
+     "cap-books.js 2/44"
     ]
    },
    "measured": {
@@ -15588,7 +15588,7 @@
      "app.html 1/109",
      "authority-forms.html 1/30",
      "cap-admin.js 1/120",
-     "cap-books.js 1/43",
+     "cap-books.js 1/44",
      "cap-chit2.js 1/15",
      "cap-crm-chits.js 1/3",
      "cap-crm-record.js 1/8",
@@ -20534,7 +20534,7 @@
     "trips": 1,
     "wire": 14,
     "screens": [
-     "cap-books.js 1/43",
+     "cap-books.js 1/44",
      "cap-crm-groups-window.js 1/5",
      "cap-crm-record.js 1/8"
     ]
@@ -32929,7 +32929,7 @@
     "wire": 1,
     "screens": [
      "app.html 1/109",
-     "cap-books.js 1/43",
+     "cap-books.js 1/44",
      "cap-employees.js 1/5",
      "cap-tasks.js 1/7",
      "employees.html 1/1",
@@ -45985,7 +45985,7 @@
     "wire": 0,
     "screens": [
      "app.html 0/109",
-     "cap-books.js 0/43",
+     "cap-books.js 0/44",
      "cap-crm-record.js 0/8"
     ]
    },
@@ -46125,7 +46125,7 @@
     "wire": 0,
     "screens": [
      "app.html 0/109",
-     "cap-books.js 0/43",
+     "cap-books.js 0/44",
      "cap-crm-record.js 0/8",
      "cap-suppliers.js 0/5",
      "core.js 0/57"
@@ -49648,7 +49648,7 @@
     "wire": 3,
     "screens": [
      "cap-bank-sheet.js 1/7",
-     "cap-books.js 1/43",
+     "cap-books.js 1/44",
      "cap-entry.js 1/10"
     ]
    },
@@ -51851,7 +51851,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-books.js 1/43"
+     "cap-books.js 1/44"
     ]
    },
    "measured": {
@@ -52807,7 +52807,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-books.js 1/43"
+     "cap-books.js 1/44"
     ]
    },
    "measured": {
@@ -52962,7 +52962,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1614,
-   "hash": "3b87d025e73c7e98",
+   "hash": "aa43caf420e4df83",
    "does": "A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).",
    "errors": {
     "count": 3,
@@ -53069,7 +53069,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1219) 2026-12-19 PR#1974 stage2 re-sign: diff origin/develop...HEAD read (lib/books-bank-sale.js new, lib/books-contract.js EVENT_BODY gains sale_kind, lib/books-manual.js BUILD.bank_customer_sale, lib/books-bank-return.js rowOf/customerOf widened with default words unchanged, lib/offrail-itc.js TYPED_OUTPUT, lib/typed-sales.js KINDS, docs/ERROR-CODES.md SALE_NEEDS_KIND, API-CHANGELOG additive line); hash moved 7032e92d57ebab2d -> b29cfebed4c4858a (regenerated locally with tools/api-register.cjs; generated files not committed); additive only: one new optional body key sale_kind in the closed input schema (strict_input holds, unknown keys still refused), one new kind value on the same route, no field removed or renamed, existing kinds and the refund door unchanged in behaviour; every refusal of the new kind goes through refuse()/askQuestion() in words (no raw text), SALE_NEEDS_KIND registered 422 with its shopkeeper sentence and fix-field action; money write keeps client_ref required (asked in words when absent) so a second tap cannot double-post; foreign party answers the same words as a stranger (no existence leak); same status set 401/403/404/409/422/500; 13/13 columns true; raw-error-text 0. Business rules (sale_bill paid by bank, India tax split, typed-sales counting only with an invoice number) are cb-finance/cb-accounting/cb-country decisions, not signed here. ; RE-SIGN 2026-12-21 PR#2034 head fcd59f252 (cb-api lane api-sign-2034, independent, not the builder; PPL-54 part 2): diff read. New kind staff_payment on the existing door: EVENT_BODY gains pays and part (strict input still closed; BUILD.staff_payment validates pays in net_wages|super and part boolean, fail closed, asking in words via askQuestion); the journal is built by lib/books-staff-payment and judged INSIDE the posting transaction (opts.before, lock per payable, owedAt as GET /bs wages_owed) so a replay is answered first. Refusals ride the books contract rule STAFF_PAYMENT_* to 409 with owed_minor (and needs part_payment for NEEDS_PART) through coded()/problem(); 409 is already a declared status of this operation; 4 codes registered in error-codes.json and ERROR-CODES.md with a shopkeeper sentence, hint, fix and owner people; FIELDS row for pays, part and owed_minor. No new route, status or media type; other kinds unchanged (beforeOf keeps the refund cap path as it was). 13 machine columns pass on the CI register at this head (the only fail was this stale hash). Round-trips: row unchanged at 1 trip (the owed read and the lock run on the posting transaction's handle, not a separate request trip). Note for people: the gate guards this door only, a plain journal can still post to those ledgers",
+    "signed_off_by_date": "cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; kind staff_payment now accepts pays=payg (+fy, period) as the BAS door own tax_payment; body keys unchanged (fy, period, part already in EVENT_BODY), refusals still 409 with registered codes, replay of a stored PAYG payment no longer a false conflict (storedPayment), GST overpay check reads tax heads only; PAYG part payment allowed without part:true is documented in the lib header; business rules signed by cb-accounting stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55405,7 +55405,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-books.js 1/43"
+     "cap-books.js 1/44"
     ]
    },
    "measured": {
@@ -55541,7 +55541,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-books.js 1/43"
+     "cap-books.js 1/44"
     ]
    },
    "measured": {
@@ -55680,7 +55680,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-books.js 1/43"
+     "cap-books.js 1/44"
     ]
    },
    "measured": {
@@ -55962,7 +55962,7 @@
     "wire": 3,
     "screens": [
      "cap-bank-post.js 1/2",
-     "cap-books.js 1/43"
+     "cap-books.js 1/44"
     ]
    },
    "measured": {
@@ -56370,7 +56370,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-books.js 1/43",
+     "cap-books.js 1/44",
      "cap-finance-pay.js 1/5"
     ]
    },
@@ -56651,7 +56651,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1604,
-   "hash": "7149e8267c13ac96",
+   "hash": "4ea486e624fd34b2",
    "does": "A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.",
    "errors": {
     "count": 2,
@@ -56757,7 +56757,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1219) 2026-12-19 PR#1974 stage2 re-sign: diff origin/develop...HEAD read (lib/books-bank-sale.js new, lib/books-contract.js EVENT_BODY gains sale_kind, lib/books-manual.js BUILD.bank_customer_sale, lib/books-bank-return.js rowOf/customerOf widened with default words unchanged, lib/offrail-itc.js TYPED_OUTPUT, lib/typed-sales.js KINDS, docs/ERROR-CODES.md SALE_NEEDS_KIND, API-CHANGELOG additive line); hash moved e7f1f2eb517354be -> 2609f35620fb3706 (regenerated locally with tools/api-register.cjs; generated files not committed); additive only: one new optional body key sale_kind in the closed input schema (strict_input holds, unknown keys still refused), one new kind value on the same route, no field removed or renamed, existing kinds and the refund door unchanged in behaviour; every refusal of the new kind goes through refuse()/askQuestion() in words (no raw text), SALE_NEEDS_KIND registered 422 with its shopkeeper sentence and fix-field action; money write keeps client_ref required (asked in words when absent) so a second tap cannot double-post; foreign party answers the same words as a stranger (no existence leak); same status set 401/403/404/409/422/500; 13/13 columns true; raw-error-text 0. Business rules (sale_bill paid by bank, India tax split, typed-sales counting only with an invoice number) are cb-finance/cb-accounting/cb-country decisions, not signed here. ; RE-SIGN 2026-12-21 PR#2034 head fcd59f252 (cb-api lane api-sign-2034, independent): hash moved only because the shared EVENT_BODY gained pays and part and BUILD gained staff_payment; same diff read as POST /events. Preview builds the journal and does not run the owed gate (that runs at post time), so a preview of an over-owed staff payment can look fine and be refused 409 on post; accepted, as the gate is the poster's. Backward compatible ; RE-SIGN 2026-12-21 PR#2035 head 7dd74d09c (cb-api lane api-sign-2035, independent, not the builder; PPL-54c): diff read. ONE additive OPTIONAL key owed_minor (integer or null; absent unless a staff_payment refusal carries it) added to the preview answer: routes/books.js passes out.owed_minor, closed in api-output-shapes.json, listed optional in web-api.json, FIELDS row. The preview now runs the SAME judgement as the post: books-staff-payment.checkOwed is the one function, beforePost (with the lock) and previewGate (read-only, no lock, not for a replay) both call it; the refusal reuses the existing STAFF_PAYMENT_* codes and words through the preview refusals list (ok false, code, needs), so no new code, no new status. The read is one extra withEntity trip only for a staff_payment preview; other previews unchanged. A passing preview is not a promise (the post judges again under its lock). 13 machine columns pass on the CI register at this head; the only fail was this stale hash",
+    "signed_off_by_date": "cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; same composed event as /events via previewGate (no write); pays=payg, fy, period are existing body keys; same codes and statuses; no new answer key stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -81550,7 +81550,7 @@
     "screens": [
      "app.html 0/109",
      "cap-bank-post.js 0/2",
-     "cap-books.js 0/43",
+     "cap-books.js 0/44",
      "cap-crm-record.js 0/8",
      "cap-crm.js 0/9",
      "cap-suppliers.js 0/5"
@@ -94358,7 +94358,7 @@
      "cap-assist.js 0/2",
      "cap-bank-sheet.js 0/7",
      "cap-bank-statements.js 0/20",
-     "cap-books.js 0/43",
+     "cap-books.js 0/44",
      "cap-catalogue.js 0/13",
      "cap-compare.js 0/6",
      "cap-country.js 0/14",
@@ -94523,7 +94523,7 @@
     "trips": 1,
     "wire": 4,
     "screens": [
-     "cap-books.js 1/43",
+     "cap-books.js 1/44",
      "chit-sheet.js 1/2"
     ]
    },
