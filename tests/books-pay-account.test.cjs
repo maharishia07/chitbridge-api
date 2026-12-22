@@ -12,7 +12,8 @@
  * MUTATION  drop `account: payment.account_code` from paymentEvent, or the account_code term of journalOf, and the source checks fail; read first.account_code as always-equal in sameAccount and the replay checks fail.
  */
 'use strict';
-const assert = require('assert');
+let checks = 0;
+const assert = new Proxy(require('assert'), { get: (target, key) => (typeof target[key] === 'function' ? (...given) => { checks++; return target[key](...given); } : target[key]) }); /* every assertion counts: the guard runner reads the last "<n> checks" */
 const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
@@ -56,5 +57,5 @@ const refused = async (payment, code) => { try { await P.settledIn({}, 'e', paym
   assert.ok(src('lib/books-store.js').includes('created_by${named.column}'), 'insertPayment writes the column only when one is named');
   assert.ok(/settledIn\(handle, entity, payment\)/.test(src('lib/books.js')), 'recordPayment checks the account before it writes');
   assert.ok(/sameAccount\(handle, entity, sent, first\)/.test(src('lib/books-event-guard.js')), 'the replay compare reads the account');
-  console.log('books-pay-account: ok');
+  console.log('books-pay-account: ' + checks + ' checks');
 })().catch((e) => { console.error(e); process.exitCode = 1; });
