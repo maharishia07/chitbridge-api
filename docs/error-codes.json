@@ -931,6 +931,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -2257,6 +2258,7 @@
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/accruals",
@@ -2289,6 +2291,8 @@
     "POST /api/books/parties/:id/dispute",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -2939,6 +2943,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -3171,6 +3176,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -3335,6 +3341,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -3991,6 +3998,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -4276,6 +4284,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -4440,6 +4449,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -6367,6 +6377,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -6437,6 +6448,22 @@
    "since": "2026-11-17",
    "raised_by": [
     "PUT /api/governance/country-setup"
+   ]
+  },
+  {
+   "code": "COUNT_INVALID",
+   "status": "400",
+   "title": "Line count not usable",
+   "shopkeeper": "The number of lines still to answer must be a whole number from 0 to 100000, so nothing was saved.",
+   "hint": "Check the count and send it again.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/books/bank/statement-files/:id/count"
    ]
   },
   {
@@ -7584,6 +7611,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -8694,7 +8722,8 @@
    "owner_area": "books",
    "since": "2026-11-17",
    "raised_by": [
-    "GET /api/books/bank/statement-files/:id/file"
+    "GET /api/books/bank/statement-files/:id/file",
+    "POST /api/books/bank/statement-files/:id/count"
    ],
    "mark": "api-only"
   },
@@ -10457,6 +10486,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -11634,6 +11664,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -12533,6 +12564,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -13857,6 +13889,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -14483,6 +14516,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -14638,6 +14672,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -14849,6 +14884,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -15560,6 +15596,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -16184,6 +16221,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -18835,6 +18873,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -19273,6 +19312,22 @@
    ]
   },
   {
+   "code": "STATEMENT_NOT_READY",
+   "status": "503",
+   "title": "Statement count not stored yet",
+   "shopkeeper": "The database update that keeps the count of lines to answer has not been run yet. Nothing was saved.",
+   "hint": "Ask the owner of the service to run the update, then try again.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/books/bank/statement-files/:id/count"
+   ]
+  },
+  {
    "code": "STATEMENT_TIMEOUT",
    "status": "503",
    "title": "Took too long",
@@ -19669,6 +19724,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -21180,6 +21236,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",

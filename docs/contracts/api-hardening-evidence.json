@@ -1808,6 +1808,9 @@
   "POST /api/books/money-check/resolve": {
    "strict_input": true
   },
+  "POST /api/books/bank/statement-files/:id/count": {
+   "strict_input": true
+  },
   "POST /api/books/evidence": {
    "strict_input": true
   },

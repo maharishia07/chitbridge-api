@@ -2,22 +2,22 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 735,
+  "routes": 736,
   "no_does": 3,
   "not_started": 0,
   "partial": 0,
-  "meets": 735,
+  "meets": 736,
   "columns": {
    "strict_input": {
-    "applies": 381,
+    "applies": 382,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 735,
+    "applies": 736,
     "failing": 0
    },
    "foreign_id_404": {
-    "applies": 225,
+    "applies": 226,
     "failing": 0
    },
    "idempotent_money_write": {
@@ -29,13 +29,13 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 735,
+    "applies": 736,
     "failing": 0
    }
   },
   "reported": {
    "bfla_role_check": {
-    "applies": 90,
+    "applies": 91,
     "failing": 0
    },
    "parameterised_query": {
@@ -43,32 +43,32 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 735,
-    "failing": 540
+    "applies": 736,
+    "failing": 541
    },
    "role_matrix": {
-    "applies": 735,
-    "failing": 670
+    "applies": 736,
+    "failing": 671
    },
    "junk_fuzz": {
-    "applies": 735,
-    "failing": 94
+    "applies": 736,
+    "failing": 95
    },
    "resource_cap": {
-    "applies": 735,
+    "applies": 736,
     "failing": 0
    },
    "audit_logged": {
-    "applies": 429,
-    "failing": 371
+    "applies": 430,
+    "failing": 372
    },
    "stale_write_refused": {
     "applies": 67,
     "failing": 66
    },
    "documented_example": {
-    "applies": 735,
-    "failing": 733
+    "applies": 736,
+    "failing": 734
    },
    "paged_read": {
     "applies": 83,
@@ -7733,7 +7733,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1253,
-   "hash": "679844dead3b26e9",
+   "hash": "de5df6eefa334bc2",
    "does": "A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.",
    "errors": {
     "count": 3,
@@ -7753,6 +7753,9 @@
     ]
    },
    "reads": [
+    "bank_statement_file",
+    "journal_entry",
+    "journal_line",
     "ledger_account"
    ],
    "writes": [],
@@ -7845,7 +7848,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0. ; RE-SIGN 2026-12-22 PR#2050 head 1276009f5 (cb-api lane api-sign-2050, independent, not the builder; FW3-02): diff read. ONE additive OPTIONAL key closing_minor (integer or null; absent before migration b922) on each kept file of the LIST read, added by lib/bank-statement-file.shown from the row, the column appended to the two SELECTs only when bank_statement_file.closing_minor exists (schema.hasColumn, so a shop before b922 never errors); listed in the closed item of api-output-shapes (an open-typed property of a closed object), FIELDS row; the bigint is read through Number, beside the existing currency (CUR-1). No new status, code or input. output_allowlist: the evidence is the area recordings already on develop (basis recordings, unchanged by this PR) plus a listed key can only widen what the closed shape accepts; the CI lines \"the generator saw: not reached: answered 404\" are the standing override notices (the generator world has no kept file, the area world is the stronger test), not failures: failing per column reads 0 on every hardening column on CI run 51001147442. Hash from that register. Backward compatible",
+    "signed_off_by_date": "cb-api 2026-12-23 PR#2065 RE-SIGN (hash 679844dead3b26e9 -> de5df6eefa334bc2; independent review, not the builder; area books, Bank page owner cb-finance): read statementFilesRead in routes/books.js (accounts now pass through bankStatementFile.withStarts: one extra read in the same handle; starts_on = the earlier of the first non-opening entry and the first kept statement, null when none) and lib/bank-statement-file.js (openLinesTerm: newest count per file; the key open_lines appears only after b963, so the answer is unchanged before the migration); both keys additive and optional in the closed answer schema (api-output-shapes.json accounts[].starts_on string|null, files[].open_lines integer|null); input, statuses, codes, error shape unchanged; 13 machine columns true on the regenerated register in the working tree; cost: +1 query (withStarts) on a hand-counted budget row of 5, round-trips-all in CI must confirm. | prior: cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0. ; RE-SIGN 2026-12-22 PR#2050 head 1276009f5 (cb-api lane api-sign-2050, independent, not the builder; FW3-02): diff read. ONE additive OPTIONAL key closing_minor (integer or null; absent before migration b922) on each kept file of the LIST read, added by lib/bank-statement-file.shown from the row, the column appended to the two SELECTs only when bank_statement_file.closing_minor exists (schema.hasColumn, so a shop before b922 never errors); listed in the closed item of api-output-shapes (an open-typed property of a closed object), FIELDS row; the bigint is read through Number, beside the existing currency (CUR-1). No new status, code or input. output_allowlist: the evidence is the area recordings already on develop (basis recordings, unchanged by this PR) plus a listed key can only widen what the closed shape accepts; the CI lines \"the generator saw: not reached: answered 404\" are the standing override notices (the generator world has no kept file, the area world is the stronger test), not failures: failing per column reads 0 on every hardening column on CI run 51001147442. Hash from that register. Backward compatible",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -13091,7 +13094,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 5c4e5d12f stage2 re-sign: diff read; hash parts dumped at base and head: only op moved (X-Books-For/X-Books-Role header parameters); the chain is now identical to develop, because lib/contract-kit.js readsInput (path, query, requestBody) gives a header-only read no validator and routes/books.js:61 uses it; 13/13 columns true incl. status_codes; raw-error-text 0. RE-SIGN 2026-12-18 PR#1958 68c228a1f: GET /todo gains the optional query count (bounds.oneOf [1], so any other value is refused by the schema check), and with count=1 answers { rows: integer, nothing_waiting: boolean } instead of the list (output oneOf array | object, both closed/typed in the contract row); the SAME todo() call and seat rule as the list (todoRowsFor: bookkeeper seat id = req.identity.identity_id, the same value byOf gave; isOwner), the list path is byte for byte as before and still goes through forBooksDoor, the count carries no money so it skips the blind cut; gates auth, noKey, on and the ANY_ADVISER_READS seats unchanged. Trip budget: same route key, no new row, the count runs the same 9-trip todo() read (the saving is on Home, whose card dropped that read); decision recorded here. FIELDS.md rows written (facts/accounts todo, todo?count=1); API-CHANGELOG lines present; 13 of 13 columns true, register 725 of 725 after this note. RE-SIGN 2026-12-19 PR#1968 e6b7b30b8 (FW2-03): hash unchanged; the list gains a kind customers_late as its FIRST row (items party_id, name, overdue_minor, balance_minor, currency, due, days_late; count = late customers), from books-dues.lateOfCustomers (the Dues page's own needs.customer, lateFromRows over one dues read, nothing re-added in the To do); absent when nothing is late, when the shop has the ledger off, or for a seat that may not read money (seat-cut noMoney) and when the read fails (logged, the list still answers); the output is an open array so no schema entry moves; FIELDS.md and API-CHANGELOG written. One extra transaction: lateDuesFor opens its own withEntity, so the To do read is 10 transactions not the budgeted 9 and ?count=1 shares it (unmeasured; the budget row says 9 from sit-grund: the lane must re-measure on a box and raise it, I did not change the file); no other key, gate or status changed.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 5c4e5d12f stage2 re-sign: diff read; hash parts dumped at base and head: only op moved (X-Books-For/X-Books-Role header parameters); the chain is now identical to develop, because lib/contract-kit.js readsInput (path, query, requestBody) gives a header-only read no validator and routes/books.js:61 uses it; 13/13 columns true incl. status_codes; raw-error-text 0. RE-SIGN 2026-12-18 PR#1958 68c228a1f: GET /todo gains the optional query count (bounds.oneOf [1], so any other value is refused by the schema check), and with count=1 answers { rows: integer, nothing_waiting: boolean } instead of the list (output oneOf array | object, both closed/typed in the contract row); the SAME todo() call and seat rule as the list (todoRowsFor: bookkeeper seat id = req.identity.identity_id, the same value byOf gave; isOwner), the list path is byte for byte as before and still goes through forBooksDoor, the count carries no money so it skips the blind cut; gates auth, noKey, on and the ANY_ADVISER_READS seats unchanged. Trip budget: same route key, no new row, the count runs the same 9-trip todo() read (the saving is on Home, whose card dropped that read); decision recorded here. FIELDS.md rows written (facts/accounts todo, todo?count=1); API-CHANGELOG lines present; 13 of 13 columns true, register 725 of 725 after this note. RE-SIGN 2026-12-19 PR#1968 e6b7b30b8 (FW2-03): hash unchanged; the list gains a kind customers_late as its FIRST row (items party_id, name, overdue_minor, balance_minor, currency, due, days_late; count = late customers), from books-dues.lateOfCustomers (the Dues page's own needs.customer, lateFromRows over one dues read, nothing re-added in the To do); absent when nothing is late, when the shop has the ledger off, or for a seat that may not read money (seat-cut noMoney) and when the read fails (logged, the list still answers); the output is an open array so no schema entry moves; FIELDS.md and API-CHANGELOG written. One extra transaction: lateDuesFor opens its own withEntity, so the To do read is 10 transactions not the budgeted 9 and ?count=1 shares it (unmeasured; the budget row says 9 from sit-grund: the lane must re-measure on a box and raise it, I did not change the file); no other key, gate or status changed. ; AFTER-THE-FACT READ 2026-12-23 PR#2066 (FW4-07, merged 722acdab0; cb-api lane api-sign-2066, independent, not the builder): the diff passes the request through todo() and readTodoFacts() to evidenceCounts so open auditor queries are counted as Home and the Day book count them; routes/books.js is untouched, so the route hash did not move and no re-sign was forced. Response shape unchanged (the evidence row already existed; open_queries was null before, now a count), no new status, code or input; one extra marks read inside the same transaction handle. Register on develop run 51140560045: this route meets standard, 13 of 13 machine columns true, 0 of 735 not meeting, 0 stale sign-offs, trips_budgeted passes (row at 9 trips, live-measured 8 cold before; a live re-measure on sit-grund is the owner's of the speed area to confirm the +1 still fits). Source guard: tests/one-figure-daybook-one-reader.test.cjs",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -51298,6 +51301,147 @@
    }
   },
   {
+   "key": "POST /api/books/bank/statement-files/:id/count",
+   "method": "POST",
+   "path": "/api/books/bank/statement-files/:id/count",
+   "owner_area": "books-statement-count",
+   "owner_agent": "cb-finance",
+   "file": "routes/books-statement-count.js",
+   "line": 23,
+   "hash": "e60f521a40cc0802",
+   "does": "A kept statement's id and how many of its lines still need an answer in -> we keep the count against the file (newest wins) -> the id and the count.",
+   "errors": {
+    "count": 3,
+    "statuses": [
+     400,
+     401,
+     403,
+     404,
+     409,
+     422,
+     500,
+     503
+    ],
+    "codes": [
+     "NOT_FOUND",
+     "OWNER_ONLY",
+     "SIGN_IN_FOR_LEDGER"
+    ]
+   },
+   "reads": [
+    "bank_statement_file"
+   ],
+   "writes": [
+    "bank_statement_file_event"
+   ],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    404,
+    409,
+    422,
+    500,
+    503
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": true,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "action"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-23 PR#2065 (new route, independent review, not the builder; area books/finance, route file routes/books-statement-count.js): read the route, lib/bank-statement-file.noteLines, the contract row and migration b963. Gates noKey, editor, bankWriter (owner, in-house accountant, adviser under a live grant; door confirmed by cb-accounting), on; body {open_lines} required, whole number 0 to 100000 else 400 COUNT_INVALID; unknown or another shop's id answers 404 NOT_FOUND (one answer, entity-scoped read); before b963 a registered 503 STATEMENT_NOT_READY and nothing saved; insert-only event row, the newest count wins, stamp from the session never the body; answer {id, open_lines} closed in api-output-shapes.json; codes COUNT_INVALID and STATEMENT_NOT_READY registered with shopkeeper sentences; no legacy body; round-trips budget line 7 (hand count); 13 of 13 machine columns true in CI api-standard run 51142057483 (head 1ca3afca5: 735 of 736 meeting, the one line left was this missing sign-off; strict_input 0/382, output_allowlist 0/736, foreign_id_404 0/226, trips_budgeted 0/736 failing). Business rule (what counts as a line still to answer) belongs to cb-finance.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 7,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "POST /api/books/bank/statements",
    "method": "POST",
    "path": "/api/books/bank/statements",
@@ -53197,7 +53341,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; kind staff_payment now accepts pays=payg (+fy, period) as the BAS door own tax_payment; body keys unchanged (fy, period, part already in EVENT_BODY), refusals still 409 with registered codes, replay of a stored PAYG payment no longer a false conflict (storedPayment), GST overpay check reads tax heads only; PAYG part payment allowed without part:true is documented in the lib header; business rules signed by cb-accounting stage2",
+    "signed_off_by_date": "cb-api 2026-12-23 PR#2065 RE-SIGN (hash aa43caf420e4df83 unchanged, lib-only; independent review, not the builder; area books, behaviour owner cb-finance): lib/books-manual.js endOf and lib/books-pay-account.js endOf/ledgerEnd: paid_from (expense) and into (other_income, bank_sale) take a pack mode as before, else the code of a cash or bank ledger of the shop through the same mustFit as a payment account (active, not a group, cash or bank, same currency), refused in words with BANK_ACCOUNT_INVALID (422, registered) or the pack-mode question; no new key, status or code on the route; 13 machine columns true on the regenerated register. | prior: cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; kind staff_payment now accepts pays=payg (+fy, period) as the BAS door own tax_payment; body keys unchanged (fy, period, part already in EVENT_BODY), refusals still 409 with registered codes, replay of a stored PAYG payment no longer a false conflict (storedPayment), GST overpay check reads tax heads only; PAYG part payment allowed without part:true is documented in the lib header; business rules signed by cb-accounting stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
