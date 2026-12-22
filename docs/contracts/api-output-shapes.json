@@ -55794,6 +55794,149 @@
           "label": "Penalty rates"
         }
       }
+    },
+    "POST /api/people/pay-calc": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "pay_date",
+          "lines",
+          "totals"
+        ],
+        "properties": {
+          "pay_date": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "person_id"
+              ],
+              "properties": {
+                "person_id": {
+                  "type": "string"
+                },
+                "scale": {
+                  "type": "number"
+                },
+                "earned_minor": {
+                  "type": "number"
+                },
+                "overtime_minor": {
+                  "type": "number"
+                },
+                "sacrifice_minor": {
+                  "type": "number"
+                },
+                "qualifying_minor": {
+                  "type": "number"
+                },
+                "gross_minor": {
+                  "type": "number"
+                },
+                "withheld_minor": {
+                  "type": "number"
+                },
+                "super_minor": {
+                  "type": "number"
+                },
+                "net_minor": {
+                  "type": "number"
+                },
+                "split": {},
+                "typed_not_checked": {},
+                "refused": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "reason"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "totals": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "by_currency"
+            ],
+            "properties": {
+              "by_currency": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "currency",
+                    "n",
+                    "gross_minor",
+                    "withheld_minor",
+                    "super_minor",
+                    "net_minor"
+                  ],
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "n": {
+                      "type": "number"
+                    },
+                    "gross_minor": {
+                      "type": "number"
+                    },
+                    "withheld_minor": {
+                      "type": "number"
+                    },
+                    "super_minor": {
+                      "type": "number"
+                    },
+                    "net_minor": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/pay-calc",
+        "body": {
+          "pay_date": "2026-07-17",
+          "extra_pay_period": false,
+          "lines": [
+            {
+              "person_id": "66666666-6666-4666-8666-000000000009"
+            }
+          ]
+        }
+      }
     }
   },
   "listed": {
