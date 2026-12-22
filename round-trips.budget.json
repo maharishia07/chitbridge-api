@@ -6134,6 +6134,51 @@
       "registered_only": true,
       "basis": "live from sit-in 2026-12-22 (b957/b958 run, the box register row set live by hand and put back, X-DB-Trips): 3 warm = the shop flags, the books setting, ONE read of the people proved and their pay rows (two statements); cold adds the one table probe (schema.hasTables, cached after a yes) = 4; the door shut costs 1 warm (the flags alone, no person read)",
       "shape": "constant in the people sent: 3 trips at 1, 10 and 50 people in the run (cap 200); a person of another shop answers 404 after the same 3"
+    },
+    "GET /api/people/attendance/week": {
+      "file": "people-attendance.js",
+      "trips": 2,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from sit-in 2026-12-22 (b961/b962 run, shop trace on, X-DB-Trips, owner token naming the person = the dearer gate path): 1 warm (one readBatch); cold adds the one table probe = 2"
+    },
+    "POST /api/people/attendance/record": {
+      "file": "people-attendance.js",
+      "trips": 4,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from sit-in 2026-12-22 (b961/b962 run, shop trace on, X-DB-Trips, owner token naming the person = the dearer gate path): 3 warm; cold adds the table probe = 4"
+    },
+    "POST /api/people/attendance/cancel": {
+      "file": "people-attendance.js",
+      "trips": 4,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from sit-in 2026-12-22 (b961/b962 run, shop trace on, X-DB-Trips, owner token naming the person = the dearer gate path): 3 warm; cold adds the table probe = 4"
+    },
+    "POST /api/people/attendance/approve": {
+      "file": "people-attendance.js",
+      "trips": 4,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from sit-in 2026-12-22 (b961/b962 run, shop trace on, X-DB-Trips, owner token naming the person = the dearer gate path): 3 warm; cold adds the table probe = 4"
+    },
+    "POST /api/people/attendance/reopen": {
+      "file": "people-attendance.js",
+      "trips": 4,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from sit-in 2026-12-22 (b961/b962 run, shop trace on, X-DB-Trips, owner token naming the person = the dearer gate path): 3 warm; cold adds the table probe = 4"
     }
   }
 }
