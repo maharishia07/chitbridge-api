@@ -17,7 +17,8 @@
 -- CHECK (read-only, every row must read ok = true):
 --    SELECT 'journal_entry.source_posted_at exists, nullable, no default' AS what, (SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'journal_entry' AND column_name = 'source_posted_at' AND is_nullable = 'YES' AND column_default IS NULL AND data_type = 'timestamp without time zone') = 1 AS ok
 --    UNION ALL SELECT 'fiscal_period.lodged_on exists, nullable, no default', (SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'fiscal_period' AND column_name = 'lodged_on' AND is_nullable = 'YES' AND column_default IS NULL AND data_type = 'date') = 1
---    UNION ALL SELECT 'RLS still forced on both', (SELECT count(*) FROM pg_class WHERE relname IN ('journal_entry', 'fiscal_period') AND relrowsecurity AND relforcerowsecurity) = 2;
+--    UNION ALL SELECT 'RLS still forced on both', (SELECT count(*) FROM pg_class WHERE relname IN ('journal_entry', 'fiscal_period') AND relrowsecurity AND relforcerowsecurity) = 2
+--    UNION ALL SELECT 'cb_app has no DELETE on either table', NOT has_table_privilege('cb_app', 'public.journal_entry', 'DELETE') AND NOT has_table_privilege('cb_app', 'public.fiscal_period', 'DELETE');
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 ALTER TABLE journal_entry ADD COLUMN IF NOT EXISTS source_posted_at timestamp without time zone;

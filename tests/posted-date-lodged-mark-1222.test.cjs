@@ -40,6 +40,24 @@ const QB = ['Transaction date', 'Transaction type', 'Name', 'Account Name', 'Deb
       withIt = fieldsOf(XERO);
     XERO.slice(0, 6).forEach((header) => assert.strictEqual(withIt[header], without[header], header));
   });
+  await t('a file with ONLY Posted Date and no Date never reads the posted day as the journal date: date stays missing and the door asks for it', () => {
+    const answer = MI.guess('general_ledger', ['Posted Date', 'Journal ID', 'Account Code', 'Account', 'Debit', 'Credit']);
+    assert.ok(answer.missing.includes('date'), 'date must be reported missing');
+    assert.ok(!answer.guess.some((item) => item.field === 'date'), 'no column may be guessed as the journal date');
+    assert.strictEqual(answer.ready, false);
+  });
+  await t('"Posting date" alone is still the journal date (unchanged), and a header with both reads each once', () => {
+    assert.strictEqual(fieldsOf(['Posting date', 'Account', 'Debit', 'Credit'])['Posting date'], 'date');
+    const both = fieldsOf(['Date', 'Posted Date', 'Account', 'Debit', 'Credit']);
+    assert.deepStrictEqual([both['Date'], both['Posted Date']], ['date', 'posted']);
+  });
+  await t('every QuickBooks header maps exactly as the pre-change map (date, type, name, account, debit, credit, journal)', () => {
+    const map = fieldsOf(QB);
+    assert.deepStrictEqual([map['Transaction date'], map['Account Name'], map['Debit'], map['Credit'], map['Journal number']], ['date', 'account', 'debit', 'credit', 'journal']);
+    assert.ok(!Object.values(map).includes('posted'));
+    const withJournalDate = fieldsOf(QB.concat(['Journal date']));
+    assert.ok(!Object.values(withJournalDate).includes('posted'), 'QuickBooks Journal date is not a posted date');
+  });
   await t('QuickBooks headers map nothing to posted (its journal export has no such column)', () => {
     assert.ok(!Object.values(fieldsOf(QB)).includes('posted'));
   });
