@@ -18,12 +18,20 @@ const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
 let ready = true;
+/* the chart as the store returns it: group 1400 (id g-bank) holds bank A (role bank) and the owner's ledgers; 1000 is a cash ledger in its own group g-cash; 4000 Sales, 1200 Debtors, 2900 Suspense, 6100 an expense */
 const accounts = [
-  { code: '1500', role: 'bank', is_group: false, active: true, currency: null },
-  { code: '1510', role: null, is_group: false, active: true, currency: 'AUD' },
-  { code: '1400', role: null, is_group: true, active: true, currency: null },
-  { code: '1520', role: null, is_group: false, active: false, currency: null },
-  { code: '1530', role: null, is_group: false, active: true, currency: 'USD' }
+  { code: '1400', account_id: 'g-bank', parent_id: null, role: null, is_group: true, active: true, currency: null },
+  { code: '1500', account_id: 'a', parent_id: 'g-bank', role: 'bank', is_group: false, active: true, currency: null },
+  { code: '1510', account_id: 'b', parent_id: 'g-bank', role: null, is_group: false, active: true, currency: 'AUD' },
+  { code: '1520', account_id: 'c', parent_id: 'g-bank', role: null, is_group: false, active: false, currency: null },
+  { code: '1530', account_id: 'd', parent_id: 'g-bank', role: null, is_group: false, active: true, currency: 'USD' },
+  { code: '1000', account_id: 'e', parent_id: 'g-cash', role: 'cash', is_group: false, active: true, currency: null },
+  { code: '1010', account_id: 'f', parent_id: 'g-cash', role: null, is_group: false, active: true, currency: null },
+  { code: '4000', account_id: 'g', parent_id: 'g-sales', role: 'sales', is_group: false, active: true, currency: null },
+  { code: '1200', account_id: 'h', parent_id: 'g-debt', role: 'debtors', is_group: false, active: true, currency: null },
+  { code: '2900', account_id: 'i', parent_id: 'g-susp', role: 'suspense', is_group: false, active: true, currency: null },
+  { code: '2910', account_id: 'j', parent_id: 'g-susp', role: null, is_group: false, active: true, currency: null },
+  { code: '6100', account_id: 'k', parent_id: 'g-exp', role: null, is_group: false, active: true, currency: null }
 ];
 const stub = (file, exports) => { const id = require.resolve(path.join(root, 'lib', file)); require.cache[id] = { id, filename: id, loaded: true, exports }; };
 stub('schema.js', { hasColumn: async () => ready });
@@ -39,6 +47,15 @@ const refused = async (payment, code) => { try { await P.settledIn({}, 'e', paym
   await refused({ currency: 'AUD', account: '1400' }, 'BANK_ACCOUNT_INVALID');
   await refused({ currency: 'AUD', account: '1520' }, 'BANK_ACCOUNT_INVALID');
   await refused({ currency: 'AUD', account: '1530' }, 'BANK_ACCOUNT_INVALID');
+  /* Fable finding 1 (22 Dec 2026): a refund is a manual journal, so the engine's own cash-or-bank check never sees it; settledIn is the one enforcer. BOTH directions: */
+  for (const code of ['4000', '1200', '2900', '6100']) await refused({ currency: 'AUD', account: code, direction: 'out' }, 'BANK_ACCOUNT_INVALID'); /* Sales, Debtors, Suspense, an expense: never */
+  assert.strictEqual(await P.settledIn({}, 'e', { currency: 'AUD', account: '1510', direction: 'out' }), '1510', 'the second bank ledger still settles a refund');
+  assert.strictEqual(await P.settledIn({}, 'e', { currency: 'AUD', account: '1000', direction: 'out' }), '1000', 'the cash ledger settles');
+  assert.strictEqual(await P.settledIn({}, 'e', { currency: 'AUD', account: '1010' }), '1010', 'a role-less ledger in the cash group settles');
+  const BR = require(path.join(root, 'lib', 'cash-roles.js'));
+  assert.strictEqual(BR.isCashOrBankLedger(accounts, accounts.find((x) => x.code === '2910')), false, 'a role-less ledger of the suspense group is not cash or bank');
+  assert.strictEqual(BR.isBankLedger(accounts, accounts.find((x) => x.code === '1000')), false, 'cash is not a BANK ledger (bankOnly keeps refusing it for a reconciliation)');
+  assert.strictEqual(BR.isBankLedger(accounts, accounts.find((x) => x.code === '1510')), true);
   ready = false;
   await refused({ currency: 'AUD', account: '1510' }, 'BANK_ACCOUNT_NOT_READY');
   assert.strictEqual(await P.settledIn({}, 'e', { currency: 'AUD' }), null, 'before b960 a payment with no account is untouched');
