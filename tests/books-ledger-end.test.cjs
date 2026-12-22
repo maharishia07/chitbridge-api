@@ -43,9 +43,9 @@ const refused = async (code, currency) => { try { await P.ledgerEnd('e', code, c
   assert.ok((await refused('9999')).asked, 'a code the shop has not: the pack-mode question, as before');
   assert.ok((await refused('a b')).asked, 'not a ledger code: the pack-mode question');
   const manual = fs.readFileSync(path.join(root, 'lib', 'books-manual.js'), 'utf8');
-  const users = manual.split('\n').filter((line) => /\bendOf\(/.test(line) && !/^async function endOf/.test(line));
+  const users = manual.split('\n').filter((line) => /\bendOf\(/.test(line) && !/^const endOf/.test(line));
   assert.strictEqual(users.length, 2, 'payerOf (expense) and other_income call endOf: ' + users.join(' | ').slice(0, 300));
   assert.ok(/modeOf: endOf/.test(manual), 'bank_sale reads the ledger end');
   console.log('books-ledger-end: ok');
   console.log('  ' + checks + ' checks');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); { process.exitCode = 1; }; });
