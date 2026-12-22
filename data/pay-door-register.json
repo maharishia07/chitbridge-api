@@ -1,0 +1,14 @@
+{
+  "about": "PPL-61: which country-pack versions may work out pay (lib/pay-calc.js doorRefusal). A version is OFF unless it reads \"live\". Only Athi turns a row live, in his own PR, after the first hand-run business run passes (PEOPLE-STATE 5b Q2 and B-Q6). A shop also needs its own flag pay_calc_door on: both are needed.",
+  "packs": {
+    "AU": {
+      "1.0.17": "draft"
+    }
+  },
+  "super_refuse_above_minor": {
+    "weekly": 480769,
+    "fortnightly": 961538,
+    "monthly": 2083333
+  },
+  "super_refuse_about": "A stated bound, NOT the maximum contributions base (that row is UNVERIFIED): ordinary pay above this per period (about A$250,000 a year) is refused, not guessed."
+}
