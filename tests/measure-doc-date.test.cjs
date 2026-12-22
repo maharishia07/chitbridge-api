@@ -10,7 +10,7 @@ const select = require('../lib/select');
 const taxLines = require('../lib/tax-lines');
 
 const now = '2026-12-22T06:00:00Z';
-const row = (id, over) => Object.assign({ chit_id: id, current_status: 'sent', direction: 'out', role: 'Issuer', read_at: null, created_at: '2026-12-22T05:00:00Z', doc_dtls: null, billed_at: null }, over);
+const row = (id, over) => Object.assign({ chit_id: id, current_status: 'pending', direction: 'out', role: 'Issuer', read_at: null, created_at: '2026-12-22T05:00:00Z', doc_dtls: null, billed_at: null }, over);
 const age = (over) => measure([row('a', over)], { now, overdue_days: 7 });
 
 const stored = age({ doc_dtls: { Dt: '01/10/2026' } });
