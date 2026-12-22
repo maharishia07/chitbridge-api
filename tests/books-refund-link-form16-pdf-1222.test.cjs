@@ -104,4 +104,4 @@ const ok = async (name, fn) => { await fn(); pass++; console.log('   ok   ' + na
   });
 
   console.log('books-refund-link-form16-pdf-1222: ' + pass + ' cases passed');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });

@@ -39,8 +39,8 @@ function fixture(guardGoesRed, alter) {
   fs.mkdirSync(path.join(root, 'tests'));
   fs.writeFileSync(path.join(root, 'tests', 'tax-truth.test.cjs'), guardGoesRed
     ? "const fs=require('fs'),path=require('path'),c=require('crypto');const root=path.join(__dirname,'..');const b=JSON.parse(fs.readFileSync(path.join(root,'baseline.json'),'utf8'));\n" +
-      "for(const rel of Object.keys(b)){const h=c.createHash('sha256').update(fs.readFileSync(path.join(root,rel))).digest('hex');if(h!==b[rel])process.exit(1);}process.exit(0);\n"
-    : 'process.exit(0);\n');
+      "for(const rel of Object.keys(b)){const h=c.createHash('sha256').update(fs.readFileSync(path.join(root,rel))).digest('hex');if(h!==b[rel])process.exitCode=1;}\n"
+    : '\n');
   return { root, baseline, files };
 }
 const run = (root) => spawnSync(process.execPath, [DRIVER, root], { encoding: 'utf8', timeout: 120000 });
@@ -93,4 +93,4 @@ const made = [];
 
   made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true }));
   console.log('tax-truth-breaks-driver-1222: ' + pass + ' cases passed');
-})().catch((e) => { made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })); console.error(e); process.exit(1); });
+})().catch((e) => { made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })); console.error(e); process.exitCode = 1; });

@@ -135,4 +135,4 @@ function pageWith(engine) {
   });
 
   console.log('tax-slab-ui-engine-load-1222: ' + pass + ' cases passed');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });
