@@ -90,7 +90,7 @@ async function weekWork(req) {
   const monday = attendance.weekStartOf(req.query.week_start);
   const found = await store.weekOf(entityOf(req), actorOf(req), whose.id, monday);
   if (!found.known) return { problem: NO_ONE };
-  const worked = found.shifts.reduce((sum, shift) => sum + Number(shift.minutes), 0);
+  const worked = attendance.minutesTotal(found.shifts.map((shift) => shift.minutes));
   return { body: { available: true, person_id: whose.id, week_start: monday, shifts: found.shifts, worked_minutes: worked, approved: found.approved } };
 }
 

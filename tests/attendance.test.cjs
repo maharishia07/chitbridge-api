@@ -151,7 +151,7 @@ const codeOf = (out) => (out.refused ? out.refused.code : out.known === false ? 
     ['approve', 'reopen'].forEach((name) => assert.ok(new RegExp('async function ' + name + 'Work\\(req\\) \\{\\s+const seat = seatFault\\(req\\)').test(src), name));
     assert.ok(/function shiftFor[\s\S]*?whoseOf\(req/.test(src) && /async function weekWork[\s\S]*?whoseOf\(req/.test(src) && /mayAct\(req\) \? null : selfOf\(req\)/.test(src));
     assert.ok(!/router\.delete\(/.test(src));
-    assert.ok(/app\.use\('\/api\/people\/attendance'[^\n]*\n[^\n]*app\.use\('\/api\/people'/.test(fs.readFileSync(path.join(API, 'server.js'), 'utf8')), 'mounted before /api/people');
+    assert.ok(/app\.use\('\/api\/people\/attendance'[^\n]*app\.use\('\/api\/people'/.test(fs.readFileSync(path.join(API, 'server.js'), 'utf8')), 'mounted before /api/people');
   });
   await it('MIGRATIONS: RLS forced with a WITH CHECK, no DELETE, no table-wide UPDATE, a one-way trigger, no money-named column, a Monday check', () => {
     const sql = (name) => fs.readFileSync(path.join(API, 'migrations', name), 'utf8').split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
