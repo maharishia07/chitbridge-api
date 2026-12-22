@@ -51,4 +51,4 @@ ok('a zero denominator is refused in words', refusal(5, 0) === 'MONEY_AMOUNT_INV
 ok('a fraction is refused, never rounded first', refusal(1.5, 2) === 'MONEY_AMOUNT_INVALID');
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
