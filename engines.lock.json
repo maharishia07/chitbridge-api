@@ -43,8 +43,8 @@
     "pack-kit": "1.136.0",
     "reg-in": "1.152.0",
     "reg-au-movein": "1.98.0",
-    "reg-au": "1.165.0",
-    "reg-au-v1017": "1.165.0",
+    "reg-au": "1.165.1",
+    "reg-au-v1017": "1.165.1",
     "reg-au-v104": "1.128.0",
     "reg-ae-law": "1.116.0",
     "reg-ae": "1.116.0",
@@ -468,7 +468,7 @@
     "reg-au-v1014": "55a5a9f84510379abe48e2c0f32bf89bdbbc29ac308e1d5e5a2eac1fed7e675e",
     "reg-au-v1015": "2fb3025c85800bedffcea3821006c87552d06c0f8924c99840228a56a5bcee9a",
     "reg-au-v1016": "f301395df23029cbbf35a316aa890887717cf4c2916de9c4056198f6ad70b396",
-    "reg-au-v1017": "2ed481dd2c396d1a67e21e0e54b5a4e02b06303475fb385de963951c3c794064",
+    "reg-au-v1017": "c21dd1cf497c201415dbf9aacda4c8a0c4be23333a63e3f22b24d5dc7b0314a4",
     "reg-in-filing": "2b151906b44ff62a22b9efa8e47a644782cd73ad1afe24ad3fb7a5f94a55f288"
   }
 }
