@@ -138,7 +138,7 @@ async function writePay(req) {
   const out = await payStore.save(entity, req.identity.identity_id, req.params.id, checked.value);
   if (!out.known) return { problem: NO_PERSON };
   if (out.currencyChange) return { problem: { status: 409, code: 'PAY_DETAILS_INVALID', detail: 'This rate is in ' + out.currencyChange + '. A rate is never converted to another currency; ask for support to restate it.' } };
-  if (out.incomplete) return { problem: { status: 400, code: 'PAY_DETAILS_INVALID', detail: 'A first save needs the pay basis, the rate, the frequency and the start date, and the shop\'s money set (Settings, Country setup).' } };
+  if (out.incomplete) return { problem: { status: 400, code: 'PAY_DETAILS_INVALID', detail: 'A first save needs the pay basis, the rate, the frequency and the start date.' } };
   details.logAccess(req, req.params.id, 'write', Object.keys(req.body || {}));
   return { pay: out.saved };
 }
