@@ -68,7 +68,10 @@ function fakeDatabase() {
   const planSource = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-movein.js'), 'utf8');
   const turnAt = planSource.indexOf('await moveInTurn(db, e)'), readAt = planSource.indexOf('moveInLib.cells(');
   assert.ok(turnAt > 0 && readAt > turnAt, 'D: the turn comes before the first read'); n++;
-  assert.ok(/\(req\.body \|\| \{\}\)\.confirm === true\) await moveInTurn/.test(planSource), 'D: only for a confirmed import'); n++;
+  assert.ok(/if \(takesTurn\(req\)\) await moveInTurn/.test(planSource), 'D: the turn is taken through takesTurn'); n++;
+  const { takesTurn } = require('../lib/books-movein');
+  eq([takesTurn({ path: '/move-in/import', body: {} }), takesTurn({ path: '/move-in/preview', body: { confirm: true } }), takesTurn({ path: '/move-in/preflight', body: { confirm: true } })], [true, false, false], 'D: a preview, even with confirm true, never takes the turn');
+  eq(await tryLockKey({ query: async () => ({ rows: [] }) }, 'shop-9', 'move-in-import'), true, 'D: a database with no answer for the lock is not another importer');
   const ledgerSource = fs.readFileSync(path.join(__dirname, '..', 'lib', 'move-in-ledger.js'), 'utf8');
   const guardAt = ledgerSource.indexOf('duplicates === journalCount) return out'), applyAt = ledgerSource.indexOf("require('./move-in-assumed-links').applyAssumed(");
   assert.ok(guardAt > 0 && applyAt > guardAt, 'D: a replay returns before the links are planned'); n++;
@@ -99,12 +102,12 @@ function fakeDatabase() {
      HAND: P and V cancel each other, U and R0 cancel each other; A is fully open for Q, so Q pays A (rule a). Read in order without removing the cancelled P, Q met only 0.50 open and stayed on account until a second pass linked it. */
   const ev = (kind, no, day, amount) => ({ kind, party_id: party, ref: 'movein-gl:xero:' + no, day, amount, seq: 0 });
   const events = [ev('inv', 10, '2026-07-01', 5914), ev('pay', 20, '2026-07-02', 5914), ev('unpay', 30, '2026-07-05', 5914), ev('pay', 31, '2026-07-05', 5864), ev('pay', 32, '2026-07-05', 5914), ev('unpay', 33, '2026-07-05', 5864)].map((event, seq) => Object.assign(event, { seq }));
-  const first = Assumed.planAssumed(events, 'AUD');
-  eq(first.links.map((l) => [l.credit_ref.slice(-2), l.against_ref.slice(-2), l.amount_minor, l.rule].join('|')), ['32|10|5914|a'], 'F: Q pays A on the first pass');
-  eq(first.settled.map((s) => s.credit_ref.slice(-2) + '>' + s.against_ref.slice(-2)).sort(), ['20>30', '31>33'], 'F: both cancelled pairs are named');
-  eq(first.onAccount.length, 0, 'F: nothing is left on account');
+  const planOne = Assumed.planAssumed(events, 'AUD');
+  eq(planOne.links.map((l) => [l.credit_ref.slice(-2), l.against_ref.slice(-2), l.amount_minor, l.rule].join('|')), ['32|10|5914|a'], 'F: Q pays A on the first pass');
+  eq(planOne.settled.map((s) => s.credit_ref.slice(-2) + '>' + s.against_ref.slice(-2)).sort(), ['20>30', '31>33'], 'F: both cancelled pairs are named');
+  eq(planOne.onAccount.length, 0, 'F: nothing is left on account');
   const used = new Map();
-  first.links.concat(first.settled).forEach((l) => { used.set(l.credit_ref, (used.get(l.credit_ref) || 0) + l.amount_minor); used.set(l.against_ref, (used.get(l.against_ref) || 0) + l.amount_minor); });
+  planOne.links.concat(planOne.settled).forEach((l) => { used.set(l.credit_ref, (used.get(l.credit_ref) || 0) + l.amount_minor); used.set(l.against_ref, (used.get(l.against_ref) || 0) + l.amount_minor); });
   const second = events.map((event) => Object.assign({}, event, { amount: event.amount - (used.get(event.ref) || 0) })).filter((event) => event.amount > 0);
   const again = Assumed.planAssumed(second, 'AUD');
   eq([again.links.length, again.settled.length], [0, 0], 'F: the second pass over the stored result adds nothing');
