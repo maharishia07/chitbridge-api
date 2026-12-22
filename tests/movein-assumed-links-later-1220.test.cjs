@@ -90,7 +90,7 @@ const realCash = Tax.isCashNow, realItems = Store.items, realAllocate = Ledger.a
     eq(/MoveIn\.apply\([^)]*links_mode: links\.mode/.test(route) && /linksModeOf[^;]*require\('\.\.\/lib\/books-movein'\)/.test(route), true, 'J: the import door reads linksModeOf and hands links_mode to MoveIn.apply');
     const body = assumed.slice(assumed.indexOf('async function applyAssumed'));
     eq(body.indexOf("links_mode === 'later'") > 0 && body.indexOf("links_mode === 'later'") < body.indexOf('worldOf('), true, 'J: applyAssumed returns on later before it reads the world');
-    eq(/ctx\.cashBasis && !ctx\.links_mode \?/.test(ledger), true, 'J: applyLedger takes no older-file snapshot on a flagged file');
+    eq(/snapshotFor\(handle, entity, ctx\)/.test(ledger) && /ctx\.cashBasis && !ctx\.links_mode \?/.test(assumed), true, 'J: applyLedger takes no older-file snapshot on a flagged file');
   } finally { Tax.isCashNow = realCash; Store.items = realItems; Ledger.allocateTo = realAllocate; }
   console.log('movein-assumed-links-later-1220: ' + n + ' checks passed');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
