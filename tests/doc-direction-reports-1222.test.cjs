@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/doc-direction-reports-1222.test.cjs — REPORTS-DOC-DIRECTION-1 (Fable FW3-04): Finance › Reports counts documents ISSUED as Sent and documents ACCEPTED as Received.
  *
