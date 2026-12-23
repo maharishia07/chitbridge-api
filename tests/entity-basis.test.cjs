@@ -85,3 +85,9 @@ test('the enforced output filter keeps entity_basis and takes_drawings on GET an
     }
   }
 });
+
+test('the GET and PUT country-setup routes name entity_basis and takes_drawings in their answer (adopt176-1224: they listed every key by name and left the two out, so a shop never saw its business type)', () => {
+  const lines = read('routes/governance.js').split('\n').filter((l) => /res\.json\(\{ migrated: /.test(l));
+  assert.equal(lines.length, 2, 'the GET and the PUT each answer with one named list');
+  for (const line of lines) assert.ok(/entity_basis: (setup|out)\.entity_basis, takes_drawings: (setup|out)\.takes_drawings/.test(line), line.slice(0, 80));
+});
