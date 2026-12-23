@@ -467,6 +467,7 @@ const queryAsEach = async (ids, text, paramsOf, options) => {
     logQueryError(text, err);
     throw err;
   }
+  if (!Array.isArray(res)) return { rows: (res && res.rows) || [], rowCount: (res && res.rowCount) || 0 }; /* a single answer (the offline round-trip stub, as queryAs tolerates): its rows, not one result per statement */
   const all = Array.isArray(res) ? res : [res];
   const rows = [];
   list.forEach((_, i) => { rows.push(...all[first + 2 * i].rows); });
