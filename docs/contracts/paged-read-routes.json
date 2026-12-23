@@ -48,23 +48,23 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books-actions",
    "path": "/api/books-actions",
    "mode": "offset",
-   "default": null,
-   "max": 200,
-   "unasked": "unknown"
+   "default": 25,
+   "max": 100,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books-grants/log",
    "path": "/api/books-grants/log",
    "mode": "keyset",
-   "default": null,
+   "default": 50,
    "max": 200,
-   "unasked": "unknown"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books-grants/practice",
@@ -94,9 +94,9 @@
    "key": "GET /api/books/bank/rules",
    "path": "/api/books/bank/rules",
    "mode": "offset",
-   "default": null,
-   "max": 200,
-   "unasked": "unknown"
+   "default": 200,
+   "max": 500,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/bank/statement-files",
@@ -166,9 +166,9 @@
    "key": "GET /api/books/ledger/:account",
    "path": "/api/books/ledger/:account",
    "mode": "keyset",
-   "default": null,
-   "max": 200,
-   "unasked": "unknown"
+   "default": 500,
+   "max": 500,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/loans",
@@ -264,7 +264,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/chits/:chit_id/messages",
@@ -414,17 +414,17 @@
    "key": "GET /api/entities/search",
    "path": "/api/entities/search",
    "mode": "none",
-   "default": null,
-   "max": 200,
-   "unasked": "unknown"
+   "default": 10,
+   "max": 20,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/flags",
    "path": "/api/flags",
    "mode": "offset",
-   "default": null,
+   "default": 50,
    "max": 200,
-   "unasked": "unknown"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/folders",
@@ -464,7 +464,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/integrations/status",
@@ -472,7 +472,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/integrations/stock/:handle",
@@ -488,7 +488,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/notifications",
@@ -504,7 +504,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/products",
@@ -560,7 +560,7 @@
    "mode": "offset",
    "default": "PAGE.findings",
    "max": "PAGE.findings",
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/testing/cmdb",
@@ -584,7 +584,7 @@
    "mode": "offset",
    "default": "PAGE.releases",
    "max": "PAGE.releases",
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/testing/requirements",
@@ -630,9 +630,9 @@
    "key": "GET /api/till/invoice-lease/report",
    "path": "/api/till/invoice-lease/report",
    "mode": "offset",
-   "default": null,
-   "max": 200,
-   "unasked": "unknown"
+   "default": 20,
+   "max": 100,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/till/match",
@@ -640,7 +640,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/till/summary",
@@ -662,9 +662,9 @@
    "key": "GET /api/work/list",
    "path": "/api/work/list",
    "mode": "offset",
-   "default": null,
-   "max": 200,
-   "unasked": "unknown"
+   "default": 50,
+   "max": 100,
+   "unasked": "bounded"
   }
  ]
 }
