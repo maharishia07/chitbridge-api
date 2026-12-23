@@ -21,11 +21,11 @@ db.withEntity = async (entity, work) => { opened.push(entity); return work(handl
 books.chartOf = async (given) => (given === handle ? index : assert.fail('the chart must be read on the open handle'));
 books.postEntry = async (given, entity, posting) => { posted.push({ given, posting }); return { ok: true }; };
 (async () => {
-  await P.contra('E1', { currency: 'AUD' }, { from: '1500', to: '1510', amount: 20, date: '2026-12-23', client_ref: 'c1' }, 'u1');
+  await P.contra('E1', { country: 'AU', functional_currency: 'AUD' }, { from: '1500', to: '1510', amount: 20, date: '2026-12-23', client_ref: 'c1' }, 'u1');
   assert.strictEqual(opened.length, 1, 'one transaction when no words are typed');
   assert.strictEqual(posted[0].given, handle, 'the entry is posted on the same handle that read the chart');
   assert.strictEqual(posted[0].posting.narration, 'Moved from Business bank account to Business savings account', 'the stored words carry the names');
-  await P.contra('E1', { currency: 'AUD' }, { from: '1500', to: '1510', amount: 20, date: '2026-12-23', client_ref: 'c2', narration: 'Float' }, 'u1');
+  await P.contra('E1', { country: 'AU', functional_currency: 'AUD' }, { from: '1500', to: '1510', amount: 20, date: '2026-12-23', client_ref: 'c2', narration: 'Float' }, 'u1');
   assert.strictEqual(opened.length, 1, 'a typed narration reads no chart and opens no extra transaction');
   assert.strictEqual(posted[1].given, null, 'a typed narration posts as before (postEntry opens its own)');
   assert.strictEqual(posted[1].posting.narration, 'Float');
