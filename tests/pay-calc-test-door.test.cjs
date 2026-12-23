@@ -24,6 +24,7 @@ require.cache[dbFile] = { id: dbFile, filename: dbFile, loaded: true, exports: {
 const policy = require('../lib/policy');
 const payStore = require('../lib/pay-details-store');
 const store = require('../lib/pay-calc-store');
+require('../lib/pay-last-run').read = async () => new Map(); /* S04 variance: no earlier lines here; its own proof is pay-last-run.test.cjs and the real-stack run */
 const details = require('../lib/pay-details');
 const calc = require('../lib/pay-calc');
 const posture = require('../lib/pay-door-posture');
