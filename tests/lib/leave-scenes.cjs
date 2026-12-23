@@ -22,6 +22,7 @@ function leaveScenes(X, { person, staff, secret }) {
     if (world.fails) throw new Error(secret);
     if (/^SELECT r\.id/.test(sql)) return rowsOf([{ ...request('pending'), person_name: 'Ana' }]);
     if (/JOIN identities i/.test(sql)) return rowsOf(world.person === false ? [] : [{ identity_id: person, country: 'AU', currency_code: 'AUD', timezone: 'Australia/Sydney' }]);
+    if (/SELECT timezone, country/.test(sql)) return rowsOf([{ timezone: 'Australia/Sydney', country: 'AU' }]);
     if (/FROM leave_type/.test(sql)) return rowsOf([{ type_key: 'study', label: 'Study', enabled: true, tracks_balance: false }]);
     if (/INSERT INTO leave_type/.test(sql)) return rowsOf([]);
     if (/INSERT INTO leave_request/.test(sql)) return rowsOf([request('pending')]);

@@ -21,6 +21,7 @@ require.cache[dbFile] = { id: dbFile, filename: dbFile, loaded: true, exports: {
 const schema = require('../lib/schema');
 require('../lib/assign-holds').holdsOf = async () => new Map();
 const store = require('../lib/leave-store');
+const clock = require('../lib/shop-clock');
 
 let passed = 0;
 const it = async (what, prove) => { try { await prove(); passed++; console.log('  ok  ' + what); } catch (error) { console.log('  FAIL ' + what + '\n      ' + error.message); process.exitCode = 1; } };
@@ -37,7 +38,7 @@ function shop({ person = true, request = held(), entries = accrued(1053), reques
   client = { async query(text, params) {
     sent.push({ text, params });
     const answers = [
-      [/advisory/, []], [/JOIN identities|identities e|FROM identities i/, person ? [{ identity_id: ANA, timezone: 'Australia/Sydney', country: 'AU' }] : []],
+      [/advisory/, []], [/SELECT timezone/, [{ timezone: 'Australia/Sydney', country: 'AU' }]], [/JOIN identities|identities e|FROM identities i/, person ? [{ identity_id: ANA, timezone: 'Australia/Sydney', country: 'AU' }] : []],
       [/INSERT INTO leave_entry/, before ? [] : [{ minutes: 456 }]], [/client_ref = \$2/, before ? [before] : []], [/INSERT INTO leave_request/, [held()]], [/UPDATE leave_request/, [held({ state: params && params[2] })]],
       [/FROM leave_type/, types], [/SELECT person_id FROM leave_request|FOR UPDATE/, request ? [request] : []], [/FROM leave_request/, requests], [/FROM leave_entry/, entries]
     ];
@@ -96,6 +97,14 @@ const CHANGE = { person_id: ANA, type_key: 'annual', minutes: 1053, effective_on
     const { client_ref, ...same } = CHANGE;
     shop({ before: same }); assert.strictEqual((await store.adjust(SHOP, SHOP, CHANGE)).refused.code, 'LEAVE_ADJUST_REPEAT');
     for (const other of [{ minutes: 60 }, { type_key: 'personal' }, { person_id: SHOP }, { effective_on: '2026-12-16' }, { note: 'x' }]) { shop({ before: { ...same, ...other } }); assert.strictEqual((await store.adjust(SHOP, SHOP, CHANGE)).refused.code, 'LEAVE_REF_USED', JSON.stringify(other)); }
+  });
+  await it("a removed person's request is still decided on the shop's own day, not UTC's (20:00 UTC is already tomorrow in Sydney)", async () => {
+    clock.set('2026-12-23T20:00:00Z');
+    try {
+      const sent = shop({ person: false });
+      await approve();
+      assert.ok(writes(sent)[0].params.includes('2026-12-24'), JSON.stringify(writes(sent)[0].params));
+    } finally { clock.reset(); }
   });
   await it('FAIL CLOSED: an unknown person or request writes nothing; tables that are not there are not ready', async () => {
     let sent = shop({ person: false });
