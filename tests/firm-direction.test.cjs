@@ -48,5 +48,5 @@ const queryOf = (firms, broken) => async (sql, params) => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'services', 'network.js'), 'utf8');
   const askedEnds = source.indexOf("require('../../lib/firm-direction').orient");
   check('requestConnect reads its ends through orient, before the open-edge check', askedEnds > 0 && askedEnds < source.indexOf('await _refuseOpenEdge(parent, child, type)') && /_askedEnds\(/.test(source));
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
 })();
