@@ -56352,6 +56352,9 @@
           "pay_date": {
             "type": "string"
           },
+          "basis": {
+            "type": "string"
+          },
           "lines": {
             "type": "array",
             "items": {
@@ -56485,6 +56488,53 @@
               "person_id": "66666666-6666-4666-8666-000000000009"
             }
           ]
+        }
+      }
+    },
+    "POST /api/people/pay-run": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "entry_id": {
+            "type": "string"
+          },
+          "entry_no": {
+            "type": "number"
+          },
+          "posting_date": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/pay-run",
+        "body": {
+          "pay_date": "2026-07-17",
+          "lines": [
+            {
+              "person_id": "66666666-6666-4666-8666-000000000009"
+            }
+          ],
+          "period_from": "2026-07-11",
+          "period_to": "2026-07-17",
+          "basis": "00000000000000000000000000000000"
         }
       }
     }

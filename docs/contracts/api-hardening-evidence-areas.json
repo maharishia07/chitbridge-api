@@ -2578,6 +2578,9 @@
   "POST /api/people/pay-calc": {
    "output_allowlist": true
   },
+  "POST /api/people/pay-run": {
+   "output_allowlist": true
+  },
   "POST /api/pricing/price": {
    "junk_fuzz": true
   },
