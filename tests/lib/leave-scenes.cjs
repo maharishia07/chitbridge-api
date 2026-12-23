@@ -63,9 +63,11 @@ function leaveScenes(X, { person, staff, secret }) {
     X('leave-' + name + '-not-ready', route, 409, scene({ tables: false }, call)),
     X('leave-' + name + '-db-fails', route, 500, scene({ fails: true }, call))
   ]);
+  /* a key the door does not know is the schema's own 422, before the switch or the seat */
+  const stranger = ROUTES.filter(([, name]) => name !== 'types').map(([route, name, call]) => X('leave-' + name + '-unknown-key', route, 422, scene({}, call.body ? { ...call, body: { ...call.body, reason: 'flu' } } : { url: (call.url || LV + '/requests') + (call.url ? '&' : '?') + 'page=1&page=2' })));
   const staffRefused = ROUTES.filter(([, name]) => !['types', 'withdraw'].includes(name)).map(([route, name, call]) => X('leave-' + name + '-seat', route, 403, scene({}, call, staff)));
   const at = (name) => ROUTES.find((row) => row[1] === name)[0];
-  return each.concat(staffRefused, [
+  return each.concat(stranger, staffRefused, [
     X('leave-read-with-a-request', at('read'), 200, scene({ asked: true }, PERSON)),
     X('leave-read-unknown', at('read'), 404, scene({ person: false }, PERSON)),
     X('leave-type-bad', at('type-change'), 400, scene({}, { url: LV + '/types/study', body: { label: '<b>' } })),

@@ -85829,6 +85829,52 @@
      }
     },
     {
+     "scenario": "leave-read-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "page must be a string.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "page",
+      "errors": [
+       {
+        "field": "page",
+        "code": "WRONG_VALUE",
+        "detail": "page must be a string."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "page must be a string.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "page",
+      "errors": [
+       {
+        "field": "page",
+        "code": "WRONG_VALUE",
+        "detail": "page must be a string."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
      "scenario": "leave-read-seat",
      "status": 403,
      "body_keys": {
@@ -86071,6 +86117,52 @@
       "fix": {
        "none": true,
        "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-waiting-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "page must be a string.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "page",
+      "errors": [
+       {
+        "field": "page",
+        "code": "WRONG_VALUE",
+        "detail": "page must be a string."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "page must be a string.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "page",
+      "errors": [
+       {
+        "field": "page",
+        "code": "WRONG_VALUE",
+        "detail": "page must be a string."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
       }
      }
     },
@@ -86475,6 +86567,52 @@
      }
     },
     {
+     "scenario": "leave-adjust-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
      "scenario": "leave-adjust-seat",
      "status": 403,
      "body_keys": {
@@ -86813,6 +86951,52 @@
       "fix": {
        "none": true,
        "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-approve-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
       }
      }
     },
@@ -87159,6 +87343,52 @@
      }
     },
     {
+     "scenario": "leave-cancel-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
      "scenario": "leave-cancel-seat",
      "status": 403,
      "body_keys": {
@@ -87479,6 +87709,52 @@
      }
     },
     {
+     "scenario": "leave-decline-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
      "scenario": "leave-decline-seat",
      "status": 403,
      "body_keys": {
@@ -87751,6 +88027,52 @@
       "fix": {
        "none": true,
        "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-request-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
       }
      }
     },
@@ -88091,6 +88413,52 @@
      }
     },
     {
+     "scenario": "leave-withdraw-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
      "scenario": "leave-withdraw-none-named",
      "status": 400,
      "body_keys": {
@@ -88383,6 +88751,52 @@
       "fix": {
        "none": true,
        "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-type-change-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
       }
      }
     },

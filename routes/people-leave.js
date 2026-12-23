@@ -115,7 +115,7 @@ async function askWork(req) {
   const found = whose(req, checked.value.person_id);
   if (found.problem) return found;
   if (!(await store.ready())) return { problem: notReady() };
-  const done = await store.ask(entityOf(req), actorOf(req), { ...checked.value, person_id: found.id });
+  const done = await store.askLeave(entityOf(req), actorOf(req), { ...checked.value, person_id: found.id });
   const refusal = trouble(done, noOne(req, found.id));
   if (refusal) return { problem: refusal };
   logged(req, found.id, 'request', req.body);
@@ -201,7 +201,7 @@ const types = async (req, res) => { try { const done = await typesWork(req); ret
 const saveType = async (req, res) => { try { const done = await saveTypeWork(req); return done.problem ? problem(req, res, done.problem) : sendDone(res, done); } catch (err) { return problem(req, res, failed(err, req)); } };
 const read = async (req, res) => { try { const done = await readWork(req); return done.problem ? problem(req, res, done.problem) : sendDone(res, done); } catch (err) { return problem(req, res, failed(err, req)); } };
 const waiting = async (req, res) => { try { const done = await waitingWork(req); return done.problem ? problem(req, res, done.problem) : sendDone(res, done); } catch (err) { return problem(req, res, failed(err, req)); } };
-const ask = async (req, res) => { try { const done = await askWork(req); return done.problem ? problem(req, res, done.problem) : sendDone(res, done); } catch (err) { return problem(req, res, failed(err, req)); } };
+const askLeave = async (req, res) => { try { const done = await askWork(req); return done.problem ? problem(req, res, done.problem) : sendDone(res, done); } catch (err) { return problem(req, res, failed(err, req)); } };
 const withdraw = async (req, res) => { try { const done = await withdrawWork(req); return done.problem ? problem(req, res, done.problem) : sendDone(res, done); } catch (err) { return problem(req, res, failed(err, req)); } };
 const approve = async (req, res) => { try { const done = await approveWork(req); return done.problem ? problem(req, res, done.problem) : sendDone(res, done); } catch (err) { return problem(req, res, failed(err, req)); } };
 const decline = async (req, res) => { try { const done = await declineWork(req); return done.problem ? problem(req, res, done.problem) : sendDone(res, done); } catch (err) { return problem(req, res, failed(err, req)); } };
@@ -217,7 +217,7 @@ router.get('/', auth, noStore, ...contract.checked('GET /'), read);
 // @does GET requests in -> the requests waiting for a decision -> { requests }.
 router.get('/requests', auth, noStore, ...contract.checked('GET /requests'), waiting);
 // @does POST request in -> leave asked for, checked, saved as waiting -> { request }.
-router.post('/request', auth, noStore, ...contract.checked('POST /request'), ask);
+router.post('/request', auth, noStore, ...contract.checked('POST /request'), askLeave);
 // @does POST withdraw in -> your own waiting request taken back -> { request }.
 router.post('/withdraw', auth, noStore, ...contract.checked('POST /withdraw'), withdraw);
 // @does POST approve in -> the owner's yes; the minutes leave the balance -> { request, balance_minutes, open_jobs }.
