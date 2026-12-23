@@ -24,7 +24,7 @@ const OTHER = { id: 'o', bridge_id: 'CBSHOP02' };
 const queryOf = (firms, broken) => async (sql, params) => {
   if (broken) throw new Error('read failed');
   if (/bridge_key/.test(sql)) return { rows: params[0].filter((key) => key in firms).map((key) => ({ bridge_key: key, identity_id: key })) }; /* the identity of each bridge id (its own id is the key here) */
-  return { rows: [{ firm: firms[params[0]] }] }; /* the firm test of one business, read under ITS binding */
+  return { rows: Object.keys(firms).map((key) => ({ identity_id: key, firm: firms[key] })) }; /* the firm test of the businesses, each read under ITS binding (one trip) */
 };
 
 (async () => {

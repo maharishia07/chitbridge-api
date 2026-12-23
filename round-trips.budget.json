@@ -6013,11 +6013,11 @@
     },
     "GET /api/network/asks": {
       "file": "network.js",
-      "trips": 2,
-      "wire": 2,
+      "trips": 4,
+      "wire": 4,
       "fired": true,
       "status": 200,
-      "basis": "static read 2026-12-23: the waiting requests (lib/connect-asks) plus one read of my wrong-way connections (lib/firm-direction reversedOf), connect-dir-1223",
+      "basis": "static read 2026-12-23: the waiting requests (lib/connect-asks) plus my wrong-way connections (lib/firm-direction reversedOf: its edges, the identities, ONE bound firm read for every end = 3, only when edges exist), connect-dir-1223",
       "registered_only": true,
       "awaiting_client": {
         "pr": "web firm-connect-1138 (the Network card in Who can see my books)",
