@@ -3799,6 +3799,22 @@
   409,
   500
  ],
+ "POST /api/people/pay-run": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
+ "GET /api/people/payroll/ytd": [
+  400,
+  401,
+  403,
+  409,
+  500
+ ],
  "POST /api/pricing/price": [
   400,
   401,
