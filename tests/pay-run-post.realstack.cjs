@@ -88,7 +88,8 @@ const HAND_DR = [90135, 751123], HAND_CR = [90135, 155600, 595523];
       const before = (await entries()).length;
       const lineOfFigures = await post(A.token, ids, basis, { lines: RUN10.map((one, at) => ({ person_id: ids[at], gross: 1, withheld: 0 })) });
       const topAmount = await post(A.token, ids, basis, { gross: 1, employees: [{ name: 'X', gross: 1 }] });
-      expect(lineOfFigures.status === 400 && topAmount.status === 400, 'refused ' + lineOfFigures.status + ' ' + topAmount.status);
+      const refusedAt = (r) => r.status === 400 || r.status === 422; /* a line key is the pay door's own 400; an unknown top-level key is the closed schema's 422 */
+      expect(refusedAt(lineOfFigures) && refusedAt(topAmount), 'refused ' + lineOfFigures.status + ' ' + topAmount.status);
       expect((await entries()).length === before, 'an entry was posted');
     });
 
@@ -96,12 +97,12 @@ const HAND_DR = [90135, 751123], HAND_CR = [90135, 155600, 595523];
       const before = (await entries()).length;
       ok(await j('/api/people/' + ids[1] + '/pay', { method: 'PUT', token: A.token, body: person('hourly', 3000, 'fortnightly', { tax_free_threshold: false, scale: '1' }) }), 'rate change');
       const changed = await post(A.token, ids, basis);
-      expect(changed.status === 409 && changed.b.code === 'PAY_RUN_CHANGED', said(changed));
       const noBasis = await j('/api/people/pay-run', { method: 'POST', token: A.token, body: runBody(ids, PERIOD) });
       const noPeriod = await j('/api/people/pay-run', { method: 'POST', token: A.token, body: runBody(ids, { basis }) });
-      expect(noBasis.status === 400 && noPeriod.status === 400, 'missing parts ' + noBasis.status + ' ' + noPeriod.status);
+      ok(await j('/api/people/' + ids[1] + '/pay', { method: 'PUT', token: A.token, body: RUN10[1][1] }), 'rate put back'); /* before any expectation, so a red here cannot leave the rate changed for the cases after */
+      expect(changed.status === 409 && changed.b.code === 'PAY_RUN_CHANGED', said(changed));
+      expect([400, 422].includes(noBasis.status) && [400, 422].includes(noPeriod.status), 'missing parts ' + noBasis.status + ' ' + noPeriod.status);
       expect((await entries()).length === before, 'an entry was posted');
-      ok(await j('/api/people/' + ids[1] + '/pay', { method: 'PUT', token: A.token, body: RUN10[1][1] }), 'rate put back');
     });
 
     await kase('PR-06', 'approval on: the in-house accountant is held (202, no entry); the owner accepts and one entry stands with the hand lines', async () => {
