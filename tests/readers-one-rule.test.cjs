@@ -52,6 +52,7 @@ const TABLES = {
       ['FROM books_access_grant WHERE grant_id = $1\'', 'one named grant read inside the transaction that changes it (terms before and after): never a live test, the verdict ran first'],
       ['FROM books_access_grant WHERE false)', 'a typed NULL column (the UNION in list): reads no row'],
       ['FROM books_access_grant g WHERE g.grantor_entity = $1::uuid AND g.grantee_entity IN (i.ide', 'names of the people on entries already in the books (books-store namesOf): the firm that HELD a grant is still named on what it posted; the route was admitted by the live gate first'],
+      ['JOIN books_access_grant g ON g.grant_id = l.grant_id AND g.grantor_entity = l.entity_id', 'the firm beside a lock-trail row (books-grant withFirms, W-RH1-P1-9): the grant the change WAS made under, named even when it has since ended (an audit trail); keyed on this shop'],
       ['FROM books_access_grant ORDER BY granted_at DESC LIMIT 200) g', 'the member\'s list shows every grant, ended ones too, and states each by stateColumnsSql + stateOf (UX-218)']
     ]
   }

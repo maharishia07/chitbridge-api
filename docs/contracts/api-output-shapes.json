@@ -6402,6 +6402,24 @@
           "credit_waiting": {
             "type": "object"
           },
+          "tax_basis": {
+            "type": "string",
+            "enum": [
+              "accrual",
+              "cash"
+            ]
+          },
+          "cash_waiting": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "number"
+              },
+              "amount_minor": {
+                "type": "number"
+              }
+            }
+          },
           "links_waiting": {
             "type": "boolean"
           },
@@ -11113,11 +11131,13 @@
         "type": "object",
         "required": [
           "to_me",
-          "by_me"
+          "by_me",
+          "reversed"
         ],
         "properties": {
           "to_me": {},
-          "by_me": {}
+          "by_me": {},
+          "reversed": {}
         },
         "additionalProperties": false,
         "x-closed-by": "recordings"
@@ -19311,6 +19331,18 @@
           },
           "asked": {
             "type": "object"
+          },
+          "entity_basis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "takes_drawings": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "tax_checked": {},
           "notice": {}
@@ -47462,6 +47494,18 @@
           "asked": {
             "type": "object"
           },
+          "entity_basis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "takes_drawings": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "tax_checked": {},
           "notice": {}
         },
@@ -57226,6 +57270,9 @@
           "pay_date": {
             "type": "string"
           },
+          "basis": {
+            "type": "string"
+          },
           "lines": {
             "type": "array",
             "items": {
@@ -57272,6 +57319,48 @@
                 },
                 "split": {},
                 "typed_not_checked": {},
+                "last": {
+                  "type": "object",
+                  "required": [
+                    "pay_date",
+                    "currency",
+                    "gross_minor",
+                    "net_minor"
+                  ],
+                  "properties": {
+                    "pay_date": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "gross_minor": {
+                      "type": "number"
+                    },
+                    "net_minor": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                },
+                "change": {
+                  "type": "object",
+                  "required": [
+                    "gross_minor",
+                    "net_minor"
+                  ],
+                  "properties": {
+                    "gross_minor": {
+                      "type": "number"
+                    },
+                    "net_minor": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                },
                 "refused": {
                   "type": "object",
                   "required": [
@@ -57360,6 +57449,188 @@
             }
           ]
         }
+      }
+    },
+    "POST /api/people/pay-run": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "entry_id": {
+            "type": "string"
+          },
+          "entry_no": {
+            "type": "number"
+          },
+          "posting_date": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/pay-run",
+        "body": {
+          "pay_date": "2026-07-17",
+          "lines": [
+            {
+              "person_id": "66666666-6666-4666-8666-000000000009"
+            }
+          ],
+          "period_from": "2026-07-11",
+          "period_to": "2026-07-17",
+          "basis": "00000000000000000000000000000000"
+        }
+      }
+    },
+    "GET /api/people/payroll/ytd": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "available",
+          "year",
+          "people",
+          "totals"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "year": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "employee_id",
+                "name",
+                "currency",
+                "lines",
+                "gross_minor",
+                "withheld_minor",
+                "super_minor",
+                "net_minor"
+              ],
+              "properties": {
+                "employee_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "lines": {
+                  "type": "integer"
+                },
+                "gross_minor": {
+                  "type": "integer"
+                },
+                "withheld_minor": {
+                  "type": "integer"
+                },
+                "super_minor": {
+                  "type": "integer"
+                },
+                "net_minor": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "totals": {
+            "type": "object",
+            "required": [
+              "by_currency"
+            ],
+            "properties": {
+              "by_currency": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "currency",
+                    "n",
+                    "gross_minor",
+                    "withheld_minor",
+                    "super_minor",
+                    "net_minor"
+                  ],
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "gross_minor": {
+                      "type": "integer"
+                    },
+                    "withheld_minor": {
+                      "type": "integer"
+                    },
+                    "super_minor": {
+                      "type": "integer"
+                    },
+                    "net_minor": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/payroll/ytd?as_at=2026-12-23"
       }
     }
   },

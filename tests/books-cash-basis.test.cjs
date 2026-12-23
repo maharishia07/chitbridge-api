@@ -89,5 +89,18 @@ const period = { start: '2026-10-01', end: '2026-12-31' };
     assert.strictEqual(ask(pack(null)).options.filter((o) => o.value === 'cash')[0].coming, true);
     assert.strictEqual(ask({ tax: { scheme: 'GST', timing: { bases: ['accrual'] } }, returns: {} }), undefined);
   });
+  await t('GET /api/books/returns keeps tax_basis (cash and accrual) and cash_waiting through the closed output shape under enforce (the key was dropped on sit-au 23 Dec 2026)', () => {
+    const allow = require('../lib/output-allowlist');
+    const shape = allow.shapeOf('GET /api/books/returns');
+    assert.ok(shape, 'the route has a derived shape');
+    const was = process.env.OUTPUT_ALLOWLIST;
+    process.env.OUTPUT_ALLOWLIST = 'enforce';
+    try {
+      const sent = (filed) => { const out = []; const res = { statusCode: 200, json: (v) => (out.push(v), res) }; allow.outputFilter(shape, 'GET /api/books/returns')({ method: 'GET' }, res, () => undefined); res.json(Object.assign({ form: 'BAS', pack: 'au' }, TB.answerKeys(filed))); return out[0]; };
+      assert.strictEqual(sent({ tax_basis: 'cash', cash_waiting: { count: 2, amount_minor: 500 } }).tax_basis, 'cash');
+      assert.deepStrictEqual(sent({ tax_basis: 'cash', cash_waiting: { count: 2, amount_minor: 500 } }).cash_waiting, { count: 2, amount_minor: 500 });
+      assert.strictEqual(sent({}).tax_basis, 'accrual');
+    } finally { if (was === undefined) delete process.env.OUTPUT_ALLOWLIST; else process.env.OUTPUT_ALLOWLIST = was; allow.forgetDropped(); }
+  });
   console.log(pass + ' passed, ' + fail + ' failed'); if (fail) process.exitCode = 1;
 })();

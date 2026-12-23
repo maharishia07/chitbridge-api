@@ -104,6 +104,14 @@ const GENERIC_ROW = new Proxy({}, { get: (_t, key) => {
 const ID_ROW = '00000000-0000-4000-8000-000000000002';
 const manyRows = (n) => ({ rows: Array.from({ length: n }, () => (fixtureRow || GENERIC_ROW)), rowCount: n, fields: [], command: 'SELECT' });
 function answer(text, params) {
+  /* a bound read (db queryAs / queryAsEach) is ONE message of `SELECT set_config(...);\n<statement>;` pairs: one result per statement, as the wire gives; still ONE trip */
+  if (/^\s*SELECT set_config\('app\.current_entity'/.test(String(text)) && /;\n/.test(String(text))) {
+    const before = wire;
+    const parts = String(text).replace(/;\s*$/, '').split(';\n');
+    const out = parts.map((part) => (/^\s*SELECT set_config\(/.test(part) ? { rows: [], rowCount: 1, fields: [], command: 'SELECT' } : answer(part, params)));
+    wire = before + 1;
+    return out;
+  }
   wire += 1;
   /* readBatch sends BEGIN; ...; COMMIT; as one simple-protocol text and slices the middle out of an array of results */
   if (/^\s*BEGIN;/.test(String(text))) return Array.from({ length: 200 }, empty);
