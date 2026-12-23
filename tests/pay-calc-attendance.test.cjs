@@ -111,7 +111,7 @@ const calcOf = async (pay, line, approvals, payDate) => {
     assert.ok(line({ attendance: { ordinary_minutes: 9999, overtime_minutes: 0 } }).refuse, 'the resolved minutes cannot be sent by a client');
     assert.ok(line({ attendance_refusal: { code: 'X' } }).refuse);
   });
-  await it('DOOR: no posting writer takes attendance_weeks except through the pay-run store's weeksOf (S05); the register names the double-pay blocker', () => {
+  await it('DOOR: no posting writer takes attendance_weeks except through the weeksOf of the pay-run store (S05); the register names the double-pay blocker', () => {
     for (const file of ['lib/posting-pay-run.js', 'lib/books-staff-payment.js', 'lib/books-pay-run.js']) {
       const full = path.join(API, file);
       if (fs.existsSync(full)) assert.ok(!/attendance_weeks|attendance_week/.test(fs.readFileSync(full, 'utf8')), file + ' must not take attendance');
