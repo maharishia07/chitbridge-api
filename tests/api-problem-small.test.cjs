@@ -44,6 +44,7 @@ const lab = harness({
   routeFiles: Object.fromEntries(MOUNTS.map((one) => [one.mount, one.file])),
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
   before: (scenario) => {
+    require('../lib/country-setup')._reset(); /* the books gate's country answer is kept a minute: each scenario asks again */
     require('../lib/schema')._reset(); /* the table probe is cached (a no for a minute): each scenario starts with it empty, as a fresh process */
     require('../data/pay-door-register.json').packs.AU['1.0.17'] = scenario.live ? 'live' : 'draft'; /* PPL-61: the pack's register row is live for the scenarios that say so, in this process only; the file is never written */
   },
