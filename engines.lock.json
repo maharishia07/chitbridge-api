@@ -43,9 +43,11 @@
     "pack-kit": "1.136.0",
     "reg-in": "1.152.0",
     "reg-au-movein": "1.98.0",
-    "reg-au": "1.169.0",
+    "reg-au": "1.174.0",
     "reg-au-v1017": "1.167.0",
     "reg-au-v1018": "1.169.0",
+    "reg-au-v1019": "1.174.0",
+    "reg-au-v1020": "1.174.0",
     "reg-au-payg": "1.166.0",
     "reg-au-v104": "1.128.0",
     "reg-ae-law": "1.116.0",
@@ -346,6 +348,12 @@
     "reg-au-v1018": [
       "lib/reg-au-v1018.js"
     ],
+    "reg-au-v1019": [
+      "lib/reg-au-v1019.js"
+    ],
+    "reg-au-v1020": [
+      "lib/reg-au-v1020.js"
+    ],
     "reg-au-payg": [
       "lib/reg-au-payg.js"
     ],
@@ -378,6 +386,8 @@
       "reg-au-v1016",
       "reg-au-v1017",
       "reg-au-v1018",
+      "reg-au-v1019",
+      "reg-au-v1020",
       "reg-au",
       "reg-ae-law",
       "reg-ae",
@@ -437,7 +447,7 @@
     "pack-kit": "d1fe18781e2f31894c1c7cb9d0a959c0c7f968a899870399ba9ccbd0e03756a8",
     "reg-in": "67ac1a43d88b5e88c8257499330b69fc3f53e9dac86c8c7ccff8d2b65d658e54",
     "reg-au-movein": "d7e729a109ab07919f92f8391ed9d6bcf3b9450b51991d911917e5198e2832ae",
-    "reg-au": "ec4e4a8548f28a2a3ec781c093a4ea624014b25e60be6cdf81c3e95d36b1e02c",
+    "reg-au": "86326a3da8f746767fd6dd4bc57384901afcfd70acf3b7b4374bd33e93f43178",
     "reg-ae-law": "3914c449f2f0dafda65b2421b5ebde7ce38a0dd86ea388ea7cc9a7235fd1389b",
     "reg-ae": "6e36894711f5a44d448530d68fd3e6ea79d2fc6e6fcf3ca039e6ede3a1f3e63d",
     "reg-sg": "fb23b745ef13258f54bf9c72f38c397e28e3c4f7d461094587f39bbded8883bd",
@@ -479,6 +489,8 @@
     "reg-au-v1016": "f301395df23029cbbf35a316aa890887717cf4c2916de9c4056198f6ad70b396",
     "reg-au-v1017": "fa3af8fd3d1147ffb76d9029fc6c985565d15660332dfbf76be16cf4f04d79d0",
     "reg-au-v1018": "7d0ac4d577176e58f5ea7af3b6546d44b7a7a854c40cb2ff4328bac614a988de",
+    "reg-au-v1019": "2a96ad040f635f322fec9a937a7cba0f6e0ee253c068f469d2150a199363076e",
+    "reg-au-v1020": "9da2640556e455e49a1f6c3bc7d06b8ebd2155d38edd5e545a09ed0066a486ae",
     "reg-au-payg": "80b6eed131528a7b704369f76ec65d7e141a3ec7530b7497e4b64536e78ebee2",
     "reg-in-filing": "2b151906b44ff62a22b9efa8e47a644782cd73ad1afe24ad3fb7a5f94a55f288"
   }
