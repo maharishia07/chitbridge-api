@@ -18,11 +18,18 @@
  *   B           2,000.00   180.00   180.00  B2CS (no GSTIN, within the state)               3.1(a) +2,000 / 180 / 180
  *   D           (refused: no rate, nothing posted)
  *   E (CN on A) -10,000   -900.00  -900.00  NOT in November's return; NAMED (credit note, net -900.00 per head)
- * OCTOBER  books output CGST/SGST = 90 + 900 + 180 + 90 + 45 = 1,305.00 each (D posts nothing); 3.1(a) = 13,000 / 1,170 / 1,170; the notice names the entries with no number (F, G).
+ *   F           1,000.00    90.00    90.00  typed with NO number (customer with GSTIN, 15 Oct, gross 1,180.00): NUMBERED 26-27/0001 by the post, B2B under that number   3.1(a) +1,000 / 90 / 90
+ *   G             500.00    45.00    45.00  typed with NO number (customer with no GSTIN, 16 Oct, gross 590.00): NUMBERED 26-27/0002 by the post, B2CS; Table 13 gains the one series 0001 to 0002   3.1(a) +500 / 45 / 45
+ * F AND G ARE COUNTED (Athi, 24 Dec 2026, PM/ATHI-DECISIONS.md "IN typed sale with no number", docs 9fdd92bfa): an India sale typed in with no number IS given an invoice number and IS reported in GSTR-1 / 3.1(a),
+ *   as every taxable outward supply needs an invoice and a GSTR-1 row (CGST Act s31, s37, cited as the decision cites them). Until api #2087 this file expected them NAMED and left out; the expectation was corrected to the decision, the code was not bent to the test.
+ *   The number is the seller's ONE invoice series (lib/books-invoice-number.js beforePost over lib/price-note.nextSequence + numberOf, the series the rail's invoices use), in the financial year of the invoice's own day (India FY 2026-27: 26-27/NNNN).
+ *   The return reads it through its one reader (lib/typed-sales.numberOf: the entry's doc_ref). The proof compares two CARRIED values: the number on the customer's bill (party_item.ref) and the inum of the GSTR-1 B2B row.
+ * OCTOBER  books output CGST/SGST = 90 + 900 + 180 + 90 + 45 = 1,305.00 each (D posts nothing); 3.1(a) = 14,500 / 1,305 / 1,305 (control + A + B + F + G); nothing typed is left out, so the notice is null.
  * NOVEMBER books movement = -900.00 each (E); 3.1(a) = 0; notice names the credit note: 1 entry, 1 credit note, -900.00 per head (-90000 minor).
  * THE CHECK WITHOUT HAND FIGURES (per month, per head, minor units): books output tax = GSTR-3B 3.1(a) output + what typed_not_in_return names (net). The books side is the OUTPUT-TAX LEDGER ACCOUNTS (journal_line on the output_* roles), split
  *   by the LITERAL source_ref prefix written here (chit:/walkin:/walkin-late:/bill: · the four typed kinds · everything else), NEVER through lib/offrail-itc; "everything else" must be 0 in this fixture and is printed, so a new kind shows red.
  * NOT COVERED BY PR 1 (expected NAMED, said here): bank income (D) and bank sales (C), a credit note of an earlier month's sale (E), a typed 0% sale (named, no tax), a typed line with no rate, a sale with IGST and no known place, foreign-currency lines.
+ * STILL NAMED FOR NO NUMBER (not in this file): a bank-line sale to a customer with no invoice of ours (tests/books-bank-customer-sale-return.test.cjs); the numbering rule itself: tests/books-invoice-number.test.cjs and tests/au-invoice-number.realstack.cjs.
  * Throwaway database only. NOT RUN on the laptop (hook): run on a booked SIT box.
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/in-typed-sales-gstr1.realstack.cjs
  * CARD      14-accounting/gst-returns
@@ -153,17 +160,30 @@ async function main() {
     const Dd = await measure('D bank income with GST, no rate (other_income, 14 Oct)', OCT, () => own('POST', '/api/books/events', { kind: 'other_income', class: 'sundry_income', date: '2026-10-14', amount: 1500, into: 'bank', output_tax_minor: 27000, output_tax_heads_minor: { cgst: 13500, sgst: 13500 }, place_of_supply: '29', client_ref: 'ts-income-' + RUN, narration: 'Bank statement: sundry receipt' }));
     ok('D: the door asks the GST rate in words (400) and posts nothing: books and returns do not move', Dd.said.status === 400 && /rate/i.test(JSON.stringify(Dd.said.body)) && near(Dd.books.cgst, 0) && near(Dd.g1.camt, 0) && near(Dd.g3.camt, 0), JSON.stringify([Dd.said.status, Dd.said.body, Dd.books]));
 
-    /* F and G: typed sale invoices with NO invoice number (doc_no left out): NAMED with their own reason, never numbered by us; absent from GSTR-1 (B2B, B2CS, Table 13) and 3.1(a), and still inside the identity books = return + named */
+    /* F and G: typed sale invoices with NO invoice number (doc_no left out). Athi 24 Dec 2026 (PM/ATHI-DECISIONS.md): the post gives each the next number of the seller's invoice series and the return COUNTS it:
+       F in B2B under that number, G in B2CS, both in 3.1(a) and the ledger, and Table 13 (doc_issue) gains the one series they make. No client key and no entry number ever stands in for the number. */
+    /** the number on the customer's bill for one typed invoice (party_item.ref, by the entry's source_ref): the carried value the GSTR-1 row is compared with */
+    const billNumberOf = async (ref) => (await S.withEntity(M.id, (h) => h.query(`SELECT p.ref FROM party_item p JOIN journal_entry e ON e.entry_id = p.entry_id AND e.entity_id = p.entity_id WHERE p.entity_id = $1 AND e.source_ref = $2 AND p.ref_kind = 'bill'`, [M.id, 'ev:sale_invoice:' + ref + ':' + RUN]))).rows.map((row) => row.ref);
+    /** table 13 as a comparable list: every series row with its nature, without its position (a new series may sort before an old one) */
+    const seriesOf = (one) => ((one.body && one.body.doc_issue && one.body.doc_issue.doc_det) || []).reduce((all, group) => all.concat((group.docs || []).map((row) => JSON.stringify([group.doc_typ, row.from, row.to, row.totnum, row.cancel, row.net_issue]))), []).sort();
     const noNumberBody = (id, ref, date, gross) => ({ kind: 'sale_invoice', customer: id, date, price_includes_tax: true, lines: [{ name: 'Goods ' + ref, qty: 1, unit_price: gross, gst_rate: 18 }], client_ref: ref + ':' + RUN });
-    const docsBefore = JSON.stringify((await snap(OCT)).one.body && (await snap(OCT)).one.body.doc_issue);
+    const docsBefore = seriesOf((await snap(OCT)).one);
     const F = await measure('F typed invoice with NO number (customer with GSTIN, 15 Oct)', OCT, () => own('POST', '/api/books/events', noNumberBody(idOf(withGstin), 'NONUM-F', '2026-10-15', 1180)));
     ok('setup: F posts (200)', F.said.status === 200, JSON.stringify([F.said.status, F.said.body]));
-    named(F, 90);
+    counted(F, 1000, 90);
     const G = await measure('G typed invoice with NO number (customer with no GSTIN, 16 Oct)', OCT, () => own('POST', '/api/books/events', noNumberBody(idOf(withoutGstin), 'NONUM-G', '2026-10-16', 590)));
     ok('setup: G posts (200)', G.said.status === 200, JSON.stringify([G.said.status, G.said.body]));
-    named(G, 45);
+    counted(G, 500, 45);
     const afterFG = await snap(OCT), oneText = JSON.stringify(afterFG.one.body);
-    ok('F and G: no made-up number reaches GSTR-1 (no ev:, no T000, no JV/, no typed-, no NONUM) and Table 13 (doc_issue) is exactly what it was before them', !/ev:sale_invoice|"T0000|JV\/|typed-|NONUM/.test(oneText) && JSON.stringify(afterFG.one.body && afterFG.one.body.doc_issue) === docsBefore, oneText.slice(0, 400));
+    const numberF = await billNumberOf('NONUM-F'), numberG = await billNumberOf('NONUM-G');
+    ok('F and G are numbered from the one invoice series, in the year of their own day: 26-27/0001 then 26-27/0002 (the hand figure; A and B typed their own number and took none)', numberF.length === 1 && numberG.length === 1 && numberF[0] === '26-27/0001' && numberG[0] === '26-27/0002', JSON.stringify([numberF, numberG]));
+    const rowsOfBuyer = (((afterFG.one.body && afterFG.one.body.b2b) || []).find((group) => group.ctin === BUYER_GSTIN) || {}).inv || [];
+    const rowF = rowsOfBuyer.filter((row) => row.inum === numberF[0]);
+    ok('F: the GSTR-1 B2B row under the buyer GSTIN carries the SAME number as the customer\'s bill, once, dated 15-10-2026, invoice value 1,180.00', numberF.length === 1 && rowF.length === 1 && rowF[0].idt === '15-10-2026' && near(rowF[0].val, 1180), JSON.stringify([numberF, rowsOfBuyer]).slice(0, 600));
+    ok('G (no GSTIN) is in B2CS, never in B2B: its number is on no B2B row', numberG.length === 1 && !JSON.stringify(afterFG.one.body && afterFG.one.body.b2b).includes(JSON.stringify(numberG[0])), JSON.stringify([numberG, afterFG.one.body && afterFG.one.body.b2cs]).slice(0, 600));
+    ok('F and G: no stand-in number reaches GSTR-1 (no ev:, no T000, no JV/, no typed-, no NONUM client key)', !/ev:sale_invoice|"T0000|JV\/|typed-|NONUM/.test(oneText), oneText.slice(0, 400));
+    const seriesFG = JSON.stringify(['Invoices for outward supply', numberF[0], numberG[0], 2, 0, 2]), docsAfter = seriesOf(afterFG.one);
+    ok('Table 13 (doc_issue) gains exactly the one series F and G make (from F to G, 2 issued, 0 cancelled, 2 net) and every earlier row is as it was', docsAfter.includes(seriesFG) && !docsBefore.includes(seriesFG) && JSON.stringify(docsAfter.filter((row) => row !== seriesFG)) === JSON.stringify(docsBefore), JSON.stringify([docsBefore, docsAfter]));
 
     /* E credit note against A in a LATER month: November. NOT counted; October keeps A */
     const E = await measure('E credit note against TYP-A (reverse door, 5 Nov: a later month)', NOV, () => own('POST', '/api/books/entries/' + entryA + '/reverse', { reason: 'Credit note: goods returned', date: '2026-11-05' }));
@@ -176,13 +196,14 @@ async function main() {
     console.log('  NOVEMBER books (minor) ' + JSON.stringify(nov.books) + ' | 3.1(a) ' + show(nov.b3) + ' | ledger ' + JSON.stringify(nov.ledger));
     const octTax = 90 + 900 + 180 + 90 + 45 + (cPosted ? 270 : 0);
     ok('OCTOBER the books: output CGST and SGST are each ' + octTax + ' (the hand figure)', totalOf(oct.books, 'cgst') === octTax * 100 && totalOf(oct.books, 'sgst') === octTax * 100 && totalOf(oct.books, 'igst') === 0, JSON.stringify(oct.books));
-    ok('OCTOBER 3.1(a) = control + A + B: 13,000.00 taxable, CGST 1,170.00, SGST 1,170.00 (the chit once, each typed sale once)', near(oct.b3.txval, 13000) && near(oct.b3.camt, 1170) && near(oct.b3.samt, 1170), JSON.stringify(oct.b3));
-    ok('OCTOBER the ledger output equals 3.1(a) (CGST 1,170.00)', near(oct.ledger.cgst, 1170) && near(oct.ledger.sgst, 1170), JSON.stringify(oct.ledger));
-    ok('OCTOBER the return says what it counts: typed_in_return 2 invoices, taxable 1,200,000 minor, CGST and SGST 108,000 minor each; the one to a registered buyer carries no HSN', oct.counted && oct.counted.entries === 2 && oct.counted.taxable_minor === 1200000 && oct.counted.tax_minor.cgst === 108000 && oct.counted.tax_minor.sgst === 108000 && oct.counted.b2b_no_hsn === 1, JSON.stringify(oct.counted));
-    /* taxable_minor is the sum of the named entries' POSTED sales lines (typed-sales.js addSalesRow: the line's own amount, recorded, never worked back from the tax): F 1,000.00 + G 500.00 = 150000. It was null in PR 1 only because the rate-less bank income D was named too and holds no rated sales line; in PR 2 the door refuses D, so every named entry has one. A bank sale posted (never in India) has none: then null. */
-    const wantTaxable = cPosted ? null : 150000;
-    const wantEntries = (cPosted ? 1 : 0) + 2, wantMinor = (cPosted ? 27000 : 0) + 13500;
-    ok('OCTOBER typed_not_in_return names only what is still left out: the two with no number' + (cPosted ? ' and the bank sale' : '') + ' (' + wantEntries + ' entries, ' + wantMinor + ' minor per head, taxable ' + wantTaxable + ')', oct.notice && oct.notice.checked === true && oct.notice.entries === wantEntries && oct.notice.credit_notes === 0 && oct.notice.no_number_entries === 2 && /no invoice number/.test(oct.notice.words) && /reverse/i.test(oct.notice.words) && oct.notice.tax_minor.cgst === wantMinor && oct.notice.tax_minor.sgst === wantMinor && oct.notice.taxable_minor === wantTaxable, JSON.stringify(oct.notice));
+    ok('OCTOBER 3.1(a) = control + A + B + F + G: 14,500.00 taxable, CGST 1,305.00, SGST 1,305.00 (the chit once, each typed sale once)', near(oct.b3.txval, 14500) && near(oct.b3.camt, 1305) && near(oct.b3.samt, 1305), JSON.stringify(oct.b3));
+    ok('OCTOBER GSTR-1 outward (B2B + B2CL + B2CS) is the same 14,500.00 / 1,305.00 / 1,305.00', near(oct.outward.txval, 14500) && near(oct.outward.camt, 1305) && near(oct.outward.samt, 1305), JSON.stringify(oct.outward));
+    ok('OCTOBER the ledger output equals 3.1(a) (CGST 1,305.00)', near(oct.ledger.cgst, 1305) && near(oct.ledger.sgst, 1305), JSON.stringify(oct.ledger));
+    ok('OCTOBER the return says what it counts: typed_in_return 4 invoices (A, B, F, G), taxable 1,350,000 minor, CGST and SGST 121,500 minor each; the two to a registered buyer (A, F) carry no HSN', oct.counted && oct.counted.entries === 4 && oct.counted.taxable_minor === 1350000 && oct.counted.tax_minor.cgst === 121500 && oct.counted.tax_minor.sgst === 121500 && oct.counted.b2b_no_hsn === 2, JSON.stringify(oct.counted));
+    /* F and G are numbered and counted (Athi 24 Dec), so nothing typed in October is left out and the notice is null. Only a bank sale that posted (never in India today) would be named: 1 entry, 27000 minor per head, no rated sales line so taxable null. */
+    const wantEntries = cPosted ? 1 : 0;
+    if (cPosted) ok('OCTOBER typed_not_in_return names only the bank sale (1 entry, 27000 minor per head, no entry named for a missing number)', oct.notice && oct.notice.checked === true && oct.notice.entries === 1 && oct.notice.credit_notes === 0 && oct.notice.no_number_entries === 0 && oct.notice.tax_minor.cgst === 27000 && oct.notice.tax_minor.sgst === 27000 && oct.notice.taxable_minor === null, JSON.stringify(oct.notice));
+    else ok('OCTOBER typed_not_in_return is null: nothing typed is left out of the return (F and G are numbered and counted)', oct.notice === null, JSON.stringify(oct.notice));
     ok('NOVEMBER 3.1(a) is 0 (the credit note is NOT counted by PR 1) and the notice names it: 1 entry, 1 credit note, -90000 minor per head', near(nov.b3.camt, 0) && nov.notice && nov.notice.entries === 1 && nov.notice.credit_notes === 1 && nov.notice.tax_minor.cgst === -90000 && nov.notice.tax_minor.sgst === -90000 && /stays in the month it was posted/.test(nov.notice.words), JSON.stringify([nov.b3, nov.notice]));
 
     /* THE CHECK WITHOUT HAND FIGURES: per month, per head, in minor units: books output tax = GSTR-3B output + what the notice names (net) */
@@ -203,7 +224,8 @@ async function main() {
     console.log('  TOLD ' + JSON.stringify(told, null, 1).slice(0, 2500));
     ['GSTR-1', 'GSTR-3B'].forEach((form, at) => {
       const cb = (at ? oct.three : oct.one).body && (at ? oct.three : oct.one).body._cb;
-      ok(form + ' _cb carries the same typed_in_return and typed_not_in_return as the ledger', cb && cb.typed_in_return && cb.typed_in_return.entries === 2 && cb.typed_not_in_return && cb.typed_not_in_return.entries === wantEntries, JSON.stringify([cb && cb.typed_in_return, cb && cb.typed_not_in_return]));
+      const left = cb && cb.typed_not_in_return ? cb.typed_not_in_return.entries : 0; /* nothing left out: the notice is absent or null, as on the ledger */
+      ok(form + ' _cb carries the same typed_in_return (4 invoices) and typed_not_in_return (' + wantEntries + ' left out) as the ledger', cb && cb.typed_in_return && cb.typed_in_return.entries === 4 && left === wantEntries, JSON.stringify([cb && cb.typed_in_return, cb && cb.typed_not_in_return]));
     });
   } finally { server.close(); }
   R.finish();
