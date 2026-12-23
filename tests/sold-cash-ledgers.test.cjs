@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * tests/sold-cash-ledgers.test.cjs - FW5-01 (23 Dec 2026): the Sold rule finds its cash ledgers by the ONE predicate (books-store-sql.cashLedgerSql, the SQL twin of
  * cash-roles.inRoleGroup), never by role alone. Both directions: a card taking banked to an owner-added (role-less) bank ledger counts, with its currency, so Sales by month
@@ -34,5 +35,5 @@ const t = (name, got, want) => { const a = JSON.stringify(got), b = JSON.stringi
   /* the SQL text: no role-only finder for sold / taken */
   const text = S.soldEntriesSql('$1::uuid', {});
   t('the Sold fragment finds sold and taken ledgers through cashLedgerSql, never role = ANY(cash roles)', [text.includes(SQL.cashLedgerSql('la', '$1::uuid')), /role = ANY\(ARRAY\['cash'/.test(text)], [true, false]);
-  console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
+  console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;
 })().catch((err) => { console.log('ERROR ' + (err && err.stack)); process.exit(1); });
