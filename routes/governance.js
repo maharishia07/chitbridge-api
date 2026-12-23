@@ -501,7 +501,7 @@ router.put('/country-setup', auth, ownerGate, ...checked('PUT /country-setup'), 
   try {
     const entity_id = auth.entityOf(req);
     const countrySetup = require('../lib/country-setup');
-    const saved = await withEntity(entity_id, (handle) =>
+    const out = await withEntity(entity_id, (handle) =>
       countrySetup.save(handle, entity_id, req.body || {}, req.identity && req.identity.identity_id)
     ); /* CS2: who corrected the country is logged */
     /* the books gate's cached answer and the books-hooks switch cache both move with the country */
@@ -517,7 +517,7 @@ router.put('/country-setup', auth, ownerGate, ...checked('PUT /country-setup'), 
     }
     /* S34: the profile's keys, all named as GET answers them, and `rederived` when the country was corrected (lib/country-setup.js save) */
     // prettier-ignore
-    res.json({ migrated: saved.migrated, done: saved.done, missing: require('../lib/country-setup-missing').missingOf(saved), set_at: saved.set_at, required: saved.required, country: saved.country, currency: saved.currency, fy_start_month: saved.fy_start_month, tax: saved.tax, asks: saved.asks, asked: saved.asked, entity_basis: saved.entity_basis, takes_drawings: saved.takes_drawings, timezone: saved.timezone, zones: saved.zones, constituted: saved.constituted, constituted_by: saved.constituted_by, countries: saved.countries, source: saved.source, pack: saved.pack, tax_checked: saved.tax_checked, notice: saved.notice, rederived: saved.rederived });
+    res.json({ migrated: out.migrated, done: out.done, missing: require('../lib/country-setup-missing').missingOf(out), set_at: out.set_at, required: out.required, country: out.country, currency: out.currency, fy_start_month: out.fy_start_month, tax: out.tax, asks: out.asks, asked: out.asked, entity_basis: out.entity_basis, takes_drawings: out.takes_drawings, timezone: out.timezone, zones: out.zones, constituted: out.constituted, constituted_by: out.constituted_by, countries: out.countries, source: out.source, pack: out.pack, tax_checked: out.tax_checked, notice: out.notice, rederived: out.rederived });
   } catch (err) {
     problem(req, res, countrySetupFault(err, req, 'Country setup could not be saved', 422));
   }
