@@ -1,4 +1,5 @@
 -- b965_pay_run_line_facts.sql — pay_run_line keeps what a payslip and a year to date need: the pay day, the rate, the hours and the named earnings (people; payroll build S06a, 23 Dec 2026).
+-- schema-lint: allow R5 rate_currency is an ISO 4217 code, never an amount (the rate_ in its name is the rate of pay)
 --
 -- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first (a box's own test DB only). Safe to repeat (ADD COLUMN IF NOT EXISTS). It touches no row of any existing table and adds only NULLABLE columns.
 --    The api is correct BEFORE and AFTER this file runs: the widened insert (lib/pay-run-line-facts.js) is used only when the shop's payroll_suite flag is on AND schema.hasColumn('pay_run_line', 'pay_date'); otherwise store() issues exactly the statements it issues today (cb-critic C2), so a circle Pay run never fails on a deploy before this runs.

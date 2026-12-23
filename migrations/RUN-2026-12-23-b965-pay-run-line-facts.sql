@@ -1,5 +1,6 @@
 -- RUN-2026-12-23-b965-pay-run-line-facts.sql — for Athi: paste into the Supabase SQL editor AS postgres, SIT first. Same body, after this header, as b965_pay_run_line_facts.sql; run ONE of the two on a database, never both.
 -- schema-lint: allow R8 the same body, after this header, as b965_pay_run_line_facts.sql: Athi runs ONE of the two on a database, never both
+-- schema-lint: allow R5 rate_currency is an ISO 4217 code, never an amount (the rate_ in its name is the rate of pay)
 
 -- b965_pay_run_line_facts.sql — pay_run_line keeps what a payslip and a year to date need: the pay day, the rate, the hours and the named earnings (people; payroll build S06a, 23 Dec 2026).
 --
