@@ -85709,6 +85709,100 @@
        "label": "Try again later"
       }
      }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "ytd-no-day",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    },
+    {
+     "scenario": "ytd-bad-day",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
     }
    ]
   },
@@ -85773,6 +85867,108 @@
       "fix": {
        "none": true,
        "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "pay-run-no-period",
+     "status": 422,
+     "body_keys": {
+      "code": "NO_COUNTRY",
+      "error": "Set the shop country first. The books never open on a guess.",
+      "message": "Set the shop country first. The books never open on a guess.",
+      "type": "https://chitbridge.com/problems/no_country",
+      "title": "No country set",
+      "status": 422,
+      "detail": "Set the shop country first. The books never open on a guess.",
+      "hint": "Set the country in Country setup.",
+      "request_id": "req-test",
+      "fix": {
+       "link": "/settings.html#/country",
+       "label": "Finish the setup"
+      }
+     },
+     "fixture": {
+      "code": "NO_COUNTRY",
+      "error": "Set the shop country first. The books never open on a guess.",
+      "message": "Set the shop country first. The books never open on a guess.",
+      "type": "https://chitbridge.com/problems/no_country",
+      "title": "No country set",
+      "status": 422,
+      "detail": "Set the shop country first. The books never open on a guess.",
+      "hint": "Set the country in Country setup.",
+      "request_id": "req-test",
+      "fix": {
+       "link": "/settings.html#/country",
+       "label": "Finish the setup"
+      }
+     }
+    },
+    {
+     "scenario": "pay-run-extra-key",
+     "status": 422,
+     "body_keys": {
+      "code": "NO_COUNTRY",
+      "error": "Set the shop country first. The books never open on a guess.",
+      "message": "Set the shop country first. The books never open on a guess.",
+      "type": "https://chitbridge.com/problems/no_country",
+      "title": "No country set",
+      "status": 422,
+      "detail": "Set the shop country first. The books never open on a guess.",
+      "hint": "Set the country in Country setup.",
+      "request_id": "req-test",
+      "fix": {
+       "link": "/settings.html#/country",
+       "label": "Finish the setup"
+      }
+     },
+     "fixture": {
+      "code": "NO_COUNTRY",
+      "error": "Set the shop country first. The books never open on a guess.",
+      "message": "Set the shop country first. The books never open on a guess.",
+      "type": "https://chitbridge.com/problems/no_country",
+      "title": "No country set",
+      "status": 422,
+      "detail": "Set the shop country first. The books never open on a guess.",
+      "hint": "Set the country in Country setup.",
+      "request_id": "req-test",
+      "fix": {
+       "link": "/settings.html#/country",
+       "label": "Finish the setup"
       }
      }
     }

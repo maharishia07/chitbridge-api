@@ -3800,15 +3800,11 @@
   500
  ],
  "POST /api/people/pay-run": [
-  202,
-  400,
   401,
   403,
-  404,
   409,
   422,
-  500,
-  503
+  500
  ],
  "GET /api/people/payroll/ytd": [
   400,
