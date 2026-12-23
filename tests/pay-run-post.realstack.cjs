@@ -4,6 +4,7 @@
  * CARD 17-people-employees-hr-and-payroll/payroll-wage-advances-payslip-pay · OWNER cb-people · RISK money
  * PR-01 payroll_suite off (the default): 409 PAYROLL_SUITE_OFF, nothing posted
  * PR-02 HAND CASE 10 posted: ONE entry, Dr 7,511.23 + 901.35 = 8,412.58 and Cr 1,556.00 + 901.35 + 5,955.23 = 8,412.58, dated the pay day, people keyed by employee id (read from the database, never from the answer)
+ *       S06a: Kit Lowen's line keeps the pay day, rate 2,950 AUD, 7,600 hundredths of an hour (76.00 h) and 224,200 earned (b965 columns)
  * PR-03 a second Post of the same run replays the same entry (duplicate), the entry count stays one
  * PR-04 tamper: a gross, a line of figures or an employees list sent with the run is refused 400, nothing posted
  * PR-05 a rate changed between Preview and Post: 409 PAY_RUN_CHANGED, nothing posted; no period or no basis: 400
@@ -75,6 +76,8 @@ const HAND_DR = [90135, 751123], HAND_CR = [90135, 155600, 595523];
       expect(JSON.stringify(dr) === JSON.stringify(HAND_DR) && JSON.stringify(cr) === JSON.stringify(HAND_CR), 'journal dr ' + JSON.stringify(dr) + ' cr ' + JSON.stringify(cr));
       const kept = (await pg.query('SELECT employee_id::text AS id, gross_minor::bigint AS gross FROM pay_run_line WHERE entity_id = $1 AND entry_id = $2 ORDER BY gross_minor', [A.entity, stood[0].entry_id])).rows;
       expect(JSON.stringify(kept.map((r) => r.id).sort()) === JSON.stringify(ids.slice().sort()), 'pay_run_line people ' + JSON.stringify(kept));
+      const kit = (await pg.query('SELECT pay_date::text AS pay_date, rate_minor::bigint AS rate, rate_currency, hours_hundredths, earned_minor::bigint AS earned FROM pay_run_line WHERE entity_id = $1 AND entry_id = $2 AND employee_id = $3', [A.entity, stood[0].entry_id, ids[1]])).rows[0];
+      expect(kit && kit.pay_date === PAY_DATE && Number(kit.rate) === 2950 && kit.rate_currency === 'AUD' && kit.hours_hundredths === 7600 && Number(kit.earned) === 224200, 'S06a Kit facts ' + JSON.stringify(kit));
       return 'entry ' + r.b.entry_no + ' · Dr ' + dr.join('+') + ' · Cr ' + cr.join('+');
     });
 

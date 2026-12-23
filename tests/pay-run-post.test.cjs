@@ -36,7 +36,7 @@ const PERIOD = { period_from: '2026-09-12', period_to: '2026-09-25' };
 /* the stubbed door: pay-calc-run.work answers the worked case 10 (or what a test sets) and remembers what body it was given */
 let asked = null, answer = null;
 const stubFile = require.resolve('../lib/pay-calc-run');
-require.cache[stubFile] = { id: stubFile, filename: stubFile, loaded: true, exports: { work: async (req) => { asked = req.body; return answer || { worked: { payDate: PAY_DATE, extraPayPeriod: false, lines: sentLines, worked: worked(), names: NAMES } }; }, preview: async () => ({}) } };
+require.cache[stubFile] = { id: stubFile, filename: stubFile, loaded: true, exports: { work: async (req) => { asked = req.body; return answer || { worked: { payDate: PAY_DATE, extraPayPeriod: false, lines: sentLines, worked: worked(), names: NAMES, payRows: new Map(PEOPLE.map((p, i) => [IDS[i], p[0]])) } }; }, preview: async () => ({}) } };
 const post = require('../lib/pay-run-post');
 const REQ = (extra) => ({ body: Object.assign({ pay_date: PAY_DATE, lines: sentLines, period_from: PERIOD.period_from, period_to: PERIOD.period_to, basis: basisOf(PAY_DATE, false, worked().lines) }, extra) });
 const ENTITY = '99999999-9999-4999-8999-999999999999';
@@ -63,7 +63,14 @@ const journalOf = (event) => payRun.payrun.posting(host, Object.assign({ type: '
     assert.ok(/^pc-[0-9a-f]{32}$/.test(body.client_ref));
     assert.deepStrictEqual(body.employees.map((e) => e.id), IDS);
     assert.deepStrictEqual(body.employees.map((e) => e.employee_id), IDS);
-    assert.deepStrictEqual(Object.keys(body).sort(), ['attendance_weeks', 'class', 'client_ref', 'date', 'employees', 'kind', 'narration', 'period_from', 'period_to']);
+    assert.deepStrictEqual(Object.keys(body).sort(), ['attendance_weeks', 'class', 'client_ref', 'date', 'employees', 'kind', 'narration', 'pay_facts', 'period_from', 'period_to']);
+  });
+  await it('S06a the facts a payslip needs ride along: Kit (hand case 10) keeps rate 2,950, 76.00 h typed, 224,200 earned, the pay day', async () => {
+    const { body } = await post.build(REQ(), ENTITY, 'id', {});
+    const kit = body.pay_facts.find((fact) => fact.employee_id === IDS[1]);
+    assert.deepStrictEqual([kit.pay_date, kit.rate_minor, kit.hours_hundredths, kit.earned_minor, kit.overtime_minor, kit.sacrifice_minor], [PAY_DATE, 2950, 7600, 224200, 0, 0]);
+    const jun = body.pay_facts.find((fact) => fact.employee_id === IDS[0]);
+    assert.deepStrictEqual([jun.rate_minor, jun.hours_hundredths, jun.earned_minor], [8500000, undefined, 326923]);
   });
   await it('TAMPER: amounts sent beside the run are not read: the preview door is asked only the pay date, the people and the day, and the event holds the server figures', async () => {
     const built = await post.build(REQ({ gross: 1, withheld: 1, employees: [{ name: 'X', gross: 1 }] }), ENTITY, 'id', {});
@@ -76,7 +83,7 @@ const journalOf = (event) => payRun.payrun.posting(host, Object.assign({ type: '
   });
   await it('a run with a person who could not be worked out: 409 PAY_RUN_NOT_WORKED', async () => {
     const lines = worked().lines.slice(); lines[1] = { person_id: IDS[1], refused: { code: 'PAY_CALC_INPUT_MISSING', reason: 'Hours are needed for hourly pay.' } };
-    answer = { worked: { payDate: PAY_DATE, extraPayPeriod: false, lines: sentLines, worked: { lines, totals: null }, names: NAMES } };
+    answer = { worked: { payDate: PAY_DATE, extraPayPeriod: false, lines: sentLines, worked: { lines, totals: null }, names: NAMES, payRows: new Map() } };
     const built = await post.build(REQ(), ENTITY, 'id', {});
     answer = null;
     assert.deepStrictEqual([built.problem.status, built.problem.code], [409, 'PAY_RUN_NOT_WORKED']);
