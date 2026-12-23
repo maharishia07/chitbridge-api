@@ -221,6 +221,20 @@ async function refuseCycle(client, parent, child) {
   if (bad) throw err(409, 'That would put a network under one of its own members, which loops. Nothing was saved.', 'CYCLE');
   return { deep };
 }
+/** the two ends of an ask, named and found (404 / 400 in words), and an agency ask turned so a firm is ALWAYS the parent of its client, whoever asks (lib/firm-direction) */
+async function _askedEnds({ parentId, parentHandle, childBridgeId, childId, childHandle, type }, actor) {
+  const named = await _askedParent({ parentId, parentHandle }, actor);
+  if (!named) throw err(404, 'no active network with that handle — it must have signed in once', 'PARENT_NOT_FOUND');
+  const asked = await _askedChild({ childId, childHandle, childBridgeId }, named, actor);
+  if (!asked) throw err(404, 'no active business with that handle — check the handle; it must have signed in once', 'CHILD_NOT_FOUND');
+  if (asked.id === named.id) throw err(400, 'cannot connect to self', 'SELF');
+  return require('../../lib/firm-direction').orient(require('../../db').query, { type, parent: named, child: asked });
+}
+/** an open edge of this type between the two ends (asked, live or paused) is 409 EXISTS in words */
+async function _refuseOpenEdge(parent, child, type) {
+  const { rows: [open] } = await pool.query(`select * from cb_edge where parent_id=$1 and child_id=$2 and type=$3 and state in ('requested','active','suspended') limit 1`, [parent.id, child.id, type]);
+  if (open) throw err(409, open.state === 'requested' ? 'already asked — waiting for an answer' : 'already connected', 'EXISTS');
+}
 /**
  * requestConnect({ parentId?, parentHandle?, childBridgeId?, childId?, childHandle?, type }, actor)
  * The actor is one of the two ends: a network inviting (parent = actor) or a business asking to join (child = actor).
@@ -228,29 +242,14 @@ async function refuseCycle(client, parent, child) {
 async function requestConnect({ parentId, parentHandle, childBridgeId, childId, childHandle, type = TREE }, actor) {
   if (!actor) throw err(401, 'sign in as a business first', 'NO_ACTOR');
   if ([TREE, 'commercial', AGENCY].indexOf(type) < 0) throw err(400, 'type must be governance, commercial or agency', 'BAD_TYPE');
-  const parent = await _askedParent({ parentId, parentHandle }, actor);
-  if (!parent) throw err(404, 'no active network with that handle — it must have signed in once', 'PARENT_NOT_FOUND');
-  const child = await _askedChild({ childId, childHandle, childBridgeId }, parent, actor);
-  if (!child) throw err(404, 'no active business with that handle — check the handle; it must have signed in once', 'CHILD_NOT_FOUND');
-  if (child.id === parent.id) throw err(400, 'cannot connect to self', 'SELF');
+  const { parent, child } = await _askedEnds({ parentId, parentHandle, childBridgeId, childId, childHandle, type }, actor);
   _check('request', { actorId: actor.id, parentId: parent.id, childId: child.id });
   await refuseRemoteNodes([parent, child]);
   if (type === TREE && (await hasLiveParent(child.id))) throw err(409, 'child already in a network (tree-only)', 'HAS_PARENT');
   if (type === TREE) await refuseCycle(pool, parent, child);
-  const {
-    rows: [open]
-  } = await pool.query(`select * from cb_edge where parent_id=$1 and child_id=$2 and type=$3 and state in ('requested','active','suspended') limit 1`, [
-    parent.id,
-    child.id,
-    type
-  ]);
-  if (open) throw err(409, open.state === 'requested' ? 'already asked — waiting for an answer' : 'already connected', 'EXISTS');
+  await _refuseOpenEdge(parent, child, type);
   if (type === AGENCY) await require('../../lib/connect-caps').refuseFirmAsk((sql, params) => pool.query(sql, params), { actor, parent, child }, err);
-  const { rows } = await pool.query(
-    `insert into cb_edge(parent_id,child_id,type,state,requested_by)
-     values ($1,$2,$3,'requested',$4) returning *`,
-    [parent.id, child.id, type, actor.id]
-  );
+  const { rows } = await pool.query(`insert into cb_edge(parent_id,child_id,type,state,requested_by) values ($1,$2,$3,'requested',$4) returning *`, [parent.id, child.id, type, actor.id]);
   return rows[0];
 }
 /**
