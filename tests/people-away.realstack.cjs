@@ -69,7 +69,7 @@ async function addPerson(shop, name, tag) {
 
   await kase('AW-02', 'on approved leave today: away on the People list and the Home card, and a colleague is told no more', async () => {
     const owners = await seenBy(shop.token, ana), colleagues = await seenBy(bo.token, ana);
-    expect(owners.state === 'away' && owners.away === null && owners.may.away.ok === false && /cancel the leave/.test(owners.may.away.why), JSON.stringify(owners));
+    expect(owners.state === 'away' && owners.away === null && owners.may.away.ok === false && /call off the leave/.test(owners.may.away.why), JSON.stringify(owners));
     expect(colleagues.state === 'away' && colleagues.away === null && !/leave|annual/i.test(JSON.stringify(colleagues)), JSON.stringify(colleagues));
     expect((await seenBy(shop.token, bo)).state === 'on' && (await seenBy(shop.token, cy)).state === 'on', 'tomorrow, or only asked, is not away');
     expect(JSON.stringify(await card()) === JSON.stringify({ total: 3, at_work: 2, away: 1, off: 0 }), 'Home ' + JSON.stringify(await card()));

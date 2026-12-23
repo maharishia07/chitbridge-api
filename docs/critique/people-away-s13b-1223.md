@@ -13,7 +13,7 @@ While a person's approved leave covers today (the shop's own day), the People li
   - `ready` is leave-store's own ready(), never a second definition. People and Home ask it before their batch; actors and the auto door read it as a column of the shop row they already fetch (to_regclass), so the switch off costs them no statement. A failed probe answers "no": today's answer plus the log line lib/schema already writes.
 
 ## Readers
-1. GET /api/people: the leave statement carries the shop's flags and zone and rides in the same readBatch. State 'away', `away` null, counts.away. may.away: ok false, to null, for the owner: "On approved leave. If they are back early, cancel the leave, then enter the days they took." Others keep the owner-only sentence.
+1. GET /api/people: the leave statement carries the shop's flags and zone and rides in the same readBatch. State 'away', `away` null, counts.away. may.away: ok false, to null, for the owner: "On approved leave. If they are back early, call off the leave, then enter the days they took." Others keep the owner-only sentence.
 2. Home people card: that many move from at_work to away. Same readBatch.
 3. GET /api/actors: policy_flags, timezone and country are carried by a statement already sent there; the leave statement is sent only when suiteOn. factsOf / suggestAmong skip people on leave.
 4. lib/auto-assign.js: the settings SELECT carries the three columns; the leave statement is sent only when suiteOn, after "mode is not off" and "still unassigned", on the transaction's own client. Least-loaded adds `AND NOT (identity_id = ANY($2))` before LIMIT 10 only when someone is on leave. The walk treats them as away: their cover, then the cover's cover, then the pool.
@@ -42,7 +42,7 @@ A colleague sees state 'away' with away null. Hand-set breaks carry 'short_break
 - `trips` and `wire` measured before and after, flag off and on: GET /api/people, GET /api/actors, Home, and tests/assign1-trips.realstack.cjs.
 
 ## Reviews (23 Dec 2026)
-- cb-critic, v1: CHANGE. Taken: the owner's way back is "cancel the leave, then enter the days they took" (a cancel gives back every day); the switch off sends no leave statement; the screens that still disagree are named; the known gaps are named.
+- cb-critic, v1: CHANGE. Taken: the owner's way back is "call off the leave, then enter the days they took" (a cancel gives back every day); the switch off sends no leave statement; the screens that still disagree are named; the known gaps are named.
 - cb-orders: GO on the auto door. A neutral mark for the assign picker and a warning on a manual push are later slices. The follow-up heir's default is a gap for cb-crm.
 - cb-security: passed. A null `away` can be read as approved leave, and so can "away on People, active on the actor list"; accepted, because no type, date or word is sent. No access log line for the derived state. A later `away_today` boolean on GET /api/actors is allowed, for every kind of away.
 

@@ -67,7 +67,7 @@ const person = (id, more) => ({ identity_id: id, display_name: id, hat: 'act', a
   await it('REFUSED in words: the owner is told how to bring them back, and gets no button that would not work', () => {
     const { away } = named(viewFor(true, ['ana']), 'ana').may;
     assert.deepStrictEqual([away.ok, away.to], [false, null]);
-    assert.ok(/cancel the leave, then enter the days they took/.test(away.why));
+    assert.ok(/call off the leave, then enter the days they took/.test(away.why));
   });
   await it('a break set by hand wins while it lasts, and a switched-off person stays off', () => {
     const both = viewFor(true, ['bo', 'dee']);
