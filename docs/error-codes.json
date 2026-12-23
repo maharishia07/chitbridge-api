@@ -11693,6 +11693,18 @@
    "mark_test": "tests/api-problem-small.test.cjs"
   },
   {
+   "code": "LEAVE_REF_USED",
+   "status": "409",
+   "title": "Reference already used",
+   "shopkeeper": "That reference was used for another change. Nothing was saved.",
+   "hint": "Send the change again with a new reference.",
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
+  },
+  {
    "code": "LEAVE_SEAT",
    "status": "403",
    "title": "Only the owner decides",
@@ -11714,12 +11726,19 @@
    "status": "403",
    "title": "Not your own leave",
    "shopkeeper": "You cannot decide or change your own leave.",
-   "hint": "Ask the owner to do it.",
-   "fix": {
-    "action": "ask-owner",
-    "who": "owner",
-    "label": "Ask the owner"
-   },
+   "hint": "Someone else has to decide it.",
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
+  },
+  {
+   "code": "LEAVE_STILL_WAITING",
+   "status": "409",
+   "title": "Not decided yet",
+   "shopkeeper": "That request is still waiting. Only approved leave can be cancelled.",
+   "hint": "Approve it or decline it instead.",
    "owner_area": "people",
    "since": "2026-12-23",
    "raised_by": [],

@@ -115,6 +115,7 @@ async function addPerson(shop, name, tag, access) {
 
   await kase('LV-05', 'below zero needs a yes in words; no-balance types never short; overlap and a repeated change refused', async () => {
     const first = ok(await post(bo.token, '/request', asked()), 'bo asks').b.request;
+    is(await post(shop.token, '/cancel', { request_id: first.id }), 409, 'LEAVE_STILL_WAITING');
     is(await post(shop.token, '/approve', { request_id: first.id }), 409, 'LEAVE_BALANCE_SHORT');
     is(await post(shop.token, '/approve', { request_id: first.id, accept_short: 'yes' }), 400, 'LEAVE_INPUT_INVALID');
     expect(ok(await post(shop.token, '/approve', { request_id: first.id, accept_short: true }), 'accepted').b.balance_minutes === -456, 'not -456');
@@ -124,6 +125,7 @@ async function addPerson(shop, name, tag, access) {
     expect(yes.balance_minutes === null && await minutesOf(bo) === -456, 'unpaid moved a balance');
     ok(await post(shop.token, '/cancel', { request_id: unpaid.id }), 'unpaid cancelled');
     is(await adjust(bo.id, 456, 'bo-opening-1'), 201); is(await adjust(bo.id, 456, 'bo-opening-1'), 409, 'LEAVE_ADJUST_REPEAT');
+    is(await adjust(bo.id, 60, 'bo-opening-1'), 409, 'LEAVE_REF_USED'); is(await adjust(ana.id, 456, 'bo-opening-1'), 409, 'LEAVE_REF_USED');
     expect(await minutesOf(bo) === 0, 'the change counted twice');
     is(await post(bo.token, '/request', asked({ from_day: '2027-02-30' })), 400, 'LEAVE_INPUT_INVALID');
     is(await post(bo.token, '/request', { ...asked(), reason: 'flu' }), 422, 'INVALID_INPUT');

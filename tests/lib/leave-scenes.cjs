@@ -29,6 +29,7 @@ function leaveScenes(X, { person, staff, secret }) {
     if (/UPDATE leave_request/.test(sql)) return rowsOf([request(params[2])]);
     if (/'reversal'/.test(sql)) return rowsOf([{ minutes: 456 }]);
     if (/'adjustment'/.test(sql)) return rowsOf(world.repeated ? [] : [entry(1053, { kind: 'adjustment', note: 'Opening balance' })]);
+    if (/client_ref = \$2/.test(sql)) return rowsOf([{ person_id: person, type_key: 'annual', minutes: world.repeated === 'other' ? 60 : 1053, effective_on: '2026-12-15', note: 'Opening balance' }]);
     if (/INSERT INTO leave_entry/.test(sql)) return rowsOf([]);
     if (/SELECT person_id FROM leave_request/.test(sql)) return rowsOf(world.request === false ? [] : [{ person_id: world.self ? OWNER_ID : person }]);
     if (/FOR UPDATE/.test(sql)) return rowsOf([{ ...request(world.state || 'pending'), ...(world.self ? { person_id: OWNER_ID } : {}) }]);
@@ -68,11 +69,13 @@ function leaveScenes(X, { person, staff, secret }) {
     X('leave-read-with-a-request', at('read'), 200, scene({ asked: true }, PERSON)),
     X('leave-read-unknown', at('read'), 404, scene({ person: false }, PERSON)),
     X('leave-type-bad', at('type-change'), 400, scene({}, { url: LV + '/types/study', body: { label: '<b>' } })),
-    X('leave-type-new-no-label', at('type-change'), 404, scene({}, { url: LV + '/types/moving', body: { enabled: true } })),
+    X('leave-type-no-such-key', at('type-change'), 404, scene({}, { url: LV + '/types/NOT-A-KEY', body: { label: 'Study' } })),
+    X('leave-type-new-no-label', at('type-change'), 400, scene({}, { url: LV + '/types/moving', body: { enabled: true } })),
     X('leave-request-bad', at('request'), 400, scene({}, { body: { ...ASK, minutes: 0 } })),
     X('leave-request-unknown-person', at('request'), 404, scene({ person: false }, { body: ASK })),
     X('leave-request-unknown-type', at('request'), 404, scene({}, { body: { ...ASK, type_key: 'moving' } })),
     X('leave-request-overlap', at('request'), 409, scene({ asked: true }, { body: ASK })),
+    X('leave-withdraw-none-named', at('withdraw'), 400, scene({}, { body: {} })),
     X('leave-withdraw-unknown', at('withdraw'), 404, scene({ request: false }, { body: ONE })),
     X('leave-withdraw-decided', at('withdraw'), 409, scene({ state: 'declined' }, { body: ONE })),
     X('leave-approve-unknown', at('approve'), 404, scene({ request: false }, { body: ONE })),
@@ -84,11 +87,14 @@ function leaveScenes(X, { person, staff, secret }) {
     X('leave-decline-unknown', at('decline'), 404, scene({ request: false }, { body: NO })),
     X('leave-decline-no-note', at('decline'), 400, scene({}, { body: ONE })),
     X('leave-cancel-unknown', at('cancel'), 404, scene({ request: false }, { body: ONE })),
+    X('leave-cancel-none-named', at('cancel'), 400, scene({}, { body: {} })),
+    X('leave-cancel-already', at('cancel'), 409, scene({ state: 'cancelled' }, { body: ONE })),
     X('leave-cancel-still-waiting', at('cancel'), 409, scene({}, { body: ONE })),
     X('leave-adjust-bad', at('adjust'), 400, scene({}, { body: { ...ADJUST, note: '' } })),
     X('leave-adjust-unknown-person', at('adjust'), 404, scene({ person: false }, { body: ADJUST })),
     X('leave-adjust-self', at('adjust'), 403, scene({}, { body: { ...ADJUST, person_id: OWNER_ID } })),
-    X('leave-adjust-repeat', at('adjust'), 409, scene({ repeated: true }, { body: ADJUST }))
+    X('leave-adjust-repeat', at('adjust'), 409, scene({ repeated: true }, { body: ADJUST })),
+    X('leave-adjust-reference-used', at('adjust'), 409, scene({ repeated: 'other' }, { body: ADJUST }))
   ]);
 }
 module.exports = { leaveScenes };

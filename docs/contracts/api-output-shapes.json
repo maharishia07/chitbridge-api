@@ -3495,10 +3495,10 @@
                   ]
                 },
                 "starts_on": {
-                 "type": [
-                  "string",
-                  "null"
-                 ]
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "additionalProperties": false,
@@ -3612,10 +3612,10 @@
                   "type": "number"
                 },
                 "open_lines": {
-                 "type": [
-                  "integer",
-                  "null"
-                 ]
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "closing_minor": {}
               },
@@ -11548,6 +11548,285 @@
       "closed_by": "recordings",
       "example": {
         "url": "/api/people/attendance/week?week_start=2026-12-14&person_id=66666666-6666-4666-8666-000000000009"
+      }
+    },
+    "GET /api/people/leave": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "person_id",
+          "as_of",
+          "balances",
+          "requests",
+          "total",
+          "page",
+          "limit"
+        ],
+        "properties": {
+          "person_id": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "balances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type_key",
+                "label",
+                "enabled",
+                "tracks_balance"
+              ],
+              "properties": {
+                "type_key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "tracks_balance": {
+                  "type": "boolean"
+                },
+                "minutes": {
+                  "type": "number"
+                },
+                "pending_minutes": {
+                  "type": "number"
+                },
+                "after_pending": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "person_id",
+                "type_key",
+                "from_day",
+                "to_day",
+                "minutes",
+                "state",
+                "requested_by",
+                "requested_at",
+                "decided_by",
+                "decided_at",
+                "decision_note",
+                "closed_by",
+                "closed_at"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "person_id": {
+                  "type": "string"
+                },
+                "type_key": {
+                  "type": "string"
+                },
+                "from_day": {
+                  "type": "string"
+                },
+                "to_day": {
+                  "type": "string"
+                },
+                "minutes": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "requested_by": {
+                  "type": "string"
+                },
+                "requested_at": {
+                  "type": "string"
+                },
+                "decided_by": {
+                  "type": "string"
+                },
+                "decided_at": {
+                  "type": "string"
+                },
+                "decision_note": {},
+                "closed_by": {},
+                "closed_at": {}
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/leave?person_id=66666666-6666-4666-8666-000000000009"
+      }
+    },
+    "GET /api/people/leave/requests": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "requests",
+          "total",
+          "page",
+          "limit"
+        ],
+        "properties": {
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "person_id",
+                "type_key",
+                "from_day",
+                "to_day",
+                "minutes",
+                "state",
+                "requested_by",
+                "requested_at",
+                "decided_by",
+                "decided_at",
+                "decision_note",
+                "closed_by",
+                "closed_at",
+                "person_name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "person_id": {
+                  "type": "string"
+                },
+                "type_key": {
+                  "type": "string"
+                },
+                "from_day": {
+                  "type": "string"
+                },
+                "to_day": {
+                  "type": "string"
+                },
+                "minutes": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "requested_by": {
+                  "type": "string"
+                },
+                "requested_at": {
+                  "type": "string"
+                },
+                "decided_by": {},
+                "decided_at": {},
+                "decision_note": {},
+                "closed_by": {},
+                "closed_at": {},
+                "person_name": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/leave/requests"
+      }
+    },
+    "GET /api/people/leave/types": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "types"
+        ],
+        "properties": {
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type_key",
+                "label",
+                "enabled",
+                "tracks_balance"
+              ],
+              "properties": {
+                "type_key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "tracks_balance": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/leave/types"
       }
     },
     "GET /api/relationships/suppliers/:supplier_entity_id/catalogue": {
@@ -31233,6 +31512,502 @@
         }
       }
     },
+    "POST /api/people/leave/adjust": {
+      "status": "201",
+      "schema": {
+        "type": "object",
+        "required": [
+          "entry"
+        ],
+        "properties": {
+          "entry": {
+            "type": "object",
+            "required": [
+              "id",
+              "type_key",
+              "kind",
+              "minutes",
+              "effective_on",
+              "request_id",
+              "reverses_entry_id",
+              "note",
+              "recorded_by",
+              "recorded_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type_key": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "number"
+              },
+              "effective_on": {
+                "type": "string"
+              },
+              "request_id": {},
+              "reverses_entry_id": {},
+              "note": {
+                "type": "string"
+              },
+              "recorded_by": {
+                "type": "string"
+              },
+              "recorded_at": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/leave/adjust",
+        "body": {
+          "person_id": "66666666-6666-4666-8666-000000000009",
+          "type_key": "annual",
+          "minutes": 1053,
+          "effective_on": "2026-12-15",
+          "note": "Opening balance",
+          "client_ref": "opening-ana-2026"
+        }
+      }
+    },
+    "POST /api/people/leave/approve": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "request",
+          "balance_minutes",
+          "open_jobs"
+        ],
+        "properties": {
+          "request": {
+            "type": "object",
+            "required": [
+              "id",
+              "person_id",
+              "type_key",
+              "from_day",
+              "to_day",
+              "minutes",
+              "state",
+              "requested_by",
+              "requested_at",
+              "decided_by",
+              "decided_at",
+              "decision_note",
+              "closed_by",
+              "closed_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "person_id": {
+                "type": "string"
+              },
+              "type_key": {
+                "type": "string"
+              },
+              "from_day": {
+                "type": "string"
+              },
+              "to_day": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string"
+              },
+              "requested_by": {
+                "type": "string"
+              },
+              "requested_at": {
+                "type": "string"
+              },
+              "decided_by": {
+                "type": "string"
+              },
+              "decided_at": {
+                "type": "string"
+              },
+              "decision_note": {},
+              "closed_by": {},
+              "closed_at": {}
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
+          "balance_minutes": {
+            "type": "number"
+          },
+          "open_jobs": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/leave/approve",
+        "body": {
+          "request_id": "66666666-6666-4666-8666-0000000000c1"
+        }
+      }
+    },
+    "POST /api/people/leave/cancel": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "request",
+          "balance_minutes"
+        ],
+        "properties": {
+          "request": {
+            "type": "object",
+            "required": [
+              "id",
+              "person_id",
+              "type_key",
+              "from_day",
+              "to_day",
+              "minutes",
+              "state",
+              "requested_by",
+              "requested_at",
+              "decided_by",
+              "decided_at",
+              "decision_note",
+              "closed_by",
+              "closed_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "person_id": {
+                "type": "string"
+              },
+              "type_key": {
+                "type": "string"
+              },
+              "from_day": {
+                "type": "string"
+              },
+              "to_day": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string"
+              },
+              "requested_by": {
+                "type": "string"
+              },
+              "requested_at": {
+                "type": "string"
+              },
+              "decided_by": {
+                "type": "string"
+              },
+              "decided_at": {
+                "type": "string"
+              },
+              "decision_note": {},
+              "closed_by": {
+                "type": "string"
+              },
+              "closed_at": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
+          "balance_minutes": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/leave/cancel",
+        "body": {
+          "request_id": "66666666-6666-4666-8666-0000000000c1"
+        }
+      }
+    },
+    "POST /api/people/leave/decline": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "request"
+        ],
+        "properties": {
+          "request": {
+            "type": "object",
+            "required": [
+              "id",
+              "person_id",
+              "type_key",
+              "from_day",
+              "to_day",
+              "minutes",
+              "state",
+              "requested_by",
+              "requested_at",
+              "decided_by",
+              "decided_at",
+              "decision_note",
+              "closed_by",
+              "closed_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "person_id": {
+                "type": "string"
+              },
+              "type_key": {
+                "type": "string"
+              },
+              "from_day": {
+                "type": "string"
+              },
+              "to_day": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string"
+              },
+              "requested_by": {
+                "type": "string"
+              },
+              "requested_at": {
+                "type": "string"
+              },
+              "decided_by": {
+                "type": "string"
+              },
+              "decided_at": {
+                "type": "string"
+              },
+              "decision_note": {
+                "type": "string"
+              },
+              "closed_by": {},
+              "closed_at": {}
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/leave/decline",
+        "body": {
+          "request_id": "66666666-6666-4666-8666-0000000000c1",
+          "note": "Stocktake"
+        }
+      }
+    },
+    "POST /api/people/leave/request": {
+      "status": "201",
+      "schema": {
+        "type": "object",
+        "required": [
+          "request"
+        ],
+        "properties": {
+          "request": {
+            "type": "object",
+            "required": [
+              "id",
+              "person_id",
+              "type_key",
+              "from_day",
+              "to_day",
+              "minutes",
+              "state",
+              "requested_by",
+              "requested_at",
+              "decided_by",
+              "decided_at",
+              "decision_note",
+              "closed_by",
+              "closed_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "person_id": {
+                "type": "string"
+              },
+              "type_key": {
+                "type": "string"
+              },
+              "from_day": {
+                "type": "string"
+              },
+              "to_day": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string"
+              },
+              "requested_by": {
+                "type": "string"
+              },
+              "requested_at": {
+                "type": "string"
+              },
+              "decided_by": {},
+              "decided_at": {},
+              "decision_note": {},
+              "closed_by": {},
+              "closed_at": {}
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/leave/request",
+        "body": {
+          "person_id": "66666666-6666-4666-8666-000000000009",
+          "type_key": "annual",
+          "from_day": "2027-03-01",
+          "to_day": "2027-03-01",
+          "minutes": 456
+        }
+      }
+    },
+    "POST /api/people/leave/withdraw": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "request"
+        ],
+        "properties": {
+          "request": {
+            "type": "object",
+            "required": [
+              "id",
+              "person_id",
+              "type_key",
+              "from_day",
+              "to_day",
+              "minutes",
+              "state",
+              "requested_by",
+              "requested_at",
+              "decided_by",
+              "decided_at",
+              "decision_note",
+              "closed_by",
+              "closed_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "person_id": {
+                "type": "string"
+              },
+              "type_key": {
+                "type": "string"
+              },
+              "from_day": {
+                "type": "string"
+              },
+              "to_day": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "number"
+              },
+              "state": {
+                "type": "string"
+              },
+              "requested_by": {
+                "type": "string"
+              },
+              "requested_at": {
+                "type": "string"
+              },
+              "decided_by": {},
+              "decided_at": {},
+              "decision_note": {},
+              "closed_by": {
+                "type": "string"
+              },
+              "closed_at": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/leave/withdraw",
+        "body": {
+          "request_id": "66666666-6666-4666-8666-0000000000c1"
+        }
+      }
+    },
     "POST /api/products/categories/bulk": {
       "status": "200",
       "schema": {
@@ -33842,6 +34617,53 @@
         "url": "/api/network-offers/policy",
         "body": {
           "policy": "opt_in"
+        }
+      }
+    },
+    "PUT /api/people/leave/types/:key": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "object",
+            "required": [
+              "type_key",
+              "label",
+              "enabled",
+              "tracks_balance"
+            ],
+            "properties": {
+              "type_key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "tracks_balance": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/leave/types/study",
+        "body": {
+          "label": "Study"
         }
       }
     },

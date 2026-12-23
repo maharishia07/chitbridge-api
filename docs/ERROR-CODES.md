@@ -526,8 +526,10 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | LEAVE_INPUT_INVALID | 400 | Leave not accepted | Something in that leave is not in a form we can use. Nothing was saved. | Check the days, the minutes and the note, then send again. | action:fix-field ~ Fix the leave | people | 2026-12-23 |
 | LEAVE_NOT_YOURS | 403 | Leave is private | You can see and ask for your own leave only. | Ask the owner of the shop. | action:ask-owner:owner ~ Ask the owner | people | 2026-12-23 |
 | LEAVE_OVERLAP | 409 | Those days are taken | There is already leave asked for or approved on those days. | Choose other days, or take the first request back. | action:fix-field ~ Change the days | people | 2026-12-23 |
+| LEAVE_REF_USED | 409 | Reference already used | That reference was used for another change. Nothing was saved. | Send the change again with a new reference. | - | people | 2026-12-23 |
 | LEAVE_SEAT | 403 | Only the owner decides | Only the owner can do that. | Ask the owner of the shop to do it. | action:ask-owner:owner ~ Ask the owner | people | 2026-12-23 |
-| LEAVE_SELF_APPROVE | 403 | Not your own leave | You cannot decide or change your own leave. | Ask the owner to do it. | action:ask-owner:owner ~ Ask the owner | people | 2026-12-23 |
+| LEAVE_SELF_APPROVE | 403 | Not your own leave | You cannot decide or change your own leave. | Someone else has to decide it. | - | people | 2026-12-23 |
+| LEAVE_STILL_WAITING | 409 | Not decided yet | That request is still waiting. Only approved leave can be cancelled. | Approve it or decline it instead. | - | people | 2026-12-23 |
 | LEAVE_TYPE_UNKNOWN | 404 | Leave type not used | That leave type is not used in this shop. | Choose a type from the list. | action:fix-field ~ Choose a leave type | people | 2026-12-23 |
 | LEAVE_UNAVAILABLE | 409 | Leave not ready | Leave cannot be used yet. It will be available shortly. | Try again later. | - | people | 2026-12-23 |
 | LEDGER_OFF | 404 | Ledger switched off | This shop has not switched the ledger on. | The owner can switch it on. | action:ask-owner:owner ~ Ask the owner to switch it on | books | 2026-10-23 |

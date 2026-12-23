@@ -86082,7 +86082,7 @@
       "title": "Only the owner decides",
       "status": 403,
       "code": "LEAVE_SEAT",
-      "detail": "Only the owner can do that.",
+      "detail": "Only the owner and your own bookkeeper can see that.",
       "hint": "Ask the owner of the shop to do it.",
       "request_id": "req-test",
       "fix": {
@@ -86096,7 +86096,7 @@
       "title": "Only the owner decides",
       "status": 403,
       "code": "LEAVE_SEAT",
-      "detail": "Only the owner can do that.",
+      "detail": "Only the owner and your own bookkeeper can see that.",
       "hint": "Ask the owner of the shop to do it.",
       "request_id": "req-test",
       "fix": {
@@ -86574,28 +86574,18 @@
       "title": "Not your own leave",
       "status": 403,
       "code": "LEAVE_SELF_APPROVE",
-      "detail": "You cannot decide or change your own leave. Ask the owner.",
-      "hint": "Ask the owner to do it.",
-      "request_id": "req-test",
-      "fix": {
-       "action": "ask-owner",
-       "who": "owner",
-       "label": "Ask the owner"
-      }
+      "detail": "You cannot decide or change your own leave.",
+      "hint": "Someone else has to decide it.",
+      "request_id": "req-test"
      },
      "fixture": {
       "type": "https://chitbridge.com/problems/leave_self_approve",
       "title": "Not your own leave",
       "status": 403,
       "code": "LEAVE_SELF_APPROVE",
-      "detail": "You cannot decide or change your own leave. Ask the owner.",
-      "hint": "Ask the owner to do it.",
-      "request_id": "req-test",
-      "fix": {
-       "action": "ask-owner",
-       "who": "owner",
-       "label": "Ask the owner"
-      }
+      "detail": "You cannot decide or change your own leave.",
+      "hint": "Someone else has to decide it.",
+      "request_id": "req-test"
      }
     },
     {
@@ -86617,6 +86607,28 @@
       "code": "LEAVE_ADJUST_REPEAT",
       "detail": "That change was already saved.",
       "hint": "Nothing more to do.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-adjust-reference-used",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_ref_used",
+      "title": "Reference already used",
+      "status": 409,
+      "code": "LEAVE_REF_USED",
+      "detail": "That reference was used for another change. Nothing was saved.",
+      "hint": "Send the change again with a new reference.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_ref_used",
+      "title": "Reference already used",
+      "status": 409,
+      "code": "LEAVE_REF_USED",
+      "detail": "That reference was used for another change. Nothing was saved.",
+      "hint": "Send the change again with a new reference.",
       "request_id": "req-test"
      }
     }
@@ -86896,28 +86908,18 @@
       "title": "Not your own leave",
       "status": 403,
       "code": "LEAVE_SELF_APPROVE",
-      "detail": "You cannot decide or change your own leave. Ask the owner.",
-      "hint": "Ask the owner to do it.",
-      "request_id": "req-test",
-      "fix": {
-       "action": "ask-owner",
-       "who": "owner",
-       "label": "Ask the owner"
-      }
+      "detail": "You cannot decide or change your own leave.",
+      "hint": "Someone else has to decide it.",
+      "request_id": "req-test"
      },
      "fixture": {
       "type": "https://chitbridge.com/problems/leave_self_approve",
       "title": "Not your own leave",
       "status": 403,
       "code": "LEAVE_SELF_APPROVE",
-      "detail": "You cannot decide or change your own leave. Ask the owner.",
-      "hint": "Ask the owner to do it.",
-      "request_id": "req-test",
-      "fix": {
-       "action": "ask-owner",
-       "who": "owner",
-       "label": "Ask the owner"
-      }
+      "detail": "You cannot decide or change your own leave.",
+      "hint": "Someone else has to decide it.",
+      "request_id": "req-test"
      }
     },
     {
@@ -86950,7 +86952,7 @@
       "title": "Leave not accepted",
       "status": 400,
       "code": "LEAVE_INPUT_INVALID",
-      "detail": "accept_short is yes or no.",
+      "detail": "Say yes or no to a balance below zero.",
       "hint": "Check the days, the minutes and the note, then send again.",
       "request_id": "req-test",
       "fix": {
@@ -86963,7 +86965,7 @@
       "title": "Leave not accepted",
       "status": 400,
       "code": "LEAVE_INPUT_INVALID",
-      "detail": "accept_short is yes or no.",
+      "detail": "Say yes or no to a balance below zero.",
       "hint": "Check the days, the minutes and the note, then send again.",
       "request_id": "req-test",
       "fix": {
@@ -87219,7 +87221,37 @@
      }
     },
     {
-     "scenario": "leave-cancel-still-waiting",
+     "scenario": "leave-cancel-none-named",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say which request.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say which request.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     }
+    },
+    {
+     "scenario": "leave-cancel-already",
      "status": 409,
      "body_keys": {
       "type": "https://chitbridge.com/problems/leave_already_decided",
@@ -87237,6 +87269,28 @@
       "code": "LEAVE_ALREADY_DECIDED",
       "detail": "That request has already been dealt with. Open it again to see how.",
       "hint": "Open the request again to see how it was decided.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-cancel-still-waiting",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_still_waiting",
+      "title": "Not decided yet",
+      "status": 409,
+      "code": "LEAVE_STILL_WAITING",
+      "detail": "That request is still waiting. Approve it or decline it instead.",
+      "hint": "Approve it or decline it instead.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_still_waiting",
+      "title": "Not decided yet",
+      "status": 409,
+      "code": "LEAVE_STILL_WAITING",
+      "detail": "That request is still waiting. Approve it or decline it instead.",
+      "hint": "Approve it or decline it instead.",
       "request_id": "req-test"
      }
     }
@@ -88037,6 +88091,36 @@
      }
     },
     {
+     "scenario": "leave-withdraw-none-named",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say which request.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say which request.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     }
+    },
+    {
      "scenario": "leave-withdraw-unknown",
      "status": 404,
      "body_keys": {
@@ -88342,7 +88426,7 @@
       "title": "Leave not accepted",
       "status": 400,
       "code": "LEAVE_INPUT_INVALID",
-      "detail": "A label is 1 to 60 letters, digits or common marks.",
+      "detail": "The name is 1 to 60 letters, digits or common marks.",
       "hint": "Check the days, the minutes and the note, then send again.",
       "request_id": "req-test",
       "fix": {
@@ -88355,7 +88439,7 @@
       "title": "Leave not accepted",
       "status": 400,
       "code": "LEAVE_INPUT_INVALID",
-      "detail": "A label is 1 to 60 letters, digits or common marks.",
+      "detail": "The name is 1 to 60 letters, digits or common marks.",
       "hint": "Check the days, the minutes and the note, then send again.",
       "request_id": "req-test",
       "fix": {
@@ -88365,7 +88449,7 @@
      }
     },
     {
-     "scenario": "leave-type-new-no-label",
+     "scenario": "leave-type-no-such-key",
      "status": 404,
      "body_keys": {
       "type": "https://chitbridge.com/problems/leave_type_unknown",
@@ -88391,6 +88475,36 @@
       "fix": {
        "action": "fix-field",
        "label": "Choose a leave type"
+      }
+     }
+    },
+    {
+     "scenario": "leave-type-new-no-label",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Give the new leave type a name.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Give the new leave type a name.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
       }
      }
     }

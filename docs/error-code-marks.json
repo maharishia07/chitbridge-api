@@ -762,6 +762,16 @@
    "mark": "tested",
    "why": "PAYROLL_SUITE_OFF is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
    "test": "tests/api-problem-small.test.cjs"
+  },
+  "LEAVE_REF_USED": {
+   "mark": "tested",
+   "why": "LEAVE_REF_USED is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
+  },
+  "LEAVE_STILL_WAITING": {
+   "mark": "tested",
+   "why": "LEAVE_STILL_WAITING is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
   }
  },
  "why_lint_max": 13
