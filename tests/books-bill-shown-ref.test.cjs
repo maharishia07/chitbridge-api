@@ -19,7 +19,7 @@ const handle = { query: async () => ({ rows: [{ entry_id: ENTRY, entry_no: 'MJ/2
     assert.strictEqual(await shownRef(handle, 'e', items, ID), 'INV-0042', 'the bill number as printed');
     store.billNos = async () => ({});
     assert.strictEqual(await shownRef(handle, 'e', items, ID), 'MJ/2026-27/000001', 'no printed number: the entry number');
-    assert.strictEqual(await shownRef(handle, 'e', [], 'ev:expense:e4'), 'e4', 'a keyed bill: its reference, not the wire prefix');
+    assert.strictEqual(await shownRef(handle, 'e', [], 'ev:expense:e4'), 'an earlier bill', 'a keyed bill with no number of its own: never the client key (INVNO-1223), the sentence reader says so');
     assert.strictEqual(await shownRef(handle, 'e', [], 'SUP-77'), 'SUP-77', 'a readable ref stays');
     assert.ok(!/[0-9a-f]{8}-[0-9a-f]{4}-/.test(await shownRef(handle, 'e', items, ID)), 'never a raw id when the books can name the bill');
   } finally { store.billNos = real; }

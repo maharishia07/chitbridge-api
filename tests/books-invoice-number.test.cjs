@@ -63,7 +63,7 @@ const SHOP_IN = { s: { country: 'IN' } };
     eq('nothing was taken: nothing goes back', calls.back, [7, 7]);
 
     /* the number people read for a keyed ref with no number of its own */
-    const handle = { query: async () => ({ rows: [{ entry_id: '11111111-1111-4111-8111-111111111111', entry_no: 'MJ/2026-27/000001' }] }) };
+    const handle = { query: async () => ({ rows: [{ source_ref: 'ev:sale_invoice:web-abc123', entry_id: '11111111-1111-4111-8111-111111111111', entry_no: 'MJ/2026-27/000001' }] }) };
     const items = [{ ref: 'ev:sale_invoice:web-abc123', amount_minor: 220000, entry_id: '11111111-1111-4111-8111-111111111111' }, { ref: 'INV-77', amount_minor: 100, entry_id: null }];
     const said = await billRef.shownRefs(handle, 'e1', items, ['ev:sale_invoice:web-abc123', 'INV-77']);
     eq('a keyed ref shows its entry number, never the client key', said['ev:sale_invoice:web-abc123'], 'MJ/2026-27/000001');
