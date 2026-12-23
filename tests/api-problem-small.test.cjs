@@ -97,6 +97,9 @@ const CALC_URL = '/api/people/pay-calc';
 const CALC_LINE = { person_id: PAY_PERSON };
 const calcBody = (more) => Object.assign({ pay_date: '2026-07-17', extra_pay_period: false, lines: [CALC_LINE] }, more);
 const CALC_FLAGS_ON = { pay_calc_door: 'on', whm_employer_registered: 'on' };
+const SUITE_ON = Object.assign({ payroll_suite: 'on' }, CALC_FLAGS_ON);
+const YTD_URL = '/api/people/payroll/ytd', RUN_URL = '/api/people/pay-run';
+const runBody = (more) => calcBody(Object.assign({ period_from: '2026-07-04', period_to: '2026-07-17', basis: 'a'.repeat(32) }, more));
 const CALC_BOOKS = { entity_id: '66666666-6666-4666-8666-000000000001', enabled: true, walkin_grain: null, fy_start_month: 7, functional_currency: 'AUD', country: 'AU', pack_version: '1.0.17', pack_history: null, enabled_at: '2026-07-01T00:00:00.000Z', live_from: null, moved_in_until: null, last_check: null, timezone: 'Australia/Sydney' };
 const CALC_PAY = { person_id: PAY_PERSON, pay_basis: 'salary', rate_minor: '8500000', frequency: 'fortnightly', start_date: '2026-01-01', pack_json: { tax_free_threshold: true, tfn_declaration_held: true, scale: '2', student_loan: false, offsets_claimed: false, medicare_adjustment: false, foreign_resident: false } };
 const rowsOf = (rows) => ({ rows, rowCount: rows.length });
@@ -227,7 +230,13 @@ const EXTRAS = [
   X('calc-too-many-lines', 'POST /api/people/pay-calc', 400, calc({ flags: CALC_FLAGS_ON }, { body: calcBody(CALC_MANY) })),
   X('calc-malformed-person', 'POST /api/people/pay-calc', 404, calc({ flags: CALC_FLAGS_ON }, { body: calcBody({ lines: [{ person_id: 'not-an-id' }] }) })),
   X('calc-other-shops-person', 'POST /api/people/pay-calc', 404, calc({ flags: CALC_FLAGS_ON, people: false }, { live: true })),
-  X('calc-db-fails', 'POST /api/people/pay-calc', 500, { url: CALC_URL, body: calcBody(), setup: { sqlRows: PAY_FAILS } })
+  X('calc-db-fails', 'POST /api/people/pay-calc', 500, { url: CALC_URL, body: calcBody(), setup: { sqlRows: PAY_FAILS } }),
+  /* S05/S06b: the pay run post and the year to date, with the payroll switch on: the refusals a body or a query can reach in this world (the 202 held and 503 are the books gate's and the approval path's, proven on a real stack by pay-run-post.realstack.cjs PR-06) */
+  X('ytd-no-day', 'GET /api/people/payroll/ytd', 400, { url: YTD_URL, setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
+  X('ytd-bad-day', 'GET /api/people/payroll/ytd', 400, { url: YTD_URL + '?as_at=17/07/2026', setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
+  X('pay-run-no-period', 'POST /api/people/pay-run', 400, { url: RUN_URL, body: calcBody(), setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
+  X('pay-run-extra-key', 'POST /api/people/pay-run', 422, { url: RUN_URL, body: runBody({ gross: 1 }), setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
+  X('pay-run-other-shops-person', 'POST /api/people/pay-run', 404, { url: RUN_URL, body: runBody(), setup: { sqlRows: calcRows({ flags: SUITE_ON, people: false }) } })
 ].concat(ATTENDANCE);
 const contractOf = (one) => require(path.join(HERE, one.contract)).contract;
 
