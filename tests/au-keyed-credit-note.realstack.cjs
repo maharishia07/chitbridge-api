@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/au-keyed-credit-note.realstack.cjs - CREDITNOTE-1223 (Athi 23 Dec 2026: "fix the partial credit note gap") ON REAL POSTGRES through the real routes: a credit note against a KEYED sale invoice, for part of it.
+ * tests/au-keyed-credit-note.realstack.cjs - CREDITNOTE-1223 (the owner, 23 Dec 2026: "fix the partial credit note gap") ON REAL POSTGRES through the real routes: a credit note against a KEYED sale invoice, for part of it.
  * Fixture: one fresh AU shop on the ACCRUAL basis (GST registered, monthly), October 2026, and a second on the CASH basis for the refusal. HAND FIGURES (AUD, written before the run; GST 10% included = gross / 11):
  *   PAID    invoice INV-A A$2,200.00 on 5 Oct (sales 2,000.00 + GST 200.00), paid 1,100.00 on 6 Oct and 1,100.00 on 7 Oct.   Before the note: cash BAS G1 220000, 1A 20000.
  *           credit note A$550.00 on 20 Oct (sales 500.00 + GST 50.00): Dr sales returns 50000 · Dr GST collected 5000 · Cr debtors 55000.
@@ -10,7 +10,7 @@
  *   ONE REVERSAL: the bank refund door refuses a sale that already has a credit note (REFUND_SALE_CREDITED): the credit is paid back with a payment, never a second `return`.
  *   BAS (accrual): both invoices count on their date, paid or not: G1 440000, 1A 40000 before; each note takes 55000 off G1 and 5000 off 1A (the note's own posted sales and tax rows): G1 330000, 1A 30000 after.
  *   CASH (second shop): a credit note is REFUSED in words (CREDIT_NOTE_CASH_HELD) and nothing is posted. THE PROBE that decided it (SIT, 23 Dec 2026, cash shop, same two invoices: A paid, B unpaid): before G1 220000 / 1A 20000;
- *   after one note each G1 110000 / 1A 10000: the notes' own rows reached the cash BAS at once, even on the unpaid invoice that had counted nothing. Pack rule R9 (hold and list) did not fire. A pack version for Athi, not this PR.
+ *   after one note each G1 110000 / 1A 10000: the notes' own rows reached the cash BAS at once, even on the unpaid invoice that had counted nothing. Pack rule R9 (hold and list) did not fire. A pack version for the owner, not this PR.
  * Run: API_BASE=http://127.0.0.1:<port> TRUTH_DB=<owner url> node tests/au-keyed-credit-note.realstack.cjs   (a named SIT box the lane booked; the harness refuses anything else)
  * CARD 14-accounting/ledger-accounts-day-book-entries-reverse
  */

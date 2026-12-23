@@ -1,5 +1,5 @@
 /**
- * books-sale-credit-note.test.cjs - CREDITNOTE-1223 (Athi 23 Dec 2026): the refusals of the keyed credit-note door (lib/books-sale-credit-note.js), each in words with its code and nothing posted.
+ * books-sale-credit-note.test.cjs - CREDITNOTE-1223 (the owner, 23 Dec 2026): the refusals of the keyed credit-note door (lib/books-sale-credit-note.js), each in words with its code and nothing posted.
  * HAND: a customer on the rail is refused PARTY_ON_RAIL (one door per party); a pack that splits tax over several heads (India) is refused CREDIT_NOTE_NOT_OPEN; a CASH-basis shop is refused CREDIT_NOTE_CASH_HELD
  * on a day the shop reports on cash, and an ACCRUAL shop passes the same check; a shop whose cash stretch starts after the note's day passes. The posting figures (revenue -500.00, GST -50.00, debtors -550.00 on a 2,200.00
  * invoice) are proved on real Postgres by tests/au-keyed-credit-note.realstack.cjs.

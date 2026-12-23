@@ -21,6 +21,7 @@
 require('../lib/country-setup-missing').requireAnswers = async () => null; /* W-28: these in-memory shops are not about the switch-on rule */
 const { rig, counter, SHOP, CUST, SUPP } = require('./support/books-manual-rig.cjs');
 const { ok, eq, done } = counter();
+require('../lib/books-refund-cap').creditedOnSales = async () => ({}); /* CREDITNOTE-1223: the refund door also asks "has this sale a keyed credit note" (REFUND_SALE_CREDITED); these in-memory shops have none and their fake handle cannot answer that SQL (the real one: tests/au-keyed-credit-note.realstack.cjs CN-3) */
 
 const SHOPS = {
   AU: { country: 'AU', currency_code: 'AUD', gstn: '12345679016', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } },
