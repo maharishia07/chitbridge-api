@@ -1814,6 +1814,17 @@ One row per person per posted pay run, written by lib/pay-run-staff.js in the jo
 | `pay_run_line.retain_until` | date NOT NULL | period_to + 7 years |
 | `pay_run_line.created_at` | timestamptz | when it was written |
 
+### `attendance_week_paid` · b964 (proposed) · owner area: People (cb-people)
+
+The paid link of an approved attendance week, written by lib/attendance-paid.js in the pay run's own transaction; insert-only; personal pay; written ONLY when the shop's `payroll_suite` flag is on and the table exists. A reversal of the run frees its weeks (the check joins `journal_entry.reverses_entry_id`).
+
+| field | type | what it holds |
+|---|---|---|
+| `attendance_week_paid.week_id` | uuid NOT NULL, references attendance_week | the approved week that was paid |
+| `attendance_week_paid.entry_id` | uuid NOT NULL | the posted pay run's journal entry (by value); one link per (week, run) |
+| `attendance_week_paid.person_id` · `week_start` | uuid · date NOT NULL | the person and the Monday, copied from the week for the read |
+| `attendance_week_paid.retain_until` | date, generated | week_start + 2564 days, as the week's own |
+
 ### `bank_statement_file_event` · b872 · owner area: Finance / Books (cb-finance)
 
 insert-only access trail of a filed statement: who added, read or downloaded it.
