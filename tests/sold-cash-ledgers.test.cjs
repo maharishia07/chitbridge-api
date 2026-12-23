@@ -31,7 +31,7 @@ const t = (name, got, want) => { const a = JSON.stringify(got), b = JSON.stringi
   /* the other direction: these never count */
   sale('2026-12-15', [['susp', 50000, 0], ['sales', 0, 50000]]); sale('2026-12-16', [['stray', 70000, 0], ['sales', 0, 70000]]); sale('2026-12-17', [['debt2', 30000, 0], ['sales', 0, 30000]]);
   const after = await store.soldByDay(null, E, { from: '2026-12-15', to: '2026-12-31' });
-  t('a suspense ledger, a role-less ledger in another group and a role-less debtors sibling do not count', after, []);
+  t('a suspense ledger, a role-less ledger in another group and a role-less debtors sibling do not count', after.map((d) => [d.sold.minor, d.taken.minor]), [[0, 0], [0, 0], [0, 0]]);
   /* the SQL text: no role-only finder for sold / taken */
   const text = S.soldEntriesSql('$1::uuid', {});
   t('the Sold fragment finds sold and taken ledgers through cashLedgerSql, never role = ANY(cash roles)', [text.includes(SQL.cashLedgerSql('la', '$1::uuid')), /role = ANY\(ARRAY\['cash'/.test(text)], [true, false]);
