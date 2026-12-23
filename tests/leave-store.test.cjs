@@ -37,7 +37,7 @@ function shop({ person = true, request = held(), entries = accrued(1053), reques
   client = { async query(text, params) {
     sent.push({ text, params });
     const answers = [
-      [/advisory/, []], [/JOIN identities|identities e|FROM identities i/, person ? [{ identity_id: ANA }] : []], [/SELECT timezone/, [{ timezone: 'Australia/Sydney', country: 'AU' }]],
+      [/advisory/, []], [/JOIN identities|identities e|FROM identities i/, person ? [{ identity_id: ANA, timezone: 'Australia/Sydney', country: 'AU' }] : []],
       [/INSERT INTO leave_entry/, before ? [] : [{ minutes: 456 }]], [/client_ref = \$2/, before ? [before] : []], [/INSERT INTO leave_request/, [held()]], [/UPDATE leave_request/, [held({ state: params && params[2] })]],
       [/FROM leave_type/, types], [/SELECT person_id FROM leave_request|FOR UPDATE/, request ? [request] : []], [/FROM leave_request/, requests], [/FROM leave_entry/, entries]
     ];

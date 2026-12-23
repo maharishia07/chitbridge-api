@@ -69,6 +69,14 @@ it('WHO DECIDES: the owner; not a manager who can edit, and nobody for themself 
   assert.strictEqual(leave.isSelf('AB-1', 'ab-1'), true);
   assert.strictEqual(leave.isSelf('ab-2', 'ab-1'), false);
 });
+it('MAY: the answer says who may decide, and why not: the owner yes, their own leave no, another seat no', () => {
+  const owner = { identity: { identity_id: 'o', identity_type: 'entity' } };
+  const manager = { identity: { identity_id: 'm', identity_type: 'actor', parent_entity_id: 'o', hat: 'manager', access_level: 'editor' } };
+  assert.deepStrictEqual(leave.mayOf(owner, 'ana'), { decide: { ok: true, why: null } });
+  assert.deepStrictEqual(leave.mayOf(owner), { decide: { ok: true, why: null } });
+  assert.deepStrictEqual(leave.mayOf(owner, 'O'), { decide: { ok: false, why: leave.WORDS.LEAVE_SELF_APPROVE } });
+  assert.deepStrictEqual(leave.mayOf(manager, 'ana'), { decide: { ok: false, why: leave.WORDS.LEAVE_SEAT } });
+});
 it('FLAG: payroll_suite is off by default, the owner\'s, and on only for an explicit on', () => {
   const flag = flagsFor({ may: 'owner' }).payroll_suite;
   assert.deepStrictEqual([flag.def, flag.may], ['off', 'owner']);

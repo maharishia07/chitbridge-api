@@ -94,7 +94,7 @@ async function readWork(req) {
   const seen = await store.leaveOf(entityOf(req), actorOf(req), found.id);
   if (!seen.known) return { problem: noOne(req, found.id) };
   if (!leave.isSelf(found.id, actorOf(req))) logged(req, found.id, 'read');
-  return { body: { person_id: found.id, as_of: seen.as_of, balances: seen.balances, ...pager.pageOut('requests', seen.requests, pageOf(req)) } };
+  return { body: { person_id: found.id, as_of: seen.as_of, may: leave.mayOf(req, found.id), balances: seen.balances, ...pager.pageOut('requests', seen.requests, pageOf(req)) } };
 }
 
 /** the requests waiting for a decision (owner and in-house accountant) → { problem } or the page */
@@ -104,7 +104,7 @@ async function waitingWork(req) {
   if (!(await store.ready())) return { problem: notReady() };
   const page = pager.pageOut('requests', await store.waiting(entityOf(req), actorOf(req)), pageOf(req));
   logged(req, [...new Set(page.requests.map((item) => item.person_id))], 'read-waiting');
-  return { body: page };
+  return { body: { may: leave.mayOf(req), ...page } };
 }
 
 /** ask for leave → { problem } or 201 { request } */

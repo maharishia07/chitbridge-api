@@ -84,7 +84,9 @@ async function addPerson(shop, name, tag, access) {
     is(await get(bo.token, '/requests'), 403, 'LEAVE_SEAT');
     is(await post(bo.token, '/request', asked({ person_id: ana.id })), 403, 'LEAVE_NOT_YOURS');
     expect(!JSON.stringify((await get(bo.token, '')).b).includes(ana.id), "Bo's answer names Ana");
-    ok(await get(mia.token, '?person_id=' + ana.id), 'a manager who can edit reads'); ok(await get(mia.token, '/requests'), 'and sees the queue');
+    ok(await get(mia.token, '?person_id=' + ana.id), 'a manager who can edit reads');
+    const queue = ok(await get(mia.token, '/requests'), 'and sees the queue').b; expect(queue.may.decide.ok === false && /owner/.test(queue.may.decide.why), 'the manager is told who decides: ' + JSON.stringify(queue.may));
+    for (const path of ['/requests', '?person_id=' + ana.id]) expect((await get(shop.token, path)).b.may.decide.ok === true, 'the owner may decide: ' + path);
     for (const person of [bo, mia]) for (const [path, body] of writes) is(await post(person.token, path, body), 403, 'LEAVE_SEAT');
     is(await post(mia.token, '/adjust', { person_id: mia.id, type_key: 'annual', minutes: 6000, effective_on: '2026-01-01', note: 'me', client_ref: 'self-raise-1' }), 403, 'LEAVE_SEAT');
     for (const person of [vic, col]) {

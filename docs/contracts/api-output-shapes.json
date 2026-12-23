@@ -11557,6 +11557,7 @@
         "required": [
           "person_id",
           "as_of",
+          "may",
           "balances",
           "requests",
           "total",
@@ -11569,6 +11570,31 @@
           },
           "as_of": {
             "type": "string"
+          },
+          "may": {
+            "type": "object",
+            "required": [
+              "decide"
+            ],
+            "properties": {
+              "decide": {
+                "type": "object",
+                "required": [
+                  "ok",
+                  "why"
+                ],
+                "properties": {
+                  "ok": {
+                    "type": "boolean"
+                  },
+                  "why": {}
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           },
           "balances": {
             "type": "array",
@@ -11694,12 +11720,38 @@
       "schema": {
         "type": "object",
         "required": [
+          "may",
           "requests",
           "total",
           "page",
           "limit"
         ],
         "properties": {
+          "may": {
+            "type": "object",
+            "required": [
+              "decide"
+            ],
+            "properties": {
+              "decide": {
+                "type": "object",
+                "required": [
+                  "ok",
+                  "why"
+                ],
+                "properties": {
+                  "ok": {
+                    "type": "boolean"
+                  },
+                  "why": {}
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
           "requests": {
             "type": "array",
             "items": {
