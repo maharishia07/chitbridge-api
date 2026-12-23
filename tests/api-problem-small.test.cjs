@@ -235,8 +235,8 @@ const EXTRAS = [
   X('ytd-no-day', 'GET /api/people/payroll/ytd', 400, { url: YTD_URL, setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
   X('ytd-bad-day', 'GET /api/people/payroll/ytd', 400, { url: YTD_URL + '?as_at=17/07/2026', setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
   X('pay-run-no-period', 'POST /api/people/pay-run', 422, { url: RUN_URL, body: calcBody(), setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
-  X('pay-run-period-backwards', 'POST /api/people/pay-run', 400, { url: RUN_URL, body: runBody({ period_from: '2026-07-17', period_to: '2026-07-04' }), setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
-  X('pay-run-malformed-person', 'POST /api/people/pay-run', 404, { url: RUN_URL, body: runBody({ lines: [{ person_id: 'not-an-id' }] }), setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
+  X('pay-run-period-backwards', 'POST /api/people/pay-run', 400, { url: RUN_URL, body: runBody({ period_from: '2026-07-17', period_to: '2026-07-04' }), live: true, setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
+  X('pay-run-malformed-person', 'POST /api/people/pay-run', 404, { url: RUN_URL, body: runBody({ lines: [{ person_id: 'not-an-id' }] }), live: true, setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
   X('pay-run-extra-key', 'POST /api/people/pay-run', 422, { url: RUN_URL, body: runBody({ gross: 1 }), setup: { sqlRows: calcRows({ flags: SUITE_ON }) } })
 ].concat(ATTENDANCE);
 const contractOf = (one) => require(path.join(HERE, one.contract)).contract;
