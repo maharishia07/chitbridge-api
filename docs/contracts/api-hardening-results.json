@@ -2153,6 +2153,21 @@
     "why": "not reached: answered 409"
    }
   },
+  "POST /api/people/pay-run": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 409"
+   }
+  },
+  "GET /api/people/payroll/ytd": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 409"
+   }
+  },
   "POST /api/connectors": {
    "strict_input": {
     "pass": true
@@ -5218,6 +5233,15 @@
     "why": "not reached: answered 404"
    }
   },
+  "POST /api/books/tax-invoice/confirm": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
   "GET /api/books/suspense/items": {
    "output_allowlist": {
     "pass": false,
@@ -5231,6 +5255,19 @@
    "output_allowlist": {
     "pass": false,
     "why": "not reached: answered 404"
+   }
+  },
+  "POST /api/books/bank/statement-files/:id/count": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   },
+   "foreign_id_404": {
+    "pass": false,
+    "why": "not reached: the caller's own id answered 404 too"
    }
   },
   "POST /api/books/evidence": {

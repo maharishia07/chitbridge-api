@@ -44,7 +44,11 @@
 		# vercel.json sent these on the live site; the web's nginx image does not
 		header X-Content-Type-Options nosniff
 		header Referrer-Policy strict-origin-when-cross-origin
-		header Content-Security-Policy "object-src 'none'; base-uri 'self'"
+		header Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+		# 23 Dec 2026 (UAT-X3, cb-security review): the web pages had no HSTS and could be framed by another site (the api's helmet headers already carry both)
+		header Strict-Transport-Security "max-age=31536000"
+		header X-Frame-Options SAMEORIGIN
+		header Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), payment=()"
 		reverse_proxy web:8080
 	}
 	# the web (or the api) is down behind Caddy: a plain branded page, not a bare 502. 503 + Retry-After so a monitor still sees it is down.

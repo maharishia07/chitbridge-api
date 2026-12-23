@@ -802,6 +802,9 @@
   "POST /api/people/pay-calc": {
    "strict_input": true
   },
+  "POST /api/people/pay-run": {
+   "strict_input": true
+  },
   "POST /api/connectors": {
    "strict_input": true
   },
@@ -1805,7 +1808,13 @@
   "POST /api/books/events/batch": {
    "strict_input": true
   },
+  "POST /api/books/tax-invoice/confirm": {
+   "strict_input": true
+  },
   "POST /api/books/money-check/resolve": {
+   "strict_input": true
+  },
+  "POST /api/books/bank/statement-files/:id/count": {
    "strict_input": true
   },
   "POST /api/books/evidence": {

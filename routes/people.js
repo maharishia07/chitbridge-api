@@ -161,7 +161,44 @@ router.put('/:id/pay', auth, seatGate, ...contract.checked('PUT /:id/pay'), asyn
 router.post('/pay-calc', auth, seatGate, noStore, declaresStatuses([404, 409]), ...contract.checked('POST /pay-calc'), async (req, res) => {
   try {
     const done = await payCalc.preview(req, auth.entityOf(req), req.identity.identity_id, { notReady: NOT_READY, noPerson: NO_PERSON });
-    return done.problem ? problem(req, res, done.problem) : res.json({ pay_date: done.answer.pay_date, lines: done.answer.lines, totals: done.answer.totals });
+    return done.problem ? problem(req, res, done.problem) : res.json({ pay_date: done.answer.pay_date, lines: done.answer.lines, totals: done.answer.totals, basis: done.answer.basis });
+  } catch (err) {
+    problem(req, res, failed(err, req));
+  }
+});
+
+/* S05: the calculated run posted. The books' own gates are borrowed lazily (routes/books.js gates), never copied: the ledger must be on, the seat is payDetailsGate (above), the approval hold is books-approval's heldGate. */
+const booksGate = (name) => (req, res, next) => require('./books').gates[name](req, res, next);
+const payRunPost = require('../lib/pay-run-post');
+const { suiteGate } = require('../lib/policy-payroll');
+const buildPayRun = async (req, res, next) => {
+  try {
+    const built = await payRunPost.build(req, auth.entityOf(req), req.identity.identity_id, { notReady: NOT_READY, noPerson: NO_PERSON });
+    if (built.problem) return problem(req, res, built.problem);
+    req.body = built.body; /* the server's own figures replace whatever came in (lib/pay-run-post.js) */
+    return next();
+  } catch (err) {
+    return problem(req, res, failed(err, req));
+  }
+};
+/** the payroll switch as a middleware whose own database failure is answered as a problem here (the gate hands next(err) on; a route's own try does not cover it) */
+const suiteDoor = (req, res, next) => suiteGate(auth.entityOf)(req, res, (err) => (err ? problem(req, res, failed(err, req)) : next()));
+// @does POST pay-run in -> the pay run's people, hours, pay date, pay period and the basis shown at Preview -> pay worked out again on the server, posted through the one Pay run door (held for the owner when the shop asks) -> the posted entry, or the held action (202).
+router.post('/pay-run', auth, seatGate, noStore, suiteDoor, booksGate('noKey'), booksGate('on'), declaresStatuses([202, 404, 409, 503]), ...contract.checked('POST /pay-run'), buildPayRun, (req, res, next) => require('../lib/books-approval').heldGate('event', require('../lib/books-contract').refusalOf)(req, res, next), async (req, res) => {
+  try {
+    const out = await require('../lib/books-manual').post(auth.entityOf(req), req.books, req.body, req.identity.identity_id);
+    res.json({ ok: out.ok, duplicate: !!out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, note: out.note });
+  } catch (err) {
+    problem(req, res, require('../lib/books-contract').refusalOf(err, req));
+  }
+});
+
+// @does GET payroll/ytd in -> the day asked -> each person's pay for the pack's income year to that day from the people lines of posted pay runs (not reversed; logged by field names) -> { available, year, people, totals }.
+router.get('/payroll/ytd', auth, seatGate, noStore, suiteDoor, ...contract.checked('GET /payroll/ytd'), async (req, res) => {
+  try {
+    if (!details.isDay(req.query.as_at)) return problem(req, res, { status: 400, code: 'PAY_CALC_INPUT_INVALID', detail: 'Say the day to read to, written like 2026-12-23 (as_at).' });
+    const done = await require('../lib/payroll-ytd').read(req, auth.entityOf(req), req.identity.identity_id, req.query.as_at);
+    return done.problem ? problem(req, res, done.problem) : res.json(done.answer);
   } catch (err) {
     problem(req, res, failed(err, req));
   }

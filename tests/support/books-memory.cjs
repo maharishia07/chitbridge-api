@@ -281,14 +281,14 @@ function create() {
     },
     /* REP-48: the in-memory twin of soldByDay (same shape, bounds, mixed rule) — held to the real SQL by tests/sold-one-rule.test.cjs; the kinds and roles are written here as plain lists so no other file names the real constants */
     async soldByDay(db, e, bound) {
-      const kinds = ['walkin_day', 'sale_bill', 'credit_given', 'return'], tenders = ['cash', 'upi', 'card', 'bank'], soldRoles = tenders.concat('debtors');
+      const kinds = ['walkin_day', 'sale_bill', 'credit_given', 'return'], tenders = ['cash', 'upi', 'card', 'bank'], chartOf = () => T.accounts.filter((a) => a.entity_id === e), isCash = (a) => tenders.some((role) => require('../../lib/cash-roles').inRoleGroup(chartOf(), a, role)); /* FW5-01: a role-less ledger in the group of a cash ledger counts, as the SQL cashLedgerSql */
       const days = new Map(), acct = (l) => T.accounts.find((a) => a.account_id === l.account_id) || {};
       const touchesSales = (h) => T.lines.some((l) => l.entry_id === h.entry_id && /^sales/.test(String(acct(l).role || ''))); T.entries.filter((h) => h.entity_id === e && (kinds.indexOf(h.event_type) >= 0 || (bound && bound.scope === 'all' && h.event_type === 'manual' && touchesSales(h))) && !h.reverses_entry_id && !T.entries.some((r) => r.entity_id === e && r.reverses_entry_id === h.entry_id)).forEach((h) => {
         const day = ymd(h.posting_date);
         if ((bound && bound.from && day < bound.from) || (bound && bound.to && day > bound.to)) return;
-        const lines = T.lines.filter((l) => l.entry_id === h.entry_id && soldRoles.indexOf(acct(l).role) >= 0);
+        const lines = T.lines.filter((l) => l.entry_id === h.entry_id && (isCash(acct(l)) || acct(l).role === 'debtors'));
         const d = days.get(day) || { day, sold: 0, taken: 0, bills: 0, cur: new Set() };
-        lines.forEach((l) => { const net = (l.dr_minor || 0) - (l.cr_minor || 0); d.sold += net; if (tenders.indexOf(acct(l).role) >= 0) d.taken += net; d.cur.add(l.currency || 'INR'); });
+        lines.forEach((l) => { const net = (l.dr_minor || 0) - (l.cr_minor || 0); d.sold += net; if (isCash(acct(l))) d.taken += net; d.cur.add(l.currency || 'INR'); });
         d.bills += Array.isArray(h.source_chit_ids) ? h.source_chit_ids.length : h.event_type === 'return' ? 0 : 1; days.set(day, d);
       });
       const money = (d, k) => (d.cur.size > 1 ? { minor: null, currency: '*mixed*' } : { minor: d[k], currency: [...d.cur][0] || null });
@@ -571,9 +571,9 @@ const fakeDb = {
     { const chit = require('./books-chit-memory.cjs').answer(t); if (chit) return chit; } if (/^SELECT row_id, new FROM books_change_log WHERE entity_id = \$1 AND table_name = \$2 AND field = \$3/.test(t.trim())) return { rows: (T.changes || []).filter((c) => c.entity_id === v[0] && c.table_name === v[1] && c.field === v[2] && v[3].indexOf(String(c.row_id)) >= 0).map((c) => ({ row_id: c.row_id, new: c.new })) }; /* lib/place-of-supply-tag tagsOf: the place kept with an entry */ /* 1129: no chit is held in memory, so a chit_header read finds no row */
     if ((t.includes('SUM(l.dr_minor - l.cr_minor)::bigint AS net_minor') && t.includes('l.account_id = ANY(')) || (/FROM journal_entry h/.test(t) && /h\.reverses_entry_id/.test(t) && /event_type = \$5/.test(t))) return { rows: [] }; /* W-56 (books-card-clearing.openCard): no card takings are posted in memory, so none are open · BAS W1 / W2 (lib/books-pay-run.payRunLines): no pay run is posted in memory; the real read is proved on Postgres */
     /* FIN refund cap (lib/books-refund-cap refundedOnSale): the refunds recorded against a sale (change-log rows), each once, a refund whose entry was reversed counts nothing */
-    if (/FROM books_change_log l/.test(t) && /l\.table_name = \$2/.test(t) && (v || [])[1] === 'bank_sales_return') {
+    if (/FROM books_change_log l/.test(t) && /l\.table_name = \$2/.test(t) && ['bank_sales_return', 'sale_credit_note'].includes((v || [])[1])) { /* CREDITNOTE-1223: the credit-note marker is read by the same query (books-refund-cap markedOnSales), under its own table name */
       const seen = new Set(), reversed = (src) => (T.entries || []).some((h) => h.source_ref === src && (T.entries || []).some((r) => r.reverses_entry_id === h.entry_id));
-      return { rows: (T.changes || []).filter((c) => c.table_name === 'bank_sales_return' && c.field === 'refunded' && (Array.isArray(v[3]) ? v[3].indexOf(c.row_id) >= 0 : c.row_id === v[3]) && c.old !== v[4] && !reversed(c.old) && !seen.has(c.old) && seen.add(c.old)).map((c) => ({ sale_ref: c.row_id, source_ref: c.old, minor: c.new })) };
+      return { rows: (T.changes || []).filter((c) => c.table_name === v[1] && c.field === v[2] &&(Array.isArray(v[3]) ? v[3].indexOf(c.row_id) >= 0 : c.row_id === v[3]) && c.old !== v[4] && !reversed(c.old) && !seen.has(c.old) && seen.add(c.old)).map((c) => ({ sale_ref: c.row_id, source_ref: c.old, minor: c.new })) };
     }
     throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },

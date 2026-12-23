@@ -5,7 +5,7 @@
   10,
   100
  ],
- "measured_on": "2026-12-18",
+ "measured_on": "2026-12-23",
  "unmeasured": [
   "GET /api/catalogue/:bridge_id",
   "GET /api/chits/:chit_id/disputes",
@@ -124,6 +124,8 @@
   "GET /api/network-design/stores",
   "GET /api/network/entities/:id/connections",
   "GET /api/network/entities/:id/subtree",
+  "GET /api/people/attendance/week",
+  "GET /api/people/payroll/ytd",
   "GET /api/privacy/me",
   "GET /api/products/:id/versions",
   "GET /api/products/media/:item_id/:mid",
@@ -648,13 +650,13 @@
   },
   "GET /api/books/bank/statements/:file_id/undo": {
    "0": {
-    "trips": 3
+    "trips": 1
    },
    "10": {
-    "trips": 3
+    "trips": 1
    },
    "100": {
-    "trips": 3
+    "trips": 1
    },
    "grows": false,
    "exercised": false
@@ -2897,13 +2899,13 @@
   },
   "GET /api/network/asks": {
    "0": {
-    "trips": 1
+    "trips": 4
    },
    "10": {
-    "trips": 1
+    "trips": 4
    },
    "100": {
-    "trips": 1
+    "trips": 4
    },
    "grows": false,
    "exercised": true
@@ -3037,6 +3039,58 @@
    },
    "grows": false,
    "exercised": true
+  },
+  "GET /api/people/:id/pay": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": true
+  },
+  "GET /api/people/attendance/week": {
+   "0": {
+    "trips": 0
+   },
+   "10": {
+    "trips": 0
+   },
+   "100": {
+    "trips": 0
+   },
+   "grows": false,
+   "exercised": false
+  },
+  "GET /api/people/pay-items": {
+   "0": {
+    "trips": 0
+   },
+   "10": {
+    "trips": 0
+   },
+   "100": {
+    "trips": 0
+   },
+   "grows": false,
+   "exercised": true
+  },
+  "GET /api/people/payroll/ytd": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": false
   },
   "GET /api/pricing/kinds": {
    "0": {
@@ -3983,45 +4037,6 @@
    },
    "100": {
     "trips": 1
-   },
-   "grows": false,
-   "exercised": true
-  },
-  "GET /api/people/:id/pay": {
-   "0": {
-    "trips": 1
-   },
-   "10": {
-    "trips": 1
-   },
-   "100": {
-    "trips": 1
-   },
-   "grows": false,
-   "exercised": true
-  },
-  "GET /api/people/attendance/week": {
-   "0": {
-    "trips": 1
-   },
-   "10": {
-    "trips": 1
-   },
-   "100": {
-    "trips": 1
-   },
-   "grows": false,
-   "exercised": false
-  },
-  "GET /api/people/pay-items": {
-   "0": {
-    "trips": 0
-   },
-   "10": {
-    "trips": 0
-   },
-   "100": {
-    "trips": 0
    },
    "grows": false,
    "exercised": true

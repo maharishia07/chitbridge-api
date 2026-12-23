@@ -48,11 +48,20 @@ const HEADER = [
 let CTX = null;   // the shop a withEntity scope runs as (row security: a scoped read sees only its own items)
 let SF = 'login';   // the shop's storefront_access
 const SQL = [];
+/* reads counted PER REQUEST (GUARDS-FLAKE-1223): the shared SQL array also catches a read a PREVIOUS request still has in flight
+   (a background read landing in the next window gave "4 vs 3"). Each call() carries a probe id; the app runs every request inside
+   an AsyncLocalStorage scope of that id, and rowsFor() tallies the read against the request that made it. */
+const { AsyncLocalStorage } = require('async_hooks');
+const PROBE = new AsyncLocalStorage();
+const READS_BY = new Map();
+const STMTS_BY = new Map();   /* the statements each probe ran, printed when two arms differ */
+let probeSeq = 0;
 
 function rowsFor(sql, p) {
   const s = String(sql).replace(/\s+/g, ' ').trim();
   p = p || [];
   SQL.push(s);
+  const probe = PROBE.getStore(); if (probe) { READS_BY.set(probe, (READS_BY.get(probe) || 0) + 1); (STMTS_BY.get(probe) || STMTS_BY.set(probe, []).get(probe)).push(s.slice(0, 90)); }
   if (/break_status/.test(s) && /FROM identities/.test(s)) { const a = ACTORS[p[0]]; return a ? [{ break_status: 'active', hat: a.hat, access_level: a.access_level, whole_entity: a.whole_entity }] : []; }
   if (/FROM chit_header h LEFT JOIN chit_detail/.test(s) && /h.chit_id = \$1 AND h.entity_id = \$2/.test(s)) return HEADER.filter((h) => h.chit_id === p[0] && h.entity_id === p[1]);
   if (/FROM identities WHERE \(bridge_id = \$1 OR LOWER\(user_id\)/.test(s)) return p[0] === 'shop-s' ? [{ identity_id: S, display_name: 'Shop S', bridge_id: 'shop-s', currency_code: 'INR' }] : [];
@@ -100,17 +109,18 @@ const origErr = console.error; console.error = () => {};
 const rail = require(path.join(API, 'lib', 'rail'));
 const chits = require(path.join(API, 'routes', 'chits'));
 const cat = require(path.join(API, 'routes', 'catalogue'));
-const app = express(); app.use(express.json()); app.use('/api/chits', chits); app.use('/api/catalogue', cat);
+const app = express(); app.use((req, res, next) => PROBE.run(req.get('x-probe') || null, next)); app.use(express.json()); app.use('/api/chits', chits); app.use('/api/catalogue', cat);
 
 const tok = (id, type, parent) => jwt.sign(Object.assign({ identity_id: id, identity_type: type, display_name: 'who-' + id.slice(0, 5) },
   parent ? { parent_entity_id: parent } : {}), process.env.JWT_SECRET, { algorithm: 'HS256' });
 const actor = (id) => tok(id, 'actor', ACTORS[id].parent);
 
-function call(method, url, token, body) {
+function call(method, url, token, body, probe) {
   return new Promise((done) => {
     const srv = app.listen(0, '127.0.0.1', () => {
       const data = body ? JSON.stringify(body) : '';
       const headers = token ? { Authorization: 'Bearer ' + token } : {};
+      if (probe) headers['x-probe'] = probe;
       if (body) { headers['Content-Type'] = 'application/json'; headers['Content-Length'] = Buffer.byteLength(data); }
       const r = http.request({ host: '127.0.0.1', port: srv.address().port, path: url, method, headers }, (res) => {
         let b = ''; res.on('data', (c) => { b += c; });
@@ -198,12 +208,21 @@ const show = (r) => r.status + ' ' + JSON.stringify(r.body).slice(0, 200);
   await call('POST', '/api/catalogue/enquiry/' + MY_ITEM, tok(R, 'entity'), { message_text: 'testing my own item' });
   t('asking about my own item rings nothing', BELL.length === 0, JSON.stringify(BELL));
   /* SEC-129: an item the shop's storefront does not show answers EXACTLY what an item that does not exist answers (404, same body) — never a 201 that proves the id */
-  let mark = SQL.length;
-  const hid = await call('POST', '/api/catalogue/enquiry/' + HIDDEN_ITEM, tok(R, 'entity'), { message_text: 'Do you have this?' });
-  const hidReads = SQL.slice(mark).length; mark = SQL.length;
-  const nope = await call('POST', '/api/catalogue/enquiry/' + NO_ITEM, tok(R, 'entity'), { message_text: 'Do you have this?' });
-  const nopeReads = SQL.slice(mark).length;
-  t('SEC-129 timing: a hidden item and an unknown item do the same number of reads before the 404 (' + hidReads + ' vs ' + nopeReads + ')', hidReads === nopeReads && hidReads > 0, hidReads + ' vs ' + nopeReads);
+  /* GUARDS-FLAKE-1224: auth keeps a ONE-MINUTE per-business cache of "is this business closed" (lib/business-status.js, CACHE_MS). R's entry
+     expires mid-run when the suite is slow or a minute turns, so whichever arm ran after the expiry paid one extra read ("3 vs 4"): the cache,
+     not the route (it is keyed by the CALLER's business, the same for both arms). The reads SEC-129 compares are the route's, so R's entry is
+     warmed first and the clock held still for the pair. */
+  const realNow = Date.now, frozen = realNow();
+  await call('GET', '/api/catalogue/enquiry?page=1&limit=1', tok(R, 'entity'));
+  Date.now = () => frozen;
+  let hid, nope;
+  try {
+    hid = await call('POST', '/api/catalogue/enquiry/' + HIDDEN_ITEM, tok(R, 'entity'), { message_text: 'Do you have this?' }, 'hidden-' + (++probeSeq));
+    nope = await call('POST', '/api/catalogue/enquiry/' + NO_ITEM, tok(R, 'entity'), { message_text: 'Do you have this?' }, 'unknown-' + (++probeSeq));
+  } finally { Date.now = realNow; }
+  const hidReads = READS_BY.get('hidden-' + (probeSeq - 1)) || 0, nopeReads = READS_BY.get('unknown-' + probeSeq) || 0;   /* each request's OWN reads, none a neighbour's */
+  t('SEC-129 timing: a hidden item and an unknown item do the same number of reads before the 404 (' + hidReads + ' vs ' + nopeReads + ')', hidReads === nopeReads && hidReads > 0,
+    hidReads + ' vs ' + nopeReads + '\n       hidden: ' + JSON.stringify(STMTS_BY.get('hidden-' + (probeSeq - 1))) + '\n       unknown: ' + JSON.stringify(STMTS_BY.get('unknown-' + probeSeq)));
   t('SEC-129: an item S does not show is 404 (not 201)', hid.status === 404, show(hid));
   t('SEC-129: …and the same status and body as an item that does not exist', nope.status === 404 && JSON.stringify(hid.body) === JSON.stringify(nope.body), show(hid) + ' vs ' + show(nope));
   r = await call('GET', '/api/catalogue/enquiry?page=1&limit=2', tok(S, 'entity'));

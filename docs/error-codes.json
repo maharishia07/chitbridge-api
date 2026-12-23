@@ -107,7 +107,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ],
    "mark": "api-only"
   },
@@ -144,7 +145,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -167,7 +169,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -188,7 +191,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -221,7 +225,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -241,7 +246,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -265,7 +271,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ],
    "mark": "defence",
    "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
@@ -302,7 +309,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -323,7 +331,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -357,7 +366,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -377,7 +387,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -397,7 +408,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -418,7 +430,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -931,6 +944,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -976,11 +990,13 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment"
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/people/pay-run"
    ],
    "mark": "defence",
    "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
@@ -1449,6 +1465,138 @@
    ]
   },
   {
+   "code": "ATTENDANCE_WEEK_NOT_APPROVED",
+   "status": "409",
+   "title": "Week not approved",
+   "shopkeeper": "A week named on this pay run is not approved any more. Nothing was posted.",
+   "hint": "Approve the week again, or leave it out.",
+   "fix": {
+    "none": true,
+    "label": "Check the weeks"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [
+    "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/daybook",
+    "GET /api/books/todo",
+    "GET /api/books/year/:fy/status",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/assets/:id/method",
+    "POST /api/books/assets/:id/missed-years",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/statements/:file_id/undo",
+    "POST /api/books/check",
+    "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
+    "POST /api/books/move-in/import",
+    "POST /api/books/opening",
+    "POST /api/books/opening/replace",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/parties/:id/dispute",
+    "POST /api/books/payments",
+    "POST /api/books/payments/:id/confirm",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/write-off",
+    "POST /api/books/year/:fy/close",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
+   "code": "ATTENDANCE_WEEK_PAID",
+   "status": "409",
+   "title": "Week already paid",
+   "shopkeeper": "A week named on this pay run is already on another pay run. Nothing was posted.",
+   "hint": "Reverse that run first, or leave the week out.",
+   "fix": {
+    "none": true,
+    "label": "Check the weeks"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [
+    "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/daybook",
+    "GET /api/books/todo",
+    "GET /api/books/year/:fy/status",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/assets/:id/method",
+    "POST /api/books/assets/:id/missed-years",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/statements/:file_id/undo",
+    "POST /api/books/check",
+    "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
+    "POST /api/books/move-in/import",
+    "POST /api/books/opening",
+    "POST /api/books/opening/replace",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/parties/:id/dispute",
+    "POST /api/books/payments",
+    "POST /api/books/payments/:id/confirm",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/write-off",
+    "POST /api/books/year/:fy/close",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
    "code": "ATT_DAY_TOO_LONG",
    "status": "409",
    "title": "More than 24 hours",
@@ -1577,7 +1725,8 @@
     "POST /api/people/attendance/cancel",
     "POST /api/people/attendance/record",
     "POST /api/people/attendance/reopen",
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/attendance.test.cjs"
@@ -1704,7 +1853,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
@@ -1722,7 +1872,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
@@ -2257,6 +2408,7 @@
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/accruals",
@@ -2289,6 +2441,8 @@
     "POST /api/books/parties/:id/dispute",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -2296,6 +2450,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -2334,7 +2489,9 @@
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/books-pay-account.test.cjs"
   },
   {
    "code": "BANK_ACCOUNT_NO_ROLE",
@@ -2848,7 +3005,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ],
    "mark": "api-only"
   },
@@ -2939,6 +3097,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -2984,6 +3143,7 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -2992,6 +3152,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat",
     "POST /api/repeat/:id/accept",
@@ -3171,6 +3332,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -3216,6 +3378,7 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -3224,6 +3387,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -3310,6 +3474,7 @@
     "GET /api/entities/routing/preview",
     "GET /api/folders",
     "GET /api/folders/:id/chits",
+    "GET /api/people/payroll/ytd",
     "GET /api/relationships/customers",
     "GET /api/relationships/suppliers",
     "GET /api/tax/gstr",
@@ -3335,6 +3500,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -3377,6 +3543,7 @@
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -3394,6 +3561,7 @@
     "POST /api/crm/walk-ins/add",
     "POST /api/ctp/deliver",
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "POST /api/relationships/customers",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
@@ -3888,6 +4056,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat",
     "POST /api/repeat/:id/accept",
@@ -3991,6 +4160,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -4036,6 +4206,7 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -4044,6 +4215,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -4191,7 +4363,8 @@
     "POST /api/books/gst/pay",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ],
    "mark": "not-an-error"
   },
@@ -4253,6 +4426,7 @@
     "GET /api/crm/parties/:id",
     "GET /api/crm/parties/:id/timeline",
     "GET /api/crm/segments",
+    "GET /api/people/payroll/ytd",
     "GET /api/relationships/customers",
     "GET /api/relationships/suppliers",
     "GET /api/tax/gstr",
@@ -4276,6 +4450,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -4317,6 +4492,7 @@
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -4327,6 +4503,7 @@
     "POST /api/crm/segments/:key/send",
     "POST /api/ctp/deliver",
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -4440,6 +4617,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -4485,6 +4663,7 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -4493,6 +4672,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -6220,6 +6400,21 @@
    "raised_by": []
   },
   {
+   "code": "COUNTRY_BASIS_NOT_BUILT",
+   "status": "400",
+   "title": "Tax basis not supported yet",
+   "shopkeeper": "That way of reporting tax is not built here yet, so nothing was saved. No return is worked on another basis.",
+   "hint": "Choose the basis marked as available, or ask your accountant.",
+   "owner_area": "country-setup",
+   "since": "2026-12-23",
+   "raised_by": [
+    "GET /api/governance/country-setup",
+    "POST /api/governance/conformance",
+    "POST /api/governance/verify",
+    "PUT /api/governance/country-setup"
+   ]
+  },
+  {
    "code": "COUNTRY_CHANGE_IS_NEW_ENTITY",
    "status": "409",
    "title": "Country and money are fixed",
@@ -6367,6 +6562,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -6412,6 +6608,7 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -6424,6 +6621,7 @@
     "POST /api/governance/supplier-acceptance",
     "POST /api/governance/verify",
     "POST /api/network-design/build",
+    "POST /api/people/pay-run",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -6437,6 +6635,22 @@
    "since": "2026-11-17",
    "raised_by": [
     "PUT /api/governance/country-setup"
+   ]
+  },
+  {
+   "code": "COUNT_INVALID",
+   "status": "400",
+   "title": "Line count not usable",
+   "shopkeeper": "The number of lines still to answer must be a whole number from 0 to 100000, so nothing was saved.",
+   "hint": "Check the count and send it again.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/books/bank/statement-files/:id/count"
    ]
   },
   {
@@ -6500,6 +6714,33 @@
    ]
   },
   {
+   "code": "CREDIT_NOTE_CASH_HELD",
+   "status": "422",
+   "title": "Credit note held on the cash basis",
+   "shopkeeper": "How a credit note counts on the cash basis was not confirmed yet, so nothing was posted.",
+   "hint": "Wait for the cash-basis rule, or ask your adviser to record it by hand.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Ask your adviser"
+   },
+   "owner_area": "books",
+   "since": "2026-12-23",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
    "code": "CREDIT_NOTE_NEEDS_BILL",
    "status": "422",
    "title": "Credit note needs a bill",
@@ -6548,6 +6789,33 @@
    "since": "2026-11-08",
    "raised_by": [
     "POST /api/chits/send"
+   ]
+  },
+  {
+   "code": "CREDIT_NOTE_NOT_OPEN",
+   "status": "422",
+   "title": "Credit note not open here",
+   "shopkeeper": "A credit note on a typed invoice is not open for a pack that splits tax over several heads.",
+   "hint": "Send the credit note through the chit instead.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Use the chit credit note"
+   },
+   "owner_area": "books",
+   "since": "2026-12-23",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -7384,6 +7652,7 @@
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -7440,7 +7709,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/payments",
-    "POST /api/books/payments/preview"
+    "POST /api/books/payments/preview",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -7584,6 +7854,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -7629,6 +7900,7 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -7641,6 +7913,7 @@
     "POST /api/network-offers/:id/release",
     "POST /api/network-offers/:id/withdraw",
     "POST /api/network-offers/catalogue/publish",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -7824,7 +8097,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -7850,7 +8124,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ],
    "mark": "defence",
    "mark_test": "tests/error-raise-proof.test.cjs"
@@ -7913,6 +8188,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -8502,6 +8778,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -8528,7 +8805,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -8615,6 +8893,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -8694,7 +8973,8 @@
    "owner_area": "books",
    "since": "2026-11-17",
    "raised_by": [
-    "GET /api/books/bank/statement-files/:id/file"
+    "GET /api/books/bank/statement-files/:id/file",
+    "POST /api/books/bank/statement-files/:id/count"
    ],
    "mark": "api-only"
   },
@@ -9426,6 +9706,7 @@
     "POST /api/ctp/deliver",
     "POST /api/forms/:key/issue",
     "POST /api/forms/:key/resolve",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -10341,6 +10622,7 @@
     "GET /api/people/:id/pay",
     "GET /api/people/attendance/week",
     "GET /api/people/pay-items",
+    "GET /api/people/payroll/ytd",
     "GET /api/pricing/kinds",
     "GET /api/privacy/me",
     "GET /api/products",
@@ -10457,6 +10739,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -10502,6 +10785,7 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -10625,6 +10909,7 @@
     "POST /api/people/attendance/record",
     "POST /api/people/attendance/reopen",
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "POST /api/pricing/price",
     "POST /api/privacy/me/consent",
     "POST /api/privacy/me/requests",
@@ -11634,6 +11919,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -11678,10 +11964,12 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
-    "POST /api/books/year/:fy/reopen"
+    "POST /api/books/year/:fy/reopen",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -11867,7 +12155,8 @@
     "POST /api/books/check",
     "POST /api/books/events",
     "POST /api/books/events/batch",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ],
    "mark": "not-an-error"
   },
@@ -11929,10 +12218,12 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/payments/preview",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
-    "POST /api/marks/query"
+    "POST /api/marks/query",
+    "POST /api/people/pay-run"
    ],
    "mark": "api-only"
   },
@@ -11952,6 +12243,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/marks"
    ]
   },
@@ -11984,6 +12276,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/marks"
    ]
   },
@@ -12014,10 +12307,12 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/payments/preview",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
-    "POST /api/marks/query"
+    "POST /api/marks/query",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -12048,10 +12343,12 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/payments/preview",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
-    "POST /api/marks/query"
+    "POST /api/marks/query",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -12081,10 +12378,12 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/payments/preview",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
-    "POST /api/marks/query"
+    "POST /api/marks/query",
+    "POST /api/people/pay-run"
    ],
    "mark": "api-only"
   },
@@ -12128,6 +12427,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/marks"
    ]
   },
@@ -12159,10 +12459,12 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/payments/preview",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
-    "POST /api/marks/query"
+    "POST /api/marks/query",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -12194,6 +12496,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/marks"
    ]
   },
@@ -12507,6 +12810,7 @@
     "GET /api/entities/routing/preview",
     "GET /api/folders",
     "GET /api/folders/:id/chits",
+    "GET /api/people/payroll/ytd",
     "GET /api/relationships/customers",
     "GET /api/relationships/suppliers",
     "GET /api/tax/gstr",
@@ -12533,6 +12837,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -12575,6 +12880,7 @@
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -12592,6 +12898,7 @@
     "POST /api/crm/walk-ins/add",
     "POST /api/ctp/deliver",
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "POST /api/relationships/customers",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
@@ -12849,6 +13156,7 @@
     "POST /api/chits/jobs/open",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -13052,7 +13360,8 @@
     "POST /api/books/payments",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -13079,7 +13388,8 @@
     "POST /api/books/payments",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -13521,7 +13831,8 @@
     "POST /api/books/gst/pay",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -13740,6 +14051,7 @@
     "GET /api/people/:id/pay",
     "GET /api/people/attendance/week",
     "GET /api/people/pay-items",
+    "GET /api/people/payroll/ytd",
     "GET /api/pricing/kinds",
     "GET /api/privacy/me",
     "GET /api/products",
@@ -13857,6 +14169,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -13902,6 +14215,7 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -14040,6 +14354,7 @@
     "POST /api/people/attendance/record",
     "POST /api/people/attendance/reopen",
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "POST /api/pricing/price",
     "POST /api/privacy/me/consent",
     "POST /api/privacy/me/requests",
@@ -14483,6 +14798,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -14528,6 +14844,7 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -14540,6 +14857,7 @@
     "POST /api/governance/supplier-acceptance",
     "POST /api/governance/verify",
     "POST /api/network-design/build",
+    "POST /api/people/pay-run",
     "POST /api/till/shop",
     "PUT /api/assist/catalogue-source",
     "PUT /api/governance/country-setup"
@@ -14638,6 +14956,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -14683,6 +15002,7 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -14700,6 +15020,7 @@
     "POST /api/governance/verify",
     "POST /api/invoice/build",
     "POST /api/network-design/build",
+    "POST /api/people/pay-run",
     "POST /api/tax/compute",
     "PUT /api/governance/country-setup"
    ],
@@ -14849,6 +15170,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -14894,6 +15216,7 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -14901,6 +15224,7 @@
     "POST /api/catalogue/network-store/:networkId/order",
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
+    "POST /api/people/pay-run",
     "POST /api/till/price",
     "PUT /api/governance/country-setup"
    ],
@@ -15453,7 +15777,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ],
    "mark": "not-an-error"
   },
@@ -15560,6 +15885,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -15597,6 +15923,7 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
@@ -15771,7 +16098,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -15797,7 +16125,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -15824,6 +16153,23 @@
    ]
   },
   {
+   "code": "PAYROLL_SUITE_OFF",
+   "status": "409",
+   "title": "Payroll is switched off",
+   "shopkeeper": "Payroll is switched off for this shop. Nothing was read.",
+   "hint": "Ask the owner to switch it on when it is offered.",
+   "fix": {
+    "none": true,
+    "label": "Try again later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [
+    "GET /api/people/payroll/ytd",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
    "code": "PAY_CALC_BEFORE_START",
    "status": "200",
    "title": "Before start date",
@@ -15836,7 +16182,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
@@ -15854,7 +16201,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -15870,7 +16218,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
@@ -15888,7 +16237,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc-attendance.test.cjs"
@@ -15906,7 +16256,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc-attendance.test.cjs"
@@ -15924,7 +16275,9 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "GET /api/people/payroll/ytd",
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -15940,7 +16293,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
@@ -15958,7 +16312,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc-route.test.cjs"
@@ -15976,7 +16331,9 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "GET /api/people/payroll/ytd",
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -15992,7 +16349,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16008,7 +16366,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
@@ -16046,7 +16405,9 @@
    "raised_by": [
     "GET /api/people/:id/pay",
     "GET /api/people/pay-items",
+    "GET /api/people/payroll/ytd",
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "PUT /api/people/:id/pay",
     "PUT /api/people/pay-items/:key"
    ]
@@ -16065,8 +16426,41 @@
    "since": "2026-12-22",
    "raised_by": [
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "PUT /api/people/:id/pay",
     "PUT /api/people/pay-items/:key"
+   ]
+  },
+  {
+   "code": "PAY_RUN_CHANGED",
+   "status": "409",
+   "title": "Pay changed",
+   "shopkeeper": "The pay changed since you worked this run out (a rate, an hours week or the people). Nothing was posted. Work the run out again and check the new figures.",
+   "hint": "Work the run out again, then post it.",
+   "fix": {
+    "none": true,
+    "label": "Work it out again"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
+   "code": "PAY_RUN_NOT_WORKED",
+   "status": "409",
+   "title": "Pay not worked out",
+   "shopkeeper": "One or more people could not have their pay worked out, so nothing was posted. Work the run out again and fix the lines that say why.",
+   "hint": "Fix the lines that say why, then work the run out again.",
+   "fix": {
+    "none": true,
+    "label": "Work it out again"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16083,6 +16477,7 @@
    "since": "2026-12-22",
    "raised_by": [
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "PUT /api/people/:id/pay"
    ],
    "mark": "tested",
@@ -16184,6 +16579,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -16229,11 +16625,13 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment"
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16272,7 +16670,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/gst/close",
-    "POST /api/books/periods/:fy/:p/:act"
+    "POST /api/books/periods/:fy/:p/:act",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16297,7 +16696,8 @@
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
-    "POST /api/books/year/:fy/close"
+    "POST /api/books/year/:fy/close",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16613,7 +17013,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -17417,7 +17818,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -17443,7 +17845,35 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
+   "code": "REFUND_SALE_CREDITED",
+   "status": "422",
+   "title": "Sale already credited",
+   "shopkeeper": "The sale already has a credit note, so a bank refund would return the same revenue and tax twice.",
+   "hint": "Pay the customer back with a payment against the credit, not a second return.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Use a payment"
+   },
+   "owner_area": "books",
+   "since": "2026-12-23",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -17991,7 +18421,8 @@
     "POST /api/books/gst/pay",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ],
    "mark": "not-an-error"
   },
@@ -18036,7 +18467,8 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/setting",
     "POST /api/books/year/:fy/close",
-    "POST /api/books/year/:fy/reopen"
+    "POST /api/books/year/:fy/reopen",
+    "POST /api/people/pay-run"
    ],
    "mark": "defence",
    "mark_test": "tests/nz-return-period-w48.test.cjs"
@@ -18082,7 +18514,8 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/setting",
     "POST /api/books/year/:fy/close",
-    "POST /api/books/year/:fy/reopen"
+    "POST /api/books/year/:fy/reopen",
+    "POST /api/people/pay-run"
    ],
    "mark": "defence",
    "mark_test": "tests/nz-return-period-w48.test.cjs"
@@ -18235,7 +18668,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -18835,6 +19269,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -18851,7 +19286,8 @@
     "POST /api/books/payments/:id/confirm",
     "POST /api/books/payments/:id/propose",
     "POST /api/books/payments/preview",
-    "POST /api/books/preview"
+    "POST /api/books/preview",
+    "POST /api/books/tax-invoice/confirm"
    ],
    "mark": "defence",
    "mark_test": "tests/error-defence-proofs-1218.test.cjs"
@@ -19058,7 +19494,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/preview",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -19078,7 +19515,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/preview",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -19098,7 +19536,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/preview",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -19118,7 +19557,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/preview",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -19204,7 +19644,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -19265,12 +19706,31 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
+  },
+  {
+   "code": "STATEMENT_NOT_READY",
+   "status": "503",
+   "title": "Statement count not stored yet",
+   "shopkeeper": "The database update that keeps the count of lines to answer has not been run yet. Nothing was saved.",
+   "hint": "Ask the owner of the service to run the update, then try again.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/books/bank/statement-files/:id/count"
+   ],
+   "mark": "defence",
+   "mark_test": "tests/books-statement-count.test.cjs"
   },
   {
    "code": "STATEMENT_TIMEOUT",
@@ -19583,7 +20043,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -19669,6 +20130,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -19714,11 +20176,13 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment"
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/people/pay-run"
    ],
    "mark": "dead"
   },
@@ -19886,9 +20350,11 @@
     "POST /api/books/preview",
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/chits/send",
     "POST /api/crm/segments/:key/send",
     "POST /api/integrations/profile",
+    "POST /api/people/pay-run",
     "POST /api/relationships/customers",
     "POST /api/till/shop",
     "PUT /api/governance/country-setup",
@@ -19918,7 +20384,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -20021,6 +20488,7 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/invoice/build",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -20794,6 +21262,7 @@
     "POST /api/identity/documents/:scheme/verify",
     "POST /api/integrations/profile",
     "POST /api/network-design/reissue",
+    "POST /api/people/pay-run",
     "POST /api/session/pin/remove",
     "POST /api/signin/ask",
     "POST /api/signin/provider/choose",
@@ -21180,6 +21649,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -21225,11 +21695,13 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/recurring/:id/skip",
     "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment"
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -21251,7 +21723,8 @@
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
-    "POST /api/books/year/:fy/close"
+    "POST /api/books/year/:fy/close",
+    "POST /api/people/pay-run"
    ]
   },
   {

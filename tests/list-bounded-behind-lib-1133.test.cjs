@@ -93,6 +93,11 @@ check('work list: one page, 50 unasked and 100 at most (R6, 19 Dec), no causes',
   assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 50, 100, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
+check('books ledger: one keyset page, 500 unasked and 500 at most (lib/books-daybook pageQ), no causes (R6, 23 Dec)', () => {
+  const f = facts('/api/books/ledger/:account');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 500, 500, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
 check('a route that is NOT in the map is never called proven', () => {
   assert.strictEqual(require('../lib/list-allowance').boundedBehindLib('routes/books.js', '/api/books/not-listed'), null);
 });

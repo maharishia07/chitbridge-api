@@ -94,7 +94,8 @@ async function shopOf(X, minors) {
 }
 const PAY = (s, extra) => Object.assign({ party_id: s.party, direction: 'out', currency: 'INR', mode: 'cash', received_at: '2026-10-05' }, extra);
 const allocRows = (X, ref) => X.T.items.filter((i) => i.against_ref === ref && Number(i.amount_minor) === -30000).length;
-const ageAll = (X) => X.T.items.forEach((i) => { i.created_at = new Date(Date.now() - 1000).toISOString(); }); /* the replay window reads the shop clock */
+/* the replay window reads the shop clock; ONE stamp for every row — a stamp taken per row crossed a millisecond now and then, split the batch in two, and the replay no longer matched (GUARDS-FLAKE-1223) */
+const ageAll = (X) => { const at = new Date(Date.now() - 1000).toISOString(); X.T.items.forEach((i) => { i.created_at = at; }); };
 
 (async () => {
   console.log('\n══ FIN-71 · a failed bill step raises one ticket, never silent ══');

@@ -1,13 +1,13 @@
 {
  "version": 1,
  "stage": "2b",
- "updated": "2026-12-22",
- "total": 735,
+ "updated": "2026-12-23",
+ "total": 739,
  "not_meeting": 0,
- "codes_total": 962,
+ "codes_total": 973,
  "codes_pending": 0,
  "raw_error_writes": 0,
- "routes_without_does": 2,
+ "routes_without_does": 3,
  "tolerant_outward": 26,
  "columns_failing": {
   "strict_input": 0,
@@ -20,13 +20,13 @@
  "reported_failing": {
   "bfla_role_check": 0,
   "parameterised_query": 1,
-  "rate_limited": 540,
-  "role_matrix": 670,
-  "junk_fuzz": 94,
+  "rate_limited": 544,
+  "role_matrix": 674,
+  "junk_fuzz": 98,
   "resource_cap": 0,
-  "audit_logged": 371,
+  "audit_logged": 374,
   "stale_write_refused": 66,
-  "documented_example": 733,
+  "documented_example": 737,
   "paged_read": 7
  },
  "debt": []

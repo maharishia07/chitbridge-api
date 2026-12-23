@@ -2578,6 +2578,12 @@
   "POST /api/people/pay-calc": {
    "output_allowlist": true
   },
+  "POST /api/people/pay-run": {
+   "output_allowlist": true
+  },
+  "GET /api/people/payroll/ytd": {
+   "output_allowlist": true
+  },
   "POST /api/pricing/price": {
    "junk_fuzz": true
   },
@@ -3143,6 +3149,14 @@
    "output_allowlist": true
   },
   "POST /api/people/attendance/reopen": {
+   "output_allowlist": true
+  },
+  "POST /api/books/bank/statement-files/:id/count": {
+   "output_allowlist": true,
+   "foreign_id_404": true,
+   "bfla_role_check": true
+  },
+  "POST /api/books/tax-invoice/confirm": {
    "output_allowlist": true
   }
  },
