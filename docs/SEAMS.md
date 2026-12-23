@@ -46,9 +46,9 @@ of file each thing is; this says what already does the job.
 | 99 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 99 | `items` | `books-store.js` | PERF1: |
 | 98 | `account` | `home-facts.js` | OMITTED: |
+| 95 | `named` | `bank-rec-log.js` | W15-71: |
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
-| 94 | `named` | `bank-rec-log.js` | W15-71: |
 | 94 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 93 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
