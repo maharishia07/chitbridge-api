@@ -80,6 +80,7 @@ const FIG = (p) => [p.gross_minor, p.withheld_minor, p.super_minor, p.net_minor]
     expect(noDay.status === 400 || noDay.status === 422, 'no day ' + noDay.status);
     const raw = await H.raw('/api/people/payroll/ytd?as_at=2026-12-23', A.token, {});
     expect(/no-store/.test(raw.headers.get('cache-control') || ''), 'cache-control ' + raw.headers.get('cache-control'));
+    console.log('     TRIPS ytd (x-db-trips): ' + raw.headers.get('x-db-trips'));
   });
 
   finish();
