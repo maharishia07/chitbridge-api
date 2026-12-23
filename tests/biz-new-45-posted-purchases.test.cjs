@@ -55,7 +55,7 @@ const run = async (pack, period, start, cash, moved, posted) => {
   /* the CURRENT pack (AU 1.0.13) stays guarded: N1 alone (rent 400.00 + GST 40.00) reads G11 400.00 GST-exclusive under 1.0.12 and 440.00 GST-inclusive under 1.0.13; G10 0; 1B 40.00 */
   const CURRENT = require('../lib/reg-au'), N1 = POSTED.filter((line) => line.entry_id === 'N1');
   const old = await run(AU, '2026-Q1', '2026-07-01', false, [], N1), now = await run(CURRENT, '2026-Q1', '2026-07-01', false, [], N1);
-  eq([CURRENT.version, old.labels.G11, old.labels.G10, old.labels['1B']], ['1.0.20', 40000, 0, 4000], 'AU 1.0.12 as released: G11 400.00 exclusive, G10 0, 1B 40.00');
+  eq([CURRENT.version, old.labels.G11, old.labels.G10, old.labels['1B']], ['1.0.21', 40000, 0, 4000], 'AU 1.0.12 as released: G11 400.00 exclusive, G10 0, 1B 40.00');
   eq([now.labels.G11, now.labels.G10, now.labels['1B']], [44000, 0, 4000], 'AU 1.0.13: G11 440.00 inclusive (400.00 + 40.00), G10 0, 1B 40.00');
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-movedin-tax.js'), 'utf8');
   assert.ok(/readPostedPurchases\(state, posted, cash\)/.test(src) && /putPurchasesBack\(\{ \.\.\.state/.test(src), 'the posted reader runs the ONE purchase reader'); n++;
