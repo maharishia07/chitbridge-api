@@ -59,17 +59,17 @@ router.get('/entities/:id', auth, ...checked('GET /entities/:id'), async (req, r
       [req.params.id]
     );
     if (!rows.length) return problem(req, res, notGoverned());
-    const ent = rows[0];
+    const entitlement = rows[0];
 
     const active = await loadActiveConstitution();
     if (!active) return problem(req, res, said({ status: 503, code: 'NO_CONSTITUTION' }, 'no active constitution'));
 
-    const { effective, exceptions } = resolve(active, ent.params_override || {});
+    const { effective, exceptions } = resolve(active, entitlement.params_override || {});
     res.json({
-      minted_version: ent.constitution_version,
+      minted_version: entitlement.constitution_version,
       active_version: active.version,
-      drift: driftStatus(ent.constitution_version, active.version),
-      plan: ent.plan,
+      drift: driftStatus(entitlement.constitution_version, active.version),
+      plan: entitlement.plan,
       effective,
       exceptions
     });
@@ -501,23 +501,23 @@ router.put('/country-setup', auth, ownerGate, ...checked('PUT /country-setup'), 
   try {
     const entity_id = auth.entityOf(req);
     const countrySetup = require('../lib/country-setup');
-    const out = await withEntity(entity_id, (handle) =>
+    const saved = await withEntity(entity_id, (handle) =>
       countrySetup.save(handle, entity_id, req.body || {}, req.identity && req.identity.identity_id)
     ); /* CS2: who corrected the country is logged */
     /* the books gate's cached answer and the books-hooks switch cache both move with the country */
     try {
       require('../lib/books-hooks').forget(entity_id);
-    } catch (e) {
-      log.fellBack('governance PUT /country-setup: the helper failed — carried on without it', e);
+    } catch (failure) {
+      log.fellBack('governance PUT /country-setup: the helper failed — carried on without it', failure);
     }
     try {
       require('../lib/shopchanged').shopChanged(entity_id, 'profile');
-    } catch (e) {
-      log.fellBack('governance PUT /country-setup: the signal was not sent — carried on without it', e);
+    } catch (failure) {
+      log.fellBack('governance PUT /country-setup: the signal was not sent — carried on without it', failure);
     }
     /* S34: the profile's keys, all named as GET answers them, and `rederived` when the country was corrected (lib/country-setup.js save) */
     // prettier-ignore
-    res.json({ migrated: out.migrated, done: out.done, missing: require('../lib/country-setup-missing').missingOf(out), set_at: out.set_at, required: out.required, country: out.country, currency: out.currency, fy_start_month: out.fy_start_month, tax: out.tax, asks: out.asks, asked: out.asked, entity_basis: out.entity_basis, takes_drawings: out.takes_drawings, timezone: out.timezone, zones: out.zones, constituted: out.constituted, constituted_by: out.constituted_by, countries: out.countries, source: out.source, pack: out.pack, tax_checked: out.tax_checked, notice: out.notice, rederived: out.rederived });
+    res.json({ migrated: saved.migrated, done: saved.done, missing: require('../lib/country-setup-missing').missingOf(saved), set_at: saved.set_at, required: saved.required, country: saved.country, currency: saved.currency, fy_start_month: saved.fy_start_month, tax: saved.tax, asks: saved.asks, asked: saved.asked, entity_basis: saved.entity_basis, takes_drawings: saved.takes_drawings, timezone: saved.timezone, zones: saved.zones, constituted: saved.constituted, constituted_by: saved.constituted_by, countries: saved.countries, source: saved.source, pack: saved.pack, tax_checked: saved.tax_checked, notice: saved.notice, rederived: saved.rederived });
   } catch (err) {
     problem(req, res, countrySetupFault(err, req, 'Country setup could not be saved', 422));
   }
