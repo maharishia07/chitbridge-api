@@ -30,10 +30,10 @@ ALTER TABLE pay_run_line
   ADD COLUMN IF NOT EXISTS sacrifice_minor  bigint  CONSTRAINT pay_run_line_sacrifice_nonneg CHECK (sacrifice_minor IS NULL OR sacrifice_minor >= 0);
 
 -- a rate has its currency beside it (cb-db 23 Dec): both or neither; a named table constraint, added once
-DO $ BEGIN
+DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pay_run_line_rate_with_currency' AND conrelid = 'pay_run_line'::regclass) THEN
     ALTER TABLE pay_run_line ADD CONSTRAINT pay_run_line_rate_with_currency CHECK ((rate_minor IS NULL) = (rate_currency IS NULL));
   END IF;
-END $;
+END $$;
 
 COMMIT;

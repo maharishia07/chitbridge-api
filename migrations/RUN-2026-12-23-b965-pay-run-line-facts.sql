@@ -1,5 +1,5 @@
 -- RUN-2026-12-23-b965-pay-run-line-facts.sql — for Athi: paste into the Supabase SQL editor AS postgres, SIT first. Same body, after this header, as b965_pay_run_line_facts.sql; run ONE of the two on a database, never both.
--- schema-lint: allow R8 byte-for-byte copy of b965_pay_run_line_facts.sql: Athi runs ONE of the two on a database, never both
+-- schema-lint: allow R8 the same body, after this header, as b965_pay_run_line_facts.sql: Athi runs ONE of the two on a database, never both
 
 -- b965_pay_run_line_facts.sql — pay_run_line keeps what a payslip and a year to date need: the pay day, the rate, the hours and the named earnings (people; payroll build S06a, 23 Dec 2026).
 --
@@ -33,10 +33,10 @@ ALTER TABLE pay_run_line
   ADD COLUMN IF NOT EXISTS sacrifice_minor  bigint  CONSTRAINT pay_run_line_sacrifice_nonneg CHECK (sacrifice_minor IS NULL OR sacrifice_minor >= 0);
 
 -- a rate has its currency beside it (cb-db 23 Dec): both or neither; a named table constraint, added once
-DO $ BEGIN
+DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pay_run_line_rate_with_currency' AND conrelid = 'pay_run_line'::regclass) THEN
     ALTER TABLE pay_run_line ADD CONSTRAINT pay_run_line_rate_with_currency CHECK ((rate_minor IS NULL) = (rate_currency IS NULL));
   END IF;
-END $;
+END $$;
 
 COMMIT;
