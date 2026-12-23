@@ -11113,11 +11113,13 @@
         "type": "object",
         "required": [
           "to_me",
-          "by_me"
+          "by_me",
+          "reversed"
         ],
         "properties": {
           "to_me": {},
-          "by_me": {}
+          "by_me": {},
+          "reversed": {}
         },
         "additionalProperties": false,
         "x-closed-by": "recordings"

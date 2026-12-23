@@ -915,6 +915,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/firm-connect-1138.realstack.cjs
+      - name: FIRM-DIRECTION · one firm-to-client edge whoever asks, a wrong-way edge listed and undone (real Postgres, cb_app)
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/firm-direction.realstack.cjs
       - name: FIRM-CONNECT-1138 · mutation-red (each guard removed from the source must turn the test red)
         run: node tests/firm-connect-1138.test.cjs --mutants
       - name: ACC-328 · an opening is posted once and never in the future, the race held by the opening|day lock (real Postgres, cb_app, RLS on; run on SIT 17 Nov, 3 cases)

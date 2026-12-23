@@ -228,11 +228,15 @@ async function refuseCycle(client, parent, child) {
 async function requestConnect({ parentId, parentHandle, childBridgeId, childId, childHandle, type = TREE }, actor) {
   if (!actor) throw err(401, 'sign in as a business first', 'NO_ACTOR');
   if ([TREE, 'commercial', AGENCY].indexOf(type) < 0) throw err(400, 'type must be governance, commercial or agency', 'BAD_TYPE');
-  const parent = await _askedParent({ parentId, parentHandle }, actor);
+  let parent = await _askedParent({ parentId, parentHandle }, actor);
   if (!parent) throw err(404, 'no active network with that handle — it must have signed in once', 'PARENT_NOT_FOUND');
-  const child = await _askedChild({ childId, childHandle, childBridgeId }, parent, actor);
-  if (!child) throw err(404, 'no active business with that handle — check the handle; it must have signed in once', 'CHILD_NOT_FOUND');
-  if (child.id === parent.id) throw err(400, 'cannot connect to self', 'SELF');
+  const asked = await _askedChild({ childId, childHandle, childBridgeId }, parent, actor);
+  if (!asked) throw err(404, 'no active business with that handle — check the handle; it must have signed in once', 'CHILD_NOT_FOUND');
+  if (asked.id === parent.id) throw err(400, 'cannot connect to self', 'SELF');
+  /* a firm is ALWAYS the parent of its client, whoever asks (lib/firm-direction): turned before the open-edge and reverse-pair checks read the ends */
+  const ends = type === AGENCY ? await require('../../lib/firm-direction').orient((sql, params) => pool.query(sql, params), { parent, child: asked }) : { parent, child: asked };
+  const child = ends.child;
+  parent = ends.parent;
   _check('request', { actorId: actor.id, parentId: parent.id, childId: child.id });
   await refuseRemoteNodes([parent, child]);
   if (type === TREE && (await hasLiveParent(child.id))) throw err(409, 'child already in a network (tree-only)', 'HAS_PARENT');
