@@ -1291,7 +1291,7 @@
        "files": [],
        "count": 0,
        "flag": "no_tax_invoice",
-       "flag_why": "GST is claimed on this purchase and no tax invoice is held on it.",
+       "flag_why": "GST is claimed on this purchase and no tax invoice is confirmed on it.",
        "cite": "CGST Act 2017 s.31(1)-(3), s.32(1); CGST Rules 2017 r.46(d) (name, address and GSTIN of a registered recipient), r.46(e) (name, address and State of an unregistered recipient where the taxable value is Rs 50,000 or more), r.46A (invoice-cum-bill of supply), r.47 (services: 30 days), r.49 (bill of supply: name, address and GSTIN of the recipient when registered), r.5(1)(f) (the composition words); letters corrected 12 Nov 2026 (were r.46(e) and r.46(f))",
        "cite_status": null
       },

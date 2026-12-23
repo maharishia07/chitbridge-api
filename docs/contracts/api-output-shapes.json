@@ -14702,6 +14702,34 @@
         }
       }
     },
+    "POST /api/books/tax-invoice/confirm": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "confirmed",
+          "skipped",
+          "said"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "number"
+          },
+          "skipped": {
+            "type": "number"
+          },
+          "said": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 0,
+      "open": []
+    },
     "POST /api/books/evidence": {
       "status": "200",
       "schema": {

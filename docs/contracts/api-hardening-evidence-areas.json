@@ -3149,6 +3149,9 @@
    "output_allowlist": true,
    "foreign_id_404": true,
    "bfla_role_check": true
+  },
+  "POST /api/books/tax-invoice/confirm": {
+   "output_allowlist": true
   }
  },
  "junk_fuzz": {

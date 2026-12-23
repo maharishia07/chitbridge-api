@@ -6003,6 +6003,14 @@
       "status": 400,
       "why": "red1129: placeholder = the single door row; the batch posts up to 100 lines through the same writer (trips grow per line, measured on sit-in by measure.cjs MODE=batch)"
     },
+    "POST /api/books/tax-invoice/confirm": {
+      "file": "books-tax-invoice.js",
+      "trips": 10,
+      "wire": 10,
+      "fired": true,
+      "status": 200,
+      "basis": "live from sit-au 2026-12-23: X-DB-Trips on confirming ONE flagged purchase = 10 (Q1 return still open) and 7 (Q1 return already given), CB_TRIPS=1 api beside the box api, made-up AU shop; the ceiling is the dearer"
+    },
     "GET /api/network/asks": {
       "file": "network.js",
       "trips": 1,

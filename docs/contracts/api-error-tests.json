@@ -2589,6 +2589,15 @@
   409,
   500
  ],
+ "POST /api/books/tax-invoice/confirm": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
  "POST /api/books/terms": [
   401,
   403,

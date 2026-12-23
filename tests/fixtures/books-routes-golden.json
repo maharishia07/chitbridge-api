@@ -2960,25 +2960,25 @@
  "PATCH /api/books/payments/:id|advice-already-recorded": [
   409,
   "cb65a73240e94e230c25f8fdbe966f42cb35c91eb515918d4db4600cdd796f49",
-  "10771dd05d1d9ef0f9932572fe4d43b716ddbc34239d151ea42b2409d5cb3614",
+  "6faa8deefc838c470d03cd06a6e3e5a221decbdda95c0ae667537108db9aa27c",
   8
  ],
  "PATCH /api/books/payments/:id|advice-not-ready": [
   503,
   "02253524ccce982721768ebab2bbf7fd7a91d3b547abb1b56379d56fe4045c4b",
-  "bfbd8bb6fc748e38d7926d5d9cd4be73019e6a138c8008c62ca257dcd8479177",
+  "79acafb7bf1972390341d216d199d72e5f3611bb0e39d31083aaf683e95b24f4",
   7
  ],
  "PATCH /api/books/payments/:id|advice-recorded": [
   200,
   "19ad192ed7bcbf95176b4318d99a89e2e570221630c058c2c77faf3160241bdc",
-  "bfd7e22e963c6034ed021dc0061b584418b2ea029d454da51bfc9be58425c50a",
+  "e48ba01efc7545a2801a1ecddad9c4541059a76884667ea80bfe074e8ca54ec9",
   8
  ],
  "PATCH /api/books/payments/:id|advice-shared": [
   200,
   "ac5a5383b03bb25752325011f2f6f7c85de81b439e69ee1be8b2c1bd13af130d",
-  "c6058488865db562434f248ce6c6b0b0b7b426a0379db56b1c0f48f8602cf6dc",
+  "38137411601059b6a1a0696764a96193d3fa4cc69400f16c5bfcfc52f2e1cb88",
   8
  ],
  "PATCH /api/books/payments/:id|bad-id": [
@@ -3020,7 +3020,7 @@
  "PATCH /api/books/payments/:id|nothing-to-change": [
   400,
   "37650657e364f09e31af9c8f20db9b5b752fa5c441083cc1c628a98a3cec7ee1",
-  "6444869bd68536baa0dfbcb05e6532f7aaf4c1af69865626a4079bbc34edfa10",
+  "7873b36788ede7991fd8ed4caeeef623ab5092cfcea9b71dca3d537567c8d17d",
   7
  ],
  "PATCH /api/books/payments/:id|signed-out": [
@@ -3050,13 +3050,13 @@
  "PATCH /api/books/payments/:id|when-was-it-shared": [
   400,
   "40a0b79e61682770d88f98a3e91e8a27e1164ba2438de0eea17b53439e6cfc07",
-  "3fec9081c802eb1ba22d7ebeaa04fc39fd0229bbbf69d99cfe200d5bd6b5aeaa",
+  "7d237e85f6e164acb842f595988bc885e9475e3ee3cef753d822ad51c68b72ae",
   7
  ],
  "PATCH /api/books/payments/:id|which-advice-chit": [
   400,
   "26b5763590c3f4fab937ada4678602431042acde31b9641106158097bd89af1a",
-  "94c88ab207ead55064887752224be165f5b7037d510be3c6ed41f86f7646f59e",
+  "a68fdc13156f3a1e796741ea2f5051d2b4ce0ddebe60a03a9a8c846ef133ddfb",
   7
  ],
  "PATCH /api/books/recurring/:id|bad-id": [
@@ -5264,7 +5264,7 @@
  "POST /api/books/gst/pay|challan-reused-other-amount": [
   409,
   "314beed857ef81984a2834510d4b981c203055e1f7ee6f2eb13e0e4dcc70f51d",
-  "f026930bdfb38d4c13405d360d5eb433199a7a894af763a245a3472a7c33197f",
+  "92d09abdcd4c0972ff68057876ee6bbf07307ff7acbc08e9b1995621e2def2a4",
   7
  ],
  "POST /api/books/gst/pay|db-fails": [
@@ -6152,13 +6152,13 @@
  "POST /api/books/payments/:id/confirm|confirm-allocated": [
   200,
   "0be24c37925c8d64ee1432289760350b47468026d3c768a91ed285fed568f3a4",
-  "537ce76b6e75e8980787baedf7ff255939aae9bfed3990978ec45bc465228499",
+  "6128a855521668d96d7171f7f66ddd564cdac21b18c1460b4c84d950182822c2",
   7
  ],
  "POST /api/books/payments/:id/confirm|confirm-ledger-off": [
   200,
   "35ea6e962acb79b92cf016d447ebebe40d60f101518328f0548bea033a151cfe",
-  "d56ff2d1d7957b565c07887eabc066403616c6f256a02547955cd208449e069a",
+  "6b2efef9e72f9f94e2dbbf52be9c3e1d813f7edf53d2771a34c8eb10ab91220f",
   7
  ],
  "POST /api/books/payments/:id/confirm|db-fails": [
@@ -6350,7 +6350,7 @@
  "POST /api/books/payments|currency-not-the-ledgers": [
   422,
   "de7499489c87f307e1f351f1b5fdc65bc9445c251c41cdd9eeb58ee7467d270c",
-  "5ea70c7fa4a6a25e660f1f2e9445a9ccedc5f35b5ad4948b88bdd3df02125f1f",
+  "8f5103328fc7ad8069cf8315da28289fd844b1298bb0a00adb5113aeba1933ed",
   7
  ],
  "POST /api/books/payments|db-fails": [
@@ -6386,19 +6386,19 @@
  "POST /api/books/payments|payment-recorded": [
   200,
   "8b21f8b76a2122a0995f253bbfe7ef13e21ac52ec0c44f2e695fc75b9b851f59",
-  "c3933da8d7d51ef55e876f3fc0e8c427b9d4d5a360f0edcbb73fa1860abd1b4c",
+  "e2da36bb77a880570c205df24a89318a17065687c1d777488ae1c813e7b85286",
   8
  ],
  "POST /api/books/payments|payment-recorded-settles": [
   200,
   "b537a4782395f6b73d314f979739c8d250b68161d003772a9f534d167501851f",
-  "1dbafee320b73d7de9ee006baa756aa057cabdb5a04a3272ee43d842ef9e82fd",
+  "0760f33633619954919f024e21d30cf206302d9c0c5719cc2bc5a7216a6d5b49",
   8
  ],
  "POST /api/books/payments|payment-replayed": [
   200,
   "37b39c227a8ade6c2e456f7c0940997f3de988ffbe3e48c2f34c7578d1672f1c",
-  "f9d9ac3714126476e6623c1b62eb324f233bbe99927e8e16b8b1499a41ce3545",
+  "ca18f146a98baed2ed7c90ae4a7933a9631d0c3d08199d44c1c91ad161624e11",
   8
  ],
  "POST /api/books/payments|signed-out": [
@@ -6846,6 +6846,78 @@
   0
  ],
  "POST /api/books/setting|viewer-asks": [
+  403,
+  "079461e1cbdcdb9155eee403c0e2906a270b1108e6f069e53ba2b3ea84ed16e2",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/books/tax-invoice/confirm|db-fails": [
+  500,
+  "81876e5c570224796397f13b5dd8852324ad9a35601158878074515cb51ca7a0",
+  "937ef47c99e9f58a0e7f6b7a0ec2691256afc0eb05028c4717cbc93d0c1b1298",
+  1
+ ],
+ "POST /api/books/tax-invoice/confirm|key-asks": [
+  403,
+  "29fbf7c82076bd58a79fea59176a536751c610b9f6aa4f55f050500d4771512c",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/books/tax-invoice/confirm|ledger-off": [
+  404,
+  "50d8ebbb399aed21158b3f95233e2746595f195b6bf9543e5f61733c9cc17129",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
+ ],
+ "POST /api/books/tax-invoice/confirm|nothing-found": [
+  404,
+  "882d55de1479ebcef2b80bc46939a45baf3d4b8dd1c0065c92e8af065d824d9a",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
+ ],
+ "POST /api/books/tax-invoice/confirm|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/books/tax-invoice/confirm|staff-asks": [
+  403,
+  "079461e1cbdcdb9155eee403c0e2906a270b1108e6f069e53ba2b3ea84ed16e2",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/books/tax-invoice/confirm|stale-page": [
+  409,
+  "78876d4e8c68eb6a75985ead85910416a8ce812d748f28bd0fa2776b6def77e7",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/books/tax-invoice/confirm|tax-invoice-already-confirmed": [
+  200,
+  "c589fd28c739c4405f863841a4c297328d680ac4d28ced38bc6dc2c8d1d02615",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
+ ],
+ "POST /api/books/tax-invoice/confirm|tax-invoice-bad-date": [
+  400,
+  "ca5eea2679a097fd23e2a4ce70772eafd6d0353c8f0353a0fd66edb695f55b2e",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
+ ],
+ "POST /api/books/tax-invoice/confirm|tax-invoice-confirmed": [
+  200,
+  "2aa9525c8d23a609e00c16517869b7dabd3d0e8ea4eaad2b2e72de79b863f4f5",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
+ ],
+ "POST /api/books/tax-invoice/confirm|tax-invoice-unknown-key": [
+  422,
+  "1551b30a486bc2b03af64eeef56a909a94061d2d061a30657cbf0ed2ffbec65f",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
+ ],
+ "POST /api/books/tax-invoice/confirm|viewer-asks": [
   403,
   "079461e1cbdcdb9155eee403c0e2906a270b1108e6f069e53ba2b3ea84ed16e2",
   "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
