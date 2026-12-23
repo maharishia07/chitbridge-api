@@ -1482,6 +1482,14 @@
     422
    ]
   },
+  "GET /api/people/payroll/ytd": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/products": {
    "cases": 2,
    "failed": 0,
@@ -4004,6 +4012,14 @@
   },
   "POST /api/people/pay-calc": {
    "cases": 5,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/people/pay-run": {
+   "cases": 13,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
