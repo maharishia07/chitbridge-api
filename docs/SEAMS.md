@@ -104,10 +104,10 @@ of file each thing is; this says what already does the job.
 | 57 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 57 | `hold` | `orders.js` |  |
 | 57 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
+| 56 | `card` | `accounts-page-states.js` | A CLASSIC SCRIPT, NOT A MODULE: |
+| 56 | `names` | `shortcuts.js` |  |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 56 | `column` | `books-source-gen.js` | the extra insert column of a re-post (generation above 0 only); pushes its value → { columns, marks } |
-| 55 | `card` | `accounts-page-states.js` | A CLASSIC SCRIPT, NOT A MODULE: |
-| 55 | `names` | `shortcuts.js` |  |
 | 55 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 54 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
@@ -141,10 +141,10 @@ of file each thing is; this says what already does the job.
 | 44 | `kept` | `cb-lock.js` | a kept value, or null |
 | 44 | `group` | `identity.js` | again in a different costume. |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
-| 43 | `bkDate` | `cap-books.js` |  |
 | 43 | `note` | `device-id.js` | note(where, problem) — |
 | 43 | `place` | `focus-pop.js` | the buttons follow their boxes: |
 | 43 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
+| 42 | `bkDate` | `cap-books.js` |  |
 | 42 | `step` | `cart.js` |  |
 | 42 | `more` | `lab-kit.js` | idKey: |
 | 42 | `plan` | `books-missed-years.js` |  |
