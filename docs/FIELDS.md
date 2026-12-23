@@ -493,7 +493,7 @@ PUBLIC (pre-auth), the register panel's one read. Additive beside `constitutions
 | `schedule_iii.balanced` | boolean | `assets.total_minor === equity_and_liabilities.total_minor`. |
 | `schedule_iii.difference_minor` | integer | `assets.total_minor - equity_and_liabilities.total_minor`. Never hidden; 0 when balanced. |
 
-## GET /api/books/status · `entity_basis` · `takes_drawings` (biztype-1223, 2026-12-23)
+## GET · PUT /api/governance/country-setup · `entity_basis` · `takes_drawings` (biztype-1223, 2026-12-23)
 
 The shop's business type has ONE home: `entity_governance.tax_registration.asked.form`, the owner's answer to the pack's legal-form ask (`lib/country-asks.js formAsk`, written by PUT /api/governance/country-setup; layer: the entity; class: entity/chosen; owner-editable on Country setup). Nothing new is stored. (`books.entityBasisOf` still reads a `books_setting.entity_basis` that no column holds; switching it to this reader is a finding for cb-accounting + cb-country, after the 27 Dec walkthrough.)
 

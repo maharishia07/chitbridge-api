@@ -6512,18 +6512,6 @@
               "string",
               "null"
             ]
-          },
-          "entity_basis": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "takes_drawings": {
-            "type": [
-              "boolean",
-              "null"
-            ]
           }
         },
         "additionalProperties": false

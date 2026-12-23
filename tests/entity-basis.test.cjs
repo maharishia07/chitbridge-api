@@ -57,9 +57,10 @@ test('fail-closed: an undeclared, unknown or refused-by-the-pack form never open
   assert.equal(EB.takesDrawings(null, 'sole_trader'), null, 'no pack: not known');
 });
 
-test('source pins: the one setting SQL carries the form as a scalar sub-select; GET /status exposes entity_basis and takes_drawings; entityBasisOf is untouched (switch-over is a later finding)', () => {
-  assert.match(read('lib/books-store.js'), /\(SELECT g\.tax_registration -> 'asked' ->> 'form' FROM entity_governance g WHERE g\.entity_id = s\.entity_id\) AS legal_form/, 'a scalar sub-select: an absent governance row is null, the setting row is never dropped');
-  assert.match(read('routes/books.js'), /entity-basis'\)\.statusOf\(setting && setting\.country \? setting : null, setting && setting\.country \? BooksLib\.packOf\(setting\) : null\)/);
+test('source pins: the status fields ride the country-setup answer (no extra read, no shared SQL touched); no hardcoded drawings list', () => {
+  assert.match(read('lib/country-setup.js'), /require\('\.\/entity-basis'\)\.statusOf\(\{ legal_form: /);
+  assert.doesNotMatch(read('lib/books-store.js'), /legal_form/, 'the shared setting SQL is not widened (the golden replays pin it)');
+  assert.doesNotMatch(read('routes/books.js'), /entity-basis/, 'GET /api/books/status is untouched');
 });
 
 test('no governance row, no setting row, no country, no pack: nulls, never an error (a row from SETTING_SQL has legal_form null then)', () => {
