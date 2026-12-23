@@ -69,6 +69,9 @@ const { ok, eq, done } = counter();
   let thrown = null;
   try { await postEventsBatch({ request_id: 'rq4', isHeld: async () => { throw Object.assign(new Error('policy read failed'), { code: 'POLICY_DOWN' }); }, said }, [{ n: 0 }]); } catch (e) { thrown = e; }
   ok('loud: a failure of the gate itself is thrown, never swallowed', !!thrown && thrown.code === 'POLICY_DOWN');
+  const doors = [], settingRow = { enabled: true };
+  await postEventsBatch({ entity: 'e', books: settingRow, request_id: 'rq5', isHeld: async () => false, said, post: async (e, b, event, by, door) => { doors.push(door); return { ok: true }; } }, [{ n: 0 }, { n: 1 }]);
+  ok('speed: every line reaches the writer with no look before the write and the settings row the gate read for the request (once a batch, not once a line)', doors.length === 2 && doors.every((door) => !!door && door.lookBefore === false && door.setting === settingRow), JSON.stringify(doors));
   R.close && R.close();
   done();
 })();
