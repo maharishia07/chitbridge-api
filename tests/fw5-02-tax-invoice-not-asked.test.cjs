@@ -28,6 +28,7 @@ const owner = () => ({ identity: { identity_type: 'entity', identity_id: 'i1', d
 const posted = (word, id) => [{ word, out: { ok: true, entry_id: id } }];
 const refusedBy = async (work) => { try { await work(); return null; } catch (err) { return err; } };
 const shop = { s: { country: 'AU' }, cur: 'AUD' };
+const DOOR = ['POST', '/api/books/tax-invoice/confirm']; /* the door the BAS check presses */
 
 (async () => {
   console.log('- the word: held keeps the mark, not_asked keeps none -');
@@ -56,7 +57,7 @@ const shop = { s: { country: 'AU' }, cur: 'AUD' };
   console.log('- the door: a body that names no row is refused, the contract and the gate are declared -');
   ok('an empty body (no entries, not all) is refused in words, nothing marked', !!(await Held.confirmFor({ books: {} }, 'e1', {})).refused && written.length === start + 2);
   ok('a made-up id is refused in words', !!(await Held.confirmFor({ books: {} }, 'e1', { entry_ids: ['not-an-id'] })).refused);
-  ok('the contract names the route with the owner-or-accountant gate (403 for other seats)', /'POST \/tax-invoice\/confirm'[^\n]*ownerOrAccountant/.test(source('lib', 'books-contract.js')));
+  ok('the contract names the route ' + DOOR.join(' ') + ' with the owner-or-accountant gate (403 for other seats)', /'POST \/tax-invoice\/confirm'[^\n]*ownerOrAccountant/.test(source('lib', 'books-contract.js')));
   ok('the door answers problem(refusalOf), never the raw message (no leak)', /problem\(req, res, refusalOf\(err, req\)\)/.test(source('routes', 'books-tax-invoice.js')));
   console.log('- one writer, one adopter name -');
   ok('the evidence and credit-waits readers name the writer\'s adopter', source('lib', 'books-evidence.js').includes("TAX_INVOICE_ADOPTER = 'acc.tax_invoice'") && source('lib', 'books-credit-waits.js').includes("TAX_INVOICE_ADOPTER = 'acc.tax_invoice'") && Held.ADOPTER === 'acc.tax_invoice');
