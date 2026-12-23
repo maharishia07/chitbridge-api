@@ -15904,6 +15904,20 @@
    ]
   },
   {
+   "code": "PAYROLL_SUITE_OFF",
+   "status": "409",
+   "title": "Payroll is switched off",
+   "shopkeeper": "Payroll is switched off for this shop. Nothing was read.",
+   "hint": "Ask the owner to switch it on when it is offered.",
+   "fix": {
+    "none": true,
+    "label": "Try again later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": []
+  },
+  {
    "code": "PAY_CALC_BEFORE_START",
    "status": "200",
    "title": "Before start date",
