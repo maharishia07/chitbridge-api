@@ -9,12 +9,12 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 299 | `rows` | `crm-rows.js` | still in them: |
+| 300 | `rows` | `crm-rows.js` | still in them: |
 | 277 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 265 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 246 | `words` | `variant.browser.js` |  |
 | 212 | `item` | `bank-band.js` |  |
-| 210 | `answer` | `availability.js` | from March; then nearest. |
+| 211 | `answer` | `availability.js` | from March; then nearest. |
 | 186 | `money` | `bill-privacy.js` | the api's line money: |
 | 177 | `withEntity` | `books-hooks.js` |  |
 | 170 | `list` | `cap-flag.js` |  |
@@ -30,7 +30,7 @@ of file each thing is; this says what already does the job.
 | 132 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 131 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 131 | `again` | `signin-ui.js` |  |
-| 129 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
+| 130 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 125 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 125 | `next` | `dayopen.js` | the next thing to do — |
 | 124 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
@@ -165,6 +165,7 @@ of file each thing is; this says what already does the job.
 | 40 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 40 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 40 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
+| 40 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `value` | `books-doc.js` |  |
 | 39 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
@@ -173,7 +174,6 @@ of file each thing is; this says what already does the job.
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 39 | `chart` | `fx-rates.js` |  |
-| 39 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 38 | `tabs` | `books-actions-view.js` |  |
 | 38 | `control` | `period-pick.js` | the control: |
 | 38 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
@@ -205,7 +205,7 @@ of file each thing is; this says what already does the job.
 | 35 | `heads` | `tax-lines.js` | The heads, summed. |
 | 35 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 34 | `table` | `state-pick.js` | the one state table, {} while the page has not loaded it |
+| 34 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 33 | `label` | `books-grant-who.js` | one firm as the box shows it: |
 | 33 | `cblog` | `core.js` | const __cblog = []; |
-| 33 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 32 | `facts` | `books-grant-reports.js` |  |

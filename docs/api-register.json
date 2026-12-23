@@ -31572,7 +31572,7 @@
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
    "line": 179,
-   "hash": "43d5d52e761d9c8e",
+   "hash": "f43c686af7c4f7b5",
    "does": "Nothing in (business owner only) -> we read the requests to connect that wait for this business and the ones it asked, a firm always the parent -> { to_me, by_me }.",
    "errors": {
     "count": 0,
@@ -31668,15 +31668,15 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-28 PR#(firm-connect-1138 api branch, open pending) stage2: NEW route read: owner-only (ownerDecides, staff and keys 403 OWNER_ONLY), no id in input so foreign_id_404 n/a, answer { to_me, by_me } from lib/connect-asks over the caller own entity only, closed output shape, 1 trip budgeted, generic 500 sentence; 13 columns pass | re-signed 2026-11-28 after checked() was dropped from the route (it refused nothing: no input), 400 no longer declared, scope entry removed, owner gate and closed shape unchanged, 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-23 PR#2090 stage2 re-sign (independent review, not the builder): reversed[] added to the closed out shape (required, in api-output-shapes.json), owner-only gate unchanged, rows are the other business name and bridge id only read through the caller own binding, asksOf { withReversed } leaves pendingCount and the Home card at 1 trip, budget row now 2 trips (basis 2026-12-23), regenerated register reads 13/13 machine true; the orientation in POST /connections is cb-network business behaviour, not judged here ; RE-SIGN 2026-12-24 PR#2090 head 19abbbb2a (cb-api lane apisign-3pr-1224, independent; the earlier 2026-12-23 line on this row was typed by the builder, so this is the re-read): hash f43c686af7c4f7b5 matches the regenerated register; diff read: answer gains reversed[] (rows: edge_id, state, name, bridge_id of the OTHER business only), listed as required in the closed output shape (docs/contracts/api-output-shapes.json), always present (empty array when none), so an older reader ignores it; owner-only gate, statuses and codes unchanged; reversedOf reads under the caller's own binding and the firm test under each end's own binding (no foreign row exposed beyond name and bridge id); asksOf takes { withReversed:false } for pendingCount and the Home card, so those stay at 1 trip. Correction to the builder's note: the budget row is 4 trips (round-trips.budget.json and .volume.json, basis 2026-12-23), not 2; CI round-trips checks pass at 4. 13 machine columns true on the regenerated register, not-meeting 0 of 737, raw-error-text 0. Not judged: the firm-direction rule itself (cb-network); migration RUN file (cb-db).",
     "lifecycle": "stable"
    },
    "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
-    "trips": 1,
-    "wire": 1,
+    "trips": 4,
+    "wire": 4,
     "screens": []
    },
    "measured": {
@@ -77383,7 +77383,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-2015-1220) 2026-12-20 PR#2020 ff253c7d4 stage2 RE-SIGN (hash unchanged, service-only change in src/services/network.js identityOfHandle/requestConnect and lib/network-contract.js unknownSide): ONE throw serves both an unknown handle and a pending seat (same status 404, same code CHILD_NOT_FOUND / PARENT_NOT_FOUND, same sentence; the unknownSide shape refusal carries the identical sentence), the reason (unknown_handle | not_active:<status>) goes to the logger only, never the body, and the log line carries no handle; both paths run the same single identities query, so no extra work or timing step differs for a pending seat; no new key, header or code, ERROR-CODES.md rows unchanged (codes registered, 0 waiting); api-legacy.json fixtures updated for the new sentence; the sentence says only that the handle must belong to a business that has signed in once, true for every refusal. NOT closed (flagged to the coordinator): a childId UUID path (_askedChild) was not changed and may answer differently for a pending seat, and the query no longer filters status in SQL so a user_id match and a bridge_id match on two different identities could hide an active one; 13 of 13 columns true on the regenerated register. PRIOR: cb-api 2026-11-28 PR#(firm-connect-1138 api branch, open pending) stage2: diff read: ownerAsks added (staff or key 403 OWNER_ONLY, was 401 NO_ACTOR: the intended change, frozen in api-legacy.json), schema and answer unchanged, new refusals 409 FIRM_DIRECTION and 429 ASK_LIMIT/ASK_COOLING_OFF are in the register with sentences; 13 columns pass",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-2015-1220) 2026-12-20 PR#2020 ff253c7d4 stage2 RE-SIGN (hash unchanged, service-only change in src/services/network.js identityOfHandle/requestConnect and lib/network-contract.js unknownSide): ONE throw serves both an unknown handle and a pending seat (same status 404, same code CHILD_NOT_FOUND / PARENT_NOT_FOUND, same sentence; the unknownSide shape refusal carries the identical sentence), the reason (unknown_handle | not_active:<status>) goes to the logger only, never the body, and the log line carries no handle; both paths run the same single identities query, so no extra work or timing step differs for a pending seat; no new key, header or code, ERROR-CODES.md rows unchanged (codes registered, 0 waiting); api-legacy.json fixtures updated for the new sentence; the sentence says only that the handle must belong to a business that has signed in once, true for every refusal. NOT closed (flagged to the coordinator): a childId UUID path (_askedChild) was not changed and may answer differently for a pending seat, and the query no longer filters status in SQL so a user_id match and a bridge_id match on two different identities could hide an active one; 13 of 13 columns true on the regenerated register. PRIOR: cb-api 2026-11-28 PR#(firm-connect-1138 api branch, open pending) stage2: diff read: ownerAsks added (staff or key 403 OWNER_ONLY, was 401 NO_ACTOR: the intended change, frozen in api-legacy.json), schema and answer unchanged, new refusals 409 FIRM_DIRECTION and 429 ASK_LIMIT/ASK_COOLING_OFF are in the register with sentences; 13 columns pass ; RE-SIGN 2026-12-24 PR#2090 head 19abbbb2a (cb-api lane apisign-3pr-1224, independent): route hash unchanged (78f57dfd06bfad30); change is in src/services/network.js requestConnect: for type agency the two ends are turned so the firm is always the parent (lib/firm-direction.orient), the ask/accept actors unchanged. Diff read: same inputs, same statuses and codes (PARENT_NOT_FOUND 404, CHILD_NOT_FOUND 404, SELF 400, EXISTS 409 kept in the same order, now in _askedEnds and _refuseOpenEdge), same answer shape; the returned edge may carry the turned parent and child (values, not keys). Backward compatible in shape. The orientation rule is cb-network business behaviour and access-relevant (a grant is given through parent to child): not judged here, the PR is the network lane's. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
