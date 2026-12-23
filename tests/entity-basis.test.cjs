@@ -37,6 +37,11 @@ test('fieldsOf: the two status fields, null while undeclared', () => {
   assert.deepEqual(EB.fieldsOf(undefined), { entity_basis: null, takes_drawings: null });
 });
 
+test('fail-closed: an undeclared, unknown or refused-by-the-pack form never opens drawings (null, never true)', () => {
+  const au = regulation.packFor('AU');
+  for (const form of [undefined, null, '', 'llc', 'nonsense']) assert.equal(EB.takesDrawings(EB.basisFromForm(au, form)), null, String(form));
+});
+
 test('drawings: only an owner-takes-money basis; a company never; unknown is null (the board asks the owner to say)', () => {
   for (const b of ['sole_trader', 'partnership', 'proprietor', 'sole_establishment']) assert.equal(EB.takesDrawings(b), true, b);
   for (const b of ['company', 'trust']) assert.equal(EB.takesDrawings(b), false, b);
