@@ -190,7 +190,7 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
     const books = fs.readFileSync(path.join(root, 'lib', 'books.js'), 'utf8');
     const preview = books.slice(books.indexOf('async function previewEntry'), books.indexOf('async function writeJournal'));
     assert.ok(/pay-run-staff'\)\.store\(/.test(books) && !/pay-run-staff/.test(preview));
-    ['lib', 'routes'].forEach((dir) => fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.js') && f !== 'pay-run-staff.js').forEach((f) => {
+    ['lib', 'routes'].forEach((dir) => fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.js') && f !== 'pay-run-staff.js' && f !== 'pay-run-line-facts.js' /* S06a: the widened insert of the same writer, chosen by store() */).forEach((f) => {
       assert.ok(!touches(fs.readFileSync(path.join(root, dir, f), 'utf8'), dir + '/' + f), dir + '/' + f + ' touches pay_run_line');
     }));
     assert.ok(touches("db.query('SELECT 1 FROM pay_run_line')", 'lib/capabilities.js') && touches("'pay_run_line'", 'lib/other.js'), 'only the quoted name in the capabilities manifest is excused');
