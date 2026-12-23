@@ -43,6 +43,12 @@ it('a request: whole minutes within the days, real days, the right way round, no
   assert.strictEqual(leave.requestOf(body({ minutes: 1440 })).value.minutes, 1440);
   for (const bad of [{ minutes: 1441 }, { minutes: 0 }, { minutes: 7.6 }, { minutes: '456' }, { to_day: '2026-08-31' }, { from_day: '2026-02-30' }, { to_day: '2027-09-02' }, { reason: 'flu' }]) assert.strictEqual(leave.requestOf(body(bad)).refuse.code, 'LEAVE_INPUT_INVALID', JSON.stringify(bad));
 });
+it('a type key is a short word; a note is a few real words the database can keep', () => {
+  for (const key of ['annual', 'study_leave', 'a1']) assert.strictEqual(leave.isTypeKey(key), true, key);
+  for (const key of ['Annual', 'a', '1st', 'a-b', 'a'.repeat(32), '', undefined]) assert.strictEqual(leave.isTypeKey(key), false, String(key));
+  assert.strictEqual(leave.isNote('Stocktake'), true);
+  for (const note of ['', '   ', 'a\0b', 'x'.repeat(201), 5]) assert.strictEqual(leave.isNote(note), false, JSON.stringify(note));
+});
 it('an adjustment needs a note and a reference, and is never zero', () => {
   const good = { person_id: 'p', type_key: 'annual', minutes: 1053, effective_on: DAY, note: 'Opening balance', client_ref: 'open-ana-1' };
   assert.strictEqual(leave.adjustmentOf(good).value.minutes, 1053);
