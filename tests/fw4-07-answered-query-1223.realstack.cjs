@@ -142,6 +142,12 @@ async function main() {
     const again = await raise(E1, 'query', 'one more thing');
     o = await attention('owner'); a = await attention('auditor');
     ok('7 AGAIN: a new Query on a checked entry waits on the owner (the old reply does not answer it): owner 1 · auditor 0', again.status === 201 && again.body.mark.waiting_on === 'owner' && o.open_queries === 1 && a.open_queries === 0, JSON.stringify([again.body, o, a]));
+    /* the To do LIST reads the open queries through the request, like Home (FW4-07 box proof: it did not, so the owner's To do showed none): the route must reach rangeNeeds, which carries the seat */
+    const Needs = require(path.join(API, 'lib', 'books-needs')), realRange = Needs.rangeNeeds;
+    let reached = 0;
+    Needs.rangeNeeds = (...args) => { reached++; return realRange.apply(Needs, args); };
+    try { await call(owner, 'GET', '/api/books/todo'); } finally { Needs.rangeNeeds = realRange; }
+    ok('8 GET /todo (the list) counts the evidence through rangeNeeds with the request, never the request-less count', reached >= 1, 'rangeNeeds reached ' + reached + ' time(s)');
   } finally { server.close(); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
