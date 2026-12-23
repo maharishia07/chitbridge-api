@@ -936,6 +936,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/firm-connect-1138.realstack.cjs
+      - name: FIRM-DIRECTION · one firm-to-client edge whoever asks, a wrong-way edge listed and undone (real Postgres, cb_app)
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/firm-direction.realstack.cjs
       - name: FIRM-CONNECT-1138 · mutation-red (each guard removed from the source must turn the test red)
         run: node tests/firm-connect-1138.test.cjs --mutants
       - name: ACC-328 · an opening is posted once and never in the future, the race held by the opening|day lock (real Postgres, cb_app, RLS on; run on SIT 17 Nov, 3 cases)
@@ -1116,6 +1121,8 @@ jobs:
         run: node tests/bank-evidence-fresh-db.test.cjs
       - name: b935 · pay_run_line on the fresh database - the purge deletes past retention and keeps the rest; update, direct delete, a hand-set flag and cb_app are refused; a mutant guard is caught (PPL-52)
         run: node tests/pay-run-line-fresh-db.test.cjs
+      - name: b964 · attendance_week_paid on the fresh database - a week is paid in one run, a reversed run frees it, a reopened week is refused, update and delete are refused, a no-reversal-join mutant is caught (payroll S02)
+        run: node tests/attendance-paid-fresh-db.test.cjs
       - name: b936 · the held pay run's body on the fresh database - redacted when the action closes, purged past retention, update and delete refused, a no-flag and a widened-stub mutant caught (PPL-68)
         run: node tests/books-action-pay-run-body-fresh-db.test.cjs
       - name: b941 + sign-up evidence - the ops count doors exist on the fresh database and cb_app may only append signup_context (p1-db-1216)

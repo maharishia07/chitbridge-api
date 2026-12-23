@@ -117,7 +117,7 @@ const calcOf = async (pay, line, approvals, payDate) => {
       if (fs.existsSync(full)) assert.ok(!/attendance_weeks|attendance_week/.test(fs.readFileSync(full, 'utf8')), file + ' must not take attendance');
     }
     const register = require('../data/pay-door-register.json');
-    assert.ok(register.blockers_before_live.some((line) => /two pay runs/.test(line) && /paid_in_run/.test(line)));
+    assert.ok(register.blockers_before_live.some((line) => /two pay runs/.test(line) && /attendance_week_paid/.test(line) && /S05/.test(line)));
   });
   console.log(pass + ' passed');
 })();
