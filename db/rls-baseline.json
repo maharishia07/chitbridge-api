@@ -823,6 +823,24 @@
    "policies": 1,
    "app_reads": true
   },
+  "leave_entry": {
+   "rls": true,
+   "forced": true,
+   "policies": 1,
+   "app_reads": true
+  },
+  "leave_request": {
+   "rls": true,
+   "forced": true,
+   "policies": 1,
+   "app_reads": true
+  },
+  "leave_type": {
+   "rls": true,
+   "forced": true,
+   "policies": 1,
+   "app_reads": true
+  },
   "pay_item": {
    "rls": true,
    "forced": true,
