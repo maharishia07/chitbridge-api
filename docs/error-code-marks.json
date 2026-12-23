@@ -697,6 +697,16 @@
    "mark": "tested",
    "why": "PAY_CALC_HOURS_CONFLICT is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
    "test": "tests/pay-calc-attendance.test.cjs"
+  },
+  "BANK_ACCOUNT_NOT_READY": {
+   "mark": "defence",
+   "why": "only before migration b960 has added the account column to books_payment (lib/books-pay-account.js settledIn): every box and production has the column, so no screen can meet it. The stored test drives settledIn with the column absent and asserts the code",
+   "test": "tests/books-pay-account.test.cjs"
+  },
+  "STATEMENT_NOT_READY": {
+   "mark": "defence",
+   "why": "only before migration b963 has added the open_lines column (lib/bank-statement-file.js noteLines): every box and production has the column, so no screen can meet it. The stored test drives the route with the column absent and asserts the 503 and the code",
+   "test": "tests/books-statement-count.test.cjs"
   }
  },
  "why_lint_max": 13
