@@ -6014,7 +6014,7 @@
     "GET /api/network/asks": {
       "file": "network.js",
       "trips": 2,
-      "wire": 1,
+      "wire": 2,
       "fired": true,
       "status": 200,
       "basis": "static read 2026-12-23: the waiting requests (lib/connect-asks) plus one read of my wrong-way connections (lib/firm-direction reversedOf), connect-dir-1223",

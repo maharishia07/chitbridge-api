@@ -2897,13 +2897,13 @@
   },
   "GET /api/network/asks": {
    "0": {
-    "trips": 1
+    "trips": 2
    },
    "10": {
-    "trips": 1
+    "trips": 2
    },
    "100": {
-    "trips": 1
+    "trips": 2
    },
    "grows": false,
    "exercised": true
