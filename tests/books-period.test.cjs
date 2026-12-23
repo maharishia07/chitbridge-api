@@ -537,7 +537,7 @@ function memoryRegister() {
   /* 2c: a pack that counts days (a company: Schedule II, straight line) does not depreciate an asset after its sale day */
   scanner.disposed_on = '2027-05-15';
   const PERIOD = require(path.join(H.API, 'lib', 'books-period')), shop0 = await X.store.setting(X.db, SHOP);
-  const daysShop = await PERIOD.depreciationSchedule(SHOP, Object.assign({}, shop0, { entity_basis: 'company', depreciation_method: 'slm' }), { fy: '2027-28', through: '2027-06-30' });
+  const daysShop = await PERIOD.depreciationSchedule(SHOP, Object.assign({}, shop0, { legal_form: 'company', depreciation_method: 'slm' }), { fy: '2027-28', through: '2027-06-30' });
   const blockShop = await PERIOD.depreciationSchedule(SHOP, shop0, { fy: '2027-28', through: '2027-06-30' });
   ok('2c a days-basis shop (company, straight line) leaves a scanner sold 15 May out of a run to 30 Jun; the block basis (proprietor) keeps its own rule', !daysShop.assets.some((x) => x.name === 'Scanner') && blockShop.assets.some((x) => x.name === 'Scanner'), JSON.stringify([daysShop.assets.map((x) => x.name), blockShop.assets.map((x) => x.name)]));
   reg.rows.splice(reg.rows.indexOf(scanner), 1); /* the year-end figures below stand on the printer alone */

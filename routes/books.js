@@ -225,6 +225,7 @@ async function daybookRead(handle, e, req, asked) {
   await postedByIn(handle, e, entries); /* b871: an entry an adviser firm's person posted says by whom and for whom */
   return { read, markSide, attention, answered };
 }
+const EntityBasis = require('../lib/entity-basis');
 const curOf = (req) => BooksLib.curOf(req.books); /* CX2 (A3): the setting's money, else its pack's — never 'INR' typed */
 
 /* ── the switch ─────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -235,7 +236,8 @@ router.get('/status', auth, owner, ...checked('GET /status'), async (req, res) =
     /* ⭐ CS1: `country` says whether the books MAY open here — { books, code, why, required, country } — so the switch is greyed WITH its sentence */
     const opened = await withEntity(e, async (handle) => ({ s: await BooksLib.settingOf(handle, e), country: await countrySetup.status(handle, e) }));
     const setting = opened.s;
-    res.json({ migrated: setting !== null, enabled: !!(setting && setting.enabled), walkin_grain: setting ? setting.walkin_grain : null, engines: booksEngines.status(), country: opened.country });
+    const basisKnown = setting ? BooksLib.entityBasisOf(setting) : undefined; /* the declared business type, from the one reader (lib/entity-basis); null = not said */
+    res.json({ migrated: setting !== null, enabled: !!(setting && setting.enabled), walkin_grain: setting ? setting.walkin_grain : null, entity_basis: basisKnown || null, takes_drawings: EntityBasis.takesDrawings(basisKnown), engines: booksEngines.status(), country: opened.country });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
 // @does Optional walk-in grain in -> we check the country allows books, switch the shop's books on and lay the chart of accounts -> the opened setting (owner only).

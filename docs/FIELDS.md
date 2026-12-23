@@ -493,6 +493,15 @@ PUBLIC (pre-auth), the register panel's one read. Additive beside `constitutions
 | `schedule_iii.balanced` | boolean | `assets.total_minor === equity_and_liabilities.total_minor`. |
 | `schedule_iii.difference_minor` | integer | `assets.total_minor - equity_and_liabilities.total_minor`. Never hidden; 0 when balanced. |
 
+## GET /api/books/status · `entity_basis` · `takes_drawings` (biztype-1223, 2026-12-23)
+
+The shop's business type has ONE home: `entity_governance.tax_registration.asked.form`, the owner's answer to the pack's legal-form ask (`lib/country-asks.js formAsk`, written by PUT /api/governance/country-setup; layer: the entity; class: entity/chosen; owner-editable on Country setup). Nothing new is stored; `books_setting.entity_basis` never existed and is no longer read.
+
+| Key | Shape | Meaning |
+|---|---|---|
+| `entity_basis` | string or null | The pack's `entity_bases` key the declared form means (`company`, `sole_trader`, `partnership`, `trust`; India `proprietor`; UAE `sole_establishment`), or null while no form is declared. Derived by `lib/entity-basis.basisFromForm` (the form is its own key, else AE's stored values map: `sole` to `sole_establishment`; `llc`, `joint_stock`, `free_zone_*`, `branch` to `company`). Never guessed from a tax number. The Balance sheet (one Capital account) and the depreciation basis read it too. |
+| `takes_drawings` | boolean or null | `lib/entity-basis.takesDrawings`: true for sole_trader, proprietor, sole_establishment, partnership; false for company, trust; null when the basis is not known. The ONE rule: a client offers Personal (Owner drawings 3100) only on true, says the company cannot take drawings on false, asks for the business type on null. |
+
 ## GET /api/books/health · `year` · `country` (WX-R2R + CX2, 2026-10-13 — one shape, INT5b)
 
 | Key | Shape | Source / derived · who writes it · who reads it |
