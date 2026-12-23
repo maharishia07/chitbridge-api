@@ -8,6 +8,7 @@
  * PR-04 tamper: a gross, a line of figures or an employees list sent with the run is refused 400, nothing posted
  * PR-05 a rate changed between Preview and Post: 409 PAY_RUN_CHANGED, nothing posted; no period or no basis: 400
  * PR-06 approval on, the in-house accountant: 202 and ZERO entries; the owner accepts and ONE entry stands with the same lines; the accountant's own accept is refused
+ * PR-08 an approved week (hand case 4: Pat 28 h at 32.00 = 896.00, PAYG 215.00, super 107.52, net 681.00) is paid once: the run posts, a second run naming the same week is refused ATTENDANCE_WEEK_PAID and posts nothing
  * PR-07 a firm-less employee seat is refused 403; a person of another shop answers 404, nothing posted
  */
 const { Client } = require('pg');
@@ -134,6 +135,27 @@ const HAND_DR = [90135, 751123], HAND_CR = [90135, 155600, 595523];
       const other = await post(A.token, [ids[0], ids[1], stranger], basis);
       expect(other.status === 404, 'another shop ' + said(other));
       expect((await entries()).length === before, 'an entry was posted');
+    });
+    await kase('PR-08', 'an approved week is paid once: hand case 4 posts, a second run naming the same week is refused', async () => {
+      const pat = await addActor(A, 'Pat Hours', 'pa'), patId = pat.actor.identity_id, patToken = await signIn(pat);
+      ok(await j('/api/people/' + patId + '/pay', { method: 'PUT', token: A.token, body: person('hourly', 3200, 'weekly', { tax_free_threshold: false }) }), 'pat pay');
+      for (const day of ['13', '14', '15', '16']) ok(await j('/api/people/attendance/record', { method: 'POST', token: patToken, body: { work_date: '2026-07-' + day, hours: '7' } }), 'pat day ' + day);
+      ok(await j('/api/people/attendance/approve', { method: 'POST', token: A.token, body: { person_id: patId, week_start: '2026-07-13' } }), 'approve week');
+      const one = (payDate, per) => ({ pay_date: payDate, extra_pay_period: false, lines: [{ person_id: patId, attendance_weeks: ['2026-07-13'] }], ...per });
+      const seen = ok(await j('/api/people/pay-calc', { method: 'POST', token: A.token, body: one('2026-07-24') }), 'preview pat').b;
+      expect(JSON.stringify([seen.lines[0].gross_minor, seen.lines[0].withheld_minor, seen.lines[0].super_minor, seen.lines[0].net_minor]) === JSON.stringify([89600, 21500, 10752, 68100]), 'case 4 ' + JSON.stringify(seen.lines[0]));
+      const before = (await entries()).length;
+      const first = await j('/api/people/pay-run', { method: 'POST', token: A.token, body: one('2026-07-24', { period_from: '2026-07-13', period_to: '2026-07-19', basis: seen.basis }) });
+      expect(first.status === 200 && first.b.ok, said(first));
+      const stood = (await entries()).find((e) => e.posting_date === '2026-07-24');
+      const lines = await linesOf(stood.entry_id);
+      expect(JSON.stringify(lines.filter((l) => l.dr).map((l) => l.dr).sort((a, b) => a - b)) === JSON.stringify([10752, 89600]) && JSON.stringify(lines.filter((l) => l.cr).map((l) => l.cr).sort((a, b) => a - b)) === JSON.stringify([10752, 21500, 68100]), 'case 4 journal ' + JSON.stringify(lines));
+      const paid = (await pg.query('SELECT 1 FROM attendance_week_paid WHERE entity_id = $1 AND entry_id = $2', [A.entity, stood.entry_id])).rows.length;
+      expect(paid === 1, 'the week link ' + paid);
+      const seen2 = ok(await j('/api/people/pay-calc', { method: 'POST', token: A.token, body: one('2026-07-31') }), 'preview 2').b;
+      const second = await j('/api/people/pay-run', { method: 'POST', token: A.token, body: one('2026-07-31', { period_from: '2026-07-20', period_to: '2026-07-26', basis: seen2.basis }) });
+      expect(second.status === 409 && /ATTENDANCE_WEEK_PAID|already on another pay run/.test(JSON.stringify(second.b)), 'second run ' + said(second));
+      expect((await entries()).length === before + 1, 'a second entry stands');
     });
   } finally {
     await pg.end();
