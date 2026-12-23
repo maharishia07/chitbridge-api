@@ -85679,36 +85679,6 @@
        "label": "Ask the owner for access"
       }
      }
-    },
-    {
-     "scenario": "nothing-found",
-     "status": 400,
-     "body_keys": {
-      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
-      "title": "Pay run not accepted",
-      "status": 400,
-      "code": "PAY_CALC_INPUT_INVALID",
-      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
-      "hint": "Check the pay date and each line, then send again.",
-      "request_id": "req-test",
-      "fix": {
-       "none": true,
-       "label": "Check the pay run"
-      }
-     },
-     "fixture": {
-      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
-      "title": "Pay run not accepted",
-      "status": 400,
-      "code": "PAY_CALC_INPUT_INVALID",
-      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
-      "hint": "Check the pay date and each line, then send again.",
-      "request_id": "req-test",
-      "fix": {
-       "none": true,
-       "label": "Check the pay run"
-      }
-     }
     }
    ]
   },
@@ -85743,36 +85713,6 @@
        "action": "ask-owner",
        "who": "owner",
        "label": "Ask the owner for access"
-      }
-     }
-    },
-    {
-     "scenario": "nothing-found",
-     "status": 400,
-     "body_keys": {
-      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
-      "title": "Pay run not accepted",
-      "status": 400,
-      "code": "PAY_CALC_INPUT_INVALID",
-      "detail": "Say the pay date, written like 2026-03-15.",
-      "hint": "Check the pay date and each line, then send again.",
-      "request_id": "req-test",
-      "fix": {
-       "none": true,
-       "label": "Check the pay run"
-      }
-     },
-     "fixture": {
-      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
-      "title": "Pay run not accepted",
-      "status": 400,
-      "code": "PAY_CALC_INPUT_INVALID",
-      "detail": "Say the pay date, written like 2026-03-15.",
-      "hint": "Check the pay date and each line, then send again.",
-      "request_id": "req-test",
-      "fix": {
-       "none": true,
-       "label": "Check the pay run"
       }
      }
     }
