@@ -1,3 +1,4 @@
+// @guard
 /* tests/contra-names-1223.test.cjs — a typed move between two accounts is worded with their NAMES (23 Dec 2026, T-account lane).
  * HAND-COMPUTED  chart: 1400 Cash on hand (role cash), 1500 Business bank account (role bank), 1510 Business savings account
  *   from 1500 to 1510, no words typed → "Moved from Business bank account to Business savings account"
