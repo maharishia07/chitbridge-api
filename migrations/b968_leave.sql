@@ -9,7 +9,7 @@
 --    effective_on of a run accrual is the run's own date, never the day it was recorded: it decides which year the row counts in.
 -- WHO DECIDES. The api: the owner only. Held here too: the person whose leave it is never decides, closes, adjusts or reverses it (CHECKs). One human holding two seats cannot be seen by an id; decided_by is kept and shown.
 -- RETENTION / ERASURE. No retain_until on these tables: an insert-only row cannot be dated when the person leaves, and the balance is the sum of ALL rows, so ageing rows out one by one would change a serving person's balance.
---    A later ops purge (cb-db, before 2033) works the date out from employee_pay.end_date + 7 years, the whole person at once, and keeps everything while there is no end date. Test entities: purge_test_entities clears these tables by entity_id.
+--    A later ops purge (cb-db, before 2033) works the date out from employee_pay.end_date + 7 years, the whole person at once, and keeps everything while there is no end date. That purge must run BEFORE employee_pay's own rows are purged (they hold the end date), and must find people who have leave but no employee_pay row. Test entities: purge_test_entities clears these tables by entity_id.
 -- PRIVACY. Leave is personal data. No reason text is stored. A person reads their own; the owner and in-house accountant read anyone's (lib/pay-details.js payDetailsGate). RLS here is by shop only; the person rule is the api's and is tested per route.
 -- OWNER: lib/leave.js · lib/leave-store.js · tests/leave-balance.test.cjs · cb-db for the gate (DB-79).
 -- ROLL BACK (nothing else reads them): DROP TABLE IF EXISTS leave_entry; DROP TABLE IF EXISTS leave_request; DROP TABLE IF EXISTS leave_type;
@@ -123,7 +123,8 @@ GRANT SELECT ON leave_request TO cb_backup;
 CREATE OR REPLACE FUNCTION leave_request_guard() RETURNS trigger LANGUAGE plpgsql AS $f$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    IF NEW.state <> 'pending' THEN RAISE EXCEPTION 'leave_request: a request starts pending' USING ERRCODE = 'check_violation'; END IF;
+    IF NEW.state <> 'pending' OR NEW.decision_note IS NOT NULL THEN RAISE EXCEPTION 'leave_request: a request starts pending, with no decision' USING ERRCODE = 'check_violation'; END IF;
+    NEW.requested_at := now();                        -- its place in the waiting list is never sent
     RETURN NEW;
   END IF;
   IF NOT ((OLD.state = 'pending' AND NEW.state IN ('approved', 'declined', 'withdrawn')) OR (OLD.state = 'approved' AND NEW.state = 'cancelled')) THEN
@@ -146,5 +147,29 @@ REVOKE ALL ON leave_entry FROM PUBLIC;
 GRANT SELECT, INSERT ON leave_entry TO cb_app;
 REVOKE UPDATE, DELETE ON leave_entry FROM cb_app;
 GRANT SELECT ON leave_entry TO cb_backup;
+-- A row must agree with what it records: a taken row with its waiting request (the api writes it just before the request turns approved), a reversal with its original, which is never a reversal itself.
+CREATE OR REPLACE FUNCTION leave_entry_guard() RETURNS trigger LANGUAGE plpgsql AS $f$
+BEGIN
+  IF NEW.kind = 'taken' AND NOT EXISTS (SELECT 1 FROM leave_request r WHERE r.entity_id = NEW.entity_id AND r.person_id = NEW.person_id AND r.id = NEW.request_id
+      AND r.state = 'pending' AND r.type_key = NEW.type_key AND r.minutes = -NEW.minutes) THEN
+    RAISE EXCEPTION 'leave_entry: a taken row must match its waiting request' USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.kind = 'reversal' AND NOT EXISTS (SELECT 1 FROM leave_entry e WHERE e.entity_id = NEW.entity_id AND e.person_id = NEW.person_id AND e.id = NEW.reverses_entry_id
+      AND e.kind <> 'reversal' AND e.type_key = NEW.type_key AND e.minutes = -NEW.minutes AND e.request_id IS NOT DISTINCT FROM NEW.request_id) THEN
+    RAISE EXCEPTION 'leave_entry: a reversal must be exactly the opposite of its row' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $f$;
+DROP TRIGGER IF EXISTS leave_entry_guard ON leave_entry;
+CREATE TRIGGER leave_entry_guard BEFORE INSERT ON leave_entry FOR EACH ROW EXECUTE FUNCTION leave_entry_guard();
+
+-- the hosted database's own web roles hold nothing here (they may be granted new tables by default)
+DO $do$
+DECLARE web_role text;
+BEGIN
+  FOREACH web_role IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = web_role) THEN EXECUTE format('REVOKE ALL ON leave_type, leave_request, leave_entry FROM %I', web_role); END IF;
+  END LOOP;
+END $do$;
 
 COMMIT;

@@ -164,7 +164,18 @@ async function addPerson(shop, name, tag, access) {
     await refused('editing an entry', ['42501'], shopId, 'UPDATE leave_entry SET minutes = 1 WHERE person_id = $1', [ana.id]);
     await refused('deleting an entry', ['42501'], shopId, 'DELETE FROM leave_entry WHERE person_id = $1', [ana.id]);
     await refused('a self-adjustment', ['23514'], shopId, "INSERT INTO leave_entry (entity_id, person_id, type_key, kind, minutes, effective_on, note, client_ref, recorded_by) VALUES ($1, $2, 'annual', 'adjustment', 60, '2026-01-01', 'x', 'raw-self-1', $2)", [shopId, ana.id]);
-    await refused("an entry on another shop's request", ['23503'], otherId, "INSERT INTO leave_entry (entity_id, person_id, type_key, kind, minutes, effective_on, request_id, recorded_by) VALUES ($1, $2, 'annual', 'taken', -60, '2026-01-01', $3, $1)", [otherId, ana.id, live.id]);
+    await refused("an entry on another shop's request", ['23503', '23514'], otherId, "INSERT INTO leave_entry (entity_id, person_id, type_key, kind, minutes, effective_on, request_id, recorded_by) VALUES ($1, $2, 'annual', 'taken', -60, '2026-01-01', $3, $1)", [otherId, ana.id, live.id]);
+    const ENTRY = "INSERT INTO leave_entry (entity_id, person_id, type_key, kind, minutes, effective_on, request_id, reverses_entry_id, recorded_by) VALUES ($1, $2, $3, $4, $5, '2026-01-01', $6, $7, $1)";
+    const seeded = (await admin.query("SELECT id FROM leave_entry WHERE person_id = $1 AND kind = 'accrual' LIMIT 1", [ana.id])).rows[0].id;
+    const undone = (await admin.query("SELECT id, minutes, request_id FROM leave_entry WHERE person_id = $1 AND kind = 'reversal' LIMIT 1", [ana.id])).rows[0];
+    await bound(shopId, ENTRY, [shopId, ana.id, 'annual', 'taken', -456, live.id, null]); /* the honest row is allowed, so the refusals below are the guard's */
+    await bound(shopId, ENTRY, [shopId, ana.id, 'annual', 'reversal', -351, null, seeded]);
+    await refused('taken: other minutes than asked', ['23514'], shopId, ENTRY, [shopId, ana.id, 'annual', 'taken', -99999, live.id, null]);
+    await refused('taken: another type', ['23514'], shopId, ENTRY, [shopId, ana.id, 'personal', 'taken', -456, live.id, null]);
+    await refused('taken: a declined request', ['23514'], shopId, ENTRY, [shopId, ana.id, 'annual', 'taken', -456, declined.id, null]);
+    await refused('reversal: other minutes', ['23514'], shopId, ENTRY, [shopId, ana.id, 'annual', 'reversal', 5, null, seeded]);
+    await refused('reversal: another type', ['23514'], shopId, ENTRY, [shopId, ana.id, 'personal', 'reversal', -351, null, seeded]);
+    await refused('reversal of a reversal', ['23514'], shopId, ENTRY, [shopId, ana.id, 'annual', 'reversal', -undone.minutes, undone.request_id, undone.id]);
     await refused("a row in another shop's name", ['42501'], shopId, NEW + "($1, $2, 'annual', '2028-01-03', '2028-01-03', 60, $1, 'pending', NULL, NULL)", [otherId, zed.id]);
     for (const table of ['leave_type', 'leave_request', 'leave_entry']) {
       expect((await bound(null, 'SELECT 1 FROM ' + table)).rows.length === 0, table + ' read with no binding');

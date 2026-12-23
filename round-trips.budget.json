@@ -6187,6 +6187,96 @@
       "status": 200,
       "registered_only": true,
       "basis": "live from sit-in 2026-12-22 (b961/b962 run, shop trace on, X-DB-Trips, owner token naming the person = the dearer gate path): 3 warm; cold adds the table probe = 4"
+    },
+    "GET /api/people/leave": {
+      "file": "people-leave.js",
+      "trips": 3,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from a throwaway Postgres 16 on sit-grund 2026-12-23 (b968 applied, X-DB-Trips, owner token): 2 warm (the shop flags, one readBatch); cold adds the table probe = 3"
+    },
+    "GET /api/people/leave/types": {
+      "file": "people-leave.js",
+      "trips": 3,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from a throwaway Postgres 16 on sit-grund 2026-12-23 (b968 applied, X-DB-Trips, owner token): 2 warm; cold adds the table probe = 3"
+    },
+    "GET /api/people/leave/requests": {
+      "file": "people-leave.js",
+      "trips": 3,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from a throwaway Postgres 16 on sit-grund 2026-12-23 (b968 applied, X-DB-Trips, owner token): 2 warm; cold adds the table probe = 3"
+    },
+    "PUT /api/people/leave/types/:key": {
+      "file": "people-leave.js",
+      "trips": 5,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from a throwaway Postgres 16 on sit-grund 2026-12-23 (b968 applied, X-DB-Trips, owner token): 4 warm (the shop flags and one transaction, which the header counts as 3 whatever it holds); cold adds the table probe = 5"
+    },
+    "POST /api/people/leave/request": {
+      "file": "people-leave.js",
+      "trips": 5,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from a throwaway Postgres 16 on sit-grund 2026-12-23 (b968 applied, X-DB-Trips, owner token): 4 warm (the shop flags and one transaction, which the header counts as 3 whatever it holds); cold adds the table probe = 5"
+    },
+    "POST /api/people/leave/withdraw": {
+      "file": "people-leave.js",
+      "trips": 5,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from a throwaway Postgres 16 on sit-grund 2026-12-23 (b968 applied, X-DB-Trips, owner token): 4 warm (the shop flags and one transaction, which the header counts as 3 whatever it holds); cold adds the table probe = 5; measured on the 404 path, the same transaction"
+    },
+    "POST /api/people/leave/approve": {
+      "file": "people-leave.js",
+      "trips": 5,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from a throwaway Postgres 16 on sit-grund 2026-12-23 (b968 applied, X-DB-Trips, owner token): 4 warm (the shop flags and one transaction, which the header counts as 3 whatever it holds); cold adds the table probe = 5"
+    },
+    "POST /api/people/leave/decline": {
+      "file": "people-leave.js",
+      "trips": 5,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from a throwaway Postgres 16 on sit-grund 2026-12-23 (b968 applied, X-DB-Trips, owner token): 4 warm (the shop flags and one transaction, which the header counts as 3 whatever it holds); cold adds the table probe = 5"
+    },
+    "POST /api/people/leave/cancel": {
+      "file": "people-leave.js",
+      "trips": 5,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from a throwaway Postgres 16 on sit-grund 2026-12-23 (b968 applied, X-DB-Trips, owner token): 4 warm (the shop flags and one transaction, which the header counts as 3 whatever it holds); cold adds the table probe = 5"
+    },
+    "POST /api/people/leave/adjust": {
+      "file": "people-leave.js",
+      "trips": 5,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live from a throwaway Postgres 16 on sit-grund 2026-12-23 (b968 applied, X-DB-Trips, owner token): 4 warm (the shop flags and one transaction, which the header counts as 3 whatever it holds); cold adds the table probe = 5"
     }
   }
 }
