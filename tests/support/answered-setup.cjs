@@ -7,7 +7,7 @@
 module.exports = function answerSetup(fakeDb, country) {
   const pack = require('../../lib/regulation').packFor(country);
   const asked = {};
-  for (const ask of require('../../lib/country-asks').asksOf(pack)) if (ask.required) asked[ask.key] = ask.key === 'basis' ? 'accrual' : (ask.options.find((option) => !option.coming) || ask.options[0]).value; /* the tax basis is ACCRUAL (what these tests were written on); cash is chosen explicitly */
+  for (const ask of require('../../lib/country-asks').asksOf(pack)) if (ask.required) asked[ask.key] = ask.key === 'basis' && ask.options[0].value === 'accrual' ? 'accrual' : (ask.options.find((option) => !option.coming) || ask.options[0]).value; /* the tax basis is ACCRUAL (a pack that offers its own words, NZ invoice, answers its first takeable option, NZ-BASIS-ASK) (what these tests were written on); cash is chosen explicitly */
   fakeDb.govRow = { fy_start_month: country === 'AU' ? 7 : country === 'IN' ? null : 1, /* India: the pack's own April start stands */ tax_registration: { registered: true, asked }, setup_source: {}, country_setup_at: new Date() };
   const schema = require('../../lib/schema');
   if (!schema.hasColumn.answered) { /* the stand-in has no information_schema: while a setup is answered the governance columns exist (the profile reads them only then) */
