@@ -531,7 +531,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -1308,7 +1308,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -1980,14 +1980,14 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "SHOP"
     ]
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -3267,7 +3267,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -5081,14 +5081,14 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
    },
    {
     "via": "withEntity:CUST2",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST2"
     ]
@@ -6456,7 +6456,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -7496,7 +7496,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "SHOP"
     ]
@@ -8160,7 +8160,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "SHOP"
     ]
@@ -8599,7 +8599,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "SHOP"
     ]
@@ -9374,14 +9374,14 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "SHOP"
     ]
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -10169,7 +10169,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "SHOP"
     ]
@@ -10809,7 +10809,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "SHOP"
     ]
@@ -11658,7 +11658,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -13018,7 +13018,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -13649,7 +13649,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -15186,7 +15186,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -16766,7 +16766,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -18183,7 +18183,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -20918,7 +20918,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -22400,7 +22400,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
@@ -23791,7 +23791,7 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "SELECT auto_assign_mode, default_assignee_actor_id, default_max_tasks FROM entity_actor_settings WHERE entity_id = $1",
+    "sql": "SELECT s.auto_assign_mode, s.default_assignee_actor_id, s.default_max_tasks, e.policy_flags, e.timezone, e.country, to_regclass('public.leave_entry') IS NOT NULL AS leave_there FROM entity_actor_settings s LEFT JOIN identities e ON e.identity_id = s.entity_id WHERE s.entity_id = $1",
     "params": [
      "CUST"
     ]
