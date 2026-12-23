@@ -16294,6 +16294,34 @@
    ]
   },
   {
+   "code": "PAY_RUN_CHANGED",
+   "status": "409",
+   "title": "Pay changed",
+   "shopkeeper": "The pay changed since you worked this run out (a rate, an hours week or the people). Nothing was posted. Work the run out again and check the new figures.",
+   "hint": "Work the run out again, then post it.",
+   "fix": {
+    "none": true,
+    "label": "Work it out again"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": []
+  },
+  {
+   "code": "PAY_RUN_NOT_WORKED",
+   "status": "409",
+   "title": "Pay not worked out",
+   "shopkeeper": "One or more people could not have their pay worked out, so nothing was posted. Work the run out again and fix the lines that say why.",
+   "hint": "Fix the lines that say why, then work the run out again.",
+   "fix": {
+    "none": true,
+    "label": "Work it out again"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": []
+  },
+  {
    "code": "PAY_TFN_REFUSED",
    "status": "400",
    "title": "Tax file number not kept",
