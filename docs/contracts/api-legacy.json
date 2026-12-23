@@ -85963,6 +85963,118 @@
        "label": "Reload the list"
       }
      }
+    },
+    {
+     "scenario": "pay-run-no-period",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "period_from",
+      "errors": [
+       {
+        "field": "period_from",
+        "code": "MISSING_FIELD",
+        "detail": "period_from is needed."
+       },
+       {
+        "field": "period_to",
+        "code": "MISSING_FIELD",
+        "detail": "period_to is needed."
+       },
+       {
+        "field": "basis",
+        "code": "MISSING_FIELD",
+        "detail": "basis is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "period_from",
+      "errors": [
+       {
+        "field": "period_from",
+        "code": "MISSING_FIELD",
+        "detail": "period_from is needed."
+       },
+       {
+        "field": "period_to",
+        "code": "MISSING_FIELD",
+        "detail": "period_to is needed."
+       },
+       {
+        "field": "basis",
+        "code": "MISSING_FIELD",
+        "detail": "basis is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "pay-run-extra-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "gross is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "gross",
+      "errors": [
+       {
+        "field": "gross",
+        "code": "UNKNOWN_FIELD",
+        "detail": "gross is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "gross is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "gross",
+      "errors": [
+       {
+        "field": "gross",
+        "code": "UNKNOWN_FIELD",
+        "detail": "gross is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
     }
    ]
   }
