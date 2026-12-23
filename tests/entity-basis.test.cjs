@@ -31,6 +31,12 @@ test('AE keeps its stored form values: each maps to an AE entity_bases key; ever
   for (const f of ae.legalForms || []) assert.ok(EB.basisFromForm(ae, f.value), 'AE form ' + f.value + ' has a basis');
 });
 
+test('fieldsOf: the two status fields, null while undeclared', () => {
+  assert.deepEqual(EB.fieldsOf('company'), { entity_basis: 'company', takes_drawings: false });
+  assert.deepEqual(EB.fieldsOf('sole_trader'), { entity_basis: 'sole_trader', takes_drawings: true });
+  assert.deepEqual(EB.fieldsOf(undefined), { entity_basis: null, takes_drawings: null });
+});
+
 test('drawings: only an owner-takes-money basis; a company never; unknown is null (the board asks the owner to say)', () => {
   for (const b of ['sole_trader', 'partnership', 'proprietor', 'sole_establishment']) assert.equal(EB.takesDrawings(b), true, b);
   for (const b of ['company', 'trust']) assert.equal(EB.takesDrawings(b), false, b);
@@ -49,6 +55,6 @@ test('entityBasisOf reads the declared form on the setting row (legal_form), not
 
 test('source pins: the one SQL carries the form; GET /status exposes entity_basis and takes_drawings; no second reader of setting.entity_basis', () => {
   assert.match(read('lib/books-store.js'), /tax_registration -> 'asked' ->> 'form'\) AS legal_form/);
-  assert.match(read('routes/books.js'), /entity_basis: basisKnown \|\| null, takes_drawings: EntityBasis\.takesDrawings\(basisKnown\)/);
+  assert.match(read('routes/books.js'), /require\('\.\.\/lib\/entity-basis'\)\.fieldsOf\(setting \? BooksLib\.entityBasisOf\(setting\)/);
   for (const file of ['lib/books.js', 'lib/books-period.js', 'lib/books-bs-read.js']) assert.doesNotMatch(read(file), /setting\.entity_basis|Set books\.entity_basis/, file);
 });
