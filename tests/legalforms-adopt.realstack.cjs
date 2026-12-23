@@ -36,16 +36,16 @@ const answer = async (shop, form) => {
   await kase('LF-2', 'an AU sole trader: GET country-setup says entity_basis sole_trader and takes_drawings true', async () => {
     await answer(sole, 'sole_trader');
     const g = await read(sole);
-    expect([g.entity_basis, g.takes_drawings].join(' ') === 'sole_trader true', 'saw ' + g.entity_basis + ' ' + g.takes_drawings);
+    expect([g.entity_basis, g.takes_drawings].join(' ') === 'sole_trader true', 'saw ' + g.entity_basis + ' ' + g.takes_drawings + ' keys: ' + Object.keys(g).join(','));
   });
   await kase('LF-3', 'an AU company: entity_basis company and takes_drawings false', async () => {
     await answer(company, 'company');
     const g = await read(company);
-    expect([g.entity_basis, g.takes_drawings].join(' ') === 'company false', 'saw ' + g.entity_basis + ' ' + g.takes_drawings);
+    expect([g.entity_basis, g.takes_drawings].join(' ') === 'company false', 'saw ' + g.entity_basis + ' ' + g.takes_drawings + ' keys: ' + Object.keys(g).join(','));
   });
   await kase('LF-4', 'an AU shop that has not said its form: both null, never guessed', async () => {
     const g = await read(silent);
-    expect(g.entity_basis === null && g.takes_drawings === null, 'saw ' + g.entity_basis + ' ' + g.takes_drawings);
+    expect(g.entity_basis === null && g.takes_drawings === null, 'saw ' + g.entity_basis + ' ' + g.takes_drawings + ' keys: ' + Object.keys(g).join(','));
   });
   finish('legalforms-adopt', process.env.LF_JSON);
 })().catch((e) => { console.error(e); process.exitCode = 1; });
