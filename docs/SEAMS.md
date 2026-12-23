@@ -47,9 +47,9 @@ of file each thing is; this says what already does the job.
 | 99 | `items` | `books-store.js` | PERF1: |
 | 98 | `account` | `home-facts.js` | OMITTED: |
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
+| 94 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 94 | `register` | `regulation.js` | register(pack) → the pack — |
 | 93 | `named` | `bank-rec-log.js` | W15-71: |
-| 93 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 93 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 89 | `body` | `books-acting.js` | a write's body: |
@@ -204,8 +204,8 @@ of file each thing is; this says what already does the job.
 | 35 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 35 | `heads` | `tax-lines.js` | The heads, summed. |
 | 35 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
-| 34 | `label` | `books-grant-who.js` | one firm as the box shows it: |
 | 34 | `table` | `state-pick.js` | the one state table, {} while the page has not loaded it |
+| 33 | `label` | `books-grant-who.js` | one firm as the box shows it: |
 | 33 | `cblog` | `core.js` | const __cblog = []; |
 | 33 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 32 | `facts` | `books-grant-reports.js` |  |
