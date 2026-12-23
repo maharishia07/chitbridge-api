@@ -117,7 +117,8 @@ const raisable = () => ({ recipients: ['r'], subject: 's', line_items: [{ name: 
     assert.strictEqual((await root.connect(null)).reason, 'no entity');
     dbScript = [{ rows: [{ entity_kind: 'fixture' }] }]; assert.strictEqual((await root.connect('e2')).reason, 'not a customer (fixture)');
     dbScript = [new Error('x')]; assert.strictEqual((await root.connect('e2')).reason, 'entity_kind unreadable');
-    assert.strictEqual(dbCalls.length, 1);
+    assert.strictEqual(dbCalls.length, 2); /* only the two kind reads; nothing is written */
+    assert.ok(dbCalls.every((c) => !/INSERT/.test(c.sql)));
   });
   await ok('root link: a new customer gets one row in the root\'s customers and one in its own suppliers, each under its own entity', async () => {
     dbScript = [{ rows: [{ entity_kind: 'customer' }] }];
