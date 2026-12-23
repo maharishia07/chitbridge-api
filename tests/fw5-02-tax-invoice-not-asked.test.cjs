@@ -7,6 +7,11 @@
  * CALLED BY scripts/guards.cjs, CI. Offline: door.run and review-mark.set are replaced by recorders.
  * TRACE     docs/one-figure/bas-input-claim.json
  * CARD      14-accounting/README
+ * UNIT      routes/books-tax-invoice.js
+ * UNIT      lib/books-tax-invoice-mark.js
+ * MIN       contract - the route is in the books contract (POST /tax-invoice/confirm) with the owner-or-accountant gate: 403 for every other seat (the seat matrix); a body that names no row is refused in words (404), nothing marked.
+ * MIN       idempotent-replay - a second confirm of the same entries marks nothing twice: only entries still flagged are picked, and a confirmed one leaves the flag.
+ * MIN       error-never-leaks - a fault answers problem(refusalOf), never e.message.
  */
 const path = require('path'), fs = require('fs');
 const API = path.join(__dirname, '..');
@@ -48,6 +53,11 @@ const shop = { s: { country: 'AU' }, cur: 'AUD' };
   ok('the route picks flagged entries (flaggedAmong / flaggedIds) and then confirmHeld, nothing else writes the mark', /flaggedIds\(handle[^)]*\) : Evidence\.flaggedAmong/.test(route) && /confirmHeld\(req, flagged\)/.test(route));
   ok('a typed bill still refuses not_asked', /BILL_WORDS\.includes/.test(source('lib', 'books-manual-invoice.js')));
 
+  console.log('- the door: a body that names no row is refused, the contract and the gate are declared -');
+  ok('an empty body (no entries, not all) is refused in words, nothing marked', !!(await Held.confirmFor({ books: {} }, 'e1', {})).refused && written.length === start + 2);
+  ok('a made-up id is refused in words', !!(await Held.confirmFor({ books: {} }, 'e1', { entry_ids: ['not-an-id'] })).refused);
+  ok('the contract names the route with the owner-or-accountant gate (403 for other seats)', /'POST \/tax-invoice\/confirm'[^\n]*ownerOrAccountant/.test(source('lib', 'books-contract.js')));
+  ok('the door answers problem(refusalOf), never the raw message (no leak)', /problem\(req, res, refusalOf\(err, req\)\)/.test(source('routes', 'books-tax-invoice.js')));
   console.log('- one writer, one adopter name -');
   ok('the evidence and credit-waits readers name the writer\'s adopter', source('lib', 'books-evidence.js').includes("TAX_INVOICE_ADOPTER = 'acc.tax_invoice'") && source('lib', 'books-credit-waits.js').includes("TAX_INVOICE_ADOPTER = 'acc.tax_invoice'") && Held.ADOPTER === 'acc.tax_invoice');
   const writers = ['lib', 'routes'].flatMap((dir) => fs.readdirSync(path.join(API, dir)).filter((n) => n.endsWith('.js')).map((n) => path.join(dir, n))).filter((rel) => /adopter:\s*(ADOPTER|TAX_INVOICE_ADOPTER)[^}]*kind:\s*'held'/.test(source(rel)));
