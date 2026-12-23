@@ -3004,11 +3004,11 @@
     },
     "POST /api/books/contra": {
       "file": "books.js",
-      "trips": 8,
+      "trips": 4,
       "wire": null,
       "fired": true,
       "status": 200,
-      "basis": "by hand 23 Dec 2026: the 4 measured on sit-in 2026-11-06 + one read transaction for the account names when no words are typed (about 4), not re-measured"
+      "basis": "live from sit-in 2026-11-06"
     },
     "POST /api/books/depreciation/run": {
       "file": "books.js",
