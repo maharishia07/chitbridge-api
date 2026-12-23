@@ -6552,6 +6552,32 @@
    ]
   },
   {
+   "code": "CREDIT_NOTE_CASH_HELD",
+   "status": "422",
+   "title": "Credit note held on the cash basis",
+   "shopkeeper": "How a credit note counts on the cash basis was not confirmed yet, so nothing was posted.",
+   "hint": "Wait for the cash-basis rule, or ask your adviser to record it by hand.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Ask your adviser"
+   },
+   "owner_area": "books",
+   "since": "2026-12-23",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
    "code": "CREDIT_NOTE_NEEDS_BILL",
    "status": "422",
    "title": "Credit note needs a bill",
@@ -6600,6 +6626,32 @@
    "since": "2026-11-08",
    "raised_by": [
     "POST /api/chits/send"
+   ]
+  },
+  {
+   "code": "CREDIT_NOTE_NOT_OPEN",
+   "status": "422",
+   "title": "Credit note not open here",
+   "shopkeeper": "A credit note on a typed invoice is not open for a pack that splits tax over several heads.",
+   "hint": "Send the credit note through the chit instead.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Use the chit credit note"
+   },
+   "owner_area": "books",
+   "since": "2026-12-23",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
    ]
   },
   {
@@ -17514,6 +17566,32 @@
    },
    "owner_area": "finance",
    "since": "2026-12-13",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
+   "code": "REFUND_SALE_CREDITED",
+   "status": "422",
+   "title": "Sale already credited",
+   "shopkeeper": "The sale already has a credit note, so a bank refund would return the same revenue and tax twice.",
+   "hint": "Pay the customer back with a payment against the credit, not a second return.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Use a payment"
+   },
+   "owner_area": "books",
+   "since": "2026-12-23",
    "raised_by": [
     "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
