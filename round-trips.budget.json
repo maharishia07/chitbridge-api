@@ -6005,11 +6005,11 @@
     },
     "POST /api/books/tax-invoice/confirm": {
       "file": "books-tax-invoice.js",
-      "trips": 6,
-      "wire": 6,
-      "fired": false,
+      "trips": 10,
+      "wire": 10,
+      "fired": true,
       "status": 200,
-      "why": "FW5-02 placeholder ceiling: one flagged-entries read (lines, files, rail chits, held marks) then one mark write per entry through recordHeld; to be replaced by the live X-DB-Trips measured on the proof box"
+      "basis": "live from sit-au 2026-12-23: X-DB-Trips on confirming ONE flagged purchase = 10 (Q1 return still open) and 7 (Q1 return already given), CB_TRIPS=1 api beside the box api, made-up AU shop; the ceiling is the dearer"
     },
     "GET /api/network/asks": {
       "file": "network.js",
