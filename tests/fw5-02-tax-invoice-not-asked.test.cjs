@@ -44,7 +44,7 @@ const shop = { s: { country: 'AU' }, cur: 'AUD' };
   const done = await Held.confirmHeld(owner(), ['c1', 'c2']);
   ok('confirm writes a mark per entry through recordHeld', done.confirmed === 2 && written.slice(start).join() === 'c1,c2');
   ok('confirm of nothing writes nothing', (await Held.confirmHeld(owner(), [])).confirmed === 0 && written.length === start + 2);
-  const route = source('routes', 'books.js');
+  const route = source('lib', 'books-tax-invoice-mark.js');
   ok('the route picks flagged entries (flaggedAmong / flaggedIds) and then confirmHeld, nothing else writes the mark', /flaggedIds\(handle[^)]*\) : Evidence\.flaggedAmong/.test(route) && /confirmHeld\(req, flagged\)/.test(route));
   ok('a typed bill still refuses not_asked', /BILL_WORDS\.includes/.test(source('lib', 'books-manual-invoice.js')));
 
@@ -52,5 +52,5 @@ const shop = { s: { country: 'AU' }, cur: 'AUD' };
   ok('the evidence and credit-waits readers name the writer\'s adopter', source('lib', 'books-evidence.js').includes("TAX_INVOICE_ADOPTER = 'acc.tax_invoice'") && source('lib', 'books-credit-waits.js').includes("TAX_INVOICE_ADOPTER = 'acc.tax_invoice'") && Held.ADOPTER === 'acc.tax_invoice');
   const writers = ['lib', 'routes'].flatMap((dir) => fs.readdirSync(path.join(API, dir)).filter((n) => n.endsWith('.js')).map((n) => path.join(dir, n))).filter((rel) => /adopter:\s*(ADOPTER|TAX_INVOICE_ADOPTER)[^}]*kind:\s*'held'/.test(source(rel)));
   ok('only books-tax-invoice-mark writes the held mark', writers.join() === path.join('lib', 'books-tax-invoice-mark.js'));
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
