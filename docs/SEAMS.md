@@ -26,7 +26,7 @@ of file each thing is; this says what already does the job.
 | 144 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 143 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 141 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
-| 138 | `pack` | `books-store-packs.js` |  |
+| 139 | `pack` | `books-store-packs.js` |  |
 | 132 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 131 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 131 | `again` | `signin-ui.js` |  |
@@ -50,7 +50,7 @@ of file each thing is; this says what already does the job.
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
 | 94 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
-| 93 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
+| 94 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 89 | `body` | `books-acting.js` | a write's body: |
 | 89 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
@@ -100,10 +100,10 @@ of file each thing is; this says what already does the job.
 | 60 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 59 | `mine` | `crm.js` | `opt.removedOk`: |
 | 58 | `shop` | `page-live.js` |  |
+| 58 | `status` | `books-backfill.js` | read: |
 | 57 | `card` | `accounts-page-states.js` | A CLASSIC SCRIPT, NOT A MODULE: |
 | 57 | `names` | `shortcuts.js` |  |
 | 57 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
-| 57 | `status` | `books-backfill.js` | read: |
 | 57 | `gate` | `country-setup.js` | gate(h, entity): |
 | 57 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 57 | `hold` | `orders.js` |  |
@@ -151,13 +151,14 @@ of file each thing is; this says what already does the job.
 | 42 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 42 | `step` | `cart.js` |  |
 | 42 | `plan` | `books-missed-years.js` |  |
+| 42 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 42 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 41 | `account` | `cap-settings.js` |  |
 | 41 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 41 | `inline` | `ui.js` | LEVEL 2: |
-| 41 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 41 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 41 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
+| 41 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 40 | `frame` | `cap-settings.js` |  |
 | 40 | `panel` | `sides.js` |  |
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
