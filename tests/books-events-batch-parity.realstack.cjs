@@ -4,7 +4,7 @@ const { shopToday, endedMonthDay, periodRowOf } = require('./lib/shop-day.cjs');
  * tests/books-events-batch-parity.realstack.cjs - bank lines posted ONE BY ONE (POST /events) and IN A BATCH (POST /events/batch) make THE SAME BOOKS, on a REAL Postgres as cb_app (RLS on).
  * WHY: the batch door posts a statement's lines faster than the single door (one settings read per batch, no look-alike scan whose warning the batch answer never carried). Speed must change NOTHING in the books.
  * HAND RULE (no figure is recomputed here: the two doors are compared with each other, shop A = one by one, shop B = batches of 100, the same lines in the same order, AUD minor units, made-up shops):
- *   for each size (1, 63; 5000 when PARITY_SIZES names it, a booked SIT box only), four shapes in turn (a cost with GST, an income with GST, a cost with none, a cost on credit from a supplier):
+ *   for each size (1, 63, 150 = two batch requests, so the numbering and the books are proven ACROSS batches; 5000 when PARITY_SIZES names it, a booked SIT box only), four shapes in turn (a cost with GST, an income with GST, a cost with none, a cost on credit from a supplier):
  *     P1 every line posted on both doors · P2 the same entry number, days, period and narration per reference, each series 1..n with NO gap · P3 the same journal lines (ledger code, Dr, Cr, tax rate, party) per reference
  *     P4 the same carried balances per ledger · P5 the same GST return boxes (GET /returns) · P6 the same number of rows in EVERY table that holds the shop's rows (the audit trail included), bar the per-request ones named in PER_REQUEST
  *     P7 the same party items (the supplier's bills: party, side, kind, amount, pending)
@@ -67,7 +67,7 @@ const fakeAuth = async (req, res, next) => {
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const SIZES = String(process.env.PARITY_SIZES || '1,63').split(',').map((text) => Number(text.trim())).filter((size) => size > 0);
+const SIZES = String(process.env.PARITY_SIZES || '1,63,150').split(',').map((text) => Number(text.trim())).filter((size) => size > 0);
 const CHECKS_PER_SIZE = 8, REFUSAL_CHECKS = 19, COST_CHECKS = 2;
 const EXPECTED = SIZES.length * CHECKS_PER_SIZE + REFUSAL_CHECKS + COST_CHECKS;
 const BATCH_LIMIT = 100, COST_LINES = 63;
