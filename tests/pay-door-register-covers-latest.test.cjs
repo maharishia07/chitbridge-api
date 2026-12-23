@@ -4,7 +4,7 @@
  * CARD  17-people-employees-hr-and-payroll/payroll-wage-advances-payslip-pay
  * OWNER cb-people · RISK money
  * tests/pay-door-register-covers-latest.test.cjs — 23 Dec 2026 (S03 proof finding): a shop with no pack stamp reads the LATEST pack of its country (lib/books-pack-pin), but data/pay-door-register.json named only 1.0.17 while AU was at 1.0.18, so turning 1.0.17 live would have left those shops on PAY_CALC_PACK_DRAFT.
- *  · THE RULE: for every country the register lists, the latest registered pack's version has a row (draft, test or live: only Athi turns one live). A new pack release with no register row fails here.
+ *  · THE RULE: for every country the register lists, the latest registered pack's version has a row (draft, test or live: only the owner turns one live). A new pack release with no register row fails here.
  *  · MUTANT: with the latest row removed from a copy of the register, the check reports it.
  * The state of a row is never read for its value; only that it exists and is one of draft | test | live.
  */
