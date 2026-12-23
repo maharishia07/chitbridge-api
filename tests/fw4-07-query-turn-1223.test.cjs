@@ -49,5 +49,8 @@ ok('the To do row says the checker\'s ask in words', /answered: check it/.test(e
 const needsSrc = fs.readFileSync(path.join(API, 'lib', 'books-needs.js'), 'utf8');
 ok('the open-query ids of a seat are the asked ones (the one filter in rangeNeeds)', /mark\.class === 'open' && mark\.asked !== false/.test(needsSrc));
 
+/* the To do LIST reads the open queries through the request (the seat's own turn), never the request-less count that left them out */
+ok('the To do list hands its request to the evidence read (todoRowsFor -> todo -> readTodoFacts -> evidenceCounts)', /lateAskFor\(req, setting\), req\)/.test(needsSrc) && /readTodoFacts\(h, entity, setting, pack, shopDay, bookkeeperId, mayOk, req\)/.test(todoSrc) && /evidenceCounts\(handle, entity, settings, pack, shopDay, req\)/.test(todoSrc));
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
