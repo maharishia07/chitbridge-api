@@ -55,4 +55,17 @@ t('the GST line carries the label the PACK names (returns.lineLabel), never one 
   assert.deepStrictEqual([line.gst_minor, line.gst_label], [8900, label], 'gst_minor and its label ride together');
   assert.ok(!('gst_label' in ret.gstReturnLine(row(nz), figure)), 'no label from a pack that names none');
 });
+t('W-RH1-P1-10: the overview carries the return\'s SIGNED 1A - 1B (net_minor of GET /returns) for an owed, a refund and a nil BAS; a refund is not clamped to 0; PAYG is not netted', () => {
+  process.env.DATABASE_URL = '';
+  const ret = require('../lib/books-cashflow-return'), heads = require('../lib/books-remit-heads');
+  const form = (net, payg) => ({ payable_minor: Math.max(0, net), refund_minor: Math.max(0, -net), net_minor: net, payg_payable_minor: payg, total_payable_minor: Math.max(0, net) + payg });
+  const shown = (f) => ret.gstReturnLine({ form: 'BAS', short: 'BAS', period_gst_minor: heads.basGstOf(f), period_net_minor: heads.basNetOf(f) }, { payable: heads.basDue(f, undefined, 'AUD').total_minor, dueOn: '2027-02-28', counted: false, split: true, owed: 0 });
+  assert.strictEqual(shown(form(-8300, 0)).net_minor, -8300, 'refund: 1A 90 - 1B 173 = -83.00, the BAS screen Refund due');
+  assert.strictEqual(shown(form(-8300, 0)).payable_minor, 0, 'a refund is no cash out: payable stays 0');
+  assert.strictEqual(shown(form(5000, 0)).net_minor, 5000, 'owed');
+  assert.strictEqual(shown(form(0, 0)).net_minor, 0, 'nil');
+  assert.strictEqual(shown(form(-8300, 500)).net_minor, -8300, 'refund with PAYG: the GST net is carried, never netted with PAYG');
+  assert.strictEqual(shown(form(-8300, 500)).payable_minor, 500, 'the total stays GST payable + PAYG');
+  assert.strictEqual(heads.basNetOf({ payable_minor: 3000, net_minor: 3000 }), undefined, 'a pack with no total (NZ, AE): no net key');
+});
 console.log('  ' + pass + ' checks');
