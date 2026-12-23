@@ -10,7 +10,7 @@
  * PLANNER  (pure planAssumed)  A late: the link stays, one lateReversals row dated 2026-03-11, one settled u, nothing unpaired · B..H each not late: the link is dropped as before · I a late pair needs a LINKED receipt (on account: settled only).
  * READER   (the AU pack, run)  J lodged quarter unchanged · K the posted quarter -19.50 / -195.00 · L a quarter between: 0 · M an ordinary reversed allocation still holds the document (nothing counted) · N allocationsOf says it in two rows.
  * STORE    O the dated reversal rows are the engine's shape and pass outstanding(): the invoice reopens, the receipt returns to account · P a hand allocation (no assumed: stamp) is never taken back · Q a "negative" allocation (+ against the bill) is refused by outstanding().
- * ONE RULE (planWithoutCancelled)  R1 a late pair beside an in-period pair · R2, R3 no room in the plan without the pair: cancelled as before and counted · R4 two late receipts on one invoice: the first only · R5 planned again: nothing · R6 the second pass makes no late pair of its own · R7 the owner sentence.
+ * ONE RULE (planWithoutCancelled)  R1 a late pair beside an in-period pair · R2, R3 no room in the plan without the pair: cancelled as before and counted · R4 two late receipts on one invoice: the first only · R5 planned again: nothing · R6 the second pass makes no late pair of its own · R7 the owner sentence · K1..K4 the known limits, pinned (recurring equal invoices, a re-payment after the posted day, a credit note, a second plan after a pass-2 pairing) · K5 the sentences in the plural.
  * It goes red when: late pairs are cancelled with the others (A, R1) · the room check is dropped (H2, R2, R3, R4) · the second pass keeps the lodged fact (R6) · the late branch in undoOne is removed (A) · a late condition is dropped (B..H) · allocationsOf stops taking back on the reversal's day (K) · reversalRows takes a hand allocation (P).
  * OWNS      the stored test of the late reversal.   CALLED BY scripts/guards.cjs.   CARD 14-accounting/move-in-from-xero-quickbooks
  */
@@ -120,8 +120,36 @@ ok('R6 the second pass never makes a late pair of its own: a reversal that only 
 });
 ok('R7 the owner is told of a late pair that could not stand; nothing is said when there is none', () => {
   assert.strictEqual(Assumed.lateDroppedNoteOf({ lateDropped: 0 }), null);
-  assert.ok(/^1 receipt was reversed after its tax period was lodged, but another receipt pays the same invoice/.test(Assumed.lateDroppedNoteOf(partPaid(25000))));
+  assert.ok(/^1 receipt was reversed after its tax period was lodged, but the invoice it paid is no longer open for it/.test(Assumed.lateDroppedNoteOf(partPaid(25000))));
   assert.ok(/^1 receipt was reversed after its tax period was lodged: it stays counted/.test(Assumed.lateNoteOf(partPaid(20000))));
+});
+
+/* KNOWN LIMITS, pinned so a change to any of them is seen (planWithoutCancelled limits b and e): in each the late pair does NOT stand, or stands only on a second plan, and a lodged period's figure moves. Made-up figures: every amount 100.00. */
+const lateWorld = (more) => plan([ev('inv', xero(100), '2025-01-10', 10000, 0), ev('pay', xero(300), '2025-01-15', 10000, 1, { lodgedOn: lodged, posted: '2025-01-16' }), ev('unpay', xero(500), '2025-01-15', 10000, 2, postedLate)].concat(more));
+ok('K1 known limit: equal recurring invoices. The later equal receipt takes the OLDEST equal invoice, which is the late pair\'s, so the pair is cancelled and counted', () => {
+  const out = lateWorld([ev('inv', xero(110), '2025-02-10', 10000, 3), ev('pay', xero(400), '2025-02-15', 10000, 4)]);
+  assert.deepStrictEqual(linksOf(out), [[xero(400), xero(100), 10000, '2025-02-15']]);
+  assert.deepStrictEqual([out.lateReversals.length, out.lateDropped], [0, 1]);
+});
+ok('K2 known limit: a real re-payment dated AFTER the posted day (2026-04-01) also cancels the pair, though no day would hold the invoice paid twice (room is read at the end of the plan)', () => {
+  const out = lateWorld([ev('pay', xero(1000), '2026-04-01', 10000, 3)]);
+  assert.deepStrictEqual(linksOf(out), [[xero(1000), xero(100), 10000, '2026-04-01']]);
+  assert.deepStrictEqual([out.lateReversals.length, out.lateDropped], [0, 1]);
+});
+ok('K3 known limit: a credit note takes the room (no other receipt at all): the pair is cancelled and counted, and the owner sentence names no cause', () => {
+  const out = lateWorld([ev('cn', xero(600), '2025-03-01', 10000, 3)]);
+  assert.deepStrictEqual([linksOf(out), out.lateReversals.length, out.lateDropped], [[], 0, 1]);
+  assert.ok(!/another receipt/.test(Assumed.lateDroppedNoteOf(out)));
+});
+ok('K4 known limit (e): the R6 world planned AGAIN over what its writes leave (pair 200/250 gone; receipt 300 and reversal 500 were written nowhere) now pairs them, late: a link on 2025-01-20 and a take-back on 2026-03-11 that the first plan did not write', () => {
+  const out = plan([ev('inv', xero(100), '2025-01-10', 10000, 0), ev('pay', xero(300), '2025-01-20', 10000, 2, { lodgedOn: lodged, posted: '2025-01-21' }), ev('unpay', xero(500), '2025-09-30', 10000, 4, postedLate)]);
+  assert.deepStrictEqual(linksOf(out), [[xero(300), xero(100), 10000, '2025-01-20']]);
+  assert.deepStrictEqual([out.lateReversals.map((row) => row.date), out.settled.length], [['2026-03-11'], 1]);
+});
+ok('K5 the two owner sentences agree in number: one receipt "its ... it", two receipts "their ... they"', () => {
+  assert.ok(/^2 receipts were reversed after their tax period was lodged: they stay counted/.test(Assumed.lateNoteOf({ lateReversals: [1, 2] })));
+  assert.ok(/^2 receipts were reversed after their tax period was lodged, but the invoices they paid are no longer open for them/.test(Assumed.lateDroppedNoteOf({ lateDropped: 2 })));
+  assert.ok(/This period is lodged; ask your adviser\.$/.test(Assumed.lateDroppedNoteOf({ lateDropped: 1 })));
 });
 
 /* READER: the real AU pack on the stored shape */
