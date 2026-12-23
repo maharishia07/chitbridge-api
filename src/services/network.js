@@ -228,7 +228,7 @@ async function _askedEnds({ parentId, parentHandle, childBridgeId, childId, chil
   const asked = await _askedChild({ childId, childHandle, childBridgeId }, named, actor);
   if (!asked) throw err(404, 'no active business with that handle — check the handle; it must have signed in once', 'CHILD_NOT_FOUND');
   if (asked.id === named.id) throw err(400, 'cannot connect to self', 'SELF');
-  return require('../../lib/firm-direction').orient((sql, params) => pool.query(sql, params), { type, parent: named, child: asked });
+  return require('../../lib/firm-direction').orient(require('../../db').query, { type, parent: named, child: asked });
 }
 /** an open edge of this type between the two ends (asked, live or paused) is 409 EXISTS in words */
 async function _refuseOpenEdge(parent, child, type) {
