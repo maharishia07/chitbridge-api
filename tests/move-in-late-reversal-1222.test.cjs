@@ -10,7 +10,8 @@
  * PLANNER  (pure planAssumed)  A late: the link stays, one lateReversals row dated 2026-03-11, one settled u, nothing unpaired · B..H each not late: the link is dropped as before · I a late pair needs a LINKED receipt (on account: settled only).
  * READER   (the AU pack, run)  J lodged quarter unchanged · K the posted quarter -19.50 / -195.00 · L a quarter between: 0 · M an ordinary reversed allocation still holds the document (nothing counted) · N allocationsOf says it in two rows.
  * STORE    O the dated reversal rows are the engine's shape and pass outstanding(): the invoice reopens, the receipt returns to account · P a hand allocation (no assumed: stamp) is never taken back · Q a "negative" allocation (+ against the bill) is refused by outstanding().
- * It goes red when: the late branch in undoOne is removed (A) · a late condition is dropped (B..H) · allocationsOf stops taking back on the reversal's day (K) · reversalRows takes a hand allocation (P).
+ * ONE RULE (planWithoutCancelled)  R1 a late pair beside an in-period pair · R2, R3 no room in the plan without the pair: cancelled as before and counted · R4 two late receipts on one invoice: the first only · R5 planned again: nothing · R6 the second pass makes no late pair of its own · R7 the owner sentence.
+ * It goes red when: late pairs are cancelled with the others (A, R1) · the room check is dropped (H2, R2, R3, R4) · the second pass keeps the lodged fact (R6) · the late branch in undoOne is removed (A) · a late condition is dropped (B..H) · allocationsOf stops taking back on the reversal's day (K) · reversalRows takes a hand allocation (P).
  * OWNS      the stored test of the late reversal.   CALLED BY scripts/guards.cjs.   CARD 14-accounting/move-in-from-xero-quickbooks
  */
 'use strict';
@@ -71,6 +72,56 @@ ok('I a receipt still on account (bigger than what is open) is settled, never la
   const out = plan([ev('inv', xero(100), '2025-01-10', 1000, 0), ev('pay', xero(34489), '2025-02-18', 21450, 1, { lodgedOn: lodged }), ev('unpay', xero(49065), '2025-02-18', 21450, 2, { posted: '2026-03-11' })]);
   assert.deepStrictEqual(out.lateReversals, []);
   assert.strictEqual(out.settled.length, 1);
+});
+
+/* ONE RULE WITH THE PLAN-TWICE READING (planWithoutCancelled): a reversed receipt never holds an invoice; a late pair stands only with room left in the plan without it. Made-up figures, cents. */
+const late = { lodgedOn: lodged, posted: '2025-02-19' }, postedLate = { posted: '2026-03-11' };
+const linksOf = (out) => out.links.map((link) => [link.credit_ref, link.against_ref, link.amount_minor, link.date]);
+ok('R1 a late pair beside an in-period pair of the same contact: the late link stays (dated take-back), the in-period pair cancels and the receipt it turned away takes the freed invoice', () => {
+  /* HAND: B 50.00 paid by P (journal 34100, 5 Feb); Q 50.00 (dated 6 Feb, entered later: journal 34650) met nothing open; V (journal 34600, no facts) cancels P, the only receipt written before it; A 214.50 (10 Feb) paid by R, late.
+     Without P and V, Q pays B on its own day; A is still wholly open in that plan, so R's link stays and is taken back on 2026-03-11. */
+  const out = plan([ev('inv', xero(101), '2025-01-12', 5000, 0), ev('pay', xero(34100), '2025-02-05', 5000, 1), ev('pay', xero(34650), '2025-02-06', 5000, 2), ev('inv', xero(100), '2025-02-10', 21450, 3),
+    ev('pay', xero(34489), '2025-02-18', 21450, 4, late), ev('unpay', xero(49065), '2025-02-18', 21450, 5, postedLate), ev('unpay', xero(34600), '2025-02-20', 5000, 6)]);
+  assert.deepStrictEqual(linksOf(out), [[xero(34650), xero(101), 5000, '2025-02-06'], [xero(34489), xero(100), 21450, '2025-02-18']]);
+  assert.deepStrictEqual(out.lateReversals.map((row) => [row.credit_ref, row.date]), [[xero(34489), '2026-03-11']]);
+  assert.deepStrictEqual([out.settled.length, out.reversed, out.lateDropped, out.unpaired.length], [2, 2, 0, 0]);
+});
+ok('R2 a receipt written between the late receipt and its reversal takes part of the invoice: no room, the pair is cancelled as before and counted (never paid twice in the lodged period)', () => {
+  /* HAND: A 214.50; R 214.50 late; R2 100.00 the same day met nothing open; without R, R2 pays 100.00 of A and 114.50 is left, less than R's 214.50 */
+  const out = plan([ev('inv', xero(100), '2025-01-10', 21450, 0), ev('pay', xero(34489), '2025-02-18', 21450, 1, late), ev('pay', xero(34490), '2025-02-18', 10000, 2), ev('unpay', xero(49065), '2025-02-18', 21450, 3, postedLate)]);
+  assert.deepStrictEqual(linksOf(out), [[xero(34490), xero(100), 10000, '2025-02-18']]);
+  assert.deepStrictEqual([out.lateReversals.length, out.lateDropped, out.settled.length], [0, 1, 1]);
+});
+const partPaid = (later) => plan([ev('inv', xero(100), '2025-01-10', 30000, 0), ev('pay', xero(34489), '2025-02-18', 10000, 1, late), ev('unpay', xero(49065), '2025-02-18', 10000, 2, postedLate), ev('pay', xero(40000), '2025-05-01', later, 3)]);
+ok('R3 room is what the plan without the pair leaves: invoice 300.00, late 100.00; a later 250.00 leaves 50.00 (not late, counted); a later 200.00 leaves 100.00 (stands; 200 + 100 = 300, never above the invoice)', () => {
+  const short = partPaid(25000), fits = partPaid(20000);
+  assert.deepStrictEqual(linksOf(short), [[xero(40000), xero(100), 25000, '2025-05-01']]);
+  assert.deepStrictEqual([short.lateReversals.length, short.lateDropped], [0, 1]);
+  assert.deepStrictEqual(linksOf(fits), [[xero(40000), xero(100), 20000, '2025-05-01'], [xero(34489), xero(100), 10000, '2025-02-18']]);
+  assert.deepStrictEqual([fits.lateReversals.length, fits.lateDropped], [1, 0]);
+});
+ok('R4 two late receipts on ONE invoice: the first stands, the second has no room left (the invoice is never counted twice)', () => {
+  const out = plan(world(late, postedLate).concat([ev('pay', xero(34495), '2025-02-19', 21450, 3, { lodgedOn: lodged, posted: '2025-02-20' }), ev('unpay', xero(49070), '2025-02-19', 21450, 4, { posted: '2026-03-12' })]));
+  assert.deepStrictEqual(linksOf(out), [[xero(34489), xero(100), 21450, '2025-02-18']]);
+  assert.deepStrictEqual(out.lateReversals.map((row) => row.credit_ref), [xero(34489)]);
+  assert.deepStrictEqual([out.lateDropped, out.settled.length], [1, 2]);
+});
+ok('R5 planned again over what the writes leave (settled pairs gone, the late link taken back, 200.00 of the invoice used): no link, no pair', () => {
+  /* HAND: after R3 "fits" the invoice holds 300.00 - 200.00 = 100.00 open (the late 100.00 was written and taken back); the receipts and the reversal are used up */
+  const again = plan([ev('inv', xero(100), '2025-01-10', 10000, 0)]);
+  assert.deepStrictEqual([again.links.length, again.settled.length, again.lateReversals.length], [0, 0, 0]);
+});
+ok('R6 the second pass never makes a late pair of its own: a reversal that only pairs once a cancelled receipt is out of the plan reads as it does with no lodged fact said', () => {
+  /* INV 100.00; receipt 200 paid it and was cancelled by 250; receipt 300 (lodged facts) met nothing open; reversal 500, 253 days later and posted after the lodged day, pairs no on-account receipt that far back */
+  const events = (facts, posted) => [ev('inv', xero(100), '2025-01-10', 10000, 0), ev('pay', xero(200), '2025-01-15', 10000, 1), ev('pay', xero(300), '2025-01-20', 10000, 2, facts), ev('unpay', xero(250), '2025-01-25', 10000, 3), ev('unpay', xero(500), '2025-09-30', 10000, 4, posted)];
+  const said = plan(events({ lodgedOn: lodged, posted: '2025-01-21' }, postedLate)), unsaid = plan(events({}, {}));
+  assert.deepStrictEqual([linksOf(said), said.lateReversals, said.lateDropped], [[], [], 0]);
+  assert.deepStrictEqual([linksOf(said), said.settled, said.unpaired, said.onAccount], [linksOf(unsaid), unsaid.settled, unsaid.unpaired, unsaid.onAccount]);
+});
+ok('R7 the owner is told of a late pair that could not stand; nothing is said when there is none', () => {
+  assert.strictEqual(Assumed.lateDroppedNoteOf({ lateDropped: 0 }), null);
+  assert.ok(/^1 receipt was reversed after its tax period was lodged, but another receipt pays the same invoice/.test(Assumed.lateDroppedNoteOf(partPaid(25000))));
+  assert.ok(/^1 receipt was reversed after its tax period was lodged: it stays counted/.test(Assumed.lateNoteOf(partPaid(20000))));
 });
 
 /* READER: the real AU pack on the stored shape */
