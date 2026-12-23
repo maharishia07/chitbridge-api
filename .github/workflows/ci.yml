@@ -551,6 +551,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-needs-marks.realstack.cjs
+      - name: FW4-07 · an answered query leaves the owner's count and waits on the checker; checked is on neither; asked is on the owner's (To do, /attention, Day book list), on real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/fw4-07-answered-query-1223.realstack.cjs
       - name: Day book Needs-you count = the list · an open query on an OPENING entry counts (entry is the unit) · Home accounts nothing_waiting = the Day book's boolean, on real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
