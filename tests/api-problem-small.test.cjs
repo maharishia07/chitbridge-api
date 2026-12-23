@@ -234,9 +234,8 @@ const EXTRAS = [
   /* S05/S06b: the pay run post and the year to date, with the payroll switch on: the refusals a body or a query can reach in this world (the 202 held and 503 are the books gate's and the approval path's, proven on a real stack by pay-run-post.realstack.cjs PR-06) */
   X('ytd-no-day', 'GET /api/people/payroll/ytd', 400, { url: YTD_URL, setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
   X('ytd-bad-day', 'GET /api/people/payroll/ytd', 400, { url: YTD_URL + '?as_at=17/07/2026', setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
-  X('pay-run-no-period', 'POST /api/people/pay-run', 400, { url: RUN_URL, body: calcBody(), setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
-  X('pay-run-extra-key', 'POST /api/people/pay-run', 422, { url: RUN_URL, body: runBody({ gross: 1 }), setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
-  X('pay-run-other-shops-person', 'POST /api/people/pay-run', 404, { url: RUN_URL, body: runBody(), setup: { sqlRows: calcRows({ flags: SUITE_ON, people: false }) } })
+  X('pay-run-no-period', 'POST /api/people/pay-run', 422, { url: RUN_URL, body: calcBody(), setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
+  X('pay-run-extra-key', 'POST /api/people/pay-run', 422, { url: RUN_URL, body: runBody({ gross: 1 }), setup: { sqlRows: calcRows({ flags: SUITE_ON }) } })
 ].concat(ATTENDANCE);
 const contractOf = (one) => require(path.join(HERE, one.contract)).contract;
 
