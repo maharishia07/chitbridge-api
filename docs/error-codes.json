@@ -16,6 +16,16 @@
  ],
  "codes": [
   {
+   "code": "A_INVARIANT",
+   "status": "422",
+   "title": "Rule would be loosened",
+   "shopkeeper": "That would loosen a rule the platform has set.",
+   "hint": "Only tighten the setting, never loosen it.",
+   "owner_area": "governance",
+   "since": "2026-10-23",
+   "raised_by": []
+  },
+  {
    "code": "ACCESS_REVOKED",
    "status": "401",
    "title": "Access revoked",
@@ -107,7 +117,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ],
    "mark": "api-only"
   },
@@ -144,7 +155,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -167,7 +179,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -188,7 +201,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -221,7 +235,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -241,7 +256,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -265,7 +281,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ],
    "mark": "defence",
    "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
@@ -302,7 +319,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -323,7 +341,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -357,7 +376,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -377,7 +397,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -397,7 +418,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -418,7 +440,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -982,7 +1005,8 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment"
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/people/pay-run"
    ],
    "mark": "defence",
    "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
@@ -1052,6 +1076,16 @@
    ]
   },
   {
+   "code": "AMEND_NOT_A_NUMBER",
+   "status": "400",
+   "title": "Quantity or price not a number",
+   "shopkeeper": "A quantity or a price on the correction is not a number.",
+   "hint": "Type a plain number and try again.",
+   "owner_area": "chits",
+   "since": "2026-10-25",
+   "raised_by": []
+  },
+  {
    "code": "AMEND_NOTHING",
    "status": "400",
    "title": "Nothing to amend",
@@ -1068,16 +1102,6 @@
     "POST /api/chits/:chit_id/reprice",
     "POST /api/ctp/deliver"
    ]
-  },
-  {
-   "code": "AMEND_NOT_A_NUMBER",
-   "status": "400",
-   "title": "Quantity or price not a number",
-   "shopkeeper": "A quantity or a price on the correction is not a number.",
-   "hint": "Type a plain number and try again.",
-   "owner_area": "chits",
-   "since": "2026-10-25",
-   "raised_by": []
   },
   {
    "code": "AMOUNT_IN_MINOR",
@@ -1138,27 +1162,6 @@
    ]
   },
   {
-   "code": "ASSIGNEE_VIEW_ONLY",
-   "status": "400",
-   "title": "Cannot take a follow-up",
-   "shopkeeper": "That person has view-only access, so they cannot take a follow-up.",
-   "hint": "Pick someone who can edit.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Pick someone who can edit"
-   },
-   "owner_area": "crm",
-   "since": "2026-11-18",
-   "raised_by": [
-    "PATCH /api/crm/followups",
-    "PATCH /api/crm/followups/:id",
-    "POST /api/chits/assign-bulk",
-    "POST /api/chits/hand-over-all",
-    "POST /api/crm/followups",
-    "POST /api/crm/parties/:id/outcome"
-   ]
-  },
-  {
    "code": "ASSIGN_AT_CAPACITY",
    "status": "409",
    "title": "Retired: not raised",
@@ -1197,6 +1200,27 @@
    ]
   },
   {
+   "code": "ASSIGNEE_VIEW_ONLY",
+   "status": "400",
+   "title": "Cannot take a follow-up",
+   "shopkeeper": "That person has view-only access, so they cannot take a follow-up.",
+   "hint": "Pick someone who can edit.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Pick someone who can edit"
+   },
+   "owner_area": "crm",
+   "since": "2026-11-18",
+   "raised_by": [
+    "PATCH /api/crm/followups",
+    "PATCH /api/crm/followups/:id",
+    "POST /api/chits/assign-bulk",
+    "POST /api/chits/hand-over-all",
+    "POST /api/crm/followups",
+    "POST /api/crm/parties/:id/outcome"
+   ]
+  },
+  {
    "code": "ASSIST_BAD_REQUEST",
    "status": "422",
    "title": "Question not usable",
@@ -1216,6 +1240,18 @@
    "hint": "The help library answers instead; try again later.",
    "owner_area": "assist",
    "since": "2026-10-22",
+   "raised_by": [
+    "PUT /api/assist/catalogue-source"
+   ]
+  },
+  {
+   "code": "ASSIST_NO_ANSWER",
+   "status": "502",
+   "title": "No answer this time",
+   "shopkeeper": "The assistant did not produce an answer.",
+   "hint": "Try again, or read the help library.",
+   "owner_area": "assist",
+   "since": "2026-10-23",
    "raised_by": [
     "PUT /api/assist/catalogue-source"
    ]
@@ -1257,18 +1293,6 @@
    ]
   },
   {
-   "code": "ASSIST_NO_ANSWER",
-   "status": "502",
-   "title": "No answer this time",
-   "shopkeeper": "The assistant did not produce an answer.",
-   "hint": "Try again, or read the help library.",
-   "owner_area": "assist",
-   "since": "2026-10-23",
-   "raised_by": [
-    "PUT /api/assist/catalogue-source"
-   ]
-  },
-  {
    "code": "ASSIST_REVIEW_RETIRED",
    "status": "410",
    "title": "Review has moved",
@@ -1301,6 +1325,203 @@
    "raised_by": [
     "PUT /api/assist/catalogue-source"
    ]
+  },
+  {
+   "code": "ATT_DAY_TOO_LONG",
+   "status": "409",
+   "title": "More than 24 hours",
+   "shopkeeper": "That makes more than 24 hours on one day.",
+   "hint": "Check the hours for that day.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Check the hours"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/record"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_INPUT_INVALID",
+   "status": "400",
+   "title": "Hours not accepted",
+   "shopkeeper": "Something in those hours is not in a form we can use. Nothing was saved.",
+   "hint": "Check the day, the times and the hours, then send again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Fix the hours"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "GET /api/people/attendance/week",
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_NOTE_NEEDED",
+   "status": "400",
+   "title": "A note is needed",
+   "shopkeeper": "Say why, in a few words.",
+   "hint": "Add a short note and send again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Add a note"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/reopen"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_OVERTIME_OVER",
+   "status": "409",
+   "title": "Overtime too large",
+   "shopkeeper": "Overtime is more than the hours worked in the week.",
+   "hint": "Type overtime that is no more than the hours worked.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Fix the overtime"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/approve"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_SEAT",
+   "status": "403",
+   "title": "Hours are private",
+   "shopkeeper": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+   "hint": "Ask the owner of the shop to do it.",
+   "fix": {
+    "action": "ask-owner",
+    "who": "owner",
+    "label": "Ask the owner for access"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "GET /api/people/attendance/week",
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_SHIFT_OVERLAP",
+   "status": "409",
+   "title": "Shift overlaps",
+   "shopkeeper": "That overlaps another shift of the same person on that day.",
+   "hint": "Change the times, or cancel the other shift first.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Change the times"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/record"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_UNAVAILABLE",
+   "status": "409",
+   "title": "Hours not ready",
+   "shopkeeper": "Hours cannot be recorded yet. They will be available shortly.",
+   "hint": "Try again later.",
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen",
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_WEEK_ALREADY",
+   "status": "409",
+   "title": "Week already approved",
+   "shopkeeper": "That week is already approved.",
+   "hint": "Nothing more to do.",
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/approve"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_WEEK_APPROVED",
+   "status": "409",
+   "title": "Week is approved",
+   "shopkeeper": "That week is approved. Ask the owner to reopen it, with a note, before changing it.",
+   "hint": "Ask the owner to reopen the week.",
+   "fix": {
+    "action": "ask-owner",
+    "who": "owner",
+    "label": "Ask the owner to reopen it"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/record"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_WEEK_EMPTY",
+   "status": "409",
+   "title": "No hours to approve",
+   "shopkeeper": "There are no hours in that week to approve.",
+   "hint": "Record the hours first.",
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/approve"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_WEEK_NOT_APPROVED",
+   "status": "409",
+   "title": "Week is not approved",
+   "shopkeeper": "That week is not approved, so there is nothing to reopen.",
+   "hint": "Nothing more to do.",
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/reopen"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
   },
   {
    "code": "ATTACHMENT_ADD_ONLY",
@@ -1451,217 +1672,136 @@
    ]
   },
   {
-   "code": "ATT_DAY_TOO_LONG",
+   "code": "ATTENDANCE_WEEK_NOT_APPROVED",
    "status": "409",
-   "title": "More than 24 hours",
-   "shopkeeper": "That makes more than 24 hours on one day.",
-   "hint": "Check the hours for that day.",
+   "title": "Week not approved",
+   "shopkeeper": "A week named on this pay run is not approved any more. Nothing was posted.",
+   "hint": "Approve the week again, or leave it out.",
    "fix": {
-    "action": "fix-field",
-    "label": "Check the hours"
+    "none": true,
+    "label": "Check the weeks"
    },
    "owner_area": "people",
-   "since": "2026-12-22",
+   "since": "2026-12-23",
    "raised_by": [
-    "POST /api/people/attendance/record"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/attendance.test.cjs"
+    "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/daybook",
+    "GET /api/books/todo",
+    "GET /api/books/year/:fy/status",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/assets/:id/method",
+    "POST /api/books/assets/:id/missed-years",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/statements/:file_id/undo",
+    "POST /api/books/check",
+    "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
+    "POST /api/books/move-in/import",
+    "POST /api/books/opening",
+    "POST /api/books/opening/replace",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/parties/:id/dispute",
+    "POST /api/books/payments",
+    "POST /api/books/payments/:id/confirm",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/write-off",
+    "POST /api/books/year/:fy/close",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
   },
   {
-   "code": "ATT_INPUT_INVALID",
-   "status": "400",
-   "title": "Hours not accepted",
-   "shopkeeper": "Something in those hours is not in a form we can use. Nothing was saved.",
-   "hint": "Check the day, the times and the hours, then send again.",
+   "code": "ATTENDANCE_WEEK_PAID",
+   "status": "409",
+   "title": "Week already paid",
+   "shopkeeper": "A week named on this pay run is already on another pay run. Nothing was posted.",
+   "hint": "Reverse that run first, or leave the week out.",
    "fix": {
-    "action": "fix-field",
-    "label": "Fix the hours"
+    "none": true,
+    "label": "Check the weeks"
    },
    "owner_area": "people",
-   "since": "2026-12-22",
+   "since": "2026-12-23",
    "raised_by": [
-    "GET /api/people/attendance/week",
-    "POST /api/people/attendance/approve",
-    "POST /api/people/attendance/record",
-    "POST /api/people/attendance/reopen"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/attendance.test.cjs"
-  },
-  {
-   "code": "ATT_NOTE_NEEDED",
-   "status": "400",
-   "title": "A note is needed",
-   "shopkeeper": "Say why, in a few words.",
-   "hint": "Add a short note and send again.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Add a note"
-   },
-   "owner_area": "people",
-   "since": "2026-12-22",
-   "raised_by": [
-    "POST /api/people/attendance/cancel",
-    "POST /api/people/attendance/reopen"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/attendance.test.cjs"
-  },
-  {
-   "code": "ATT_OVERTIME_OVER",
-   "status": "409",
-   "title": "Overtime too large",
-   "shopkeeper": "Overtime is more than the hours worked in the week.",
-   "hint": "Type overtime that is no more than the hours worked.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Fix the overtime"
-   },
-   "owner_area": "people",
-   "since": "2026-12-22",
-   "raised_by": [
-    "POST /api/people/attendance/approve"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/attendance.test.cjs"
-  },
-  {
-   "code": "ATT_SEAT",
-   "status": "403",
-   "title": "Hours are private",
-   "shopkeeper": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
-   "hint": "Ask the owner of the shop to do it.",
-   "fix": {
-    "action": "ask-owner",
-    "who": "owner",
-    "label": "Ask the owner for access"
-   },
-   "owner_area": "people",
-   "since": "2026-12-22",
-   "raised_by": [
-    "GET /api/people/attendance/week",
-    "POST /api/people/attendance/approve",
-    "POST /api/people/attendance/record",
-    "POST /api/people/attendance/reopen"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/attendance.test.cjs"
-  },
-  {
-   "code": "ATT_SHIFT_OVERLAP",
-   "status": "409",
-   "title": "Shift overlaps",
-   "shopkeeper": "That overlaps another shift of the same person on that day.",
-   "hint": "Change the times, or cancel the other shift first.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Change the times"
-   },
-   "owner_area": "people",
-   "since": "2026-12-22",
-   "raised_by": [
-    "POST /api/people/attendance/record"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/attendance.test.cjs"
-  },
-  {
-   "code": "ATT_UNAVAILABLE",
-   "status": "409",
-   "title": "Hours not ready",
-   "shopkeeper": "Hours cannot be recorded yet. They will be available shortly.",
-   "hint": "Try again later.",
-   "owner_area": "people",
-   "since": "2026-12-22",
-   "raised_by": [
-    "POST /api/people/attendance/approve",
-    "POST /api/people/attendance/cancel",
-    "POST /api/people/attendance/record",
-    "POST /api/people/attendance/reopen",
-    "POST /api/people/pay-calc"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/attendance.test.cjs"
-  },
-  {
-   "code": "ATT_WEEK_ALREADY",
-   "status": "409",
-   "title": "Week already approved",
-   "shopkeeper": "That week is already approved.",
-   "hint": "Nothing more to do.",
-   "owner_area": "people",
-   "since": "2026-12-22",
-   "raised_by": [
-    "POST /api/people/attendance/approve"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/attendance.test.cjs"
-  },
-  {
-   "code": "ATT_WEEK_APPROVED",
-   "status": "409",
-   "title": "Week is approved",
-   "shopkeeper": "That week is approved. Ask the owner to reopen it, with a note, before changing it.",
-   "hint": "Ask the owner to reopen the week.",
-   "fix": {
-    "action": "ask-owner",
-    "who": "owner",
-    "label": "Ask the owner to reopen it"
-   },
-   "owner_area": "people",
-   "since": "2026-12-22",
-   "raised_by": [
-    "POST /api/people/attendance/cancel",
-    "POST /api/people/attendance/record"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/attendance.test.cjs"
-  },
-  {
-   "code": "ATT_WEEK_EMPTY",
-   "status": "409",
-   "title": "No hours to approve",
-   "shopkeeper": "There are no hours in that week to approve.",
-   "hint": "Record the hours first.",
-   "owner_area": "people",
-   "since": "2026-12-22",
-   "raised_by": [
-    "POST /api/people/attendance/approve"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/attendance.test.cjs"
-  },
-  {
-   "code": "ATT_WEEK_NOT_APPROVED",
-   "status": "409",
-   "title": "Week is not approved",
-   "shopkeeper": "That week is not approved, so there is nothing to reopen.",
-   "hint": "Nothing more to do.",
-   "owner_area": "people",
-   "since": "2026-12-22",
-   "raised_by": [
-    "POST /api/people/attendance/reopen"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/attendance.test.cjs"
-  },
-  {
-   "code": "AUTO_TOKEN",
-   "status": "varies",
-   "title": "Auto token",
-   "shopkeeper": "This sign-in is no longer valid.",
-   "hint": "Sign in again.",
-   "owner_area": "auth",
-   "since": "2026-10-22",
-   "raised_by": [
-    "GET /api/catalogue/:bridge_id",
-    "POST /api/assist",
-    "POST /api/assist/catalogue-structure",
-    "POST /api/assist/conform"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/legacy-token-refuse.test.cjs"
+    "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/daybook",
+    "GET /api/books/todo",
+    "GET /api/books/year/:fy/status",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/assets/:id/method",
+    "POST /api/books/assets/:id/missed-years",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/statements/:file_id/undo",
+    "POST /api/books/check",
+    "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
+    "POST /api/books/move-in/import",
+    "POST /api/books/opening",
+    "POST /api/books/opening/replace",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/parties/:id/dispute",
+    "POST /api/books/payments",
+    "POST /api/books/payments/:id/confirm",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/write-off",
+    "POST /api/books/year/:fy/close",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
   },
   {
    "code": "AU_PAYG_AMOUNT",
@@ -1706,25 +1846,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
-   ],
-   "mark": "tested",
-   "mark_test": "tests/pay-calc.test.cjs"
-  },
-  {
-   "code": "AU_PAYG_NOT_COVERED",
-   "status": "200",
-   "title": "Pay not covered yet",
-   "shopkeeper": "This kind of pay is not in the tax rows yet, so it was not guessed.",
-   "hint": "Work this one out by hand.",
-   "fix": {
-    "none": true,
-    "label": "Work it out by hand"
-   },
-   "owner_area": "people",
-   "since": "2026-12-22",
-   "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
@@ -1742,6 +1865,25 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_NOT_COVERED",
+   "status": "200",
+   "title": "Pay not covered yet",
+   "shopkeeper": "This kind of pay is not in the tax rows yet, so it was not guessed.",
+   "hint": "Work this one out by hand.",
+   "fix": {
+    "none": true,
+    "label": "Work it out by hand"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
+   ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
   },
@@ -1778,11 +1920,28 @@
    "mark_test": "tests/pay-calc.test.cjs"
   },
   {
-   "code": "A_INVARIANT",
+   "code": "AUTO_TOKEN",
+   "status": "varies",
+   "title": "Auto token",
+   "shopkeeper": "This sign-in is no longer valid.",
+   "hint": "Sign in again.",
+   "owner_area": "auth",
+   "since": "2026-10-22",
+   "raised_by": [
+    "GET /api/catalogue/:bridge_id",
+    "POST /api/assist",
+    "POST /api/assist/catalogue-structure",
+    "POST /api/assist/conform"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/legacy-token-refuse.test.cjs"
+  },
+  {
+   "code": "B_CAPABILITY",
    "status": "422",
-   "title": "Rule would be loosened",
-   "shopkeeper": "That would loosen a rule the platform has set.",
-   "hint": "Only tighten the setting, never loosen it.",
+   "title": "More than the plan allows",
+   "shopkeeper": "That is more than this shop's plan allows.",
+   "hint": "Choose from what the plan grants.",
    "owner_area": "governance",
    "since": "2026-10-23",
    "raised_by": []
@@ -2301,12 +2460,29 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
+  },
+  {
+   "code": "BANK_ACCOUNT_NO_ROLE",
+   "status": "varies",
+   "title": "Account has no bank role",
+   "shopkeeper": "This line sits on an account that is not a cash, bank, UPI or card account, so it was not kept. Nothing was saved.",
+   "hint": "Pick a cash, bank, UPI or card account for the statement, then add it again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Pick the bank account"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-20",
+   "raised_by": [],
+   "mark": "web",
+   "mark_test": "tests/bank-second-account-1220.test.cjs"
   },
   {
    "code": "BANK_ACCOUNT_NOT_READY",
@@ -2344,22 +2520,6 @@
    "mark_test": "tests/books-pay-account.test.cjs"
   },
   {
-   "code": "BANK_ACCOUNT_NO_ROLE",
-   "status": "varies",
-   "title": "Account has no bank role",
-   "shopkeeper": "This line sits on an account that is not a cash, bank, UPI or card account, so it was not kept. Nothing was saved.",
-   "hint": "Pick a cash, bank, UPI or card account for the statement, then add it again.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Pick the bank account"
-   },
-   "owner_area": "finance",
-   "since": "2026-12-20",
-   "raised_by": [],
-   "mark": "web",
-   "mark_test": "tests/bank-second-account-1220.test.cjs"
-  },
-  {
    "code": "BANK_FIGURES_DONT_ADD",
    "status": "409",
    "title": "Bank figures do not add up",
@@ -2371,38 +2531,6 @@
    },
    "owner_area": "finance",
    "since": "2026-11-22",
-   "raised_by": [
-    "GET /api/books/daybook",
-    "GET /api/books/todo",
-    "GET /api/chits/:chit_id",
-    "GET /health",
-    "POST /api/books/backfill",
-    "POST /api/books/bank/statements",
-    "POST /api/books/check",
-    "POST /api/books/enable",
-    "POST /api/books/outbox/retry",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
-    "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "POST /api/repeat/:id/accept",
-    "POST /api/repeat/:id/decline",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
-   ]
-  },
-  {
-   "code": "BANK_LINES_UNMATCHED",
-   "status": "409",
-   "title": "Statement lines still unmatched",
-   "shopkeeper": "Some bank lines are not matched or explained, so the month was not signed off.",
-   "hint": "Match, add or explain each line under Needs you on the Bank page, then sign off.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Settle the lines under Needs you"
-   },
-   "owner_area": "finance",
-   "since": "2026-11-28",
    "raised_by": [
     "GET /api/books/daybook",
     "GET /api/books/todo",
@@ -2437,6 +2565,38 @@
    "since": "2026-12-05",
    "raised_by": [
     "POST /api/chits/send"
+   ]
+  },
+  {
+   "code": "BANK_LINES_UNMATCHED",
+   "status": "409",
+   "title": "Statement lines still unmatched",
+   "shopkeeper": "Some bank lines are not matched or explained, so the month was not signed off.",
+   "hint": "Match, add or explain each line under Needs you on the Bank page, then sign off.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Settle the lines under Needs you"
+   },
+   "owner_area": "finance",
+   "since": "2026-11-28",
+   "raised_by": [
+    "GET /api/books/daybook",
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/statements",
+    "POST /api/books/check",
+    "POST /api/books/enable",
+    "POST /api/books/outbox/retry",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
    ]
   },
   {
@@ -2665,6 +2825,18 @@
    ]
   },
   {
+   "code": "BILL_NO_BAD",
+   "status": "422",
+   "title": "Bill number refused",
+   "shopkeeper": "The bill number is empty, too long or has a character the country does not allow, so the bill was not taken.",
+   "hint": "Number the bill again within the limit and send it.",
+   "owner_area": "chits",
+   "since": "2026-11-21",
+   "raised_by": [
+    "POST /api/chits/send"
+   ]
+  },
+  {
    "code": "BILL_NOT_RECORDED",
    "status": "varies",
    "title": "Bill not recorded",
@@ -2691,18 +2863,6 @@
     "POST /api/supplies/purchase",
     "POST /api/till/reward",
     "POST /api/till/reward/claim"
-   ]
-  },
-  {
-   "code": "BILL_NO_BAD",
-   "status": "422",
-   "title": "Bill number refused",
-   "shopkeeper": "The bill number is empty, too long or has a character the country does not allow, so the bill was not taken.",
-   "hint": "Number the bill again within the limit and send it.",
-   "owner_area": "chits",
-   "since": "2026-11-21",
-   "raised_by": [
-    "POST /api/chits/send"
    ]
   },
   {
@@ -2855,7 +3015,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ],
    "mark": "api-only"
   },
@@ -3001,6 +3162,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat",
     "POST /api/repeat/:id/accept",
@@ -3235,6 +3397,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -3321,6 +3484,7 @@
     "GET /api/entities/routing/preview",
     "GET /api/folders",
     "GET /api/folders/:id/chits",
+    "GET /api/people/payroll/ytd",
     "GET /api/relationships/customers",
     "GET /api/relationships/suppliers",
     "GET /api/tax/gstr",
@@ -3407,6 +3571,7 @@
     "POST /api/crm/walk-ins/add",
     "POST /api/ctp/deliver",
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "POST /api/relationships/customers",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
@@ -3589,6 +3754,22 @@
    "mark": "api-only"
   },
   {
+   "code": "BOOKS_GRANT_NO_PARENT",
+   "status": "422",
+   "title": "Not your network parent",
+   "shopkeeper": "Pick the business in your network that audits you.",
+   "hint": "Choose the business that sits above you in your network.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose the business that audits you"
+   },
+   "owner_area": "network",
+   "since": "2026-11-14",
+   "raised_by": [
+    "POST /api/books-grants"
+   ]
+  },
+  {
    "code": "BOOKS_GRANT_NONE",
    "status": "403",
    "title": "No access given",
@@ -3717,22 +3898,6 @@
     "POST /api/marks/:thread_id/messages"
    ],
    "mark": "api-only"
-  },
-  {
-   "code": "BOOKS_GRANT_NO_PARENT",
-   "status": "422",
-   "title": "Not your network parent",
-   "shopkeeper": "Pick the business in your network that audits you.",
-   "hint": "Choose the business that sits above you in your network.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Choose the business that audits you"
-   },
-   "owner_area": "network",
-   "since": "2026-11-14",
-   "raised_by": [
-    "POST /api/books-grants"
-   ]
   },
   {
    "code": "BOOKS_GRANT_POSTING_INVALID",
@@ -3901,6 +4066,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat",
     "POST /api/repeat/:id/accept",
@@ -4059,6 +4225,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -4206,7 +4373,8 @@
     "POST /api/books/gst/pay",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ],
    "mark": "not-an-error"
   },
@@ -4268,6 +4436,7 @@
     "GET /api/crm/parties/:id",
     "GET /api/crm/parties/:id/timeline",
     "GET /api/crm/segments",
+    "GET /api/people/payroll/ytd",
     "GET /api/relationships/customers",
     "GET /api/relationships/suppliers",
     "GET /api/tax/gstr",
@@ -4344,6 +4513,7 @@
     "POST /api/crm/segments/:key/send",
     "POST /api/ctp/deliver",
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -4512,6 +4682,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -4792,16 +4963,6 @@
    ]
   },
   {
-   "code": "B_CAPABILITY",
-   "status": "422",
-   "title": "More than the plan allows",
-   "shopkeeper": "That is more than this shop's plan allows.",
-   "hint": "Choose from what the plan grants.",
-   "owner_area": "governance",
-   "since": "2026-10-23",
-   "raised_by": []
-  },
-  {
    "code": "CAPABILITY_OFF",
    "status": "403",
    "title": "Capability off",
@@ -4940,6 +5101,28 @@
     "POST /api/capture/webhook/email",
     "POST /api/capture/webhook/whatsapp"
    ]
+  },
+  {
+   "code": "cash_basis_ground_missing",
+   "status": "200",
+   "title": "Cash basis: no ground on file",
+   "shopkeeper": "No cash-basis ground is on file. Pick the ground you rely on and ask your accountant. This is a note, never a block.",
+   "hint": "Pick a ground on the setup question, or ask your accountant.",
+   "owner_area": "accounting",
+   "since": "2026-12-10",
+   "raised_by": [],
+   "mark": "api-only"
+  },
+  {
+   "code": "cash_basis_limit",
+   "status": "200",
+   "title": "Cash basis: sales look over the limit",
+   "shopkeeper": "Your recorded sales look over the limit for the ground you chose. This is a warning, not a refusal, and the limit is unconfirmed.",
+   "hint": "Ask your accountant which ground fits.",
+   "owner_area": "accounting",
+   "since": "2026-12-10",
+   "raised_by": [],
+   "mark": "api-only"
   },
   {
    "code": "CASH_ROUNDING_STEP",
@@ -5317,6 +5500,18 @@
    ]
   },
   {
+   "code": "CHIT_NO_BRIDGE_ID",
+   "status": "409",
+   "title": "Shop has no ChitBridge address",
+   "shopkeeper": "This shop has no ChitBridge address yet, so this cannot be recorded.",
+   "hint": "Open Settings, set the shop address, then send the bill again.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/chits/send"
+   ]
+  },
+  {
    "code": "CHIT_NOT_A_BILL",
    "status": "409",
    "title": "Not a bill",
@@ -5439,18 +5634,6 @@
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/use",
     "PUT /api/chits/:chit_id/void"
-   ]
-  },
-  {
-   "code": "CHIT_NO_BRIDGE_ID",
-   "status": "409",
-   "title": "Shop has no ChitBridge address",
-   "shopkeeper": "This shop has no ChitBridge address yet, so this cannot be recorded.",
-   "hint": "Open Settings, set the shop address, then send the bill again.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/send"
    ]
   },
   {
@@ -5637,6 +5820,28 @@
    "raised_by": [
     "POST /api/books/bank/statement-files"
    ]
+  },
+  {
+   "code": "co_held_record",
+   "status": "409",
+   "title": "A record both parties hold",
+   "shopkeeper": "This chit is a record both parties hold, so it cannot be deleted.",
+   "hint": "Archive it instead.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": []
+  },
+  {
+   "code": "code_already_used",
+   "status": "409",
+   "title": "Code already used",
+   "shopkeeper": "That code was already used.",
+   "hint": "Use the order that was made the first time.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/ord-fix.test.cjs"
   },
   {
    "code": "CODE_ISSUE_LIMIT",
@@ -5931,6 +6136,19 @@
    ]
   },
   {
+   "code": "CONNECTOR_NO_EMAIL",
+   "status": "400",
+   "title": "No email to send to",
+   "shopkeeper": "The business has no email address to send the code to.",
+   "hint": "Add an email address in Settings, then ask again.",
+   "owner_area": "connectors",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/connectors/erp-ingest",
+    "POST /api/connectors/ingest"
+   ]
+  },
+  {
    "code": "CONNECTOR_NOT_APPROVED",
    "status": "403",
    "title": "Connector not approved",
@@ -6000,19 +6218,6 @@
     "PUT /api/chits/:chit_id/status"
    ],
    "mark": "api-only"
-  },
-  {
-   "code": "CONNECTOR_NO_EMAIL",
-   "status": "400",
-   "title": "No email to send to",
-   "shopkeeper": "The business has no email address to send the code to.",
-   "hint": "Add an email address in Settings, then ask again.",
-   "owner_area": "connectors",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/connectors/erp-ingest",
-    "POST /api/connectors/ingest"
-   ]
   },
   {
    "code": "CONNECTOR_PROOF_NOT_KEPT",
@@ -6158,6 +6363,34 @@
     "POST /api/products/categories/bulk",
     "POST /api/products/import",
     "POST /api/till/price"
+   ]
+  },
+  {
+   "code": "COUNT_INVALID",
+   "status": "400",
+   "title": "Line count not usable",
+   "shopkeeper": "The number of lines still to answer must be a whole number from 0 to 100000, so nothing was saved.",
+   "hint": "Check the count and send it again.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/books/bank/statement-files/:id/count"
+   ]
+  },
+  {
+   "code": "COUNT_MOVED",
+   "status": "409",
+   "title": "The count moved",
+   "shopkeeper": "The count has changed since you looked, so nothing was accepted.",
+   "hint": "Open the bill again to see the new figure.",
+   "owner_area": "chits",
+   "since": "2026-11-21",
+   "raised_by": [
+    "PUT /api/chits/:chit_id/status"
    ]
   },
   {
@@ -6460,6 +6693,7 @@
     "POST /api/governance/supplier-acceptance",
     "POST /api/governance/verify",
     "POST /api/network-design/build",
+    "POST /api/people/pay-run",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -6473,34 +6707,6 @@
    "since": "2026-11-17",
    "raised_by": [
     "PUT /api/governance/country-setup"
-   ]
-  },
-  {
-   "code": "COUNT_INVALID",
-   "status": "400",
-   "title": "Line count not usable",
-   "shopkeeper": "The number of lines still to answer must be a whole number from 0 to 100000, so nothing was saved.",
-   "hint": "Check the count and send it again.",
-   "fix": {
-    "none": true,
-    "label": "Tell support the code"
-   },
-   "owner_area": "finance",
-   "since": "2026-12-22",
-   "raised_by": [
-    "POST /api/books/bank/statement-files/:id/count"
-   ]
-  },
-  {
-   "code": "COUNT_MOVED",
-   "status": "409",
-   "title": "The count moved",
-   "shopkeeper": "The count has changed since you looked, so nothing was accepted.",
-   "hint": "Open the bill again to see the new figure.",
-   "owner_area": "chits",
-   "since": "2026-11-21",
-   "raised_by": [
-    "PUT /api/chits/:chit_id/status"
    ]
   },
   {
@@ -6552,6 +6758,33 @@
    ]
   },
   {
+   "code": "CREDIT_NOTE_CASH_HELD",
+   "status": "422",
+   "title": "Credit note held on the cash basis",
+   "shopkeeper": "How a credit note counts on the cash basis was not confirmed yet, so nothing was posted.",
+   "hint": "Wait for the cash-basis rule, or ask your adviser to record it by hand.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Ask your adviser"
+   },
+   "owner_area": "books",
+   "since": "2026-12-23",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
    "code": "CREDIT_NOTE_NEEDS_BILL",
    "status": "422",
    "title": "Credit note needs a bill",
@@ -6600,6 +6833,33 @@
    "since": "2026-11-08",
    "raised_by": [
     "POST /api/chits/send"
+   ]
+  },
+  {
+   "code": "CREDIT_NOTE_NOT_OPEN",
+   "status": "422",
+   "title": "Credit note not open here",
+   "shopkeeper": "A credit note on a typed invoice is not open for a pack that splits tax over several heads.",
+   "hint": "Send the credit note through the chit instead.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Use the chit credit note"
+   },
+   "owner_area": "books",
+   "since": "2026-12-23",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -6758,6 +7018,16 @@
    ]
   },
   {
+   "code": "CTP_CROSS_DISPUTE",
+   "status": "409",
+   "title": "Retired: not raised",
+   "shopkeeper": "RETIRED 25 Oct 2026 — disputes now cross installations (RAIL-106), so this refusal is no longer given.",
+   "hint": "Nothing to do: open the dispute as usual.",
+   "owner_area": "ctp",
+   "since": "2026-10-25",
+   "raised_by": []
+  },
+  {
    "code": "CTP_CROSSING_REFUSED",
    "status": "409",
    "title": "Crossing refused",
@@ -6780,16 +7050,6 @@
    "raised_by": [
     "POST /api/ctp/deliver"
    ]
-  },
-  {
-   "code": "CTP_CROSS_DISPUTE",
-   "status": "409",
-   "title": "Retired: not raised",
-   "shopkeeper": "RETIRED 25 Oct 2026 — disputes now cross installations (RAIL-106), so this refusal is no longer given.",
-   "hint": "Nothing to do: open the dispute as usual.",
-   "owner_area": "ctp",
-   "since": "2026-10-25",
-   "raised_by": []
   },
   {
    "code": "CTP_DRAFT",
@@ -6882,18 +7142,6 @@
    ]
   },
   {
-   "code": "CTP_EVENT_NOT_YET",
-   "status": "404",
-   "title": "Not here yet",
-   "shopkeeper": "What this change refers to has not arrived on this installation yet, so it was not applied.",
-   "hint": "The sender tries again in order.",
-   "owner_area": "ctp",
-   "since": "2026-10-25",
-   "raised_by": [
-    "POST /api/ctp/deliver"
-   ]
-  },
-  {
    "code": "CTP_EVENT_NO_CHIT",
    "status": "404",
    "title": "Chit not held here",
@@ -6911,6 +7159,18 @@
    "title": "Dispute not held here",
    "shopkeeper": "This installation holds no such dispute for that business, so the change was not applied.",
    "hint": "The dispute must reach this side first; the sender tries again.",
+   "owner_area": "ctp",
+   "since": "2026-10-25",
+   "raised_by": [
+    "POST /api/ctp/deliver"
+   ]
+  },
+  {
+   "code": "CTP_EVENT_NOT_YET",
+   "status": "404",
+   "title": "Not here yet",
+   "shopkeeper": "What this change refers to has not arrived on this installation yet, so it was not applied.",
+   "hint": "The sender tries again in order.",
    "owner_area": "ctp",
    "since": "2026-10-25",
    "raised_by": [
@@ -6966,42 +7226,6 @@
    ]
   },
   {
-   "code": "CTP_NOT_AN_ENVELOPE",
-   "status": "400",
-   "title": "Not a CTP envelope",
-   "shopkeeper": "This is not a chit this door understands.",
-   "hint": "Send a CTP/1 envelope.",
-   "owner_area": "ctp",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/ctp/deliver"
-   ]
-  },
-  {
-   "code": "CTP_NOT_A_QUERY",
-   "status": "400",
-   "title": "Not a CTP query",
-   "shopkeeper": "This is not a question this door understands.",
-   "hint": "Send a CTP/1 query.",
-   "owner_area": "ctp",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/ctp/query"
-   ]
-  },
-  {
-   "code": "CTP_NOT_THIS_INSTALLATION",
-   "status": "409",
-   "title": "Asked the wrong installation",
-   "shopkeeper": "This installation is not the one the question was for; the address held for it is out of date.",
-   "hint": "Refresh the network directory and ask again.",
-   "owner_area": "ctp",
-   "since": "2026-10-25",
-   "raised_by": [
-    "POST /api/ctp/query"
-   ]
-  },
-  {
    "code": "CTP_NO_INSTALLATION",
    "status": "400",
    "title": "No installation named",
@@ -7036,6 +7260,42 @@
    "since": "2026-10-23",
    "raised_by": [
     "POST /api/ctp/deliver"
+   ]
+  },
+  {
+   "code": "CTP_NOT_A_QUERY",
+   "status": "400",
+   "title": "Not a CTP query",
+   "shopkeeper": "This is not a question this door understands.",
+   "hint": "Send a CTP/1 query.",
+   "owner_area": "ctp",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/ctp/query"
+   ]
+  },
+  {
+   "code": "CTP_NOT_AN_ENVELOPE",
+   "status": "400",
+   "title": "Not a CTP envelope",
+   "shopkeeper": "This is not a chit this door understands.",
+   "hint": "Send a CTP/1 envelope.",
+   "owner_area": "ctp",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/ctp/deliver"
+   ]
+  },
+  {
+   "code": "CTP_NOT_THIS_INSTALLATION",
+   "status": "409",
+   "title": "Asked the wrong installation",
+   "shopkeeper": "This installation is not the one the question was for; the address held for it is out of date.",
+   "hint": "Refresh the network directory and ask again.",
+   "owner_area": "ctp",
+   "since": "2026-10-25",
+   "raised_by": [
+    "POST /api/ctp/query"
    ]
   },
   {
@@ -7436,6 +7696,7 @@
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -7492,7 +7753,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/payments",
-    "POST /api/books/payments/preview"
+    "POST /api/books/payments/preview",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -7695,6 +7957,7 @@
     "POST /api/network-offers/:id/release",
     "POST /api/network-offers/:id/withdraw",
     "POST /api/network-offers/catalogue/publish",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -7878,7 +8141,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -7904,7 +8168,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ],
    "mark": "defence",
    "mark_test": "tests/error-raise-proof.test.cjs"
@@ -7967,6 +8232,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -7975,23 +8241,6 @@
    ],
    "mark": "defence",
    "mark_test": "tests/error-defence-proofs4-1218.test.cjs"
-  },
-  {
-   "code": "DEFINITIONS_NOT_MIGRATED",
-   "status": "503",
-   "title": "Definitions not set up",
-   "shopkeeper": "Definitions arrive after the next update. Nothing was saved.",
-   "hint": "Try again after the next update.",
-   "owner_area": "definitions",
-   "since": "2026-11-07",
-   "raised_by": [
-    "DELETE /api/definitions/:id",
-    "GET /api/definitions",
-    "GET /api/definitions/:id",
-    "POST /api/definitions",
-    "POST /api/definitions/freeze",
-    "PUT /api/definitions/:id"
-   ]
   },
   {
    "code": "DEFINITION_CITED",
@@ -8089,6 +8338,23 @@
    ]
   },
   {
+   "code": "DEFINITIONS_NOT_MIGRATED",
+   "status": "503",
+   "title": "Definitions not set up",
+   "shopkeeper": "Definitions arrive after the next update. Nothing was saved.",
+   "hint": "Try again after the next update.",
+   "owner_area": "definitions",
+   "since": "2026-11-07",
+   "raised_by": [
+    "DELETE /api/definitions/:id",
+    "GET /api/definitions",
+    "GET /api/definitions/:id",
+    "POST /api/definitions",
+    "POST /api/definitions/freeze",
+    "PUT /api/definitions/:id"
+   ]
+  },
+  {
    "code": "DEP_METHOD_POSTED",
    "status": "422",
    "title": "Depreciation method already used",
@@ -8160,30 +8426,6 @@
    ]
   },
   {
-   "code": "DISPUTES_NOT_SET_UP",
-   "status": "200",
-   "title": "Disputes not set up yet",
-   "shopkeeper": "Disputes are not switched on on this server yet, so there are none to show.",
-   "hint": "Nothing to do; they will appear once the update has run.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": [
-    "GET /api/chits/disputes/queue"
-   ]
-  },
-  {
-   "code": "DISPUTES_TABLE_MISSING",
-   "status": "500",
-   "title": "Disputes not set up",
-   "shopkeeper": "Disputes are not set up on this server yet.",
-   "hint": "Tell us; the update has to be run.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/:chit_id/disputes"
-   ]
-  },
-  {
    "code": "DISPUTE_ALREADY_RESOLVED",
    "status": "400",
    "title": "Dispute already resolved",
@@ -8208,6 +8450,16 @@
    ]
   },
   {
+   "code": "dispute_open",
+   "status": "409",
+   "title": "A dispute is open",
+   "shopkeeper": "A dispute is open on this chit.",
+   "hint": "Resolve it first.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": []
+  },
+  {
    "code": "DISPUTE_TARGET_NOT_PARTY",
    "status": "400",
    "title": "Not a party to the dispute",
@@ -8218,6 +8470,40 @@
    "raised_by": [
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve"
    ]
+  },
+  {
+   "code": "DISPUTES_NOT_SET_UP",
+   "status": "200",
+   "title": "Disputes not set up yet",
+   "shopkeeper": "Disputes are not switched on on this server yet, so there are none to show.",
+   "hint": "Nothing to do; they will appear once the update has run.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": [
+    "GET /api/chits/disputes/queue"
+   ]
+  },
+  {
+   "code": "DISPUTES_TABLE_MISSING",
+   "status": "500",
+   "title": "Disputes not set up",
+   "shopkeeper": "Disputes are not set up on this server yet.",
+   "hint": "Tell us; the update has to be run.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/chits/:chit_id/disputes"
+   ]
+  },
+  {
+   "code": "disputes_unknown",
+   "status": "503",
+   "title": "Could not check disputes",
+   "shopkeeper": "Could not check for open disputes.",
+   "hint": "Try again in a moment.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": []
   },
   {
    "code": "DSP",
@@ -8556,6 +8842,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -8582,7 +8869,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -8594,30 +8882,6 @@
    "owner_area": "network",
    "since": "2026-10-23",
    "raised_by": []
-  },
-  {
-   "code": "EVENTS_NOT_SIGNED_IN",
-   "status": "401",
-   "title": "Not signed in to live updates",
-   "shopkeeper": "Sign in to get live updates.",
-   "hint": "Sign in, then try again.",
-   "owner_area": "events",
-   "since": "2026-10-23",
-   "raised_by": [
-    "GET /api/notifications"
-   ]
-  },
-  {
-   "code": "EVENTS_TICKET_REFUSED",
-   "status": "401",
-   "title": "Live updates link expired",
-   "shopkeeper": "The live-updates link has run out. Reload the page to connect again.",
-   "hint": "Reload the page.",
-   "owner_area": "events",
-   "since": "2026-10-23",
-   "raised_by": [
-    "GET /api/notifications"
-   ]
   },
   {
    "code": "EVENT_REF_REUSED",
@@ -8669,11 +8933,36 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
+   "code": "EVENTS_NOT_SIGNED_IN",
+   "status": "401",
+   "title": "Not signed in to live updates",
+   "shopkeeper": "Sign in to get live updates.",
+   "hint": "Sign in, then try again.",
+   "owner_area": "events",
+   "since": "2026-10-23",
+   "raised_by": [
+    "GET /api/notifications"
+   ]
+  },
+  {
+   "code": "EVENTS_TICKET_REFUSED",
+   "status": "401",
+   "title": "Live updates link expired",
+   "shopkeeper": "The live-updates link has run out. Reload the page to connect again.",
+   "hint": "Reload the page.",
+   "owner_area": "events",
+   "since": "2026-10-23",
+   "raised_by": [
+    "GET /api/notifications"
    ]
   },
   {
@@ -8852,28 +9141,6 @@
    ]
   },
   {
-   "code": "FLAGS_NOT_MIGRATED",
-   "status": "503",
-   "title": "Notes not switched on",
-   "shopkeeper": "Private notes are not switched on yet.",
-   "hint": "Try again later.",
-   "owner_area": "accounting",
-   "since": "2026-11-17",
-   "raised_by": [
-    "GET /api/flags",
-    "GET /api/flags/:id/messages",
-    "GET /api/flags/counts",
-    "POST /api/flags",
-    "POST /api/flags/:id/messages",
-    "POST /api/flags/:id/remove",
-    "POST /api/flags/:id/reopen",
-    "POST /api/flags/:id/resolve",
-    "POST /api/flags/:id/share",
-    "POST /api/flags/clear",
-    "POST /api/flags/query"
-   ]
-  },
-  {
    "code": "FLAG_ALREADY_SHARED",
    "status": "409",
    "title": "Already bookmarked",
@@ -8918,6 +9185,18 @@
    ]
   },
   {
+   "code": "FLAG_ID_INVALID",
+   "status": "422",
+   "title": "Record not valid",
+   "shopkeeper": "That record is not valid.",
+   "hint": "Open the screen again.",
+   "owner_area": "accounting",
+   "since": "2026-11-17",
+   "raised_by": [
+    "POST /api/flags"
+   ]
+  },
+  {
    "code": "FLAG_IDS_REQUIRED",
    "status": "422",
    "title": "Choose a record",
@@ -8944,18 +9223,6 @@
    ]
   },
   {
-   "code": "FLAG_ID_INVALID",
-   "status": "422",
-   "title": "Record not valid",
-   "shopkeeper": "That record is not valid.",
-   "hint": "Open the screen again.",
-   "owner_area": "accounting",
-   "since": "2026-11-17",
-   "raised_by": [
-    "POST /api/flags"
-   ]
-  },
-  {
    "code": "FLAG_KIND_INVALID",
    "status": "422",
    "title": "Bookmark or note",
@@ -8974,30 +9241,6 @@
    "title": "Label not valid",
    "shopkeeper": "The label must be plain text, 1 to 80 characters, with no < or >.",
    "hint": "Open the screen again.",
-   "owner_area": "accounting",
-   "since": "2026-11-17",
-   "raised_by": [
-    "POST /api/flags"
-   ]
-  },
-  {
-   "code": "FLAG_NOTE_REQUIRED",
-   "status": "422",
-   "title": "Write the note",
-   "shopkeeper": "Write the note.",
-   "hint": "Type the note.",
-   "owner_area": "accounting",
-   "since": "2026-11-17",
-   "raised_by": [
-    "POST /api/flags"
-   ]
-  },
-  {
-   "code": "FLAG_NOTE_TOO_LONG",
-   "status": "422",
-   "title": "Note too long",
-   "shopkeeper": "A note can be at most 1000 characters.",
-   "hint": "Shorten the note.",
    "owner_area": "accounting",
    "since": "2026-11-17",
    "raised_by": [
@@ -9051,6 +9294,30 @@
     "POST /api/flags/:id/reopen",
     "POST /api/flags/:id/resolve",
     "POST /api/flags/:id/share"
+   ]
+  },
+  {
+   "code": "FLAG_NOTE_REQUIRED",
+   "status": "422",
+   "title": "Write the note",
+   "shopkeeper": "Write the note.",
+   "hint": "Type the note.",
+   "owner_area": "accounting",
+   "since": "2026-11-17",
+   "raised_by": [
+    "POST /api/flags"
+   ]
+  },
+  {
+   "code": "FLAG_NOTE_TOO_LONG",
+   "status": "422",
+   "title": "Note too long",
+   "shopkeeper": "A note can be at most 1000 characters.",
+   "hint": "Shorten the note.",
+   "owner_area": "accounting",
+   "since": "2026-11-17",
+   "raised_by": [
+    "POST /api/flags"
    ]
   },
   {
@@ -9178,6 +9445,28 @@
    ]
   },
   {
+   "code": "FLAGS_NOT_MIGRATED",
+   "status": "503",
+   "title": "Notes not switched on",
+   "shopkeeper": "Private notes are not switched on yet.",
+   "hint": "Try again later.",
+   "owner_area": "accounting",
+   "since": "2026-11-17",
+   "raised_by": [
+    "GET /api/flags",
+    "GET /api/flags/:id/messages",
+    "GET /api/flags/counts",
+    "POST /api/flags",
+    "POST /api/flags/:id/messages",
+    "POST /api/flags/:id/remove",
+    "POST /api/flags/:id/reopen",
+    "POST /api/flags/:id/resolve",
+    "POST /api/flags/:id/share",
+    "POST /api/flags/clear",
+    "POST /api/flags/query"
+   ]
+  },
+  {
    "code": "FOLDER_BAD_REQUEST",
    "status": "400",
    "title": "Folder request not accepted",
@@ -9262,6 +9551,25 @@
    "since": "2026-10-22",
    "raised_by": [
     "POST /api/folders/move"
+   ]
+  },
+  {
+   "code": "FORM_NOT_READY",
+   "status": "400",
+   "title": "Form not ready",
+   "shopkeeper": "The form is missing some details it needs.",
+   "hint": "Fill in the fields listed, then try again.",
+   "owner_area": "forms",
+   "since": "2026-10-23",
+   "raised_by": [
+    "GET /api/forms",
+    "GET /api/forms/:key",
+    "GET /api/forms/instances/:id",
+    "GET /api/forms/instances/all",
+    "POST /api/forms/:key/issue",
+    "POST /api/forms/:key/resolve",
+    "POST /api/forms/instances/:id/attach",
+    "POST /api/forms/instances/:id/sign"
    ]
   },
   {
@@ -9398,25 +9706,6 @@
    ]
   },
   {
-   "code": "FORM_NOT_READY",
-   "status": "400",
-   "title": "Form not ready",
-   "shopkeeper": "The form is missing some details it needs.",
-   "hint": "Fill in the fields listed, then try again.",
-   "owner_area": "forms",
-   "since": "2026-10-23",
-   "raised_by": [
-    "GET /api/forms",
-    "GET /api/forms/:key",
-    "GET /api/forms/instances/:id",
-    "GET /api/forms/instances/all",
-    "POST /api/forms/:key/issue",
-    "POST /api/forms/:key/resolve",
-    "POST /api/forms/instances/:id/attach",
-    "POST /api/forms/instances/:id/sign"
-   ]
-  },
-  {
    "code": "FX_RATE_MISSING",
    "status": "422",
    "title": "Exchange rate missing",
@@ -9481,6 +9770,7 @@
     "POST /api/ctp/deliver",
     "POST /api/forms/:key/issue",
     "POST /api/forms/:key/resolve",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -9670,22 +9960,6 @@
    ]
   },
   {
-   "code": "HASH_MISMATCH",
-   "status": "422",
-   "title": "File arrived changed",
-   "shopkeeper": "The file arrived changed, so it was not kept.",
-   "hint": "Pick the file again.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Pick the file again"
-   },
-   "owner_area": "books",
-   "since": "2026-11-17",
-   "raised_by": [
-    "POST /api/books/bank/statement-files"
-   ]
-  },
-  {
    "code": "HAS_DUES",
    "status": "409",
    "title": "Open dues",
@@ -9718,6 +9992,22 @@
     "POST /api/network-design/validate",
     "PUT /api/connections/:id/respond",
     "PUT /api/network-design"
+   ]
+  },
+  {
+   "code": "HASH_MISMATCH",
+   "status": "422",
+   "title": "File arrived changed",
+   "shopkeeper": "The file arrived changed, so it was not kept.",
+   "hint": "Pick the file again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Pick the file again"
+   },
+   "owner_area": "books",
+   "since": "2026-11-17",
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
    ]
   },
   {
@@ -9867,6 +10157,21 @@
    ]
   },
   {
+   "code": "IDOC_NO_CODE",
+   "status": "400",
+   "title": "Idoc no code",
+   "shopkeeper": "No code has been asked for yet.",
+   "hint": "Ask for a code first.",
+   "owner_area": "iddoc-verify",
+   "since": "2026-10-22",
+   "raised_by": [
+    "GET /api/identity/documents",
+    "POST /api/identity/documents/:scheme/code",
+    "POST /api/identity/documents/:scheme/verify",
+    "PUT /api/identity/documents/:scheme"
+   ]
+  },
+  {
    "code": "IDOC_NOT_CODE_VERIFIED",
    "status": "varies",
    "title": "Idoc not code verified",
@@ -9904,21 +10209,6 @@
    "hint": "Try again later.",
    "owner_area": "identity-docs",
    "since": "2026-11-07",
-   "raised_by": [
-    "GET /api/identity/documents",
-    "POST /api/identity/documents/:scheme/code",
-    "POST /api/identity/documents/:scheme/verify",
-    "PUT /api/identity/documents/:scheme"
-   ]
-  },
-  {
-   "code": "IDOC_NO_CODE",
-   "status": "400",
-   "title": "Idoc no code",
-   "shopkeeper": "No code has been asked for yet.",
-   "hint": "Ask for a code first.",
-   "owner_area": "iddoc-verify",
-   "since": "2026-10-22",
    "raised_by": [
     "GET /api/identity/documents",
     "POST /api/identity/documents/:scheme/code",
@@ -10004,6 +10294,34 @@
    ],
    "mark": "defence",
    "mark_test": "tests/movein-import-turn-1222.test.cjs"
+  },
+  {
+   "code": "IN_FLIGHT",
+   "status": "409",
+   "title": "Open chit on the connection",
+   "shopkeeper": "A chit is still open on this connection.",
+   "hint": "Settle it first, or disconnect and settle together.",
+   "owner_area": "network",
+   "since": "2026-10-23",
+   "raised_by": [
+    "GET /api/network-design/availability",
+    "POST /api/connections/request",
+    "POST /api/network-design/build",
+    "POST /api/network-design/reissue",
+    "POST /api/network-design/validate",
+    "PUT /api/connections/:id/respond",
+    "PUT /api/network-design"
+   ]
+  },
+  {
+   "code": "IN_USE",
+   "status": "409",
+   "title": "In use",
+   "shopkeeper": "Products still hold a value in this column.",
+   "hint": "Clear it on those products first, or keep the column.",
+   "owner_area": "schemas",
+   "since": "2026-10-22",
+   "raised_by": []
   },
   {
    "code": "INR",
@@ -10396,6 +10714,7 @@
     "GET /api/people/:id/pay",
     "GET /api/people/attendance/week",
     "GET /api/people/pay-items",
+    "GET /api/people/payroll/ytd",
     "GET /api/pricing/kinds",
     "GET /api/privacy/me",
     "GET /api/products",
@@ -10682,6 +11001,7 @@
     "POST /api/people/attendance/record",
     "POST /api/people/attendance/reopen",
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "POST /api/pricing/price",
     "POST /api/privacy/me/consent",
     "POST /api/privacy/me/requests",
@@ -11107,34 +11427,6 @@
    ]
   },
   {
-   "code": "IN_FLIGHT",
-   "status": "409",
-   "title": "Open chit on the connection",
-   "shopkeeper": "A chit is still open on this connection.",
-   "hint": "Settle it first, or disconnect and settle together.",
-   "owner_area": "network",
-   "since": "2026-10-23",
-   "raised_by": [
-    "GET /api/network-design/availability",
-    "POST /api/connections/request",
-    "POST /api/network-design/build",
-    "POST /api/network-design/reissue",
-    "POST /api/network-design/validate",
-    "PUT /api/connections/:id/respond",
-    "PUT /api/network-design"
-   ]
-  },
-  {
-   "code": "IN_USE",
-   "status": "409",
-   "title": "In use",
-   "shopkeeper": "Products still hold a value in this column.",
-   "hint": "Clear it on those products first, or keep the column.",
-   "owner_area": "schemas",
-   "since": "2026-10-22",
-   "raised_by": []
-  },
-  {
    "code": "IS_CUSTOMER",
    "status": "409",
    "title": "Already a customer",
@@ -11372,6 +11664,18 @@
    ]
   },
   {
+   "code": "LAB_CHIT_LIVE_SHOP",
+   "status": "409",
+   "title": "Lab chit on a live shop",
+   "shopkeeper": "A practice chit cannot be sent from a live shop.",
+   "hint": "Send it from a practice shop, or make a real chit.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/chits/send"
+   ]
+  },
+  {
    "code": "LABEL_IS_PERIOD",
    "status": "400",
    "title": "Account label reads as a period",
@@ -11401,18 +11705,6 @@
    "since": "2026-11-17",
    "raised_by": [
     "POST /api/books/bank/statement-files"
-   ]
-  },
-  {
-   "code": "LAB_CHIT_LIVE_SHOP",
-   "status": "409",
-   "title": "Lab chit on a live shop",
-   "shopkeeper": "A practice chit cannot be sent from a live shop.",
-   "hint": "Send it from a practice shop, or make a real chit.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/send"
    ]
   },
   {
@@ -11906,7 +12198,8 @@
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
-    "POST /api/books/year/:fy/reopen"
+    "POST /api/books/year/:fy/reopen",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -11923,19 +12216,6 @@
    "since": "2026-11-17",
    "raised_by": [
     "GET /api/books/bank/statement-files"
-   ]
-  },
-  {
-   "code": "LINES_REQUIRED",
-   "status": "400",
-   "title": "Lines needed",
-   "shopkeeper": "Send at least one line with a quantity and a unit price.",
-   "hint": "Add the lines to evaluate and send again.",
-   "owner_area": "offers",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/offers/evaluate",
-    "POST /api/offers/explain"
    ]
   },
   {
@@ -11990,6 +12270,19 @@
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
     "POST /api/chits/:chit_id/reprice",
     "POST /api/ctp/deliver"
+   ]
+  },
+  {
+   "code": "LINES_REQUIRED",
+   "status": "400",
+   "title": "Lines needed",
+   "shopkeeper": "Send at least one line with a quantity and a unit price.",
+   "hint": "Add the lines to evaluate and send again.",
+   "owner_area": "offers",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/offers/evaluate",
+    "POST /api/offers/explain"
    ]
   },
   {
@@ -12092,41 +12385,10 @@
     "POST /api/books/check",
     "POST /api/books/events",
     "POST /api/books/events/batch",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ],
    "mark": "not-an-error"
-  },
-  {
-   "code": "MARKS_CURSOR_INVALID",
-   "status": "400",
-   "title": "Marks cursor not valid",
-   "shopkeeper": "That page marker is not from the last list.",
-   "hint": "Go to the next page from the last list, or start again.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Start the list again"
-   },
-   "owner_area": "books",
-   "since": "2026-11-17",
-   "raised_by": [
-    "GET /api/books/bank/log"
-   ]
-  },
-  {
-   "code": "MARKS_LIMIT_INVALID",
-   "status": "400",
-   "title": "Marks limit not valid",
-   "shopkeeper": "Marks limit must be a whole number from 0 to 5000.",
-   "hint": "Send a whole number in that range.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Send a whole number from 0 to 5000"
-   },
-   "owner_area": "books",
-   "since": "2026-11-17",
-   "raised_by": [
-    "GET /api/books/bank/log"
-   ]
   },
   {
    "code": "MARK_ADOPTER_UNKNOWN",
@@ -12158,7 +12420,8 @@
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
-    "POST /api/marks/query"
+    "POST /api/marks/query",
+    "POST /api/people/pay-run"
    ],
    "mark": "api-only"
   },
@@ -12216,40 +12479,6 @@
    ]
   },
   {
-   "code": "MARK_NOTE_TOO_LONG",
-   "status": "422",
-   "title": "Note too long",
-   "shopkeeper": "Keep the note to 1000 characters or fewer.",
-   "hint": "Shorten the note.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Shorten the note"
-   },
-   "owner_area": "accounting",
-   "since": "2026-11-15",
-   "raised_by": [
-    "GET /api/books/daybook",
-    "GET /api/books/ledger/:account",
-    "GET /api/books/party/:id/bills",
-    "GET /api/books/todo",
-    "GET /api/books/year/:fy/status",
-    "GET /api/marks",
-    "GET /api/marks/:thread_id/messages",
-    "POST /api/books-actions",
-    "POST /api/books-actions/:id/accept",
-    "POST /api/books/entries",
-    "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events",
-    "POST /api/books/events/batch",
-    "POST /api/books/payments/preview",
-    "POST /api/books/tax-invoice/confirm",
-    "POST /api/books/year/:fy/close",
-    "POST /api/marks",
-    "POST /api/marks/:thread_id/messages",
-    "POST /api/marks/query"
-   ]
-  },
-  {
    "code": "MARK_NOT_ALLOWED",
    "status": "403",
    "title": "Not for you to mark",
@@ -12281,7 +12510,8 @@
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
-    "POST /api/marks/query"
+    "POST /api/marks/query",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -12315,9 +12545,45 @@
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
-    "POST /api/marks/query"
+    "POST /api/marks/query",
+    "POST /api/people/pay-run"
    ],
    "mark": "api-only"
+  },
+  {
+   "code": "MARK_NOTE_TOO_LONG",
+   "status": "422",
+   "title": "Note too long",
+   "shopkeeper": "Keep the note to 1000 characters or fewer.",
+   "hint": "Shorten the note.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Shorten the note"
+   },
+   "owner_area": "accounting",
+   "since": "2026-11-15",
+   "raised_by": [
+    "GET /api/books/daybook",
+    "GET /api/books/ledger/:account",
+    "GET /api/books/party/:id/bills",
+    "GET /api/books/todo",
+    "GET /api/books/year/:fy/status",
+    "GET /api/marks",
+    "GET /api/marks/:thread_id/messages",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/payments/preview",
+    "POST /api/books/tax-invoice/confirm",
+    "POST /api/books/year/:fy/close",
+    "POST /api/marks",
+    "POST /api/marks/:thread_id/messages",
+    "POST /api/marks/query",
+    "POST /api/people/pay-run"
+   ]
   },
   {
    "code": "MARK_PERIOD_INVALID",
@@ -12395,7 +12661,8 @@
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
-    "POST /api/marks/query"
+    "POST /api/marks/query",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -12440,6 +12707,38 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": []
+  },
+  {
+   "code": "MARKS_CURSOR_INVALID",
+   "status": "400",
+   "title": "Marks cursor not valid",
+   "shopkeeper": "That page marker is not from the last list.",
+   "hint": "Go to the next page from the last list, or start again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Start the list again"
+   },
+   "owner_area": "books",
+   "since": "2026-11-17",
+   "raised_by": [
+    "GET /api/books/bank/log"
+   ]
+  },
+  {
+   "code": "MARKS_LIMIT_INVALID",
+   "status": "400",
+   "title": "Marks limit not valid",
+   "shopkeeper": "Marks limit must be a whole number from 0 to 5000.",
+   "hint": "Send a whole number in that range.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Send a whole number from 0 to 5000"
+   },
+   "owner_area": "books",
+   "since": "2026-11-17",
+   "raised_by": [
+    "GET /api/books/bank/log"
+   ]
   },
   {
    "code": "MAX_TASKS_OVER_ENTITY",
@@ -12741,6 +13040,7 @@
     "GET /api/entities/routing/preview",
     "GET /api/folders",
     "GET /api/folders/:id/chits",
+    "GET /api/people/payroll/ytd",
     "GET /api/relationships/customers",
     "GET /api/relationships/suppliers",
     "GET /api/tax/gstr",
@@ -12828,6 +13128,7 @@
     "POST /api/crm/walk-ins/add",
     "POST /api/ctp/deliver",
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "POST /api/relationships/customers",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
@@ -13085,6 +13386,7 @@
     "POST /api/chits/jobs/open",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -13127,22 +13429,6 @@
    ]
   },
   {
-   "code": "MONTHS_INVALID",
-   "status": "400",
-   "title": "Months not valid",
-   "shopkeeper": "Months must be a whole number from 1 to 24.",
-   "hint": "Send a whole number in that range.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Send a whole number from 1 to 24"
-   },
-   "owner_area": "books",
-   "since": "2026-11-17",
-   "raised_by": [
-    "GET /api/books/bank/statement-files"
-   ]
-  },
-  {
    "code": "MONTH_INVALID",
    "status": "400",
    "title": "Month not valid",
@@ -13151,6 +13437,22 @@
    "fix": {
     "action": "fix-field",
     "label": "Write the month as YYYY-MM"
+   },
+   "owner_area": "books",
+   "since": "2026-11-17",
+   "raised_by": [
+    "GET /api/books/bank/statement-files"
+   ]
+  },
+  {
+   "code": "MONTHS_INVALID",
+   "status": "400",
+   "title": "Months not valid",
+   "shopkeeper": "Months must be a whole number from 1 to 24.",
+   "hint": "Send a whole number in that range.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Send a whole number from 1 to 24"
    },
    "owner_area": "books",
    "since": "2026-11-17",
@@ -13265,6 +13567,22 @@
    ]
   },
   {
+   "code": "NEED_DAY",
+   "status": "400",
+   "title": "Day needed",
+   "shopkeeper": "Say when to follow up.",
+   "hint": "Pick a day.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Pick a day"
+   },
+   "owner_area": "crm",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/crm/parties/:id/outcome"
+   ]
+  },
+  {
    "code": "NEEDS_WHICH_ACCOUNT",
    "status": "422",
    "title": "Say which account",
@@ -13288,7 +13606,8 @@
     "POST /api/books/payments",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -13315,24 +13634,29 @@
     "POST /api/books/payments",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
-   "code": "NEED_DAY",
-   "status": "400",
-   "title": "Day needed",
-   "shopkeeper": "Say when to follow up.",
-   "hint": "Pick a day.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Pick a day"
-   },
-   "owner_area": "crm",
+   "code": "NET_KEY_TAKEN",
+   "status": "409",
+   "title": "Installation key already taken",
+   "shopkeeper": "That installation key is already in the member registry (hosted here, retired, or an active member), so it was not overwritten. Nothing was changed.",
+   "hint": "Pick a new key, or add --update to change an active member.",
+   "owner_area": "network",
+   "since": "2026-11-12",
+   "raised_by": []
+  },
+  {
+   "code": "NET_WRITE_DISABLED",
+   "status": "503",
+   "title": "Network editing is off",
+   "shopkeeper": "Network changes aren't available yet.",
+   "hint": "Try again later.",
+   "owner_area": "network",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/crm/parties/:id/outcome"
-   ]
+   "raised_by": []
   },
   {
    "code": "NETWORK_BAD_REQUEST",
@@ -13363,6 +13687,20 @@
    "raised_by": []
   },
   {
+   "code": "NETWORK_NOT_ADOPTED",
+   "status": "409",
+   "title": "Catalogue not sold here",
+   "shopkeeper": "This store does not sell that catalogue.",
+   "hint": "Join the network catalogue first.",
+   "owner_area": "network-offers",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/network-offers/catalogue/cancel",
+    "POST /api/network-offers/catalogue/price",
+    "POST /api/network-offers/catalogue/publish"
+   ]
+  },
+  {
    "code": "NETWORK_NOTHING_TO_CHANGE",
    "status": "409",
    "title": "Stores already up to date",
@@ -13382,20 +13720,6 @@
    "title": "Nothing waiting",
    "shopkeeper": "Nothing is waiting to be published.",
    "hint": "Publish a change first.",
-   "owner_area": "network-offers",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/network-offers/catalogue/cancel",
-    "POST /api/network-offers/catalogue/price",
-    "POST /api/network-offers/catalogue/publish"
-   ]
-  },
-  {
-   "code": "NETWORK_NOT_ADOPTED",
-   "status": "409",
-   "title": "Catalogue not sold here",
-   "shopkeeper": "This store does not sell that catalogue.",
-   "hint": "Join the network catalogue first.",
    "owner_area": "network-offers",
    "since": "2026-10-23",
    "raised_by": [
@@ -13534,61 +13858,685 @@
    "raised_by": []
   },
   {
-   "code": "NET_KEY_TAKEN",
-   "status": "409",
-   "title": "Installation key already taken",
-   "shopkeeper": "That installation key is already in the member registry (hosted here, retired, or an active member), so it was not overwritten. Nothing was changed.",
-   "hint": "Pick a new key, or add --update to change an active member.",
-   "owner_area": "network",
-   "since": "2026-11-12",
-   "raised_by": []
-  },
-  {
-   "code": "NET_WRITE_DISABLED",
-   "status": "503",
-   "title": "Network editing is off",
-   "shopkeeper": "Network changes aren't available yet.",
-   "hint": "Try again later.",
-   "owner_area": "network",
-   "since": "2026-10-23",
-   "raised_by": []
-  },
-  {
-   "code": "NOTE_NUMBER_INVALID",
-   "status": "409",
-   "title": "Note number not allowed",
-   "shopkeeper": "The note number would not fit this country’s rule for a document number, so no note was issued. Tell us; the note prefix needs a change.",
-   "hint": "Tell us; we change the note prefix.",
-   "owner_area": "accounting",
-   "since": "2026-11-08",
+   "code": "NO_ACCOUNT",
+   "status": "varies",
+   "title": "No account",
+   "shopkeeper": "No account matched. You are only told that sign-in failed.",
+   "hint": "Check the login and try again.",
+   "owner_area": "signin",
+   "since": "2026-10-22",
    "raised_by": [
-    "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
-    "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/ctp/deliver"
+    "POST /api/signin/ask",
+    "POST /api/signin/verify"
    ]
   },
   {
-   "code": "NOTHING_TO_DO",
-   "status": "400",
-   "title": "Nothing to do",
-   "shopkeeper": "Say who to add or remove.",
-   "hint": "Pick at least one customer.",
+   "code": "NO_ACTOR",
+   "status": "401",
+   "title": "Not signed in as a business",
+   "shopkeeper": "Sign in as a business to use the network.",
+   "hint": "Sign in as the business itself.",
+   "owner_area": "network",
+   "since": "2026-10-23",
+   "raised_by": [
+    "GET /api/network-design/availability",
+    "GET /api/network-offers",
+    "POST /api/connections/request",
+    "POST /api/network-design/build",
+    "POST /api/network-design/reissue",
+    "POST /api/network-design/validate",
+    "POST /api/network-offers/:id/choice",
+    "PUT /api/connections/:id/respond",
+    "PUT /api/network-design"
+   ]
+  },
+  {
+   "code": "NO_BUYERS",
+   "status": "varies",
+   "title": "No buyers",
+   "shopkeeper": "Nobody who got an offer has bought yet.",
+   "hint": "Look again in a few days.",
+   "owner_area": "marketing-results",
+   "since": "2026-10-22",
+   "raised_by": [
+    "GET /api/marketing/came-back"
+   ]
+  },
+  {
+   "code": "NO_CONSENT",
+   "status": "varies",
+   "title": "No consent",
+   "shopkeeper": "They have not agreed to offers from you.",
+   "hint": "Ask for their consent first.",
+   "fix": {
+    "none": true,
+    "label": ""
+   },
+   "owner_area": "marketing-results",
+   "since": "2026-10-22",
+   "raised_by": [
+    "DELETE /api/crm/parties/:id",
+    "DELETE /api/relationships/suppliers/:id",
+    "GET /api/channels/outbound",
+    "GET /api/crm/calls",
+    "GET /api/crm/parties",
+    "GET /api/crm/parties/:id",
+    "GET /api/crm/parties/:id/contact-prefs",
+    "GET /api/crm/parties/:id/timeline",
+    "GET /api/crm/segments",
+    "GET /api/marketing/came-back",
+    "GET /api/privacy/me",
+    "POST /api/capture/webhook/whatsapp",
+    "POST /api/crm/parties/:id/contact-prefs",
+    "POST /api/crm/parties/:id/interactions",
+    "POST /api/crm/parties/:id/outcome",
+    "POST /api/crm/privacy-requests/:id/answer",
+    "POST /api/crm/segments/:key/send",
+    "POST /api/privacy/me/consent"
+   ]
+  },
+  {
+   "code": "NO_CONSTITUTION",
+   "status": "503",
+   "title": "No rules in force",
+   "shopkeeper": "This installation has no active rules to govern a shop yet.",
+   "hint": "Tell the platform team.",
+   "owner_area": "governance",
+   "since": "2026-10-23",
+   "raised_by": [
+    "GET /api/governance/entities/:id",
+    "POST /api/governance/entities",
+    "POST /api/governance/entities/:id/reattest"
+   ]
+  },
+  {
+   "code": "NO_COUNTRY",
+   "status": "422",
+   "title": "No country set",
+   "shopkeeper": "This shop has no country set.",
+   "hint": "Set the country in Country setup.",
+   "fix": {
+    "link": "/settings.html#/country",
+    "label": "Finish the setup"
+   },
+   "owner_area": "assist",
+   "since": "2026-10-22",
+   "raised_by": [
+    "DELETE /api/books/recurring/:id",
+    "GET /api/books-actions",
+    "GET /api/books-actions/:id",
+    "GET /api/books/accounts",
+    "GET /api/books/assets",
+    "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/attention",
+    "GET /api/books/backfill",
+    "GET /api/books/bank/answers",
+    "GET /api/books/bank/log",
+    "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
+    "GET /api/books/bank/statement-files",
+    "GET /api/books/bank/statement-files/:id/file",
+    "GET /api/books/bs",
+    "GET /api/books/cashflow",
+    "GET /api/books/cheques",
+    "GET /api/books/compare",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
+    "GET /api/books/daybook",
+    "GET /api/books/depreciation/schedule",
+    "GET /api/books/dues",
+    "GET /api/books/dues/ids",
+    "GET /api/books/events",
+    "GET /api/books/evidence/:id",
+    "GET /api/books/fx-rates",
+    "GET /api/books/fx-revalue",
+    "GET /api/books/gst/lodged",
+    "GET /api/books/health",
+    "GET /api/books/ledger/:account",
+    "GET /api/books/loans",
+    "GET /api/books/move-in/imports",
+    "GET /api/books/opening",
+    "GET /api/books/opening/years",
+    "GET /api/books/overview",
+    "GET /api/books/packs",
+    "GET /api/books/packs/:id",
+    "GET /api/books/packs/:id/file",
+    "GET /api/books/party/:id/bills",
+    "GET /api/books/party/:id/statement",
+    "GET /api/books/payments/:id/advice",
+    "GET /api/books/periods",
+    "GET /api/books/pl",
+    "GET /api/books/recurring",
+    "GET /api/books/returns",
+    "GET /api/books/status",
+    "GET /api/books/suspense/items",
+    "GET /api/books/terms",
+    "GET /api/books/todo",
+    "GET /api/books/trial-balance",
+    "GET /api/books/year/:fy/status",
+    "GET /api/entities/me",
+    "GET /api/governance/country-setup",
+    "GET /api/governance/lanes",
+    "GET /api/governance/profile/path",
+    "GET /api/governance/profile/readiness",
+    "GET /api/governance/readiness",
+    "GET /api/governance/readiness/:bridge_id",
+    "GET /api/kyb/risk",
+    "GET /api/kyb/yourself",
+    "GET /api/till/summary",
+    "PATCH /api/books/payments/:id",
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/:id/return",
+    "POST /api/books-actions/:id/review",
+    "POST /api/books/accounts",
+    "POST /api/books/accounts/:id/reclass",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/assets/:id/method",
+    "POST /api/books/assets/:id/missed-years",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
+    "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
+    "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
+    "POST /api/books/bank/statements/:seq/reopen",
+    "POST /api/books/check",
+    "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/compare/preflight",
+    "POST /api/books/compare/snapshots",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/evidence",
+    "POST /api/books/fx-rates",
+    "POST /api/books/fx-rates/import",
+    "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
+    "POST /api/books/money-check/resolve",
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preflight",
+    "POST /api/books/move-in/preview",
+    "POST /api/books/opening",
+    "POST /api/books/opening/preview",
+    "POST /api/books/opening/replace",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/packs",
+    "POST /api/books/packs/:id/ack",
+    "POST /api/books/parties/:id/dispute",
+    "POST /api/books/payments",
+    "POST /api/books/payments/:id/confirm",
+    "POST /api/books/payments/:id/propose",
+    "POST /api/books/payments/preview",
+    "POST /api/books/periods/:fy/:p/:act",
+    "POST /api/books/periods/:fy/:p/reopen",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/recurring/:id/skip",
+    "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
+    "POST /api/books/terms",
+    "POST /api/books/write-off",
+    "POST /api/books/year/:fy/close",
+    "POST /api/books/year/:fy/reopen",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/forms/:key/issue",
+    "POST /api/forms/:key/resolve",
+    "POST /api/governance/compliance",
+    "POST /api/governance/supplier-acceptance",
+    "POST /api/governance/verify",
+    "POST /api/network-design/build",
+    "POST /api/people/pay-run",
+    "POST /api/till/shop",
+    "PUT /api/assist/catalogue-source",
+    "PUT /api/governance/country-setup"
+   ],
+   "mark": "api-only"
+  },
+  {
+   "code": "NO_COUNTRY_PACK",
+   "status": "422",
+   "title": "Country not supported yet",
+   "shopkeeper": "We do not have the rules for this shop's country yet.",
+   "hint": "Tell us the country. We add countries one at a time.",
    "fix": {
     "action": "fix-field",
-    "label": "Pick at least one customer"
+    "label": "Tell us the country"
    },
-   "owner_area": "crm",
-   "since": "2026-10-23",
+   "owner_area": "country-setup",
+   "since": "2026-10-22",
    "raised_by": [
-    "POST /api/crm/groups"
+    "DELETE /api/books/recurring/:id",
+    "GET /api/books-actions",
+    "GET /api/books-actions/:id",
+    "GET /api/books/accounts",
+    "GET /api/books/assets",
+    "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/attention",
+    "GET /api/books/backfill",
+    "GET /api/books/bank/answers",
+    "GET /api/books/bank/log",
+    "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
+    "GET /api/books/bank/statement-files",
+    "GET /api/books/bank/statement-files/:id/file",
+    "GET /api/books/bs",
+    "GET /api/books/cashflow",
+    "GET /api/books/cheques",
+    "GET /api/books/compare",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
+    "GET /api/books/daybook",
+    "GET /api/books/depreciation/schedule",
+    "GET /api/books/dues",
+    "GET /api/books/dues/ids",
+    "GET /api/books/events",
+    "GET /api/books/evidence/:id",
+    "GET /api/books/fx-rates",
+    "GET /api/books/fx-revalue",
+    "GET /api/books/gst/lodged",
+    "GET /api/books/health",
+    "GET /api/books/ledger/:account",
+    "GET /api/books/loans",
+    "GET /api/books/move-in/imports",
+    "GET /api/books/opening",
+    "GET /api/books/opening/years",
+    "GET /api/books/overview",
+    "GET /api/books/packs",
+    "GET /api/books/packs/:id",
+    "GET /api/books/packs/:id/file",
+    "GET /api/books/party/:id/bills",
+    "GET /api/books/party/:id/statement",
+    "GET /api/books/payments/:id/advice",
+    "GET /api/books/periods",
+    "GET /api/books/pl",
+    "GET /api/books/recurring",
+    "GET /api/books/returns",
+    "GET /api/books/status",
+    "GET /api/books/suspense/items",
+    "GET /api/books/terms",
+    "GET /api/books/todo",
+    "GET /api/books/trial-balance",
+    "GET /api/books/year/:fy/status",
+    "GET /api/entities/me",
+    "GET /api/governance/country-setup",
+    "GET /api/governance/lanes",
+    "GET /api/governance/profile/path",
+    "GET /api/governance/profile/readiness",
+    "GET /api/governance/readiness",
+    "GET /api/governance/readiness/:bridge_id",
+    "GET /api/kyb/risk",
+    "GET /api/kyb/yourself",
+    "PATCH /api/books/payments/:id",
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/:id/return",
+    "POST /api/books-actions/:id/review",
+    "POST /api/books/accounts",
+    "POST /api/books/accounts/:id/reclass",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/assets/:id/method",
+    "POST /api/books/assets/:id/missed-years",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
+    "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
+    "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
+    "POST /api/books/bank/statements/:seq/reopen",
+    "POST /api/books/check",
+    "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/compare/preflight",
+    "POST /api/books/compare/snapshots",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/evidence",
+    "POST /api/books/fx-rates",
+    "POST /api/books/fx-rates/import",
+    "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
+    "POST /api/books/money-check/resolve",
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preflight",
+    "POST /api/books/move-in/preview",
+    "POST /api/books/opening",
+    "POST /api/books/opening/preview",
+    "POST /api/books/opening/replace",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/packs",
+    "POST /api/books/packs/:id/ack",
+    "POST /api/books/parties/:id/dispute",
+    "POST /api/books/payments",
+    "POST /api/books/payments/:id/confirm",
+    "POST /api/books/payments/:id/propose",
+    "POST /api/books/payments/preview",
+    "POST /api/books/periods/:fy/:p/:act",
+    "POST /api/books/periods/:fy/:p/reopen",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/recurring/:id/skip",
+    "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
+    "POST /api/books/terms",
+    "POST /api/books/write-off",
+    "POST /api/books/year/:fy/close",
+    "POST /api/books/year/:fy/reopen",
+    "POST /api/chits/:chit_id/amend",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/:chit_id/proposals",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
+    "POST /api/chits/send",
+    "POST /api/entities/register",
+    "POST /api/forms/:key/issue",
+    "POST /api/forms/:key/resolve",
+    "POST /api/governance/compliance",
+    "POST /api/governance/supplier-acceptance",
+    "POST /api/governance/verify",
+    "POST /api/invoice/build",
+    "POST /api/network-design/build",
+    "POST /api/people/pay-run",
+    "POST /api/tax/compute",
+    "PUT /api/governance/country-setup"
+   ],
+   "mark": "defence",
+   "mark_test": "tests/country-setup.test.cjs"
+  },
+  {
+   "code": "NO_DEVICE",
+   "status": "400",
+   "title": "No device",
+   "shopkeeper": "This device did not say who it is.",
+   "hint": "Sign in again.",
+   "owner_area": "person-session",
+   "since": "2026-10-22",
+   "raised_by": [
+    "GET /api/signin/provider/:key/start",
+    "POST /api/catalogue/:bridge_id/login/verify",
+    "POST /api/catalogue/:bridge_id/order/confirm",
+    "POST /api/signin/provider/choose",
+    "POST /api/signin/provider/handoff",
+    "POST /api/signin/provider/link/start",
+    "POST /api/signin/renew",
+    "POST /api/signin/verify"
    ]
   },
   {
-   "code": "NOTHING_TO_UPDATE",
+   "code": "NO_KEY",
+   "status": "401",
+   "title": "No key sent",
+   "shopkeeper": "No key was sent.",
+   "hint": "Send the connector key in the X-Bridge-Key header.",
+   "owner_area": "connectors",
+   "since": "2026-10-22",
+   "raised_by": [
+    "POST /api/connectors/erp-ingest",
+    "POST /api/connectors/ingest"
+   ]
+  },
+  {
+   "code": "NO_LINES",
    "status": "400",
-   "title": "Nothing to update",
-   "shopkeeper": "Nothing was sent to change.",
-   "hint": "Fill in at least one field.",
+   "title": "No lines sent",
+   "shopkeeper": "Send at least one line.",
+   "hint": "Add a line and send again.",
+   "owner_area": "tax",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/pricing/price",
+    "POST /api/tax/compute",
+    "POST /api/tax/rate"
+   ]
+  },
+  {
+   "code": "NO_MATCHING_PRODUCTS",
+   "status": "404",
+   "title": "No matching products",
+   "shopkeeper": "None of those products is sold in this network.",
+   "hint": "Go back to the store and choose again.",
+   "owner_area": "catalogue",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/catalogue/network-store/:networkId/order"
+   ]
+  },
+  {
+   "code": "NO_MONEY",
+   "status": "422",
+   "title": "No money set",
+   "shopkeeper": "This shop has not said which money its books are kept in.",
+   "hint": "Set the money in Country setup.",
+   "fix": {
+    "link": "/settings.html#/country",
+    "label": "Finish the setup"
+   },
+   "owner_area": "catalogue-view",
+   "since": "2026-10-22",
+   "raised_by": [
+    "DELETE /api/books/recurring/:id",
+    "GET /api/books-actions",
+    "GET /api/books-actions/:id",
+    "GET /api/books/accounts",
+    "GET /api/books/assets",
+    "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/attention",
+    "GET /api/books/backfill",
+    "GET /api/books/bank/answers",
+    "GET /api/books/bank/log",
+    "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
+    "GET /api/books/bank/statement-files",
+    "GET /api/books/bank/statement-files/:id/file",
+    "GET /api/books/bs",
+    "GET /api/books/cashflow",
+    "GET /api/books/cheques",
+    "GET /api/books/compare",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
+    "GET /api/books/daybook",
+    "GET /api/books/depreciation/schedule",
+    "GET /api/books/dues",
+    "GET /api/books/dues/ids",
+    "GET /api/books/events",
+    "GET /api/books/evidence/:id",
+    "GET /api/books/fx-rates",
+    "GET /api/books/fx-revalue",
+    "GET /api/books/gst/lodged",
+    "GET /api/books/health",
+    "GET /api/books/ledger/:account",
+    "GET /api/books/loans",
+    "GET /api/books/move-in/imports",
+    "GET /api/books/opening",
+    "GET /api/books/opening/years",
+    "GET /api/books/overview",
+    "GET /api/books/packs",
+    "GET /api/books/packs/:id",
+    "GET /api/books/packs/:id/file",
+    "GET /api/books/party/:id/bills",
+    "GET /api/books/party/:id/statement",
+    "GET /api/books/payments/:id/advice",
+    "GET /api/books/periods",
+    "GET /api/books/pl",
+    "GET /api/books/recurring",
+    "GET /api/books/returns",
+    "GET /api/books/status",
+    "GET /api/books/suspense/items",
+    "GET /api/books/terms",
+    "GET /api/books/todo",
+    "GET /api/books/trial-balance",
+    "GET /api/books/year/:fy/status",
+    "GET /api/products/lists",
+    "GET /api/till/summary",
+    "PATCH /api/books/payments/:id",
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/:id/return",
+    "POST /api/books-actions/:id/review",
+    "POST /api/books/accounts",
+    "POST /api/books/accounts/:id/reclass",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/assets/:id/method",
+    "POST /api/books/assets/:id/missed-years",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
+    "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
+    "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
+    "POST /api/books/bank/statements/:seq/reopen",
+    "POST /api/books/check",
+    "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/compare/preflight",
+    "POST /api/books/compare/snapshots",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/evidence",
+    "POST /api/books/fx-rates",
+    "POST /api/books/fx-rates/import",
+    "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
+    "POST /api/books/money-check/resolve",
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preflight",
+    "POST /api/books/move-in/preview",
+    "POST /api/books/opening",
+    "POST /api/books/opening/preview",
+    "POST /api/books/opening/replace",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/packs",
+    "POST /api/books/packs/:id/ack",
+    "POST /api/books/parties/:id/dispute",
+    "POST /api/books/payments",
+    "POST /api/books/payments/:id/confirm",
+    "POST /api/books/payments/:id/propose",
+    "POST /api/books/payments/preview",
+    "POST /api/books/periods/:fy/:p/:act",
+    "POST /api/books/periods/:fy/:p/reopen",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/recurring/:id/skip",
+    "POST /api/books/setting",
+    "POST /api/books/tax-invoice/confirm",
+    "POST /api/books/terms",
+    "POST /api/books/write-off",
+    "POST /api/books/year/:fy/close",
+    "POST /api/books/year/:fy/reopen",
+    "POST /api/catalogue/network-store/:networkId/order",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/people/pay-run",
+    "POST /api/till/price",
+    "PUT /api/governance/country-setup"
+   ],
+   "mark": "defence",
+   "mark_test": "tests/error-raise-proof.test.cjs"
+  },
+  {
+   "code": "NO_NETWORK_KEY",
+   "status": "500",
+   "title": "No network key here",
+   "shopkeeper": "This installation holds no network root key, so it cannot sign for the network.",
+   "hint": "Set CB_NETWORK_ROOT_KEY on the master installation.",
+   "owner_area": "platform",
+   "since": "2026-10-25",
+   "raised_by": [
+    "POST /api/ctp/query"
+   ]
+  },
+  {
+   "code": "NO_OPERATOR",
+   "status": "409",
+   "title": "Network has no operator",
+   "shopkeeper": "This network has nobody to take the order just now.",
+   "hint": "Tell the store; try again later.",
+   "owner_area": "catalogue",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/catalogue/network-store/:networkId/order"
+   ]
+  },
+  {
+   "code": "NO_PHONE",
+   "status": "varies",
+   "title": "No phone",
+   "shopkeeper": "This person has no phone number, so no offer was sent.",
+   "hint": "Add a phone number to their card.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Add a phone number"
+   },
+   "owner_area": "crm-groups",
+   "since": "2026-10-22",
+   "raised_by": [
+    "GET /api/channels/outbound",
+    "POST /api/crm/segments/:key/send"
+   ],
+   "mark": "not-an-error"
+  },
+  {
+   "code": "NO_PIN",
+   "status": "409",
+   "title": "No lock PIN yet",
+   "shopkeeper": "There is no lock PIN yet. Set one in Settings, Security.",
+   "hint": "Set a lock PIN in Settings, Security.",
+   "owner_area": "screen-lock",
+   "since": "2026-12-11",
+   "raised_by": [
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
+    "PUT /api/session/pin"
+   ]
+  },
+  {
+   "code": "NO_PIN_SET",
+   "status": "400",
+   "title": "No PIN set",
+   "shopkeeper": "No PIN is set yet.",
+   "hint": "Set your PIN when you sign in.",
    "owner_area": "actors",
    "since": "2026-10-23",
    "raised_by": [
@@ -13602,51 +14550,176 @@
    ]
   },
   {
-   "code": "NOTIF_DISMISS_NOT_MIGRATED",
-   "status": "503",
-   "title": "Activity clearing update pending",
-   "shopkeeper": "The Activity clear-out arrives after the next update. Activity stays as it is.",
-   "hint": "Try again after the next update.",
-   "owner_area": "notifications",
-   "since": "2026-11-07",
+   "code": "NO_PLATFORM_ROOT",
+   "status": "404",
+   "title": "No platform operator",
+   "shopkeeper": "This installation has no platform operator set up.",
+   "hint": "Only the platform operator can use this.",
+   "owner_area": "platformroot",
+   "since": "2026-10-22",
    "raised_by": [
-    "GET /api/notifications"
+    "GET /api/entities/me",
+    "GET /api/entities/populations",
+    "GET /api/events/stats",
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/entities/populations",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/entities/populations/:code/desk",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
-   "code": "NOTIF_NOTHING_TO_CLEAR",
-   "status": "400",
-   "title": "Nothing to clear",
-   "shopkeeper": "There is nothing chosen to clear.",
-   "hint": "Pick an item to clear, or choose clear all.",
-   "owner_area": "notifications",
+   "code": "NO_PRICE",
+   "status": "422",
+   "title": "No price for a line",
+   "shopkeeper": "A line has no price on the shelf and none was sent.",
+   "hint": "Set its price on the shelf, or send one.",
+   "owner_area": "tax",
    "since": "2026-10-23",
    "raised_by": [
-    "GET /api/notifications"
+    "POST /api/invoice/build",
+    "POST /api/tax/compute"
    ]
   },
   {
-   "code": "NOTIF_SEEN_NOT_MIGRATED",
-   "status": "503",
-   "title": "Unread count update pending",
-   "shopkeeper": "The notification badge reset arrives after the next update. The badge stays as it is.",
-   "hint": "Try again after the next update.",
-   "owner_area": "notifications",
-   "since": "2026-11-07",
+   "code": "NO_ROWS",
+   "status": "400",
+   "title": "No rows",
+   "shopkeeper": "There are no rows to import.",
+   "hint": "Choose a file with at least one lead.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose a file with a lead"
+   },
+   "owner_area": "crm",
+   "since": "2026-10-23",
    "raised_by": [
-    "GET /api/notifications"
+    "POST /api/crm/leads/import"
    ]
   },
   {
-   "code": "NOTIF_SEEN_UNREAD",
+   "code": "NO_SENDS",
    "status": "varies",
-   "title": "Unread count unavailable",
-   "shopkeeper": "The unread count could not be read just now, so every item is shown as new.",
-   "hint": "Open the bell again in a moment.",
-   "owner_area": "notifications",
-   "since": "2026-11-16",
+   "title": "No sends",
+   "shopkeeper": "No offer has been sent yet.",
+   "hint": "Send one from Groups.",
+   "owner_area": "marketing-results",
+   "since": "2026-10-22",
    "raised_by": [
-    "GET /api/notifications"
+    "GET /api/marketing/came-back"
+   ]
+  },
+  {
+   "code": "NO_SHOP",
+   "status": "403",
+   "title": "Not tied to a shop",
+   "shopkeeper": "This sign-in is not tied to a shop, so there is nothing to show or change.",
+   "hint": "Sign in again at the shop's page.",
+   "owner_area": "privacy",
+   "since": "2026-10-24",
+   "raised_by": [
+    "GET /api/privacy/me",
+    "POST /api/privacy/me/consent",
+    "POST /api/privacy/me/requests"
+   ]
+  },
+  {
+   "code": "NO_SHOP_COPY",
+   "status": "varies",
+   "title": "No shop copy",
+   "shopkeeper": "This counter has no copy of your products and prices yet.",
+   "hint": "Tap Read the shop.",
+   "owner_area": "verdict",
+   "since": "2026-10-22",
+   "raised_by": []
+  },
+  {
+   "code": "NO_STREAM_NAMED",
+   "status": "400",
+   "title": "No stream named",
+   "shopkeeper": "Pick at least one stream to hand over.",
+   "hint": "Choose who carries products, stock or orders, then save.",
+   "owner_area": "integrations",
+   "since": "2026-10-23",
+   "raised_by": [
+    "PUT /api/integrations/streams"
+   ]
+  },
+  {
+   "code": "NO_SUCH_NETWORK",
+   "status": "400/404",
+   "title": "No such network",
+   "shopkeeper": "There is no network store by that name.",
+   "hint": "Check the link you were given.",
+   "owner_area": "catalogue",
+   "since": "2026-10-22",
+   "raised_by": [
+    "GET /api/catalogue/network-store/:networkId",
+    "POST /api/catalogue/network-store/:networkId/order"
+   ]
+  },
+  {
+   "code": "NO_TEMPLATE",
+   "status": "varies",
+   "title": "No template",
+   "shopkeeper": "Offers after 24 hours need an approved WhatsApp message.",
+   "hint": "Set one up in Channels.",
+   "owner_area": "marketing-results",
+   "since": "2026-10-22",
+   "raised_by": [
+    "GET /api/channels/outbound",
+    "GET /api/marketing/came-back"
+   ]
+  },
+  {
+   "code": "NO_TEXT",
+   "status": "400",
+   "title": "No message",
+   "shopkeeper": "The message is empty, so nothing was sent.",
+   "hint": "Type the message and send again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Type the message and send again"
+   },
+   "owner_area": "crm",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/crm/segments/:key/send"
+   ]
+  },
+  {
+   "code": "NO_TOKEN",
+   "status": "varies",
+   "title": "No token",
+   "shopkeeper": "WhatsApp is not connected, so nothing went out.",
+   "hint": "Ask the owner to connect WhatsApp in Channels.",
+   "owner_area": "marketing-results",
+   "since": "2026-10-22",
+   "raised_by": [
+    "GET /api/channels/outbound",
+    "GET /api/marketing/came-back"
+   ]
+  },
+  {
+   "code": "NOT_A_BANK_ACCOUNT",
+   "status": "409",
+   "title": "Not a bank account",
+   "shopkeeper": "A bank reconciliation can only be kept on a bank account, not on cash or another ledger, so nothing was saved.",
+   "hint": "Pick one of the bank accounts.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Pick one of the bank accounts"
+   },
+   "owner_area": "finance",
+   "since": "2026-11-22",
+   "raised_by": [
+    "GET /api/books/bank/answers",
+    "GET /api/books/bank/log",
+    "POST /api/books/bank/marks",
+    "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen"
    ]
   },
   {
@@ -13685,27 +14758,6 @@
    "raised_by": [
     "DELETE /api/crm/followups/:id",
     "PATCH /api/crm/followups/:id"
-   ]
-  },
-  {
-   "code": "NOT_A_BANK_ACCOUNT",
-   "status": "409",
-   "title": "Not a bank account",
-   "shopkeeper": "A bank reconciliation can only be kept on a bank account, not on cash or another ledger, so nothing was saved.",
-   "hint": "Pick one of the bank accounts.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Pick one of the bank accounts"
-   },
-   "owner_area": "finance",
-   "since": "2026-11-22",
-   "raised_by": [
-    "GET /api/books/bank/answers",
-    "GET /api/books/bank/log",
-    "POST /api/books/bank/marks",
-    "POST /api/books/bank/statement-files",
-    "POST /api/books/bank/statements",
-    "POST /api/books/bank/statements/:seq/reopen"
    ]
   },
   {
@@ -13757,7 +14809,8 @@
     "POST /api/books/gst/pay",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -13976,6 +15029,7 @@
     "GET /api/people/:id/pay",
     "GET /api/people/attendance/week",
     "GET /api/people/pay-items",
+    "GET /api/people/payroll/ytd",
     "GET /api/pricing/kinds",
     "GET /api/privacy/me",
     "GET /api/products",
@@ -14278,6 +15332,7 @@
     "POST /api/people/attendance/record",
     "POST /api/people/attendance/reopen",
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "POST /api/pricing/price",
     "POST /api/privacy/me/consent",
     "POST /api/privacy/me/requests",
@@ -14537,682 +15592,41 @@
    ]
   },
   {
-   "code": "NO_ACCOUNT",
-   "status": "varies",
-   "title": "No account",
-   "shopkeeper": "No account matched. You are only told that sign-in failed.",
-   "hint": "Check the login and try again.",
-   "owner_area": "signin",
-   "since": "2026-10-22",
+   "code": "NOTE_NUMBER_INVALID",
+   "status": "409",
+   "title": "Note number not allowed",
+   "shopkeeper": "The note number would not fit this country’s rule for a document number, so no note was issued. Tell us; the note prefix needs a change.",
+   "hint": "Tell us; we change the note prefix.",
+   "owner_area": "accounting",
+   "since": "2026-11-08",
    "raised_by": [
-    "POST /api/signin/ask",
-    "POST /api/signin/verify"
+    "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
+    "POST /api/ctp/deliver"
    ]
   },
   {
-   "code": "NO_ACTOR",
-   "status": "401",
-   "title": "Not signed in as a business",
-   "shopkeeper": "Sign in as a business to use the network.",
-   "hint": "Sign in as the business itself.",
-   "owner_area": "network",
-   "since": "2026-10-23",
-   "raised_by": [
-    "GET /api/network-design/availability",
-    "GET /api/network-offers",
-    "POST /api/connections/request",
-    "POST /api/network-design/build",
-    "POST /api/network-design/reissue",
-    "POST /api/network-design/validate",
-    "POST /api/network-offers/:id/choice",
-    "PUT /api/connections/:id/respond",
-    "PUT /api/network-design"
-   ]
-  },
-  {
-   "code": "NO_BUYERS",
-   "status": "varies",
-   "title": "No buyers",
-   "shopkeeper": "Nobody who got an offer has bought yet.",
-   "hint": "Look again in a few days.",
-   "owner_area": "marketing-results",
-   "since": "2026-10-22",
-   "raised_by": [
-    "GET /api/marketing/came-back"
-   ]
-  },
-  {
-   "code": "NO_CONSENT",
-   "status": "varies",
-   "title": "No consent",
-   "shopkeeper": "They have not agreed to offers from you.",
-   "hint": "Ask for their consent first.",
-   "fix": {
-    "none": true,
-    "label": ""
-   },
-   "owner_area": "marketing-results",
-   "since": "2026-10-22",
-   "raised_by": [
-    "DELETE /api/crm/parties/:id",
-    "DELETE /api/relationships/suppliers/:id",
-    "GET /api/channels/outbound",
-    "GET /api/crm/calls",
-    "GET /api/crm/parties",
-    "GET /api/crm/parties/:id",
-    "GET /api/crm/parties/:id/contact-prefs",
-    "GET /api/crm/parties/:id/timeline",
-    "GET /api/crm/segments",
-    "GET /api/marketing/came-back",
-    "GET /api/privacy/me",
-    "POST /api/capture/webhook/whatsapp",
-    "POST /api/crm/parties/:id/contact-prefs",
-    "POST /api/crm/parties/:id/interactions",
-    "POST /api/crm/parties/:id/outcome",
-    "POST /api/crm/privacy-requests/:id/answer",
-    "POST /api/crm/segments/:key/send",
-    "POST /api/privacy/me/consent"
-   ]
-  },
-  {
-   "code": "NO_CONSTITUTION",
-   "status": "503",
-   "title": "No rules in force",
-   "shopkeeper": "This installation has no active rules to govern a shop yet.",
-   "hint": "Tell the platform team.",
-   "owner_area": "governance",
-   "since": "2026-10-23",
-   "raised_by": [
-    "GET /api/governance/entities/:id",
-    "POST /api/governance/entities",
-    "POST /api/governance/entities/:id/reattest"
-   ]
-  },
-  {
-   "code": "NO_COUNTRY",
-   "status": "422",
-   "title": "No country set",
-   "shopkeeper": "This shop has no country set.",
-   "hint": "Set the country in Country setup.",
-   "fix": {
-    "link": "/settings.html#/country",
-    "label": "Finish the setup"
-   },
-   "owner_area": "assist",
-   "since": "2026-10-22",
-   "raised_by": [
-    "DELETE /api/books/recurring/:id",
-    "GET /api/books-actions",
-    "GET /api/books-actions/:id",
-    "GET /api/books/accounts",
-    "GET /api/books/assets",
-    "GET /api/books/assets/:id/missed-years",
-    "GET /api/books/attention",
-    "GET /api/books/backfill",
-    "GET /api/books/bank/answers",
-    "GET /api/books/bank/log",
-    "GET /api/books/bank/rail",
-    "GET /api/books/bank/rules",
-    "GET /api/books/bank/statement-files",
-    "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bs",
-    "GET /api/books/cashflow",
-    "GET /api/books/cheques",
-    "GET /api/books/compare",
-    "GET /api/books/compare/:id",
-    "GET /api/books/compare/:id/csv",
-    "GET /api/books/daybook",
-    "GET /api/books/depreciation/schedule",
-    "GET /api/books/dues",
-    "GET /api/books/dues/ids",
-    "GET /api/books/events",
-    "GET /api/books/evidence/:id",
-    "GET /api/books/fx-rates",
-    "GET /api/books/fx-revalue",
-    "GET /api/books/gst/lodged",
-    "GET /api/books/health",
-    "GET /api/books/ledger/:account",
-    "GET /api/books/loans",
-    "GET /api/books/move-in/imports",
-    "GET /api/books/opening",
-    "GET /api/books/opening/years",
-    "GET /api/books/overview",
-    "GET /api/books/packs",
-    "GET /api/books/packs/:id",
-    "GET /api/books/packs/:id/file",
-    "GET /api/books/party/:id/bills",
-    "GET /api/books/party/:id/statement",
-    "GET /api/books/payments/:id/advice",
-    "GET /api/books/periods",
-    "GET /api/books/pl",
-    "GET /api/books/recurring",
-    "GET /api/books/returns",
-    "GET /api/books/status",
-    "GET /api/books/suspense/items",
-    "GET /api/books/terms",
-    "GET /api/books/todo",
-    "GET /api/books/trial-balance",
-    "GET /api/books/year/:fy/status",
-    "GET /api/entities/me",
-    "GET /api/governance/country-setup",
-    "GET /api/governance/lanes",
-    "GET /api/governance/profile/path",
-    "GET /api/governance/profile/readiness",
-    "GET /api/governance/readiness",
-    "GET /api/governance/readiness/:bridge_id",
-    "GET /api/kyb/risk",
-    "GET /api/kyb/yourself",
-    "GET /api/till/summary",
-    "PATCH /api/books/payments/:id",
-    "PATCH /api/books/recurring/:id",
-    "POST /api/books-actions",
-    "POST /api/books-actions/:id/accept",
-    "POST /api/books-actions/:id/return",
-    "POST /api/books-actions/:id/review",
-    "POST /api/books/accounts",
-    "POST /api/books/accounts/:id/reclass",
-    "POST /api/books/accruals",
-    "POST /api/books/accruals/:ref/reverse",
-    "POST /api/books/assets",
-    "POST /api/books/assets/:id/dispose",
-    "POST /api/books/assets/:id/method",
-    "POST /api/books/assets/:id/missed-years",
-    "POST /api/books/backfill",
-    "POST /api/books/bank/marks",
-    "POST /api/books/bank/rules",
-    "POST /api/books/bank/statement-files",
-    "POST /api/books/bank/statement-files/:id/count",
-    "POST /api/books/bank/statements",
-    "POST /api/books/bank/statements/:file_id/undo",
-    "POST /api/books/bank/statements/:seq/reopen",
-    "POST /api/books/check",
-    "POST /api/books/cheques/:id/status",
-    "POST /api/books/closing-stock",
-    "POST /api/books/compare/preflight",
-    "POST /api/books/compare/snapshots",
-    "POST /api/books/contra",
-    "POST /api/books/depreciation/run",
-    "POST /api/books/enable",
-    "POST /api/books/entries",
-    "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events",
-    "POST /api/books/events/batch",
-    "POST /api/books/evidence",
-    "POST /api/books/fx-rates",
-    "POST /api/books/fx-rates/import",
-    "POST /api/books/fx-revalue",
-    "POST /api/books/gst/close",
-    "POST /api/books/gst/pay",
-    "POST /api/books/loans",
-    "POST /api/books/loans/:ref/emi",
-    "POST /api/books/money-check/resolve",
-    "POST /api/books/move-in/import",
-    "POST /api/books/move-in/preflight",
-    "POST /api/books/move-in/preview",
-    "POST /api/books/opening",
-    "POST /api/books/opening/preview",
-    "POST /api/books/opening/replace",
-    "POST /api/books/outbox/retry",
-    "POST /api/books/packs",
-    "POST /api/books/packs/:id/ack",
-    "POST /api/books/parties/:id/dispute",
-    "POST /api/books/payments",
-    "POST /api/books/payments/:id/confirm",
-    "POST /api/books/payments/:id/propose",
-    "POST /api/books/payments/preview",
-    "POST /api/books/periods/:fy/:p/:act",
-    "POST /api/books/periods/:fy/:p/reopen",
-    "POST /api/books/preview",
-    "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post",
-    "POST /api/books/recurring/:id/skip",
-    "POST /api/books/setting",
-    "POST /api/books/tax-invoice/confirm",
-    "POST /api/books/terms",
-    "POST /api/books/write-off",
-    "POST /api/books/year/:fy/close",
-    "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
-    "POST /api/forms/:key/issue",
-    "POST /api/forms/:key/resolve",
-    "POST /api/governance/compliance",
-    "POST /api/governance/supplier-acceptance",
-    "POST /api/governance/verify",
-    "POST /api/network-design/build",
-    "POST /api/till/shop",
-    "PUT /api/assist/catalogue-source",
-    "PUT /api/governance/country-setup"
-   ],
-   "mark": "api-only"
-  },
-  {
-   "code": "NO_COUNTRY_PACK",
-   "status": "422",
-   "title": "Country not supported yet",
-   "shopkeeper": "We do not have the rules for this shop's country yet.",
-   "hint": "Tell us the country. We add countries one at a time.",
+   "code": "NOTHING_TO_DO",
+   "status": "400",
+   "title": "Nothing to do",
+   "shopkeeper": "Say who to add or remove.",
+   "hint": "Pick at least one customer.",
    "fix": {
     "action": "fix-field",
-    "label": "Tell us the country"
+    "label": "Pick at least one customer"
    },
-   "owner_area": "country-setup",
-   "since": "2026-10-22",
-   "raised_by": [
-    "DELETE /api/books/recurring/:id",
-    "GET /api/books-actions",
-    "GET /api/books-actions/:id",
-    "GET /api/books/accounts",
-    "GET /api/books/assets",
-    "GET /api/books/assets/:id/missed-years",
-    "GET /api/books/attention",
-    "GET /api/books/backfill",
-    "GET /api/books/bank/answers",
-    "GET /api/books/bank/log",
-    "GET /api/books/bank/rail",
-    "GET /api/books/bank/rules",
-    "GET /api/books/bank/statement-files",
-    "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bs",
-    "GET /api/books/cashflow",
-    "GET /api/books/cheques",
-    "GET /api/books/compare",
-    "GET /api/books/compare/:id",
-    "GET /api/books/compare/:id/csv",
-    "GET /api/books/daybook",
-    "GET /api/books/depreciation/schedule",
-    "GET /api/books/dues",
-    "GET /api/books/dues/ids",
-    "GET /api/books/events",
-    "GET /api/books/evidence/:id",
-    "GET /api/books/fx-rates",
-    "GET /api/books/fx-revalue",
-    "GET /api/books/gst/lodged",
-    "GET /api/books/health",
-    "GET /api/books/ledger/:account",
-    "GET /api/books/loans",
-    "GET /api/books/move-in/imports",
-    "GET /api/books/opening",
-    "GET /api/books/opening/years",
-    "GET /api/books/overview",
-    "GET /api/books/packs",
-    "GET /api/books/packs/:id",
-    "GET /api/books/packs/:id/file",
-    "GET /api/books/party/:id/bills",
-    "GET /api/books/party/:id/statement",
-    "GET /api/books/payments/:id/advice",
-    "GET /api/books/periods",
-    "GET /api/books/pl",
-    "GET /api/books/recurring",
-    "GET /api/books/returns",
-    "GET /api/books/status",
-    "GET /api/books/suspense/items",
-    "GET /api/books/terms",
-    "GET /api/books/todo",
-    "GET /api/books/trial-balance",
-    "GET /api/books/year/:fy/status",
-    "GET /api/entities/me",
-    "GET /api/governance/country-setup",
-    "GET /api/governance/lanes",
-    "GET /api/governance/profile/path",
-    "GET /api/governance/profile/readiness",
-    "GET /api/governance/readiness",
-    "GET /api/governance/readiness/:bridge_id",
-    "GET /api/kyb/risk",
-    "GET /api/kyb/yourself",
-    "PATCH /api/books/payments/:id",
-    "PATCH /api/books/recurring/:id",
-    "POST /api/books-actions",
-    "POST /api/books-actions/:id/accept",
-    "POST /api/books-actions/:id/return",
-    "POST /api/books-actions/:id/review",
-    "POST /api/books/accounts",
-    "POST /api/books/accounts/:id/reclass",
-    "POST /api/books/accruals",
-    "POST /api/books/accruals/:ref/reverse",
-    "POST /api/books/assets",
-    "POST /api/books/assets/:id/dispose",
-    "POST /api/books/assets/:id/method",
-    "POST /api/books/assets/:id/missed-years",
-    "POST /api/books/backfill",
-    "POST /api/books/bank/marks",
-    "POST /api/books/bank/rules",
-    "POST /api/books/bank/statement-files",
-    "POST /api/books/bank/statement-files/:id/count",
-    "POST /api/books/bank/statements",
-    "POST /api/books/bank/statements/:file_id/undo",
-    "POST /api/books/bank/statements/:seq/reopen",
-    "POST /api/books/check",
-    "POST /api/books/cheques/:id/status",
-    "POST /api/books/closing-stock",
-    "POST /api/books/compare/preflight",
-    "POST /api/books/compare/snapshots",
-    "POST /api/books/contra",
-    "POST /api/books/depreciation/run",
-    "POST /api/books/enable",
-    "POST /api/books/entries",
-    "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events",
-    "POST /api/books/events/batch",
-    "POST /api/books/evidence",
-    "POST /api/books/fx-rates",
-    "POST /api/books/fx-rates/import",
-    "POST /api/books/fx-revalue",
-    "POST /api/books/gst/close",
-    "POST /api/books/gst/pay",
-    "POST /api/books/loans",
-    "POST /api/books/loans/:ref/emi",
-    "POST /api/books/money-check/resolve",
-    "POST /api/books/move-in/import",
-    "POST /api/books/move-in/preflight",
-    "POST /api/books/move-in/preview",
-    "POST /api/books/opening",
-    "POST /api/books/opening/preview",
-    "POST /api/books/opening/replace",
-    "POST /api/books/outbox/retry",
-    "POST /api/books/packs",
-    "POST /api/books/packs/:id/ack",
-    "POST /api/books/parties/:id/dispute",
-    "POST /api/books/payments",
-    "POST /api/books/payments/:id/confirm",
-    "POST /api/books/payments/:id/propose",
-    "POST /api/books/payments/preview",
-    "POST /api/books/periods/:fy/:p/:act",
-    "POST /api/books/periods/:fy/:p/reopen",
-    "POST /api/books/preview",
-    "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post",
-    "POST /api/books/recurring/:id/skip",
-    "POST /api/books/setting",
-    "POST /api/books/tax-invoice/confirm",
-    "POST /api/books/terms",
-    "POST /api/books/write-off",
-    "POST /api/books/year/:fy/close",
-    "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/:chit_id/proposals",
-    "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
-    "POST /api/chits/send",
-    "POST /api/entities/register",
-    "POST /api/forms/:key/issue",
-    "POST /api/forms/:key/resolve",
-    "POST /api/governance/compliance",
-    "POST /api/governance/supplier-acceptance",
-    "POST /api/governance/verify",
-    "POST /api/invoice/build",
-    "POST /api/network-design/build",
-    "POST /api/tax/compute",
-    "PUT /api/governance/country-setup"
-   ],
-   "mark": "defence",
-   "mark_test": "tests/country-setup.test.cjs"
-  },
-  {
-   "code": "NO_DEVICE",
-   "status": "400",
-   "title": "No device",
-   "shopkeeper": "This device did not say who it is.",
-   "hint": "Sign in again.",
-   "owner_area": "person-session",
-   "since": "2026-10-22",
-   "raised_by": [
-    "GET /api/signin/provider/:key/start",
-    "POST /api/catalogue/:bridge_id/login/verify",
-    "POST /api/catalogue/:bridge_id/order/confirm",
-    "POST /api/signin/provider/choose",
-    "POST /api/signin/provider/handoff",
-    "POST /api/signin/provider/link/start",
-    "POST /api/signin/renew",
-    "POST /api/signin/verify"
-   ]
-  },
-  {
-   "code": "NO_KEY",
-   "status": "401",
-   "title": "No key sent",
-   "shopkeeper": "No key was sent.",
-   "hint": "Send the connector key in the X-Bridge-Key header.",
-   "owner_area": "connectors",
-   "since": "2026-10-22",
-   "raised_by": [
-    "POST /api/connectors/erp-ingest",
-    "POST /api/connectors/ingest"
-   ]
-  },
-  {
-   "code": "NO_LINES",
-   "status": "400",
-   "title": "No lines sent",
-   "shopkeeper": "Send at least one line.",
-   "hint": "Add a line and send again.",
-   "owner_area": "tax",
+   "owner_area": "crm",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/pricing/price",
-    "POST /api/tax/compute",
-    "POST /api/tax/rate"
+    "POST /api/crm/groups"
    ]
   },
   {
-   "code": "NO_MATCHING_PRODUCTS",
-   "status": "404",
-   "title": "No matching products",
-   "shopkeeper": "None of those products is sold in this network.",
-   "hint": "Go back to the store and choose again.",
-   "owner_area": "catalogue",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/catalogue/network-store/:networkId/order"
-   ]
-  },
-  {
-   "code": "NO_MONEY",
-   "status": "422",
-   "title": "No money set",
-   "shopkeeper": "This shop has not said which money its books are kept in.",
-   "hint": "Set the money in Country setup.",
-   "fix": {
-    "link": "/settings.html#/country",
-    "label": "Finish the setup"
-   },
-   "owner_area": "catalogue-view",
-   "since": "2026-10-22",
-   "raised_by": [
-    "DELETE /api/books/recurring/:id",
-    "GET /api/books-actions",
-    "GET /api/books-actions/:id",
-    "GET /api/books/accounts",
-    "GET /api/books/assets",
-    "GET /api/books/assets/:id/missed-years",
-    "GET /api/books/attention",
-    "GET /api/books/backfill",
-    "GET /api/books/bank/answers",
-    "GET /api/books/bank/log",
-    "GET /api/books/bank/rail",
-    "GET /api/books/bank/rules",
-    "GET /api/books/bank/statement-files",
-    "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bs",
-    "GET /api/books/cashflow",
-    "GET /api/books/cheques",
-    "GET /api/books/compare",
-    "GET /api/books/compare/:id",
-    "GET /api/books/compare/:id/csv",
-    "GET /api/books/daybook",
-    "GET /api/books/depreciation/schedule",
-    "GET /api/books/dues",
-    "GET /api/books/dues/ids",
-    "GET /api/books/events",
-    "GET /api/books/evidence/:id",
-    "GET /api/books/fx-rates",
-    "GET /api/books/fx-revalue",
-    "GET /api/books/gst/lodged",
-    "GET /api/books/health",
-    "GET /api/books/ledger/:account",
-    "GET /api/books/loans",
-    "GET /api/books/move-in/imports",
-    "GET /api/books/opening",
-    "GET /api/books/opening/years",
-    "GET /api/books/overview",
-    "GET /api/books/packs",
-    "GET /api/books/packs/:id",
-    "GET /api/books/packs/:id/file",
-    "GET /api/books/party/:id/bills",
-    "GET /api/books/party/:id/statement",
-    "GET /api/books/payments/:id/advice",
-    "GET /api/books/periods",
-    "GET /api/books/pl",
-    "GET /api/books/recurring",
-    "GET /api/books/returns",
-    "GET /api/books/status",
-    "GET /api/books/suspense/items",
-    "GET /api/books/terms",
-    "GET /api/books/todo",
-    "GET /api/books/trial-balance",
-    "GET /api/books/year/:fy/status",
-    "GET /api/products/lists",
-    "GET /api/till/summary",
-    "PATCH /api/books/payments/:id",
-    "PATCH /api/books/recurring/:id",
-    "POST /api/books-actions",
-    "POST /api/books-actions/:id/accept",
-    "POST /api/books-actions/:id/return",
-    "POST /api/books-actions/:id/review",
-    "POST /api/books/accounts",
-    "POST /api/books/accounts/:id/reclass",
-    "POST /api/books/accruals",
-    "POST /api/books/accruals/:ref/reverse",
-    "POST /api/books/assets",
-    "POST /api/books/assets/:id/dispose",
-    "POST /api/books/assets/:id/method",
-    "POST /api/books/assets/:id/missed-years",
-    "POST /api/books/backfill",
-    "POST /api/books/bank/marks",
-    "POST /api/books/bank/rules",
-    "POST /api/books/bank/statement-files",
-    "POST /api/books/bank/statement-files/:id/count",
-    "POST /api/books/bank/statements",
-    "POST /api/books/bank/statements/:file_id/undo",
-    "POST /api/books/bank/statements/:seq/reopen",
-    "POST /api/books/check",
-    "POST /api/books/cheques/:id/status",
-    "POST /api/books/closing-stock",
-    "POST /api/books/compare/preflight",
-    "POST /api/books/compare/snapshots",
-    "POST /api/books/contra",
-    "POST /api/books/depreciation/run",
-    "POST /api/books/enable",
-    "POST /api/books/entries",
-    "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events",
-    "POST /api/books/events/batch",
-    "POST /api/books/evidence",
-    "POST /api/books/fx-rates",
-    "POST /api/books/fx-rates/import",
-    "POST /api/books/fx-revalue",
-    "POST /api/books/gst/close",
-    "POST /api/books/gst/pay",
-    "POST /api/books/loans",
-    "POST /api/books/loans/:ref/emi",
-    "POST /api/books/money-check/resolve",
-    "POST /api/books/move-in/import",
-    "POST /api/books/move-in/preflight",
-    "POST /api/books/move-in/preview",
-    "POST /api/books/opening",
-    "POST /api/books/opening/preview",
-    "POST /api/books/opening/replace",
-    "POST /api/books/outbox/retry",
-    "POST /api/books/packs",
-    "POST /api/books/packs/:id/ack",
-    "POST /api/books/parties/:id/dispute",
-    "POST /api/books/payments",
-    "POST /api/books/payments/:id/confirm",
-    "POST /api/books/payments/:id/propose",
-    "POST /api/books/payments/preview",
-    "POST /api/books/periods/:fy/:p/:act",
-    "POST /api/books/periods/:fy/:p/reopen",
-    "POST /api/books/preview",
-    "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post",
-    "POST /api/books/recurring/:id/skip",
-    "POST /api/books/setting",
-    "POST /api/books/tax-invoice/confirm",
-    "POST /api/books/terms",
-    "POST /api/books/write-off",
-    "POST /api/books/year/:fy/close",
-    "POST /api/books/year/:fy/reopen",
-    "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
-    "POST /api/till/price",
-    "PUT /api/governance/country-setup"
-   ],
-   "mark": "defence",
-   "mark_test": "tests/error-raise-proof.test.cjs"
-  },
-  {
-   "code": "NO_NETWORK_KEY",
-   "status": "500",
-   "title": "No network key here",
-   "shopkeeper": "This installation holds no network root key, so it cannot sign for the network.",
-   "hint": "Set CB_NETWORK_ROOT_KEY on the master installation.",
-   "owner_area": "platform",
-   "since": "2026-10-25",
-   "raised_by": [
-    "POST /api/ctp/query"
-   ]
-  },
-  {
-   "code": "NO_OPERATOR",
-   "status": "409",
-   "title": "Network has no operator",
-   "shopkeeper": "This network has nobody to take the order just now.",
-   "hint": "Tell the store; try again later.",
-   "owner_area": "catalogue",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/catalogue/network-store/:networkId/order"
-   ]
-  },
-  {
-   "code": "NO_PHONE",
-   "status": "varies",
-   "title": "No phone",
-   "shopkeeper": "This person has no phone number, so no offer was sent.",
-   "hint": "Add a phone number to their card.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Add a phone number"
-   },
-   "owner_area": "crm-groups",
-   "since": "2026-10-22",
-   "raised_by": [
-    "GET /api/channels/outbound",
-    "POST /api/crm/segments/:key/send"
-   ],
-   "mark": "not-an-error"
-  },
-  {
-   "code": "NO_PIN",
-   "status": "409",
-   "title": "No lock PIN yet",
-   "shopkeeper": "There is no lock PIN yet. Set one in Settings, Security.",
-   "hint": "Set a lock PIN in Settings, Security.",
-   "owner_area": "screen-lock",
-   "since": "2026-12-11",
-   "raised_by": [
-    "POST /api/session/pin/remove",
-    "POST /api/session/unlock",
-    "PUT /api/session/pin"
-   ]
-  },
-  {
-   "code": "NO_PIN_SET",
+   "code": "NOTHING_TO_UPDATE",
    "status": "400",
-   "title": "No PIN set",
-   "shopkeeper": "No PIN is set yet.",
-   "hint": "Set your PIN when you sign in.",
+   "title": "Nothing to update",
+   "shopkeeper": "Nothing was sent to change.",
+   "hint": "Fill in at least one field.",
    "owner_area": "actors",
    "since": "2026-10-23",
    "raised_by": [
@@ -15226,155 +15640,51 @@
    ]
   },
   {
-   "code": "NO_PLATFORM_ROOT",
-   "status": "404",
-   "title": "No platform operator",
-   "shopkeeper": "This installation has no platform operator set up.",
-   "hint": "Only the platform operator can use this.",
-   "owner_area": "platformroot",
-   "since": "2026-10-22",
+   "code": "NOTIF_DISMISS_NOT_MIGRATED",
+   "status": "503",
+   "title": "Activity clearing update pending",
+   "shopkeeper": "The Activity clear-out arrives after the next update. Activity stays as it is.",
+   "hint": "Try again after the next update.",
+   "owner_area": "notifications",
+   "since": "2026-11-07",
    "raised_by": [
-    "GET /api/entities/me",
-    "GET /api/entities/populations",
-    "GET /api/events/stats",
-    "PATCH /api/entities/me/prefs/:kind",
-    "POST /api/entities/populations",
-    "POST /api/integrations/profile",
-    "POST /api/till/shop",
-    "PUT /api/entities/populations/:code/desk",
-    "PUT /api/governance/profile/vault"
+    "GET /api/notifications"
    ]
   },
   {
-   "code": "NO_PRICE",
-   "status": "422",
-   "title": "No price for a line",
-   "shopkeeper": "A line has no price on the shelf and none was sent.",
-   "hint": "Set its price on the shelf, or send one.",
-   "owner_area": "tax",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/invoice/build",
-    "POST /api/tax/compute"
-   ]
-  },
-  {
-   "code": "NO_ROWS",
+   "code": "NOTIF_NOTHING_TO_CLEAR",
    "status": "400",
-   "title": "No rows",
-   "shopkeeper": "There are no rows to import.",
-   "hint": "Choose a file with at least one lead.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Choose a file with a lead"
-   },
-   "owner_area": "crm",
+   "title": "Nothing to clear",
+   "shopkeeper": "There is nothing chosen to clear.",
+   "hint": "Pick an item to clear, or choose clear all.",
+   "owner_area": "notifications",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/crm/leads/import"
+    "GET /api/notifications"
    ]
   },
   {
-   "code": "NO_SENDS",
+   "code": "NOTIF_SEEN_NOT_MIGRATED",
+   "status": "503",
+   "title": "Unread count update pending",
+   "shopkeeper": "The notification badge reset arrives after the next update. The badge stays as it is.",
+   "hint": "Try again after the next update.",
+   "owner_area": "notifications",
+   "since": "2026-11-07",
+   "raised_by": [
+    "GET /api/notifications"
+   ]
+  },
+  {
+   "code": "NOTIF_SEEN_UNREAD",
    "status": "varies",
-   "title": "No sends",
-   "shopkeeper": "No offer has been sent yet.",
-   "hint": "Send one from Groups.",
-   "owner_area": "marketing-results",
-   "since": "2026-10-22",
+   "title": "Unread count unavailable",
+   "shopkeeper": "The unread count could not be read just now, so every item is shown as new.",
+   "hint": "Open the bell again in a moment.",
+   "owner_area": "notifications",
+   "since": "2026-11-16",
    "raised_by": [
-    "GET /api/marketing/came-back"
-   ]
-  },
-  {
-   "code": "NO_SHOP",
-   "status": "403",
-   "title": "Not tied to a shop",
-   "shopkeeper": "This sign-in is not tied to a shop, so there is nothing to show or change.",
-   "hint": "Sign in again at the shop's page.",
-   "owner_area": "privacy",
-   "since": "2026-10-24",
-   "raised_by": [
-    "GET /api/privacy/me",
-    "POST /api/privacy/me/consent",
-    "POST /api/privacy/me/requests"
-   ]
-  },
-  {
-   "code": "NO_SHOP_COPY",
-   "status": "varies",
-   "title": "No shop copy",
-   "shopkeeper": "This counter has no copy of your products and prices yet.",
-   "hint": "Tap Read the shop.",
-   "owner_area": "verdict",
-   "since": "2026-10-22",
-   "raised_by": []
-  },
-  {
-   "code": "NO_STREAM_NAMED",
-   "status": "400",
-   "title": "No stream named",
-   "shopkeeper": "Pick at least one stream to hand over.",
-   "hint": "Choose who carries products, stock or orders, then save.",
-   "owner_area": "integrations",
-   "since": "2026-10-23",
-   "raised_by": [
-    "PUT /api/integrations/streams"
-   ]
-  },
-  {
-   "code": "NO_SUCH_NETWORK",
-   "status": "400/404",
-   "title": "No such network",
-   "shopkeeper": "There is no network store by that name.",
-   "hint": "Check the link you were given.",
-   "owner_area": "catalogue",
-   "since": "2026-10-22",
-   "raised_by": [
-    "GET /api/catalogue/network-store/:networkId",
-    "POST /api/catalogue/network-store/:networkId/order"
-   ]
-  },
-  {
-   "code": "NO_TEMPLATE",
-   "status": "varies",
-   "title": "No template",
-   "shopkeeper": "Offers after 24 hours need an approved WhatsApp message.",
-   "hint": "Set one up in Channels.",
-   "owner_area": "marketing-results",
-   "since": "2026-10-22",
-   "raised_by": [
-    "GET /api/channels/outbound",
-    "GET /api/marketing/came-back"
-   ]
-  },
-  {
-   "code": "NO_TEXT",
-   "status": "400",
-   "title": "No message",
-   "shopkeeper": "The message is empty, so nothing was sent.",
-   "hint": "Type the message and send again.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Type the message and send again"
-   },
-   "owner_area": "crm",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/crm/segments/:key/send"
-   ]
-  },
-  {
-   "code": "NO_TOKEN",
-   "status": "varies",
-   "title": "No token",
-   "shopkeeper": "WhatsApp is not connected, so nothing went out.",
-   "hint": "Ask the owner to connect WhatsApp in Channels.",
-   "owner_area": "marketing-results",
-   "since": "2026-10-22",
-   "raised_by": [
-    "GET /api/channels/outbound",
-    "GET /api/marketing/came-back"
+    "GET /api/notifications"
    ]
   },
   {
@@ -15697,9 +16007,22 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ],
    "mark": "not-an-error"
+  },
+  {
+   "code": "OVER_LIMIT",
+   "status": "409",
+   "title": "Over the credit limit",
+   "shopkeeper": "This sale would take the customer past their credit limit.",
+   "hint": "Ask the owner to allow it, or take a payment first.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/chits/send"
+   ]
   },
   {
    "code": "OVERDUE",
@@ -15718,18 +16041,6 @@
     "POST /api/crm/segments/:key/send"
    ],
    "mark": "not-an-error"
-  },
-  {
-   "code": "OVER_LIMIT",
-   "status": "409",
-   "title": "Over the credit limit",
-   "shopkeeper": "This sale would take the customer past their credit limit.",
-   "hint": "Ask the owner to allow it, or take a payment first.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
   },
   {
    "code": "OWNER_ONLY",
@@ -16017,7 +16328,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16043,47 +16355,9 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
-  },
-  {
-   "code": "PAYMENT_ABOVE_QUOTE",
-   "status": "422",
-   "title": "DEPRECATED 2026-10-29 (FIN-53): Above the quoted amount",
-   "shopkeeper": "No longer answered: money above what a bill owes is the books' one question (409 ALREADY_PAID, \"More than is owed\"), confirmed once as an advance.",
-   "hint": "Nothing to do; an old client reading this code should ask the 409's warnings instead.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": []
-  },
-  {
-   "code": "PAYMENT_TENDER_ON_BILL",
-   "status": "422",
-   "title": "The tender is on the bill",
-   "shopkeeper": "This bill carries its own payment, so it cannot be marked paid here.",
-   "hint": "Record money received later at the counter, against the bill.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
-    "POST /api/chits/:chit_id/payment"
-   ]
-  },
-  {
-   "code": "PAYROLL_SUITE_OFF",
-   "status": "409",
-   "title": "Payroll is switched off",
-   "shopkeeper": "Payroll and leave are switched off for this shop.",
-   "hint": "Ask the owner to switch it on when it is offered.",
-   "fix": {
-    "none": true,
-    "label": "Try again later"
-   },
-   "owner_area": "people",
-   "since": "2026-12-23",
-   "raised_by": [],
-   "mark": "tested",
-   "mark_test": "tests/api-problem-small.test.cjs"
   },
   {
    "code": "PAY_CALC_BEFORE_START",
@@ -16098,7 +16372,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
@@ -16116,7 +16391,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16132,7 +16408,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
@@ -16150,7 +16427,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc-attendance.test.cjs"
@@ -16168,7 +16446,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc-attendance.test.cjs"
@@ -16186,7 +16465,9 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "GET /api/people/payroll/ytd",
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16202,7 +16483,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
@@ -16220,7 +16502,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc-route.test.cjs"
@@ -16238,7 +16521,9 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "GET /api/people/payroll/ytd",
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16254,7 +16539,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16270,7 +16556,8 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
-    "POST /api/people/pay-calc"
+    "POST /api/people/pay-calc",
+    "POST /api/people/pay-run"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-calc.test.cjs"
@@ -16308,7 +16595,9 @@
    "raised_by": [
     "GET /api/people/:id/pay",
     "GET /api/people/pay-items",
+    "GET /api/people/payroll/ytd",
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "PUT /api/people/:id/pay",
     "PUT /api/people/pay-items/:key"
    ]
@@ -16327,8 +16616,41 @@
    "since": "2026-12-22",
    "raised_by": [
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "PUT /api/people/:id/pay",
     "PUT /api/people/pay-items/:key"
+   ]
+  },
+  {
+   "code": "PAY_RUN_CHANGED",
+   "status": "409",
+   "title": "Pay changed",
+   "shopkeeper": "The pay changed since you worked this run out (a rate, an hours week or the people). Nothing was posted. Work the run out again and check the new figures.",
+   "hint": "Work the run out again, then post it.",
+   "fix": {
+    "none": true,
+    "label": "Work it out again"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
+   "code": "PAY_RUN_NOT_WORKED",
+   "status": "409",
+   "title": "Pay not worked out",
+   "shopkeeper": "One or more people could not have their pay worked out, so nothing was posted. Work the run out again and fix the lines that say why.",
+   "hint": "Fix the lines that say why, then work the run out again.",
+   "fix": {
+    "none": true,
+    "label": "Work it out again"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16345,10 +16667,53 @@
    "since": "2026-12-22",
    "raised_by": [
     "POST /api/people/pay-calc",
+    "POST /api/people/pay-run",
     "PUT /api/people/:id/pay"
    ],
    "mark": "tested",
    "mark_test": "tests/pay-details.test.cjs"
+  },
+  {
+   "code": "PAYMENT_ABOVE_QUOTE",
+   "status": "422",
+   "title": "DEPRECATED 2026-10-29 (FIN-53): Above the quoted amount",
+   "shopkeeper": "No longer answered: money above what a bill owes is the books' one question (409 ALREADY_PAID, \"More than is owed\"), confirmed once as an advance.",
+   "hint": "Nothing to do; an old client reading this code should ask the 409's warnings instead.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": []
+  },
+  {
+   "code": "PAYMENT_TENDER_ON_BILL",
+   "status": "422",
+   "title": "The tender is on the bill",
+   "shopkeeper": "This bill carries its own payment, so it cannot be marked paid here.",
+   "hint": "Record money received later at the counter, against the bill.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": [
+    "DELETE /api/chits/:chit_id/payment",
+    "POST /api/chits/:chit_id/payment"
+   ]
+  },
+  {
+   "code": "PAYROLL_SUITE_OFF",
+   "status": "409",
+   "title": "Payroll is switched off",
+   "shopkeeper": "Payroll is switched off for this shop. Nothing was read.",
+   "hint": "Ask the owner to switch it on when it is offered.",
+   "fix": {
+    "none": true,
+    "label": "Try again later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [
+    "GET /api/people/payroll/ytd",
+    "POST /api/people/pay-run"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
   },
   {
    "code": "PENETRATION_STORE_MISSING",
@@ -16497,7 +16862,8 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment"
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16536,7 +16902,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/gst/close",
-    "POST /api/books/periods/:fy/:p/:act"
+    "POST /api/books/periods/:fy/:p/:act",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16561,7 +16928,8 @@
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
-    "POST /api/books/year/:fy/close"
+    "POST /api/books/year/:fy/close",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -16877,7 +17245,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -17150,11 +17519,11 @@
    ]
   },
   {
-   "code": "PRODUCT_NOT_READY",
-   "status": "503",
-   "title": "Not set up on this system yet",
-   "shopkeeper": "This is not set up on this system yet.",
-   "hint": "Try again later. If it stays, tell us.",
+   "code": "PRODUCT_NO_DEFINITION",
+   "status": "500",
+   "title": "No catalogue definition",
+   "shopkeeper": "Your catalogue has no definition to add columns to.",
+   "hint": "Set up the catalogue first, then try again.",
    "owner_area": "products",
    "since": "2026-10-23",
    "raised_by": [
@@ -17167,11 +17536,11 @@
    ]
   },
   {
-   "code": "PRODUCT_NO_DEFINITION",
-   "status": "500",
-   "title": "No catalogue definition",
-   "shopkeeper": "Your catalogue has no definition to add columns to.",
-   "hint": "Set up the catalogue first, then try again.",
+   "code": "PRODUCT_NOT_READY",
+   "status": "503",
+   "title": "Not set up on this system yet",
+   "shopkeeper": "This is not set up on this system yet.",
+   "hint": "Try again later. If it stays, tell us.",
    "owner_area": "products",
    "since": "2026-10-23",
    "raised_by": [
@@ -17285,6 +17654,19 @@
    ]
   },
   {
+   "code": "PROPOSAL_NO_COUNTERPARTY",
+   "status": "409",
+   "title": "Nobody to propose to",
+   "shopkeeper": "This chit has no other party, so there is nothing to propose.",
+   "hint": "Change it directly.",
+   "owner_area": "rail",
+   "since": "2026-10-25",
+   "raised_by": [
+    "POST /api/chits/:chit_id/proposals",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/counter"
+   ]
+  },
+  {
    "code": "PROPOSAL_NOT_FOUND",
    "status": "404",
    "title": "No such proposal",
@@ -17330,19 +17712,6 @@
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
     "POST /api/ctp/deliver"
-   ]
-  },
-  {
-   "code": "PROPOSAL_NO_COUNTERPARTY",
-   "status": "409",
-   "title": "Nobody to propose to",
-   "shopkeeper": "This chit has no other party, so there is nothing to propose.",
-   "hint": "Change it directly.",
-   "owner_area": "rail",
-   "since": "2026-10-25",
-   "raised_by": [
-    "POST /api/chits/:chit_id/proposals",
-    "POST /api/chits/:chit_id/proposals/:proposal_id/counter"
    ]
   },
   {
@@ -17538,6 +17907,16 @@
    "raised_by": []
   },
   {
+   "code": "reason_required",
+   "status": "400",
+   "title": "A reason is needed to reject",
+   "shopkeeper": "Say why you are rejecting this bill.",
+   "hint": "Write the reason and try again.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": []
+  },
+  {
    "code": "REAUTH_FAILED",
    "status": "401",
    "title": "Could not confirm it is you",
@@ -17681,7 +18060,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -17707,7 +18087,35 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
+   "code": "REFUND_SALE_CREDITED",
+   "status": "422",
+   "title": "Sale already credited",
+   "shopkeeper": "The sale already has a credit note, so a bank refund would return the same revenue and tax twice.",
+   "hint": "Pay the customer back with a payment against the credit, not a second return.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Use a payment"
+   },
+   "owner_area": "books",
+   "since": "2026-12-23",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -17733,18 +18141,6 @@
    "raised_by": []
   },
   {
-   "code": "REGION_STORE_MISSING",
-   "status": "503",
-   "title": "Regions not ready",
-   "shopkeeper": "Regional scatter arrives after the next update. No regional figures are shown meanwhile.",
-   "hint": "Try again after the next update.",
-   "owner_area": "assist",
-   "since": "2026-11-07",
-   "raised_by": [
-    "PUT /api/assist/catalogue-source"
-   ]
-  },
-  {
    "code": "REG_KIND_NOT_OFFERED",
    "status": "400",
    "title": "Registration kind not offered",
@@ -17757,6 +18153,18 @@
     "POST /api/integrations/heartbeat",
     "PUT /api/folders/inventory/:code",
     "PUT /api/integrations/streams"
+   ]
+  },
+  {
+   "code": "REGION_STORE_MISSING",
+   "status": "503",
+   "title": "Regions not ready",
+   "shopkeeper": "Regional scatter arrives after the next update. No regional figures are shown meanwhile.",
+   "hint": "Try again after the next update.",
+   "owner_area": "assist",
+   "since": "2026-11-07",
+   "raised_by": [
+    "PUT /api/assist/catalogue-source"
    ]
   },
   {
@@ -17810,11 +18218,11 @@
    ]
   },
   {
-   "code": "REL_NOTHING_TO_UPDATE",
-   "status": "400",
-   "title": "Nothing to change",
-   "shopkeeper": "You sent nothing to change.",
-   "hint": "Send at least one field to change.",
+   "code": "REL_NO_BUSINESS",
+   "status": "404",
+   "title": "No such business",
+   "shopkeeper": "We could not find a business with that User ID, bridge ID or email.",
+   "hint": "Check what you typed, or add them by name instead.",
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
@@ -17846,11 +18254,11 @@
    ]
   },
   {
-   "code": "REL_NO_BUSINESS",
-   "status": "404",
-   "title": "No such business",
-   "shopkeeper": "We could not find a business with that User ID, bridge ID or email.",
-   "hint": "Check what you typed, or add them by name instead.",
+   "code": "REL_NOTHING_TO_UPDATE",
+   "status": "400",
+   "title": "Nothing to change",
+   "shopkeeper": "You sent nothing to change.",
+   "hint": "Send at least one field to change.",
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
@@ -18255,7 +18663,8 @@
     "POST /api/books/gst/pay",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ],
    "mark": "not-an-error"
   },
@@ -18300,7 +18709,8 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/setting",
     "POST /api/books/year/:fy/close",
-    "POST /api/books/year/:fy/reopen"
+    "POST /api/books/year/:fy/reopen",
+    "POST /api/people/pay-run"
    ],
    "mark": "defence",
    "mark_test": "tests/nz-return-period-w48.test.cjs"
@@ -18346,7 +18756,8 @@
     "POST /api/books/recurring/:id/post",
     "POST /api/books/setting",
     "POST /api/books/year/:fy/close",
-    "POST /api/books/year/:fy/reopen"
+    "POST /api/books/year/:fy/reopen",
+    "POST /api/people/pay-run"
    ],
    "mark": "defence",
    "mark_test": "tests/nz-return-period-w48.test.cjs"
@@ -18499,7 +18910,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -18928,63 +19340,6 @@
    "raised_by": []
   },
   {
-   "code": "SIGNIN_PROVIDER_NOT_ACCEPTED",
-   "status": "403",
-   "title": "Sign-in method not accepted",
-   "shopkeeper": "This business does not accept that way to sign in. Use your mobile number or e-mail and the code we send you.",
-   "hint": "Use your code.",
-   "owner_area": "auth",
-   "since": "2026-11-22",
-   "raised_by": [
-    "GET /api/signin/provider/:key/callback",
-    "GET /api/signin/provider/links",
-    "POST /api/signin/provider/choose",
-    "POST /api/signin/provider/connect",
-    "POST /api/signin/provider/handoff",
-    "POST /api/signin/provider/link/finish",
-    "POST /api/signin/provider/link/start"
-   ]
-  },
-  {
-   "code": "SIGNIN_REFUSED",
-   "status": "400",
-   "title": "Sign-in refused",
-   "shopkeeper": "That sign-in didn't work. Check the details and try again.",
-   "hint": "Check the details and try again.",
-   "owner_area": "signin",
-   "since": "2026-10-22",
-   "raised_by": [
-    "GET /api/signin/provider/:key/callback",
-    "POST /api/catalogue/:bridge_id/login/verify",
-    "POST /api/catalogue/:bridge_id/order/confirm",
-    "POST /api/catalogue/:bridge_id/support",
-    "POST /api/signin/provider/choose",
-    "POST /api/signin/provider/connect",
-    "POST /api/signin/provider/handoff",
-    "POST /api/signin/provider/link/finish",
-    "POST /api/signin/verify"
-   ]
-  },
-  {
-   "code": "SIGNIN_UNAVAILABLE",
-   "status": "503",
-   "title": "Sign-in could not finish",
-   "shopkeeper": "Sign-in could not finish. Start again from the sign-in page.",
-   "hint": "Try again in a moment.",
-   "owner_area": "auth",
-   "since": "2026-11-22",
-   "raised_by": [
-    "DELETE /api/signin/provider/links/:link_id",
-    "GET /api/signin/provider/:key/callback",
-    "GET /api/signin/provider/links",
-    "POST /api/signin/provider/choose",
-    "POST /api/signin/provider/connect",
-    "POST /api/signin/provider/handoff",
-    "POST /api/signin/provider/link/finish",
-    "POST /api/signin/provider/link/start"
-   ]
-  },
-  {
    "code": "SIGN_IN",
    "status": "403",
    "title": "Sign in",
@@ -19136,6 +19491,63 @@
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
     "POST /api/marks/query"
+   ]
+  },
+  {
+   "code": "SIGNIN_PROVIDER_NOT_ACCEPTED",
+   "status": "403",
+   "title": "Sign-in method not accepted",
+   "shopkeeper": "This business does not accept that way to sign in. Use your mobile number or e-mail and the code we send you.",
+   "hint": "Use your code.",
+   "owner_area": "auth",
+   "since": "2026-11-22",
+   "raised_by": [
+    "GET /api/signin/provider/:key/callback",
+    "GET /api/signin/provider/links",
+    "POST /api/signin/provider/choose",
+    "POST /api/signin/provider/connect",
+    "POST /api/signin/provider/handoff",
+    "POST /api/signin/provider/link/finish",
+    "POST /api/signin/provider/link/start"
+   ]
+  },
+  {
+   "code": "SIGNIN_REFUSED",
+   "status": "400",
+   "title": "Sign-in refused",
+   "shopkeeper": "That sign-in didn't work. Check the details and try again.",
+   "hint": "Check the details and try again.",
+   "owner_area": "signin",
+   "since": "2026-10-22",
+   "raised_by": [
+    "GET /api/signin/provider/:key/callback",
+    "POST /api/catalogue/:bridge_id/login/verify",
+    "POST /api/catalogue/:bridge_id/order/confirm",
+    "POST /api/catalogue/:bridge_id/support",
+    "POST /api/signin/provider/choose",
+    "POST /api/signin/provider/connect",
+    "POST /api/signin/provider/handoff",
+    "POST /api/signin/provider/link/finish",
+    "POST /api/signin/verify"
+   ]
+  },
+  {
+   "code": "SIGNIN_UNAVAILABLE",
+   "status": "503",
+   "title": "Sign-in could not finish",
+   "shopkeeper": "Sign-in could not finish. Start again from the sign-in page.",
+   "hint": "Try again in a moment.",
+   "owner_area": "auth",
+   "since": "2026-11-22",
+   "raised_by": [
+    "DELETE /api/signin/provider/links/:link_id",
+    "GET /api/signin/provider/:key/callback",
+    "GET /api/signin/provider/links",
+    "POST /api/signin/provider/choose",
+    "POST /api/signin/provider/connect",
+    "POST /api/signin/provider/handoff",
+    "POST /api/signin/provider/link/finish",
+    "POST /api/signin/provider/link/start"
    ]
   },
   {
@@ -19324,7 +19736,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/preview",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -19344,27 +19757,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/preview",
-    "POST /api/books/recurring/:id/post"
-   ]
-  },
-  {
-   "code": "STAFF_PAYMENT_NOTHING_OWED",
-   "status": "409",
-   "title": "Nothing owed",
-   "shopkeeper": "No wages or super are owed on that day, so nothing was posted.",
-   "hint": "Check the pay run and the date.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Check the date"
-   },
-   "owner_area": "people",
-   "since": "2026-12-21",
-   "raised_by": [
-    "POST /api/books/check",
-    "POST /api/books/events",
-    "POST /api/books/events/batch",
-    "POST /api/books/preview",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -19384,7 +19778,29 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/preview",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
+   "code": "STAFF_PAYMENT_NOTHING_OWED",
+   "status": "409",
+   "title": "Nothing owed",
+   "shopkeeper": "No wages or super are owed on that day, so nothing was posted.",
+   "hint": "Check the pay run and the date.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Check the date"
+   },
+   "owner_area": "people",
+   "since": "2026-12-21",
+   "raised_by": [
+    "POST /api/books/check",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -19470,7 +19886,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -19531,6 +19948,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -19650,6 +20068,36 @@
    "mark": "api-only"
   },
   {
+   "code": "status_conflict",
+   "status": "409",
+   "title": "Status changed under you",
+   "shopkeeper": "Someone else just changed this chit.",
+   "hint": "Look at it again, then try once more.",
+   "owner_area": "chits",
+   "since": "2026-10-23",
+   "raised_by": []
+  },
+  {
+   "code": "status_from_changed",
+   "status": "409",
+   "title": "Chit moved since you looked",
+   "shopkeeper": "This chit is not in the status you saw. It was not changed.",
+   "hint": "Look at it again, then choose again.",
+   "owner_area": "chits",
+   "since": "2026-11-11",
+   "raised_by": []
+  },
+  {
+   "code": "status_use_unneeded",
+   "status": "400",
+   "title": "Use is said with the acceptance",
+   "shopkeeper": "What the goods are for is only said when you accept the bill.",
+   "hint": "Accept the bill, or leave it out.",
+   "owner_area": "chits",
+   "since": "2026-11-11",
+   "raised_by": []
+  },
+  {
    "code": "STOCK_SHORT",
    "status": "409",
    "title": "Not enough on the shelf",
@@ -19672,18 +20120,6 @@
    "raised_by": []
   },
   {
-   "code": "STORES_NOT_MIGRATED",
-   "status": "503",
-   "title": "Shop list not ready",
-   "shopkeeper": "Stores arrive after the next update. Nothing was changed.",
-   "hint": "Ask your administrator to finish the update.",
-   "owner_area": "capture",
-   "since": "2026-11-07",
-   "raised_by": [
-    "POST /api/capture/stores"
-   ]
-  },
-  {
    "code": "STORE_MISMATCH",
    "status": "409",
    "title": "Another store is open",
@@ -19696,6 +20132,18 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books-actions/:id/return",
     "POST /api/books-actions/:id/review"
+   ]
+  },
+  {
+   "code": "STORES_NOT_MIGRATED",
+   "status": "503",
+   "title": "Shop list not ready",
+   "shopkeeper": "Stores arrive after the next update. Nothing was changed.",
+   "hint": "Ask your administrator to finish the update.",
+   "owner_area": "capture",
+   "since": "2026-11-07",
+   "raised_by": [
+    "POST /api/capture/stores"
    ]
   },
   {
@@ -19867,7 +20315,8 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -20004,7 +20453,8 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment"
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/people/pay-run"
    ],
    "mark": "dead"
   },
@@ -20025,6 +20475,16 @@
     "PUT /api/actors/break",
     "PUT /api/actors/change-pin"
    ]
+  },
+  {
+   "code": "taken_back",
+   "status": "409",
+   "title": "Bill was taken back",
+   "shopkeeper": "This bill was cancelled or rejected after it was booked, so it cannot be reopened.",
+   "hint": "Ask the sender to send it again as a new bill.",
+   "owner_area": "chits",
+   "since": "2026-11-07",
+   "raised_by": []
   },
   {
    "code": "TARGET_ACTOR_NOT_ACTIVE",
@@ -20176,6 +20636,7 @@
     "POST /api/chits/send",
     "POST /api/crm/segments/:key/send",
     "POST /api/integrations/profile",
+    "POST /api/people/pay-run",
     "POST /api/relationships/customers",
     "POST /api/till/shop",
     "PUT /api/governance/country-setup",
@@ -20205,7 +20666,8 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post"
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -20308,6 +20770,7 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/invoice/build",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -20448,16 +20911,6 @@
    ]
   },
   {
-   "code": "TILL_NOT_FOR_SEAT",
-   "status": "403",
-   "title": "Seat keeps the books, not the till",
-   "shopkeeper": "This seat keeps the books and does not ring sales. Ask the owner to add you as counter staff to use the till.",
-   "hint": "Ask the owner to add you as counter staff.",
-   "owner_area": "till",
-   "since": "2026-11-28",
-   "raised_by": []
-  },
-  {
    "code": "TILL_NO_COUNTER",
    "status": "403",
    "title": "Key holds no counter",
@@ -20478,6 +20931,16 @@
    "raised_by": [
     "POST /api/till/rate"
    ]
+  },
+  {
+   "code": "TILL_NOT_FOR_SEAT",
+   "status": "403",
+   "title": "Seat keeps the books, not the till",
+   "shopkeeper": "This seat keeps the books and does not ring sales. Ask the owner to add you as counter staff to use the till.",
+   "hint": "Ask the owner to add you as counter staff.",
+   "owner_area": "till",
+   "since": "2026-11-28",
+   "raised_by": []
   },
   {
    "code": "TILL_RATE_OWNER_ONLY",
@@ -20930,6 +21393,16 @@
    ]
   },
   {
+   "code": "use_refused",
+   "status": "409",
+   "title": "What the goods are for was not saved",
+   "shopkeeper": "What the goods are for could not be saved, so the bill was not accepted.",
+   "hint": "Look at the bill, then try again.",
+   "owner_area": "chits",
+   "since": "2026-11-11",
+   "raised_by": []
+  },
+  {
    "code": "USER_ID_ENTITY_ONLY",
    "status": "403",
    "title": "User ID is the business’s",
@@ -21081,6 +21554,7 @@
     "POST /api/identity/documents/:scheme/verify",
     "POST /api/integrations/profile",
     "POST /api/network-design/reissue",
+    "POST /api/people/pay-run",
     "POST /api/session/pin/remove",
     "POST /api/signin/ask",
     "POST /api/signin/provider/choose",
@@ -21212,25 +21686,6 @@
    "raised_by": []
   },
   {
-   "code": "WORKBOOK_CUT",
-   "status": "413",
-   "title": "Workbook cut",
-   "shopkeeper": "This sheet is bigger than we read, so only part of it was read and nothing was imported.",
-   "hint": "Delete unused columns, or split the sheet, and upload again.",
-   "owner_area": "products",
-   "since": "2026-10-22",
-   "raised_by": [
-    "GET /api/products/lists",
-    "PATCH /api/products/:id",
-    "POST /api/products/bulk-update",
-    "POST /api/products/categories/bulk",
-    "POST /api/products/import",
-    "POST /api/products/import/preflight",
-    "POST /api/products/status/bulk",
-    "PUT /api/products/:id/status"
-   ]
-  },
-  {
    "code": "WORK_BAD_REQUEST",
    "status": "400",
    "title": "Work request not valid",
@@ -21258,6 +21713,25 @@
    "owner_area": "work",
    "since": "2026-10-23",
    "raised_by": []
+  },
+  {
+   "code": "WORKBOOK_CUT",
+   "status": "413",
+   "title": "Workbook cut",
+   "shopkeeper": "This sheet is bigger than we read, so only part of it was read and nothing was imported.",
+   "hint": "Delete unused columns, or split the sheet, and upload again.",
+   "owner_area": "products",
+   "since": "2026-10-22",
+   "raised_by": [
+    "GET /api/products/lists",
+    "PATCH /api/products/:id",
+    "POST /api/products/bulk-update",
+    "POST /api/products/categories/bulk",
+    "POST /api/products/import",
+    "POST /api/products/import/preflight",
+    "POST /api/products/status/bulk",
+    "PUT /api/products/:id/status"
+   ]
   },
   {
    "code": "WRITER_THREW",
@@ -21383,6 +21857,29 @@
    ],
    "mark": "field",
    "mark_test": "tests/error-defence-proofs-1218.test.cjs"
+  },
+  {
+   "code": "YEAR_CLOSE_REFUSED",
+   "status": "422",
+   "title": "Year cannot close yet",
+   "shopkeeper": "The year cannot be closed yet.",
+   "hint": "Read the reasons shown and fix each one.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Fix each reason shown"
+   },
+   "owner_area": "books",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/year/:fy/close",
+    "POST /api/people/pay-run"
+   ]
   },
   {
    "code": "YEAR_CLOSED",
@@ -21518,154 +22015,9 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment"
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/people/pay-run"
    ]
-  },
-  {
-   "code": "YEAR_CLOSE_REFUSED",
-   "status": "422",
-   "title": "Year cannot close yet",
-   "shopkeeper": "The year cannot be closed yet.",
-   "hint": "Read the reasons shown and fix each one.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Fix each reason shown"
-   },
-   "owner_area": "books",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/books-actions",
-    "POST /api/books-actions/:id/accept",
-    "POST /api/books/entries",
-    "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events",
-    "POST /api/books/events/batch",
-    "POST /api/books/year/:fy/close"
-   ]
-  },
-  {
-   "code": "cash_basis_ground_missing",
-   "status": "200",
-   "title": "Cash basis: no ground on file",
-   "shopkeeper": "No cash-basis ground is on file. Pick the ground you rely on and ask your accountant. This is a note, never a block.",
-   "hint": "Pick a ground on the setup question, or ask your accountant.",
-   "owner_area": "accounting",
-   "since": "2026-12-10",
-   "raised_by": [],
-   "mark": "api-only"
-  },
-  {
-   "code": "cash_basis_limit",
-   "status": "200",
-   "title": "Cash basis: sales look over the limit",
-   "shopkeeper": "Your recorded sales look over the limit for the ground you chose. This is a warning, not a refusal, and the limit is unconfirmed.",
-   "hint": "Ask your accountant which ground fits.",
-   "owner_area": "accounting",
-   "since": "2026-12-10",
-   "raised_by": [],
-   "mark": "api-only"
-  },
-  {
-   "code": "co_held_record",
-   "status": "409",
-   "title": "A record both parties hold",
-   "shopkeeper": "This chit is a record both parties hold, so it cannot be deleted.",
-   "hint": "Archive it instead.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": []
-  },
-  {
-   "code": "code_already_used",
-   "status": "409",
-   "title": "Code already used",
-   "shopkeeper": "That code was already used.",
-   "hint": "Use the order that was made the first time.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": [],
-   "mark": "tested",
-   "mark_test": "tests/ord-fix.test.cjs"
-  },
-  {
-   "code": "dispute_open",
-   "status": "409",
-   "title": "A dispute is open",
-   "shopkeeper": "A dispute is open on this chit.",
-   "hint": "Resolve it first.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": []
-  },
-  {
-   "code": "disputes_unknown",
-   "status": "503",
-   "title": "Could not check disputes",
-   "shopkeeper": "Could not check for open disputes.",
-   "hint": "Try again in a moment.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": []
-  },
-  {
-   "code": "reason_required",
-   "status": "400",
-   "title": "A reason is needed to reject",
-   "shopkeeper": "Say why you are rejecting this bill.",
-   "hint": "Write the reason and try again.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": []
-  },
-  {
-   "code": "status_conflict",
-   "status": "409",
-   "title": "Status changed under you",
-   "shopkeeper": "Someone else just changed this chit.",
-   "hint": "Look at it again, then try once more.",
-   "owner_area": "chits",
-   "since": "2026-10-23",
-   "raised_by": []
-  },
-  {
-   "code": "status_from_changed",
-   "status": "409",
-   "title": "Chit moved since you looked",
-   "shopkeeper": "This chit is not in the status you saw. It was not changed.",
-   "hint": "Look at it again, then choose again.",
-   "owner_area": "chits",
-   "since": "2026-11-11",
-   "raised_by": []
-  },
-  {
-   "code": "status_use_unneeded",
-   "status": "400",
-   "title": "Use is said with the acceptance",
-   "shopkeeper": "What the goods are for is only said when you accept the bill.",
-   "hint": "Accept the bill, or leave it out.",
-   "owner_area": "chits",
-   "since": "2026-11-11",
-   "raised_by": []
-  },
-  {
-   "code": "taken_back",
-   "status": "409",
-   "title": "Bill was taken back",
-   "shopkeeper": "This bill was cancelled or rejected after it was booked, so it cannot be reopened.",
-   "hint": "Ask the sender to send it again as a new bill.",
-   "owner_area": "chits",
-   "since": "2026-11-07",
-   "raised_by": []
-  },
-  {
-   "code": "use_refused",
-   "status": "409",
-   "title": "What the goods are for was not saved",
-   "shopkeeper": "What the goods are for could not be saved, so the bill was not accepted.",
-   "hint": "Look at the bill, then try again.",
-   "owner_area": "chits",
-   "since": "2026-11-11",
-   "raised_by": []
   }
  ]
 }

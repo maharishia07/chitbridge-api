@@ -93,7 +93,7 @@ const ATT = '/api/people/attendance';
   });
 
   await kase('AH-05', 'THE HAND FIGURES through approved weeks: Pat = hand case 4, Quinn = hand case 8 (30 h + 6 typed overtime hours), to the cent', async () => {
-    expect(live, 'the register row is not live on this box: set data/pay-door-register.json AU 1.0.17 live on the box by hand, run again, then put it back');
+    expect(live, 'the register row is not live on this box: set the AU row of the LATEST pack (1.0.18) in data/pay-door-register.json live on the box by hand, run again, then put it back');
     for (const day of ['11', '12', '13', '14', '15']) ok(await record(quinnToken, { work_date: '2026-08-' + day, hours: '6' }), 'quinn day ' + day);
     const quinnWeek = ok(await approve({ person_id: quinnId, week_start: '2026-08-10', overtime_minutes: 360, overtime_note: 'Stocktake' }), 'approve quinn').b.week;
     expect(quinnWeek.worked_minutes === 2160 && quinnWeek.overtime_minutes === 360, 'quinn week ' + JSON.stringify(quinnWeek));

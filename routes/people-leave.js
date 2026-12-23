@@ -4,7 +4,7 @@
  * OWNER     cb-people
  * RISK      privacy
  * OWNS      GET /api/people/leave · GET and PUT /types · GET /requests · POST /request · /withdraw · /approve · /decline · /cancel · /adjust
- * FLOW      auth → schema check (lib/leave-contract.js) → the switch (suiteOn) → the seat → the body (lib/leave.js, pure) → the tables → lib/leave-store.js
+ * FLOW      auth → the switch (suiteGate, lib/policy-payroll.js) → schema check (lib/leave-contract.js) → the seat → the body (lib/leave.js, pure) → the tables → lib/leave-store.js
  * CARD      17-people-employees-hr-and-payroll/leave
  * CALLED BY server.js (mounted at /api/people/leave, before /api/people)
  * ⭐ THE SWITCH FIRST: while policy_flags.payroll_suite is off every route answers 409 PAYROLL_SUITE_OFF and nothing about a person is read.
@@ -18,8 +18,7 @@ const noStore = require('../middleware/no-store-signed-in');
 const { problem } = require('../lib/problem');
 const { UUID } = require('../lib/namedentity');
 const pager = require('../lib/page-limit');
-const policy = require('../lib/policy');
-const { suiteOn } = require('../lib/policy-payroll');
+const payPolicy = require('../lib/policy-payroll');
 const details = require('../lib/pay-details');
 const { whoseOf } = require('../lib/attendance');
 const leave = require('../lib/leave');
@@ -29,7 +28,6 @@ const { failed, contract } = require('../lib/leave-contract');
 const PAGE_DEFAULT = 50,
   PAGE_MAX = 200;
 /* a refusal in words: the status is written here (not passed in) so the register reads which statuses a door can answer */
-const switchedOff = () => ({ status: 409, code: 'PAYROLL_SUITE_OFF', detail: leave.WORDS.PAYROLL_SUITE_OFF });
 const notReady = () => ({ status: 409, code: 'LEAVE_UNAVAILABLE', detail: leave.WORDS.LEAVE_UNAVAILABLE });
 const ownerOnly = () => ({ status: 403, code: 'LEAVE_SEAT', detail: leave.WORDS.LEAVE_SEAT });
 const readersOnly = () => ({ status: 403, code: 'LEAVE_SEAT', detail: 'Only the owner and your own bookkeeper can see that.' });
@@ -42,7 +40,8 @@ const noOne = (req, id) => ({ status: 404, code: 'NOT_FOUND', detail: leave.isSe
 const entityOf = (req) => auth.entityOf(req);
 const actorOf = (req) => req.identity.identity_id;
 const seesAll = (req) => details.payDetailsGate(req);
-const isOff = async (req) => !suiteOn(await policy.get(entityOf(req)));
+/** S01's one payroll switch gate; its own database failure is answered as a problem here (the gate hands next(err) on) */
+const suiteGate = (req, res, next) => payPolicy.suiteGate(entityOf)(req, res, (err) => (err ? problem(req, res, failed(err, req)) : next()));
 const idOf = (text) => (typeof text === 'string' && UUID.test(text.toLowerCase()) ? text.toLowerCase() : null);
 const pageOf = (req) => pager.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
 /** one log line: who, whose, the names of what was sent; never the leave type or a note */
@@ -68,14 +67,12 @@ function requestIn(req) {
 
 /** the leave types → { problem } or { types } */
 async function typesWork(req) {
-  if (await isOff(req)) return { problem: switchedOff() };
   if (!(await store.ready())) return { problem: notReady() };
   return { body: { types: await store.types(entityOf(req), actorOf(req)) } };
 }
 
 /** the owner renames, switches or adds a type → { problem } or { type } */
 async function saveTypeWork(req) {
-  if (await isOff(req)) return { problem: switchedOff() };
   if (!leave.mayDecideLeave(req)) return { problem: ownerOnly() };
   if (!leave.isTypeKey(req.params.key)) return { problem: noType() };
   const checked = leave.typeChangeOf(req.body);
@@ -87,7 +84,6 @@ async function saveTypeWork(req) {
 
 /** a person's balances and requests → { problem } or the page */
 async function readWork(req) {
-  if (await isOff(req)) return { problem: switchedOff() };
   const found = whose(req, req.query.person_id);
   if (found.problem) return found;
   if (!(await store.ready())) return { problem: notReady() };
@@ -99,7 +95,6 @@ async function readWork(req) {
 
 /** the requests waiting for a decision (owner and in-house accountant) → { problem } or the page */
 async function waitingWork(req) {
-  if (await isOff(req)) return { problem: switchedOff() };
   if (!seesAll(req)) return { problem: readersOnly() };
   if (!(await store.ready())) return { problem: notReady() };
   const page = pager.pageOut('requests', await store.waiting(entityOf(req), actorOf(req)), pageOf(req));
@@ -109,7 +104,6 @@ async function waitingWork(req) {
 
 /** ask for leave → { problem } or 201 { request } */
 async function askWork(req) {
-  if (await isOff(req)) return { problem: switchedOff() };
   const checked = leave.requestOf(req.body);
   if (checked.refuse) return { problem: badInput(checked.refuse.detail) };
   const found = whose(req, checked.value.person_id);
@@ -124,7 +118,6 @@ async function askWork(req) {
 
 /** take back your own waiting request → { problem } or { request } */
 async function withdrawWork(req) {
-  if (await isOff(req)) return { problem: switchedOff() };
   const named = requestIn(req);
   if (named.problem) return named;
   if (!(await store.ready())) return { problem: notReady() };
@@ -137,7 +130,6 @@ async function withdrawWork(req) {
 
 /** the owner's yes → { problem } or { request, balance_minutes, open_jobs } */
 async function approveWork(req) {
-  if (await isOff(req)) return { problem: switchedOff() };
   if (!leave.mayDecideLeave(req)) return { problem: ownerOnly() };
   const named = requestIn(req);
   if (named.problem) return named;
@@ -153,7 +145,6 @@ async function approveWork(req) {
 
 /** the owner's no, with a reason → { problem } or { request } */
 async function declineWork(req) {
-  if (await isOff(req)) return { problem: switchedOff() };
   if (!leave.mayDecideLeave(req)) return { problem: ownerOnly() };
   const named = requestIn(req);
   if (named.problem) return named;
@@ -168,7 +159,6 @@ async function declineWork(req) {
 
 /** approved leave cancelled, the minutes given back → { problem } or { request, balance_minutes } */
 async function cancelWork(req) {
-  if (await isOff(req)) return { problem: switchedOff() };
   if (!leave.mayDecideLeave(req)) return { problem: ownerOnly() };
   const named = requestIn(req);
   if (named.problem) return named;
@@ -182,7 +172,6 @@ async function cancelWork(req) {
 
 /** an opening balance or a correction, saved once → { problem } or 201 { entry } */
 async function adjustWork(req) {
-  if (await isOff(req)) return { problem: switchedOff() };
   if (!leave.mayDecideLeave(req)) return { problem: ownerOnly() };
   const checked = leave.adjustmentOf(req.body);
   if (checked.refuse) return { problem: badInput(checked.refuse.detail) };
@@ -209,25 +198,25 @@ const cancel = async (req, res) => { try { const done = await cancelWork(req); r
 const adjust = async (req, res) => { try { const done = await adjustWork(req); return done.problem ? problem(req, res, done.problem) : sendDone(res, done); } catch (err) { return problem(req, res, failed(err, req)); } };
 
 // @does GET types in -> the leave types the shop uses -> { types }.
-router.get('/types', auth, noStore, ...contract.checked('GET /types'), types);
+router.get('/types', auth, noStore, suiteGate, ...contract.checked('GET /types'), types);
 // @does PUT types/:key in -> the owner renames, switches or adds a leave type -> { type }.
-router.put('/types/:key', auth, noStore, ...contract.checked('PUT /types/:key'), saveType);
+router.put('/types/:key', auth, noStore, suiteGate, ...contract.checked('PUT /types/:key'), saveType);
 // @does GET in -> a person's balances in minutes and their requests -> { as_of, balances, requests }.
-router.get('/', auth, noStore, ...contract.checked('GET /'), read);
+router.get('/', auth, noStore, suiteGate, ...contract.checked('GET /'), read);
 // @does GET requests in -> the requests waiting for a decision -> { requests }.
-router.get('/requests', auth, noStore, ...contract.checked('GET /requests'), waiting);
+router.get('/requests', auth, noStore, suiteGate, ...contract.checked('GET /requests'), waiting);
 // @does POST request in -> leave asked for, checked, saved as waiting -> { request }.
-router.post('/request', auth, noStore, ...contract.checked('POST /request'), askLeave);
+router.post('/request', auth, noStore, suiteGate, ...contract.checked('POST /request'), askLeave);
 // @does POST withdraw in -> your own waiting request taken back -> { request }.
-router.post('/withdraw', auth, noStore, ...contract.checked('POST /withdraw'), withdraw);
+router.post('/withdraw', auth, noStore, suiteGate, ...contract.checked('POST /withdraw'), withdraw);
 // @does POST approve in -> the owner's yes; the minutes leave the balance -> { request, balance_minutes, open_jobs }.
-router.post('/approve', auth, noStore, ...contract.checked('POST /approve'), approve);
+router.post('/approve', auth, noStore, suiteGate, ...contract.checked('POST /approve'), approve);
 // @does POST decline in -> the owner's no, with a reason -> { request }.
-router.post('/decline', auth, noStore, ...contract.checked('POST /decline'), decline);
+router.post('/decline', auth, noStore, suiteGate, ...contract.checked('POST /decline'), decline);
 // @does POST cancel in -> approved leave cancelled, the minutes given back -> { request, balance_minutes }.
-router.post('/cancel', auth, noStore, ...contract.checked('POST /cancel'), cancel);
+router.post('/cancel', auth, noStore, suiteGate, ...contract.checked('POST /cancel'), cancel);
 // @does POST adjust in -> an opening balance or a correction saved once -> { entry }.
-router.post('/adjust', auth, noStore, ...contract.checked('POST /adjust'), adjust);
+router.post('/adjust', auth, noStore, suiteGate, ...contract.checked('POST /adjust'), adjust);
 
 router.openapi = { paths: contract.pathsOf(), schemas: {} }; // S9: the routes (lib/leave-contract.js)
 module.exports = router;

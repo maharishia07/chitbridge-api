@@ -85646,17 +85646,49 @@
     }
    ]
   },
-  "GET /api/people/leave": {
+  "GET /api/people/payroll/ytd": {
    "answers": [
     {
      "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
      "status": 409,
      "body_keys": {
       "type": "https://chitbridge.com/problems/payroll_suite_off",
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -85669,7 +85701,407 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "ytd-no-day",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    },
+    {
+     "scenario": "ytd-bad-day",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/pay-run": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "pay-run-period-backwards",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "The pay period ends before it starts.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "The pay period ends before it starts.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    },
+    {
+     "scenario": "pay-run-malformed-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "pay-run-no-period",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "period_from",
+      "errors": [
+       {
+        "field": "period_from",
+        "code": "MISSING_FIELD",
+        "detail": "period_from is needed."
+       },
+       {
+        "field": "period_to",
+        "code": "MISSING_FIELD",
+        "detail": "period_to is needed."
+       },
+       {
+        "field": "basis",
+        "code": "MISSING_FIELD",
+        "detail": "basis is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "period_from",
+      "errors": [
+       {
+        "field": "period_from",
+        "code": "MISSING_FIELD",
+        "detail": "period_from is needed."
+       },
+       {
+        "field": "period_to",
+        "code": "MISSING_FIELD",
+        "detail": "period_to is needed."
+       },
+       {
+        "field": "basis",
+        "code": "MISSING_FIELD",
+        "detail": "basis is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "pay-run-extra-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "gross is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "gross",
+      "errors": [
+       {
+        "field": "gross",
+        "code": "UNKNOWN_FIELD",
+        "detail": "gross is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "gross is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "gross",
+      "errors": [
+       {
+        "field": "gross",
+        "code": "UNKNOWN_FIELD",
+        "detail": "gross is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    }
+   ]
+  },
+  "GET /api/people/leave": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -85720,7 +86152,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -85733,7 +86165,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -85750,7 +86182,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -85763,7 +86195,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -85948,7 +86380,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -85961,7 +86393,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86012,7 +86444,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86025,7 +86457,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86042,7 +86474,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86055,7 +86487,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86210,7 +86642,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86223,7 +86655,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86274,7 +86706,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86287,7 +86719,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86304,7 +86736,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86317,7 +86749,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86394,7 +86826,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86407,7 +86839,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86458,7 +86890,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86471,7 +86903,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86488,7 +86920,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86501,7 +86933,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86782,7 +87214,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86795,7 +87227,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86846,7 +87278,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86859,7 +87291,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86876,7 +87308,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -86889,7 +87321,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87170,7 +87602,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87183,7 +87615,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87234,7 +87666,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87247,7 +87679,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87264,7 +87696,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87277,7 +87709,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87536,7 +87968,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87549,7 +87981,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87600,7 +88032,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87613,7 +88045,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87630,7 +88062,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87643,7 +88075,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87858,7 +88290,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87871,7 +88303,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87922,7 +88354,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87935,7 +88367,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87952,7 +88384,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -87965,7 +88397,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88240,7 +88672,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88253,7 +88685,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88304,7 +88736,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88317,7 +88749,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88334,7 +88766,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88347,7 +88779,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88552,7 +88984,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88565,7 +88997,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88582,7 +89014,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88595,7 +89027,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88646,7 +89078,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88659,7 +89091,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88676,7 +89108,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
@@ -88689,7 +89121,7 @@
       "title": "Payroll is switched off",
       "status": 409,
       "code": "PAYROLL_SUITE_OFF",
-      "detail": "Payroll and leave are switched off for this shop.",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
       "hint": "Ask the owner to switch it on when it is offered.",
       "request_id": "req-test",
       "fix": {
