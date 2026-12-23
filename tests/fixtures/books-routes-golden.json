@@ -6851,6 +6851,66 @@
   "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
   0
  ],
+ "POST /api/books/tax-invoice/confirm|db-fails": [
+  500,
+  "81876e5c570224796397f13b5dd8852324ad9a35601158878074515cb51ca7a0",
+  "937ef47c99e9f58a0e7f6b7a0ec2691256afc0eb05028c4717cbc93d0c1b1298",
+  1
+ ],
+ "POST /api/books/tax-invoice/confirm|key-asks": [
+  403,
+  "29fbf7c82076bd58a79fea59176a536751c610b9f6aa4f55f050500d4771512c",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/books/tax-invoice/confirm|ledger-off": [
+  404,
+  "50d8ebbb399aed21158b3f95233e2746595f195b6bf9543e5f61733c9cc17129",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
+ ],
+ "POST /api/books/tax-invoice/confirm|nothing-found": [
+  404,
+  "882d55de1479ebcef2b80bc46939a45baf3d4b8dd1c0065c92e8af065d824d9a",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
+ ],
+ "POST /api/books/tax-invoice/confirm|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/books/tax-invoice/confirm|staff-asks": [
+  403,
+  "079461e1cbdcdb9155eee403c0e2906a270b1108e6f069e53ba2b3ea84ed16e2",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/books/tax-invoice/confirm|stale-page": [
+  409,
+  "78876d4e8c68eb6a75985ead85910416a8ce812d748f28bd0fa2776b6def77e7",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/books/tax-invoice/confirm|tax-invoice-already-confirmed": [
+  200,
+  "c589fd28c739c4405f863841a4c297328d680ac4d28ced38bc6dc2c8d1d02615",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
+ ],
+ "POST /api/books/tax-invoice/confirm|tax-invoice-confirmed": [
+  200,
+  "2aa9525c8d23a609e00c16517869b7dabd3d0e8ea4eaad2b2e72de79b863f4f5",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
+ ],
+ "POST /api/books/tax-invoice/confirm|viewer-asks": [
+  403,
+  "079461e1cbdcdb9155eee403c0e2906a270b1108e6f069e53ba2b3ea84ed16e2",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
  "POST /api/books/terms|db-fails": [
   500,
   "81876e5c570224796397f13b5dd8852324ad9a35601158878074515cb51ca7a0",
