@@ -1805,6 +1805,9 @@
   "POST /api/books/events/batch": {
    "strict_input": true
   },
+  "POST /api/books/tax-invoice/confirm": {
+   "strict_input": true
+  },
   "POST /api/books/money-check/resolve": {
    "strict_input": true
   },
