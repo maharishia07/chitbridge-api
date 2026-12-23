@@ -6402,6 +6402,24 @@
           "credit_waiting": {
             "type": "object"
           },
+          "tax_basis": {
+            "type": "string",
+            "enum": [
+              "accrual",
+              "cash"
+            ]
+          },
+          "cash_waiting": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "number"
+              },
+              "amount_minor": {
+                "type": "number"
+              }
+            }
+          },
           "links_waiting": {
             "type": "boolean"
           },
