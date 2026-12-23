@@ -35671,7 +35671,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
    "line": 1064,
-   "hash": "c935025bfd6c2cea",
+   "hash": "d5e57125ea2373da",
    "does": "A counterparty id and optional since date -> we score how they trade with us from the shared chit copies and the shop's overdue policy -> their scorecard, or not-found.",
    "errors": {
     "count": 0,
@@ -35770,7 +35770,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-12-03 PR#1643 ONEP-4 (route hash 00f435ab5f1dde1d -> c935025bfd6c2cea moved): read git diff 96c97959a..6d328bbc1 (commit 'touched route files end better') for routes/relationships.js; the change is a pure local-variable rename (no change to status, keys, input check, error code, query or any money rule), node --check clean; 13 machine columns true on the register regenerated at the head. No contract, FIELDS or error-code change. PRIOR: cb-api 2026-10-30 PR#617 stage2 (re-sign)",
+    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-12-03 PR#1643 ONEP-4 (route hash 00f435ab5f1dde1d -> c935025bfd6c2cea moved): read git diff 96c97959a..6d328bbc1 (commit 'touched route files end better') for routes/relationships.js; the change is a pure local-variable rename (no change to status, keys, input check, error code, query or any money rule), node --check clean; 13 machine columns true on the register regenerated at the head. No contract, FIELDS or error-code change. PRIOR: cb-api 2026-10-30 PR#617 stage2 (re-sign) ; RE-SIGN 2026-12-23 PR#2073 head 483f5d976 (cb-api lane api-sign-2073, independent, not the builder; REPORT-AGE-DOCDATE-1): diff read. ONE additive key clock.aged_from_filed (a count, always a number) added to the closed scorecard shape (api-output-shapes, type number) and to measure.scorecard; FIELDS rows added in this re-sign (it had none). The existing age figures keep their keys and units but now count from the document's own day (ageOrigin: the chit doc_day when it has one and it is not in the future, else the day filed): a deliberate correction of VALUES (an October invoice made in December is October-old, not 0.1 days), owned by the reports area; no status, code or input change. select.js adds the one doc fragment to COLS and COUNT_COLS and withDocDay drops the two stored paths from the row, so no stored document leaks. Hash d5e57125ea2373da from CI run 51208336507, 13 machine columns 0 failing; the only red was this stale hash. Golden: the four entities/sides SQL digests moved because the select text really changed (the fragment added); answer digests and statement counts did not move, so it is a real SQL change, not a loosening. Backward compatible for readers",
     "lifecycle": "stable"
    },
    "status": "meets standard",

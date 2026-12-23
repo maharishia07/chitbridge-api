@@ -14,7 +14,7 @@ of file each thing is; this says what already does the job.
 | 264 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 246 | `words` | `variant.browser.js` |  |
 | 209 | `item` | `bank-band.js` |  |
-| 208 | `answer` | `availability.js` | from March; then nearest. |
+| 209 | `answer` | `availability.js` | from March; then nearest. |
 | 186 | `money` | `bill-privacy.js` | the api's line money: |
 | 177 | `withEntity` | `books-hooks.js` |  |
 | 168 | `list` | `cap-flag.js` |  |
@@ -25,7 +25,7 @@ of file each thing is; this says what already does the job.
 | 145 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 142 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 142 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
-| 139 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
+| 141 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 138 | `pack` | `books-store-packs.js` |  |
 | 129 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 128 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
@@ -58,7 +58,7 @@ of file each thing is; this says what already does the job.
 | 88 | `failed` | `service.js` | what every catch answers: |
 | 88 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 86 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
-| 84 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
+| 85 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 83 | `record` | `access-events.js` | write one access-event row for a change (before/after per field), inside a savepoint when the caller hands in  |
 | 83 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 81 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
@@ -107,11 +107,11 @@ of file each thing is; this says what already does the job.
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 56 | `column` | `books-source-gen.js` | the extra insert column of a re-post (generation above 0 only); pushes its value → { columns, marks } |
 | 55 | `card` | `accounts-page-states.js` | A CLASSIC SCRIPT, NOT A MODULE: |
+| 55 | `names` | `shortcuts.js` |  |
 | 55 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 54 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
 | 54 | `order` | `cap-iddocs.js` | the document schemes in display order, cut to the ones this country's catalogue offers (all of them until the  |
-| 54 | `names` | `shortcuts.js` |  |
 | 53 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 53 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 51 | `start` | `app.html` |  |
@@ -144,11 +144,11 @@ of file each thing is; this says what already does the job.
 | 43 | `bkDate` | `cap-books.js` |  |
 | 43 | `note` | `device-id.js` | note(where, problem) — |
 | 43 | `place` | `focus-pop.js` | the buttons follow their boxes: |
+| 43 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 42 | `step` | `cart.js` |  |
 | 42 | `more` | `lab-kit.js` | idKey: |
 | 42 | `plan` | `books-missed-years.js` |  |
 | 42 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
-| 42 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 41 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 41 | `done` | `attach-ui.js` |  |
 | 41 | `inline` | `ui.js` | LEVEL 2: |
