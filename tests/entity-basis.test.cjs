@@ -35,7 +35,7 @@ test('fieldsOf / statusOf: the two status fields, null while undeclared', () => 
   assert.deepEqual(EB.fieldsOf(au, 'company'), { entity_basis: 'company', takes_drawings: false });
   assert.deepEqual(EB.fieldsOf(au, 'sole_trader'), { entity_basis: 'sole_trader', takes_drawings: true });
   assert.deepEqual(EB.fieldsOf(au, undefined), { entity_basis: null, takes_drawings: null });
-  assert.deepEqual(EB.statusOf({ legal_form: 'partnership' }, au), { entity_basis: 'partnership', takes_drawings: true });
+  assert.deepEqual(EB.statusOf('partnership', au), { entity_basis: 'partnership', takes_drawings: true });
   assert.deepEqual(EB.statusOf(null, au), { entity_basis: null, takes_drawings: null });
 });
 
@@ -57,7 +57,15 @@ test('fail-closed: an undeclared, unknown or refused-by-the-pack form never open
   assert.equal(EB.takesDrawings(null, 'sole_trader'), null, 'no pack: not known');
 });
 
-test('source pins: the one SQL carries the form; GET /status exposes entity_basis and takes_drawings; entityBasisOf is untouched (switch-over is a later finding)', () => {
-  assert.match(read('lib/books-store.js'), /tax_registration -> 'asked' ->> 'form'\) AS legal_form/);
-  assert.match(read('routes/books.js'), /require\('\.\.\/lib\/entity-basis'\)\.statusOf\(setting, setting \? BooksLib\.packOf\(setting\) : null\)/);
+test('source pins: the form is read on its own; GET /status exposes entity_basis and takes_drawings; entityBasisOf is untouched (switch-over is a later finding)', () => {
+  assert.doesNotMatch(read('lib/books-store.js'), /legal_form/, 'the books setting read is not widened: a governance row that is absent can never drop the setting');
+  assert.match(read('routes/books.js'), /entity-basis'\)\.declaredForm\(handle, e\)[\s\S]*statusOf\(opened\.form, setting \? BooksLib\.packOf\(setting\) : null\)/);
+});
+
+test('no governance row (or none with a form) is just "not said": declaredForm gives null and the status fields are null, never an error', async () => {
+  const handle = { query: async () => ({ rows: [] }) };
+  assert.equal(await EB.declaredForm(handle, 'e'), null);
+  assert.equal(await EB.declaredForm({ query: async () => ({ rows: [{ form: null }] }) }, 'e'), null);
+  assert.equal(await EB.declaredForm({ query: async () => ({ rows: [{ form: 'sole_trader' }] }) }, 'e'), 'sole_trader');
+  assert.deepEqual(EB.statusOf(await EB.declaredForm(handle, 'e'), regulation.packFor('AU')), { entity_basis: null, takes_drawings: null });
 });
