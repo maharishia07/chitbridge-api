@@ -2,6 +2,18 @@
  "about": "Occurrences of the four root-cause patterns (PA one fact two writers, PB list narrower than headline, PC two sides two dates, PD id in words). tests/patterns-guard.test.cjs fails on an occurrence NOT listed here and on a listed one that is gone. Verdict: SAME FAULT (to fix: where = circle cell or OUTSIDE) | FINE (why) | COVERED BY PR #n. Full reading: PM/sim-year/PATTERNS-2026-11-29.md",
  "entries": [
   {
+   "fp": "PA lib/reg-au-v1020.js :: dr_minor: Number(line.cr_minor || 0)",
+   "verdict": "FINE",
+   "where": "OUTSIDE (engines file, written only by tools/adopt.cjs)",
+   "why": "AU pack 1.0.20 (engines v1.174.0) turns a credit note's posted lines around in two places; the file is the engines repo's, so the fix, if any, is an engines change"
+  },
+  {
+   "fp": "PA lib/reg-au-v1020.js :: cr_minor: Number(line.dr_minor || 0)",
+   "verdict": "FINE",
+   "where": "OUTSIDE (engines file, written only by tools/adopt.cjs)",
+   "why": "the same reversal as the line above, its other half"
+  },
+  {
    "fp": "PA lib/credit-cap.js :: bill_no: against ? String(against) : null",
    "verdict": "SAME FAULT",
    "where": "OUTSIDE (credit notes, cb-rail/cb-counter)",
