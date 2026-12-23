@@ -197,6 +197,7 @@ ENGINE.push('reg-au-v1016.js'); /* engines v1.161.0: AU pack 1.0.16 (expense_cla
 ENGINE.push('reg-au-payg.js'); /* engines v1.165.1: the AU pay reader, adopted for lib/pay-calc.js (PPL-61) */
 ENGINE.push('reg-au-v1017.js'); /* engines v1.165.0: AU pack 1.0.17 payroll member (data only, nothing calls it; door off), adopted */
 ENGINE.push('reg-au-v1018.js'); /* engines v1.169.0: AU pack 1.0.18 (the ledger deductions_payable 2440, PAY-DED-1a), adopted */
+ENGINE.push('reg-au-v1019.js', 'reg-au-v1020.js'); /* engines v1.174.0: AU pack 1.0.19 and 1.0.20 (R9a: a credit note on a sale paid in full before the note is a decreasing adjustment on the cash basis), adopted */
 ENGINE.push('money-line-total.js'); /* engines v1.145.0 (CT-1211): the one line total, adopted; lib/line-total.js calls it */
 ENGINE.push('reg-au-v108.js', 'reg-nz-movein.js'); /* engines v1.136.0 pack members (AU 1.0.8 remitHeads, NZ 1.0.2 move-in), adopted */
 ENGINE.push('books-sale-waits.js'); /* split out of books-hooks.js (1 Dec, ENGINE_OTHER): when a sale waits for a tax answer, the parent's class; the rule itself is tax-shelf's */

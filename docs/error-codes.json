@@ -13563,6 +13563,10 @@
    "title": "Note number not allowed",
    "shopkeeper": "The note number would not fit this country’s rule for a document number, so no note was issued. Tell us; the note prefix needs a change.",
    "hint": "Tell us; we change the note prefix.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
    "owner_area": "accounting",
    "since": "2026-11-08",
    "raised_by": [

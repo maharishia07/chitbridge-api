@@ -31,7 +31,7 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
   await pg.connect();
   try {
     const bas = async (shop) => {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = require('./lib/shop-day.cjs').shopToday(AU_CASH.timezone);
       const t = ok(await j('/api/books/returns?frequency=quarterly&on=' + today, { token: shop.token }), 'periods').b;
       const p = (t.periods || []).find((q) => q.start <= today && today <= q.end) || (t.periods || [])[0];
       return ok(await j('/api/books/returns?frequency=quarterly&period=' + encodeURIComponent(p.period), { token: shop.token }), 'BAS').b;
@@ -77,7 +77,7 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
     await kase('CC-2', 'PAID in full, then a credit note on account: the note is a decreasing adjustment in the period it is held: hand G1 165000 / 1A 15000', async () => {
       const saleB = idOf(await send(B.S, bill('S2/' + RUN, [[piece, 1]], { invoice: SALE_INV, customer: B.customer, parts: [{ how: 'On credit', amount: 2200 }], slip: 'credit', terms: { due_date: '2099-12-01' } })));
       expect(!!saleB, 'the sale posted no chit id');
-      const today = new Date().toISOString().slice(0, 10);
+      const today = require('./lib/shop-day.cjs').shopToday(AU_CASH.timezone);
       ok(await j('/api/books/payments', { method: 'POST', token: B.S.token, body: { party_id: B.id, direction: 'in', amount_minor: 220000, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: today, client_ref: RUN + 'pay', acknowledge: true } }), 'payment in full');
       await note(B, 'CN2/' + RUN, 'S2/' + RUN, saleB);
       await pause(3500);
