@@ -975,4 +975,5 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | ATT_NOTE_NEEDED | 400 | A note is needed | Say why, in a few words. | Add a short note and send again. | action:fix-field ~ Add a note | people | 2026-12-22 |
 | PAY_CALC_HOURS_NOT_APPROVED | 200 | Hours not approved | A week named for this person is not approved, so their pay was not worked out. | Approve the week in Hours, then work the pay out again. | none ~ Approve the week | people | 2026-12-22 |
 | PAY_CALC_HOURS_CONFLICT | 200 | Hours sent two ways | Hours were sent in two ways for this person, so their pay was not worked out. | Send approved weeks, or typed hours and overtime, not both. | none ~ Send one way | people | 2026-12-22 |
+| PAGE_OUT_OF_DATE | varies | This page is out of date | This page is out of date: reload to continue. | Reload this page. | action:refresh ~ Reload this page | web | 2026-12-23 |
 <!-- codes:end -->
