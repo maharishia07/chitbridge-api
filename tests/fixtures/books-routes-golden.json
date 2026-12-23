@@ -74,7 +74,7 @@
  "GET /api/books/accounts|key-asks": [
   200,
   "f80c7a28c7780081af8b273543b91fc9a1f29fbe2891e5f67218e4952bd2154a",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/accounts|ledger-off": [
@@ -86,7 +86,7 @@
  "GET /api/books/accounts|nothing-found": [
   200,
   "f80c7a28c7780081af8b273543b91fc9a1f29fbe2891e5f67218e4952bd2154a",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/accounts|signed-out": [
@@ -98,13 +98,13 @@
  "GET /api/books/accounts|staff-asks": [
   200,
   "f80c7a28c7780081af8b273543b91fc9a1f29fbe2891e5f67218e4952bd2154a",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/accounts|viewer-asks": [
   200,
   "f80c7a28c7780081af8b273543b91fc9a1f29fbe2891e5f67218e4952bd2154a",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/assets/:id/missed-years|asset-missed-years-previewed": [
@@ -182,8 +182,8 @@
  "GET /api/books/assets|nothing-found": [
   200,
   "32aa89da4a1f6d668ac853b8f12f84a38b52fbb2bc91c9857daa93b9059e710e",
-  "67517d39b1ea7956705309ab4ba52c7deca8af68f3b1875b5ac203a1c515155d",
-  15
+  "1f61bd4a973b169964a506a65d87a203e21304d71a4ec58977d7180db9983f31",
+  14
  ],
  "GET /api/books/assets|signed-out": [
   401,
@@ -236,8 +236,8 @@
  "GET /api/books/attention|nothing-found": [
   200,
   "7f727b0c80e634cc3d2275d5d3a09b32dbf57617e1cb769519a55edff8b8a953",
-  "4b55bab3f7457c5885d2272821e39411923ae9b65d50959933593b301905c4bd",
-  13
+  "0a51c91d6f403c9d3e64771c981a9fe9dd7d938f90261854224ed8f28c7fdde6",
+  8
  ],
  "GET /api/books/attention|signed-out": [
   401,
@@ -248,14 +248,14 @@
  "GET /api/books/attention|staff-asks": [
   200,
   "c802b62fb7b026dc0b429ae4f7305162263aa00db56f5be71cda9537a602c836",
-  "887cb4fec170f6406af9a35f0b991e8f0b3beb8971c28ead2675a6a0318693dc",
-  14
+  "33fabc5690d1d52225469298614738bcce57b4fd971a3050222c906f5d3d22cf",
+  9
  ],
  "GET /api/books/attention|viewer-asks": [
   200,
   "c802b62fb7b026dc0b429ae4f7305162263aa00db56f5be71cda9537a602c836",
-  "887cb4fec170f6406af9a35f0b991e8f0b3beb8971c28ead2675a6a0318693dc",
-  14
+  "33fabc5690d1d52225469298614738bcce57b4fd971a3050222c906f5d3d22cf",
+  9
  ],
  "GET /api/books/backfill|db-fails": [
   500,
@@ -302,7 +302,7 @@
  "GET /api/books/bank/answers|bank-answers-account-unknown": [
   404,
   "25f63e9f134729a2b324e5f47200772d7820cb8b6a4e6a99aff04650bdd9745c",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/bank/answers|bank-answers-bad-query": [
@@ -314,13 +314,13 @@
  "GET /api/books/bank/answers|bank-answers-before-migration": [
   503,
   "df623a23c5f2074ed7884e890d5d58df3444c5b742ee28dc4253ff6ee55aab6c",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/bank/answers|bank-answers-read": [
   200,
   "7e458964e9bdf7ab2051165d674eef71ace674c0a1316b7a3329b5f847a4d686",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/bank/answers|db-fails": [
@@ -344,7 +344,7 @@
  "GET /api/books/bank/answers|nothing-found": [
   404,
   "25f63e9f134729a2b324e5f47200772d7820cb8b6a4e6a99aff04650bdd9745c",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/bank/answers|signed-out": [
@@ -366,10 +366,10 @@
   4
  ],
  "GET /api/books/bank/log|bank-log-before-migration": [
-  200,
-  "7f80a574abb78807e8c4c774dcc3f0314144a571faf2257ee8a99cc0ef90d47d",
-  "97f3113a023f2709e741b2310306eba409178e01af556e251e2e278d05225e3d",
-  8
+  503,
+  "fcf5350abda370c458904febced6441dbc23ac272bdf4b7a19628099266f0fb2",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
+  4
  ],
  "GET /api/books/bank/log|bank-log-date-not-a-day": [
   400,
@@ -380,7 +380,7 @@
  "GET /api/books/bank/log|bank-log-read": [
   200,
   "a5ae2fe95afc0985881f64d9c39ff7bb529abbcef4f7275182b73828297f92a0",
-  "fb4abb70a292451de588fcb5ab41b4b734d062e208188fe8e40ce856a4760c03",
+  "d6fe7f1481abeed4c69cc17f8cd2a60d1f2aa7e05ae99a51375029d863499087",
   5
  ],
  "GET /api/books/bank/log|db-fails": [
@@ -404,7 +404,7 @@
  "GET /api/books/bank/log|nothing-found": [
   404,
   "25f63e9f134729a2b324e5f47200772d7820cb8b6a4e6a99aff04650bdd9745c",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/bank/log|signed-out": [
@@ -446,13 +446,13 @@
  "GET /api/books/bank/rail|nothing-found": [
   422,
   "edc2c1e197e5d8598f0b0d167e06e08766dea474e39a09f61d92b7ae8fccccaf",
-  "9184411609b9acf91add9659d74313046b6f303ecc7b62e34bc5f6f75e37eebc",
+  "e5cd6b47310aa241845d8652867a24f18c26b2cd69e6e4410a1ff1341043932c",
   7
  ],
  "GET /api/books/bank/rail|rail-read": [
   200,
   "d55f10ae3e963609fc84f1e748a4b2ebbd8aaf1ab244bf9d3dc976cd2be5689d",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/bank/rail|signed-out": [
@@ -517,9 +517,9 @@
  ],
  "GET /api/books/bank/rules|nothing-found": [
   200,
-  "9c791e5ad60aa647cbf57177307aeb7e679edab6ee059bb62d0bbc4a50339f39",
-  "499c7e593dbc6062831a31c84752a4c63b944ecda3567881e32bc43ff28027b8",
-  4
+  "80537a3535aeb7db132242bb7c09a85e41a069da438703ffda3bdea67ffa714b",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/bank/rules|signed-out": [
   401,
@@ -564,10 +564,10 @@
   3
  ],
  "GET /api/books/bank/statement-files/:id/file|nothing-found": [
-  404,
-  "c2993961f827dd0f57c06c3207363efc707db7cd423ef664d5e5fd3cfc52fc6e",
-  "6b00084eb582c8e47f19e4358d2f32fbae7fcacd80a09aa06a71a9276f881282",
-  4
+  503,
+  "f8b0268fa82826e112290ef1ebe2d85a93e604ee0ffb9e9462c2ab555fab85f4",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/bank/statement-files/:id/file|signed-out": [
   401,
@@ -618,10 +618,10 @@
   3
  ],
  "GET /api/books/bank/statement-files|nothing-found": [
-  500,
-  "81876e5c570224796397f13b5dd8852324ad9a35601158878074515cb51ca7a0",
-  "6163175dc51ef97a9e0f7ff237b7a5e8a2e2a46d6fc9c37d0977d0752df06f1a",
-  7
+  503,
+  "f8b0268fa82826e112290ef1ebe2d85a93e604ee0ffb9e9462c2ab555fab85f4",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
+  4
  ],
  "GET /api/books/bank/statement-files|signed-out": [
   401,
@@ -650,14 +650,14 @@
  "GET /api/books/bank/statement-files|statement-files-paged": [
   200,
   "1db3ba8d64c70c43d2d73343f3518030fe606ca94d2d93831f4b35e47292147e",
-  "5625975a2c2a39d59660609ffdaa998fae307cf7a49060f50c3beaf0112d0114",
-  12
+  "0e7de3ad03f3cb29543025b430de1dd9d8a70600241ec91501c5251ff4ed5e8d",
+  10
  ],
  "GET /api/books/bank/statement-files|statement-files-read": [
   200,
   "e763541b7c8f5b7c2c1ccbdfd3c9c6b813c78f0fd03e94cbe11601d28e72a7f3",
-  "5625975a2c2a39d59660609ffdaa998fae307cf7a49060f50c3beaf0112d0114",
-  12
+  "0e7de3ad03f3cb29543025b430de1dd9d8a70600241ec91501c5251ff4ed5e8d",
+  10
  ],
  "GET /api/books/bank/statement-files|viewer-asks": [
   403,
@@ -690,10 +690,10 @@
   3
  ],
  "GET /api/books/bank/statements/:file_id/undo|nothing-found": [
-  404,
-  "b15614eb46d09c1e9fff982a562fe980254e181126614be22100ca6e911db0ad",
-  "63503ab2d79b2f39700573c148a79fb317149938e61f0b08e1d0294c61eddb31",
-  4
+  503,
+  "358608f578c9f7a326a89809bec8df020810b2cf91ec4afb1db351592ee01a9f",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/bank/statements/:file_id/undo|signed-out": [
   401,
@@ -708,10 +708,10 @@
   0
  ],
  "GET /api/books/bank/statements/:file_id/undo|undo-dry-run-before-migration": [
-  404,
-  "b15614eb46d09c1e9fff982a562fe980254e181126614be22100ca6e911db0ad",
-  "63503ab2d79b2f39700573c148a79fb317149938e61f0b08e1d0294c61eddb31",
-  4
+  503,
+  "358608f578c9f7a326a89809bec8df020810b2cf91ec4afb1db351592ee01a9f",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/bank/statements/:file_id/undo|undo-dry-run-fails": [
   500,
@@ -764,8 +764,8 @@
  "GET /api/books/bs|nothing-found": [
   200,
   "c9132fa0d919add4b30871d7e08b44defa19cd1d3241f54738ebcf5bd119a2de",
-  "6a4e11b6e81774f9fc9b6630a64de28c4f5fcfb32712193338eea7bd538ea91a",
-  30
+  "e723f09aeb6951cca73e17702f62d9780ffbf8cf2551085fb393d38ca2be4090",
+  27
  ],
  "GET /api/books/bs|signed-out": [
   401,
@@ -818,8 +818,8 @@
  "GET /api/books/cashflow|nothing-found": [
   200,
   "289db3bc65844a1618da055a1585df62200e33d63d6d487a7f2d4aed4ad8c442",
-  "51439c0097ada16416e0bd8d54d9101068276c809201a3cd1ecd6d854c1fa420",
-  23
+  "40098bf0af1d9031e3fda37780af867c9caf973ef48f9b8c3cdd972a634d2908",
+  20
  ],
  "GET /api/books/cashflow|signed-out": [
   401,
@@ -860,8 +860,8 @@
  "GET /api/books/cheques|nothing-found": [
   200,
   "e7a8fe484734fa9963582ef3659659f83a9b52d9693c1bc81edd6288549bd924",
-  "5aed3a9284124a3b5d82999d4768bdea18c81fd24c028043b17a2978b544c3d2",
-  6
+  "0fe5cd4e1ac64d94b94514548b3319202b694e818197922ff3d2e93a322b98a2",
+  5
  ],
  "GET /api/books/cheques|signed-out": [
   401,
@@ -890,8 +890,8 @@
  "GET /api/books/compare/:id/csv|compare-read-csv": [
   200,
   "2412a3763e47fe06a1e7f12fafee0afef90435a8868ff39b19f8e68810407f03",
-  "03fba730525d74f5ea193acdc44fa58166170a59cb8aee68882737f2b4660e3d",
-  13
+  "37a8f36dc6db5363a77abb83509c7f89c8eb0ab091e4d4c8dc43b7765e40a90e",
+  12
  ],
  "GET /api/books/compare/:id/csv|db-fails": [
   500,
@@ -912,10 +912,10 @@
   3
  ],
  "GET /api/books/compare/:id/csv|nothing-found": [
-  404,
-  "8cba3ed9a77ecff91e76e0c3f7d0b222ac83dfe915638b94526bc340d7ca727e",
-  "70295186b299a73fbe2afac3d5e226fb90b54472873358e81822c95c4f16ef1c",
-  4
+  503,
+  "7b315a6b34bb0cfc3b7525075c7dc6da428f614e70f0f162bf4162ea46cdb288",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/compare/:id/csv|signed-out": [
   401,
@@ -944,8 +944,8 @@
  "GET /api/books/compare/:id|compare-read": [
   200,
   "f1f9c4476aea59bd00428b100b108862261242c78a74d44bb69bac1e42804c61",
-  "03fba730525d74f5ea193acdc44fa58166170a59cb8aee68882737f2b4660e3d",
-  13
+  "37a8f36dc6db5363a77abb83509c7f89c8eb0ab091e4d4c8dc43b7765e40a90e",
+  12
  ],
  "GET /api/books/compare/:id|db-fails": [
   500,
@@ -966,10 +966,10 @@
   3
  ],
  "GET /api/books/compare/:id|nothing-found": [
-  404,
-  "8cba3ed9a77ecff91e76e0c3f7d0b222ac83dfe915638b94526bc340d7ca727e",
-  "70295186b299a73fbe2afac3d5e226fb90b54472873358e81822c95c4f16ef1c",
-  4
+  503,
+  "7b315a6b34bb0cfc3b7525075c7dc6da428f614e70f0f162bf4162ea46cdb288",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/compare/:id|signed-out": [
   401,
@@ -1015,9 +1015,9 @@
  ],
  "GET /api/books/compare|nothing-found": [
   200,
-  "1d9fd087866743b8065cdf10a4a041379f37c19fe4503c0325ba18ddb6a00eec",
-  "b01aacc7ee37b82479cf42026e25d59959db878ca4e03f3a43f6a48986be0271",
-  4
+  "3d04036924b48ec8ed68d2a03f4fe466e7a6e387d02e6f68a8e631ed2ed5a487",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/compare|signed-out": [
   401,
@@ -1057,9 +1057,9 @@
  ],
  "GET /api/books/daybook|nothing-found": [
   200,
-  "3e8128127ba5c4880d61884a8e413ce14e870357c8ee763941e5b67e2ddc5383",
-  "58eaee6edd0cebce72a11b8588b570d81e78b751024ef9690ed158079c5271dd",
-  16
+  "9ffbba54b664e25497d6e8aa4ccbc88396b4b4cd4574b6a83c6b808f1aa8a2d5",
+  "35499c9f0bb31f6a83e59c901222ff319539909aebd3be32e0ef3ac33c49668d",
+  9
  ],
  "GET /api/books/daybook|signed-out": [
   401,
@@ -1136,8 +1136,8 @@
  "GET /api/books/dues/ids|dues-ids-sort-not-allowed": [
   422,
   "a957f6fe3bb8e1e2ee7a95f249e283838ae4862c8952948fd70e5cdbd41ee727",
-  "1fa119ae448f528c519be32dc6045f7d31f00444d9c3954b0a1a3ce8abefdf7a",
-  10
+  "a9ef8d6ef152178e10c04023d8417df722295f49de6a6f408a1d1e1ea5418270",
+  8
  ],
  "GET /api/books/dues/ids|dues-ids-staff-collections": [
   403,
@@ -1160,8 +1160,8 @@
  "GET /api/books/dues/ids|nothing-found": [
   200,
   "1e1fc067e121aea09a7fb9f3a51c5f94042d26094d87448244f91fd1f556257f",
-  "1fa119ae448f528c519be32dc6045f7d31f00444d9c3954b0a1a3ce8abefdf7a",
-  10
+  "a9ef8d6ef152178e10c04023d8417df722295f49de6a6f408a1d1e1ea5418270",
+  8
  ],
  "GET /api/books/dues/ids|signed-out": [
   401,
@@ -1202,8 +1202,8 @@
  "GET /api/books/dues|dues-sort-not-allowed": [
   422,
   "a957f6fe3bb8e1e2ee7a95f249e283838ae4862c8952948fd70e5cdbd41ee727",
-  "1fa119ae448f528c519be32dc6045f7d31f00444d9c3954b0a1a3ce8abefdf7a",
-  10
+  "a9ef8d6ef152178e10c04023d8417df722295f49de6a6f408a1d1e1ea5418270",
+  8
  ],
  "GET /api/books/dues|dues-staff-collections": [
   403,
@@ -1232,8 +1232,8 @@
  "GET /api/books/dues|nothing-found": [
   200,
   "bed202f5bfd02f03bb36cd3fcb97a62e11c01dab35e67b2508fd2c400e0deb90",
-  "1fa119ae448f528c519be32dc6045f7d31f00444d9c3954b0a1a3ce8abefdf7a",
-  10
+  "a9ef8d6ef152178e10c04023d8417df722295f49de6a6f408a1d1e1ea5418270",
+  8
  ],
  "GET /api/books/dues|signed-out": [
   401,
@@ -1328,7 +1328,7 @@
  "GET /api/books/evidence/:id|nothing-found": [
   404,
   "3a0d3cefcc6b02ac9bd7e54e5461c70e364a46ecfd29eebdcf96af93155df2ad",
-  "b35cdf88ed5883c69938b632af4e32d13d93cc5a1a021e6b1919f79d28fea79d",
+  "f529e636d50d5476b7d8c8b389219d8f874d81e255cc2b68b1d421fecce2e238",
   4
  ],
  "GET /api/books/evidence/:id|signed-out": [
@@ -1375,9 +1375,9 @@
  ],
  "GET /api/books/fx-rates|nothing-found": [
   200,
-  "2e454470dd7aa2bc28aaed5c72e84962356686eb030568386a705340102f80c2",
-  "30dc09a86c5e8e038d5a92c9591ca3cd75c2390214a6bbd80672e8d8259293e9",
-  4
+  "22e2f6a619e97afc3485913c2586fa6b4a2c292bdc078939a4bc5776604a28f8",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/fx-rates|signed-out": [
   401,
@@ -1387,15 +1387,15 @@
  ],
  "GET /api/books/fx-rates|staff-asks": [
   200,
-  "46fac161a160fc4d8708eb9755757a7d2b56e018bdcc53308292001b8fdb8a30",
-  "30dc09a86c5e8e038d5a92c9591ca3cd75c2390214a6bbd80672e8d8259293e9",
-  4
+  "22e2f6a619e97afc3485913c2586fa6b4a2c292bdc078939a4bc5776604a28f8",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/fx-rates|viewer-asks": [
   200,
-  "46fac161a160fc4d8708eb9755757a7d2b56e018bdcc53308292001b8fdb8a30",
-  "30dc09a86c5e8e038d5a92c9591ca3cd75c2390214a6bbd80672e8d8259293e9",
-  4
+  "22e2f6a619e97afc3485913c2586fa6b4a2c292bdc078939a4bc5776604a28f8",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/fx-revalue|db-fails": [
   500,
@@ -1405,9 +1405,9 @@
  ],
  "GET /api/books/fx-revalue|fx-revalue-reads": [
   200,
-  "cf7f57c0d2ce9f2f7d43bd4e803d0917339f22184d93ea774bcb5cc8fd69491e",
-  "f24f88bc6da1d1072251ed1108df18a2b364df90747fb3ea03bcbe39b041d9d9",
-  5
+  "dcaea8dbe3f19bd3994f8ea524fd26470a5074d57dcfea871271447939d90ac8",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/fx-revalue|fx-revalue-ready": [
   200,
@@ -1544,7 +1544,7 @@
  "GET /api/books/ledger/:account|bad-id": [
   404,
   "f30f93566bf0b20a39a70e79cffdca8de17becea42c7009e61d5e20db4cff77c",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/ledger/:account|date-given-ledger-read": [
@@ -1573,26 +1573,26 @@
  ],
  "GET /api/books/ledger/:account|ledger-page": [
   200,
-  "562ae5667b9e01a8417179508dc8715a03e8fea18337dc3582dfc513abb7589c",
-  "87454ab85dd8374b9ec061d5e20e8bd3d8942196faadd56245a86c0adfcc68b4",
-  8
+  "bff5eb4484ce1cb1c5c7fb6b35aa84b05c941d38d0e7965f8ddddd1661895661",
+  "7c88919ade78f5352eff85ea51bf566a55415ad194be82b2b28f5ff07fc8f164",
+  4
  ],
  "GET /api/books/ledger/:account|ledger-read": [
   200,
-  "5dd3903a359995d8b7b4fa38266d8aa49fac86bf212b8e95be1a12cb3f9e2152",
-  "f9451fa16157aab5def69595c8bf93968b5990d34eaafbfa4ec1af5e30ceddfa",
-  8
+  "267a1122a1ee682911152625eafed334f73c5a8a3ceaec3fe8c58f7eae420197",
+  "5ea7e88497476694a0b968d623b8a26b30b98f872fbc566eea17da247a997b91",
+  6
  ],
  "GET /api/books/ledger/:account|ledger-read-party": [
   200,
-  "1fdcbc101580a6036ab5dc584a1652d3309d881c87a2dff26b565fee09872979",
-  "0973b95915cf6d2d53ca92092c2f71a39c4f4e7c47c4ca65b252acd5a5d5d18a",
-  8
+  "391d6d58bf1a7048db8669ad35ad71ff124fe23dfa1bab3cd1684e7ea839e434",
+  "f80e302d75d53a7b690ad2da9743633f28d39c456f0d8a1ccadae4ef34957d49",
+  6
  ],
  "GET /api/books/ledger/:account|nothing-found": [
   404,
   "f30f93566bf0b20a39a70e79cffdca8de17becea42c7009e61d5e20db4cff77c",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/ledger/:account|signed-out": [
@@ -1687,9 +1687,9 @@
  ],
  "GET /api/books/move-in/imports|nothing-found": [
   200,
-  "9970fd45c398e371ef576fb35da7f50f592471027e1ac9ec812f80663af64fc3",
-  "cad31a75202e59c0fa1826f9b3fc5ccd3bf28ea790a079760dea532ff27a1c4a",
-  4
+  "9f242a912d56a3d563b6f65103b16421f9ffccd2129832e67e6bd25c94380853",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/move-in/imports|signed-out": [
   401,
@@ -1730,8 +1730,8 @@
  "GET /api/books/opening/years|nothing-found": [
   200,
   "aedbda86c6dcac611baae9b43b4ed4d3aac3f6caefb5cb589262568d2fadc84e",
-  "241584563a60791a305fd76c1ba9efa7dda0eead6e622dd4d39d4b192b888b9c",
-  9
+  "913f583fe56c114d5a04effd915199e99778aae35a25f4d16dcb3d86192e5aee",
+  8
  ],
  "GET /api/books/opening/years|opening-years": [
   200,
@@ -1778,8 +1778,8 @@
  "GET /api/books/opening|nothing-found": [
   200,
   "cf172f9ec543b5fdb219c63f1e0530319a1cb7e3fb4e271cda4016966f6c0933",
-  "d09f33dcebe18d9397b295ee22474429039b9eb37c9bb7b8d8a347549611cfc9",
-  15
+  "d85064338a40103b99d7d89685b602768d6f714898dd8d57d756439aa5c84ea9",
+  14
  ],
  "GET /api/books/opening|opening-saved": [
   200,
@@ -1832,8 +1832,8 @@
  "GET /api/books/overview|nothing-found": [
   200,
   "e29547b58eba9e5040b2ea815580dcdb02e768afc02b2aa3bc62ed9f67099c51",
-  "a67394d7dfe67890c075ec817e9eb698a0ac10061a9682ee72e277ada55f6534",
-  73
+  "cf930c5e4c27c96d0ca855d80f34bc34bb3af3d8f01903371d4c95f1ade5d77d",
+  63
  ],
  "GET /api/books/overview|overview-period-unknown": [
   400,
@@ -2126,14 +2126,14 @@
  "GET /api/books/party/:id/statement|statement-ledgered-only": [
   200,
   "b30e82974b0dcb799164ef9ec09f00813fbd71571b58a4f2ecda847239b2c717",
-  "e45ab7e82f6fd04bd79de8e03e88033f9f3ab304698d013983984f51e50eba4d",
-  12
+  "308e3ef54e1cf14e61f43d1ca5e18b69a2e432bd426577f6c0c29c3298c1d5ad",
+  11
  ],
  "GET /api/books/party/:id/statement|statement-read": [
   200,
   "b30e82974b0dcb799164ef9ec09f00813fbd71571b58a4f2ecda847239b2c717",
-  "e45ab7e82f6fd04bd79de8e03e88033f9f3ab304698d013983984f51e50eba4d",
-  12
+  "308e3ef54e1cf14e61f43d1ca5e18b69a2e432bd426577f6c0c29c3298c1d5ad",
+  11
  ],
  "GET /api/books/party/:id/statement|statement-stranger": [
   404,
@@ -2276,8 +2276,8 @@
  "GET /api/books/pl|nothing-found": [
   200,
   "a09f8b85e1322721af75226ec32c2a5b86dd795ca38ab304b6968bedd9d9734d",
-  "d152824c96855fd8fbd0901a670ed3def281827e54ce50d09071c02abfbd7135",
-  22
+  "56fdc626c3ccfc109ee8fc399adfa9f3a82f627b8900540b791c7baef64158fe",
+  20
  ],
  "GET /api/books/pl|signed-out": [
   401,
@@ -2474,7 +2474,7 @@
  "GET /api/books/suspense/items|nothing-found": [
   200,
   "fde51eff38200d86dfa45292072ff3f29c575e631e065f6a5eeeadb038bcb6ba",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/suspense/items|signed-out": [
@@ -2498,7 +2498,7 @@
  "GET /api/books/suspense/items|suspense-items-read": [
   200,
   "de1a7cb77f31623d147993f362403bb6947a4e51cf471fa9fcdba91244619e10",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "GET /api/books/suspense/items|viewer-asks": [
@@ -2527,9 +2527,9 @@
  ],
  "GET /api/books/terms|nothing-found": [
   200,
-  "2bb188a0f82771ffbe2dde58f74f4ede9985ee0a7d249eb81a1f711d11307a1d",
-  "3794f3d3361e8453143b79ef600e27c7e6686d1602c3b086daf011db5d191a4d",
-  5
+  "10ac47fa6bf1252ffba0648d70f36e8f0a9fa60d584c774091ef3ea50579d7e4",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/terms|signed-out": [
   401,
@@ -2539,15 +2539,15 @@
  ],
  "GET /api/books/terms|staff-asks": [
   200,
-  "5e905d7fa06e301f42f35923113e571e5d5403af97f492263780f6bd52c59e93",
-  "3794f3d3361e8453143b79ef600e27c7e6686d1602c3b086daf011db5d191a4d",
-  5
+  "cf702977264345422c5c03659f46ddba3e6fe3d60c8d0345390aec63f7b75b03",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/terms|viewer-asks": [
   200,
-  "5e905d7fa06e301f42f35923113e571e5d5403af97f492263780f6bd52c59e93",
-  "3794f3d3361e8453143b79ef600e27c7e6686d1602c3b086daf011db5d191a4d",
-  5
+  "cf702977264345422c5c03659f46ddba3e6fe3d60c8d0345390aec63f7b75b03",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "GET /api/books/todo|db-fails": [
   500,
@@ -2623,9 +2623,9 @@
  ],
  "GET /api/books/trial-balance|nothing-found": [
   200,
-  "cfbc417892677888c80a51a7111a7ddd50a97dfb3f9057d694716d6fdff40b59",
-  "3f2044fc8827246a74b4df127d6db96bce63cca7537cd73d4a1ff0b37d034b42",
-  18
+  "aca502969d7cd6084e4734a9c8d33bbb76b2e309fb505a4627ed812ca12406a2",
+  "93d218d36ff0de7eee05290820c4720aa7e78a8c057e1651fe1fdb236dae0725",
+  14
  ],
  "GET /api/books/trial-balance|signed-out": [
   401,
@@ -2672,8 +2672,8 @@
  "GET /api/books/year/:fy/status|nothing-found": [
   200,
   "87e643d57443bf60ca39909d7eb859d732114ac473f2228e41e2ed3956ab87f5",
-  "43fa554bab6c28f0fdb2ee154ebb2a3740bf21d16029bcfa9b54d2ee1bf5a225",
-  39
+  "7d46347cdae979c5899b33e106c950552b54de08a614fb2aac3ad00f07b6fe72",
+  30
  ],
  "GET /api/books/year/:fy/status|signed-out": [
   401,
@@ -2810,8 +2810,8 @@
  "GET /api/tax/gstr|gstr3b-of-the-month": [
   200,
   "6229f4a75ffaffcbf68d13ccded53c0d75c079daaaa09bbd7d4c5bf7582e8c2f",
-  "bb82f9f88c29593ecbf69ec5fc3a0824ee54c3641154819c6f7b0a4c46000cec",
-  15
+  "2ae4b64338d859af08d12443fa98e58f38e360d281b886b87ef763053e62316d",
+  14
  ],
  "GET /api/tax/gstr|key-asks": [
   403,
@@ -3224,7 +3224,7 @@
  "POST /api/books/accounts|nothing-found": [
   422,
   "2ba732065f1214334f93cf87dcb076fdce1c2f98ef501eabab0a8ab84142b4fc",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/accounts|signed-out": [
@@ -3644,25 +3644,25 @@
  "POST /api/books/bank/marks|bank-account-unknown": [
   404,
   "25f63e9f134729a2b324e5f47200772d7820cb8b6a4e6a99aff04650bdd9745c",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/marks|bank-marks-added": [
   201,
   "8ce16ad0dc7e5a33b165c838c7e34c42fded361cd988df7b683e56d12864591d",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/marks|bank-marks-before-migration": [
-  500,
-  "81876e5c570224796397f13b5dd8852324ad9a35601158878074515cb51ca7a0",
-  "6c61b542d7d84a689ebd033fa6355d5291d7e6aea76e4381dad5c45ac901152c",
-  6
+  503,
+  "fcf5350abda370c458904febced6441dbc23ac272bdf4b7a19628099266f0fb2",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
+  4
  ],
  "POST /api/books/bank/marks|bank-marks-reserved-key": [
   422,
   "2d756f0cb3406af0660b35916760cb024198276c8745084a4502353ca3dd7c04",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/marks|db-fails": [
@@ -3908,37 +3908,37 @@
  "POST /api/books/bank/statement-files|statement-file-already-in-box": [
   409,
   "2fddecebbc55361c628d05b9add1f66b67bb22d74f0c85303f35e17a9733ab49",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/statement-files|statement-file-kept": [
   201,
   "d9c4de008c67abcd2dbc3125274eaa6f32b3507f4ce13e663d086fed22762b8b",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/statement-files|statement-file-not-kept": [
   503,
   "6a78b2d7e68f97a6017f2ae395826501fcfc5572e0f2585d022973bd2f3a2014",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/statement-files|statement-file-period-missing": [
   400,
   "0aaf2412afa5e6b3296788c0ac0e3b8469b1319c29942b4e5074ff5a47485ab8",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/statement-files|statement-file-too-large": [
   413,
   "31d294877b243c1e3fd8b259f087c868626f5c3ec84538ec103c0bd18151d455",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/statement-files|statement-file-wrong-type": [
   415,
   "28f2302ea9836d31b22ea72c2c778f7e3113ce2776b79872b706e9b66b30834e",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/statement-files|viewer-asks": [
@@ -3996,10 +3996,10 @@
   0
  ],
  "POST /api/books/bank/statements/:file_id/undo|undo-statement-before-migration": [
-  404,
-  "b15614eb46d09c1e9fff982a562fe980254e181126614be22100ca6e911db0ad",
-  "63503ab2d79b2f39700573c148a79fb317149938e61f0b08e1d0294c61eddb31",
-  4
+  503,
+  "358608f578c9f7a326a89809bec8df020810b2cf91ec4afb1db351592ee01a9f",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "POST /api/books/bank/statements/:file_id/undo|undo-statement-done": [
   200,
@@ -4046,43 +4046,43 @@
  "POST /api/books/bank/statements/:seq/reopen|bank-reopen-account-unknown": [
   404,
   "25f63e9f134729a2b324e5f47200772d7820cb8b6a4e6a99aff04650bdd9745c",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/statements/:seq/reopen|bank-reopen-already": [
   409,
   "d3a56f92f5a4a601245005c65fb54b0dbfbe0785f85430a313b0e0e86f0dd412",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/statements/:seq/reopen|bank-reopen-before-migration": [
-  404,
-  "3287bf91455b0719f7c7a482f1b321c978e135441a69b9485d601fdb9f23796b",
-  "538a1602c4e30310661818dd68730308d0eba8ed39454be9024c2b154a43b0f9",
-  6
+  503,
+  "fcf5350abda370c458904febced6441dbc23ac272bdf4b7a19628099266f0fb2",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
+  4
  ],
  "POST /api/books/bank/statements/:seq/reopen|bank-reopen-not-found": [
   404,
   "3287bf91455b0719f7c7a482f1b321c978e135441a69b9485d601fdb9f23796b",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/statements/:seq/reopen|bank-reopen-not-latest": [
   409,
   "03edd04391b4125814857bb714e55fa72463a6331a2b6b08d1c99729ee7486a7",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/statements/:seq/reopen|bank-reopen-reason-missing": [
   422,
   "49cf47a1d02e618d1f1fc80ee84b350d4c009e32369050c8931156933c26bbe6",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/statements/:seq/reopen|bank-reopened": [
   201,
   "9b94808587d47e6e313eaa9feb801ca7566a51539c3d872e6ef7a2f39481ada4",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/bank/statements/:seq/reopen|db-fails": [
@@ -4134,33 +4134,33 @@
   0
  ],
  "POST /api/books/bank/statements|bank-statement-before-migration": [
-  409,
-  "93c760d8b3d91e4bbe3f755cff4af7497bbf94d3ed5a286002816dc702c9d99e",
-  "4ede2add7cf87b881ee1baac1dde9f8ac8c07461345e74c30ffeb7052b2669be",
-  26
+  503,
+  "fcf5350abda370c458904febced6441dbc23ac272bdf4b7a19628099266f0fb2",
+  "b5a0138a25a54a280b259949375824d56e13712bdaba3614368951228b7b560a",
+  5
  ],
  "POST /api/books/bank/statements|bank-statement-date-not-a-day": [
   400,
   "f854e39a462d503789e2d8784dbe612c7a816873aa94aed20ba3b8ffba53e120",
-  "a886af0ee0d8d04bc649270759117710a086be6d4e486bb546edf5d8591f90b0",
+  "b5a0138a25a54a280b259949375824d56e13712bdaba3614368951228b7b560a",
   5
  ],
  "POST /api/books/bank/statements|bank-statement-other-currency": [
   409,
   "78a7ca10b1219762d335e9d6776e74304773c0cd9e09236f95a48c51c4e47207",
-  "a886af0ee0d8d04bc649270759117710a086be6d4e486bb546edf5d8591f90b0",
+  "b5a0138a25a54a280b259949375824d56e13712bdaba3614368951228b7b560a",
   5
  ],
  "POST /api/books/bank/statements|bank-statement-signed": [
   201,
   "a8e49824cc78814cc954245e3ee1434021c083645d36b4fa58d9e375975bf998",
-  "26c6881b46d91c89188a43104aa0f6bee90441085cb819fa737792bf3cf6f9be",
+  "44abdfa08e0ea2dc334e4bf1b8f8cdb7119dd7ca54de16c41abaa06f2d9fedde",
   6
  ],
  "POST /api/books/bank/statements|bank-statement-suspense": [
   409,
   "d90738700999963b901910da64a3e5eadd0fa9b518326b710aad356c037ed3fa",
-  "a886af0ee0d8d04bc649270759117710a086be6d4e486bb546edf5d8591f90b0",
+  "b5a0138a25a54a280b259949375824d56e13712bdaba3614368951228b7b560a",
   5
  ],
  "POST /api/books/bank/statements|db-fails": [
@@ -4232,8 +4232,8 @@
  "POST /api/books/check|nothing-found": [
   200,
   "0cd74e263215694a8ee6058d5f8f6a41326a81d4950406a1b14b7fb1c9988e50",
-  "0f4eb894eecb6b950ecbaab1431fd8ae89cb4ccd5b76396df294b9f54b3acc4f",
-  30
+  "fd8ad7f85290496ffe7220f6616b6afa1fc9ba6891ea6250399277ac75392ba9",
+  29
  ],
  "POST /api/books/check|signed-out": [
   401,
@@ -4748,7 +4748,7 @@
  "POST /api/books/entries|entry-ledger-off": [
   200,
   "35ea6e962acb79b92cf016d447ebebe40d60f101518328f0548bea033a151cfe",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/entries|entry-line-other-currency": [
@@ -4760,25 +4760,25 @@
  "POST /api/books/entries|entry-posted": [
   200,
   "40cd0442065e93df51bf577e3444dbe8f088c4c1491507befa9b305a6e392b71",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/entries|entry-posted-moved": [
   200,
   "276120d71f4557be1c0a0818d464545132794db1824dd394895fa3272c7d1a8d",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/entries|entry-replayed": [
   200,
   "3118db40b12420da1943deca3ceba99e2daf85e9735c450c3d1f999eb630edfa",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/entries|entry-statement-id-bad": [
   400,
   "16798648c0c020dbdf1260a411e69f01733ea3375d82035e3cc9c8015d621b5d",
-  "8780719bf82d987977d46ebd92296179da61e0042ef09621646b041d400b28e7",
+  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
   4
  ],
  "POST /api/books/entries|key-asks": [
@@ -4796,7 +4796,7 @@
  "POST /api/books/entries|nothing-found": [
   422,
   "d41c2e265d2aa5d85d7293a2d40e16e9a55a53ee9f3b5cda3f9b3df4cdce9f35",
-  "0c4e491525cbe53a035a47124778e94de0c22e5ad43b486f47ae9aec6d44322d",
+  "db6678b691cb4b3e55ae2ebc257143440aa44fd305235670acad03dab159d14c",
   23
  ],
  "POST /api/books/entries|signed-out": [
@@ -5064,8 +5064,8 @@
   3
  ],
  "POST /api/books/fx-rates/import|nothing-found": [
-  422,
-  "f1def4a64dcb90f1e5df663e77fbbf3ce3f20fb204120b118990d9153e82aacd",
+  503,
+  "fda78f2c57d832b358cf410cef18375f4627fff4d349780fb0680ce470920827",
   "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
   3
  ],
@@ -5118,8 +5118,8 @@
   3
  ],
  "POST /api/books/fx-rates|nothing-found": [
-  422,
-  "7b60a549d1bfe57bad362f7127334ec4c85636be1485c36d7fc7529e3a400b97",
+  503,
+  "fda78f2c57d832b358cf410cef18375f4627fff4d349780fb0680ce470920827",
   "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
   3
  ],
@@ -6870,10 +6870,10 @@
   3
  ],
  "POST /api/books/terms|nothing-found": [
-  200,
-  "f8930280e8f133f0cc02d10cb913b99729e7721732834798b7dae5fe8f2f1d51",
-  "20d14df5ed2aefc017cb5ab3119067617b747f618b5fe548483ed99aa422d84c",
-  5
+  503,
+  "b814602b8737f9a636b9835b774ed4120b65e18c4b05e2c215ba706db79e1160",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "POST /api/books/terms|signed-out": [
   401,
@@ -6894,10 +6894,10 @@
   0
  ],
  "POST /api/books/terms|terms-not-migrated": [
-  200,
-  "f8930280e8f133f0cc02d10cb913b99729e7721732834798b7dae5fe8f2f1d51",
-  "20d14df5ed2aefc017cb5ab3119067617b747f618b5fe548483ed99aa422d84c",
-  5
+  503,
+  "b814602b8737f9a636b9835b774ed4120b65e18c4b05e2c215ba706db79e1160",
+  "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
+  3
  ],
  "POST /api/books/terms|terms-party-saved": [
   200,
@@ -6968,8 +6968,8 @@
  "POST /api/books/write-off|write-off-above-due": [
   409,
   "48c76e3814ad482e2a8c19ff8cfed0fd8e215f2b46719c19512c6ad1b0dead23",
-  "241584563a60791a305fd76c1ba9efa7dda0eead6e622dd4d39d4b192b888b9c",
-  9
+  "913f583fe56c114d5a04effd915199e99778aae35a25f4d16dcb3d86192e5aee",
+  8
  ],
  "POST /api/books/write-off|write-off-customer-unnamed": [
   400,
@@ -6980,14 +6980,14 @@
  "POST /api/books/write-off|write-off-posted": [
   200,
   "f68a900ca5d53c8ad6a5f67c08dacd8249b236ce9a53ecea3a66fa9de7d519ad",
-  "241584563a60791a305fd76c1ba9efa7dda0eead6e622dd4d39d4b192b888b9c",
-  9
+  "913f583fe56c114d5a04effd915199e99778aae35a25f4d16dcb3d86192e5aee",
+  8
  ],
  "POST /api/books/write-off|write-off-replayed": [
   200,
   "3118db40b12420da1943deca3ceba99e2daf85e9735c450c3d1f999eb630edfa",
-  "241584563a60791a305fd76c1ba9efa7dda0eead6e622dd4d39d4b192b888b9c",
-  9
+  "913f583fe56c114d5a04effd915199e99778aae35a25f4d16dcb3d86192e5aee",
+  8
  ],
  "POST /api/books/year/:fy/close|bad-id": [
   404,
@@ -7016,8 +7016,8 @@
  "POST /api/books/year/:fy/close|nothing-found": [
   422,
   "a9e0fa62263ac3ce1453371e12a2f3d9642c7f6a8a44975f5ef9d4520f53e93b",
-  "43fa554bab6c28f0fdb2ee154ebb2a3740bf21d16029bcfa9b54d2ee1bf5a225",
-  39
+  "7d46347cdae979c5899b33e106c950552b54de08a614fb2aac3ad00f07b6fe72",
+  30
  ],
  "POST /api/books/year/:fy/close|signed-out": [
   401,
@@ -7118,26 +7118,26 @@
  "POST /api/invoice/build|built-invoice": [
   200,
   "d64d2f3fc100e4c226af61169987316d278d46625860eeb2c666ea6d88a4a775",
-  "0434d575c4a2035116f1f0ec67594eaf2f3d52e60d8e46f9f19fa90da2ada6a1",
-  8
+  "e5b85f413361f477bd354c7db794df77da205a0bd770b59b5ef75221db10fca7",
+  7
  ],
  "POST /api/invoice/build|built-non-india-seller": [
   200,
   "4f219e19eed67fb43e58dfa390051cf7ab8cdfd25c1b8e77f928ef0b49abe567",
-  "de5e24d1f75ee44b6d581d09f89e39e59d05e51666d446a2a70e9e08906f80a3",
-  9
+  "863cee9528f339ace6a11c1d1eecee9eb19deecbd5ea44c829dbeed2f1028d11",
+  8
  ],
  "POST /api/invoice/build|built-registration-never-said": [
   409,
   "2aa220e3cd1d59a1fa81ee63eee68cd1ac7336095e849be230e120c844ac2479",
-  "b9dc4be7097aca45d3a068505f69af04c6fed12f838ce8081651f853fb62bd6c",
-  8
+  "5fcd3b64adebde3860bf251abc55e2cf98d7fc62908fa42d79def69f54ea83fc",
+  7
  ],
  "POST /api/invoice/build|built-unregistered-seller": [
   200,
   "eae4abd950386aa3d9026842d366010b4233c26c0d5675474ac77a56bc043d18",
-  "c4795c4dc0d173c8adb332b8b1181b2b29338232a5d2eee1b578eb250cdd7363",
-  9
+  "267e6a00ae7e3a433e29f4bc33eb4e1364663f400f55e4d4ea470e9acc7f4cee",
+  8
  ],
  "POST /api/invoice/build|db-fails": [
   400,
@@ -7148,8 +7148,8 @@
  "POST /api/invoice/build|db-fails-with-lines": [
   500,
   "81876e5c570224796397f13b5dd8852324ad9a35601158878074515cb51ca7a0",
-  "979448c6c96eedac65ca7b85f702fcf09cb5b6954a46316e56afb7eb26e1490d",
-  4
+  "b0fa0002717e43ad153cd8398791f565f47ad621eb8d2f2fa0f5afff0308e09d",
+  3
  ],
  "POST /api/invoice/build|key-asks": [
   403,
@@ -7292,8 +7292,8 @@
  "POST /api/tax/rate|db-fails-with-lines": [
   500,
   "777eef2e691f512431bd4f84eec36ae9829e67ba65ad52fb77508a3334c18b9d",
-  "979448c6c96eedac65ca7b85f702fcf09cb5b6954a46316e56afb7eb26e1490d",
-  4
+  "b0fa0002717e43ad153cd8398791f565f47ad621eb8d2f2fa0f5afff0308e09d",
+  3
  ],
  "POST /api/tax/rate|key-asks": [
   403,
@@ -7316,14 +7316,14 @@
  "POST /api/tax/rate|rated-lines": [
   200,
   "886eb5f4903c5e965c50a9fead420917e70ea6df0a8381569e9915f5ad5fd8de",
-  "7f37273894cdafee0cffd504884b34b1cd8eb786e9393eba7c94f7cfbd95e757",
-  6
+  "d480fb8c0b0792fa29be60e7473a3936b04f64439e649b379dc6548e463dff56",
+  5
  ],
  "POST /api/tax/rate|rated-lines-no-hsn": [
   200,
   "be749c99c00bdd9ed4e420852dc90c1681442a1e6334f57d967e4f1c954d08cf",
-  "5ec2e044bb0e9f58a17224f39aed5bd3c60728b2b36296c4395bf2b36591472d",
-  7
+  "de724ff0a5845b432af8c735ac3b2aae5b99324a6b8cb212357432bf4a046b9b",
+  6
  ],
  "POST /api/tax/rate|signed-out": [
   401,
