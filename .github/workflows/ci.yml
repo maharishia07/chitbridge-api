@@ -544,6 +544,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/au-invoice-number.realstack.cjs
+      - name: CREDITNOTE-1223 (23 Dec) · the CHIT credit note (Day book, till return) on an AU CASH-basis shop: unpaid sale + note counts nothing, paid in full then note is the decreasing adjustment (AU pack 1.0.20); real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/au-cash-credit-note-chit.realstack.cjs
       - uses: actions/checkout@v4
         with:
           repository: maharishia07/chitbridge-web

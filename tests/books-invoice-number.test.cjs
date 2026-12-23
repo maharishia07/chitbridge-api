@@ -20,15 +20,16 @@ const lock = require('../lib/xact-lock');
 const store = require('../lib/books-store');
 const series = require('../lib/price-note');
 const billRef = require('../lib/books-bill-ref');
+const SHOP_IN = { s: { country: 'IN' } };
 
 (async () => {
   const real = { lockKeys: lock.lockKeys, entryBySource: store.entryBySource, nextSequence: series.nextSequence, numberOf: series.numberOf, giveBackNumber: series.giveBackNumber };
   try {
     /* who is numbered */
-    ok('IN, no typed number, a client_ref: numbered', !!Number_.numberingOf('IN', '', 'ev:sale_invoice:k1'));
-    eq('a typed number wins: not numbered', Number_.numberingOf('IN', 'INV-9', 'ev:sale_invoice:k1'), null);
-    eq('a country whose number rule is not verified (AU) is not numbered', Number_.numberingOf('AU', '', 'ev:sale_invoice:k1'), null);
-    eq('no client_ref: not numbered', Number_.numberingOf('IN', '', ''), null);
+    ok('IN, no typed number, a client_ref: numbered', !!Number_.numberingOf(SHOP_IN, '', 'ev:sale_invoice:k1'));
+    eq('a typed number wins: not numbered', Number_.numberingOf(SHOP_IN, 'INV-9', 'ev:sale_invoice:k1'), null);
+    eq('a country whose number rule is not verified (AU) is not numbered', Number_.numberingOf({ s: { country: 'AU' } }, '', 'ev:sale_invoice:k1'), null);
+    eq('no client_ref: not numbered', Number_.numberingOf(SHOP_IN, '', ''), null);
 
     /* the post step takes one number */
     const calls = { locked: [], taken: 0, back: [] };
@@ -37,17 +38,17 @@ const billRef = require('../lib/books-bill-ref');
     series.nextSequence = async () => { calls.taken += 1; return 7; };
     series.numberOf = (given) => 'N' + given.sequence + '/' + given.country;
     series.giveBackNumber = async (entity, prefix, sequence) => { calls.back.push(sequence); };
-    const built = { ev: { date: '2026-10-05', narration: 'Invoice to customer' }, numbering: Number_.numberingOf('IN', '', 'ev:sale_invoice:k1') };
+    const built = { ev: { date: '2026-10-05', narration: 'Invoice to customer' }, numbering: Number_.numberingOf(SHOP_IN, '', 'ev:sale_invoice:k1') };
     await Number_.beforePost('e1', built)({});
     ok('one lock on the client_ref, one number taken, written as doc_ref', calls.locked.length === 1 && calls.locked[0] === 'invoice_no|ev:sale_invoice:k1' && calls.taken === 1 && built.ev.doc_ref === 'N7/IN', JSON.stringify([calls, built.ev]));
     eq('the default narration names the number', built.ev.narration, 'Invoice N7/IN');
-    const typedWords = { ev: { date: '2026-10-05', narration: 'Goods for the fair' }, numbering: Number_.numberingOf('IN', '', 'ev:sale_invoice:k2') };
+    const typedWords = { ev: { date: '2026-10-05', narration: 'Goods for the fair' }, numbering: Number_.numberingOf(SHOP_IN, '', 'ev:sale_invoice:k2') };
     await Number_.beforePost('e1', typedWords)({});
     eq('a narration the person typed stays', typedWords.ev.narration, 'Goods for the fair');
 
     /* a replay that raced takes nothing */
     store.entryBySource = async () => ({ entry_id: 'x' });
-    const before = calls.taken, replay = { ev: { date: '2026-10-05' }, numbering: Number_.numberingOf('IN', '', 'ev:sale_invoice:k3') };
+    const before = calls.taken, replay = { ev: { date: '2026-10-05' }, numbering: Number_.numberingOf(SHOP_IN, '', 'ev:sale_invoice:k3') };
     await Number_.beforePost('e1', replay)({});
     ok('an entry already under the ref: no number is taken and none is written', calls.taken === before && replay.ev.doc_ref === undefined && replay.numbering.taken === null);
 
