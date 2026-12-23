@@ -85971,6 +85971,66 @@
        "label": "Finish the setup"
       }
      }
+    },
+    {
+     "scenario": "pay-run-period-backwards",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "The pay period ends before it starts.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "The pay period ends before it starts.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    },
+    {
+     "scenario": "pay-run-malformed-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
     }
    ]
   }
