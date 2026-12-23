@@ -45,10 +45,12 @@ const GOOD = '3f2c1f0e-0000-4000-8000-000000000001';
   for (const bad of [-1, 1.5, '4', null, 100001, undefined]) {
     res = await call(GOOD, { open_lines: bad });
     assert.strictEqual(res.code, 400, 'a count that is not a whole number from 0 to 100000 is refused in words: ' + String(bad));
+    assert.strictEqual(res.out.code, 'COUNT_INVALID', 'the 400 carries its own register code (error capture R5): ' + String(bad));
   }
   const before = seen.writes.length; seen.hasColumn = false;
   res = await call(GOOD, { open_lines: 2 });
   assert.strictEqual(res.code, 503, 'the b963 column absent: 503, STATEMENT_NOT_READY');
+  assert.strictEqual(res.out.code, 'STATEMENT_NOT_READY', 'the 503 carries the register code (error capture R5)');
   assert.strictEqual(seen.writes.length, before, 'nothing written before the migration');
   seen.hasColumn = true;
   assert.ok(Object.keys(verdict).length === 0 && seen.failed.every((err) => err.statementBox === true), 'every refusal is the statement box\'s own (no e.message leak, no 500)');

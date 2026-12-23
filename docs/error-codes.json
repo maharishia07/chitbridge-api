@@ -2339,7 +2339,9 @@
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/books-pay-account.test.cjs"
   },
   {
    "code": "BANK_ACCOUNT_NO_ROLE",
@@ -19368,7 +19370,9 @@
    "since": "2026-12-22",
    "raised_by": [
     "POST /api/books/bank/statement-files/:id/count"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/books-statement-count.test.cjs"
   },
   {
    "code": "STATEMENT_TIMEOUT",
