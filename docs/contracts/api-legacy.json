@@ -85645,6 +85645,78 @@
      }
     }
    ]
+  },
+  "GET /api/people/payroll/ytd": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/pay-run": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    }
+   ]
   }
  },
  "global": {
