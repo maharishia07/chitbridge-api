@@ -8,7 +8,7 @@
  *   the books begin 1 July 2026 (a line before that is refused), so the year before is read EMPTY: as at 2026-06-30 the year is 2025-26 and Jun's 1 July line is NOT in it (the first day of the new year belongs to the new year)
  *   totals of the five listed: gross 12,780.46 · PAYG 2,438.00 · super 1,533.66 · net 10,342.46 (the sums of the lines above)
  *   a run for Kit of 1,000.00 REVERSED nets out; a totals-only run (2,000.00 / 400.00) has no people lines and is NOT listed; two people with one name stay apart (keyed by employee id)
- * YT-01 the list and every figure of the fixture; YT-02 the other income year; YT-03 a January-December shop still gets 1 July; YT-04 seats, the switch, a missing day
+ * YT-01 the list and every figure of the fixture; YT-02b the day bounds the read (a later run inside the year is not counted); YT-02 the other income year; YT-03 a January-December shop still gets 1 July; YT-04 seats, the switch, a missing day
  */
 const H = require('./lib/truth-harness.cjs');
 const { j, ok, kase, expect, freshShop, finish } = H;
@@ -58,6 +58,11 @@ const FIG = (p) => [p.gross_minor, p.withheld_minor, p.super_minor, p.net_minor]
   await kase('YT-02', 'the year before: as at 2026-06-30 the year is 2025-26 and nothing is in it (the 1 July run belongs to 2026-27)', async () => {
     const b = ok(await ytd(A.token, '2026-06-30'), 'ytd').b;
     expect(b.year.label === '2025-26' && b.year.end === '2026-06-30' && b.people.length === 0 && b.totals.by_currency.length === 0, JSON.stringify(b));
+  });
+
+  await kase('YT-02b', 'to a day: as at 2026-08-01 only the 1 July run of Jun counts (3,269.23 / 682.00 / 392.31 / 2,587.23); the September runs are after the day and not in it', async () => {
+    const b = ok(await ytd(A.token, '2026-08-01'), 'ytd').b;
+    expect(b.people.length === 1 && b.people[0].employee_id === jun && b.people[0].lines === 1 && JSON.stringify(FIG(b.people[0])) === JSON.stringify([326923, 68200, 39231, 258723]), JSON.stringify(b.people));
   });
 
   await kase('YT-03', 'a shop whose own year runs January to December still reads the pack\'s income year from 1 July', async () => {

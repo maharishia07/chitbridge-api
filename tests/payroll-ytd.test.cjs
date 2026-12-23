@@ -69,7 +69,7 @@ const ROW = (id, name, g, w, s, n) => ({ employee_id: id, name, currency: 'AUD',
       assert.deepStrictEqual(done.answer.totals, { by_currency: [{ currency: 'AUD', n: 2, gross_minor: 878046, withheld_minor: 193800, super_minor: 105366, net_minor: 684246 }] });
       assert.deepStrictEqual(logged.map((l) => l[1]), ['ytd', 'ytd']);
       assert.ok(logged[0][2].every((field) => /_minor$/.test(field)), 'field names only');
-      assert.deepStrictEqual(asked[0][0].params.slice(1), ['2026-07-01', '2027-06-30']);
+      assert.deepStrictEqual(asked[0][0].params.slice(1), ['2026-07-01', '2026-12-23']);
     });
   });
   await it('MUTANT: the not-reversed clause is what keeps a reversed run out of the year', () => {
