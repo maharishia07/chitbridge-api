@@ -53,9 +53,9 @@ async function noFirm(X, Y) {
 }
 async function reversedWay(F, S3) {
   const { rows: [raw] } = await query(`INSERT INTO cb_edge (parent_id, child_id, type, state, requested_by) VALUES ($1, $2, 'agency', 'active', $2) RETURNING id`, [S3.node.id, F.node.id]);
-  ok('4 a live wrong-way edge is listed for the shop (reversed 1) and not for the firm (0)', (await asks.asksOf(S3.id, { withReversed: true })).reversed.length === 1 && (await asks.asksOf(F.id, { withReversed: true })).reversed.length === 0);
+  ok('4 a live wrong-way edge is listed for the shop (reversed 1) and not for the firm (0)', (await asks.asksOf(S3.id)).reversed.length === 1 && (await asks.asksOf(F.id)).reversed.length === 0);
   await net.disconnect({ edgeId: raw.id }, S3.node);
-  ok('5 the shop undoes it: reversed 0', (await asks.asksOf(S3.id, { withReversed: true })).reversed.length === 0);
+  ok('5 the shop undoes it: reversed 0', (await asks.asksOf(S3.id)).reversed.length === 0);
   await net.requestConnect({ parentId: S3.node.id, childId: F.node.id, type: 'agency' }, F.node);
   const again = await edgesOf(F, S3);
   ok('6 the firm asks again: one open edge, firm = parent', again.length === 1 && again[0].parent_id === F.node.id, JSON.stringify(again));
