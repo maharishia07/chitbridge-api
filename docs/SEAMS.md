@@ -13,7 +13,7 @@ of file each thing is; this says what already does the job.
 | 277 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 264 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 246 | `words` | `variant.browser.js` |  |
-| 208 | `item` | `bank-band.js` |  |
+| 209 | `item` | `bank-band.js` |  |
 | 208 | `answer` | `availability.js` | from March; then nearest. |
 | 186 | `money` | `bill-privacy.js` | the api's line money: |
 | 177 | `withEntity` | `books-hooks.js` |  |
@@ -23,8 +23,8 @@ of file each thing is; this says what already does the job.
 | 161 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 152 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 145 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
+| 142 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 142 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
-| 141 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 139 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 138 | `pack` | `books-store-packs.js` |  |
 | 129 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
@@ -40,7 +40,7 @@ of file each thing is; this says what already does the job.
 | 107 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 106 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 104 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
-| 102 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
+| 103 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 100 | `host` | `cap-books-where.js` | the report's own body |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 99 | `items` | `books-store.js` | PERF1: |
@@ -103,16 +103,16 @@ of file each thing is; this says what already does the job.
 | 57 | `gate` | `country-setup.js` | gate(h, entity): |
 | 57 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 57 | `hold` | `orders.js` |  |
+| 57 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 56 | `column` | `books-source-gen.js` | the extra insert column of a re-post (generation above 0 only); pushes its value → { columns, marks } |
-| 56 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 55 | `card` | `accounts-page-states.js` | A CLASSIC SCRIPT, NOT A MODULE: |
 | 55 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 54 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
 | 54 | `order` | `cap-iddocs.js` | the document schemes in display order, cut to the ones this country's catalogue offers (all of them until the  |
+| 54 | `names` | `shortcuts.js` |  |
 | 53 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
-| 53 | `names` | `shortcuts.js` |  |
 | 53 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 51 | `start` | `app.html` |  |
 | 51 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
@@ -121,10 +121,10 @@ of file each thing is; this says what already does the job.
 | 50 | `guard` | `amend.js` | would disturb what has gone out. |
 | 49 | `opts` | `books-grant-filters.js` |  |
 | 49 | `next` | `cap-stock.js` | the next level: |
+| 49 | `shown` | `country-compare.js` | one side's value for the line: |
 | 49 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 49 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
 | 48 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
-| 48 | `shown` | `country-compare.js` | one side's value for the line: |
 | 48 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 47 | `modal` | `app.html` |  |
 | 47 | `held` | `books-grant-api.js` |  |
