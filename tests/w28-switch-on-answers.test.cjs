@@ -85,7 +85,7 @@ test('W-06 · AU offers the BAS period and the GST basis from its pack; cash is 
   assert.deepEqual(A.mergeAsked({}, { basis: 'cash' }, pack).asked, { basis: 'cash' });
   assert.throws(() => A.mergeAsked({}, { basis: 'weekly' }, pack), (e) => e.status === 400 && /one of/.test(e.message));
   assert.deepEqual(A.mergeAsked({}, { period: 'monthly', basis: 'accrual' }, pack).asked, { period: 'monthly', basis: 'accrual' });
-  assert.deepEqual(A.asksOf(regulation.packFor('IN')).map((a) => a.key), ['period'], 'India offers one basis and, from pack 1.1.4, the filing period: it asks that');
+  assert.deepEqual(A.asksOf(regulation.packFor('IN')).map((a) => a.key), ['period', 'form'], 'India offers one basis and, from pack 1.1.4, the filing period, from 1.1.5 the legal form: it asks those');
 });
 test('a held BAS frequency is the return query { frequency }; an AE stagger stays { stagger }', () => {
   assert.deepEqual(A.returnQueryOf({ period: 'monthly' }, {}, regulation.packFor('AU')), { frequency: 'monthly' });
