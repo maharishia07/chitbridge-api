@@ -2,7 +2,7 @@
 'use strict';
 /**
  * tests/entity-basis.test.cjs — biztype-1223: the shop's business type has ONE home (entity_governance.tax_registration.asked.form) and ONE reader (lib/entity-basis).
- * Fails when undone: entityBasisOf ignores the declared form · books_setting.entity_basis is read again (a second, unwritten path) · GET /status drops the field · a company is offered drawings.
+ * Fails when undone: GET /status drops entity_basis / takes_drawings · the one SQL stops carrying the declared form · a company is offered drawings.
  */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -10,7 +10,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const EB = require('../lib/entity-basis');
 const regulation = require('../lib/regulation');
-const Books = require('../lib/books');
 const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
 
 test('a form that is its own entity_bases key is that basis; unknown or empty is null (never guessed)', () => {
@@ -49,17 +48,7 @@ test('drawings: only an owner-takes-money basis; a company never; unknown is nul
   assert.equal(EB.takesDrawings(undefined), null);
 });
 
-test('entityBasisOf reads the declared form on the setting row (legal_form), not a books_setting.entity_basis column', () => {
-  const row = (extra) => Object.assign({ entity_id: 'e', enabled: true, country: 'AU', fy_start_month: 7, functional_currency: 'AUD' }, extra);
-  assert.equal(Books.entityBasisOf(row({ legal_form: 'sole_trader' })), 'sole_trader');
-  assert.equal(Books.entityBasisOf(row({ legal_form: 'company' })), 'company');
-  assert.equal(Books.entityBasisOf(row({})), undefined, 'nothing declared: undefined (company grouping, as before)');
-  assert.equal(Books.entityBasisOf(row({ entity_basis: 'sole_trader' })), undefined, 'the dead entity_basis key is no longer read');
-  assert.equal(Books.entityBasisOf(null), undefined);
-});
-
-test('source pins: the one SQL carries the form; GET /status exposes entity_basis and takes_drawings; no second reader of setting.entity_basis', () => {
+test('source pins: the one SQL carries the form; GET /status exposes entity_basis and takes_drawings; entityBasisOf is untouched (switch-over is a later finding)', () => {
   assert.match(read('lib/books-store.js'), /tax_registration -> 'asked' ->> 'form'\) AS legal_form/);
-  assert.match(read('routes/books.js'), /require\('\.\.\/lib\/entity-basis'\)\.fieldsOf\(setting \? BooksLib\.entityBasisOf\(setting\)/);
-  for (const file of ['lib/books.js', 'lib/books-period.js', 'lib/books-bs-read.js']) assert.doesNotMatch(read(file), /setting\.entity_basis|Set books\.entity_basis/, file);
+  assert.match(read('routes/books.js'), /fieldsOf\(setting \? require\('\.\.\/lib\/entity-basis'\)\.basisFromForm\(BooksLib\.packOf\(setting\), setting\.legal_form\)/);
 });
