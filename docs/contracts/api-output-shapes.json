@@ -18999,6 +18999,18 @@
           "asked": {
             "type": "object"
           },
+          "entity_basis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "takes_drawings": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "tax_checked": {},
           "notice": {}
         },
@@ -46605,6 +46617,18 @@
           },
           "asked": {
             "type": "object"
+          },
+          "entity_basis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "takes_drawings": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "tax_checked": {},
           "notice": {}

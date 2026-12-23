@@ -71,3 +71,17 @@ test('no governance row, no setting row, no country, no pack: nulls, never an er
   assert.deepEqual(EB.statusOf(null, au), nulls);
   assert.deepEqual(EB.statusOf({ country: 'AU', legal_form: 'sole_trader' }, au), { entity_basis: 'sole_trader', takes_drawings: true });
 });
+
+test('the enforced output filter keeps entity_basis and takes_drawings on GET and PUT country-setup (the closed shapes list them)', () => {
+  const allow = require('../lib/output-allowlist');
+  const shapes = JSON.parse(read('docs/contracts/api-output-shapes.json')).routes;
+  const au = regulation.packFor('AU');
+  for (const route of ['GET /api/governance/country-setup', 'PUT /api/governance/country-setup']) {
+    for (const form of ['sole_trader', 'company', null]) {
+      const fields = EB.statusOf({ legal_form: form }, au);
+      const cut = allow.prune(shapes[route].schema, Object.assign({ asked: form ? { form } : {} }, fields));
+      assert.deepEqual(cut.dropped, [], route + ' drops nothing (form ' + form + ')');
+      assert.ok('entity_basis' in cut.value && 'takes_drawings' in cut.value, route + ' keeps both keys');
+    }
+  }
+});
