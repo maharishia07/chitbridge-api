@@ -607,6 +607,26 @@ router.get('/attention', auth, noKey, on, ...checked('GET /attention'), async (r
 });
 
 /**
+ * POST /tax-invoice/confirm { entry_ids: [uuid, …] } or { all: true, from, to } → { confirmed, skipped, said } — FW5-02: the owner (or the shop's own accountant) says they hold the tax invoice of purchases still flagged
+ * 'not confirmed' (a remembered or guessed bank line posts with no word). Only entries that are STILL flagged in the books' own evidence rule are marked, through the ONE writer (books-tax-invoice-mark.recordHeld);
+ * the credit then claims in the pack's claimIn period (creditWaits, GST Act 1999 s.29-10(3)). Idempotent: an entry already confirmed is skipped.
+ */
+// @does A list of entries (or a date range) in -> we keep the owner's word that the tax invoice is held for those still flagged -> how many were confirmed.
+router.post('/tax-invoice/confirm', auth, noKey, ownerOrAccountant, on, ...checked('POST /tax-invoice/confirm'), async (req, res) => {
+  try {
+    const body = req.body || {}, e = ctx(req), mine = { pack: BooksLib.packOf(req.books), cur: curOf(req) }, Evidence = require('../lib/books-evidence');
+    const ids = Array.isArray(body.entry_ids) ? body.entry_ids.map(String) : [];
+    if (ids.length > 200 || (!body.all && !ids.length) || ids.some((id) => !UUID.test(id))) return notAnId(req, res);
+    const from = dateQ(body.from, today(req)), to = dateQ(body.to, from);
+    const flagged = await withEntity(e, (handle) => (body.all ? Evidence.flaggedIds(handle, e, mine, from, to) : Evidence.flaggedAmong(handle, e, mine, ids)));
+    const kept = await require('../lib/books-tax-invoice-mark').confirmHeld(req, flagged);
+    res.json({ confirmed: kept.confirmed, skipped: body.all ? 0 : ids.length - flagged.length, said: kept.said });
+  } catch (err) {
+    problem(req, res, refusalOf(err, req));
+  }
+});
+
+/**
  * ⭐ CB FINANCE · CASH POSITION (F3) — GET /cashflow?days=7|30[&asOf] → lib/books-cashflow.project():
  *   { currency, asOf, days, from, to, opening_minor, opening: [{ role, code, name, balance_minor }], in_minor, out_minor, closing_minor, lowest: { date, balance_minor },
  *     shortfall: null | { date, short_minor, balance_minor, driver: { kind, ref, name, amount_minor } | null, words }, words,
