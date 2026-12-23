@@ -1,5 +1,6 @@
 'use strict';
 // @type: unit
+// @guard
 /**
  * tests/held-door-libs.test.cjs - five small doors no test reached: peer money on a chit round (lib/chit-proposal-money.js), voice to text (lib/transcribe.js),
  * auto-raise (lib/autoraise.js), the root link of a new shop (lib/rootlink.js) and the stand-alone network app (src/app.js).
@@ -147,5 +148,5 @@ const raisable = () => ({ recipients: ['r'], subject: 's', line_items: [{ name: 
 
   global.fetch = realFetch;
   console.log('held-door-libs: ' + (n - failed) + ' ok, ' + failed + ' failed');
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
 })();

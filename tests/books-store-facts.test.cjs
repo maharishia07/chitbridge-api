@@ -1,5 +1,6 @@
 'use strict';
 // @type: unit
+// @guard
 /**
  * tests/books-store-facts.test.cjs - the two small books store reads (lib/books-store-late.js, lib/books-store-start.js), over a scripted stand-in for the database.
  *
