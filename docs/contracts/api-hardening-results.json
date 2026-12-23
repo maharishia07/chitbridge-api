@@ -2066,9 +2066,91 @@
     "pass": true
    }
   },
+  "POST /api/people/attendance/record": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 409"
+   }
+  },
+  "POST /api/people/attendance/cancel": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 500"
+   }
+  },
+  "GET /api/people/attendance/week": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "the answer holds leak_canary, a column the answer schema does not list"
+   }
+  },
+  "POST /api/people/attendance/approve": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 409"
+   }
+  },
+  "POST /api/people/attendance/reopen": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": true
+   }
+  },
   "GET /api/people": {
    "output_allowlist": {
     "pass": true
+   }
+  },
+  "GET /api/people/pay-items": {
+   "output_allowlist": {
+    "pass": true
+   }
+  },
+  "PUT /api/people/pay-items/:key": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": true
+   }
+  },
+  "GET /api/people/:id/pay": {
+   "output_allowlist": {
+    "pass": true
+   },
+   "foreign_id_404": {
+    "pass": true
+   }
+  },
+  "PUT /api/people/:id/pay": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": true
+   },
+   "foreign_id_404": {
+    "pass": true
+   }
+  },
+  "POST /api/people/pay-calc": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 409"
    }
   },
   "POST /api/connectors": {
@@ -3232,7 +3314,7 @@
    },
    "output_allowlist": {
     "pass": false,
-    "why": "not reached: answered 409"
+    "why": "not reached: answered 404"
    }
   },
   "GET /api/network/asks": {
@@ -5151,6 +5233,19 @@
     "why": "not reached: answered 404"
    }
   },
+  "POST /api/books/bank/statement-files/:id/count": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   },
+   "foreign_id_404": {
+    "pass": false,
+    "why": "not reached: the caller's own id answered 404 too"
+   }
+  },
   "POST /api/books/evidence": {
    "strict_input": {
     "pass": true
@@ -5340,7 +5435,7 @@
    },
    "output_allowlist": {
     "pass": false,
-    "why": "not reached: answered 503"
+    "why": "not reached: answered 403"
    }
   },
   "POST /api/books-grants": {

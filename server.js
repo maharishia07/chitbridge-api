@@ -428,7 +428,7 @@ app.use('/api/keys', require('./routes/keys')); // API keys another system uses 
 app.use('/api/schemas', schemasRouter);
 app.use('/api/actors', actorsRouter);
 app.use('/api/identity', require('./routes/identity-docs')); // b174 — a person's own documents + verification stamp
-app.use('/api/people', require('./routes/people')); // P1: the shop's people with may/why per action (routes/people.js)
+app.use('/api/people/attendance', require('./routes/people-attendance')); app.use('/api/people', require('./routes/people')); /* hours worked first (routes/people-attendance.js) */ // P1: the shop's people with may/why per action (routes/people.js)
 app.use('/api/connectors', connectorsRouter);
 app.use('/api/folders', foldersRouter);
 app.use('/api/relationships', relationshipsRouter);
@@ -485,7 +485,7 @@ app.use('/api/tax', require('./routes/tax'));
    switch is on. ⚠️ Never called "accounting" on a screen (Athi). */
 app.use('/api/books', require('./routes/books-may')); app.use('/api/books', require('./routes/books')); // REQ-ACTION-GRANT: books-may answers BEFORE the books router so the grant front never logs a look for it
 app.use('/api/books', require('./routes/books-opening')); app.use('/api/books', require('./routes/books-events-batch')); app.use('/api/books', require('./routes/books-suspense')); // l16: the opening balances page (preview · replace · the saved view · the year strip), beside routes/books.js
-app.use('/api/books', require('./routes/books-money')); app.use('/api/books', require('./routes/books-evidence')); // FW2-03: a receipt beside an entry (routes/books-evidence.js) · ACC-206 B: closing an overridden sale's open item (the ledger's own gates, its own file)
+app.use('/api/books', require('./routes/books-money')); app.use('/api/books', require('./routes/books-statement-count')); app.use('/api/books', require('./routes/books-evidence')); // FW2-03: a receipt beside an entry (routes/books-evidence.js) · ACC-206 B: closing an overridden sale's open item (the ledger's own gates, its own file)
 app.use('/api/flags', require('./routes/flags')); app.use('/api/marks', require('./routes/marks')); /* flags: PRIVATE BOOKMARKS AND NOTES, the callers own organisation only, never the books-grant front, never X-Books-For (b876) · marks: MARK & QUERY, a reviewer's marks and queries on a record (the auditor's marks on journal entries first); the books-grant front, two write doors */
 app.use('/api/books-grants', require('./routes/books-grants')); app.use('/api/books-actions', require('./routes/books-actions')); // ACC-176: the member side of read-only access for its network parent (the auditor reads through /api/books with X-Books-For) · ACC-176b: maker-checker for an adviser firm in a store's books (the firm prepares and reviews, the owner accepts; the existing writers post)
 app.use('/api/facts', require('./routes/facts')); // N18 — what each Home card says (lib/home-facts.js): counts the server computes, never a cost value
@@ -576,7 +576,7 @@ const SWEEPS = [
 ];
 /** open the port, warm the identity view, say where the api answers, then start each background sweep (one that will not start is said, never fatal) */
 function startServing() { require('./lib/process-faults').install(log); /* an unhandled rejection or uncaught exception is logged with a code, then the process exits as Node does */
-  app.listen(PORT, HOST, () => {
+  require('./lib/limits').tuneServer(app.listen(PORT, HOST, () => { /* A0-12: tuneServer keeps an idle connection longer than the proxy does */
     require('./lib/identity-secret').viewReady().catch((err) => log.warn('identity view not warmed', { reason: err.message })); /* warm the b874 answer so no request pays the probe */
     console.log(`Chit and Bridge API running on port ${PORT}${HOST ? ' (' + HOST + ' only)' : ''}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
@@ -588,7 +588,7 @@ function startServing() { require('./lib/process-faults').install(log); /* an un
         console.warn(what + ' not started:', e.message);
       }
     }
-  });
+  }));
 }
 checkDbRole().then(startServing);
 

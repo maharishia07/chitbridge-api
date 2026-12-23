@@ -14,7 +14,7 @@ if (!URL) { console.log('  - pay-run-line-fresh-db: CB_FRESH_DB_URL not set — 
 const { Pool } = require(path.join(__dirname, '..', 'node_modules', 'pg'));
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('  ok   ' + name); } else { fail++; console.log('  FAIL ' + name + (why ? ' — ' + why : '')); } };
-const ROW = 'INSERT INTO pay_run_line (entity_id, entry_id, person_key, person_name, class, period_from, period_to, retain_until, gross_minor, withheld_minor, super_minor, net_minor) VALUES ($1, $2, $3, $3, \'wages\', $4::date, $4::date, ($4::date + interval \'7 years\')::date, 100000, 10000, 12000, 90000)';
+const ROW = 'INSERT INTO pay_run_line (entity_id, entry_id, currency, person_key, person_name, class, period_from, period_to, retain_until, gross_minor, withheld_minor, super_minor, net_minor) VALUES ($1, $2, \'AUD\', $3, $3, \'wages\', $4::date, $4::date, ($4::date + interval \'7 years\')::date, 100000, 10000, 12000, 90000)';
 /** run one statement in a savepoint; true when the database refused it (the savepoint is rolled back either way) */
 async function refused(db, sql, args) {
   await db.query('SAVEPOINT attempt');
@@ -39,6 +39,28 @@ async function refused(db, sql, args) {
     ok('6 retain_until under period_to + 7 years is refused by the CHECK', await refused(db, ROW.replace("($4::date + interval '7 years')::date", '$4::date'), [entity, crypto.randomUUID(), 'x', today]));
     ok('5a cb_app cannot call the purge function', await (async () => { await db.query('SAVEPOINT as_app'); await db.query('SET LOCAL ROLE cb_app'); let denied = false; try { await db.query('SELECT ops.f_pay_run_line_purge()'); } catch (err) { denied = /permission denied/i.test(err.message); } await db.query('ROLLBACK TO as_app'); return denied; })());
     ok('5b cb_app cannot DELETE directly', await (async () => { await db.query('SAVEPOINT as_app2'); await db.query('SET LOCAL ROLE cb_app'); let denied = false; try { await db.query('DELETE FROM pay_run_line WHERE entity_id = $1', [entity]); } catch (err) { denied = /permission denied/i.test(err.message); } await db.query('ROLLBACK TO as_app2'); return denied; })());
+    // 9 DEDUCTIONS (PAY-DED-1): net_minor is the TAKE-HOME = gross - withheld - deductions; the named items add up to the deductions
+    const DED = 'INSERT INTO pay_run_line (entity_id, entry_id, currency, person_key, person_name, class, period_from, period_to, retain_until, gross_minor, withheld_minor, super_minor, net_minor, deductions_minor, deduction_items) VALUES ($1, $2, \'AUD\', $3, $3, \'wages\', $4::date, $4::date, ($4::date + interval \'7 years\')::date, 100000, 10000, 12000, $5, $6, $7::jsonb)';
+    const ded = (entry, net, total, items) => [entity, entry, 'ded-' + String(entry).slice(0, 6), today, net, total, items];
+    const FEE = JSON.stringify([{ label: 'Union fee', amount_minor: 5000 }]);
+    await db.query('SAVEPOINT ded_ok');
+    await db.query(DED, ded(crypto.randomUUID(), 85000, 5000, FEE));
+    ok('9a a 50.00 deduction stores net 850.00 = 1,000.00 - 100.00 - 50.00 and its named item', Number((await db.query('SELECT count(*) AS n FROM pay_run_line WHERE entity_id = $1 AND deductions_minor = 5000 AND net_minor = 85000', [entity])).rows[0].n) === 1);
+    await db.query('ROLLBACK TO ded_ok');
+    ok('9b the OLD net (gross - withheld) beside a deduction is refused', await refused(db, DED, ded(crypto.randomUUID(), 90000, 5000, FEE)));
+    ok('9c a negative deduction is refused', await refused(db, DED, ded(crypto.randomUUID(), 95000, -5000, '[]')));
+    ok('9d withheld + deductions over gross is refused', await refused(db, DED, ded(crypto.randomUUID(), -10000, 100000, JSON.stringify([{ label: 'Loan', amount_minor: 100000 }]))));
+    ok('9e items that do not add up to the deductions are refused', await refused(db, DED, ded(crypto.randomUUID(), 85000, 5000, JSON.stringify([{ label: 'Union fee', amount_minor: 4000 }]))));
+    const badItems = ['{"label":"x","amount_minor":5000}', '[{"label":"x","amount_minor":5000.5}]', '[{"label":"x","amount_minor":"5000"}]', '[{"label":" ","amount_minor":5000}]', '[{"amount_minor":5000}]'];
+    let allRefused = true;
+    for (const items of badItems) allRefused = (await refused(db, DED, ded(crypto.randomUUID(), 85000, 5000, items))) && allRefused;
+    ok('9f items that are not a list, a fraction, a text amount, an unnamed or a label-less one are refused', allRefused);
+    // 9g MUTANT: the old amounts CHECK (net = gross - withheld) lets the wrong net through, so 9b would fail against it (rolled back)
+    await db.query('SAVEPOINT old_check');
+    await db.query('ALTER TABLE pay_run_line DROP CONSTRAINT pay_run_line_amounts');
+    await db.query('ALTER TABLE pay_run_line ADD CONSTRAINT pay_run_line_amounts CHECK (gross_minor > 0 AND withheld_minor >= 0 AND withheld_minor <= gross_minor AND super_minor >= 0 AND net_minor = gross_minor - withheld_minor)');
+    ok('9g MUTANT: under the old CHECK the wrong net is accepted, so 9b would fail', !(await refused(db, DED, ded(crypto.randomUUID(), 90000, 5000, FEE))));
+    await db.query('ROLLBACK TO old_check');
     // 7 MUTANT: the guard without its retain_until condition (rolled back with the transaction)
     await db.query('SAVEPOINT mutant');
     const def = (await db.query("SELECT pg_get_functiondef('public.pay_run_line_guard()'::regprocedure) AS d")).rows[0].d;

@@ -8708,6 +8708,46 @@
       "error": "Not confirmed",
       "message": "Nothing was imported — this needs an explicit confirmation."
      }
+    },
+    {
+     "scenario": "import-running",
+     "status": 409,
+     "body_keys": {
+      "error": "Import running",
+      "message": "An import of this shop is still running. Nothing was imported. Wait for it to finish, then send the file again.",
+      "code": "IMPORT_RUNNING",
+      "type": "https://chitbridge.com/problems/import_running",
+      "title": "Import still running",
+      "status": 409,
+      "detail": "An import of this shop is still running. Nothing was imported. Wait for it to finish, then send the file again.",
+      "hint": "Wait for the running import to finish, then send the file again.",
+      "request_id": "req-test",
+      "params": {
+       "retry_after_seconds": 30
+      },
+      "fix": {
+       "action": "retry",
+       "label": "Send the file again"
+      }
+     },
+     "fixture": {
+      "error": "Import running",
+      "message": "An import of this shop is still running. Nothing was imported. Wait for it to finish, then send the file again.",
+      "code": "IMPORT_RUNNING",
+      "type": "https://chitbridge.com/problems/import_running",
+      "title": "Import still running",
+      "status": 409,
+      "detail": "An import of this shop is still running. Nothing was imported. Wait for it to finish, then send the file again.",
+      "hint": "Wait for the running import to finish, then send the file again.",
+      "request_id": "req-test",
+      "params": {
+       "retry_after_seconds": 30
+      },
+      "fix": {
+       "action": "retry",
+       "label": "Send the file again"
+      }
+     }
     }
    ]
   },
@@ -33544,11 +33584,11 @@
      "scenario": "request-parent-missing",
      "status": 404,
      "body_keys": {
-      "error": "network not found",
+      "error": "no active network with that handle — it must have signed in once",
       "code": "PARENT_NOT_FOUND"
      },
      "fixture": {
-      "error": "network not found",
+      "error": "no active network with that handle — it must have signed in once",
       "code": "PARENT_NOT_FOUND"
      }
     },
@@ -33556,11 +33596,11 @@
      "scenario": "request-child-missing",
      "status": 404,
      "body_keys": {
-      "error": "business not found — check the handle",
+      "error": "no active business with that handle — check the handle; it must have signed in once",
       "code": "CHILD_NOT_FOUND"
      },
      "fixture": {
-      "error": "business not found — check the handle",
+      "error": "no active business with that handle — check the handle; it must have signed in once",
       "code": "CHILD_NOT_FOUND"
      }
     },
@@ -78350,6 +78390,396 @@
     }
    ]
   },
+  "POST /api/books/bank/statement-files/:id/count": {
+   "answers": [
+    {
+     "scenario": "key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in to use the ledger.",
+      "message": "Sign in to use the ledger.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to use the ledger.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     },
+     "fixture": {
+      "error": "Sign in to use the ledger.",
+      "message": "Sign in to use the ledger.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to use the ledger.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "message": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "may": false,
+      "why": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "message": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "may": false,
+      "why": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Your access is view-only. You can read this chit but not change it.",
+      "message": "Your access is view-only. You can read this chit but not change it.",
+      "why": "read_only",
+      "type": "https://chitbridge.com/problems/read_only",
+      "title": "View only",
+      "status": 403,
+      "code": "READ_ONLY",
+      "detail": "Your access is view-only. You can read this chit but not change it.",
+      "hint": "Ask the owner for edit access.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Your access is view-only. You can read this chit but not change it.",
+      "message": "Your access is view-only. You can read this chit but not change it.",
+      "why": "read_only",
+      "type": "https://chitbridge.com/problems/read_only",
+      "title": "View only",
+      "status": 403,
+      "code": "READ_ONLY",
+      "detail": "Your access is view-only. You can read this chit but not change it.",
+      "hint": "Ask the owner for edit access.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "ledger-off",
+     "status": 404,
+     "body_keys": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     },
+     "fixture": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "open_lines is needed.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "open_lines",
+      "errors": [
+       {
+        "field": "open_lines",
+        "code": "MISSING_FIELD",
+        "detail": "open_lines is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "open_lines is needed.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "open_lines",
+      "errors": [
+       {
+        "field": "open_lines",
+        "code": "MISSING_FIELD",
+        "detail": "open_lines is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "open_lines is needed.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "open_lines",
+      "errors": [
+       {
+        "field": "open_lines",
+        "code": "MISSING_FIELD",
+        "detail": "open_lines is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "open_lines is needed.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "open_lines",
+      "errors": [
+       {
+        "field": "open_lines",
+        "code": "MISSING_FIELD",
+        "detail": "open_lines is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "stale-page",
+     "status": 409,
+     "body_keys": {
+      "error": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "message": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "type": "https://chitbridge.com/problems/store_mismatch",
+      "title": "Another store is open",
+      "status": 409,
+      "code": "STORE_MISMATCH",
+      "detail": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "hint": "Open the store again.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "message": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "type": "https://chitbridge.com/problems/store_mismatch",
+      "title": "Another store is open",
+      "status": 409,
+      "code": "STORE_MISMATCH",
+      "detail": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "hint": "Open the store again.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "statement-count-invalid",
+     "status": 400,
+     "body_keys": {
+      "code": "COUNT_INVALID",
+      "error": "The count of lines still to answer must be a whole number from 0 to 100000.",
+      "message": "The count of lines still to answer must be a whole number from 0 to 100000.",
+      "type": "https://chitbridge.com/problems/count_invalid",
+      "title": "Line count not usable",
+      "status": 400,
+      "detail": "The count of lines still to answer must be a whole number from 0 to 100000.",
+      "hint": "Check the count and send it again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "code": "COUNT_INVALID",
+      "error": "The count of lines still to answer must be a whole number from 0 to 100000.",
+      "message": "The count of lines still to answer must be a whole number from 0 to 100000.",
+      "type": "https://chitbridge.com/problems/count_invalid",
+      "title": "Line count not usable",
+      "status": 400,
+      "detail": "The count of lines still to answer must be a whole number from 0 to 100000.",
+      "hint": "Check the count and send it again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "statement-count-not-ready",
+     "status": 503,
+     "body_keys": {
+      "code": "STATEMENT_NOT_READY",
+      "error": "The database update that keeps the count of lines to answer has not been run yet. Nothing was changed.",
+      "message": "The database update that keeps the count of lines to answer has not been run yet. Nothing was changed.",
+      "type": "https://chitbridge.com/problems/statement_not_ready",
+      "title": "Statement count not stored yet",
+      "status": 503,
+      "detail": "The database update that keeps the count of lines to answer has not been run yet. Nothing was changed.",
+      "hint": "Ask the owner of the service to run the update, then try again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "code": "STATEMENT_NOT_READY",
+      "error": "The database update that keeps the count of lines to answer has not been run yet. Nothing was changed.",
+      "message": "The database update that keeps the count of lines to answer has not been run yet. Nothing was changed.",
+      "type": "https://chitbridge.com/problems/statement_not_ready",
+      "title": "Statement count not stored yet",
+      "status": 503,
+      "detail": "The database update that keeps the count of lines to answer has not been run yet. Nothing was changed.",
+      "hint": "Ask the owner of the service to run the update, then try again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "statement-count-no-such-file",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "No such statement in this shop.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "No such statement in this shop.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    }
+   ]
+  },
   "GET /api/books/opening": {
    "answers": [
     {
@@ -82458,6 +82888,2512 @@
       "hint": "Use the day as YYYY-MM-DD, for example 2026-10-03.",
       "request_id": "req-test",
       "field": "as_at"
+     }
+    }
+   ]
+  },
+  "GET /api/people/:id/pay": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "pay-read-unknown-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "pay-read-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "GET /api/people/pay-items": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "pay-items-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "PUT /api/people/:id/pay": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "pay-save-fraction-rate",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_invalid",
+      "title": "Pay detail not accepted",
+      "status": 400,
+      "code": "PAY_DETAILS_INVALID",
+      "detail": "The rate is a whole number of cents (no fraction, not negative).",
+      "hint": "Check the value named and save again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the value"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_invalid",
+      "title": "Pay detail not accepted",
+      "status": 400,
+      "code": "PAY_DETAILS_INVALID",
+      "detail": "The rate is a whole number of cents (no fraction, not negative).",
+      "hint": "Check the value named and save again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the value"
+      }
+     }
+    },
+    {
+     "scenario": "pay-save-tfn-refused",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_tfn_refused",
+      "title": "Tax file number not kept",
+      "status": 400,
+      "code": "PAY_TFN_REFUSED",
+      "detail": "Do not enter a tax file number here. Tick \"declaration held\" instead: the number stays in your own records.",
+      "hint": "Remove the number and save again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Remove the number"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_tfn_refused",
+      "title": "Tax file number not kept",
+      "status": 400,
+      "code": "PAY_TFN_REFUSED",
+      "detail": "Do not enter a tax file number here. Tick \"declaration held\" instead: the number stays in your own records.",
+      "hint": "Remove the number and save again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Remove the number"
+      }
+     }
+    },
+    {
+     "scenario": "pay-save-first-incomplete",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_invalid",
+      "title": "Pay detail not accepted",
+      "status": 400,
+      "code": "PAY_DETAILS_INVALID",
+      "detail": "A first save needs the pay basis, the rate, the frequency and the start date.",
+      "hint": "Check the value named and save again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the value"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_invalid",
+      "title": "Pay detail not accepted",
+      "status": 400,
+      "code": "PAY_DETAILS_INVALID",
+      "detail": "A first save needs the pay basis, the rate, the frequency and the start date.",
+      "hint": "Check the value named and save again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the value"
+      }
+     }
+    },
+    {
+     "scenario": "pay-save-unknown-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "pay-save-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "pay-save-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "PUT /api/people/pay-items/:key": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "pay-items-unknown-key",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that pay item.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "pay-items-bad-label",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_invalid",
+      "title": "Pay detail not accepted",
+      "status": 400,
+      "code": "PAY_DETAILS_INVALID",
+      "detail": "A label is 1 to 60 letters, digits or common marks.",
+      "hint": "Check the value named and save again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the value"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_invalid",
+      "title": "Pay detail not accepted",
+      "status": 400,
+      "code": "PAY_DETAILS_INVALID",
+      "detail": "A label is 1 to 60 letters, digits or common marks.",
+      "hint": "Check the value named and save again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the value"
+      }
+     }
+    },
+    {
+     "scenario": "pay-items-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "pay-items-change-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/pay-calc": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the pay date, written like 2026-03-15.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the pay date, written like 2026-03-15.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the pay date, written like 2026-03-15.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the pay date, written like 2026-03-15.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    },
+    {
+     "scenario": "calc-door-off",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_door_off",
+      "title": "Pay is not worked out here",
+      "status": 409,
+      "code": "PAY_CALC_DOOR_OFF",
+      "detail": "Working out pay is switched off for this shop.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_door_off",
+      "title": "Pay is not worked out here",
+      "status": 409,
+      "code": "PAY_CALC_DOOR_OFF",
+      "detail": "Working out pay is switched off for this shop.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "calc-pack-draft",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_pack_draft",
+      "title": "Pay rules not ready",
+      "status": 409,
+      "code": "PAY_CALC_PACK_DRAFT",
+      "detail": "The rules for working out pay in this country pack are still a draft, so pay is not worked out here yet.",
+      "hint": "Try again when the rules are released.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_pack_draft",
+      "title": "Pay rules not ready",
+      "status": 409,
+      "code": "PAY_CALC_PACK_DRAFT",
+      "detail": "The rules for working out pay in this country pack are still a draft, so pay is not worked out here yet.",
+      "hint": "Try again when the rules are released.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "calc-no-books",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_no_rules",
+      "title": "No pay rules",
+      "status": 409,
+      "code": "PAY_CALC_NO_RULES",
+      "detail": "This shop has not set up its books yet, so the rules for its pay are not known.",
+      "hint": "Check the shop books setup.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_no_rules",
+      "title": "No pay rules",
+      "status": 409,
+      "code": "PAY_CALC_NO_RULES",
+      "detail": "This shop has not set up its books yet, so the rules for its pay are not known.",
+      "hint": "Check the shop books setup.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "calc-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_unavailable",
+      "title": "Pay details not ready",
+      "status": 409,
+      "code": "PAY_DETAILS_UNAVAILABLE",
+      "detail": "Pay details cannot be saved yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "calc-no-pay-date",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the pay date, written like 2026-03-15.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the pay date, written like 2026-03-15.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    },
+    {
+     "scenario": "calc-bad-pay-date",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the pay date, written like 2026-03-15.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the pay date, written like 2026-03-15.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    },
+    {
+     "scenario": "calc-tfn-key",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_tfn_refused",
+      "title": "Tax file number not kept",
+      "status": 400,
+      "code": "PAY_TFN_REFUSED",
+      "detail": "Do not enter a tax file number here. Tick \"declaration held\" instead: the number stays in your own records.",
+      "hint": "Remove the number and save again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Remove the number"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_tfn_refused",
+      "title": "Tax file number not kept",
+      "status": 400,
+      "code": "PAY_TFN_REFUSED",
+      "detail": "Do not enter a tax file number here. Tick \"declaration held\" instead: the number stays in your own records.",
+      "hint": "Remove the number and save again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Remove the number"
+      }
+     }
+    },
+    {
+     "scenario": "calc-person-twice",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "A person is on the run twice.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "A person is on the run twice.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    },
+    {
+     "scenario": "calc-too-many-lines",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Work out at most 200 people at a time.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Work out at most 200 people at a time.",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    },
+    {
+     "scenario": "calc-malformed-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "calc-other-shops-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "calc-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "GET /api/people/attendance/week": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "att-week-names-another",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "att-week-unknown-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-week-bad-day",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the week, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "att-week-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/attendance/approve": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say whose week it is.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say whose week it is.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say whose week it is.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say whose week it is.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "att-approve-unknown-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-approve-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-approve-already",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_week_already",
+      "title": "Week already approved",
+      "status": 409,
+      "code": "ATT_WEEK_ALREADY",
+      "detail": "That week is already approved.",
+      "hint": "Nothing more to do.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_week_already",
+      "title": "Week already approved",
+      "status": 409,
+      "code": "ATT_WEEK_ALREADY",
+      "detail": "That week is already approved.",
+      "hint": "Nothing more to do.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-approve-empty-week",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_week_empty",
+      "title": "No hours to approve",
+      "status": 409,
+      "code": "ATT_WEEK_EMPTY",
+      "detail": "There are no hours in that week to approve.",
+      "hint": "Record the hours first.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_week_empty",
+      "title": "No hours to approve",
+      "status": 409,
+      "code": "ATT_WEEK_EMPTY",
+      "detail": "There are no hours in that week to approve.",
+      "hint": "Record the hours first.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-approve-overtime-over",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_overtime_over",
+      "title": "Overtime too large",
+      "status": 409,
+      "code": "ATT_OVERTIME_OVER",
+      "detail": "Overtime is more than the hours worked in the week.",
+      "hint": "Type overtime that is no more than the hours worked.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the overtime"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_overtime_over",
+      "title": "Overtime too large",
+      "status": 409,
+      "code": "ATT_OVERTIME_OVER",
+      "detail": "Overtime is more than the hours worked in the week.",
+      "hint": "Type overtime that is no more than the hours worked.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the overtime"
+      }
+     }
+    },
+    {
+     "scenario": "att-approve-sunday",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "A week starts on a Monday, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "A week starts on a Monday, written like 2026-03-16.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "att-approve-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/attendance/cancel": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-cancel-no-note",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_note_needed",
+      "title": "A note is needed",
+      "status": 400,
+      "code": "ATT_NOTE_NEEDED",
+      "detail": "Say why, in a few words.",
+      "hint": "Add a short note and send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Add a note"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_note_needed",
+      "title": "A note is needed",
+      "status": 400,
+      "code": "ATT_NOTE_NEEDED",
+      "detail": "Say why, in a few words.",
+      "hint": "Add a short note and send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Add a note"
+      }
+     }
+    },
+    {
+     "scenario": "att-cancel-unknown-shift",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that shift.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-cancel-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-cancel-week-approved",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_week_approved",
+      "title": "Week is approved",
+      "status": 409,
+      "code": "ATT_WEEK_APPROVED",
+      "detail": "That week is approved. Ask the owner to reopen it, with a note, before changing it.",
+      "hint": "Ask the owner to reopen the week.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to reopen it"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_week_approved",
+      "title": "Week is approved",
+      "status": 409,
+      "code": "ATT_WEEK_APPROVED",
+      "detail": "That week is approved. Ask the owner to reopen it, with a note, before changing it.",
+      "hint": "Ask the owner to reopen the week.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to reopen it"
+      }
+     }
+    },
+    {
+     "scenario": "att-cancel-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/attendance/record": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the day, written like 2026-03-15.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the day, written like 2026-03-15.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the day, written like 2026-03-15.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the day, written like 2026-03-15.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the day, written like 2026-03-15.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Say the day, written like 2026-03-15.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "att-record-names-another",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "att-record-unknown-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-record-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-record-week-approved",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_week_approved",
+      "title": "Week is approved",
+      "status": 409,
+      "code": "ATT_WEEK_APPROVED",
+      "detail": "That week is approved. Ask the owner to reopen it, with a note, before changing it.",
+      "hint": "Ask the owner to reopen the week.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to reopen it"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_week_approved",
+      "title": "Week is approved",
+      "status": 409,
+      "code": "ATT_WEEK_APPROVED",
+      "detail": "That week is approved. Ask the owner to reopen it, with a note, before changing it.",
+      "hint": "Ask the owner to reopen the week.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to reopen it"
+      }
+     }
+    },
+    {
+     "scenario": "att-record-overlap",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_shift_overlap",
+      "title": "Shift overlaps",
+      "status": 409,
+      "code": "ATT_SHIFT_OVERLAP",
+      "detail": "That overlaps another shift of the same person on that day.",
+      "hint": "Change the times, or cancel the other shift first.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Change the times"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_shift_overlap",
+      "title": "Shift overlaps",
+      "status": 409,
+      "code": "ATT_SHIFT_OVERLAP",
+      "detail": "That overlaps another shift of the same person on that day.",
+      "hint": "Change the times, or cancel the other shift first.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Change the times"
+      }
+     }
+    },
+    {
+     "scenario": "att-record-both-kinds",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Give the start and finish times, or the hours worked, not both and not neither.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_input_invalid",
+      "title": "Hours not accepted",
+      "status": 400,
+      "code": "ATT_INPUT_INVALID",
+      "detail": "Give the start and finish times, or the hours worked, not both and not neither.",
+      "hint": "Check the day, the times and the hours, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the hours"
+      }
+     }
+    },
+    {
+     "scenario": "att-record-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/attendance/reopen": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_seat",
+      "title": "Hours are private",
+      "status": 403,
+      "code": "ATT_SEAT",
+      "detail": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-reopen-no-note",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_note_needed",
+      "title": "A note is needed",
+      "status": 400,
+      "code": "ATT_NOTE_NEEDED",
+      "detail": "Say why, in a few words.",
+      "hint": "Add a short note and send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Add a note"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_note_needed",
+      "title": "A note is needed",
+      "status": 400,
+      "code": "ATT_NOTE_NEEDED",
+      "detail": "Say why, in a few words.",
+      "hint": "Add a short note and send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Add a note"
+      }
+     }
+    },
+    {
+     "scenario": "att-reopen-unknown-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "att-reopen-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_unavailable",
+      "title": "Hours not ready",
+      "status": 409,
+      "code": "ATT_UNAVAILABLE",
+      "detail": "Hours cannot be recorded yet. They will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-reopen-not-approved",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/att_week_not_approved",
+      "title": "Week is not approved",
+      "status": 409,
+      "code": "ATT_WEEK_NOT_APPROVED",
+      "detail": "That week is not approved, so there is nothing to reopen.",
+      "hint": "Nothing more to do.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/att_week_not_approved",
+      "title": "Week is not approved",
+      "status": 409,
+      "code": "ATT_WEEK_NOT_APPROVED",
+      "detail": "That week is not approved, so there is nothing to reopen.",
+      "hint": "Nothing more to do.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "att-reopen-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with hours",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
      }
     }
    ]

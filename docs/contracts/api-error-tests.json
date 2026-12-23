@@ -1380,6 +1380,24 @@
   422,
   500
  ],
+ "GET /api/people/:id/pay": [
+  401,
+  403,
+  404,
+  500
+ ],
+ "GET /api/people/attendance/week": [
+  400,
+  401,
+  403,
+  404,
+  500
+ ],
+ "GET /api/people/pay-items": [
+  401,
+  403,
+  500
+ ],
  "GET /api/pricing/kinds": [
   500
  ],
@@ -2196,6 +2214,16 @@
   500,
   503
  ],
+ "POST /api/books/bank/statement-files/:id/count": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
  "POST /api/books/bank/statements": [
   400,
   401,
@@ -2418,7 +2446,8 @@
   403,
   404,
   409,
-  500
+  500,
+  503
  ],
  "POST /api/books/opening": [
   400,
@@ -3722,6 +3751,45 @@
   403,
   500
  ],
+ "POST /api/people/attendance/approve": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  500
+ ],
+ "POST /api/people/attendance/cancel": [
+  400,
+  401,
+  404,
+  409,
+  500
+ ],
+ "POST /api/people/attendance/record": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  500
+ ],
+ "POST /api/people/attendance/reopen": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  500
+ ],
+ "POST /api/people/pay-calc": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  500
+ ],
  "POST /api/pricing/price": [
   400,
   401,
@@ -4626,6 +4694,22 @@
   400,
   401,
   403,
+  500
+ ],
+ "PUT /api/people/:id/pay": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  500
+ ],
+ "PUT /api/people/pay-items/:key": [
+  400,
+  401,
+  403,
+  404,
+  409,
   500
  ],
  "PUT /api/products/:id/availability": [

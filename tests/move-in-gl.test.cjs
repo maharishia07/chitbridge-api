@@ -85,7 +85,20 @@ const SHOP = '11111111-1111-4111-8111-111111111111', END = '2026-09-30';
     assert.ok(extra.out.compare.differences.some((d) => d.explained_by === 'unmapped_account' && d.theirs_minor === 5000), JSON.stringify(extra.out.compare.differences));
     const c = extra.out.compare; assert.strictEqual(c.differences.reduce((s, d) => s + d.difference_minor, 0), c.difference_total_minor);
   });
-await ta('faults are HELD with a code and say why: unbalanced · unknown ledger · after the end date · bad amount; the rest still posts', async () => {
+await ta('A0-15 an undeclared end date says so in words (the date shown), a declared one does not; the hold names its next step', async () => {
+    const text = 'Date,Journal Number,Source,Reference,Account,Debit,Credit\n2026-10-02,103,MANJOURNAL,C,Advertising (400),1.00,\n2026-10-02,103,MANJOURNAL,C,Sales (200),,1.00\n';
+    const world = await MI.world(X.db, SHOP, 'general_ledger', setting);
+    const planWith = (extra) => MI.plan('general_ledger', Object.assign({ country: 'AU', source_country: 'AU', source: 'xero', currency: 'AUD', as_at: END, rows: cellsOf('general_ledger', text), world }, extra));
+    const said = (pl) => pl.notes.filter((n) => /No end date was given/.test(n));
+    const none = planWith({ as_at_declared: false });
+    assert.strictEqual(said(none).length, 1, JSON.stringify(none.notes));
+    assert.ok(said(none)[0].includes(require('../lib/books').dateWords(END)) && /as_at/.test(said(none)[0]), said(none)[0]);
+    assert.strictEqual(said(planWith({ as_at_declared: true })).length, 0, 'a declared end date adds no words');
+    assert.strictEqual(said(planWith({ as_at_declared: true, as_at: '2026-07-01' })).length, 0, 'declared as the FY start is still declared');
+    const held = none.rows.find((r) => r.action === 'hold');
+    assert.ok(held && held.code === 'date_range' && /Set the end date \(as_at\) to .* or later and check again\./.test(held.why) && !/\d{4}-\d\d-\d\d/.test(held.why), held && held.why);
+  });
+  await ta('faults are HELD with a code and say why: unbalanced · unknown ledger · after the end date · bad amount; the rest still posts', async () => {
     const text = 'Date,Journal Number,Source,Reference,Account,Debit,Credit\n'
       + '2026-09-10,101,MANJOURNAL,A,Sales (200),,10.00\n2026-09-10,101,MANJOURNAL,A,Advertising (400),9.00,\n'
       + '2026-09-11,102,MANJOURNAL,B,Mystery Ledger (777),5.00,\n2026-09-11,102,MANJOURNAL,B,Sales (200),,5.00\n'
@@ -105,6 +118,16 @@ await ta('faults are HELD with a code and say why: unbalanced · unknown ledger 
     if (out.held) assert.ok(['refused', 'before_start'].includes(out.rows.find((r) => r.code).code), 'the books refuse it or the plan holds it before the books start');
     const posted = X.T.entries ? X.T.entries.filter((e) => /journal 201/.test(e.narration || '')) : [];
     posted.forEach((e) => assert.strictEqual(String(e.posting_date || e.date).slice(0, 10), '2026-01-05', 'never moved'));
+  });
+  await ta('A0-14: a journal whose every line is 0.00 is SKIPPED and counted: added + skipped + held = the journals in the file, the row names the journal', async () => {
+    const text = 'Date,Journal Number,Source,Reference,Account,Debit,Credit\n'
+      + '2026-09-14,301,MANJOURNAL,N,Advertising (400),0.00,\n2026-09-14,301,MANJOURNAL,N,Sales (200),,0.00\n'
+      + '2026-09-14,302,MANJOURNAL,O,Advertising (400),4.00,\n2026-09-14,302,MANJOURNAL,O,Sales (200),,4.00\n';
+    const { pl, out } = await run('general_ledger', text);
+    assert.deepStrictEqual([out.added, out.skipped, out.held], [1, 1, 0], JSON.stringify(out.rows));
+    assert.strictEqual(out.skipped, pl.counts.skip, 'the dry run and the answer agree');
+    assert.strictEqual(out.added + out.skipped + out.held, 2);
+    assert.ok(out.rows.some((r) => /301/.test(r.what) && /every line is 0\.00/.test(r.why)), JSON.stringify(out.rows));
   });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;

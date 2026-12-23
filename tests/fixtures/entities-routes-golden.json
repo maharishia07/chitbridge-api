@@ -379,13 +379,13 @@
  ],
  "GET /api/entities/policy|nothing-found": [
   200,
-  "d92fc2795a6575cd9f65c66f3ded1f11df086c49b04e16285f88a64612304dda",
+  "54b4ac9d1393a760135e44ed81b0e4d7de12132655c8be6b152de5ab34a0e140",
   "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
   1
  ],
  "GET /api/entities/policy|policy-read": [
   200,
-  "4aa4e612e989f96d7615aeeda019beb0dc2513837cdae6a299b58b2f1e6bcaef",
+  "2f661fb275b823bb7d282b350e0ceaad1f064ddac05587d41749ed8e4131ab44",
   "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
   1
  ],
@@ -403,13 +403,13 @@
  ],
  "GET /api/entities/policy|staff-asks": [
   200,
-  "70e7f762d538878a7cc385630b0390c01c03e86e697e2edcc9917b28ee1471e7",
+  "8ce03ff5effb6bb24d8d302a58e152dd3a0a68becca403fc1a4e708070340728",
   "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
   1
  ],
  "GET /api/entities/policy|stranger-asks": [
   200,
-  "d92fc2795a6575cd9f65c66f3ded1f11df086c49b04e16285f88a64612304dda",
+  "54b4ac9d1393a760135e44ed81b0e4d7de12132655c8be6b152de5ab34a0e140",
   "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
   1
  ],
@@ -716,13 +716,13 @@
  "GET /api/entities/sides|db-fails": [
   500,
   "412b27130a12a22c31d7a6748b4a006fe7fdcdc3f11f3712e2a56203fd6030c4",
-  "5b99935a4d727d37f66c2f2467485df72c119d7a95b1cd3836635359108a9356",
+  "9d5f3856ff47f443f1fb439e607c526bfebb637ee5a28b6775e19c4dc396a940",
   13
  ],
  "GET /api/entities/sides|nothing-found": [
   200,
   "a50890a0b16b8ab1d23b4b185dc6b926a6f1bf26f628fd597292476eb25d4655",
-  "cca12fc2611acc97133a9aa33f5ca05ba9198a89ebd4f68c570eec54ace45352",
+  "59a3ff0f769273b17c6f6d920733658992e88e8e59ebd91c2228c8162ab5fbb5",
   19
  ],
  "GET /api/entities/sides|sides-fails": [
@@ -746,13 +746,13 @@
  "GET /api/entities/sides|staff-asks": [
   200,
   "a50890a0b16b8ab1d23b4b185dc6b926a6f1bf26f628fd597292476eb25d4655",
-  "cca12fc2611acc97133a9aa33f5ca05ba9198a89ebd4f68c570eec54ace45352",
+  "59a3ff0f769273b17c6f6d920733658992e88e8e59ebd91c2228c8162ab5fbb5",
   19
  ],
  "GET /api/entities/sides|stranger-asks": [
   200,
   "a50890a0b16b8ab1d23b4b185dc6b926a6f1bf26f628fd597292476eb25d4655",
-  "cca12fc2611acc97133a9aa33f5ca05ba9198a89ebd4f68c570eec54ace45352",
+  "59a3ff0f769273b17c6f6d920733658992e88e8e59ebd91c2228c8162ab5fbb5",
   19
  ],
  "GET /api/entities/usage|db-fails": [
@@ -1063,7 +1063,7 @@
  ],
  "PATCH /api/entities/policy|nothing-found": [
   200,
-  "c3fb104f74fd113a41bbaaf41f74f86090d81299ece799ceac9e96345123a618",
+  "0308324835c8490a8fcefcaf6cbdcf511b640a926c349a2049e7a3dc2f00518a",
   "ffb3aadc54654536e2534829e41fed62cc530ec45c9c945748ac4bae5307c2a5",
   1
  ],
@@ -1093,7 +1093,7 @@
  ],
  "PATCH /api/entities/policy|policy-set": [
   200,
-  "35ea3f9d0ebd5095fa502d017e90eb3464d520363113565ad72f6e9a41c27426",
+  "e624a869debcb26fab75ffd1b381a807bd3c6f4ddeea84aff09992ec41231ffe",
   "38a0ec57ce9ca454fc7bd0a2abbaa60a1844fc95977e70cee96936950fe90049",
   2
  ],
@@ -1117,13 +1117,13 @@
  ],
  "PATCH /api/entities/policy|staff-asks": [
   200,
-  "c3fb104f74fd113a41bbaaf41f74f86090d81299ece799ceac9e96345123a618",
+  "0308324835c8490a8fcefcaf6cbdcf511b640a926c349a2049e7a3dc2f00518a",
   "ffb3aadc54654536e2534829e41fed62cc530ec45c9c945748ac4bae5307c2a5",
   1
  ],
  "PATCH /api/entities/policy|stranger-asks": [
   200,
-  "c3fb104f74fd113a41bbaaf41f74f86090d81299ece799ceac9e96345123a618",
+  "0308324835c8490a8fcefcaf6cbdcf511b640a926c349a2049e7a3dc2f00518a",
   "ffb3aadc54654536e2534829e41fed62cc530ec45c9c945748ac4bae5307c2a5",
   1
  ],
@@ -1466,14 +1466,14 @@
  "POST /api/entities/register|register-made": [
   200,
   "8acd9f105dc4f072b119e394277b3102a33e8ede03c7ce512d1fa4844f9effe6",
-  "d07438c671ee2394cb54c5b39ede288f5b494971339d210954741e584e44af9c",
-  16
+  "timed",
+  "timed"
  ],
  "POST /api/entities/register|register-made-with-a-chosen-id": [
   200,
   "8acd9f105dc4f072b119e394277b3102a33e8ede03c7ce512d1fa4844f9effe6",
-  "1f8f4707564b3dc14770238b95eac2775984d568ed34e829dcf6cf05d1eec2e6",
-  15
+  "timed",
+  "timed"
  ],
  "POST /api/entities/register|register-name-too-short": [
   400,

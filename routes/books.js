@@ -8,7 +8,7 @@
 'use strict';
 const { waiting } = require('../lib/not-migrated');
 const CLOCK = require('../lib/shop-clock');
-const { NOT_A_UUID_WORDS } = require('../lib/knownerr'); const { declaresStatuses } = require('../lib/contract-kit');
+const { NOT_A_UUID_WORDS } = require('../lib/knownerr'); const { declaresStatuses } = require('../lib/contract-kit'); const { bulkTurn } = require('../lib/limits');
 const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
 const { schemaValidate } = require('../middleware/validate'); // S9: the request is checked against the route's own schema
 const { readsInput } = require('../lib/contract-kit'); /* the one test of whether a route takes input the validator reads */
@@ -727,10 +727,10 @@ const duesRoute = (idsOnly) => async (req, res) => {
     const entity = ctx(req),
       asOf = agedAt(req);
     const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
-    const { rows: dueRows, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1' }));
+    const { rows: dueRows, payables, tbControl, notItemised } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1' }));
     /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
     const whole = await forReader(req, entity, {
-        currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
+        currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req), notItemised), ...(tbControl ? { tb_control: tbControl } : {})
       });
     const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
@@ -957,7 +957,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
       );
       /* M30: on_rail — the popup says "Tally Test is not on ChitBridge" before anything is recorded (SPEC §1.3) */
       return {
-        currency: prop.currency,
+        currency: prop.currency, bills_currency: prop.bills_currency,
         party: { party_id: question.party, name, on_rail: partyRow.on_rail },
         open_minor: prop.open_minor,
         proposal: prop.proposal,
@@ -972,7 +972,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
         checks: marking ? true : undefined /* says the rows below carry the bill checks, so a caller never mistakes an older answer for "every bill paid" */
       };
     });
-    res.json(await forPayer(req, e, 'preview', question.direction, { currency: out.currency, party: out.party, open_minor: out.open_minor, proposal: out.proposal, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why, warnings: out.warnings, words: out.words, ...(out.checks ? { mark_actions: out.mark_actions, checks: true } : {}) }, out.side));
+    res.json(await forPayer(req, e, 'preview', question.direction, { currency: out.currency, bills_currency: out.bills_currency, party: out.party, open_minor: out.open_minor, proposal: out.proposal, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why, warnings: out.warnings, words: out.words, ...(out.checks ? { mark_actions: out.mark_actions, checks: true } : {}) }, out.side));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1015,7 +1015,7 @@ async function recordPaymentIn(handle, e, req, body, question, extras) {
     amount_minor,
     currency: currency,
     fx_rate: body.fx_rate, settles: body.settles, setting: req.books, /* ACC-377: the bank's rate, or how much foreign bill this payment settles */
-    mode,
+    mode, account: body.account, /* BANK-SECOND-ACCOUNT-1: the shop's own cash or bank ledger the payment settles in (a code); absent = the mode's role */
     reference: body.reference,
     cheque_no: cheque.number || cheque.no || body.cheque_no,
     cheque_bank: cheque.bank || body.cheque_bank,
@@ -1246,7 +1246,7 @@ async function statementFilesRead(req, handle, entity, months, asked) {
   const accounts = asked.map((key) => BANK_LOG.accountIn(chart, key)).filter((item, at, all) => item && all.indexOf(item) === at);
   const box = await bankStatementPage.list(handle, entity, { accounts, chart, months, limit: req.query.limit, after: req.query.after, q: req.query.q }); /* PG-4: always the page (no limit = the first 50), never the whole box */
   const booksStart = await require('../lib/books-start').liveStartOf(handle, entity, await BooksLib.settingOf(handle, entity)); /* MOVEIN-PAST-YEAR-1: the live floor; PATTERN-A (W-15): the books' start, so the sign-off grid leaves out the months before it */
-  return Object.assign(box, { books_start: booksStart, months_due: bankStatementPage.monthsDueOf(months, booksStart, today(req)), unexplained: await BANK_LOG.unexplained(handle, entity), card_unsettled: await require('../lib/books-card-clearing').unsettledCard(handle, entity, chart, today(req), curOf(req)) }, req.query.asOf ? { signed_as_at: await BANK_LOG.signedAsAt(handle, entity, dateQ(req.query.asOf), chart) } : {}); /* the practice list's own rule (newest sign-off per account, in its currency): one figure per account and per currency, never added across */
+  return Object.assign(box, { accounts: await bankStatementFile.withStarts(handle, entity, box.accounts) /* FW4-02: each account's own first day, so the hub never asks for a month before it existed */, books_start: booksStart, months_due: bankStatementPage.monthsDueOf(months, booksStart, today(req)), unexplained: await BANK_LOG.unexplained(handle, entity), card_unsettled: await require('../lib/books-card-clearing').unsettledCard(handle, entity, chart, today(req), curOf(req)) }, req.query.asOf ? { signed_as_at: await BANK_LOG.signedAsAt(handle, entity, dateQ(req.query.asOf), chart) } : {}); /* the practice list's own rule (newest sign-off per account, in its currency): one figure per account and per currency, never added across */
 }
 /** GET /bank/statement-files?accounts=<codes>&months=6&to=YYYY-MM[&limit=25&after=<cursor>&q=<search>][&asOf=YYYY-MM-DD → also signed_as_at: { asOf, accounts: [{ account_id, currency, period_to, statement_minor, books_signed_minor, unexplained_minor (absolute: the remainder after the timing items, NOT statement minus books), tied, made_at }] } = the sign-off of each account on or before that day, newest period end first (the ONE rule, LATEST_SQL)] (the files are ALWAYS a page, newest first: limit 1 to 200, none asked = 50; lib/bank-statement-page; the cells and the count always cover the whole window) → { currency, today, months, books_start ('YYYY-MM-DD' | null: the day the books start, lib/books-start; a month whose last day is before it is "before your books", never a sign-off to do), card_unsettled: { threshold_days, accounts: [{ account_id, code, name, currency, balance_minor, aged_minor, since, age_days }] } (P2-11: card takings unsettled beyond threshold_days, oldest first in first out; empty when none), accounts: [{ account_id, code, name, label }], cells: [{ account_id, month, missing, file_ids }], unexplained: { accounts: [{ account_id, currency, unexplained_minor, to }], by_currency: [{ currency, unexplained_minor, to }], currency, unexplained_minor, to, count } (the newest sign-off of each account: the practice list's own rule), files: [{ id, account_id, label, period_from, period_to, name, size, source, overlaps, by_name, by_firm, for_client, added_at, read_at, reads }], older } — the page's own bank list names the accounts; a month with no file reads missing. Two reads. */
 // @does A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.
@@ -1604,7 +1604,7 @@ router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, re
 router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req, res) => {
   try {
     const out = await manualBook().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, by: byOf(req) });
-    res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, payee_id: out.payee_id, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate });
+    res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, payee_id: out.payee_id, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate, owed_minor: out.owed_minor /* PPL-54c: beside a staff_payment refusal, absent otherwise */ });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1733,7 +1733,7 @@ router.post('/opening', auth, ownerOrAccountant, openingGate, on, ...checked('PO
 });
 /* ── MOVE IN FROM XERO / QUICKBOOKS (IM1) — three doors, owner only, the ledger on: the columns guessed, the dry run, the import (lib/move-in) ── */
 const MoveIn = require('../lib/move-in');
-const { moveInBody, moveInPlan, moveInReady, moveInLower } = require('../lib/books-movein'); // the move-in doors' shared reads and the plan
+const { linksModeOf, moveInBody, moveInPlan, moveInReady, moveInLower } = require('../lib/books-movein'); // the move-in doors' shared reads and the plan
 /** POST /move-in/preflight { kind, source, csv | xlsx, sheet?, header_row? } → { kind, source, headers, fields, guess: [{ incoming, field, how, confidence, why }], missing, ready, rows_total, sample, sheet, sheets, header_row } — reads nothing of the shop; nothing is written */
 // @does A customer, supplier or item file from another package in -> we read its columns and guess which field each is -> the headers, guesses and sample rows (owner only).
 router.post('/move-in/preflight', auth, owner, on, ...checked('POST /move-in/preflight'), async (req, res) => {
@@ -1761,7 +1761,7 @@ router.post('/move-in/preflight', auth, owner, on, ...checked('POST /move-in/pre
 });
 /** POST /move-in/preview { kind, source, source_country, source_company?, csv | xlsx, decisions: [{ incoming, field }], side?, as_at? } → { kind, source, side, as_at, counts: { add, merge, skip, hold }, rows: [{ line, what, action, why, data, code? }], refusal, notes, country: { shop, source, how }, company_id, tax_codes? } — the DRY RUN; nothing is written. A country refusal: 422 { code: MOVE_IN_COUNTRY · _UNSTATED · _WORD · MOVE_IN_FOREIGN · MOVE_IN_COMPANY } */
 // @does The file and the owner's column choices in -> we plan the move-in without writing anything -> what would be added, merged, skipped or held (owner only).
-router.post('/move-in/preview', auth, owner, on, ...checked('POST /move-in/preview'), async (req, res) => {
+router.post('/move-in/preview', auth, owner, on, bulkTurn, declaresStatuses([503]), ...checked('POST /move-in/preview'), async (req, res) => {
   try {
     const e = ctx(req);
     const { m: moveMeta, pl: movePlan } = await withEntity(e, async (handle) => {
@@ -1773,21 +1773,21 @@ router.post('/move-in/preview', auth, owner, on, ...checked('POST /move-in/previ
     });
     res.json(Object.assign({ kind: moveMeta.kind, source: moveMeta.source, side: moveMeta.side, as_at: moveMeta.as_at }, movePlan));
   } catch (err) {
-    problem(req, res, refusalOf(err, req));
+    problem(req, res, require('../lib/move-in-not-loaded').previewFailure(err, req));
   }
 });
 /** POST /move-in/import { …as preview, confirm: true } → { kind, source, side, as_at, added, merged, skipped, held, rows: [the skipped and the held, with why (+ code)], notes, entry?,
  *  source_code_written?, proof, proof_stored, import_id } — ONE transaction; a refusal writes nothing (422 with the code and the sentence) */
 // @does The same file with confirm true in -> we add and merge the parties or items in one transaction and keep a match proof -> the counts and the proof (owner only).
-router.post('/move-in/import', auth, owner, on, declaresStatuses([503]), ...checked('POST /move-in/import'), async (req, res) => {
+router.post('/move-in/import', auth, owner, on, bulkTurn, declaresStatuses([409, 503]), ...checked('POST /move-in/import'), async (req, res) => {
   try {
-    if ((req.body || {}).confirm !== true)
-      return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Not confirmed', 'Nothing was imported — this needs an explicit confirmation.');
-    const entity = ctx(req);
+    if ((req.body || {}).confirm !== true) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Not confirmed', 'Nothing was imported — this needs an explicit confirmation.');
+    const entity = ctx(req), links = linksModeOf(req.body, MoveIn.kindOf((req.body || {}).kind)); /* when the assumed links are planned (ORDER-1220) */
+    if (links.bad) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Not understood', links.bad);
     const startMoved = await moveInLower(req); /* MOVEIN-PAST-YEAR-1: "books start on", on its OWN transaction before the journals' */
     const out = await withEntity(entity, async (handle) => {
       const { m: meta, pl: planned, w: world } = await moveInPlan(req, handle);
-      const result = await MoveIn.apply(handle, entity, planned, { world, setting: req.books, by: byOf(req), as_at: meta.as_at, currency: curOf(req), client_ref: meta.client_ref });
+      const result = await MoveIn.apply(handle, entity, planned, { world, setting: req.books, by: byOf(req), as_at: meta.as_at, currency: curOf(req), client_ref: meta.client_ref, links_mode: links.mode });
       return Object.assign({ side: meta.side, as_at: meta.as_at }, result, startMoved);
     });
     MoveIn.afterCommit(entity, out); /* committed: only now the items are metered (a refusal above threw, so a rolled-back move-in meters nothing) */
@@ -2607,5 +2607,5 @@ module.exports._test = { isOwner, minorOf, flat, manifestView, sourceOf };
 /* the books' refusals answered the same way from another door (routes/chits.js POST /:chit_id/payment — drift D1) */
 module.exports.fail = fail;
 /* the gates every ledger route sits behind, for a sibling router that must keep the ledger's rules (routes/books-money.js) */
-module.exports.gates = { noKey, editor, on, owner, moneyReader, mayReadMoney, ownerOrAccountant, checked, refuse }; /* mayReadMoney: routes/crm hides dues from the seat this refuses (Y-F-05); the Home finance card the same (AF-F-03) */
+module.exports.gates = { noKey, editor, on, owner, moneyReader, mayReadMoney, ownerOrAccountant, checked, refuse, bankWriter, statementFail, stampOfReq, ctx }; /* mayReadMoney: routes/crm hides dues from the seat this refuses (Y-F-05); the Home finance card the same (AF-F-03) */
 module.exports.alreadyPaid = alreadyPaid;

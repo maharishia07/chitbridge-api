@@ -281,14 +281,14 @@ function create() {
     },
     /* REP-48: the in-memory twin of soldByDay (same shape, bounds, mixed rule) — held to the real SQL by tests/sold-one-rule.test.cjs; the kinds and roles are written here as plain lists so no other file names the real constants */
     async soldByDay(db, e, bound) {
-      const kinds = ['walkin_day', 'sale_bill', 'credit_given', 'return'], tenders = ['cash', 'upi', 'card', 'bank'], soldRoles = tenders.concat('debtors');
+      const kinds = ['walkin_day', 'sale_bill', 'credit_given', 'return'], tenders = ['cash', 'upi', 'card', 'bank'], chartOf = () => T.accounts.filter((a) => a.entity_id === e), isCash = (a) => tenders.some((role) => require('../../lib/cash-roles').inRoleGroup(chartOf(), a, role)); /* FW5-01: a role-less ledger in the group of a cash ledger counts, as the SQL cashLedgerSql */
       const days = new Map(), acct = (l) => T.accounts.find((a) => a.account_id === l.account_id) || {};
       const touchesSales = (h) => T.lines.some((l) => l.entry_id === h.entry_id && /^sales/.test(String(acct(l).role || ''))); T.entries.filter((h) => h.entity_id === e && (kinds.indexOf(h.event_type) >= 0 || (bound && bound.scope === 'all' && h.event_type === 'manual' && touchesSales(h))) && !h.reverses_entry_id && !T.entries.some((r) => r.entity_id === e && r.reverses_entry_id === h.entry_id)).forEach((h) => {
         const day = ymd(h.posting_date);
         if ((bound && bound.from && day < bound.from) || (bound && bound.to && day > bound.to)) return;
-        const lines = T.lines.filter((l) => l.entry_id === h.entry_id && soldRoles.indexOf(acct(l).role) >= 0);
+        const lines = T.lines.filter((l) => l.entry_id === h.entry_id && (isCash(acct(l)) || acct(l).role === 'debtors'));
         const d = days.get(day) || { day, sold: 0, taken: 0, bills: 0, cur: new Set() };
-        lines.forEach((l) => { const net = (l.dr_minor || 0) - (l.cr_minor || 0); d.sold += net; if (tenders.indexOf(acct(l).role) >= 0) d.taken += net; d.cur.add(l.currency || 'INR'); });
+        lines.forEach((l) => { const net = (l.dr_minor || 0) - (l.cr_minor || 0); d.sold += net; if (isCash(acct(l))) d.taken += net; d.cur.add(l.currency || 'INR'); });
         d.bills += Array.isArray(h.source_chit_ids) ? h.source_chit_ids.length : h.event_type === 'return' ? 0 : 1; days.set(day, d);
       });
       const money = (d, k) => (d.cur.size > 1 ? { minor: null, currency: '*mixed*' } : { minor: d[k], currency: [...d.cur][0] || null });
@@ -551,7 +551,7 @@ const fakeDb = {
   answerSetup: (country) => require('./answered-setup.cjs')(fakeDb, country), /* W-28: the shop has answered the pack's setup (tests/support/answered-setup.cjs) */
   countryRow: { country: 'IN', currency_code: 'INR', gstn: '33AAAAA0000A1Z5', timezone: 'Asia/Kolkata', policy_flags: { gst_registration: 'regular' } },
   query: async (text, v) => {
-    const t = String(text);
+    const t = String(text), freeLock = require('./lock-answer.cjs').lockAnswer(t); if (freeLock) return freeLock; /* the shop's try-lock (lib/xact-lock): free in a one-process world */
     if (t.includes('country-setup') && t.includes('FROM identities')) return { rows: fakeDb.countryRow ? [fakeDb.countryRow] : [] };
     if (fakeDb.govRow && t.includes('country-setup') && t.includes('FROM entity_governance')) return { rows: [fakeDb.govRow] }; /* W-28: a shop's answered setup (fakeDb.govRow); the return's own held-answer read (below) still sees none */
     if ((t.includes('country-setup') || /^SELECT tax_registration FROM entity_governance/.test(t.trim())) && t.includes('FROM entity_governance')) return { rows: [] }; /* AE-F-03 heldAnswersInto reads tax_registration too: in memory none is held, so a value sent is the only one */

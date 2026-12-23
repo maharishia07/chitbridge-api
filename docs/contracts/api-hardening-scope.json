@@ -18,9 +18,13 @@
   "POST /api/till/invoice-lease": "CTR-213 (2026-11-13, built by cb-accounting, cb-api to confirm): not a money write. It reserves invoice NUMBERS, no amount. A retry is safe by design: a till already holding two open blocks, or more than 20 percent of one, is answered with the block it has and nothing is taken.",
   "POST /api/books-actions": "ACC-176b (2026-11-15, cb-api, to confirm with cb-accounting): not a money write. A prepare stores one STEP of an action (kind, body, hash, the preview total) and posts nothing to the books. It carries its own key, the required client_ref: the same reference or the same content while one is open is 409 ACTION_REF_OPEN, and one that already holds an entry is 409 ACTION_REF_POSTED, so pressing Prepare twice cannot make two (tests/acc-176b-*).",
   "POST /api/till/invoice-lease/close": "CTR-213 (2026-11-13, cb-api to confirm): not a money write. It records why a number was not printed; saying it twice with the same reasons changes nothing.",
-  "POST /api/chits/jobs/open": "ASSIGN-1 (2026-11-18, cb-api; cb-accounting to see it): not a money write. It opens one JOB chit per client (purpose general, total 0) through the existing send path and posts and prices nothing. A retry is safe by design: the natural key client_ref job:<plug>:<role>:<subject>:<period> against ux_chit_client_ref_per_entity answers the existing chit, so an Idempotency-Key would add nothing (DECISIONS-SLICE1 api contract, column 11)."
+  "POST /api/chits/jobs/open": "ASSIGN-1 (2026-11-18, cb-api; cb-accounting to see it): not a money write. It opens one JOB chit per client (purpose general, total 0) through the existing send path and posts and prices nothing. A retry is safe by design: the natural key client_ref job:<plug>:<role>:<subject>:<period> against ux_chit_client_ref_per_entity answers the existing chit, so an Idempotency-Key would add nothing (DECISIONS-SLICE1 api contract, column 11).",
+  "POST /api/people/pay-calc": "PPL-61 part 2 (22 Dec 2026, cb-people; cb-api to confirm): not a money write. It is a read-only calculation: it works out gross, tax withheld, super and net from the pay details and the pay date and writes, posts and counts nothing, so a repeat answers the same and needs no Idempotency-Key. The pay run itself is posted by POST /api/books/events (pay_run), which keeps its own client_ref."
  },
  "money_reviewed_not": [
+  "PUT /api/people/:id/pay",
+  "PUT /api/people/pay-items/:key",
+  "POST /api/people/pay-calc",
   "POST /api/books/payments/:id/propose",
   "POST /api/books-actions",
   "POST /api/books/payments/preview",
@@ -54,6 +58,7 @@
  "public_ids": {
   "GET /api/signin/provider/:key/start": "public door: :key names an outside sign-in provider from the installation's fixed registry (never a shop's row), and the visit is made signed out; an unknown key answers 404 PROVIDER_UNKNOWN",
   "GET /api/signin/provider/:key/callback": "public door: :key names an outside sign-in provider from the installation's fixed registry (never a shop's row), and the visit is made signed out; an unknown key answers 404 PROVIDER_UNKNOWN",
+  "PUT /api/people/pay-items/:key": "fixed list, not a shop row: :key names one of the pack's five pay items (lib/pay-items.js DEFAULTS), the same for every shop; an unknown key answers 404 and the shop's own change is written under its own entity (PPL-51; cb-api to confirm)",
   "GET /api/catalogue/:bridge_id": "public door: the storefront addresses a shop by its published bridge_id; any visitor may, signed in or not",
   "GET /api/catalogue/:bridge_id/capture-fields": "public door: the storefront addresses a shop by its published bridge_id; any visitor may, signed in or not",
   "POST /api/catalogue/:bridge_id/order/start": "public door: the storefront addresses a shop by its published bridge_id; any visitor may, signed in or not",

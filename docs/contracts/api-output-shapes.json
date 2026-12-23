@@ -3493,6 +3493,12 @@
                     "object",
                     "null"
                   ]
+                },
+                "starts_on": {
+                 "type": [
+                  "string",
+                  "null"
+                 ]
                 }
               },
               "additionalProperties": false,
@@ -3604,7 +3610,14 @@
                 "read_at": {},
                 "reads": {
                   "type": "number"
-                }
+                },
+                "open_lines": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ]
+                },
+                "closing_minor": {}
               },
               "additionalProperties": false,
               "x-closed-by": "recordings"
@@ -4269,6 +4282,81 @@
           },
           "shown_as_at": {
             "type": "string"
+          },
+          "wages_owed": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "wages_payable_minor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "super_payable_minor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "payg_payable_minor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "super_due": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "assumes": {
+                "type": "string"
+              },
+              "runs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pay_day": {
+                      "type": "string"
+                    },
+                    "amount_minor": {
+                      "type": "number"
+                    },
+                    "due_date": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "earliest_safe_date": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "provisional": {
+                      "type": "boolean"
+                    },
+                    "not_built": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "undated_minor": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -6313,6 +6401,9 @@
           },
           "credit_waiting": {
             "type": "object"
+          },
+          "links_waiting": {
+            "type": "boolean"
           },
           "reconciliation": {
             "type": "object"
@@ -11308,6 +11399,157 @@
         "url": "/api/network/place"
       }
     },
+    "GET /api/people/attendance/week": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "available"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "person_id": {
+            "type": "string"
+          },
+          "week_start": {
+            "type": "string"
+          },
+          "shifts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "person_id",
+                "work_date",
+                "start_min",
+                "finish_min",
+                "break_min",
+                "minutes",
+                "note",
+                "recorded_by",
+                "recorded_at"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "person_id": {
+                  "type": "string"
+                },
+                "work_date": {
+                  "type": "string"
+                },
+                "start_min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "finish_min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "break_min": {
+                  "type": "number"
+                },
+                "minutes": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "recorded_by": {
+                  "type": "string"
+                },
+                "recorded_at": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "worked_minutes": {
+            "type": "number"
+          },
+          "approved": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "id",
+              "person_id",
+              "week_start",
+              "worked_minutes",
+              "overtime_minutes",
+              "overtime_note",
+              "engagement",
+              "ordinary_week_minutes",
+              "self_approved",
+              "approved_by",
+              "approved_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "person_id": {
+                "type": "string"
+              },
+              "week_start": {
+                "type": "string"
+              },
+              "worked_minutes": {
+                "type": "number"
+              },
+              "overtime_minutes": {
+                "type": "number"
+              },
+              "overtime_note": {
+                "type": "string"
+              },
+              "engagement": {
+                "type": "string"
+              },
+              "ordinary_week_minutes": {
+                "type": "number"
+              },
+              "self_approved": {
+                "type": "boolean"
+              },
+              "approved_by": {
+                "type": "string"
+              },
+              "approved_at": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
+          "said": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 3,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/attendance/week?week_start=2026-12-14&person_id=66666666-6666-4666-8666-000000000009"
+      }
+    },
     "GET /api/relationships/suppliers/:supplier_entity_id/catalogue": {
       "status": "200",
       "schema": {
@@ -14754,6 +14996,9 @@
               "contacts": {},
               "differences": {
                 "type": "number"
+              },
+              "links_waiting": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false,
@@ -16644,6 +16889,9 @@
             "type": "object"
           },
           "asked": {
+            "type": "object"
+          },
+          "pay": {
             "type": "object"
           }
         },
@@ -30694,6 +30942,269 @@
         "perLine"
       ]
     },
+    "POST /api/people/attendance/approve": {
+      "status": "201",
+      "schema": {
+        "type": "object",
+        "required": [
+          "week"
+        ],
+        "properties": {
+          "week": {
+            "type": "object",
+            "required": [
+              "id",
+              "person_id",
+              "week_start",
+              "worked_minutes",
+              "overtime_minutes",
+              "overtime_note",
+              "engagement",
+              "ordinary_week_minutes",
+              "self_approved",
+              "approved_by",
+              "approved_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "person_id": {
+                "type": "string"
+              },
+              "week_start": {
+                "type": "string"
+              },
+              "worked_minutes": {
+                "type": "number"
+              },
+              "overtime_minutes": {
+                "type": "number"
+              },
+              "overtime_note": {
+                "type": "string"
+              },
+              "engagement": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ordinary_week_minutes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "self_approved": {
+                "type": "boolean"
+              },
+              "approved_by": {
+                "type": "string"
+              },
+              "approved_at": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/attendance/approve",
+        "body": {
+          "person_id": "66666666-6666-4666-8666-000000000009",
+          "week_start": "2026-12-14"
+        }
+      }
+    },
+    "POST /api/people/attendance/cancel": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "cancelled"
+        ],
+        "properties": {
+          "cancelled": {
+            "type": "object",
+            "required": [
+              "id",
+              "person_id",
+              "work_date",
+              "start_min",
+              "finish_min",
+              "break_min",
+              "minutes",
+              "note",
+              "recorded_by",
+              "recorded_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "person_id": {
+                "type": "string"
+              },
+              "work_date": {
+                "type": "string"
+              },
+              "start_min": {
+                "type": "number"
+              },
+              "finish_min": {
+                "type": "number"
+              },
+              "break_min": {
+                "type": "number"
+              },
+              "minutes": {
+                "type": "number"
+              },
+              "note": {},
+              "recorded_by": {
+                "type": "string"
+              },
+              "recorded_at": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/attendance/cancel",
+        "body": {
+          "shift_id": "66666666-6666-4666-8666-0000000000a1",
+          "note": "Typed on the wrong day"
+        }
+      }
+    },
+    "POST /api/people/attendance/record": {
+      "status": "201",
+      "schema": {
+        "type": "object",
+        "required": [
+          "shift"
+        ],
+        "properties": {
+          "shift": {
+            "type": "object",
+            "required": [
+              "id",
+              "person_id",
+              "work_date",
+              "start_min",
+              "finish_min",
+              "break_min",
+              "minutes",
+              "note",
+              "recorded_by",
+              "recorded_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "person_id": {
+                "type": "string"
+              },
+              "work_date": {
+                "type": "string"
+              },
+              "start_min": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "finish_min": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "break_min": {
+                "type": "number"
+              },
+              "minutes": {
+                "type": "number"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recorded_by": {
+                "type": "string"
+              },
+              "recorded_at": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/attendance/record",
+        "body": {
+          "person_id": "66666666-6666-4666-8666-000000000009",
+          "work_date": "2026-12-15",
+          "start": "09:00",
+          "finish": "17:30",
+          "break_minutes": 30
+        }
+      }
+    },
+    "POST /api/people/attendance/reopen": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "reopened"
+        ],
+        "properties": {
+          "reopened": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/attendance/reopen",
+        "body": {
+          "note": "A shift was missed",
+          "person_id": "66666666-6666-4666-8666-000000000009",
+          "week_start": "2026-12-14"
+        }
+      }
+    },
     "POST /api/products/categories/bulk": {
       "status": "200",
       "schema": {
@@ -37886,6 +38397,9 @@
               "median_age_days": {},
               "median_first_touch_days": {},
               "median_to_close_days": {},
+              "aged_from_filed": {
+                "type": "number"
+              },
               "never_read": {
                 "type": "number"
               },
@@ -41182,6 +41696,12 @@
           "currency": {
             "type": "string"
           },
+          "bills_currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "party": {
             "type": "object"
           },
@@ -41315,6 +41835,12 @@
           "needs": {},
           "code": {},
           "duplicate": {},
+          "owed_minor": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "payee_id": {
             "type": [
               "string",
@@ -55444,6 +55970,494 @@
       "open": [],
       "example": {
         "url": "/api/flags/1/messages"
+      }
+    },
+    "GET /api/people/:id/pay": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "available"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "said": {
+            "type": "string"
+          },
+          "pay": {
+            "type": "object",
+            "required": [
+              "person_id",
+              "pay_basis",
+              "rate_minor",
+              "rate_currency",
+              "frequency",
+              "start_date",
+              "end_date",
+              "bank",
+              "fund_name",
+              "fund_ref",
+              "pack",
+              "updated_at"
+            ],
+            "properties": {
+              "person_id": {
+                "type": "string"
+              },
+              "pay_basis": {
+                "type": "string"
+              },
+              "rate_minor": {
+                "type": "number"
+              },
+              "rate_currency": {
+                "type": "string"
+              },
+              "frequency": {
+                "type": "string"
+              },
+              "start_date": {
+                "type": "string"
+              },
+              "end_date": {},
+              "bank": {
+                "type": "object",
+                "required": [
+                  "routing_masked",
+                  "account_masked"
+                ],
+                "properties": {
+                  "routing_masked": {
+                    "type": "string"
+                  },
+                  "account_masked": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              },
+              "fund_name": {
+                "type": "string"
+              },
+              "fund_ref": {
+                "type": "string"
+              },
+              "hours_basis": {
+                "type": "string"
+              },
+              "engagement": {
+                "type": "string"
+              },
+              "ordinary_week_minutes": {
+                "type": "number"
+              },
+              "fund_chosen_on": {
+                "type": "string"
+              },
+              "pack": {
+                "type": "object",
+                "required": [
+                  "tax_free_threshold",
+                  "scale"
+                ],
+                "properties": {
+                  "tax_free_threshold": {
+                    "type": "boolean"
+                  },
+                  "scale": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              },
+              "updated_at": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 4,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/22222222-2222-4222-8222-222222222222/pay"
+      }
+    },
+    "PUT /api/people/:id/pay": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "pay"
+        ],
+        "properties": {
+          "pay": {
+            "type": "object",
+            "required": [
+              "person_id",
+              "pay_basis",
+              "rate_minor",
+              "rate_currency",
+              "frequency",
+              "start_date",
+              "end_date",
+              "bank",
+              "fund_name",
+              "fund_ref",
+              "pack",
+              "updated_at"
+            ],
+            "properties": {
+              "person_id": {
+                "type": "string"
+              },
+              "pay_basis": {
+                "type": "string"
+              },
+              "rate_minor": {
+                "type": "number"
+              },
+              "rate_currency": {
+                "type": "string"
+              },
+              "frequency": {
+                "type": "string"
+              },
+              "start_date": {
+                "type": "string"
+              },
+              "end_date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "bank": {
+                "type": "object",
+                "required": [
+                  "routing_masked",
+                  "account_masked"
+                ],
+                "properties": {
+                  "routing_masked": {
+                    "type": "string"
+                  },
+                  "account_masked": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              },
+              "fund_name": {
+                "type": "string"
+              },
+              "fund_ref": {
+                "type": "string"
+              },
+              "hours_basis": {
+                "type": "string"
+              },
+              "engagement": {
+                "type": "string"
+              },
+              "ordinary_week_minutes": {
+                "type": "number"
+              },
+              "fund_chosen_on": {
+                "type": "string"
+              },
+              "pack": {
+                "type": "object",
+                "required": [
+                  "tax_free_threshold",
+                  "scale"
+                ],
+                "properties": {
+                  "tax_free_threshold": {
+                    "type": "boolean"
+                  },
+                  "scale": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              },
+              "updated_at": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/66666666-6666-4666-8666-000000000009/pay",
+        "body": {}
+      }
+    },
+    "GET /api/people/pay-items": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "item_key",
+                "kind",
+                "label",
+                "ledger_role",
+                "enabled"
+              ],
+              "properties": {
+                "item_key": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "ledger_role": {
+                  "type": "string"
+                },
+                "enabled": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 3,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/pay-items"
+      }
+    },
+    "PUT /api/people/pay-items/:key": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "item"
+        ],
+        "properties": {
+          "item": {
+            "type": "object",
+            "required": [
+              "item_key",
+              "kind",
+              "label",
+              "ledger_role",
+              "enabled"
+            ],
+            "properties": {
+              "item_key": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "ledger_role": {
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/pay-items/overtime",
+        "body": {
+          "enabled": false,
+          "label": "Penalty rates"
+        }
+      }
+    },
+    "POST /api/people/pay-calc": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "pay_date",
+          "lines",
+          "totals"
+        ],
+        "properties": {
+          "pay_date": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "person_id"
+              ],
+              "properties": {
+                "person_id": {
+                  "type": "string"
+                },
+                "scale": {
+                  "type": "number"
+                },
+                "earned_minor": {
+                  "type": "number"
+                },
+                "overtime_minor": {
+                  "type": "number"
+                },
+                "ordinary_minutes": {
+                  "type": "number"
+                },
+                "overtime_minutes": {
+                  "type": "number"
+                },
+                "sacrifice_minor": {
+                  "type": "number"
+                },
+                "qualifying_minor": {
+                  "type": "number"
+                },
+                "gross_minor": {
+                  "type": "number"
+                },
+                "withheld_minor": {
+                  "type": "number"
+                },
+                "super_minor": {
+                  "type": "number"
+                },
+                "net_minor": {
+                  "type": "number"
+                },
+                "split": {},
+                "typed_not_checked": {},
+                "refused": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "reason"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "totals": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "by_currency"
+            ],
+            "properties": {
+              "by_currency": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "currency",
+                    "n",
+                    "gross_minor",
+                    "withheld_minor",
+                    "super_minor",
+                    "net_minor"
+                  ],
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "n": {
+                      "type": "number"
+                    },
+                    "gross_minor": {
+                      "type": "number"
+                    },
+                    "withheld_minor": {
+                      "type": "number"
+                    },
+                    "super_minor": {
+                      "type": "number"
+                    },
+                    "net_minor": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/pay-calc",
+        "body": {
+          "pay_date": "2026-07-17",
+          "extra_pay_period": false,
+          "lines": [
+            {
+              "person_id": "66666666-6666-4666-8666-000000000009"
+            }
+          ]
+        }
       }
     }
   },

@@ -1,0 +1,48 @@
+{
+  "about": "PPL-51: the per-pack allowlist of a person's pay facts (lib/pay-details.js). kind: flag | digits(length) | code(min,max) | oneOf(options). A country's keys are added with its pack and cb-country's VERIFIED rows.",
+  "packs": {
+    "AU": {
+      "tax_free_threshold": {
+        "kind": "flag"
+      },
+      "tfn_declaration_held": {
+        "kind": "flag"
+      },
+      "scale": {
+        "kind": "oneOf",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      },
+      "student_loan": {
+        "kind": "flag"
+      },
+      "whm": {
+        "kind": "flag"
+      },
+      "fund_abn": {
+        "kind": "digits",
+        "length": 11
+      },
+      "fund_usi": {
+        "kind": "code",
+        "min": 9,
+        "max": 14
+      },
+      "offsets_claimed": {
+        "kind": "flag"
+      },
+      "medicare_adjustment": {
+        "kind": "flag"
+      },
+      "foreign_resident": {
+        "kind": "flag"
+      }
+    }
+  }
+}

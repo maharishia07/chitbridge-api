@@ -1,7 +1,70 @@
 {
- "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | defence (a second fence no route can reach: the stored `test` drives the inner check and asserts the code shape; the measure counts it proven) | field (only ever an entry of INVALID_INPUT errors[]; the stored `test` shows it there) | tested (a reachable code in a shared middleware or helper whose stored `test` drives the real code and asserts code and status) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
+ "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | defence (a second fence no route can reach: the stored `test` drives the inner check and asserts the code shape; the measure counts it proven) | field (only ever an entry of INVALID_INPUT errors[]; the stored `test` shows it there) | web (a refusal only the web screen raises before any api door is called: no route, no status, no request_id; the stored `test` names the web repo test that proves the card) | tested (a reachable code in a shared middleware or helper whose stored `test` drives the real code and asserts code and status) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
  "unraised_unmarked_max": 91,
  "marks": {
+ "PAY_CALC_INPUT_MISSING": {
+   "mark": "tested",
+   "why": "PAY_CALC_INPUT_MISSING is answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real calcLine and asserts the code",
+   "test": "tests/pay-calc.test.cjs"
+  },
+ "PAY_CALC_NO_PAY_DETAILS": {
+   "mark": "tested",
+   "why": "PAY_CALC_NO_PAY_DETAILS is answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real calcLine and asserts the code",
+   "test": "tests/pay-calc-route.test.cjs"
+  },
+ "PAY_CALC_BEFORE_START": {
+   "mark": "tested",
+   "why": "PAY_CALC_BEFORE_START is answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real calcLine and asserts the code",
+   "test": "tests/pay-calc.test.cjs"
+  },
+ "PAY_CALC_SUPER_BASE": {
+   "mark": "tested",
+   "why": "PAY_CALC_SUPER_BASE is answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real calcLine and asserts the code",
+   "test": "tests/pay-calc.test.cjs"
+  },
+ "PAY_CALC_FACTS_CONFLICT": {
+   "mark": "tested",
+   "why": "PAY_CALC_FACTS_CONFLICT is answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real calcLine and asserts the code",
+   "test": "tests/pay-calc.test.cjs"
+  },
+ "AU_PAYG_INPUT_MISSING": {
+   "mark": "tested",
+   "why": "AU_PAYG_INPUT_MISSING is raised by the engines reader lib/reg-au-payg.js and answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real reader and asserts the code",
+   "test": "tests/pay-calc.test.cjs"
+  },
+ "AU_PAYG_NOT_COVERED": {
+   "mark": "tested",
+   "why": "AU_PAYG_NOT_COVERED is raised by the engines reader lib/reg-au-payg.js and answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real reader and asserts the code",
+   "test": "tests/pay-calc.test.cjs"
+  },
+ "AU_PAYG_NO_SCHEDULE_FOR_DATE": {
+   "mark": "tested",
+   "why": "AU_PAYG_NO_SCHEDULE_FOR_DATE is raised by the engines reader lib/reg-au-payg.js and answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real reader and asserts the code",
+   "test": "tests/pay-calc.test.cjs"
+  },
+ "AU_PAYG_WHM_BAND_GAP": {
+   "mark": "tested",
+   "why": "AU_PAYG_WHM_BAND_GAP is raised by the engines reader lib/reg-au-payg.js and answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real reader and asserts the code",
+   "test": "tests/pay-calc.test.cjs"
+  },
+ "AU_PAYG_WHM_UNREGISTERED": {
+   "mark": "tested",
+   "why": "AU_PAYG_WHM_UNREGISTERED is raised by the engines reader lib/reg-au-payg.js and answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real reader and asserts the code",
+   "test": "tests/pay-calc.test.cjs"
+  },
+ "AU_PAYG_AMOUNT": {
+   "mark": "api-only",
+   "why": "AU_PAYG_AMOUNT is a defence of the engines reader against a malformed amount or currency; calcLine builds both from whole cents and AUD, so no screen can provoke it; it would still ride inside a 200 line refusal"
+  },
+ "AU_PAYG_CURRENCY": {
+   "mark": "api-only",
+   "why": "AU_PAYG_CURRENCY is a defence of the engines reader against a malformed amount or currency; calcLine builds both from whole cents and AUD, so no screen can provoke it; it would still ride inside a 200 line refusal"
+  },
+  "PAY_TFN_REFUSED": {
+   "mark": "tested",
+   "why": "raised in lib/pay-details.js check() and passed on by the route as the problem; the stored test drives the real check and asserts a TFN-shaped key or value gives this code",
+   "test": "tests/pay-details.test.cjs"
+  },
   "ASSIGN_AT_CAPACITY": {
    "mark": "dead",
    "why": "RETIRED 3 Dec 2026 (DECISIONS-SLICE1 line 151: a hand-assign never refuses on the task limit; the bulk door warns): no door raises it now; the row stays registered so an old client reading it still resolves"
@@ -18,6 +81,11 @@
   "NO_COUNTRY": {
    "mark": "api-only",
    "why": "a shop is given its country before the books open (lib/books.js:1482), so no seated screen provokes it; two screens still read it (web accounts.html, cap-mis-trend.js) so the words are kept if one ever does"
+  },
+  "BANK_ACCOUNT_NO_ROLE": {
+   "mark": "web",
+   "test": "tests/bank-second-account-1220.test.cjs",
+   "why": "raised by the web bank screen (chitbridge-web PR 1359, second-account stop-gap) before any api door is called, when a statement line sits on an account with no cash, bank, upi or card role and the line is not a transfer or a returned-cheque reversal; painted with data-cb-error-code. No api route raises it and no api status is answered, so no request_id exists to log; the `web` kind says so, and its stored test (in the web repo) proves the refusal and the card that carries the code"
   },
   "BOOKS_FOR_NOT_HERE": {
    "mark": "middleware",
@@ -126,6 +194,11 @@
   "GROUPS_NOT_MIGRATED": {
    "mark": "api-only",
    "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "IMPORT_RUNNING": {
+   "mark": "defence",
+   "why": "race-only: a second import of one shop while the first still runs; a sequential SIT run cannot hold one open. Proven by the stored test that holds the first import open and asserts the 409 and its code",
+   "test": "tests/movein-import-turn-1222.test.cjs"
   },
   "INTERNAL": {
    "mark": "defence",
@@ -559,6 +632,71 @@
    "mark": "tested",
    "why": "shared helper: a firm sign-in without a named person, or an unreadable business status, is refused by the helper before the route answers; the stored test drives the helper and asserts the code",
    "test": "tests/error-tested-shared-1218.test.cjs"
+  },
+  "ATT_INPUT_INVALID": {
+   "mark": "tested",
+   "why": "ATT_INPUT_INVALID is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_SEAT": {
+   "mark": "tested",
+   "why": "ATT_SEAT is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_UNAVAILABLE": {
+   "mark": "tested",
+   "why": "ATT_UNAVAILABLE is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_SHIFT_OVERLAP": {
+   "mark": "tested",
+   "why": "ATT_SHIFT_OVERLAP is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_DAY_TOO_LONG": {
+   "mark": "tested",
+   "why": "ATT_DAY_TOO_LONG is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_WEEK_APPROVED": {
+   "mark": "tested",
+   "why": "ATT_WEEK_APPROVED is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_WEEK_EMPTY": {
+   "mark": "tested",
+   "why": "ATT_WEEK_EMPTY is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_WEEK_ALREADY": {
+   "mark": "tested",
+   "why": "ATT_WEEK_ALREADY is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_WEEK_NOT_APPROVED": {
+   "mark": "tested",
+   "why": "ATT_WEEK_NOT_APPROVED is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_OVERTIME_OVER": {
+   "mark": "tested",
+   "why": "ATT_OVERTIME_OVER is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "ATT_NOTE_NEEDED": {
+   "mark": "tested",
+   "why": "ATT_NOTE_NEEDED is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/attendance.test.cjs"
+  },
+  "PAY_CALC_HOURS_NOT_APPROVED": {
+   "mark": "tested",
+   "why": "PAY_CALC_HOURS_NOT_APPROVED is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/pay-calc-attendance.test.cjs"
+  },
+  "PAY_CALC_HOURS_CONFLICT": {
+   "mark": "tested",
+   "why": "PAY_CALC_HOURS_CONFLICT is raised from a helper (lib/attendance.js words, lib/attendance-store.js, lib/pay-calc.js) and passed to problem() or kept inside a 200 line refusal; the stored test drives the real code and asserts the code",
+   "test": "tests/pay-calc-attendance.test.cjs"
   }
  },
  "why_lint_max": 13

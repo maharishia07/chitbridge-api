@@ -47,8 +47,10 @@ function rig(prefix) {
     const { rows: [identity] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'IN', 'INR', $3) RETURNING identity_id, display_name", [bridgeId, prefix + ' shop ' + tag + ' ' + RUN, bridgeId.toLowerCase()]);
     return { tag, bridgeId, id: identity.identity_id, name: identity.display_name, node: await net.nodeOf(identity.identity_id, { ensure: true }) };
   }
+  /** the country set-up answers saved through the one door (lib/country-setup.save), whatever the country: the body is the same shape the set-up screen sends */
+  const setup = (shop, body) => withEntity(shop.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, shop.id, body, shop.id));
   /** a registered regular India shop, GSTIN `number`, FY from April */
-  const registered = (shop, number) => withEntity(shop.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, shop.id, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', tax: { registered: true, number, scheme: 'regular' }, source: { tax: 'typed' } }, shop.id));
+  const registered = (shop, number) => setup(shop, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', tax: { registered: true, number, scheme: 'regular' }, source: { tax: 'typed' } });
   async function call(who, method, route, body) {
     const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': prefix + '-' + crypto.randomUUID() };
     const res = await fetch(state.base + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -66,7 +68,7 @@ function rig(prefix) {
     return server;
   }
   const finish = () => { console.log('\n' + state.pass + ' passed, ' + state.fail + ' failed'); process.exit(state.fail ? 1 : 0); };
-  return { RUN, ok, business, registered, call, serve, finish, state };
+  return { RUN, ok, business, setup, registered, call, serve, finish, state };
 }
 
 module.exports = { gstin, ownerOf, rig, query, withEntity, API };

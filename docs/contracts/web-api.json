@@ -776,6 +776,14 @@
     }
    },
    "optional": [
+    "super_due",
+    "super_due.assumes",
+    "super_due.runs",
+    "super_due.undated_minor",
+    "wages_owed",
+    "wages_owed.payg_payable_minor",
+    "wages_owed.super_payable_minor",
+    "wages_owed.wages_payable_minor",
     "assets[].change_bp",
     "assets[].change_minor",
     "assets[].change_over",
@@ -807,6 +815,14 @@
     "compare.year.net_assets_minor"
    ],
    "also_optional": [
+    "super_due",
+    "super_due.assumes",
+    "super_due.runs",
+    "super_due.undated_minor",
+    "wages_owed",
+    "wages_owed.payg_payable_minor",
+    "wages_owed.super_payable_minor",
+    "wages_owed.wages_payable_minor",
     "assets[].change_bp",
     "assets[].change_minor",
     "assets[].change_over",
@@ -1572,7 +1588,9 @@
       "worst": "d90_plus",
       "no_terms_minor": 0,
       "terms": "ok",
-      "balance_minor": 118000
+      "balance_minor": 118000,
+      "not_itemised_minor": 0,
+      "books_minor": 118000
      },
      "supplier": {
       "not_due": 0,
@@ -1583,7 +1601,9 @@
       "worst": "d90_plus",
       "no_terms_minor": 0,
       "terms": "ok",
-      "balance_minor": -59000
+      "balance_minor": -59000,
+      "not_itemised_minor": 0,
+      "books_minor": -59000
      }
     },
     "payables": {
@@ -2102,7 +2122,9 @@
       "worst": "d90_plus",
       "no_terms_minor": 0,
       "terms": "ok",
-      "balance_minor": 118000
+      "balance_minor": 118000,
+      "not_itemised_minor": 0,
+      "books_minor": 118000
      },
      "supplier": {
       "not_due": 0,
@@ -2113,7 +2135,9 @@
       "worst": "d90_plus",
       "no_terms_minor": 0,
       "terms": "ok",
-      "balance_minor": -59000
+      "balance_minor": -59000,
+      "not_itemised_minor": 0,
+      "books_minor": -59000
      }
     },
     "to_collect": {
@@ -6201,6 +6225,7 @@
    "note": "M26 (api #57) - no write. allocate \"oldest_first\"|\"none\"; W1 nothing_owed fires only when bills are being settled (owner 2026-10-08).",
    "example": {
     "currency": "INR",
+    "bills_currency": "INR",
     "party": {
      "party_id": "33333333-3333-4333-8333-333333333333",
      "name": "Kumar Traders",
@@ -6276,11 +6301,13 @@
     "duplicate": null
    },
    "optional": [
-    "lines[].party"
+    "lines[].party",
+    "owed_minor"
    ],
    "also_optional": [
     "lines[].party",
-    "payee_id"
+    "payee_id",
+    "owed_minor"
    ]
   },
   "POST /api/books/recurring": {

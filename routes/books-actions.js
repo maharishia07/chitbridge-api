@@ -88,6 +88,10 @@ function firmOrOwner(req, res, next) {
 function firmOrOwnerOrAuditor(req, res, next) {
   return actingAuditor(req) ? next() : firmOrOwner(req, res, next);
 }
+/** 22 Dec 2026 (path check run 2, red E): the shop's own accountant seat (isBookkeeperSeat: the owner's staff who may already PREPARE into this queue) READS the queue, to see which of its lines wait for the owner; the list only, never one action, a review, a return or an accept */
+function queueReaders(req, res, next) {
+  return approval.isBookkeeperSeat(req) ? next() : firmOrOwnerOrAuditor(req, res, next);
+}
 /** accept: the store's owner, signed in as himself */
 function ownerOnly(req, res, next) {
   if (!req.acting_for_grant && isOwner(req)) return next();
@@ -101,7 +105,7 @@ function rightStore(req, res, next) {
 /** the firm's person: the real caller (never the store's synthetic identity), the firm and the grant from the live look; `named` = a person's own sign-in (an actor of the firm), not the firm's owner sign-in */
 const firmActor = (req) => approval.firmActorOf(req); /* BB-P1-2: the ONE firm-person reader lives beside the proposing gate (lib/books-approval) */
 /** the caller of a queue or a read: the firm's person (tied to its grant) or the owner */
-const actorOf = (req) => (actingAdviser(req) ? firmActor(req) : Object.assign(ownerActor(req), { owner: !actingAuditor(req) })); /* PPL-68: only the owner seat (not an auditor) reads a held pay run's body */ /* an auditor reads the whole store's record: no grant filter, as the owner */
+const actorOf = (req) => (actingAdviser(req) ? firmActor(req) : Object.assign(ownerActor(req), { owner: !actingAuditor(req) && !approval.isBookkeeperSeat(req) })); /* PPL-68: only the owner seat (not an auditor, not the shop's accountant seat) reads a held pay run's body */ /* an auditor reads the whole store's record: no grant filter, as the owner */
 const ownerActor = (req) => ({ identity_id: req.identity.identity_id, name: req.identity.display_name });
 /** one handler: run `work`, answer its result (200), or the refusal in words */
 const door = (work) => async (req, res) => {
@@ -121,7 +125,7 @@ const made = (work) => async (req, res) => {
 };
 
 // @does A state, mine, page in -> we list the adviser actions of this store (the firm's team and the owner) -> the page of actions with the total.
-router.get('/', auth, noKey, firmOrOwnerOrAuditor, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /'), door((req) => actions.listActions(storeOf(req), req.query || {}, actorOf(req))));
+router.get('/', auth, noKey, queueReaders, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /'), door((req) => actions.listActions(storeOf(req), req.query || {}, actorOf(req))));
 // @does An action id in -> we read the action with every step (who, role, when, why returned) -> the action (the firm's team or the owner).
 router.get('/:id', auth, noKey, firmOrOwnerOrAuditor, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /:id'), door((req) => actions.getAction(storeOf(req), req.params.id, actorOf(req))));
 // @does A store, a kind, a body and a reference in -> we PREPARE the action, nothing is posted (the firm's team, or the shop's own Bookkeeper when the owner approves) -> the action waiting for review or for the owner's OK.
@@ -133,8 +137,15 @@ router.post('/:id/return', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses(
   const byFirm = actingAdviser(req);
   return actions.returnAction(storeOf(req), byFirm ? firmActor(req) : ownerActor(req), req.params.id, req.body, !byFirm);
 }));
-// @does An action id, the body hash and the confirmed total in -> the owner accepts and the existing writer posts once -> the action and the entry numbered.
-router.post('/:id/accept', auth, noKey, ownerOnly, onceOnly, ledgerOn, declaresStatuses([503]), ...contract.checked('POST /:id/accept'), rightStore, door((req) => actions.acceptAction(storeOf(req), ownerActor(req), req.params.id, req.body)));
+/** FW4-01: accepting a held Day book event that said tax_invoice 'held' keeps that word as the OWNER's (the same helper POST /events uses; the owner accepted the body that carries it) */
+// @does An action id, the body hash and the confirmed total in -> the owner accepts the held action and its tax invoice word is kept -> the action and the entry numbered.
+async function acceptedWithWord(req) {
+  const out = await actions.acceptAction(storeOf(req), ownerActor(req), req.params.id, req.body);
+  const word = out.action && out.action.kind === 'event' && out.action.body ? out.action.body.tax_invoice : undefined;
+  await require('../lib/books-tax-invoice-mark').recordHeld(req, [{ word, out: { ok: true, entry_id: out.entry && out.entry.entry_id } }]);
+  return out;
+}
+router.post('/:id/accept', auth, noKey, ownerOnly, onceOnly, ledgerOn, declaresStatuses([503]), ...contract.checked('POST /:id/accept'), rightStore, door(acceptedWithWord));
 
 router.openapi = { paths: contract.pathsOf() };
 module.exports = router;

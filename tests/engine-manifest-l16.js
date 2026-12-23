@@ -140,6 +140,9 @@ const INFRA = [
   'pay-out-gate.js', // AK-F-02: who may pay a supplier (seat gate) split out of routes/books.js — an Express gate, no rule of the engines
   'books-readers.js', /* SEC-161/STAFF-BOOKS: the two read gates split out of routes/books.js: the parent's class (infra), the reader test itself is the books gate */
   'policy-pack-default.js', /* ACC-514: a policy flag's default for a shop's country (the pack's yes/no or starting tax rate) split out of lib/policy.js: rule data of the policy, the parent's class (infra); the number lives in the pack */
+  'policy-payroll.js', /* PPL-59: the pay_run_owner_approves rule row split out of lib/policy.js (FLAGS row, CARD row, the one reader): rule data of the policy, the parent's class (infra) */
+  'books-months.js', /* PPL-59 part 2: the month step (a month end stays a month end) beside addDays/addYears, which sit at their size baseline: calendar arithmetic, no posting rule */
+  'pay-settings.js', /* PPL-59: the owner's pay settings read (the flag, the accounts a pay run posts to, the pack version): a read, no posting rule */
   'policy-books.js', /* SHOPBK-B: the books_owner_approves rule row split out of lib/policy.js (FLAGS row, CARD row): rule data of the policy, the parent's class (infra) */
   'books-bank-body.js', /* BB-P1-2: the ONE test of the bank page's own event body, split out of middleware/books-grant.js (infra: a request-shape check, no rule of the engines) */
   'books-approval.js', /* SHOPBK-B: who presses post for the shop's own Bookkeeper: reads the one flag and hands the entry to the ONE queue (books-action); no posting rule of its own */
@@ -151,6 +154,7 @@ const INFRA = [
   'home-waiting.js', /* SHOPBK-B: the Home card's waiting counts and words for the books, split out of home-facts.js: reads one count and words it, no rule of its own */
   'books-debit-check.js', /* B6-14 (20 Nov): a debit note names a booked bill and not more than it owes: reads the party rows, holds no posting rule (INFRA) */
   'books-refund-cap.js', /* FIN-new-3b (13 Dec): a bank refund names its sale and may not take the refunds past the sale's own gross: reads the refunds recorded on the sale (the change log) and refuses in words, the sibling of books-debit-check (a debit note not more than it owes); the refund's own split, tax and posting stay in the engines: no posting rule of its own (INFRA) */
+  'books-staff-payment.js', /* PPL-54 part 2: a payment of net wages or super is judged against what is owed at its day inside the posting transaction (reads the owed figure, refuses in words); a books rule at one door, no engine */
   'books-event-guard.js', /* R12a/R4 (20 Nov): a reused client_ref with another body is refused, a look-alike is warned; reads the previewed journal, holds no posting rule (INFRA) */
   'books-doc-kinds.js', /* moved out of books.js (14 Dec, IN-new-5 PR 2): which party document an event type makes, data only (INFRA) */
   'tax-unissued.js', /* IN-new-5 PR 2: the marker id and two filters for bank receipts counted in a return that are no issued invoice; hides a count and a sentence, no figure (INFRA) */
@@ -190,6 +194,9 @@ ENGINE.push('reg-au-v1014.js'); /* engines v1.157.0: AU pack 1.0.14 (a bank's ow
 ENGINE.push('reg-nz-v103.js'); /* engines v1.160.0: NZ pack 1.0.3 (the fx_gain_loss ledger, W-120), adopted */
 ENGINE.push('reg-au-v1015.js'); /* engines v1.158.0: AU pack 1.0.15 (bank.payeeKey: the lead words, intermediaries and place words the one payee key drops), adopted */
 ENGINE.push('reg-au-v1016.js'); /* engines v1.161.0: AU pack 1.0.16 (expense_classes gains Purchases 5000, so the bank line lists it), adopted */
+ENGINE.push('reg-au-payg.js'); /* engines v1.165.1: the AU pay reader, adopted for lib/pay-calc.js (PPL-61) */
+ENGINE.push('reg-au-v1017.js'); /* engines v1.165.0: AU pack 1.0.17 payroll member (data only, nothing calls it; door off), adopted */
+ENGINE.push('reg-au-v1018.js'); /* engines v1.169.0: AU pack 1.0.18 (the ledger deductions_payable 2440, PAY-DED-1a), adopted */
 ENGINE.push('money-line-total.js'); /* engines v1.145.0 (CT-1211): the one line total, adopted; lib/line-total.js calls it */
 ENGINE.push('reg-au-v108.js', 'reg-nz-movein.js'); /* engines v1.136.0 pack members (AU 1.0.8 remitHeads, NZ 1.0.2 move-in), adopted */
 ENGINE.push('books-sale-waits.js'); /* split out of books-hooks.js (1 Dec, ENGINE_OTHER): when a sale waits for a tax answer, the parent's class; the rule itself is tax-shelf's */

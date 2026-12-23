@@ -125,6 +125,9 @@ public deploy to work · **optional** = has a safe default or turns a feature on
 | `REQUEST_TIMEOUT_MS` | optional | `30000` | no | Request deadline. |
 | `API_MAX_INFLIGHT` | optional | `DB_POOL_MAX` x 1.6 (16) | no | Requests inside the api at once; over it the answer is 503 SERVER_BUSY + Retry-After before any work (0 = off). A place is kept until the handler has answered. A value above 2 x `DB_POOL_MAX` logs a warning. |
 | `API_ABANDON_LEASE_MS` | optional | `30000` | no | How long a request whose client left may keep its place while its handler still runs (0 = free it at once). A claimed bill always runs to commit. |
+| `API_BULK_SLOTS` | optional | half of `DB_POOL_MAX` (at least 1) | no | How many long writes (a move-in preview or import) run at once; the others wait their turn before taking a database connection, so a few big loads cannot hold the whole pool. |
+| `API_BULK_WAIT_MS` | optional | `120000` | no | How long a long write waits for its place; past it the answer is 503 SERVER_BUSY with Retry-After and nothing is written. |
+| `API_KEEPALIVE_MS` | optional | `65000` | no | How long the api keeps an idle connection open (Node closes at 5 s, which a proxy that reuses it answers as 502). Keep it above the proxy's own idle time. |
 | `API_SHED_RETRY_AFTER_S` | optional | `2` | no | Seconds the busy answer asks the caller to wait. |
 | `DB_POOL_MAX` / `DB_POOL_WAIT_MS` | optional | `10` / `10000` | no | Database pool size and how long a request waits for a connection. |
 | `IDEMPOTENCY_WINDOW_HOURS` | optional | `48` | no | How long an idempotency key is remembered. |

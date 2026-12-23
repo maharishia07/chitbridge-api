@@ -335,7 +335,7 @@ const get = (port, p) => new Promise((ok) => {
   /* E5 (Fable walk 2026-11-17): A$9,284 owed to suppliers and nothing else -> the card is in use and says "To pay", never "Not started" (hand: 928400 credit = A$9,284.00) */
   { const wasAccounts = BS.accounts, wasNet = BS.accountNet; BS.accounts = async () => [{ account_id: 'd1', role: 'debtors' }, { account_id: 'c1', role: 'creditors' }]; BS.accountNet = async (h, e, id) => (id === 'c1' ? -928400 : 0);
     F.cheques = 'none'; r = await g('finance');
-    t('finance: what the shop owes is a line, the card is in_use, the figure is the creditors balance', [r.json.lines[0].text, r.json.lines[0].money.amount, r.json.state, r.json.figures.to_pay_minor, r.json.figures.to_collect_minor], ['You owe suppliers {money} net', 9284, 'in_use', 928400, null]);
+    t('finance: what the shop owes is a line, the card is in_use, the figure is the creditors balance', [r.json.lines[0].text, r.json.lines[0].money.amount, r.json.state, r.json.figures.to_pay_minor, r.json.figures.to_collect_minor], ['You owe suppliers {money} net', 9284, 'in_use', 928400, 0]);
     BS.accounts = wasAccounts; BS.accountNet = wasNet; }
   /* E-F-03 (walk E, 21 Nov): books on and postings in the ledger, but no cheque and no dues -> in use, never "Not started" */
   { const wasPosted = BS.hasPostings; BS.hasPostings = async () => true; F.cheques = 'none'; r = await g('finance');

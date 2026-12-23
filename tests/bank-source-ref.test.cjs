@@ -28,14 +28,21 @@ ok('an entry from anywhere else has no bank line: refused as a bank ref, it fail
 });
 ok('the Day book entry carries bank_line, the bank account, who made it and when', () => {
   const line = { entry_id: 'e1', entry_no: 'MJ/2026-27/000006', posting_date: '2026-10-21', event_type: 'expense', narration: 'ACCOUNT KEEPING FEE', source_ref: 'ev:expense:bank:' + FP + '-6', by_name: 'Pat Lee', currency: 'AUD', recorded_at: '2026-11-29T02:30:00.000Z', dr_minor: 5000, cr_minor: 0 };
-  const entries = lib('books-daybook').entriesOf([Object.assign({ line_no: 1, code: '6100', account_role: 'expense' }, line), Object.assign({ line_no: 2, code: '1100', account_role: 'bank', dr_minor: 0, cr_minor: 5500 }, line)], new Map(), null);
+  const entries = lib('books-daybook').entriesOf([Object.assign({ line_no: 1, code: '6100', account_role: 'expense' }, line), Object.assign({ line_no: 2, code: '1100', account_role: 'bank', account_bank: true, dr_minor: 0, cr_minor: 5500 }, line)], new Map(), null);
   assert.strictEqual(entries.length, 1);
   assert.deepStrictEqual(entries[0].bank_line, { via: 'posted', file_name: null, line_no: 6, date: null, how: null, account_code: '1100' });
   assert.strictEqual(entries[0].made_by, 'Pat Lee');
   assert.ok(/^2026-11-29T02:30/.test(String(entries[0].recorded_at)), String(entries[0].recorded_at));
 });
+ok('Day book (Fable finding 4, 22 Dec): a SECOND bank ledger (no role) gives the statement link, a Sales line never does', () => {
+  const line = { entry_id: 'e5', entry_no: 'MJ/2026-27/000009', posting_date: '2026-10-21', event_type: 'payment_received', narration: 'Receipt', source_ref: 'ev:payment_received:bank:' + FP + '-9', currency: 'AUD' };
+  const second = lib('books-daybook').entriesOf([Object.assign({ line_no: 1, code: '1600', account_role: null, account_bank: true, dr_minor: 50000, cr_minor: 0 }, line), Object.assign({ line_no: 2, code: '1200', account_role: 'debtors', account_bank: false, dr_minor: 0, cr_minor: 50000 }, line)], new Map(), null);
+  assert.strictEqual(second[0].bank_line && second[0].bank_line.account_code, '1600', 'ledger B (role null) is the statement account');
+  const sales = lib('books-daybook').entriesOf([Object.assign({ line_no: 1, code: '4000', account_role: 'sales', account_bank: false, dr_minor: 0, cr_minor: 100 }, line)], new Map(), null);
+  assert.ok(!sales[0].bank_line || !sales[0].bank_line.account_code, 'a line that is no bank ledger is never the statement account');
+});
 ok('an entry with no bank source has bank_line null, with no account code invented', () => {
-  const entries = lib('books-daybook').entriesOf([{ entry_id: 'e2', entry_no: 'SV/1', posting_date: '2026-10-21', event_type: 'sale_bill', source_ref: 'walkin:t1:2026-10-21', line_no: 1, code: '1100', account_role: 'bank', currency: 'AUD', dr_minor: 100, cr_minor: 0 }], new Map(), null);
+  const entries = lib('books-daybook').entriesOf([{ entry_id: 'e2', entry_no: 'SV/1', posting_date: '2026-10-21', event_type: 'sale_bill', source_ref: 'walkin:t1:2026-10-21', line_no: 1, code: '1100', account_role: 'bank', account_bank: true, currency: 'AUD', dr_minor: 100, cr_minor: 0 }], new Map(), null);
   assert.strictEqual(entries[0].bank_line, null);
 });
 ok('ONE reader: the reconciliation exceptions count a bank line posted by either door (manual:bank: from /entries, ev:<kind>:bank: from /events)', () => {
@@ -65,7 +72,7 @@ ok('IN2-F1: a transfer (contra) posted from a statement line IS sourced by that 
   assert.strictEqual(sourceRef.bankRefIn('contra:bank:9f8e7d:3'), 'bank:9f8e7d:3');
   assert.strictEqual(sourceRef.bankLineOf('contra:ev:e11'), null, 'a contra with a plain client ref is not from a bank line');
   const base = { entry_id: 'c1', entry_no: 'CV/2026-27/000001', posting_date: '2026-10-22', event_type: 'contra', narration: 'Moved from cash to bank', source_ref: 'contra:bank:' + FP + '-4', by_name: 'Pat Lee', currency: 'AUD' };
-  const entries = lib('books-daybook').entriesOf([Object.assign({ line_no: 1, code: '1100', account_role: 'bank', dr_minor: 9000, cr_minor: 0 }, base), Object.assign({ line_no: 2, code: '1000', account_role: 'cash', dr_minor: 0, cr_minor: 9000 }, base)], new Map(), null);
+  const entries = lib('books-daybook').entriesOf([Object.assign({ line_no: 1, code: '1100', account_role: 'bank', account_bank: true, dr_minor: 9000, cr_minor: 0 }, base), Object.assign({ line_no: 2, code: '1000', account_role: 'cash', dr_minor: 0, cr_minor: 9000 }, base)], new Map(), null);
   assert.deepStrictEqual(entries[0].bank_line, { via: 'posted', file_name: null, line_no: 4, date: null, how: null, account_code: '1100' });
   assert.ok(sourceRef.postedFromBankLineSql('je').includes('contra'), 'the SQL pattern is built from the same door list');
 });

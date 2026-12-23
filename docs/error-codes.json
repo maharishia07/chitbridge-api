@@ -931,6 +931,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -1449,6 +1450,202 @@
    ]
   },
   {
+   "code": "ATT_DAY_TOO_LONG",
+   "status": "409",
+   "title": "More than 24 hours",
+   "shopkeeper": "That makes more than 24 hours on one day.",
+   "hint": "Check the hours for that day.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Check the hours"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/record"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_INPUT_INVALID",
+   "status": "400",
+   "title": "Hours not accepted",
+   "shopkeeper": "Something in those hours is not in a form we can use. Nothing was saved.",
+   "hint": "Check the day, the times and the hours, then send again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Fix the hours"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "GET /api/people/attendance/week",
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_NOTE_NEEDED",
+   "status": "400",
+   "title": "A note is needed",
+   "shopkeeper": "Say why, in a few words.",
+   "hint": "Add a short note and send again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Add a note"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/reopen"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_OVERTIME_OVER",
+   "status": "409",
+   "title": "Overtime too large",
+   "shopkeeper": "Overtime is more than the hours worked in the week.",
+   "hint": "Type overtime that is no more than the hours worked.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Fix the overtime"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/approve"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_SEAT",
+   "status": "403",
+   "title": "Hours are private",
+   "shopkeeper": "Only the owner and your own bookkeeper can do that. A person records their own hours.",
+   "hint": "Ask the owner of the shop to do it.",
+   "fix": {
+    "action": "ask-owner",
+    "who": "owner",
+    "label": "Ask the owner for access"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "GET /api/people/attendance/week",
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_SHIFT_OVERLAP",
+   "status": "409",
+   "title": "Shift overlaps",
+   "shopkeeper": "That overlaps another shift of the same person on that day.",
+   "hint": "Change the times, or cancel the other shift first.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Change the times"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/record"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_UNAVAILABLE",
+   "status": "409",
+   "title": "Hours not ready",
+   "shopkeeper": "Hours cannot be recorded yet. They will be available shortly.",
+   "hint": "Try again later.",
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen",
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_WEEK_ALREADY",
+   "status": "409",
+   "title": "Week already approved",
+   "shopkeeper": "That week is already approved.",
+   "hint": "Nothing more to do.",
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/approve"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_WEEK_APPROVED",
+   "status": "409",
+   "title": "Week is approved",
+   "shopkeeper": "That week is approved. Ask the owner to reopen it, with a note, before changing it.",
+   "hint": "Ask the owner to reopen the week.",
+   "fix": {
+    "action": "ask-owner",
+    "who": "owner",
+    "label": "Ask the owner to reopen it"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/record"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_WEEK_EMPTY",
+   "status": "409",
+   "title": "No hours to approve",
+   "shopkeeper": "There are no hours in that week to approve.",
+   "hint": "Record the hours first.",
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/approve"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
+   "code": "ATT_WEEK_NOT_APPROVED",
+   "status": "409",
+   "title": "Week is not approved",
+   "shopkeeper": "That week is not approved, so there is nothing to reopen.",
+   "hint": "Nothing more to do.",
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/attendance/reopen"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/attendance.test.cjs"
+  },
+  {
    "code": "AUTO_TOKEN",
    "status": "varies",
    "title": "Auto token",
@@ -1464,6 +1661,120 @@
    ],
    "mark": "tested",
    "mark_test": "tests/legacy-token-refuse.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_AMOUNT",
+   "status": "200",
+   "title": "Amount not usable",
+   "shopkeeper": "An amount sent to the tax rows is not a whole number of cents, so nothing was worked out.",
+   "hint": "Check the amounts.",
+   "fix": {
+    "none": true,
+    "label": "Check the amounts"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "api-only"
+  },
+  {
+   "code": "AU_PAYG_CURRENCY",
+   "status": "200",
+   "title": "Currency not usable",
+   "shopkeeper": "The tax rows work in Australian dollars only, so this pay was not worked out.",
+   "hint": "Check the shop currency.",
+   "fix": {
+    "none": true,
+    "label": "Check the currency"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "api-only"
+  },
+  {
+   "code": "AU_PAYG_INPUT_MISSING",
+   "status": "200",
+   "title": "An answer is needed",
+   "shopkeeper": "An answer the tax rules ask for is missing, so this person was not worked out.",
+   "hint": "Say it in their pay details and try again.",
+   "fix": {
+    "none": true,
+    "label": "Add the answer"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_NOT_COVERED",
+   "status": "200",
+   "title": "Pay not covered yet",
+   "shopkeeper": "This kind of pay is not in the tax rows yet, so it was not guessed.",
+   "hint": "Work this one out by hand.",
+   "fix": {
+    "none": true,
+    "label": "Work it out by hand"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_NO_SCHEDULE_FOR_DATE",
+   "status": "200",
+   "title": "No tax rows for this date",
+   "shopkeeper": "The tax rows we hold do not cover this pay date, so nothing was worked out.",
+   "hint": "Check the pay date.",
+   "fix": {
+    "none": true,
+    "label": "Check the pay date"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_WHM_BAND_GAP",
+   "status": "200",
+   "title": "Pay in a gap of the rows",
+   "shopkeeper": "This pay falls in a gap in the working holiday maker rows, so it was not guessed.",
+   "hint": "Work this one out by hand.",
+   "fix": {
+    "none": true,
+    "label": "Work it out by hand"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "AU_PAYG_WHM_UNREGISTERED",
+   "status": "200",
+   "title": "Not registered for working holiday makers",
+   "shopkeeper": "This shop is not registered to employ working holiday makers, so their pay was not worked out.",
+   "hint": "Say Yes in the shop settings once registered.",
+   "fix": {
+    "none": true,
+    "label": "Check the settings"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
   },
   {
    "code": "A_INVARIANT",
@@ -1929,6 +2240,123 @@
    "mark_test": "tests/firmseat-wrong-statement.test.cjs"
   },
   {
+   "code": "BANK_ACCOUNT_INVALID",
+   "status": "422",
+   "title": "Bank account not usable",
+   "shopkeeper": "The account this payment names is not an active cash or bank account of this business, or it is kept in another currency, so nothing was saved.",
+   "hint": "Pick the bank or cash account the money went through, then add it again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Pick the bank account"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-22",
+   "raised_by": [
+    "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/daybook",
+    "GET /api/books/todo",
+    "GET /api/books/year/:fy/status",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/assets/:id/method",
+    "POST /api/books/assets/:id/missed-years",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/statements/:file_id/undo",
+    "POST /api/books/check",
+    "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
+    "POST /api/books/move-in/import",
+    "POST /api/books/opening",
+    "POST /api/books/opening/replace",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/parties/:id/dispute",
+    "POST /api/books/payments",
+    "POST /api/books/payments/:id/confirm",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/write-off",
+    "POST /api/books/year/:fy/close",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
+   "code": "BANK_ACCOUNT_NOT_READY",
+   "status": "422",
+   "title": "Bank account not stored yet",
+   "shopkeeper": "This payment names the bank account it belongs to, and the database update that stores it has not been run yet. Nothing was saved.",
+   "hint": "Ask the owner of the service to run the update, then add it again.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-22",
+   "raised_by": [
+    "GET /api/books/daybook",
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books/backfill",
+    "POST /api/books/check",
+    "POST /api/books/enable",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/payments",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
+   "code": "BANK_ACCOUNT_NO_ROLE",
+   "status": "varies",
+   "title": "Account has no bank role",
+   "shopkeeper": "This line sits on an account that is not a cash, bank, UPI or card account, so it was not kept. Nothing was saved.",
+   "hint": "Pick a cash, bank, UPI or card account for the statement, then add it again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Pick the bank account"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-20",
+   "raised_by": [],
+   "mark": "web",
+   "mark_test": "tests/bank-second-account-1220.test.cjs"
+  },
+  {
    "code": "BANK_FIGURES_DONT_ADD",
    "status": "409",
    "title": "Bank figures do not add up",
@@ -2346,6 +2774,7 @@
     "POST /api/books/evidence",
     "POST /api/books/gst/pay",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -2514,6 +2943,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -2746,6 +3176,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -2910,6 +3341,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -2968,6 +3400,7 @@
     "POST /api/crm/segments/:key/send",
     "POST /api/crm/walk-ins/add",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-calc",
     "POST /api/relationships/customers",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
@@ -3565,6 +3998,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -3850,6 +4284,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -3900,6 +4335,7 @@
     "POST /api/chits/send",
     "POST /api/crm/segments/:key/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-calc",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -4013,6 +4449,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -4413,6 +4850,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -5939,6 +6377,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -6009,6 +6448,22 @@
    "since": "2026-11-17",
    "raised_by": [
     "PUT /api/governance/country-setup"
+   ]
+  },
+  {
+   "code": "COUNT_INVALID",
+   "status": "400",
+   "title": "Line count not usable",
+   "shopkeeper": "The number of lines still to answer must be a whole number from 0 to 100000, so nothing was saved.",
+   "hint": "Check the count and send it again.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/books/bank/statement-files/:id/count"
    ]
   },
   {
@@ -7156,6 +7611,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -7288,6 +7744,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -8265,7 +8722,8 @@
    "owner_area": "books",
    "since": "2026-11-17",
    "raised_by": [
-    "GET /api/books/bank/statement-files/:id/file"
+    "GET /api/books/bank/statement-files/:id/file",
+    "POST /api/books/bank/statement-files/:id/count"
    ],
    "mark": "api-only"
   },
@@ -9503,6 +9961,25 @@
    ]
   },
   {
+   "code": "IMPORT_RUNNING",
+   "status": "409",
+   "title": "Import still running",
+   "shopkeeper": "An import of this shop is still running. Nothing was imported.",
+   "hint": "Wait for it to finish, then send the file again.",
+   "fix": {
+    "action": "retry",
+    "label": "Send the file again"
+   },
+   "owner_area": "connect",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview"
+   ],
+   "mark": "defence",
+   "mark_test": "tests/movein-import-turn-1222.test.cjs"
+  },
+  {
    "code": "INR",
    "status": "varies",
    "title": "Inr",
@@ -9890,6 +10367,9 @@
     "GET /api/offers/kinds",
     "GET /api/offers/openapi.json",
     "GET /api/people",
+    "GET /api/people/:id/pay",
+    "GET /api/people/attendance/week",
+    "GET /api/people/pay-items",
     "GET /api/pricing/kinds",
     "GET /api/privacy/me",
     "GET /api/products",
@@ -10006,6 +10486,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -10169,6 +10650,11 @@
     "POST /api/notifications/seen",
     "POST /api/offers/evaluate",
     "POST /api/offers/explain",
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen",
+    "POST /api/people/pay-calc",
     "POST /api/pricing/price",
     "POST /api/privacy/me/consent",
     "POST /api/privacy/me/requests",
@@ -10279,6 +10765,8 @@
     "PUT /api/integrations/streams",
     "PUT /api/network-design",
     "PUT /api/network-offers/policy",
+    "PUT /api/people/:id/pay",
+    "PUT /api/people/pay-items/:key",
     "PUT /api/products/:id/availability",
     "PUT /api/products/:id/status",
     "PUT /api/quick-keys/screen-config/default",
@@ -10331,6 +10819,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -11175,6 +11664,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -11490,6 +11980,7 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books-actions/:id/accept",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/marks"
@@ -11521,6 +12012,7 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books-actions/:id/accept",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/marks"
@@ -11664,6 +12156,7 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books-actions/:id/accept",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/marks"
@@ -11729,6 +12222,7 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books-actions/:id/accept",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/marks"
@@ -11960,6 +12454,7 @@
     "POST /api/network-design/build",
     "POST /api/network-design/reissue",
     "POST /api/network-design/validate",
+    "POST /api/people/attendance/reopen",
     "POST /api/signin/pin",
     "PUT /api/catalogue-face",
     "PUT /api/connections/:id/respond",
@@ -12069,6 +12564,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -12127,6 +12623,7 @@
     "POST /api/crm/segments/:key/send",
     "POST /api/crm/walk-ins/add",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-calc",
     "POST /api/relationships/customers",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
@@ -12188,6 +12685,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -12281,6 +12779,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -13270,6 +13769,9 @@
     "GET /api/offers/kinds",
     "GET /api/offers/openapi.json",
     "GET /api/people",
+    "GET /api/people/:id/pay",
+    "GET /api/people/attendance/week",
+    "GET /api/people/pay-items",
     "GET /api/pricing/kinds",
     "GET /api/privacy/me",
     "GET /api/products",
@@ -13387,6 +13889,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -13565,6 +14068,11 @@
     "POST /api/notifications/seen",
     "POST /api/offers/evaluate",
     "POST /api/offers/explain",
+    "POST /api/people/attendance/approve",
+    "POST /api/people/attendance/cancel",
+    "POST /api/people/attendance/record",
+    "POST /api/people/attendance/reopen",
+    "POST /api/people/pay-calc",
     "POST /api/pricing/price",
     "POST /api/privacy/me/consent",
     "POST /api/privacy/me/requests",
@@ -13677,6 +14185,8 @@
     "PUT /api/integrations/streams",
     "PUT /api/network-design",
     "PUT /api/network-offers/policy",
+    "PUT /api/people/:id/pay",
+    "PUT /api/people/pay-items/:key",
     "PUT /api/products/:id/availability",
     "PUT /api/products/:id/status",
     "PUT /api/quick-keys/screen-config/default",
@@ -14006,6 +14516,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -14161,6 +14672,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -14372,6 +14884,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -15083,6 +15596,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -15347,6 +15861,271 @@
    ]
   },
   {
+   "code": "PAY_CALC_BEFORE_START",
+   "status": "200",
+   "title": "Before start date",
+   "shopkeeper": "The pay date is before this person started, so their pay was not worked out.",
+   "hint": "Check the pay date and the start date.",
+   "fix": {
+    "none": true,
+    "label": "Check the dates"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "PAY_CALC_DOOR_OFF",
+   "status": "409",
+   "title": "Pay is not worked out here",
+   "shopkeeper": "Working out pay is switched off for this shop. Nothing was worked out.",
+   "hint": "Ask the owner to switch it on when it is offered.",
+   "fix": {
+    "none": true,
+    "label": "Try again later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ]
+  },
+  {
+   "code": "PAY_CALC_FACTS_CONFLICT",
+   "status": "200",
+   "title": "Pay facts disagree",
+   "shopkeeper": "The facts on file for this person disagree, so their pay was not worked out.",
+   "hint": "Fix their pay details and try again.",
+   "fix": {
+    "none": true,
+    "label": "Fix pay details"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "PAY_CALC_HOURS_CONFLICT",
+   "status": "200",
+   "title": "Hours sent two ways",
+   "shopkeeper": "Hours were sent in two ways for this person, so their pay was not worked out.",
+   "hint": "Send approved weeks, or typed hours and overtime, not both.",
+   "fix": {
+    "none": true,
+    "label": "Send one way"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc-attendance.test.cjs"
+  },
+  {
+   "code": "PAY_CALC_HOURS_NOT_APPROVED",
+   "status": "200",
+   "title": "Hours not approved",
+   "shopkeeper": "A week named for this person is not approved, so their pay was not worked out.",
+   "hint": "Approve the week in Hours, then work the pay out again.",
+   "fix": {
+    "none": true,
+    "label": "Approve the week"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc-attendance.test.cjs"
+  },
+  {
+   "code": "PAY_CALC_INPUT_INVALID",
+   "status": "400",
+   "title": "Pay run not accepted",
+   "shopkeeper": "Something in the pay run is not in a form we can use. Nothing was worked out.",
+   "hint": "Check the pay date and each line, then send again.",
+   "fix": {
+    "none": true,
+    "label": "Check the pay run"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ]
+  },
+  {
+   "code": "PAY_CALC_INPUT_MISSING",
+   "status": "200",
+   "title": "Hours needed",
+   "shopkeeper": "Hours are needed for hourly pay. This person was not worked out.",
+   "hint": "Add the hours for this person.",
+   "fix": {
+    "none": true,
+    "label": "Add the hours"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "PAY_CALC_NO_PAY_DETAILS",
+   "status": "200",
+   "title": "No pay details",
+   "shopkeeper": "This person has no pay details saved yet, so their pay was not worked out.",
+   "hint": "Save their pay details first.",
+   "fix": {
+    "none": true,
+    "label": "Save pay details"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc-route.test.cjs"
+  },
+  {
+   "code": "PAY_CALC_NO_RULES",
+   "status": "409",
+   "title": "No pay rules",
+   "shopkeeper": "This shop reads rules that hold no pay figures, so pay is not worked out here.",
+   "hint": "Check the shop books setup.",
+   "fix": {
+    "none": true,
+    "label": "Try again later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ]
+  },
+  {
+   "code": "PAY_CALC_PACK_DRAFT",
+   "status": "409",
+   "title": "Pay rules not ready",
+   "shopkeeper": "The rules for working out pay in this country pack are still a draft, so pay is not worked out here yet.",
+   "hint": "Try again when the rules are released.",
+   "fix": {
+    "none": true,
+    "label": "Try again later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ]
+  },
+  {
+   "code": "PAY_CALC_SUPER_BASE",
+   "status": "200",
+   "title": "Pay above the super limit",
+   "shopkeeper": "This pay is above the limit under which super is worked out here, so it was not guessed.",
+   "hint": "Work this one out by hand.",
+   "fix": {
+    "none": true,
+    "label": "Work it out by hand"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-calc.test.cjs"
+  },
+  {
+   "code": "PAY_DETAILS_INVALID",
+   "status": "400",
+   "title": "Pay detail not accepted",
+   "shopkeeper": "One of the pay details is not in a form we can keep. Nothing was saved.",
+   "hint": "Check the value named and save again.",
+   "fix": {
+    "none": true,
+    "label": "Check the value"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "PUT /api/people/:id/pay",
+    "PUT /api/people/pay-items/:key"
+   ]
+  },
+  {
+   "code": "PAY_DETAILS_SEAT",
+   "status": "403",
+   "title": "Pay details are private",
+   "shopkeeper": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+   "hint": "Ask the owner of the shop to do it.",
+   "fix": {
+    "action": "ask-owner",
+    "who": "owner",
+    "label": "Ask the owner for access"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "GET /api/people/:id/pay",
+    "GET /api/people/pay-items",
+    "POST /api/people/pay-calc",
+    "PUT /api/people/:id/pay",
+    "PUT /api/people/pay-items/:key"
+   ]
+  },
+  {
+   "code": "PAY_DETAILS_UNAVAILABLE",
+   "status": "409",
+   "title": "Pay details not ready",
+   "shopkeeper": "Pay details cannot be saved yet. They will be available shortly.",
+   "hint": "Try again later.",
+   "fix": {
+    "none": true,
+    "label": "Try again later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc",
+    "PUT /api/people/:id/pay",
+    "PUT /api/people/pay-items/:key"
+   ]
+  },
+  {
+   "code": "PAY_TFN_REFUSED",
+   "status": "400",
+   "title": "Tax file number not kept",
+   "shopkeeper": "Do not enter a tax file number here. Tick \"declaration held\" instead: the number stays in your own records.",
+   "hint": "Remove the number and save again.",
+   "fix": {
+    "none": true,
+    "label": "Remove the number"
+   },
+   "owner_area": "people",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/people/pay-calc",
+    "PUT /api/people/:id/pay"
+   ],
+   "mark": "tested",
+   "mark_test": "tests/pay-details.test.cjs"
+  },
+  {
    "code": "PENETRATION_STORE_MISSING",
    "status": "503",
    "title": "Reach figures not ready",
@@ -15442,6 +16221,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -15789,6 +16569,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -15918,6 +16699,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -17123,6 +17905,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -17662,6 +18445,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -18089,6 +18873,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -18296,6 +19081,86 @@
    ]
   },
   {
+   "code": "STAFF_PAYMENT_ABOVE_OWED",
+   "status": "409",
+   "title": "More than is owed",
+   "shopkeeper": "The amount paid is more than the wages or super still owed on that day, so nothing was posted.",
+   "hint": "Pay no more than is owed.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Lower the amount"
+   },
+   "owner_area": "people",
+   "since": "2026-12-21",
+   "raised_by": [
+    "POST /api/books/check",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
+   "code": "STAFF_PAYMENT_NEEDS_PART",
+   "status": "409",
+   "title": "Confirm a part payment",
+   "shopkeeper": "This pays less than the wages or super still owed, so nothing was posted until you say it is a part payment.",
+   "hint": "Confirm the part payment, or enter the full amount owed.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Confirm part payment"
+   },
+   "owner_area": "people",
+   "since": "2026-12-21",
+   "raised_by": [
+    "POST /api/books/check",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
+   "code": "STAFF_PAYMENT_NOTHING_OWED",
+   "status": "409",
+   "title": "Nothing owed",
+   "shopkeeper": "No wages or super are owed on that day, so nothing was posted.",
+   "hint": "Check the pay run and the date.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Check the date"
+   },
+   "owner_area": "people",
+   "since": "2026-12-21",
+   "raised_by": [
+    "POST /api/books/check",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
+   "code": "STAFF_PAYMENT_NOT_APPLICABLE",
+   "status": "409",
+   "title": "No payroll ledger",
+   "shopkeeper": "This shop has no wages or super ledger to pay off, so nothing was posted.",
+   "hint": "Record the pay run first.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Record the pay run"
+   },
+   "owner_area": "people",
+   "since": "2026-12-21",
+   "raised_by": [
+    "POST /api/books/check",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
    "code": "STALE_FOLLOWUP",
    "status": "409",
    "title": "Follow-ups moved meanwhile",
@@ -18447,6 +19312,22 @@
    ]
   },
   {
+   "code": "STATEMENT_NOT_READY",
+   "status": "503",
+   "title": "Statement count not stored yet",
+   "shopkeeper": "The database update that keeps the count of lines to answer has not been run yet. Nothing was saved.",
+   "hint": "Ask the owner of the service to run the update, then try again.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-22",
+   "raised_by": [
+    "POST /api/books/bank/statement-files/:id/count"
+   ]
+  },
+  {
    "code": "STATEMENT_TIMEOUT",
    "status": "503",
    "title": "Took too long",
@@ -18491,6 +19372,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -18842,6 +19724,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -19807,6 +20690,7 @@
     "POST /api/network-design/build",
     "POST /api/network-design/reissue",
     "POST /api/network-design/validate",
+    "POST /api/people/attendance/reopen",
     "POST /api/signin/pin",
     "PUT /api/catalogue-face",
     "PUT /api/connections/:id/respond",
@@ -19979,6 +20863,7 @@
     "PUT /api/actors/change-pin",
     "PUT /api/governance/profile/vault",
     "PUT /api/identity/documents/:scheme",
+    "PUT /api/people/:id/pay",
     "PUT /api/session/pin"
    ]
   },
@@ -20258,6 +21143,7 @@
     "POST /api/network-design/build",
     "POST /api/network-design/reissue",
     "POST /api/network-design/validate",
+    "POST /api/people/attendance/reopen",
     "POST /api/signin/pin",
     "PUT /api/catalogue-face",
     "PUT /api/connections/:id/respond",
@@ -20350,6 +21236,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statement-files/:id/count",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
