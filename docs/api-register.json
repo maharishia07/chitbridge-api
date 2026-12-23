@@ -10417,10 +10417,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "keyset",
-     "default": 500,
-     "max": 500,
-     "unasked": "bounded",
-     "via": "proven behind a lib: pageQ cuts the ledger to one keyset page (limit + after cursor): store.PAGE_MAX (500) lines when nothing is asked, 500 at most; the page keys (limit, next) ride on the answer, and ?entries= takes at most PAGE_MAX ids"
+     "default": null,
+     "max": 200,
+     "unasked": "unknown",
+     "via": "schema"
     }
    },
    "human": {
