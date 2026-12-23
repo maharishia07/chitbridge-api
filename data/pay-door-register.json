@@ -6,7 +6,8 @@
   ],
   "packs": {
     "AU": {
-      "1.0.17": "draft"
+      "1.0.17": "draft",
+      "1.0.18": "draft"
     }
   },
   "super_refuse_above_minor": {
