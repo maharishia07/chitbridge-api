@@ -30,25 +30,34 @@ test('AE keeps its stored form values: each maps to an AE entity_bases key; ever
   for (const f of ae.legalForms || []) assert.ok(EB.basisFromForm(ae, f.value), 'AE form ' + f.value + ' has a basis');
 });
 
-test('fieldsOf: the two status fields, null while undeclared', () => {
-  assert.deepEqual(EB.fieldsOf('company'), { entity_basis: 'company', takes_drawings: false });
-  assert.deepEqual(EB.fieldsOf('sole_trader'), { entity_basis: 'sole_trader', takes_drawings: true });
-  assert.deepEqual(EB.fieldsOf(undefined), { entity_basis: null, takes_drawings: null });
+test('fieldsOf / statusOf: the two status fields, null while undeclared', () => {
+  const au = regulation.packFor('AU');
+  assert.deepEqual(EB.fieldsOf(au, 'company'), { entity_basis: 'company', takes_drawings: false });
+  assert.deepEqual(EB.fieldsOf(au, 'sole_trader'), { entity_basis: 'sole_trader', takes_drawings: true });
+  assert.deepEqual(EB.fieldsOf(au, undefined), { entity_basis: null, takes_drawings: null });
+  assert.deepEqual(EB.statusOf({ legal_form: 'partnership' }, au), { entity_basis: 'partnership', takes_drawings: true });
+  assert.deepEqual(EB.statusOf(null, au), { entity_basis: null, takes_drawings: null });
+});
+
+test('drawings are the pack\'s own presentation.ownerCapitalBases, for every pack that has one (no hardcoded list)', () => {
+  for (const pack of regulation.list()) {
+    const owned = pack.presentation && pack.presentation.ownerCapitalBases;
+    if (!Array.isArray(owned)) continue;
+    for (const basis of Object.keys(pack.entity_bases || {})) assert.equal(EB.takesDrawings(pack, basis), owned.indexOf(basis) >= 0, pack.id + ' ' + basis);
+  }
+  const fake = { presentation: { ownerCapitalBases: ['made_up'] } };
+  assert.equal(EB.takesDrawings(fake, 'made_up'), true);
+  assert.equal(EB.takesDrawings(fake, 'sole_trader'), false, 'a basis the pack does not list never takes drawings');
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'lib/entity-basis.js'), 'utf8'), /^(?![\s\S]*TAKES_DRAWINGS)/, 'no hardcoded drawings list returns');
 });
 
 test('fail-closed: an undeclared, unknown or refused-by-the-pack form never opens drawings (null, never true)', () => {
   const au = regulation.packFor('AU');
-  for (const form of [undefined, null, '', 'llc', 'nonsense']) assert.equal(EB.takesDrawings(EB.basisFromForm(au, form)), null, String(form));
-});
-
-test('drawings: only an owner-takes-money basis; a company never; unknown is null (the board asks the owner to say)', () => {
-  for (const b of ['sole_trader', 'partnership', 'proprietor', 'sole_establishment']) assert.equal(EB.takesDrawings(b), true, b);
-  for (const b of ['company', 'trust']) assert.equal(EB.takesDrawings(b), false, b);
-  assert.equal(EB.takesDrawings(null), null);
-  assert.equal(EB.takesDrawings(undefined), null);
+  for (const form of [undefined, null, '', 'llc', 'nonsense']) assert.equal(EB.takesDrawings(au, EB.basisFromForm(au, form)), null, String(form));
+  assert.equal(EB.takesDrawings(null, 'sole_trader'), null, 'no pack: not known');
 });
 
 test('source pins: the one SQL carries the form; GET /status exposes entity_basis and takes_drawings; entityBasisOf is untouched (switch-over is a later finding)', () => {
   assert.match(read('lib/books-store.js'), /tax_registration -> 'asked' ->> 'form'\) AS legal_form/);
-  assert.match(read('routes/books.js'), /fieldsOf\(setting \? require\('\.\.\/lib\/entity-basis'\)\.basisFromForm\(BooksLib\.packOf\(setting\), setting\.legal_form\)/);
+  assert.match(read('routes/books.js'), /require\('\.\.\/lib\/entity-basis'\)\.statusOf\(setting, setting \? BooksLib\.packOf\(setting\) : null\)/);
 });
