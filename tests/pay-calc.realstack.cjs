@@ -61,8 +61,8 @@ const RUN10 = [
     expect(!JSON.stringify(r.b).includes('326923') && !JSON.stringify(r.b).includes('8500000'), 'the refusal holds a figure');
   });
 
-  await kase('PC-02', 'flag on, the pack row as shipped: 409 PAY_CALC_PACK_DRAFT (or, with the box row set live by hand, the door opens)', async () => {
-    ok(await j('/api/entities/policy', { method: 'PATCH', token: A.token, body: { pay_calc_door: 'on', whm_employer_registered: 'on' } }), 'flags on');
+  await kase('PC-02', 'flag on, the pack row as shipped: 409 PAY_CALC_PACK_DRAFT (or, with the box row set live, or `test` plus CB_PAY_TEST_DOOR=1 on the box, by hand, the door opens)', async () => {
+    ok(await j('/api/entities/policy', { method: 'PATCH', token: A.token, body: { pay_calc_door: 'on', whm_employer_registered: 'on', payroll_suite: 'on' } }), 'flags on'); /* S03: payroll_suite lets a `test` row open (with CB_PAY_TEST_DOOR=1 on the box's api); a `live` row ignores it */
     const r = await sendOne(first, '2026-07-17', {});
     live = r.status === 200;
     expect(live || (r.status === 409 && r.b.code === 'PAY_CALC_PACK_DRAFT'), 'answered ' + r.status + ' ' + JSON.stringify(r.b).slice(0, 200));
@@ -70,7 +70,7 @@ const RUN10 = [
   });
 
   await kase('PC-03', 'the 12 hand cases through the route, to the cent; case 10 and its totals per currency', async () => {
-    expect(live, 'the register row is not live on this box: set data/pay-door-register.json AU 1.0.17 live on the box by hand, run again, then put it back');
+    expect(live, 'the register row is not live on this box: set data/pay-door-register.json AU 1.0.17 to test (and CB_PAY_TEST_DOOR=1 on the box's api, S03) on the box by hand, run again, then put it back');
     for (const [name, payDate, row, line, want] of CASES) {
       const id = (await addActor(A, 'Case ' + name.slice(0, 2).trim(), 'c' + name.slice(0, 2).trim())).actor.identity_id;
       await savePay(id, row);
