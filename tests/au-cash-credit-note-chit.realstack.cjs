@@ -53,6 +53,8 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       await note(A, 'CN1/' + RUN, 'S1/' + RUN, saleA);
       await pause(3500);
       const r = await bas(A.S);
+      const rows = (await pg.query(`SELECT p.ref_kind, p.kind, p.ref, p.against_ref, p.amount_minor::text AS amt, p.entry_id IS NOT NULL AS has_entry FROM party_item p WHERE p.entity_id = $1 ORDER BY p.item_id`, [A.S.entity])).rows;
+      console.log('  PROBE party items ' + JSON.stringify(rows));
       console.log('  PROBE unpaid sale + note: G1 ' + boxOf(r, 'G1') + ' 1A ' + boxOf(r, '1A') + ' (hand 0 / 0; the bug reads -55000 / -5000)');
       expect(boxOf(r, 'G1') === 0 && boxOf(r, '1A') === 0, 'G1/1A ' + boxOf(r, 'G1') + '/' + boxOf(r, '1A') + ', hand 0/0');
       return 'G1 0 1A 0';
