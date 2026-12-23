@@ -1,5 +1,5 @@
 /**
- * books-invoice-number.test.cjs - INVNO-1223 (Athi 23 Dec 2026; finance review): a keyed sale invoice is numbered from the seller's own invoice series, after the replay check, and a number taken for a post that did not write goes back.
+ * books-invoice-number.test.cjs - INVNO-1223 (the owner, 23 Dec 2026; finance review): a keyed sale invoice is numbered from the seller's own invoice series, after the replay check, and a number taken for a post that did not write goes back.
  * HAND: no typed number + a verified country (docnumber.rules IN) + a client_ref -> numbered; a typed doc_no -> never numbered (it wins); an unverified country (AU) -> never numbered (its entry number is the one number); no client_ref -> never;
  * the post step takes ONE number (series 7 -> the number of sequence 7, written as doc_ref, the default narration names it, a narration the person typed stays); a replay that raced (an entry already under the ref) takes NONE;
  * the number goes back when the post threw or answered duplicate, and stays when it wrote; a keyed ref with no number of its own is shown as its entry number, never as the client key ("web-...").

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/au-invoice-number.realstack.cjs - INVNO-1223 (Athi 23 Dec 2026; finance review: a keyed invoice has no number, screens show "web-...") ON REAL POSTGRES through the real routes.
+ * tests/au-invoice-number.realstack.cjs - INVNO-1223 (the owner, 23 Dec 2026; finance review: a keyed invoice has no number, screens show "web-...") ON REAL POSTGRES through the real routes.
  * Fixture: one fresh IN shop (docnumber.rules IN is verified: keyed invoices are numbered) and one fresh AU shop (not verified: no number is made up; the entry number is what shows).
  * HAND FIGURES (written before the run): the invoice series of a fresh shop starts at 1, and counts one per ASSIGNED number only.
  *   N-1  three keyed invoices with no typed number take sequence 1, 2, 3 (the party item's ref ends in 1, 2, 3; counter next_no 4); the number passes docnumber.check (16 characters at most).
