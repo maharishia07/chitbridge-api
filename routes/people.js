@@ -22,13 +22,14 @@ const auth = require('../middleware/auth');
 const { readBatch } = require('../db'); /* R112: access_events is under RLS, so the list is read in the shop's own scope — still ONE trip */
 const { isOwner } = require('../lib/owner');
 const people = require('../lib/people');
+const presence = require('../lib/presence'); /* S13b: who is on approved leave today */
 const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error writer; its old body is frozen in docs/contracts/api-legacy.json
 const { failed, contract } = require('../lib/people-contract'); // the contract (the route's operation) and the words of a fault
 
 /** W6: one small read says whether this shop is a practice, so the Add-a-person picker speaks its words (Bookkeeper · Reviewer); no list is read */
 const isPractice = async (entity_id, identity_id) => (await people.practiceOf(entity_id, identity_id)) === true;
 
-/** the shop's human people (one statement, one trip) and the owner's handle, in the shop's own binding */
+/** the shop's human people and the owner's handle, in the shop's own binding (one trip), and who is on approved leave today (a second trip, only with the switch on) → { peopleRead, onLeave } */
 async function readPeople(entity_id, identity_id) {
   const [peopleRead] = await readBatch(entity_id, identity_id, [
     {
@@ -36,7 +37,7 @@ async function readPeople(entity_id, identity_id) {
             i.can_see_costs, i.current_task_count, i.last_active_at, i.delegate_actor_id,
             (i.access_level::text) AS access_level, ((i.whole_entity::text)::boolean) AS whole_entity,
             i.email, (i.email IS NOT NULL AND i.email <> '') AS has_email,
-            e.user_id AS entity_handle, e.country AS entity_country, ${people.firmSql('e')} AS entity_firm,
+            e.user_id AS entity_handle, e.country AS entity_country, ${people.firmSql('e')} AS entity_firm, ${presence.shopColumns('e')},
             ci.at AS code_at, ci.by_name AS code_by, ci.channel AS code_channel
        FROM identities e
        LEFT JOIN identities i ON i.parent_entity_id = e.identity_id AND ${people.peopleSql('i')}
@@ -50,16 +51,17 @@ async function readPeople(entity_id, identity_id) {
       params: [entity_id]
     }
   ]);
-  return peopleRead;
+  const onLeave = await presence.onLeaveOf(entity_id, peopleRead.rows[0]);
+  return { peopleRead, onLeave };
 }
 
 /** the people list of the shop, one page of it, with what this login may do to each */
 async function listView(req, entity_id) {
-  const peopleRead = await readPeople(entity_id, req.identity.identity_id);
+  const { peopleRead, onLeave } = await readPeople(entity_id, req.identity.identity_id);
   const first = peopleRead.rows[0] || {};
   const view = people.view(
     peopleRead.rows.filter((row) => row.identity_id),
-    { owner: isOwner(req), country: first.entity_country, firm: !!first.entity_firm }
+    { owner: isOwner(req), country: first.entity_country, firm: !!first.entity_firm, onLeave }
   );
   return Object.assign(view, pager.pageOut('people', view.people, pager.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX)));
 }
