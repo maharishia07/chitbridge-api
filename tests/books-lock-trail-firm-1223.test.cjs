@@ -6,19 +6,26 @@
  */
 // @guard
 'use strict';
-const schema = require('../lib/schema'), trail = require('../lib/books-lock-trail'), advice = require('../lib/books-month-advice');
+const schema = require('../lib/schema'), grants = require('../lib/books-grant'), advice = require('../lib/books-month-advice');
 let pass = 0, fail = 0;
 const ok = (n, c) => { if (c) { pass++; console.log('   ok   ' + n); } else { fail++; console.log('   FAIL ' + n); } };
 (async () => {
-  let sql = '';
-  const db = { query: async (text) => { sql = text; return { rows: [{ row_id: '2026-27/3', by_name: 'Priya Shah', by_firm: 'Coolabah Advisers', new: 'soft_locked', old: 'open' }] }; } };
+  let sql = '', asked = 0;
+  const at = new Date('2026-10-20T01:00:00Z');
+  const db = { query: async (text) => { sql = text; asked++; return { rows: [{ at, by: 'p1', row_id: '2026-27/3', by_firm: 'Coolabah Advisers' }] }; } };
+  const trail = [{ at, by: 'p1', by_name: 'Priya Shah', row_id: '2026-27/3', old: 'open', new: 'soft_locked' }, { at: new Date('2026-10-21T01:00:00Z'), by: 'o1', by_name: 'Owner', row_id: '2026-27/3', old: 'soft_locked', new: 'open' }];
   schema.hasColumn = async () => true;
-  const rows = await trail.lockTrail(db, 'shop-1', '2026-27');
-  ok('the firm comes from the grant the change was made under, keyed on THIS shop', /g\.grantor_entity = l\.entity_id/.test(sql) && /f\.display_name AS by_firm/.test(sql) && rows[0].by_firm === 'Coolabah Advisers');
+  const rows = await grants.withFirms(db, 'shop-1', trail);
+  ok('the firm comes from the grant the change was made under, keyed on THIS shop', /g\.grantor_entity = l\.entity_id/.test(sql) && rows[0].by_firm === 'Coolabah Advisers' && rows[1].by_firm === null);
   schema.hasColumn = async () => false;
-  await trail.lockTrail(db, 'shop-1', null);
-  ok('fail-closed: without b866 the read still works and says no firm (null, never an error)', /NULL::text AS by_firm/.test(sql) && !/books_access_grant/.test(sql));
-  const out = advice.lockTrailOf([{ row_id: '2026-27/3', at: 'a', by: 'p', by_name: 'Priya Shah', by_firm: 'Coolabah Advisers', old: 'open', new: 'soft_locked' }, { row_id: '2026-27/3', at: 'b', by: 'o', by_name: 'Owner', old: 'soft_locked', new: 'open' }], { fiscal_year: '2026-27', period: 3 });
+  asked = 0;
+  const same = await grants.withFirms(db, 'shop-1', trail);
+  ok('fail-closed: without b866 the read still works, asks nothing more and says no firm', asked === 0 && same === trail);
+  schema.hasColumn = async () => true;
+  asked = 0;
+  await grants.withFirms(db, 'shop-1', []);
+  ok('an empty trail costs no extra statement', asked === 0);
+  const out = advice.lockTrailOf(rows.map((r) => Object.assign({}, r, { row_id: '2026-27/3' })), { fiscal_year: '2026-27', period: 3 });
   ok('GET /periods rows carry by_firm, null when there is none', out[0].by_firm === 'Coolabah Advisers' && out[1].by_firm === null);
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
