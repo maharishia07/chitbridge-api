@@ -23,7 +23,7 @@ SET LOCAL lock_timeout = '5s';
 CREATE TABLE IF NOT EXISTS attendance_week_paid (
   id           uuid        NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   entity_id    uuid        NOT NULL,
-  week_id      uuid        NOT NULL REFERENCES attendance_week (id),
+  week_id      uuid        NOT NULL,                 -- attendance_week.id by value (no foreign key: insert-only tables here carry none, and the writer proves the week)
   entry_id     uuid        NOT NULL,                 -- the posted pay run's journal entry (the reversal of that entry frees the week)
   person_id    uuid        NOT NULL,
   week_start   date        NOT NULL,

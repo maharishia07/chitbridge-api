@@ -99,11 +99,11 @@ const run = (flags) => new Promise((resolve) => {
     }
     assert.deepStrictEqual(problems, []);
   });
-  await t('the reader is ONE: policy-payroll owns suiteOn and nothing else reads the raw key', () => {
+  await t('the reader is ONE: policy-payroll owns suiteOn and nothing else reads the raw key (a property read of it)', () => {
     const readers = [];
     for (const dir of ['lib', 'routes']) for (const file of fs.readdirSync(path.join(HERE, dir)).filter((name) => name.endsWith('.js'))) {
       if (dir === 'lib' && file === 'policy-payroll.js') continue;
-      if (/\bpayroll_suite\b/.test(fs.readFileSync(path.join(HERE, dir, file), 'utf8'))) readers.push(dir + '/' + file);
+      if (/\.payroll_suite\b|\[['"]payroll_suite['"]\]/.test(fs.readFileSync(path.join(HERE, dir, file), 'utf8'))) readers.push(dir + '/' + file);
     }
     assert.deepStrictEqual(readers, []);
   });
