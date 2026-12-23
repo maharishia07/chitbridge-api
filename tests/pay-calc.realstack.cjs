@@ -70,7 +70,7 @@ const RUN10 = [
   });
 
   await kase('PC-03', 'the 12 hand cases through the route, to the cent; case 10 and its totals per currency', async () => {
-    expect(live, 'the register row is not live on this box: set data/pay-door-register.json AU 1.0.17 to test (and CB_PAY_TEST_DOOR=1 on the box api, S03) on the box by hand, run again, then put it back');
+    expect(live, 'the register row is not live on this box: set the AU row of the LATEST pack (1.0.18 at engines v1.170.0) in data/pay-door-register.json to test (and CB_PAY_TEST_DOOR=1 on the box api, S03) on the box by hand, run again, then put it back');
     for (const [name, payDate, row, line, want] of CASES) {
       const id = (await addActor(A, 'Case ' + name.slice(0, 2).trim(), 'c' + name.slice(0, 2).trim())).actor.identity_id;
       await savePay(id, row);
