@@ -2,7 +2,7 @@
 --
 -- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first (a box's own test DB only). Safe to repeat. It touches no row of any existing table.
 --    The api is correct BEFORE and AFTER this file runs: the writer (lib/attendance-paid.js) is skipped unless the shop's payroll_suite flag is on AND schema.hasTable('attendance_week_paid'), so a circle Pay run never fails on a deploy before this runs.
--- NUMBER. b964: next free (api develop's newest is b963, checked 23 Dec 2026; no open PR holds b964-b969). PROPOSED: cb-db confirms before landing; rename if another round took it.
+-- NUMBER. b964: next free (api develop's newest is b963, checked 23 Dec 2026; b968 is reserved for the server leave lane (api #2084); b965-b967 are held for payroll S04-S06). cb-db gave b964 a GO on 23 Dec 2026.
 -- WHAT IT IS. attendance_week_paid: one row per (approved week, posted pay run), written in the SAME transaction as the run's lines by lib/pay-run-staff.js store. Insert-only, like pay_run_line: a wrong run is
 --    REVERSED (the reversal entry) and its weeks are free again, because the api's check ignores a link whose entry has a reversal (the same not-reversed join pay_run_line's overlap check uses). The link is a NEW table,
 --    not a column on attendance_week, so that table keeps its one-way grants (b961: UPDATE only on the reversal columns).

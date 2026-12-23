@@ -1820,7 +1820,7 @@ The paid link of an approved attendance week, written by lib/attendance-paid.js 
 
 | field | type | what it holds |
 |---|---|---|
-| `attendance_week_paid.week_id` | uuid NOT NULL, references attendance_week | the approved week that was paid |
+| `attendance_week_paid.week_id` | uuid NOT NULL, attendance_week.id by value (no foreign key) | the approved week that was paid |
 | `attendance_week_paid.entry_id` | uuid NOT NULL | the posted pay run's journal entry (by value); one link per (week, run) |
 | `attendance_week_paid.person_id` · `week_start` | uuid · date NOT NULL | the person and the Monday, copied from the week for the read |
 | `attendance_week_paid.retain_until` | date, generated | week_start + 2564 days, as the week's own |
