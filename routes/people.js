@@ -191,5 +191,16 @@ router.post('/pay-run', auth, seatGate, noStore, suiteGate(auth.entityOf), books
   }
 });
 
+// @does GET payroll/ytd in -> the day asked -> each person's pay for the pack's income year to that day from the people lines of posted pay runs (not reversed; logged by field names) -> { available, year, people, totals }.
+router.get('/payroll/ytd', auth, seatGate, noStore, suiteGate(auth.entityOf), ...contract.checked('GET /payroll/ytd'), async (req, res) => {
+  try {
+    if (!details.isDay(req.query.as_at)) return problem(req, res, { status: 400, code: 'PAY_CALC_INPUT_INVALID', detail: 'Say the day to read to, written like 2026-12-23 (as_at).' });
+    const done = await require('../lib/payroll-ytd').read(req, auth.entityOf(req), req.identity.identity_id, req.query.as_at);
+    return done.problem ? problem(req, res, done.problem) : res.json(done.answer);
+  } catch (err) {
+    problem(req, res, failed(err, req));
+  }
+});
+
 router.openapi = { paths: contract.pathsOf(), schemas: {} }; // S9: the route (lib/people-contract.js)
 module.exports = router;

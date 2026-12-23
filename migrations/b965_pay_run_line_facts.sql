@@ -10,7 +10,7 @@
 -- PRIVACY. The same as the row: per-person pay; the one reader is the payslip (S08) behind payDetailsGate. RLS, grants, the insert-only trigger, retain_until and the purge function of b935 apply unchanged to the new columns.
 -- RETENTION. Unchanged: retain_until = period_to + 7 years (b935); the new columns go with the row.
 -- OWNER: lib/pay-run-line-facts.js · tests/pay-run-line-facts.test.cjs · cb-db for the gate (DB-79).
--- ROLL BACK (nothing reads the columns yet): ALTER TABLE pay_run_line DROP COLUMN IF EXISTS pay_date, DROP COLUMN IF EXISTS rate_minor, DROP COLUMN IF EXISTS rate_currency, DROP COLUMN IF EXISTS hours_hundredths, DROP COLUMN IF EXISTS ordinary_minutes, DROP COLUMN IF EXISTS overtime_minutes, DROP COLUMN IF EXISTS earned_minor, DROP COLUMN IF EXISTS overtime_minor, DROP COLUMN IF EXISTS sacrifice_minor;
+-- ROLL BACK (nothing reads the columns yet): ALTER TABLE pay_run_line DROP CONSTRAINT IF EXISTS pay_run_line_rate_with_currency; ALTER TABLE pay_run_line DROP COLUMN IF EXISTS pay_date, DROP COLUMN IF EXISTS rate_minor, DROP COLUMN IF EXISTS rate_currency, DROP COLUMN IF EXISTS hours_hundredths, DROP COLUMN IF EXISTS ordinary_minutes, DROP COLUMN IF EXISTS overtime_minutes, DROP COLUMN IF EXISTS earned_minor, DROP COLUMN IF EXISTS overtime_minor, DROP COLUMN IF EXISTS sacrifice_minor;
 -- CHECK (read-only, every row must read ok = true):
 --    SELECT 'nine facts columns' AS what, (SELECT count(*) FROM information_schema.columns WHERE table_name = 'pay_run_line' AND column_name IN ('pay_date', 'rate_minor', 'rate_currency', 'hours_hundredths', 'ordinary_minutes', 'overtime_minutes', 'earned_minor', 'overtime_minor', 'sacrifice_minor')) = 9 AS ok
 --    UNION ALL SELECT 'still insert-only for cb_app', has_table_privilege('cb_app', 'pay_run_line', 'INSERT') AND NOT has_table_privilege('cb_app', 'pay_run_line', 'UPDATE') AND NOT has_table_privilege('cb_app', 'pay_run_line', 'DELETE');
@@ -20,13 +20,20 @@ SET LOCAL lock_timeout = '5s';
 
 ALTER TABLE pay_run_line
   ADD COLUMN IF NOT EXISTS pay_date         date,
-  ADD COLUMN IF NOT EXISTS rate_minor       bigint  CHECK (rate_minor IS NULL OR rate_minor >= 0),
-  ADD COLUMN IF NOT EXISTS rate_currency    text    CHECK (rate_currency IS NULL OR rate_currency ~ '^[A-Z]{3}$'),
-  ADD COLUMN IF NOT EXISTS hours_hundredths integer CHECK (hours_hundredths IS NULL OR hours_hundredths > 0),
-  ADD COLUMN IF NOT EXISTS ordinary_minutes integer CHECK (ordinary_minutes IS NULL OR ordinary_minutes >= 0),
-  ADD COLUMN IF NOT EXISTS overtime_minutes integer CHECK (overtime_minutes IS NULL OR overtime_minutes >= 0),
-  ADD COLUMN IF NOT EXISTS earned_minor     bigint  CHECK (earned_minor IS NULL OR earned_minor >= 0),
-  ADD COLUMN IF NOT EXISTS overtime_minor   bigint  CHECK (overtime_minor IS NULL OR overtime_minor >= 0),
-  ADD COLUMN IF NOT EXISTS sacrifice_minor  bigint  CHECK (sacrifice_minor IS NULL OR sacrifice_minor >= 0);
+  ADD COLUMN IF NOT EXISTS rate_minor       bigint  CONSTRAINT pay_run_line_rate_minor_nonneg CHECK (rate_minor IS NULL OR rate_minor >= 0),
+  ADD COLUMN IF NOT EXISTS rate_currency    text    CONSTRAINT pay_run_line_rate_currency_iso CHECK (rate_currency IS NULL OR rate_currency ~ '^[A-Z]{3}$'),
+  ADD COLUMN IF NOT EXISTS hours_hundredths integer CONSTRAINT pay_run_line_hours_positive CHECK (hours_hundredths IS NULL OR hours_hundredths > 0),
+  ADD COLUMN IF NOT EXISTS ordinary_minutes integer CONSTRAINT pay_run_line_ordinary_minutes_nonneg CHECK (ordinary_minutes IS NULL OR ordinary_minutes >= 0),
+  ADD COLUMN IF NOT EXISTS overtime_minutes integer CONSTRAINT pay_run_line_overtime_minutes_nonneg CHECK (overtime_minutes IS NULL OR overtime_minutes >= 0),
+  ADD COLUMN IF NOT EXISTS earned_minor     bigint  CONSTRAINT pay_run_line_earned_nonneg CHECK (earned_minor IS NULL OR earned_minor >= 0),
+  ADD COLUMN IF NOT EXISTS overtime_minor   bigint  CONSTRAINT pay_run_line_overtime_nonneg CHECK (overtime_minor IS NULL OR overtime_minor >= 0),
+  ADD COLUMN IF NOT EXISTS sacrifice_minor  bigint  CONSTRAINT pay_run_line_sacrifice_nonneg CHECK (sacrifice_minor IS NULL OR sacrifice_minor >= 0);
+
+-- a rate has its currency beside it (cb-db 23 Dec): both or neither; a named table constraint, added once
+DO $ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pay_run_line_rate_with_currency' AND conrelid = 'pay_run_line'::regclass) THEN
+    ALTER TABLE pay_run_line ADD CONSTRAINT pay_run_line_rate_with_currency CHECK ((rate_minor IS NULL) = (rate_currency IS NULL));
+  END IF;
+END $;
 
 COMMIT;
