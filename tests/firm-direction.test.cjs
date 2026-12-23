@@ -46,6 +46,9 @@ const queryOf = (firms, broken) => async (sql, params) => {
   check('a node with no bridge id turns nothing (no key, no firm: fail closed)', unreadable.turned === false);
   check('an unreadable firm flag is an error, never a guessed turn', await orient(queryOf(flags, true), { type: 'agency', parent: SHOP, child: FIRM }).then(() => false, () => true));
   check('firmEnds answers a Set of upper-case bridge ids only', (await firmEnds(queryOf(flags), [FIRM, SHOP])).has('CBFIRM01') && !(await firmEnds(queryOf(flags), [FIRM, SHOP])).has('CBSHOP01'));
+  const ownText = fs.readFileSync(path.join(__dirname, '..', 'lib', 'firm-direction.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  check('firm-direction names no grant check (comments stripped): none of books_access_grant, isGrantParentSql, checkGrant', !/books_access_grant|isGrantParentSql|checkGrant/.test(ownText));
+  check('orient answers exactly the keys parent, child, turned', JSON.stringify(Object.keys(wrong).sort()) === JSON.stringify(['child', 'parent', 'turned']) && JSON.stringify(Object.keys(none).sort()) === JSON.stringify(['child', 'parent', 'turned']));
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'services', 'network.js'), 'utf8');
   const askedEnds = source.indexOf("require('../../lib/firm-direction').orient");
   check('requestConnect reads its ends through orient, before the open-edge check', askedEnds > 0 && askedEnds < source.indexOf('await _refuseOpenEdge(parent, child, type)') && /_askedEnds\(/.test(source));
