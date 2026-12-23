@@ -107,6 +107,7 @@ const calcRows = (world) => (sql) =>
   /information_schema\.tables/.test(sql) ? PAY_TABLES
     : /policy_flags/.test(sql) ? rowsOf([{ policy_flags: world.flags || {} }])
       : /FROM books_setting/.test(sql) ? rowsOf(world.books === false ? [] : [CALC_BOOKS])
+        : /FROM identities WHERE identity_id/.test(sql) ? rowsOf([{ country: 'AU', currency_code: 'AUD', timezone: 'Australia/Sydney' }]) /* the books gate asks the shop's own country and money first */
         : /JOIN identities i/.test(sql) ? rowsOf(world.people === false ? [] : [{ identity_id: PAY_PERSON }])
           : /FROM employee_pay/.test(sql) ? rowsOf(world.pay === false ? [] : [CALC_PAY])
             : null;
