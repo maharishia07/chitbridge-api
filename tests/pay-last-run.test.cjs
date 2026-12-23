@@ -17,6 +17,9 @@ const dbFile = require.resolve('../db');
 const asked = [];
 const reads = { rows: [] };
 require.cache[dbFile] = { id: dbFile, filename: dbFile, loaded: true, exports: { query: async () => ({ rows: [] }), readBatch: async (entity, identity, statements) => { asked.push(statements); return [{ rows: reads.rows }]; }, withEntity: async () => { throw new Error('no'); }, withTransaction: async () => { throw new Error('no'); }, queryAs: async () => ({ rows: [] }), queryFor: async () => ({ rows: [] }) } };
+const schema = require('../lib/schema');
+let tableThere = true;
+schema.hasTable = async () => tableThere;
 const last = require('../lib/pay-last-run');
 const { basisOf } = require('../lib/pay-run-basis');
 let pass = 0;
@@ -44,6 +47,12 @@ const row = (id, gross, net, currency) => ({ person: id, pay_date: '2026-09-25',
     const out = last.decorate([{ person_id: KIT, refused: { code: 'PAY_CALC_NO_PAY', reason: 'x' } }, line(JUN, 100, 100)], previous, () => 'AUD');
     assert.ok(out[0].last && out[0].change === undefined, 'a refused line keeps the last, shows no change');
     assert.ok(out[1].last && out[1].change === undefined, 'another currency: no change');
+  });
+  await it('FAIL CLOSED: before b935 (no table) there is no read and no variance', async () => {
+    tableThere = false; asked.length = 0;
+    assert.strictEqual((await last.read('e1', 'i1', [KIT], '2026-10-09')).size, 0);
+    assert.strictEqual(asked.length, 0);
+    tableThere = true;
   });
   await it('NO IDS, NO READ', async () => {
     asked.length = 0;
