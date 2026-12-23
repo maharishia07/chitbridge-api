@@ -100,6 +100,8 @@ const SELF_SCOPED = [
  * route. These are matched WHOLE, so nothing else under the same parent is opened by accident.
  */
 const SELF_SCOPED_EXACT = [
+  /* LEAVE (PAY-SUITE S13a, cb-security 23 Dec): a person asks for their OWN leave and takes it back, whatever their hat, as with /actors/break. The route names the signed-in person (whoseOf refuses another id to a seat that cannot edit); every decision, adjustment and type change stays gated and is the owner's. */
+  [/^[/]people[/]leave[/](request|withdraw)[/]?$/, 'ask for my own leave, or take my own request back: a row about the person, never another person or a decision'],
   /* MARK & QUERY: setting a mark and answering in its thread are for the people the ADOPTER names (an auditor is a commenter), not for the hat: routes/marks.js asks lib/mark-policies on every call. Exact doors, nothing else under /marks. */
   [/^[/]marks[/]?$/, 'set a mark: the adopter policy decides who (the auditor); the hat cannot see the body'],
   [/^[/]marks[/](query|[^/]+[/]messages)[/]?$/, 'a read with ids in a body, and a reply in a mark thread: the adopter policy decides who'],
