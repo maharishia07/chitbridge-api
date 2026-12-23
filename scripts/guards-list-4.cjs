@@ -71,5 +71,7 @@ const GUARDS_PART = [
   'sit-probe-names-holder.test.cjs', // sit-probe names the lock holder (#1552; enrolled 2026-11-30, every-test-is-enrolled)
   'sec-117-rc11-source-read-hostile.test.cjs', // SEC-117 RC-11 (api 1487): a books grant reads only a chit the granted books name; one 404, entity from the grant, cost-blind cut; recipients cut to role/name/bridge id (enrolled 2026-11-30)
   'dues-row-bills-page-one-figure.test.cjs', // enrolled 2026-11-30 (every-test-is-enrolled): net-gross #3 dues row balance = bills page owed less on account
+  'books-store-facts.test.cjs', // covtest-1224: lib/books-store-late + books-store-start over a scripted db (tax entries after a close; the books-empty facts)
+  'held-door-libs.test.cjs', // covtest-1224: chit-proposal-money · transcribe · autoraise · rootlink · src/app, all stand-ins, no network
 ];
 module.exports = { GUARDS_PART };
