@@ -85679,6 +85679,36 @@
        "label": "Ask the owner for access"
       }
      }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
     }
    ]
   },
@@ -85713,6 +85743,36 @@
        "action": "ask-owner",
        "who": "owner",
        "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
       }
      }
     }
