@@ -12,7 +12,7 @@ const ok = (n, c) => { if (c) { pass++; console.log('   ok   ' + n); } else { fa
 (async () => {
   let sql = '', asked = 0;
   const at = new Date('2026-10-20T01:00:00Z');
-  const db = { query: async (text) => { sql = text; asked++; return { rows: [{ at, by: 'p1', row_id: '2026-27/3', by_firm: 'Coolabah Advisers' }] }; } };
+  const db = { query: async (text) => { sql = text; asked++; return { rows: [{ at, by: 'p1', row_id: '2026-27/3', firm: 'f1', display_name: 'Coolabah Advisers' }] }; } };
   const trail = [{ at, by: 'p1', by_name: 'Priya Shah', row_id: '2026-27/3', old: 'open', new: 'soft_locked' }, { at: new Date('2026-10-21T01:00:00Z'), by: 'o1', by_name: 'Owner', row_id: '2026-27/3', old: 'soft_locked', new: 'open' }];
   schema.hasColumn = async () => true;
   const rows = await grants.withFirms(db, 'shop-1', trail);
