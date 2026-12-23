@@ -537,6 +537,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/au-keyed-credit-note.realstack.cjs
+      - name: INVNO-1223 (23 Dec) · a keyed sale invoice is numbered from the seller's own invoice series: three in order, a replay takes none, two parallel saves take one, a typed number wins, AU shows its entry number; real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/au-invoice-number.realstack.cjs
       - uses: actions/checkout@v4
         with:
           repository: maharishia07/chitbridge-web
