@@ -60,6 +60,19 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       return 'G1 0 1A 0';
     });
 
+    await kase('CC-3', "the payer's kind, entry and posting day come from ONE row, in either physical order of the party items (the repeatable-links defect: an unordered LIMIT 1 per column)", async () => {
+      const Docs = require('../lib/books-cash-docs');
+      const read = (handle) => Docs.allocationRows(handle, A.S.entity, [saleA]);
+      const straight = await read(pg);
+      expect(straight.length === 1 && straight[0].payer_kind === 'return' && !!straight[0].payer_entry, 'one note allocation, kind return, with its entry: ' + JSON.stringify(straight));
+      const day = (await pg.query('SELECT posting_date::text AS d FROM journal_entry WHERE entry_id = $1', [straight[0].payer_entry])).rows[0].d;
+      expect(straight[0].payer_posting_day === day, 'the posting day is the payer entry\'s own: ' + straight[0].payer_posting_day + ' vs ' + day);
+      await pg.query('CREATE TEMP TABLE pi_reversed AS SELECT * FROM party_item ORDER BY item_id DESC'); /* the same rows in the opposite physical order */
+      const reversed = await read({ query: (sql, params) => pg.query(sql.replace(/party_item/g, 'pi_reversed'), params) });
+      expect(JSON.stringify(reversed) === JSON.stringify(straight), 'the answer changed with the physical order: ' + JSON.stringify(reversed));
+      return 'same row either way';
+    });
+
     const B = await shopWith('p');
     await kase('CC-2', 'PAID in full, then a credit note on account: the note is a decreasing adjustment in the period it is held: hand G1 165000 / 1A 15000', async () => {
       const saleB = idOf(await send(B.S, bill('S2/' + RUN, [[piece, 1]], { invoice: SALE_INV, customer: B.customer, parts: [{ how: 'On credit', amount: 2200 }], slip: 'credit', terms: { due_date: '2099-12-01' } })));
