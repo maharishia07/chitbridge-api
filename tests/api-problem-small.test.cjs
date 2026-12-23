@@ -29,12 +29,13 @@ process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = '';
 const MOUNTS = [
   { mount: '/api/adopt', file: 'routes/adopt.js', contract: 'lib/adopt-contract.js' },
+  { mount: '/api/people/leave', file: 'routes/people-leave.js', contract: 'lib/leave-contract.js' }, /* PAY-SUITE S13a; before /api/people */
   { mount: '/api/people/attendance', file: 'routes/people-attendance.js', contract: 'lib/attendance-contract.js' }, /* before /api/people, as server.js mounts it */
   { mount: '/api/people', file: 'routes/people.js', contract: 'lib/people-contract.js' }
 ];
 const EVIDENCE_FILE = path.join(HERE, 'docs', 'contracts', 'api-hardening-evidence-areas.json');
 const CALC_ROUTE = 'POST /api/people/pay-calc';
-const proves = (route) => route === CALC_ROUTE || route.includes('/api/people/attendance/'); /* the routes whose output_allowlist this test proves from its own live answers */ /* the one route here whose 200 sits behind a flag: the generator's stand-in world has the door off, so its 200 is proved from the scenes below */
+const proves = (route) => route === CALC_ROUTE || route.includes('/api/people/attendance/') || route.includes('/api/people/leave'); /* the routes whose output_allowlist this test proves from its own live answers */ /* the one route here whose 200 sits behind a flag: the generator's stand-in world has the door off, so its 200 is proved from the scenes below */
 const TESTED_FILE = path.join(HERE, 'docs', 'contracts', 'api-error-tests.json');
 const REGISTER_FILE = path.join(HERE, 'docs', 'error-codes.json');
 const CHIT = '33333333-3333-4333-8333-333333333333';
@@ -228,7 +229,7 @@ const EXTRAS = [
   X('calc-malformed-person', 'POST /api/people/pay-calc', 404, calc({ flags: CALC_FLAGS_ON }, { body: calcBody({ lines: [{ person_id: 'not-an-id' }] }) })),
   X('calc-other-shops-person', 'POST /api/people/pay-calc', 404, calc({ flags: CALC_FLAGS_ON, people: false }, { live: true })),
   X('calc-db-fails', 'POST /api/people/pay-calc', 500, { url: CALC_URL, body: calcBody(), setup: { sqlRows: PAY_FAILS } })
-].concat(ATTENDANCE);
+].concat(ATTENDANCE, require('./lib/leave-scenes.cjs').leaveScenes(X, { person: PAY_PERSON, staff: STAFF, secret: SECRET_SQL }));
 const contractOf = (one) => require(path.join(HERE, one.contract)).contract;
 
 /** the contracts as units: every route has an operation and every operation a route; every refusal an operation declares is a Problem; the words never carry a cause */
@@ -250,7 +251,7 @@ function checkContracts(routes) {
 function checkCalcAllowList(recording) {
   console.log('\n-- the pay-calc 200 answers hold only the keys their schema lists --');
   const attendance = contractOf(MOUNTS.find((one) => one.mount === '/api/people/attendance')).OPERATIONS; /* the five hours routes: their 200 and 201 answers are rows passed through, closed from recordings, so the generated canary case cannot judge them; their own scenes do */
-  const operations = Object.assign({ [CALC_ROUTE]: contractOf(MOUNTS.find((one) => one.mount === '/api/people')).OPERATIONS[CALC_ROUTE] }, attendance);
+  const operations = Object.assign({ [CALC_ROUTE]: contractOf(MOUNTS.find((one) => one.mount === '/api/people')).OPERATIONS[CALC_ROUTE] }, attendance, contractOf(MOUNTS.find((one) => one.mount === '/api/people/leave')).OPERATIONS);
   return allowlistWorld.checkAllowList(recording, operations, check);
 }
 

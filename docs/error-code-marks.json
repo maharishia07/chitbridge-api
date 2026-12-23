@@ -2,61 +2,61 @@
  "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | defence (a second fence no route can reach: the stored `test` drives the inner check and asserts the code shape; the measure counts it proven) | field (only ever an entry of INVALID_INPUT errors[]; the stored `test` shows it there) | web (a refusal only the web screen raises before any api door is called: no route, no status, no request_id; the stored `test` names the web repo test that proves the card) | tested (a reachable code in a shared middleware or helper whose stored `test` drives the real code and asserts code and status) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
  "unraised_unmarked_max": 91,
  "marks": {
- "PAY_CALC_INPUT_MISSING": {
+  "PAY_CALC_INPUT_MISSING": {
    "mark": "tested",
    "why": "PAY_CALC_INPUT_MISSING is answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real calcLine and asserts the code",
    "test": "tests/pay-calc.test.cjs"
   },
- "PAY_CALC_NO_PAY_DETAILS": {
+  "PAY_CALC_NO_PAY_DETAILS": {
    "mark": "tested",
    "why": "PAY_CALC_NO_PAY_DETAILS is answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real calcLine and asserts the code",
    "test": "tests/pay-calc-route.test.cjs"
   },
- "PAY_CALC_BEFORE_START": {
+  "PAY_CALC_BEFORE_START": {
    "mark": "tested",
    "why": "PAY_CALC_BEFORE_START is answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real calcLine and asserts the code",
    "test": "tests/pay-calc.test.cjs"
   },
- "PAY_CALC_SUPER_BASE": {
+  "PAY_CALC_SUPER_BASE": {
    "mark": "tested",
    "why": "PAY_CALC_SUPER_BASE is answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real calcLine and asserts the code",
    "test": "tests/pay-calc.test.cjs"
   },
- "PAY_CALC_FACTS_CONFLICT": {
+  "PAY_CALC_FACTS_CONFLICT": {
    "mark": "tested",
    "why": "PAY_CALC_FACTS_CONFLICT is answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real calcLine and asserts the code",
    "test": "tests/pay-calc.test.cjs"
   },
- "AU_PAYG_INPUT_MISSING": {
+  "AU_PAYG_INPUT_MISSING": {
    "mark": "tested",
    "why": "AU_PAYG_INPUT_MISSING is raised by the engines reader lib/reg-au-payg.js and answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real reader and asserts the code",
    "test": "tests/pay-calc.test.cjs"
   },
- "AU_PAYG_NOT_COVERED": {
+  "AU_PAYG_NOT_COVERED": {
    "mark": "tested",
    "why": "AU_PAYG_NOT_COVERED is raised by the engines reader lib/reg-au-payg.js and answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real reader and asserts the code",
    "test": "tests/pay-calc.test.cjs"
   },
- "AU_PAYG_NO_SCHEDULE_FOR_DATE": {
+  "AU_PAYG_NO_SCHEDULE_FOR_DATE": {
    "mark": "tested",
    "why": "AU_PAYG_NO_SCHEDULE_FOR_DATE is raised by the engines reader lib/reg-au-payg.js and answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real reader and asserts the code",
    "test": "tests/pay-calc.test.cjs"
   },
- "AU_PAYG_WHM_BAND_GAP": {
+  "AU_PAYG_WHM_BAND_GAP": {
    "mark": "tested",
    "why": "AU_PAYG_WHM_BAND_GAP is raised by the engines reader lib/reg-au-payg.js and answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real reader and asserts the code",
    "test": "tests/pay-calc.test.cjs"
   },
- "AU_PAYG_WHM_UNREGISTERED": {
+  "AU_PAYG_WHM_UNREGISTERED": {
    "mark": "tested",
    "why": "AU_PAYG_WHM_UNREGISTERED is raised by the engines reader lib/reg-au-payg.js and answered inside a 200 answer as a line refusal (lib/pay-calc.js calcLine keeps the reader's own code and words), never as an HTTP status; the stored test drives the real reader and asserts the code",
    "test": "tests/pay-calc.test.cjs"
   },
- "AU_PAYG_AMOUNT": {
+  "AU_PAYG_AMOUNT": {
    "mark": "api-only",
    "why": "AU_PAYG_AMOUNT is a defence of the engines reader against a malformed amount or currency; calcLine builds both from whole cents and AUD, so no screen can provoke it; it would still ride inside a 200 line refusal"
   },
- "AU_PAYG_CURRENCY": {
+  "AU_PAYG_CURRENCY": {
    "mark": "api-only",
    "why": "AU_PAYG_CURRENCY is a defence of the engines reader against a malformed amount or currency; calcLine builds both from whole cents and AUD, so no screen can provoke it; it would still ride inside a 200 line refusal"
   },
@@ -707,6 +707,61 @@
    "mark": "defence",
    "why": "only before migration b963 has added the open_lines column (lib/bank-statement-file.js noteLines): every box and production has the column, so no screen can meet it. The stored test drives the route with the column absent and asserts the 503 and the code",
    "test": "tests/books-statement-count.test.cjs"
+  },
+  "LEAVE_ADJUST_REPEAT": {
+   "mark": "tested",
+   "why": "LEAVE_ADJUST_REPEAT is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
+  },
+  "LEAVE_ALREADY_DECIDED": {
+   "mark": "tested",
+   "why": "LEAVE_ALREADY_DECIDED is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
+  },
+  "LEAVE_BALANCE_SHORT": {
+   "mark": "tested",
+   "why": "LEAVE_BALANCE_SHORT is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
+  },
+  "LEAVE_INPUT_INVALID": {
+   "mark": "tested",
+   "why": "LEAVE_INPUT_INVALID is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
+  },
+  "LEAVE_NOT_YOURS": {
+   "mark": "tested",
+   "why": "LEAVE_NOT_YOURS is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
+  },
+  "LEAVE_OVERLAP": {
+   "mark": "tested",
+   "why": "LEAVE_OVERLAP is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
+  },
+  "LEAVE_SEAT": {
+   "mark": "tested",
+   "why": "LEAVE_SEAT is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
+  },
+  "LEAVE_SELF_APPROVE": {
+   "mark": "tested",
+   "why": "LEAVE_SELF_APPROVE is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
+  },
+  "LEAVE_TYPE_UNKNOWN": {
+   "mark": "tested",
+   "why": "LEAVE_TYPE_UNKNOWN is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
+  },
+  "LEAVE_UNAVAILABLE": {
+   "mark": "tested",
+   "why": "LEAVE_UNAVAILABLE is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
+  },
+  "PAYROLL_SUITE_OFF": {
+   "mark": "tested",
+   "why": "PAYROLL_SUITE_OFF is raised from a helper (lib/leave.js words, lib/leave-store.js) and passed to problem(); the stored test drives the real route and compares the code with the frozen answer",
+   "test": "tests/api-problem-small.test.cjs"
   }
  },
  "why_lint_max": 13

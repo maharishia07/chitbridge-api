@@ -520,6 +520,16 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | LEASE_REASON_INVALID | 400 | Reason not accepted | The reason must be void, unused or retired. | Pick one of the three and save again. | - | till | 2026-11-13 |
 | LEASE_TILL_UNKNOWN | 404 | Counter not found | That counter is not one of this shop's counters, so no block was given. | Ask from a counter this shop has connected. | - | till | 2026-11-13 |
 | LEASE_WANT_INVALID | 400 | Block size not accepted | Ask for a whole number of invoice numbers from 1 to 200, or leave it out for 50. | Change the number and ask again. | - | till | 2026-11-13 |
+| LEAVE_ADJUST_REPEAT | 409 | Already saved | That change was already saved. | Nothing more to do. | - | people | 2026-12-23 |
+| LEAVE_ALREADY_DECIDED | 409 | Already dealt with | That request has already been dealt with. | Open the request again to see how it was decided. | - | people | 2026-12-23 |
+| LEAVE_BALANCE_SHORT | 409 | Not enough leave left | There is not enough leave left for that request. | Approve it anyway only if you accept a balance below zero. | - | people | 2026-12-23 |
+| LEAVE_INPUT_INVALID | 400 | Leave not accepted | Something in that leave is not in a form we can use. Nothing was saved. | Check the days, the minutes and the note, then send again. | action:fix-field ~ Fix the leave | people | 2026-12-23 |
+| LEAVE_NOT_YOURS | 403 | Leave is private | You can see and ask for your own leave only. | Ask the owner of the shop. | action:ask-owner:owner ~ Ask the owner | people | 2026-12-23 |
+| LEAVE_OVERLAP | 409 | Those days are taken | There is already leave asked for or approved on those days. | Choose other days, or take the first request back. | action:fix-field ~ Change the days | people | 2026-12-23 |
+| LEAVE_SEAT | 403 | Only the owner decides | Only the owner can do that. | Ask the owner of the shop to do it. | action:ask-owner:owner ~ Ask the owner | people | 2026-12-23 |
+| LEAVE_SELF_APPROVE | 403 | Not your own leave | You cannot decide or change your own leave. | Ask the owner to do it. | action:ask-owner:owner ~ Ask the owner | people | 2026-12-23 |
+| LEAVE_TYPE_UNKNOWN | 404 | Leave type not used | That leave type is not used in this shop. | Choose a type from the list. | action:fix-field ~ Choose a leave type | people | 2026-12-23 |
+| LEAVE_UNAVAILABLE | 409 | Leave not ready | Leave cannot be used yet. It will be available shortly. | Try again later. | - | people | 2026-12-23 |
 | LEDGER_OFF | 404 | Ledger switched off | This shop has not switched the ledger on. | The owner can switch it on. | action:ask-owner:owner ~ Ask the owner to switch it on | books | 2026-10-23 |
 | LIMIT_INVALID | 400 | List size not valid | Limit must be a whole number from 1 to 100. | Send a whole number in that range. | action:fix-field ~ Send a whole number from 1 to 100 | books | 2026-11-17 |
 | LINES_REQUIRED | 400 | Lines needed | Send at least one line with a quantity and a unit price. | Add the lines to evaluate and send again. | - | offers | 2026-10-23 |
@@ -678,6 +688,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | AU_PAYG_AMOUNT | 200 | Amount not usable | An amount sent to the tax rows is not a whole number of cents, so nothing was worked out. | Check the amounts. | none ~ Check the amounts | people | 2026-12-22 |
 | AU_PAYG_CURRENCY | 200 | Currency not usable | The tax rows work in Australian dollars only, so this pay was not worked out. | Check the shop currency. | none ~ Check the currency | people | 2026-12-22 |
 | PAY_CALC_DOOR_OFF | 409 | Pay is not worked out here | Working out pay is switched off for this shop. Nothing was worked out. | Ask the owner to switch it on when it is offered. | none ~ Try again later | people | 2026-12-22 |
+| PAYROLL_SUITE_OFF | 409 | Payroll is switched off | Payroll and leave are switched off for this shop. | Ask the owner to switch it on when it is offered. | none ~ Try again later | people | 2026-12-23 |
 | PAY_CALC_PACK_DRAFT | 409 | Pay rules not ready | The rules for working out pay in this country pack are still a draft, so pay is not worked out here yet. | Try again when the rules are released. | none ~ Try again later | people | 2026-12-22 |
 | PAY_CALC_NO_RULES | 409 | No pay rules | This shop reads rules that hold no pay figures, so pay is not worked out here. | Check the shop books setup. | none ~ Try again later | people | 2026-12-22 |
 | PAY_CALC_INPUT_INVALID | 400 | Pay run not accepted | Something in the pay run is not in a form we can use. Nothing was worked out. | Check the pay date and each line, then send again. | none ~ Check the pay run | people | 2026-12-22 |

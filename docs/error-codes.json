@@ -11608,6 +11608,153 @@
    ]
   },
   {
+   "code": "LEAVE_ADJUST_REPEAT",
+   "status": "409",
+   "title": "Already saved",
+   "shopkeeper": "That change was already saved.",
+   "hint": "Nothing more to do.",
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
+  },
+  {
+   "code": "LEAVE_ALREADY_DECIDED",
+   "status": "409",
+   "title": "Already dealt with",
+   "shopkeeper": "That request has already been dealt with.",
+   "hint": "Open the request again to see how it was decided.",
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
+  },
+  {
+   "code": "LEAVE_BALANCE_SHORT",
+   "status": "409",
+   "title": "Not enough leave left",
+   "shopkeeper": "There is not enough leave left for that request.",
+   "hint": "Approve it anyway only if you accept a balance below zero.",
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
+  },
+  {
+   "code": "LEAVE_INPUT_INVALID",
+   "status": "400",
+   "title": "Leave not accepted",
+   "shopkeeper": "Something in that leave is not in a form we can use. Nothing was saved.",
+   "hint": "Check the days, the minutes and the note, then send again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Fix the leave"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
+  },
+  {
+   "code": "LEAVE_NOT_YOURS",
+   "status": "403",
+   "title": "Leave is private",
+   "shopkeeper": "You can see and ask for your own leave only.",
+   "hint": "Ask the owner of the shop.",
+   "fix": {
+    "action": "ask-owner",
+    "who": "owner",
+    "label": "Ask the owner"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
+  },
+  {
+   "code": "LEAVE_OVERLAP",
+   "status": "409",
+   "title": "Those days are taken",
+   "shopkeeper": "There is already leave asked for or approved on those days.",
+   "hint": "Choose other days, or take the first request back.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Change the days"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
+  },
+  {
+   "code": "LEAVE_SEAT",
+   "status": "403",
+   "title": "Only the owner decides",
+   "shopkeeper": "Only the owner can do that.",
+   "hint": "Ask the owner of the shop to do it.",
+   "fix": {
+    "action": "ask-owner",
+    "who": "owner",
+    "label": "Ask the owner"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
+  },
+  {
+   "code": "LEAVE_SELF_APPROVE",
+   "status": "403",
+   "title": "Not your own leave",
+   "shopkeeper": "You cannot decide or change your own leave.",
+   "hint": "Ask the owner to do it.",
+   "fix": {
+    "action": "ask-owner",
+    "who": "owner",
+    "label": "Ask the owner"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
+  },
+  {
+   "code": "LEAVE_TYPE_UNKNOWN",
+   "status": "404",
+   "title": "Leave type not used",
+   "shopkeeper": "That leave type is not used in this shop.",
+   "hint": "Choose a type from the list.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose a leave type"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
+  },
+  {
+   "code": "LEAVE_UNAVAILABLE",
+   "status": "409",
+   "title": "Leave not ready",
+   "shopkeeper": "Leave cannot be used yet. It will be available shortly.",
+   "hint": "Try again later.",
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
+  },
+  {
    "code": "LEDGER_OFF",
    "status": "404",
    "title": "Ledger switched off",
@@ -15902,6 +16049,22 @@
     "DELETE /api/chits/:chit_id/payment",
     "POST /api/chits/:chit_id/payment"
    ]
+  },
+  {
+   "code": "PAYROLL_SUITE_OFF",
+   "status": "409",
+   "title": "Payroll is switched off",
+   "shopkeeper": "Payroll and leave are switched off for this shop.",
+   "hint": "Ask the owner to switch it on when it is offered.",
+   "fix": {
+    "none": true,
+    "label": "Try again later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-small.test.cjs"
   },
   {
    "code": "PAY_CALC_BEFORE_START",
