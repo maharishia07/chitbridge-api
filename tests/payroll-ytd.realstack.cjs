@@ -3,9 +3,9 @@
  * tests/payroll-ytd.realstack.cjs — S06b (23 Dec 2026): per-person pay for the pack's income year, on the REAL stack (a booked SIT box; the throwaway database is built from every migration, b935 included). No pay door is needed: the runs are typed Pay run entries.
  * CARD 17-people-employees-hr-and-payroll/payroll-wage-advances-payslip-pay · OWNER cb-people · RISK money, privacy
  * HAND FIXTURE (as at 2026-12-23, AU income year 2026-27 = 1 July 2026 to 30 June 2027), figures in cents:
- *   Jun Abara: case 2 (3,269.23 / 682.00 / 392.31) on 2026-07-17 and the case-10 line (the same figures) on 2026-09-25 = gross 6,538.46, PAYG 1,364.00, super 784.62, net 5,174.46 (6,538.46 - 1,364.00)
+ *   Jun Abara: case 2 (3,269.23 / 682.00 / 392.31) on 2026-07-01 and the case-10 line (the same figures) on 2026-09-25 = gross 6,538.46, PAYG 1,364.00, super 784.62, net 5,174.46 (6,538.46 - 1,364.00)
  *   Kit Lowen: case 10 = 2,242.00 / 574.00 / 269.04 / 1,668.00 · Mel Quist: 2,000.00 / 300.00 / 240.00 / 1,700.00
- *   a 30 Jun 2026 line of 3,000.00 for Jun is the 2025-26 year: not in 2026-27, and alone in 2025-26 (as at 2026-06-30: 3,000.00 / 600.00 / 360.00 / 2,400.00)
+ *   the books begin 1 July 2026 (a line before that is refused), so the year before is read EMPTY: as at 2026-06-30 the year is 2025-26 and Jun's 1 July line is NOT in it (the first day of the new year belongs to the new year)
  *   totals of the five listed: gross 12,780.46 · PAYG 2,438.00 · super 1,533.66 · net 10,342.46 (the sums of the lines above)
  *   a run for Kit of 1,000.00 REVERSED nets out; a totals-only run (2,000.00 / 400.00) has no people lines and is NOT listed; two people with one name stay apart (keyed by employee id)
  * YT-01 the list and every figure of the fixture; YT-02 the other income year; YT-03 a January-December shop still gets 1 July; YT-04 seats, the switch, a missing day
@@ -35,9 +35,8 @@ const FIG = (p) => [p.gross_minor, p.withheld_minor, p.super_minor, p.net_minor]
   ok(await j('/api/entities/policy', { method: 'PATCH', token: C.token, body: { payroll_suite: 'on' } }), 'suite on (C)');
   if (probe.status === 404) { console.log('SKIP: the route is not there'); return finish(); }
 
-  await post(A.token, '2026-07-17', '2026-07-04', '2026-07-17', [row('Jun Abara', jun, 3269.23, 682, 392.31)], 'r1');
+  await post(A.token, '2026-07-01', '2026-06-18', '2026-07-01', [row('Jun Abara', jun, 3269.23, 682, 392.31)], 'r1');
   await post(A.token, '2026-09-25', '2026-09-12', '2026-09-25', [row('Jun Abara', jun, 3269.23, 682, 392.31), row('Kit Lowen', kit, 2242, 574, 269.04), row('Mel Quist', mel, 2000, 300, 240)], 'r2');
-  await post(A.token, '2026-06-30', '2026-06-17', '2026-06-30', [row('Jun Abara', jun, 3000, 600, 360)], 'r3');
   const r4 = await post(A.token, '2026-10-09', '2026-09-26', '2026-10-09', [row('Kit Lowen', kit, 1000, 100, 120)], 'r4');
   ok(await j('/api/books/entries/' + r4.entry_id + '/reverse', { method: 'POST', token: A.token, body: { reason: 'Fixture: reversed run' } }), 'reverse r4');
   ok(await j('/api/books/events', { method: 'POST', token: A.token, body: { kind: 'pay_run', class: 'wages', date: '2026-08-14', gross: 2000, withheld: 400, client_ref: RUN + 'r5t', narration: 'Totals only' } }), 'totals-only run');
@@ -56,9 +55,9 @@ const FIG = (p) => [p.gross_minor, p.withheld_minor, p.super_minor, p.net_minor]
     expect(JSON.stringify([total.n, total.gross_minor, total.withheld_minor, total.super_minor, total.net_minor]) === JSON.stringify([5, 653846 + 224200 + 200000 + 200000, 136400 + 57400 + 30000 + 20000, 78462 + 26904 + 24000 + 24000, 517446 + 166800 + 170000 + 180000]), 'totals ' + JSON.stringify(total));
   });
 
-  await kase('YT-02', 'the year before: as at 2026-06-30 only the 3,000.00 line of Jun stands: 3,000.00 / 600.00 / 360.00 / 2,400.00', async () => {
+  await kase('YT-02', 'the year before: as at 2026-06-30 the year is 2025-26 and nothing is in it (the 1 July run belongs to 2026-27)', async () => {
     const b = ok(await ytd(A.token, '2026-06-30'), 'ytd').b;
-    expect(b.year.label === '2025-26' && b.people.length === 1 && JSON.stringify(FIG(b.people[0])) === JSON.stringify([300000, 60000, 36000, 240000]), JSON.stringify(b));
+    expect(b.year.label === '2025-26' && b.year.end === '2026-06-30' && b.people.length === 0 && b.totals.by_currency.length === 0, JSON.stringify(b));
   });
 
   await kase('YT-03', 'a shop whose own year runs January to December still reads the pack\'s income year from 1 July', async () => {
