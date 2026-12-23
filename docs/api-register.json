@@ -2,18 +2,18 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 737,
+  "routes": 739,
   "no_does": 3,
   "not_started": 0,
   "partial": 0,
-  "meets": 737,
+  "meets": 739,
   "columns": {
    "strict_input": {
-    "applies": 383,
+    "applies": 384,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 737,
+    "applies": 739,
     "failing": 0
    },
    "foreign_id_404": {
@@ -29,7 +29,7 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 737,
+    "applies": 739,
     "failing": 0
    }
   },
@@ -43,32 +43,32 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 737,
-    "failing": 542
+    "applies": 739,
+    "failing": 544
    },
    "role_matrix": {
-    "applies": 737,
-    "failing": 672
+    "applies": 739,
+    "failing": 674
    },
    "junk_fuzz": {
-    "applies": 737,
-    "failing": 96
+    "applies": 739,
+    "failing": 98
    },
    "resource_cap": {
-    "applies": 737,
+    "applies": 739,
     "failing": 0
    },
    "audit_logged": {
-    "applies": 431,
-    "failing": 373
+    "applies": 432,
+    "failing": 374
    },
    "stale_write_refused": {
     "applies": 67,
     "failing": 66
    },
    "documented_example": {
-    "applies": 737,
-    "failing": 735
+    "applies": 739,
+    "failing": 737
    },
    "paged_read": {
     "applies": 83,
@@ -33321,6 +33321,135 @@
    "offline": "online-only",
    "round_trips": {
     "trips": 2,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "GET /api/people/payroll/ytd",
+   "method": "GET",
+   "path": "/api/people/payroll/ytd",
+   "owner_area": "people",
+   "owner_agent": "cb-people",
+   "file": "routes/people.js",
+   "line": 197,
+   "hash": "365c9816f5472e36",
+   "does": "GET payroll/ytd in -> the day asked -> each person's pay for the pack's income year to that day from the people lines of posted pay runs (not reversed; logged by field names) -> { available, year, people, totals }.",
+   "errors": {
+    "count": 1,
+    "statuses": [
+     400,
+     401,
+     403,
+     409,
+     500
+    ],
+    "codes": [
+     "PAY_CALC_INPUT_INVALID"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    409,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "single",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": "no rows answered"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-23 PR#2096 head 2df077c88 (lane apisign-2096-1223, independent, not the builder; payroll S06b new route) stage2: route chain read (auth, seatGate PAY_SEATS owner and in-house accountant, noStore, suiteGate 409 PAYROLL_SUITE_OFF, contract-checked query as_at, then a day check answered 400 PAY_CALC_INPUT_INVALID in words). lib/payroll-ytd.js: a read only; ONE statement over pay_run_line joined to its journal entry, entity-bound ($1) so no other shop's line can appear, reversed runs left out, sums added in SQL and by the books' one adder, no rate and no rounding; answer keys available, year, people, totals in the contract and the output shape; people keyed by employee id; every person read is logged by field names; 409 PAY_CALC_NO_RULES when the shop has no books setting; before b935 answers available false. Statuses 200, 400, 401, 403, 409, 500, error-tests row present; codes registered; FIELDS row and measured round-trips line (3 trips) present. 13 machine columns true on the head register after the generated cases were rerun in a scratch pass (2401 passed, 0 failed). Note for cb-people (not a contract fault): the SQL reads the whole income year (posting date up to the year's end), not only up to as_at, while the summary says 'to a day'; a pay run dated after as_at inside the year would be counted. Not reviewed: payroll business rules (people), the income-year rule (country pack). ; RE-READ 2026-12-23 head 533a6a68f (cb-api, independent): hash unchanged (faaabf7671f2a22b); lib/payroll-ytd.js now passes the day asked (asAt) as the upper bound of the posting date instead of the year end, so the answer matches its summary; same statement, same keys, same statuses and codes; the earlier note for cb-people is closed. 13 machine columns true after the generated cases were rerun in a scratch pass (2401 passed, 0 failed). ; RE-SIGN 2026-12-24 PR#2096 head b366086e8 (cb-api lane apisign-2096-1223, independent, not the builder): hash moved faaabf7671f2a22b to 365c9816f5472e36 because routes/people.js now mounts the payroll switch as suiteDoor, the one gate wrapped so its own database failure is answered as a problem (an old failure fell to Express and answered HTML in the test world; production server.js already answered a problem). Diff read: same gate, same 409 PAYROLL_SUITE_OFF, same order in the chain (auth, seatGate, noStore, switch, then the route's own steps); no new status, code, key or input; response unchanged. Frozen staff-asks and nothing-found answers (409 PAYROLL_SUITE_OFF) captured from a run on a SIT box (sit-x3, booked and freed) into docs/contracts/api-legacy.json. 13 machine columns true after the generated cases were rerun in a scratch pass (2401 passed, 0 failed).",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 3,
     "wire": null,
     "screens": []
    },
@@ -79655,7 +79784,7 @@
    "owner_agent": "cb-people",
    "file": "routes/people.js",
    "line": 161,
-   "hash": "919f62126eb18e97",
+   "hash": "30f111b33d7af9d3",
    "does": "POST pay-calc in -> a pay run's people, what they worked and the pay date -> each person's gross, tax withheld, super and net worked out (nothing saved, each person logged by field names) -> { pay_date, lines, totals }.",
    "errors": {
     "count": 0,
@@ -79759,14 +79888,145 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-att-1222) 2026-12-22 PR#2061 branch people/attendance-hours-1222 4314eba06 stage2 re-sign: read the route diff and the register row, 13 of 13 columns true after regenerating the contract evidence: two optional line keys (attendance_weeks: 1 to 6 distinct Mondays; overtime_rate_minor) in the closed LINE_KEYS, additive answer keys ordinary_minutes and overtime_minutes only when a line had approved weeks (a pay without them keeps its answer byte for byte); new codes PAY_CALC_HOURS_NOT_APPROVED and PAY_CALC_HOURS_CONFLICT registered in ERROR-CODES.md, error-codes.json and marks; minutes used are never a client key; still OFF behind the pay door; no money rule changed by this review (cb-people owns it)",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-att-1222) 2026-12-22 PR#2061 branch people/attendance-hours-1222 4314eba06 stage2 re-sign: read the route diff and the register row, 13 of 13 columns true after regenerating the contract evidence: two optional line keys (attendance_weeks: 1 to 6 distinct Mondays; overtime_rate_minor) in the closed LINE_KEYS, additive answer keys ordinary_minutes and overtime_minutes only when a line had approved weeks (a pay without them keeps its answer byte for byte); new codes PAY_CALC_HOURS_NOT_APPROVED and PAY_CALC_HOURS_CONFLICT registered in ERROR-CODES.md, error-codes.json and marks; minutes used are never a client key; still OFF behind the pay door; no money rule changed by this review (cb-people owns it) ; RE-SIGN 2026-12-23 PR#2096 head a6ff594ba (cb-api lane apisign-2096-1223, independent, not the builder; payroll S05/S06a): hash moved 919f62126eb18e97 to ece2e46e534f21a3. Diff read: the answer gains one key basis (32 hex characters, a sha256 over the pay date and each person's minor-unit figures, lib/pay-run-basis.js; additive, an old caller that ignores it behaves as before); lib/pay-calc-run.js split into work() and preview() with the same door, same order of refusals, same codes and statuses, nothing written; lib/pay-calc.js now also exports hundredthsOf. Contract out and docs/contracts/api-output-shapes.json both carry basis (the closed root would otherwise drop it under enforce), FIELDS row present. 13 machine columns true on the head register after the generated cases were rerun in a scratch pass. Not reviewed: the pay rules (people). ; RE-SIGN 2026-12-23 PR#2096 head 3ffbc8c69 (cb-api lane apisign-2096-1223, independent, not the builder; payroll S04 variance): hash moved ece2e46e534f21a3 to 30f111b33d7af9d3 because preview() now calls lib/pay-last-run.js: ONE read-only statement (entity-bound, each person's newest posted, not reversed pay_run_line before the pay day) and each worked line gains optional last {pay_date, currency, gross_minor, net_minor} and change {gross_minor, net_minor} when there is an earlier line in the same currency. Diff read: the figures, the basis (still over the worked figures only, Post never reads last or change), the body checks, the door order, the status codes and the codes are unchanged; additive keys only, an old caller that ignores them behaves as before; the change is the books' one subtraction, no rounding. Output shape (lines[].last, lines[].change) and FIELDS row present, measured trips 4 warm. 13 machine columns true after the generated cases were rerun in a scratch pass (2401 passed, 0 failed). Note for cb-people: pay-last-run.read has no table check (lib/payroll-ytd.js asks schema.hasTable for pay_run_line first), so a shop with the pay door on whose database lacks b935/b965 would get the generic 500 problem on a preview with people in it; fine while the door is off until the migrations are run, but name it in the run order. Not reviewed: payroll business rules (people).",
     "lifecycle": "stable"
    },
    "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
-    "trips": 4,
+    "trips": 5,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/people/pay-run",
+   "method": "POST",
+   "path": "/api/people/pay-run",
+   "owner_area": "people",
+   "owner_agent": "cb-people",
+   "file": "routes/people.js",
+   "line": 187,
+   "hash": "c0a11bf0a24b2b24",
+   "does": "POST pay-run in -> the pay run's people, hours, pay date, pay period and the basis shown at Preview -> pay worked out again on the server, posted through the one Pay run door (held for the owner when the shop asks) -> the posted entry, or the held action (202).",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     400,
+     401,
+     403,
+     404,
+     409,
+     422,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    404,
+    409,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "create"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-23 PR#2096 head b1fc1e922 (lane apisign-2096-1223, independent, not the builder; payroll S05 new route) stage2: route chain read (auth, seatGate PAY_SEATS owner and in-house accountant, noStore, suiteGate 409 PAYROLL_SUITE_OFF, the books gates noKey and on, closed body schema RUN_BODY additionalProperties false so a gross or tax amount is refused 422, buildPayRun, books-approval heldGate, then the one lib/books-manual.post door). lib/pay-run-post.js: no amount is read from the request; people, hours, pay date, period and the basis only; the server works the run out again through the same lib/pay-calc-run.work as Preview and refuses 409 PAY_RUN_CHANGED when the basis differs and 409 PAY_RUN_NOT_WORKED when a person is refused; pay_facts built from the worked lines. Statuses 200, 202 (held), 400, 403, 404, 409, 422, 503; codes PAY_RUN_CHANGED and PAY_RUN_NOT_WORKED are in ERROR-CODES.md and error-codes.json with their shopkeeper sentences; answer keys ok, duplicate, entry_id, entry_no, posting_date, note in the contract and the output shape; error-tests row, evidence-areas entry, measured round-trips line (11 trips on a fresh shop, noted as cold) and FIELDS rows present. Money classification: in money_reviewed_not (client_ref made on the server from shop, pay day, period and every person's minor figures replays the same entry, proven by the pay-run realstack case PR-03), the same pattern as POST /api/books-actions; cb-accounting confirmation of that scope line is still to come and is named here, not assumed. 13 machine columns true on the head register after the generated cases were rerun in a scratch pass (2401 passed, 0 failed). Not reviewed: payroll business rules (people), the journal the pay_run door posts (accounting). ; RE-SIGN 2026-12-24 PR#2096 head b366086e8 (cb-api lane apisign-2096-1223, independent, not the builder): hash moved 44e87824e3205069 to 6ef10b43720919bd because routes/people.js now mounts the payroll switch as suiteDoor, the one gate wrapped so its own database failure is answered as a problem (an old failure fell to Express and answered HTML in the test world; production server.js already answered a problem). Diff read: same gate, same 409 PAYROLL_SUITE_OFF, same order in the chain (auth, seatGate, noStore, switch, then the route's own steps); no new status, code, key or input; response unchanged. Frozen staff-asks and nothing-found answers (409 PAYROLL_SUITE_OFF) captured from a run on a SIT box (sit-x3, booked and freed) into docs/contracts/api-legacy.json. 13 machine columns true after the generated cases were rerun in a scratch pass (2401 passed, 0 failed). ; RE-SIGN 2026-12-24 PR#2096 head 0e68d5648 (cb-api lane apisign-2096-1223, independent, not the builder): hash moved 6ef10b43720919bd to c0a11bf0a24b2b24 because the contract row now also declares 422 (the closed RUN_BODY answer, already the behaviour: an extra key such as a gross is refused 422, nothing posted); no handler, chain, code or answer change, only the declared set widened (additive). The sweep now answers each declared status in its own scenario: 400 reversed pay period, 404 a person_id that is not an id, 409 switch off, 422 closed schema, 401, 403, 500 (api-error-tests.json written by the sweep on a SIT box; frozen answers recaptured there). 13 machine columns true after the generated cases were rerun in a scratch pass (2401 passed, 0 failed). cb-accounting has confirmed the money_reviewed_not line.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 11,
     "wire": null,
     "screens": []
    },

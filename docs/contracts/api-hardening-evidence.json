@@ -802,6 +802,9 @@
   "POST /api/people/pay-calc": {
    "strict_input": true
   },
+  "POST /api/people/pay-run": {
+   "strict_input": true
+  },
   "POST /api/connectors": {
    "strict_input": true
   },
