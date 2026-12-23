@@ -64,6 +64,8 @@ const HAND_DR = [90135, 751123], HAND_CR = [90135, 155600, 595523];
     const shown = await preview(A.token, ids);
     if (shown.status !== 200) { console.log('SKIP: the pay door is not open on this box (' + said(shown) + ')'); return finish(); }
     const basis = shown.b.basis;
+    const rawCalc = await H.raw('/api/people/pay-calc', A.token, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(runBody(ids)) });
+    console.log('     TRIPS pay-calc (x-db-trips): ' + rawCalc.headers.get('x-db-trips'));
 
     await kase('PR-02', 'HAND CASE 10 posted: one entry, 8,412.58 both sides, dated the pay day, people keyed by employee id', async () => {
       expect(/^[0-9a-f]{32}$/.test(basis), 'preview basis ' + basis);
@@ -101,10 +103,13 @@ const HAND_DR = [90135, 751123], HAND_CR = [90135, 155600, 595523];
       const before = (await entries()).length;
       ok(await j('/api/people/' + ids[1] + '/pay', { method: 'PUT', token: A.token, body: person('hourly', 3000, 'fortnightly', { tax_free_threshold: false, scale: '1' }) }), 'rate change');
       const changed = await post(A.token, ids, basis);
+      const later = await j('/api/people/pay-calc', { method: 'POST', token: A.token, body: runBody(ids, { pay_date: '2026-10-09' }) }); /* the variance, while Kit's rate is 30.00: 76 h x 30.00 = 2,280.00 against the last 2,242.00 */
       const noBasis = await j('/api/people/pay-run', { method: 'POST', token: A.token, body: runBody(ids, PERIOD) });
       const noPeriod = await j('/api/people/pay-run', { method: 'POST', token: A.token, body: runBody(ids, { basis }) });
       ok(await j('/api/people/' + ids[1] + '/pay', { method: 'PUT', token: A.token, body: RUN10[1][1] }), 'rate put back'); /* before any expectation, so a red here cannot leave the rate changed for the cases after */
       expect(changed.status === 409 && changed.b.code === 'PAY_RUN_CHANGED', said(changed));
+      const kitLine = later.b && later.b.lines && later.b.lines[1];
+      expect(kitLine && kitLine.gross_minor === 228000 && kitLine.last && kitLine.last.gross_minor === 224200 && kitLine.last.pay_date === PAY_DATE && kitLine.change && kitLine.change.gross_minor === 3800, 'S04 variance: Kit 2,280.00 against the last 2,242.00 is +38.00: ' + JSON.stringify(kitLine));
       expect([400, 422].includes(noBasis.status) && [400, 422].includes(noPeriod.status), 'missing parts ' + noBasis.status + ' ' + noPeriod.status);
       expect((await entries()).length === before, 'an entry was posted');
     });
@@ -116,6 +121,9 @@ const HAND_DR = [90135, 751123], HAND_CR = [90135, 155600, 595523];
       const day2 = { pay_date: '2026-10-09' }, per2 = { period_from: '2026-09-26', period_to: '2026-10-09' };
       const body2 = (basis2) => Object.assign(runBody(ids, Object.assign({ ...per2, basis: basis2 }, day2)));
       const seen = ok(await j('/api/people/pay-calc', { method: 'POST', token: A.token, body: runBody(ids, day2) }), 'preview 2').b;
+      const lastGross = [326923, 224200, 200000]; /* the S04 variance against the run posted on the pay day: same pay, so no change, and a last for each */
+      expect(seen.lines.every((line, at) => line.last && line.last.pay_date === PAY_DATE && line.last.gross_minor === lastGross[at] && line.change && line.change.gross_minor === 0 && line.change.net_minor === 0), 'variance lines ' + JSON.stringify(seen.lines.map((line) => [line.last, line.change])));
+      expect(shown.b.lines.every((line) => line.last === undefined && line.change === undefined), 'a first run has no last and no change');
       const held = await j('/api/people/pay-run', { method: 'POST', token: acc, body: body2(seen.basis) });
       expect(held.status === 202 && held.b.state === 'waiting_accept', 'held ' + said(held));
       expect((await entries()).length === 1, 'the held run posted an entry');

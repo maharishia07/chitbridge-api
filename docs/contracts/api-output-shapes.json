@@ -56401,6 +56401,48 @@
                 },
                 "split": {},
                 "typed_not_checked": {},
+                "last": {
+                  "type": "object",
+                  "required": [
+                    "pay_date",
+                    "currency",
+                    "gross_minor",
+                    "net_minor"
+                  ],
+                  "properties": {
+                    "pay_date": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "gross_minor": {
+                      "type": "number"
+                    },
+                    "net_minor": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                },
+                "change": {
+                  "type": "object",
+                  "required": [
+                    "gross_minor",
+                    "net_minor"
+                  ],
+                  "properties": {
+                    "gross_minor": {
+                      "type": "number"
+                    },
+                    "net_minor": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                },
                 "refused": {
                   "type": "object",
                   "required": [
