@@ -10,13 +10,13 @@ const schema = require('../lib/schema'), grants = require('../lib/books-grant'),
 let pass = 0, fail = 0;
 const ok = (n, c) => { if (c) { pass++; console.log('   ok   ' + n); } else { fail++; console.log('   FAIL ' + n); } };
 (async () => {
-  let sql = '', asked = 0;
+  let sql = '', asked = 0; const all = [];
   const at = new Date('2026-10-20T01:00:00Z');
-  const db = { query: async (text) => { sql = text; asked++; return { rows: [{ at, by: 'p1', row_id: '2026-27/3', firm: 'f1', display_name: 'Coolabah Advisers' }] }; } };
+  const db = { query: async (text) => { sql = text; all.push(text); asked++; return { rows: [{ at, by: 'p1', row_id: '2026-27/3', firm: 'f1', display_name: 'Coolabah Advisers' }] }; } };
   const trail = [{ at, by: 'p1', by_name: 'Priya Shah', row_id: '2026-27/3', old: 'open', new: 'soft_locked' }, { at: new Date('2026-10-21T01:00:00Z'), by: 'o1', by_name: 'Owner', row_id: '2026-27/3', old: 'soft_locked', new: 'open' }];
   schema.hasColumn = async () => true;
   const rows = await grants.withFirms(db, 'shop-1', trail);
-  ok('the firm comes from the grant the change was made under, keyed on THIS shop', /g\.grantor_entity = l\.entity_id/.test(sql) && rows[0].by_firm === 'Coolabah Advisers' && rows[1].by_firm === null);
+  ok('the firm comes from the grant the change was made under, keyed on THIS shop', all.some((q) => /g\.grantor_entity = l\.entity_id/.test(q)) && rows[0].by_firm === 'Coolabah Advisers' && rows[1].by_firm === null);
   schema.hasColumn = async () => false;
   asked = 0;
   const same = await grants.withFirms(db, 'shop-1', trail);
