@@ -13,7 +13,7 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const { problem } = require('../lib/problem');
 const { refusalOf } = require('../lib/books-contract');
-const { noKey, ownerOrAccountant, on, checked, ctx } = require('./books').gates;
+const { noKey, ownerOrAccountant, on, checked, ctx, refuse } = require('./books').gates;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -24,7 +24,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 router.post('/tax-invoice/confirm', auth, noKey, ownerOrAccountant, on, ...checked('POST /tax-invoice/confirm'), async (req, res) => {
   try {
     const out = await require('../lib/books-tax-invoice-mark').confirmFor(req, ctx(req), req.body || {});
-    if (out.refused) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: out.refused, legacy: { error: 'Not found', message: out.refused } });
+    if (out.refused) return refuse(req, res, 404, 'NOT_FOUND', out.refused, out.refused); /* the books' one refusal: a body that names no row is a Problem, nothing marked */
     res.json(out);
   } catch (err) {
     problem(req, res, refusalOf(err, req));
