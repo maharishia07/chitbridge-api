@@ -56537,6 +56537,141 @@
           "basis": "00000000000000000000000000000000"
         }
       }
+    },
+    "GET /api/people/payroll/ytd": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "available",
+          "year",
+          "people",
+          "totals"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "year": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "employee_id",
+                "name",
+                "currency",
+                "lines",
+                "gross_minor",
+                "withheld_minor",
+                "super_minor",
+                "net_minor"
+              ],
+              "properties": {
+                "employee_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "lines": {
+                  "type": "integer"
+                },
+                "gross_minor": {
+                  "type": "integer"
+                },
+                "withheld_minor": {
+                  "type": "integer"
+                },
+                "super_minor": {
+                  "type": "integer"
+                },
+                "net_minor": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "totals": {
+            "type": "object",
+            "required": [
+              "by_currency"
+            ],
+            "properties": {
+              "by_currency": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "currency",
+                    "n",
+                    "gross_minor",
+                    "withheld_minor",
+                    "super_minor",
+                    "net_minor"
+                  ],
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "gross_minor": {
+                      "type": "integer"
+                    },
+                    "withheld_minor": {
+                      "type": "integer"
+                    },
+                    "super_minor": {
+                      "type": "integer"
+                    },
+                    "net_minor": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/payroll/ytd?as_at=2026-12-23"
+      }
     }
   },
   "listed": {

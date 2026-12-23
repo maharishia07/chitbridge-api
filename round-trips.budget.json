@@ -6153,6 +6153,16 @@
       "basis": "measured on sit-x3 2026-12-23 (throwaway Postgres, real api, CB_TRIPS=1, X-DB-Trips) on the first post of a run in a fresh shop: the reads of the preview, the books gate and the one event writer",
       "shape": "constant in the people sent: the same people read as the preview (one trip), then one event write"
     },
+    "GET /api/people/payroll/ytd": {
+      "file": "people.js",
+      "trips": 3,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "measured on sit-x3 2026-12-23 (throwaway Postgres, real api, CB_TRIPS=1, X-DB-Trips) on a read in a shop with five people: the shop setting, the pay-line table check and the one statement over pay_run_line",
+      "shape": "constant in the people: one grouped statement, the per-person log lines are not trips"
+    },
     "GET /api/people/attendance/week": {
       "file": "people-attendance.js",
       "trips": 2,

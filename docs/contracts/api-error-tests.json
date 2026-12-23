@@ -3810,6 +3810,13 @@
   500,
   503
  ],
+ "GET /api/people/payroll/ytd": [
+  400,
+  401,
+  403,
+  409,
+  500
+ ],
  "POST /api/pricing/price": [
   400,
   401,
