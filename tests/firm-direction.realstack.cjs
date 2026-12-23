@@ -20,7 +20,7 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || 'firm_direction_test_secret_a
 const path = require('path');
 const API = path.join(__dirname, '..');
 const net = require(path.join(API, 'src', 'services', 'network'));
-const { query } = require(path.join(API, 'db'));
+const { query, withEntity } = require(path.join(API, 'db'));
 const asks = require(path.join(API, 'lib', 'connect-asks.js'));
 const grants = require(path.join(API, 'lib', 'books-grant.js'));
 
@@ -34,7 +34,7 @@ async function business(tag, { firm = false } = {}) {
     `INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id, catalogue_visibility) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3, 'network') RETURNING identity_id`,
     [bridgeId, 'FIRMDIR ' + tag + ' ' + RUN, bridgeId.toLowerCase()]);
   made.push(identity.identity_id);
-  if (firm) await query(`INSERT INTO entity_governance (entity_id, constitution_key, installation_key, setup_source) VALUES ($1, 'practice', 'platform-0', '{}'::jsonb)`, [identity.identity_id]);
+  if (firm) await withEntity(identity.identity_id, (handle) => handle.query(`INSERT INTO entity_governance (entity_id, constitution_key, installation_key, setup_source) VALUES ($1, 'practice', 'platform-0', '{}'::jsonb)`, [identity.identity_id]));
   return { tag, bridgeId, id: identity.identity_id, node: await net.nodeOf(identity.identity_id, { ensure: true }) };
 }
 const edgesOf = async (a, b) => (await query(`SELECT id, parent_id, child_id, requested_by, state FROM cb_edge WHERE type = 'agency' AND ((parent_id = $1 AND child_id = $2) OR (parent_id = $2 AND child_id = $1)) AND state IN ('requested','active','suspended')`, [a.node.id, b.node.id])).rows;
@@ -67,7 +67,7 @@ async function cleanup() {
   const nodes = (await query(`SELECT id FROM cb_entity WHERE bridge_id LIKE $1`, ['CB' + RUN + '%'])).rows.map((r) => r.id);
   await query(`DELETE FROM books_access_grant WHERE grantor_entity = ANY($1::uuid[]) OR grantee_entity = ANY($1::uuid[])`, [made]).catch(() => {});
   await query(`DELETE FROM cb_edge WHERE parent_id = ANY($1::uuid[]) OR child_id = ANY($1::uuid[])`, [nodes]);
-  await query(`DELETE FROM entity_governance WHERE entity_id = ANY($1::uuid[])`, [made]).catch(() => {});
+  for (const id of made) await withEntity(id, (handle) => handle.query(`DELETE FROM entity_governance WHERE entity_id = $1`, [id])).catch((e) => console.log('  note  governance row stays: ' + e.message));
   await query(`DELETE FROM cb_entity WHERE id = ANY($1::uuid[])`, [nodes]);
   await query(`DELETE FROM identities WHERE identity_id = ANY($1::uuid[])`, [made]);
 }
