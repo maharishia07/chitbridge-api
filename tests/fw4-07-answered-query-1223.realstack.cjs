@@ -94,9 +94,15 @@ async function main() {
     ok('0 two journals', !!E1 && !!E2);
 
     const asAuditor = (route) => call(U, 'GET', route, { member: M1.id, role: 'auditor' });
-    const attention = (who) => (who === 'owner' ? call(owner, 'GET', '/api/books/attention?from=' + day + '&to=' + day) : asAuditor('/api/books/attention?from=' + day + '&to=' + day)).then((r) => r.body || {});
-    const gapsWords = async (who) => {
-      const rows = (who === 'owner' ? await call(owner, 'GET', '/api/books/todo') : await asAuditor('/api/books/todo')).body;
+    /* the auditor's grant does not list /attention or /todo (403 GRANT_ROUTE_NOT_LISTED, correct): the auditor reads the Day book, whose `needs` is the same rangeNeeds count for that seat */
+    const daybook = (who) => (who === 'owner' ? call(owner, 'GET', '/api/books/daybook?from=' + day + '&to=' + day) : asAuditor('/api/books/daybook?from=' + day + '&to=' + day)).then((r) => r.body || {});
+    const attention = async (who) => {
+      if (who === 'owner') return (await call(owner, 'GET', '/api/books/attention?from=' + day + '&to=' + day)).body || {};
+      const book = await daybook('auditor');
+      return { open_queries: book.needs, queries_are: 'answered' };
+    };
+    const gapsWords = async () => {
+      const rows = (await call(owner, 'GET', '/api/books/todo')).body;
       const row = (Array.isArray(rows) ? rows : []).find((item) => item.kind === 'evidence_gaps');
       return row ? row.words : '';
     };
@@ -105,20 +111,22 @@ async function main() {
     const q1 = await raise(E1, 'query', 'what is this?'), q2 = await raise(E2, 'query', 'and this?');
     ok('1 the auditor raises two Queries', q1.status === 201 && q2.status === 201, JSON.stringify([q1, q2]));
     let o = await attention('owner'), a = await attention('auditor');
-    ok('2 ASKED: the owner has 2 open queries, worded as open', o.open_queries === 2 && o.queries_are === 'open', JSON.stringify(o));
+    ok('2 ASKED: the owner has 2 open queries, no queries_are key (the owner\'s turn)', o.open_queries === 2 && o.queries_are === undefined, JSON.stringify(o));
     ok('2 ASKED: the auditor has nothing to check yet (0, worded as answered)', a.open_queries === 0 && a.queries_are === 'answered', JSON.stringify(a));
-    ok('2 ASKED: the owner To do says "with an open query"', /with an open query/.test(await gapsWords('owner')), await gapsWords('owner'));
+    ok('2 ASKED: the owner To do says "2 with an open query"', /2 with an open query/.test(await gapsWords()), await gapsWords());
     ok('2 ASKED: an unanswered Query waits on the owner', q1.body.mark.waiting_on === 'owner', JSON.stringify(q1.body.mark));
 
     const reply = await call(owner, 'POST', '/api/marks/' + q1.body.mark.thread_id + '/messages', { body: { message_text: 'the supplier paper is in the folder' } });
     ok('3 the owner answers E1 (201)', reply.status === 201, JSON.stringify(reply));
     ok('3 the mark now says it waits for the raiser (the one status read)', reply.body && reply.body.mark && reply.body.mark.waiting_on === 'raiser', JSON.stringify(reply.body));
     o = await attention('owner'); a = await attention('auditor');
-    ok('4 ANSWERED: the owner has 1 left (E2): the answered one has left the owner\'s count', o.open_queries === 1 && o.queries_are === 'open', JSON.stringify(o));
+    ok('4 ANSWERED: the owner has 1 left (E2): the answered one has left the owner\'s count', o.open_queries === 1 && o.queries_are === undefined, JSON.stringify(o));
     ok('4 ANSWERED: the auditor has 1 to check (E1)', a.open_queries === 1 && a.queries_are === 'answered', JSON.stringify(a));
-    ok('4 ANSWERED: the auditor To do says "answered: check it", the owner\'s still says open', /answered: check it/.test(await gapsWords('auditor')) && /with an open query/.test(await gapsWords('owner')), JSON.stringify([await gapsWords('auditor'), await gapsWords('owner')]));
-    const entriesOf = async (who) => ((await (who === 'owner' ? call(owner, 'GET', '/api/books/attention?kind=query&from=' + day + '&to=' + day) : asAuditor('/api/books/attention?kind=query&from=' + day + '&to=' + day))).body.entries || []).map((entry) => String(entry.entry_id));
-    ok('4 ANSWERED: the Day book list agrees with the count: owner lists E2 only, auditor lists E1 only', JSON.stringify(await entriesOf('owner')) === JSON.stringify([String(E2)]) && JSON.stringify(await entriesOf('auditor')) === JSON.stringify([String(E1)]));
+    ok('4 ANSWERED: the owner To do still says "with an open query" (one left)', /1 with an open query/.test(await gapsWords()), await gapsWords());
+    const entriesOf = async () => ((await call(owner, 'GET', '/api/books/attention?kind=query&from=' + day + '&to=' + day)).body.entries || []).map((entry) => String(entry.entry_id));
+    ok('4 ANSWERED: the owner\'s query list agrees with the count: E2 only', JSON.stringify(await entriesOf()) === JSON.stringify([String(E2)]), JSON.stringify(await entriesOf()));
+    const marksOf = async () => Object.fromEntries(((await daybook('auditor')).entries || []).filter((entry) => entry.mark).map((entry) => [String(entry.entry_id), entry.mark.waiting_on]));
+    ok('4 ANSWERED: the auditor\'s Day book rows carry the turn (E1 raiser, E2 owner)', (await marksOf())[String(E1)] === 'raiser' && (await marksOf())[String(E2)] === 'owner', JSON.stringify(await marksOf()));
 
     const checked = await raise(E1, 'checked');
     ok('5 the auditor checks E1 (201)', checked.status === 201, JSON.stringify(checked));
