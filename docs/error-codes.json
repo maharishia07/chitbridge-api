@@ -6230,6 +6230,18 @@
    "raised_by": []
   },
   {
+   "code": "COUNTRY_BASIS_NOT_BUILT",
+   "status": "400",
+   "title": "Tax basis not supported yet",
+   "shopkeeper": "That way of reporting the tax is allowed by the tax office but is not built here yet, so nothing was saved and no return will be worked on a different basis.",
+   "hint": "Choose the basis marked as available, or ask your accountant.",
+   "owner_area": "country-setup",
+   "since": "2026-12-23",
+   "raised_by": [
+    "PUT /api/governance/country-setup"
+   ]
+  },
+  {
    "code": "COUNTRY_CHANGE_IS_NEW_ENTITY",
    "status": "409",
    "title": "Country and money are fixed",
