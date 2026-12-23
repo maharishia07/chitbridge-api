@@ -106,9 +106,9 @@ const CALC_PAY = { person_id: PAY_PERSON, pay_basis: 'salary', rate_minor: '8500
 const rowsOf = (rows) => ({ rows, rowCount: rows.length });
 const calcRows = (world) => (sql) =>
   /information_schema\.tables/.test(sql) ? PAY_TABLES
-    : /policy_flags/.test(sql) ? rowsOf([{ policy_flags: world.flags || {} }])
+    : /FROM identities WHERE identity_id/.test(sql) ? rowsOf([{ country: 'AU', currency_code: 'AUD', gstn: null, timezone: 'Australia/Sydney', policy_flags: world.flags || {} }]) /* the country gate's read (it also carries the flags) */
+  : /policy_flags/.test(sql) ? rowsOf([{ policy_flags: world.flags || {} }])
       : /FROM books_setting/.test(sql) ? rowsOf(world.books === false ? [] : [CALC_BOOKS])
-        : /FROM identities WHERE identity_id/.test(sql) ? rowsOf([{ country: 'AU', currency_code: 'AUD', timezone: 'Australia/Sydney' }]) /* the books gate asks the shop's own country and money first */
         : /JOIN identities i/.test(sql) ? rowsOf(world.people === false ? [] : [{ identity_id: PAY_PERSON }])
           : /FROM employee_pay/.test(sql) ? rowsOf(world.pay === false ? [] : [CALC_PAY])
             : null;
