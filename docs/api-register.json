@@ -2,18 +2,18 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 736,
+  "routes": 737,
   "no_does": 3,
   "not_started": 0,
   "partial": 0,
-  "meets": 736,
+  "meets": 737,
   "columns": {
    "strict_input": {
-    "applies": 382,
+    "applies": 383,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 736,
+    "applies": 737,
     "failing": 0
    },
    "foreign_id_404": {
@@ -29,7 +29,7 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 736,
+    "applies": 737,
     "failing": 0
    }
   },
@@ -43,32 +43,32 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 736,
-    "failing": 541
+    "applies": 737,
+    "failing": 542
    },
    "role_matrix": {
-    "applies": 736,
-    "failing": 671
+    "applies": 737,
+    "failing": 672
    },
    "junk_fuzz": {
-    "applies": 736,
-    "failing": 95
+    "applies": 737,
+    "failing": 96
    },
    "resource_cap": {
-    "applies": 736,
+    "applies": 737,
     "failing": 0
    },
    "audit_logged": {
-    "applies": 430,
-    "failing": 372
+    "applies": 431,
+    "failing": 373
    },
    "stale_write_refused": {
     "applies": 67,
     "failing": 66
    },
    "documented_example": {
-    "applies": 736,
-    "failing": 734
+    "applies": 737,
+    "failing": 735
    },
    "paged_read": {
     "applies": 83,
@@ -57590,6 +57590,139 @@
     "screens": [
      "accounts-shell.js 1/2"
     ]
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/books/tax-invoice/confirm",
+   "method": "POST",
+   "path": "/api/books/tax-invoice/confirm",
+   "owner_area": "books-tax-invoice",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books-tax-invoice.js",
+   "line": 24,
+   "hash": "499621c886c927ce",
+   "does": "A list of entries (or a date range) in -> we keep the word that the tax invoice is held for those still flagged -> how many were confirmed.",
+   "errors": {
+    "count": 1,
+    "statuses": [
+     400,
+     401,
+     403,
+     404,
+     409,
+     422,
+     500
+    ],
+    "codes": [
+     "SIGN_IN_FOR_LEDGER"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    404,
+    409,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "create"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-2076) 2026-12-23 PR#2076 head e135e560d: 13 of 13 machine columns on the CI register; error_tests 400/401/403/404/409/422/500 from real scenes; output_allowlist from two real 200 scenes; money_reviewed_not agreed (records a word, posts no journal); 14 payment-family golden SQL digests moved by the attempt-N counter only",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 10,
+    "wire": 10,
+    "screens": []
    },
    "measured": {
     "server_ms_p50": null,

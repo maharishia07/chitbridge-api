@@ -2690,6 +2690,14 @@
     422
    ]
   },
+  "POST /api/books/tax-invoice/confirm": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "POST /api/books/terms": {
    "cases": 2,
    "failed": 0,

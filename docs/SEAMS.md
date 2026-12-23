@@ -13,14 +13,14 @@ of file each thing is; this says what already does the job.
 | 277 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 264 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 246 | `words` | `variant.browser.js` |  |
+| 210 | `answer` | `availability.js` | from March; then nearest. |
 | 209 | `item` | `bank-band.js` |  |
-| 209 | `answer` | `availability.js` | from March; then nearest. |
 | 186 | `money` | `bill-privacy.js` | the api's line money: |
 | 177 | `withEntity` | `books-hooks.js` |  |
 | 168 | `list` | `cap-flag.js` |  |
 | 165 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 164 | `entry` | `books-store.js` |  |
-| 161 | `problem` | `problem.js` | problem(req, res, spec) — |
+| 162 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 152 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 145 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 142 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
@@ -57,7 +57,7 @@ of file each thing is; this says what already does the job.
 | 88 | `facts` | `bill-steps.js` | MY state_log — |
 | 88 | `failed` | `service.js` | what every catch answers: |
 | 88 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
-| 86 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
+| 87 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 85 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 83 | `record` | `access-events.js` | write one access-event row for a change (before/after per field), inside a savepoint when the caller hands in  |
 | 83 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
@@ -65,8 +65,8 @@ of file each thing is; this says what already does the job.
 | 80 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 80 | `money` | `cart.js` |  |
 | 80 | `name` | `role-names.js` | the one word for the role |
+| 80 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 80 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
-| 79 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 78 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 78 | `shape` | `books-practice.js` | a client's practice row: |
 | 77 | `lines` | `cart.js` |  |
@@ -77,8 +77,8 @@ of file each thing is; this says what already does the job.
 | 74 | `write` | `bank-rules.js` | write: |
 | 74 | `view` | `books-payables.js` | group: |
 | 73 | `statement` | `books-practice.js` | SPECBAL G2: |
+| 73 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 72 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
-| 72 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 69 | `shell` | `know-your-business-page.js` | draws the tab strip and the area under it, and puts the keyboard focus back on the tab that had it |
 | 69 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 69 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
@@ -91,9 +91,9 @@ of file each thing is; this says what already does the job.
 | 62 | `closeModal` | `app.html` |  |
 | 62 | `state` | `bank-waiting.js` |  |
 | 62 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
+| 62 | `entries` | `books-store.js` |  |
 | 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 61 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
-| 61 | `entries` | `books-store.js` |  |
 | 60 | `sentence` | `one-person.js` |  |
 | 60 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 59 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
