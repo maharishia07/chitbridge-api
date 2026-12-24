@@ -1,0 +1,127 @@
+{
+  "_doc": "see docs/one-reader/books_access_grant.json for the rule: one owning module, dated waivers (file + count, may only go down), tests/one-reader-tables.test.cjs. Added 24 Dec 2026 (lane chequerev-1224, the owner in the MIS walk: no two logics for the same item).",
+  "table": "party_item",
+  "owner": "lib/books-store.js",
+  "owner_files": [
+    "lib/books-store-movedin.js",
+    "lib/books-store-parties.js",
+    "lib/books-allocation-sql.js"
+  ],
+  "decision": "party_item is the party list of the books: what each customer owes and each supplier is owed, bill by bill. It is WRITTEN only by books-store putItems under lib/books.js (the one journal writer; a reversal writes new rows, never an UPDATE) and its balances are answered by ONE calculation: the receivables engine (CBReceivables.outstanding / netOpen / dues) over the rows books-store hands out (partyItems, items, lib/books-side-items), totalled in lib/books-dues.js. A NEW SQL statement on this table outside the store fails the build: a second SUM(amount_minor) is how two screens come to show two figures for one customer (demo5 finding 2: the ledger owed 176.00, Collections 99.00). The files below read it today and are waived by count; each count may only go down. The ledger side of the same figure is guarded by docs/one-figure/dues-control.json (accountNet). RLS: rls_entity, FORCE ROW LEVEL SECURITY (db/rls-baseline.json).",
+  "rls": "tenant",
+  "state_patterns": [],
+  "waivers": [
+    {
+      "file": "lib/books-dues.js",
+      "count": 1,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "receivableBills: the counter snapshot per-customer balance, a SQL SUM proven equal to the engine per party by tests/one-figure-dues.test.cjs; to move behind books-side-items"
+    },
+    {
+      "file": "lib/books-open-items.js",
+      "count": 4,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "the open-documents filter (which documents are still live) that books-side-items hands to the engine; it picks rows, it shows no figure"
+    },
+    {
+      "file": "lib/bill-owed.js",
+      "count": 2,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "unpaid bills per bill: an existence probe and the rows of the bills asked for, netted by the engine (owedRowsOfItems)"
+    },
+    {
+      "file": "lib/bill-privacy.js",
+      "count": 2,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "what is still open on ONE bill, for the other party view of it: a per-bill SUM, second calculation, to fold into bill-owed"
+    },
+    {
+      "file": "lib/bill-steps.js",
+      "count": 1,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "the paid step of one chit: a per-bill SUM with the payment joined, second calculation, to fold into bill-owed.settledOf"
+    },
+    {
+      "file": "lib/bank-statement-undo.js",
+      "count": 2,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "which entries of a statement file have allocations made from other entries (a refusal before undo); links only, no amount read"
+    },
+    {
+      "file": "lib/books-cash-docs.js",
+      "count": 7,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "the cash-basis return documents: bills, their receipts and reversals by date; rows and links, no balance of a party"
+    },
+    {
+      "file": "lib/books-reversed-linked.js",
+      "count": 5,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "receipts reversed after their period was lodged (rule u): links between a receipt, its allocations and bills; no balance of a party"
+    },
+    {
+      "file": "lib/books-unmatched-receipts.js",
+      "count": 2,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "receipts not yet matched to a bill, for the bank page question; document rows and their entry ids, no balance of a party"
+    },
+    {
+      "file": "lib/crm-bills.js",
+      "count": 1,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "CRM record: the count and last day of on-account documents of one party; a count, never an amount owed (the amount comes from books-dues partyDues)"
+    },
+    {
+      "file": "lib/customer-groups.js",
+      "count": 2,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "marketing segments: whether a sale entry was on credit and the high-value segment; not a figure of what is owed"
+    },
+    {
+      "file": "lib/move-in-assumed-links.js",
+      "count": 6,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "move-in: which links between moved-in receipts and bills were assumed, and the latest recorded day; stamps and dates, no balance"
+    },
+    {
+      "file": "lib/move-in-pay-links.js",
+      "count": 1,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "move-in: the day of each moved-in document, to link payments to bills; dates only, no balance of a party"
+    },
+    {
+      "file": "lib/offrail-itc.js",
+      "count": 1,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "the document ref of an off-rail purchase entry for the input tax list; a ref lookup, no amount read from the party list"
+    },
+    {
+      "file": "routes/till.js",
+      "count": 1,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "a to_regclass probe (is the books table there yet) before the counter snapshot calls books-dues; no row is read here"
+    },
+    {
+      "file": "scripts/books-breaks.cjs",
+      "count": 6,
+      "kind": "read",
+      "date": "2026-12-24",
+      "why": "the break-test script: strings it plants into the migration and RLS files to prove the guards fail; it runs no SQL on the table"
+    }
+  ]
+}
