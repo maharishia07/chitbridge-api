@@ -49,9 +49,9 @@ of file each thing is; this says what already does the job.
 | 96 | `named` | `bank-rec-log.js` | W15-71: |
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
-| 94 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 94 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
-| 92 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
+| 93 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
+| 93 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 91 | `body` | `books-acting.js` | a write's body: |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 89 | `facts` | `bill-steps.js` | MY state_log — |
@@ -70,14 +70,14 @@ of file each thing is; this says what already does the job.
 | 80 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 80 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 79 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
+| 79 | `note` | `dbwatch.js` |  |
 | 78 | `shape` | `books-practice.js` | a client's practice row: |
-| 78 | `note` | `dbwatch.js` |  |
 | 76 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
+| 75 | `write` | `bank-rules.js` | write: |
 | 75 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
-| 74 | `write` | `bank-rules.js` | write: |
 | 74 | `view` | `books-payables.js` | group: |
-| 74 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 73 | `statement` | `books-practice.js` | SPECBAL G2: |
+| 73 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 72 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 70 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 69 | `shell` | `know-your-business-page.js` | draws the tab strip and the area under it, and puts the keyboard focus back on the tab that had it |
@@ -120,9 +120,9 @@ of file each thing is; this says what already does the job.
 | 52 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 51 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 51 | `shown` | `country-compare.js` | one side's value for the line: |
+| 51 | `guard` | `amend.js` | would disturb what has gone out. |
 | 50 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 50 | `says` | `adopt.js` |  |
-| 50 | `guard` | `amend.js` | would disturb what has gone out. |
 | 50 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 49 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 49 | `held` | `books-grant-api.js` |  |
