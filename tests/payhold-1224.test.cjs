@@ -1,3 +1,4 @@
+// @guard
 /**
  * payhold-1224.test.cjs — MONEY A DISPUTE HOLDS IS NEVER OFFERED AS AN ADVANCE WITHOUT A QUESTION (rehearse2-1224 P1; the owner, 24 Dec 2026: "a dispute holds the bill from payment").
  * Hand figures (the sit-x5 Harbourline Cafe case, demo5 seed rb24; AU shop, AUD):
@@ -17,7 +18,6 @@
  * Red first: on develop before this change (books.openFor read open_minor, no books-pay-held) H1 to H5 fail: no held key, and 880.00 against a held bill raised no warning.
  * OWNS      the proof of the held part of a pay proposal and its question · CALLED BY scripts/guards.cjs (the @guard marker) · CARD 16-finance/README
  */
-// @guard
 'use strict';
 const path = require('path');
 const H = require('./support/books-harness.cjs');
