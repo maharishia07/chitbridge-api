@@ -6725,20 +6725,7 @@
    },
    "owner_area": "books",
    "since": "2026-12-23",
-   "raised_by": [
-    "PATCH /api/books/recurring/:id",
-    "POST /api/books-actions",
-    "POST /api/books-actions/:id/accept",
-    "POST /api/books/check",
-    "POST /api/books/entries",
-    "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events",
-    "POST /api/books/events/batch",
-    "POST /api/books/preview",
-    "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post",
-    "POST /api/people/pay-run"
-   ]
+   "raised_by": []
   },
   {
    "code": "CREDIT_NOTE_NEEDS_BILL",
@@ -13633,12 +13620,21 @@
    "title": "Note number not allowed",
    "shopkeeper": "The note number would not fit this country’s rule for a document number, so no note was issued. Tell us; the note prefix needs a change.",
    "hint": "Tell us; we change the note prefix.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
    "owner_area": "accounting",
    "since": "2026-11-08",
    "raised_by": [
+    "POST /api/books/check",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/recurring/:id/post",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/ctp/deliver"
+    "POST /api/ctp/deliver",
+    "POST /api/people/pay-run"
    ]
   },
   {
