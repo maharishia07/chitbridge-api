@@ -23,3 +23,17 @@ Decision: PM/ATHI-DECISIONS.md line 2196 (docs master 63805c613). Read at api de
 **(e) VERDICT: BUILD WITH CHANGES** · engines: redemption input on offers.evaluate, after offers, via allocateCart · till: rwEncash sets the redemption and re-prices, no Points tender; old readers of 'Points' stay for old bills · api books: no posting change, a test that pins sale = net and GST on net, and a truthful sentence with a code for old parked bills · no setting · titled [after-sunday].
 
 Hand figure (through tax.determine, AU, inclusive): 22.00 with 5.00 of points → gross 22.00 · discount 5.00 · total 17.00 · taxable 15.45 · GST 1.55. Today (tender): total 22.00 · taxable 20.00 · GST 2.00, and the bill parks.
+
+## cb-critic on this plan (24 Dec, before code): CHANGE, 10 points, all taken
+None of section (a) was false; one gap: a SECOND parking site, lib/books-hooks.js:1128 (the buyer's copy of a counter bill).
+1. Engine: the redemption goes through foldAdjustment_ (cap, `capped`, skipped words), and evaluate() without the input is byte-identical on a basket differential.
+2. Till: price() must call evaluate when there is a redemption and no offer (till.html:18419 calls it only when the shop has offers).
+3. Fail closed: encash only when the engine's answer carries the redemption adjustment (an older engine script would drop it while /reward still spends).
+4. One recorded slot for the redemption on the chit (points + worth, FIELDS row); settle reads the spend from the SERVER's bill; reprint and return read the same slot.
+5. One cap, in the engine (the inverse of moneyFor in CBRewards; rwPointsFor points at it); re-derived on every price(); capped points fall with the discount; cap on net after offers; an undo.
+6. Parked and draft bills saved before the change: strip a restored Points part and say so.
+7. More hand figures: 11.00 at 10% + 11.00 GST-free with 5.00 points → taxable 16.23, GST 0.77 · whole bill 22.00 of points → total 0, GST 0 (prove finish, walk-in day and day close on SIT) · AU 22.03 with 5.00 → cash 17.05, round-off +0.02.
+8. FOR ATHI: a return of a bill with redeemed points gives the points back pro rata (recommended, rewards.pointsShare) or forfeits them. Not built before his answer.
+9. Old bills with a Points tender: parked is a holding state; ONE helper and a code for both sites (1128, 1211); the sentence says money paid, points used, that the tax invoice charged GST on the full price and is unchanged, nothing to do at the till, the accountant books it by hand. FOR ATHI: a read-only census of such bills, and whether he names a posting.
+10. The old-rule texts and tests change in the same PRs (till.html:19404, lib/points.js:32, tests/books-hooks.test.cjs:29,52, tests/points.test.js) and every reader of the new adjustment kind is named.
+Freeze: after Sunday (evaluate() and price() sit on every bill of the demo path). Web #1482 lands first; this lane restacks.
