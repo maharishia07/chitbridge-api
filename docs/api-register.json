@@ -6470,10 +6470,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
+     "default": 200,
      "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "unasked": "bounded",
+     "via": "proven behind a lib: practice cuts the firm client list to one page: firstPage (PAGE_MAX, bounds.LIMIT_MAX 200) when nothing is asked, 200 at most; total and has_more ride on the answer, and the band stays the whole set's"
     }
    },
    "human": {
