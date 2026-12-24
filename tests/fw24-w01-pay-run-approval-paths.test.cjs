@@ -5,7 +5,9 @@
  * tests/fw24-w01-pay-run-approval-paths.test.cjs — FW24-W01 (P1, 24 Dec 2026): the owner's approval of pay runs cannot be passed by the spelling of a field, by the batch door, or by a new posting path.
  * OWNS      every spelling the events door takes (kind · event string · event.kind · event.type · padded) is ONE answer of the one predicate and is held (202, nothing posted) at the single door ·
  *           the batch door holds a batch that carries a pay run in any spelling (409 BOOKS_BATCH_HELD, 0 written) and lets a batch without one through · a held pay run is stored in the one spelling ·
- *           THE PATH GUARD: every file that reaches the event writer (lib/books-manual post / eventOf, lib/books-events-batch postEventsBatch) is in PATHS with the gate it stands behind; a new caller is red until it is listed with its gate.
+ *           THE PATH GUARD: every file that reaches the event writer (lib/books-manual post / eventOf, lib/books-events-batch postEventsBatch) is in PATHS with the gate it stands behind and HOW MANY times it reaches it; a new caller, or a second call in a listed file, is red until it is listed with its gate.
+ * RESIDUAL  the path guard is DETECTIVE (a source read), not preventive. It does not see: a handle taken apart later (const { post } = M · M['post']), a caller outside lib/ and routes/ or in a sub-folder, or a writer built from the exported BUILD plus books-event-guard.posted.
+ *           Those need a reviewer; the gate itself (one reader, one rule) does not depend on this guard.
  * CALLED BY scripts/guards.cjs (marked) · CI
  * No database: the real gate and the real batch capability; the setting, the queue writer and the event writer are swapped.
  * CARD      17-people-employees-hr-and-payroll/payroll-wage-advances-payslip-pay
@@ -60,20 +62,24 @@ const read = (rel) => fs.readFileSync(path.join(HERE, rel), 'utf8');
 const routesOf = (src) => src.split(/\n(?=router\.(?:get|post|put|patch|delete)\()/);
 
 /* ── THE PATH GUARD: who reaches the event writer, and the gate each stands behind ───────────────────────────────── */
-const WRITER = /require\(['"][^'"]*\/books-manual['"]\)/;
+const MANUAL = "require\\(['\"][^'\"]*\\/books-manual(?:\\.js)?['\"]\\)";
+const WRITER = new RegExp(MANUAL);
 /** the names a file gives the writer module (const X = require(...), const X = () => require(...)) */
 function handlesOf(src) {
-  const names = [], find = /(?:const|let|var|,)\s*(\w+)\s*=\s*(?:\(\)\s*=>\s*)?require\(['"][^'"]*\/books-manual['"]\)/g;
+  const names = [], find = new RegExp('(?:const|let|var|,)\\s*(\\w+)\\s*=\\s*(?:\\(\\)\\s*=>\\s*)?' + MANUAL, 'g');
   for (let hit = find.exec(src); hit; hit = find.exec(src)) names.push(hit[1]);
   return names;
 }
-/** does this source call `fn` of the writer module: directly on the require, through a named handle, or destructured */
-function reaches(src, fn) {
-  if (!WRITER.test(src)) return false;
-  if (new RegExp("require\\(['\"][^'\"]*\\/books-manual['\"]\\)\\s*\\.\\s*" + fn + '\\b').test(src)) return true;
-  if (new RegExp('\\{[^}]*\\b' + fn + '\\b[^}]*\\}\\s*=\\s*require\\([\'"][^\'"]*\\/books-manual[\'"]\\)').test(src)) return true;
-  return handlesOf(src).some((name) => new RegExp('\\b' + name + '\\s*(?:\\(\\))?\\s*\\.\\s*' + fn + '\\b').test(src));
+/** how many times this source reaches `fn` of the writer module: on the require itself, through a named handle, or destructured */
+function reachCount(src, fn) {
+  if (!WRITER.test(src)) return 0;
+  const count = (find) => (src.match(find) || []).length;
+  const direct = count(new RegExp(MANUAL + '\\s*\\.\\s*' + fn + '\\b', 'g')) + count(new RegExp('\\{[^}]*\\b' + fn + '\\b[^}]*\\}\\s*=\\s*' + MANUAL, 'g'));
+  return handlesOf(src).reduce((sum, name) => sum + count(new RegExp('\\b' + name + '\\s*(?:\\(\\))?\\s*\\.\\s*' + fn + '\\b', 'g')), direct);
 }
+const reaches = (src, fn) => reachCount(src, fn) > 0;
+/** every reach of a file: the direct writer, the event builder, and calls of the batch capability (its own file defines it, so its calls are not counted) */
+const reachOf = (rel, src) => ({ post: reachCount(src, 'post'), eventOf: reachCount(src, 'eventOf'), batch: rel === 'lib/books-events-batch.js' ? 0 : (src.match(/\bpostEventsBatch\(/g) || []).length });
 const sourceFiles = () => ['lib', 'routes'].flatMap((dir) => fs.readdirSync(path.join(HERE, dir)).filter((name) => /\.js$/.test(name) && !/\.browser\.js$/.test(name)).map((name) => dir + '/' + name));
 /**
  * PATHS: every file that can put an event in the books, and the proof that the owner-approves predicate (or the owner alone) stands in front of it.
@@ -81,6 +87,7 @@ const sourceFiles = () => ['lib', 'routes'].flatMap((dir) => fs.readdirSync(path
  */
 const PATHS = {
   'routes/books.js': {
+    reach: { post: 1, eventOf: 0, batch: 0 },
     why: 'POST /events: heldGate on the route line · recurring templates: every write route is owner-only',
     proof(src) {
       const posting = routesOf(src).filter((route) => /manualBook\(\)\s*\.\s*post\b/.test(route));
@@ -92,6 +99,7 @@ const PATHS = {
     }
   },
   'routes/people.js': {
+    reach: { post: 1, eventOf: 0, batch: 0 },
     why: 'POST /pay-run: heldGate on the route line (the body is built by the server)',
     proof(src) {
       const posting = routesOf(src).filter((route) => /books-manual'\)\s*\.\s*post\b/.test(route));
@@ -100,6 +108,7 @@ const PATHS = {
     }
   },
   'lib/books-events-batch.js': {
+    reach: { post: 1, eventOf: 0, batch: 0 },
     why: 'the batch capability: ctx.isHeld is asked before the first line is posted; its doors wire isHeld',
     proof(src) {
       const body = src.slice(src.indexOf('async function postEventsBatch('));
@@ -107,6 +116,7 @@ const PATHS = {
     }
   },
   'routes/books-events-batch.js': {
+    reach: { post: 0, eventOf: 0, batch: 1 },
     why: 'POST /events/batch: isHeld is the one predicate over the rows (batchHeld), never the every-entry switch alone',
     proof(src) {
       assert.ok(/isHeld: \(\) => require\('\.\.\/lib\/books-approval'\)\.batchHeld\(req, entity, req\.body && req\.body\.events\)/.test(src), 'isHeld is batchHeld over the rows');
@@ -114,6 +124,7 @@ const PATHS = {
     }
   },
   'lib/books-approval.js': {
+    reach: { post: 0, eventOf: 0, batch: 1 },
     why: 'grantProposeGate: an adviser PROPOSES through the batch (post = proposeOne, the queue), never the writer',
     proof(src) {
       const call = src.slice(src.indexOf('.postEventsBatch('), src.indexOf('.postEventsBatch(') + 400);
@@ -121,10 +132,12 @@ const PATHS = {
     }
   },
   'lib/books-recurring.js': {
+    reach: { post: 1, eventOf: 1, batch: 0 },
     why: 'a template is made, changed and posted by the owner alone (routes/books.js proof above); the sweep posts what the owner set to auto',
     proof(src) { assert.ok(/manualLib\(\)\.post\(entity, settings, eventFor\(template, date\), by\)/.test(src), 'the one post of a due template'); }
   },
   'lib/books-action.js': {
+    reach: { post: 0, eventOf: 1, batch: 0 },
     why: 'the queue itself: it builds the event to show it (eventOf) and posts only on the accept; a pay run in it is stored personal (isPersonal)',
     proof(src) { assert.ok(/personal\.storedBodyOf\('event'/.test(src) && !/require\('\.\/books-manual'\)\s*\.\s*post\b/.test(src), 'the queue never calls the direct writer'); }
   }
@@ -153,6 +166,13 @@ const PATHS = {
       assert.strictEqual(personal.isPersonal('event', stored), true);
     });
   }
+  await t('a reference typed inside event:{} is the held action reference (the writer reads it there too)', async () => {
+    world.flags = { pay_run_owner_approves: 'on' }; world.held = [];
+    const inside = Object.assign({}, FIELDS, { kind: 'pay_run', client_ref: 'pr-inside' });
+    await through(seat(), { event: inside });
+    await through(seat(), { client_ref: 'pr-outer', event: inside });
+    assert.deepStrictEqual(world.held.map((input) => input.client_ref), ['pr-inside', 'pr-inside']);
+  });
   await t('pay approval on: an ordinary event (either spelling) is not held, alone or in a batch', async () => {
     world.flags = { pay_run_owner_approves: 'on' }; world.held = [];
     assert.strictEqual((await through(seat(), EXPENSE)).nexted, true);
@@ -189,6 +209,8 @@ const PATHS = {
     assert.ok(/const \{ innerOf, kindOf \} = require\('\.\/books-event-kind'\)/.test(manual), 'the writer imports the reader');
     assert.ok(/const kind = kindOf\(payload, inner\);/.test(manual) && /const inner = innerOf\(payload\);/.test(manual), 'eventOf reads the kind through it');
     assert.ok(!/const kindOf\s*=/.test(manual) && !/typeof payload\.event/.test(manual), 'no second reader in the writer');
+    const again = sourceFiles().filter((rel) => rel !== 'lib/books-event-kind.js' && /\.event && typeof \w+\.event === 'object'/.test(read(rel)));
+    assert.deepStrictEqual(again, [], 'no other file reads an inner event by hand (lib/books-event-kind.innerOf)');
     assert.ok(/const isPersonal = \(kind, body\) => kind === 'event' && kindOfBody\(body\) === PAY_RUN;/.test(person), 'the predicate reads the same reader');
     assert.ok(!/body\.kind === 'pay_run'/.test(person), 'the one-spelling test is gone');
   });
@@ -196,19 +218,24 @@ const PATHS = {
     const callers = sourceFiles().filter((rel) => {
       if (rel === 'lib/books-manual.js') return false;
       const src = read(rel);
-      return reaches(src, 'post') || reaches(src, 'eventOf') || (rel !== 'lib/books-events-batch.js' && /\bpostEventsBatch\(/.test(src));
+      return Object.values(reachOf(rel, src)).some((n) => n > 0);
     });
     assert.deepStrictEqual(callers.filter((rel) => !PATHS[rel]), [], 'a new posting path: list it in PATHS with the gate it stands behind (lib/books-approval heldGate or batchHeld, or the owner alone)');
     assert.deepStrictEqual(Object.keys(PATHS).filter((rel) => !callers.includes(rel)), [], 'a listed path no longer reaches the writer: remove its row');
   });
   await t('path guard: only lib/books-pay-run.js builds the engine event of a pay run (a second builder would be a second door)', () => {
-    assert.deepStrictEqual(sourceFiles().filter((rel) => /\btype: 'pay_run'/.test(read(rel))), ['lib/books-pay-run.js']);
+    assert.deepStrictEqual(sourceFiles().filter((rel) => /\btype:\s*['"]pay_run['"]/.test(read(rel))), ['lib/books-pay-run.js']);
   });
-  for (const [rel, row] of Object.entries(PATHS)) await t('path guard: ' + rel + ' stands behind its gate (' + row.why + ')', () => row.proof(read(rel)));
+  for (const [rel, row] of Object.entries(PATHS)) await t('path guard: ' + rel + ' stands behind its gate (' + row.why + ') and reaches the writer exactly as listed', () => {
+    assert.deepStrictEqual(reachOf(rel, read(rel)), row.reach, 'a second call in a listed file: prove its gate, then change reach');
+    row.proof(read(rel));
+  });
   await t('path guard can fail: a made-up caller is seen, and a route without the gate is refused', () => {
     assert.strictEqual(reaches("const m = require('../lib/books-manual');\nrouter.post('/x', auth, async (req, res) => { await m.post(1, 2, 3); });", 'post'), true);
     assert.strictEqual(reaches("const { post } = require('./books-manual');", 'post'), true);
     assert.strictEqual(reaches("const lines = require('./books-manual').givenLines(x);", 'post'), false);
+    assert.strictEqual(reaches("const m = require('./books-manual.js'); m.post(1);", 'post'), true);
+    assert.strictEqual(reachCount("const m = () => require('./books-manual');\nm().post(1); m().post(2); require('./books-manual').post(3);", 'post'), 3);
     const bare = "x\nrouter.post('/events', auth, async (req, res) => {\n  await manualBook().post(a, b, c);\n});\n" + Array.from({ length: 4 }, (_, n) => "router.post('/recurring/" + n + "', auth, owner, on, async () => {});").join('\n');
     assert.throws(() => PATHS['routes/books.js'].proof(bare), /heldGate/);
   });
