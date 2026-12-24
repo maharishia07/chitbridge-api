@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 /**
  * cheque-return-reopens-bill.test.cjs - demo5 finding 2 (24 Dec 2026, lane chequerev-1224): reversing the receipt of a CLEARED cheque must leave the customer owing the bill again.
  * WAS: the cheque's money row is written by the cheque STEP (payment_id only, no entry_id), so the reversal writer, which undid only the rows stamped with the entry it reverses,
@@ -114,5 +115,5 @@ const call = (port, method, p, body) => new Promise((done) => {
 
   K.dayOf = realDay; srv.close();
   console.log('\n   ' + pass + ' ok, ' + fail + ' failed\n');
-  process.exit(fail ? 1 : 0);
-})().catch((err) => { console.error(err); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((err) => { console.error(err); process.exitCode = 1; });
