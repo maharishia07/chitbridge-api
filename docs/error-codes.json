@@ -1097,8 +1097,8 @@
    "code": "AMEND_REASON_TOO_LONG",
    "status": "400",
    "title": "Reason too long",
-   "shopkeeper": "The reason for the correction is longer than 500 characters, so nothing was saved.",
-   "hint": "Shorten the reason and save again.",
+   "shopkeeper": "The reason for the correction is too long to keep whole, so nothing was saved.",
+   "hint": "Shorten the reason to 500 characters or fewer and save again.",
    "owner_area": "chits",
    "since": "2026-12-25",
    "raised_by": [

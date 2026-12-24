@@ -59,7 +59,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | AMEND_LINE_NEEDS_ITEM | 400 | Replacement line has no item | A replacement line needs an item. Name the item, or remove the line. | Name the item on the line, or remove the line. | - | chits | 2026-10-25 |
 | AMEND_NOTHING | 400 | Nothing to amend | The correction names no line. | Send at least one line to correct. | - | chits | 2026-10-25 |
 | AMEND_NOT_A_NUMBER | 400 | Quantity or price not a number | A quantity or a price on the correction is not a number. | Type a plain number and try again. | - | chits | 2026-10-25 |
-| AMEND_REASON_TOO_LONG | 400 | Reason too long | The reason for the correction is longer than 500 characters, so nothing was saved. | Shorten the reason and save again. | - | chits | 2026-12-25 |
+| AMEND_REASON_TOO_LONG | 400 | Reason too long | The reason for the correction is too long to keep whole, so nothing was saved. | Shorten the reason to 500 characters or fewer and save again. | - | chits | 2026-12-25 |
 | AMOUNT_IN_MINOR | 400 | Send the amount in the smallest unit | The amount was not sent in the form the books read, so nothing was saved. | Use amount_minor; a decimal amount is not read. | - | chits | 2026-11-21 |
 | ANSWERED | 409 | Already answered | Not found, or already answered: an answer is given once. | Refresh the list. | - | crm | 2026-10-23 |
 | ASK_COOLING_OFF | 429 | Refused a short while ago | That business refused your request a short while ago. | Try again a little later. | - | network | 2026-11-28 |
