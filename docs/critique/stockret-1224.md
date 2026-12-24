@@ -1,4 +1,4 @@
-# Critique before build: stockret-1224 (OPS-new-1, closing stock after a customer return)
+# Critique before build: stockret-1224 (circles-1224 stock r8, closing stock after a customer return)
 
 Written before any code (24 Dec 2026, base develop 7347ac2d0). Owner cb-operations, with cb-accounting (money path).
 
