@@ -32,3 +32,9 @@ const ROW = { dispute_id: 'd1', reason: 'damaged' };
   console.error(failure);
   process.exitCode = 1;
 });
+
+/* FW24-R11: the chit read answers open_disputes from the one predicate, entity named, both statement and fallback */
+const { openCountSql } = require('../lib/dispute-may');
+assert.strictEqual(openCountSql('$2', '$1'), "SELECT COUNT(*)::int AS count FROM chit_disputes WHERE chit_id = $2 AND entity_id = $1 AND status = 'open'");
+const chitsRoute = require('fs').readFileSync(require('path').join(__dirname, '..', 'routes', 'chits.js'), 'utf8');
+assert.ok(/openCountSql\('\$2', '\$1'\)[^\n]*AS open_disputes/.test(chitsRoute) && /open_disputes: bundle\.open_disputes/.test(chitsRoute), 'the chit read says how many disputes are open');

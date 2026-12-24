@@ -4147,7 +4147,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
         ${invoiceIssued.FACTS_SCALAR}                                                                     AS issued_facts,
         -- ⭐ STD1: what the books wait on for THIS chit (books_outbox, b273: todo · name · why · candidates) — a scalar, no round trip;
         -- the bill's Accept verdict below is composed from it (the server's may/why), never from a list the page happens to hold.
-        ${require('../lib/books-store').waitOfChitSql('$1', '$2')}                                        AS books_wait, ${orderBilledSql(data.header.rows[0])} AS order_billed`;
+        ${require('../lib/books-store').waitOfChitSql('$1', '$2')}                                        AS books_wait, ${orderBilledSql(data.header.rows[0])} AS order_billed, (${disputeMay.openCountSql('$2', '$1')}) AS open_disputes /* FW24-R11 */`;
 
     let bundle = null;
     try {
@@ -4163,7 +4163,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
           my_received: oneShotRow.my_received || null,
           books_wait: oneShotRow.books_wait || null,
           issued_facts: oneShotRow.issued_facts || null,
-          order_billed: oneShotRow.order_billed /* W36: orderBilledSql */, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], oneShotRow.deliveries)) /* RAIL-146: a blind actor's party role and the delivery rows (his own adds); {} for everyone else */,
+          order_billed: oneShotRow.order_billed /* W36: orderBilledSql */, open_disputes: oneShotRow.open_disputes /* FW24-R11 */, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], oneShotRow.deliveries)) /* RAIL-146: a blind actor's party role and the delivery rows (his own adds); {} for everyone else */,
           /**
            * ⭐ THE ATTACHMENT LIST RIDES ALONG — it cost a whole transaction of its own, measured at 1074ms,
            * for a four-column SELECT. See lib/storage.listForChit: it takes a `db` now precisely so a caller
@@ -4219,7 +4219,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
               .then((reply) => (reply.rows[0] && reply.rows[0].w) || null),
           null
         );
-        return { participants: participants2, amd: nestedAmd, rows, assigned, prog, my_received, books_wait, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], null)) };
+        return { participants: participants2, amd: nestedAmd, rows, assigned, prog, my_received, books_wait, open_disputes: await disputeMay.openOn(db, chit_id, entity_id), ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], null)) };
       });
     _mark('bundle_6_reads');
     await withFreshWait(bundle, entity_id, chit_id); /* AE-F-19: a "not on your supplier list" line is read against the live list */
@@ -4332,7 +4332,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
       /* ⭐ STD1: WHAT DOCUMENT THIS COPY IS, said by the server (lib/folder-inventory docOf — the Bills folders' own classification), so the popup
          never guesses whether it holds a bill; and what the books wait on for it (books_wait: todo · name · why · candidates, or null) */
       doc: _doc,
-      books_wait: bundle.books_wait || null,
+      books_wait: bundle.books_wait || null, open_disputes: bundle.open_disputes /* FW24-R11: the header says Disputed as the lists do */,
       credit: _credit || undefined,
       order_billed: bundle.order_billed /* W36: true · false on an order, null otherwise; absent on the fallback path */,
       /* ⭐ THE LIVE SET — one entry per ORIGINAL line, carrying what it is now and everything it has been.
