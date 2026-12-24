@@ -93,6 +93,26 @@ const openBills = (byRef) => Object.keys(byRef).filter((ref) => byRef[ref].kind 
   const ahead = await ask(Y, 88000);
   ok('P4 a dispute dated after now holds nothing yet', ahead.apply_minor === 88000, String(ahead.apply_minor));
 
+  /* R: the books' own Hold / Release beside the rail hold (cb-critic, 24 Dec). The database rolls a refused write back; the twin keeps the row, so each case reads its own fresh shop. */
+  const status = (S, word, date) => S.dbStub.withEntity(SHOP, (db) => S.B.postEntry(db, SHOP, { type: 'party_status', party: SUPPLIER, side: 'supplier', against_ref: 'FB-201', status: word, currency: 'AUD', by: SHOP, date })).then((out) => out, (e) => e);
+  const R = await shop();
+  raise(R, CHIT[201]);
+  const lifted = await status(R, 'undisputed');
+  ok('R1 a hand Release under an open rail dispute is refused 409 in words (resolve the dispute), never "Released"', lifted instanceof Error && lifted.status === 409 && lifted.code === 'BOOKS_CONFLICT' && /open dispute/.test(lifted.message) && /Resolve the dispute/.test(lifted.message) && !/[0-9a-f]{8}-[0-9a-f]{4}/.test(lifted.message), String(lifted && (lifted.message || JSON.stringify(lifted))));
+  const Q = await shop();
+  const handHeld = await status(Q, 'disputed');
+  const heldQ = await ask(Q, 88000);
+  const handFree = await status(Q, 'undisputed');
+  const freeQ = await ask(Q, 88000);
+  ok('R2 the books\' own Hold and Release still work with no rail dispute: 440.00 while held, 880.00 once released', handHeld.ok === true && heldQ.apply_minor === 44000 && handFree.ok === true && freeQ.apply_minor === 88000, JSON.stringify([handHeld.ok, heldQ.apply_minor, handFree.ok || handFree.message, freeQ.apply_minor]));
+  /* R3 the Sydney morning: a stored Release dated the SHOP's day (25 Dec in Sydney) while the clock's UTC day is still 24 Dec; the rail dispute raised after it must still hold */
+  const M = await shop();
+  await status(M, 'disputed', '2026-12-24');
+  await status(M, 'undisputed', '2026-12-25');
+  raise(M, CHIT[201], '2026-12-24T02:00:00Z');
+  const morning = await ask(M, 88000);
+  ok('R3 a stored Release dated a day AHEAD of the clock never hides an open rail dispute: still 440.00', morning.apply_minor === 44000, String(morning.apply_minor));
+
   /* an unreadable dispute table: the books' own flag only, no hold invented, no payment refused */
   const Z = await shop();
   raise(Z, CHIT[201]);

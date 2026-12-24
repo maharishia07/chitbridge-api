@@ -21,7 +21,7 @@ Widen the ONE row reader of the payment path, partyItems: for the PAYABLE side i
 - Money: payables only. A customer who pays a bill they dispute must still be able to settle it (RAIL-242 stays open for the receivable freeze); partyItems filters `side === 'payable'`.
 - A stored hand Release cannot lift a rail hold (the derived row is dated last, by design): the dispute must be resolved on the rail. Said in the PR for the web lane (disfix-1224): a label, not built here.
 - A failed dispute read: logged, the books flag only (as on Dues). The hold then fails open for that read; refusing every supplier payment on a read failure is worse.
-- Trips: +1 joined statement in a savepoint per supplier-side partyItems with an open chit bill (none with no open payable). Stated in the PR.
+- Trips: +3 statements (SAVEPOINT, one joined read, RELEASE) per supplier-side partyItems with an open chit bill (none with no open payable). Stated in the PR.
 - Lanes: bankfix2-1224 edits books-side-items.js and guard G2 (not touched here; G1 lines only). disfix-1224 is web. No migration, no engines change, no contract key (proposal[].disputed exists).
 
 ## (e) VERDICT: BUILD AS BRIEFED (payables only; receivable freeze stays with RAIL-242)
