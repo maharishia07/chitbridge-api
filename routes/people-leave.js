@@ -7,7 +7,7 @@
  * FLOW      auth → the switch (suiteGate, lib/policy-payroll.js) → schema check (lib/leave-contract.js) → the seat → the body (lib/leave.js, pure) → the tables → lib/leave-store.js
  * CARD      17-people-employees-hr-and-payroll/leave
  * CALLED BY server.js (mounted at /api/people/leave, before /api/people)
- * ⭐ THE SWITCH FIRST: while policy_flags.payroll_suite is off every route answers 409 PAYROLL_SUITE_OFF and nothing about a person is read.
+ * ⭐ THE SWITCH FIRST: while the payroll_suite switch (policy flags) is off every route answers 409 PAYROLL_SUITE_OFF and nothing about a person is read.
  * ⭐ THE SEAT BEFORE THE PERSON: a seat that may not is told so (403) before any id is looked up, so an answer never says whether a person or request exists.
  * ⭐ A PERSON SEES AND ASKS FOR THEIR OWN ONLY; the owner and in-house accountant read and ask for anyone; every decision is the owner's (lib/leave.js mayDecideLeave), never for themself.
  */
