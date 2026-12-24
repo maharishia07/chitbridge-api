@@ -250,7 +250,8 @@ const ids = (r) => (r.body.products || []).map((x) => x.product_id);
     );
   }
   /* the door takes the GET's own capped slice: a public item of a shop past the first 40 is not orderable here (security review, api #680) */
-  MEMBERS = Array.from({ length: 45 }, (_, n) => id('b' + String(n).padStart(2, '0'))).concat([P]);
+  /* the roster is read in id order: 45 shops whose ids sort before P's put P past the cap, wherever the edges list it */
+  MEMBERS = Array.from({ length: 45 }, (_, n) => id('0' + String(n).padStart(2, '0'))).concat([P]);
   DELIVERED.length = 0;
   r = await call('POST', ORDER, customer(P), { items: [{ product_id: item(2), qty: 1 }] });
   t(

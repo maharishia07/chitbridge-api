@@ -1082,7 +1082,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/combo-templates.js",
    "line": 265,
-   "hash": "86df410a8511ad98",
+   "hash": "50969d37d6d7ffb4",
    "does": "A template id in -> we delete that saved combo, leaving any pushed product alone -> deleted, or not-found.",
    "errors": {
     "count": 1,
@@ -1187,7 +1187,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-08 PR#1012 stage2: handler read, closed key list compared with the real answer (scenes re-run, shape pruned against handler literals), 13 columns pass, answers unchanged",
+    "signed_off_by_date": "cb-api (laptop2 review, 24 Dec) 2026-12-24 PR#2116: diff read at 830b94bb2 (review on the PR); keys, statuses, codes and schemas unchanged, only sort order and local names, 13/13 at base; hash from tools/api-ratchet.cjs, entered by laptop1 (the builder) at cb-api's request",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -6470,10 +6470,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
+     "default": 200,
      "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "unasked": "bounded",
+     "via": "proven behind a lib: practice cuts the firm client list to one page: firstPage (PAGE_MAX, bounds.LIMIT_MAX 200) when nothing is asked, 200 at most; total and has_more ride on the answer, and the band stays the whole set's"
     }
    },
    "human": {
@@ -14790,7 +14790,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/catalogue.js",
    "line": 2015,
-   "hash": "6aa1a26163f26d86",
+   "hash": "4cf7a1d6c1b703bd",
    "does": "A product id from the signed-in shop -> we read the enquiry messages on that product that it is part of -> a page of messages, empty if none.",
    "errors": {
     "count": 0,
@@ -14894,7 +14894,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as registered, no web caller broken, 13 columns pass",
+    "signed_off_by_date": "cb-api (laptop2 review, 24 Dec) 2026-12-24 PR#2116: diff read at 830b94bb2 (review on the PR); keys, statuses, codes and schemas unchanged, only sort order and local names, 13/13 at base; hash from tools/api-ratchet.cjs, entered by laptop1 (the builder) at cb-api's request",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -19219,7 +19219,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/combo-templates.js",
    "line": 66,
-   "hash": "642bb7fdbf6cd959",
+   "hash": "bd87f6bed808bd4f",
    "does": "Optional page in -> we read the shop's saved combos, newest first -> a page of combo templates.",
    "errors": {
     "count": 0,
@@ -19320,7 +19320,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-19 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "signed_off_by_date": "cb-api (laptop2 review, 24 Dec) 2026-12-24 PR#2116: diff read at 830b94bb2 (review on the PR); keys, statuses, codes and schemas unchanged, only sort order and local names, 13/13 at base; hash from tools/api-ratchet.cjs, entered by laptop1 (the builder) at cb-api's request",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -21222,7 +21222,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/definitions.js",
    "line": 84,
-   "hash": "48582059120182f1",
+   "hash": "6bcec8bcdeb25601",
    "does": "Optional filters in -> we list the shop's own rules (offers, tax slabs, terms) with their current version, plus the region's tax slabs -> the definitions.",
    "errors": {
     "count": 0,
@@ -21327,7 +21327,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-06 PR#765 k13 round 2",
+    "signed_off_by_date": "cb-api (laptop2 review, 24 Dec) 2026-12-24 PR#2116: diff read at 830b94bb2 (review on the PR); keys, statuses, codes and schemas unchanged, only sort order and local names, 13/13 at base; hash from tools/api-ratchet.cjs, entered by laptop1 (the builder) at cb-api's request",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -29734,7 +29734,7 @@
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
    "line": 960,
-   "hash": "af4a542c64bc4085",
+   "hash": "cf419b25cb911ddd",
    "does": "A shop handle in the address (public) -> we read the stock figures that shop shows publicly, if it is not private -> the available quantities, or not found.",
    "errors": {
     "count": 1,
@@ -29837,7 +29837,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-06 PR#837: whole handler and contract re-read after its hash moved (response schema closed from recordings, no behaviour change); caller-scoped, shapes and sentences as registered, 13 columns pass",
+    "signed_off_by_date": "cb-api (laptop2 review, 24 Dec) 2026-12-24 PR#2116: diff read at 830b94bb2 (review on the PR); keys, statuses, codes and schemas unchanged, only sort order and local names, 13/13 at base; hash from tools/api-ratchet.cjs, entered by laptop1 (the builder) at cb-api's request",
     "lifecycle": "stable"
    },
    "status": "meets standard",
