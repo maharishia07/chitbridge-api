@@ -92,10 +92,10 @@ const chips = (k, item) => { k.ctx.__i = Object.assign({}, item); return vm.runI
 c = grocer(); c.add(OLIVE, 5); m = c.run();
 ok('CTR-173: 5 Olive oil at 22.00 under "Pantry week 10% off" ring 99.00, not 110.00', minor(c.line().net) === 9900 && minor(c.line().gross) === 11000, 'gross ' + c.line().gross + ' net ' + c.line().net);
 ok('CTR-173: the discount on the line is 11.00', minor(c.line().save) === 1100 && c.line().off === true, 'save ' + c.line().save);
-ok('CTR-173: GST is worked on the discounted value: 99.00 / 11 = 9.00 (not 10.00), total 99.00', minor(m.tax) === 900 && minor(m.total) === 9900, 'tax ' + m.tax + ' total ' + m.total);
+ok('CTR-173: GST is worked on the discounted value: 99.00 / 11 = 9.00 (not 10.00), on a base of 90.00, bill 99.00', minor(m.tax) === 900 && minor(m.base) === 9000 && minor(m.net) === 9900, 'tax ' + m.tax + ' base ' + m.base + ' net ' + m.net);
 c = grocer(); c.add(PASTA, 2); c.add(BREW, 1); m = c.run();
 ok('CTR-173: Pasta 2 x 5.50 rings 9.90; Cold brew in Drinks stays 6.00', minor(c.line(0).net) === 990 && minor(c.line(1).net) === 600, c.ctx.CART.map((l) => l.net).join(','));
-ok('CTR-173: that bill totals 15.90 with GST 15.90 / 11 = 1.45', minor(m.total) === 1590 && minor(m.tax) === 145, 'total ' + m.total + ' tax ' + m.tax);
+ok('CTR-173: that bill is 15.90 with GST 15.90 / 11 = 1.45 on a base of 14.45', minor(m.net) === 1590 && minor(m.tax) === 145 && minor(m.base) === 1445, 'net ' + m.net + ' tax ' + m.tax + ' base ' + m.base);
 c = grocer();
 ok('CTR-173: the shelf promises what the bill gives: Olive oil shows the offer, Cold brew none', chips(c, OLIVE).length === 1 && chips(c, BREW).length === 0, chips(c, OLIVE).length + ' / ' + chips(c, BREW).length);
 ok('CTR-173: a product the shop took OUT of the offer shows none on the shelf', chips(c, Object.assign({}, OLIVE, { offers_excluded: [PANTRY_WEEK.id] })).length === 0);
