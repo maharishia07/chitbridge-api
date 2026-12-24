@@ -18,7 +18,7 @@ assert.strictEqual(pick(quarters(true), {}, null), '2026-Q2', 'Jul-Sep closed: t
 assert.notStrictEqual(pick(quarters(true), {}, null), '2027-Q4', 'a future quarter is never the default');
 assert.strictEqual(pick(quarters(false), { period: '2027-Q3' }, null), '2027-Q3', 'a period named is honoured');
 assert.strictEqual(pick(quarters(false), {}, '2026-11-01'), '2026-Q2', 'a day asked names its quarter');
-assert.strictEqual(pick(quarters(false), { period: 'nope' }, null), '2026-Q1', 'an unknown name falls to the default');
+assert.throws(() => pick(quarters(false), { period: 'nope' }, null), (e) => e.code === 'RETURN_PERIOD_UNKNOWN' && e.refused === true, 'an unknown name is refused, never the default in its place (booksfix2-1224; it fell to 2026-Q1 in silence)');
 /* AE: the VAT201 table is the same shape, so the same rule: Feb-Apr and May-Jul 2026 stagger 1, today 2026-06-10 */
 const ae = [{ period: '2026-02/2026-04', start: '2026-02-01', end: '2026-04-30', ended: true }, { period: '2026-05/2026-07', start: '2026-05-01', end: '2026-07-31', ended: false }];
 assert.strictEqual(choosePeriod(ae, {}, null, '2026-06-10').period, '2026-02/2026-04');

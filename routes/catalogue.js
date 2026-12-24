@@ -557,7 +557,7 @@ async function networkStoreOf(handle) {
   const brand = await resolveEntity(String(handle || '').trim());
   if (!brand) return null;
   const members = await membership.members(brand.identity_id);
-  return { brand, members: [String(brand.identity_id)].concat(members.map(String)) };
+  return { brand, members: [String(brand.identity_id)].concat(members.map(String).sort()) }; /* by id: the roster has no order of its own, and a paged store needs one */
 }
 /**
  * ⭐⭐ SEC-126 · THE LENS SHOWS WHAT EACH SHOP'S OWN STOREFRONT SHOWS, AND NOTHING MORE. This read used to be its own SQL over
@@ -2019,17 +2019,17 @@ router.get('/enquiry/:item_id', auth, ...routeCheck('GET /enquiry/:item_id'), as
        You can only read a thread you were delivered into, so there is nothing extra to check and nothing to
        leak — asking about a product you were never part of returns an empty list, exactly like one with no
        messages. */
-    const r = !UUID.test(req.params.item_id)
+    const thread = !UUID.test(req.params.item_id)
       ? { rows: [] } // K-1: not a uuid names no product: the empty list a product you were never part of gets, and Postgres is not asked
       : await withEntity(me, (db) =>
           db.query(
             `SELECT * FROM chit_messages
         WHERE subject_type = 'product' AND subject_id = $1
-        ORDER BY created_at ASC`,
+        ORDER BY created_at ASC, message_id`,
             [req.params.item_id]
           )
         );
-    res.json(Object.assign({ count: r.rows.length }, PL.pageOut('messages', r.rows, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))));
+    res.json(Object.assign({ count: thread.rows.length }, PL.pageOut('messages', thread.rows, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))));
   } catch (err) {
     /* b161/b162 not applied on this deployment → an empty thread, not a broken screen. */
     if (err && (err.code === '42703' || err.code === '42883')) return res.json({ messages: [], count: 0, migrated: false, total: 0, page: 1, limit: 0 });

@@ -236,7 +236,7 @@
  "GET /api/books/attention|nothing-found": [
   200,
   "7f727b0c80e634cc3d2275d5d3a09b32dbf57617e1cb769519a55edff8b8a953",
-  "0a51c91d6f403c9d3e64771c981a9fe9dd7d938f90261854224ed8f28c7fdde6",
+  "dd900058f58a7e17a23a7ff8e6bc10c1ff400b24c322e2c802d89bbc55f51d19",
   8
  ],
  "GET /api/books/attention|signed-out": [
@@ -248,13 +248,13 @@
  "GET /api/books/attention|staff-asks": [
   200,
   "c802b62fb7b026dc0b429ae4f7305162263aa00db56f5be71cda9537a602c836",
-  "33fabc5690d1d52225469298614738bcce57b4fd971a3050222c906f5d3d22cf",
+  "8336125e7282efed0fccb7a63cbe9f1e2e8f128de0c8c429b27602d5f91482db",
   9
  ],
  "GET /api/books/attention|viewer-asks": [
   200,
   "c802b62fb7b026dc0b429ae4f7305162263aa00db56f5be71cda9537a602c836",
-  "33fabc5690d1d52225469298614738bcce57b4fd971a3050222c906f5d3d22cf",
+  "8336125e7282efed0fccb7a63cbe9f1e2e8f128de0c8c429b27602d5f91482db",
   9
  ],
  "GET /api/books/backfill|db-fails": [
@@ -1058,7 +1058,7 @@
  "GET /api/books/daybook|nothing-found": [
   200,
   "9ffbba54b664e25497d6e8aa4ccbc88396b4b4cd4574b6a83c6b808f1aa8a2d5",
-  "35499c9f0bb31f6a83e59c901222ff319539909aebd3be32e0ef3ac33c49668d",
+  "6efade85c67f9f13c40b1ca410ff77d55164ae7b7a1aa9ad5564fa6c39363024",
   9
  ],
  "GET /api/books/daybook|signed-out": [
