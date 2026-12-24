@@ -29538,7 +29538,7 @@ async function onlineOrderPick(id){
   setMode('despatch');
   await loadTasks('despatch');
   if (!taskById('despatch', id)) TASKS.despatch = (TASKS.despatch || []).concat(ONLINE.list.filter(function(t){ return t.chit_id === id; }));
-  var sel = document.getElementById('dsp_task'); if (sel) sel.value = id;
+  var picker = document.getElementById('dsp_task'); if (picker) picker.value = id;
   dspPickTask(id);
 }
 /**
@@ -30120,6 +30120,12 @@ function staleRowVerdict(row, answers){
   out.hold = out.reason === 'rate_moved' || out.reason === 'not_sold';
   return out;
 }
+/** an ask with no items: null = the price door is down (the bills wait). The SIGN-IN ended (not a token renewed while the ask was out) = an answer naming no product, so nothing is marked and
+ *  the bills go on to the send door, whose 401 says "Sign in" (personRefused); the price check runs after the sign-in */
+function staleNoItems(answer, sentAs){
+  var ended = answer && answer.code === 'SESSION_EXPIRED' && sentAs === (HOST.person && HOST.person.token);
+  return ended ? { by: {}, ctx: null, offset: 0 } : null;
+}
 /** ONE ask (200 products at a time, the door's cap, never queued) for every product on the candidate bills → { by, ctx, offset } or null when any answer is missing: nobody is blocked then */
 async function staleRead(cands){
   var ids = [];
@@ -30127,8 +30133,8 @@ async function staleRead(cands){
   var out = { by: {}, ctx: null, offset: 0 };
   try {
     for (var i = 0; i < ids.length; i += STALE_CHUNK) {
-      var asked = Date.now(), answer = await HOST.tillPost('/api/till/recheck', { item_ids: ids.slice(i, i + STALE_CHUNK) }, { noQueue: true });
-      if (!(answer && answer.ok && Array.isArray(answer.items))) return null;
+      var asked = Date.now(), sentAs = HOST.person && HOST.person.token, answer = await HOST.tillPost('/api/till/recheck', { item_ids: ids.slice(i, i + STALE_CHUNK) }, { noQueue: true });
+      if (!(answer && answer.ok && Array.isArray(answer.items))) return staleNoItems(answer, sentAs);
       if (!out.ctx) { out.ctx = recheckContext(answer); var seen = Date.parse(answer.at); out.offset = isNaN(seen) ? 0 : seen - asked; }
       answer.items.forEach(function(item){ out.by[String(item.item_id)] = item; });
     }
