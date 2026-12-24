@@ -29,8 +29,9 @@ const ok = (name, got, want) => { assert.deepStrictEqual(got, want, name); check
     ok('shownRef: no printed number says the entry number', await shownRef(entryRead, 'e', items, ID), 'MJ/2026-27/000001');
     ok('shownRef: nothing names the bill says words, never the id', await shownRef(noEntryRead, 'e', [], ID), 'an earlier bill');
     ok('shownRef: an entry the books cannot read says words too', await shownRef(noEntryRead, 'e', items, ID), 'an earlier bill');
-    ok('shownBill: unnamed reads "an earlier bill", a named one "bill K1"', [await shownBill(noEntryRead, 'e', [], ID), await shownBill(noEntryRead, 'e', [], 'ev:expense:K1')], ['an earlier bill', 'bill K1']);
-    ok('shownRef: a keyed expense bill says its reference', await shownRef(noEntryRead, 'e', [], 'ev:expense:K1'), 'K1');
+    ok('shownBill: unnamed reads "an earlier bill", and so does a keyed bill with no entry of its own (INVNO-1223: never the client key)', [await shownBill(noEntryRead, 'e', [], ID), await shownBill(noEntryRead, 'e', [], 'ev:expense:K1')], ['an earlier bill', 'an earlier bill']);
+    ok('shownRef: a keyed expense bill with no entry says words, never the client key (INVNO-1223)', await shownRef(noEntryRead, 'e', [], 'ev:expense:K1'), 'an earlier bill');
+    ok('shownRef: a keyed bill says the entry number its entry got', await shownRef({ query: async () => ({ rows: [{ source_ref: 'ev:expense:K1', entry_no: 'MJ/2026-27/000002' }] }) }, 'e', [], 'ev:expense:K1'), 'MJ/2026-27/000002');
   } finally { store.billNos = real; }
   ok('billWords: a numbered bill', billWords('INV-7', '2026-11-05'), 'Bill INV-7');
   ok('billWords: no number says so, with the day when known', billWords(null, '2026-11-05'), 'A bill without a number dated 2026-11-05');

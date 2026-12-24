@@ -9,7 +9,7 @@
  *   CAP     a note of 165001 on the paid sale is refused REFUND_ABOVE_SALE (left 165000); the note itself is counted ONCE (a replay of its client_ref posts nothing more and changes no figure).
  *   ONE REVERSAL: the bank refund door refuses a sale that already has a credit note (REFUND_SALE_CREDITED): the credit is paid back with a payment, never a second `return`.
  *   BAS (accrual): both invoices count on their date, paid or not: G1 440000, 1A 40000 before; each note takes 55000 off G1 and 5000 off 1A (the note's own posted sales and tax rows): G1 330000, 1A 30000 after.
- *   CASH (second shop): a credit note is REFUSED in words (CREDIT_NOTE_CASH_HELD) and nothing is posted. THE PROBE that decided it (SIT, 23 Dec 2026, cash shop, same two invoices: A paid, B unpaid): before G1 220000 / 1A 20000;
+ *   CASH (second shop, AU pack 1.0.20): the unpaid invoice counts nothing, so its note adjusts nothing: G1 0, 1A 0 (before 1.0.20 the door refused CREDIT_NOTE_CASH_HELD). THE PROBE that decided that guard (SIT, 23 Dec 2026, cash shop, same two invoices: A paid, B unpaid): before G1 220000 / 1A 20000;
  *   after one note each G1 110000 / 1A 10000: the notes' own rows reached the cash BAS at once, even on the unpaid invoice that had counted nothing. Pack rule R9 (hold and list) did not fire. A pack version for the owner, not this PR.
  * Run: API_BASE=http://127.0.0.1:<port> TRUTH_DB=<owner url> node tests/au-keyed-credit-note.realstack.cjs   (a named SIT box the lane booked; the harness refuses anything else)
  * CARD 14-accounting/ledger-accounts-day-book-entries-reverse
@@ -102,15 +102,19 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       expect(boxOf(after, 'G1') === 330000 && boxOf(after, '1A') === 30000, 'G1/1A ' + boxOf(after, 'G1') + '/' + boxOf(after, '1A') + ', hand 330000/30000');
       return 'G1 330000 1A 30000';
     });
-    await kase('CN-6', 'a CASH-basis shop is told in words and nothing is posted (CREDIT_NOTE_CASH_HELD): how a credit note counts on the cash basis is not confirmed (pack rule R9)', async () => {
+    await kase('CN-6', 'a CASH-basis shop: the note posts and, the invoice being unpaid, the cash BAS stays G1 0 / 1A 0 (AU pack 1.0.20, rule R9a)', async () => {
       ok(await j('/api/books/enable', { method: 'POST', token: cashShop.token }), 'books on (cash shop)');
       const made = ok(await j('/api/relationships/customers', { method: 'POST', token: cashShop.token, body: { name: 'Cash buyer ' + RUN } }), 'cash customer').b.customer || {};
       const buyer = made.customer_identity_id || made.party_id || made.id;
       ok(await j('/api/books/events', { method: 'POST', token: cashShop.token, body: { kind: 'sale_invoice', customer: buyer, doc_no: 'INV-C', date: '2026-10-05', price_includes_tax: true, lines: [{ name: 'Goods', qty: 1, unit_price: 2200, gst_rate: 10 }], client_ref: RUN + ':INV-C' } }), 'cash invoice');
-      const refused = await j('/api/books/events', { method: 'POST', token: cashShop.token, body: { kind: 'sale_credit_note', customer: buyer, against_ref: 'INV-C', amount: 550, reason: 'Goods returned', date: '2026-10-20', client_ref: RUN + ':c1' } });
-      const posted = (await pg.query(`SELECT 1 FROM journal_entry WHERE entity_id = $1 AND source_ref = $2`, [cashShop.entity, 'ev:sale_credit_note:' + RUN + ':c1'])).rows.length;
-      expect(JSON.stringify(refused.b).indexOf('CREDIT_NOTE_CASH_HELD') >= 0 && posted === 0, 'cash shop answered ' + said(refused) + ', posted ' + posted);
-      return 'refused, nothing posted';
+      const noted = await j('/api/books/events', { method: 'POST', token: cashShop.token, body: { kind: 'sale_credit_note', customer: buyer, against_ref: 'INV-C', amount: 550, reason: 'Goods returned', date: '2026-10-20', client_ref: RUN + ':c1' } });
+      ok(noted, 'the note posts on the cash basis (the AU pack 1.0.20 decides how it counts)');
+      const periods = ok(await j('/api/books/returns?frequency=monthly&on=2026-10-15', { token: cashShop.token }), 'periods').b;
+      const range = (periods.periods || []).find((q) => q.start <= '2026-10-15' && '2026-10-15' <= q.end);
+      const basCash = ok(await j('/api/books/returns?frequency=monthly&period=' + encodeURIComponent(range.period), { token: cashShop.token }), 'cash BAS').b;
+      probe('cash shop, unpaid invoice + note', basCash);
+      expect(boxOf(basCash, 'G1') === 0 && boxOf(basCash, '1A') === 0, 'cash G1/1A ' + boxOf(basCash, 'G1') + '/' + boxOf(basCash, '1A') + ', hand 0/0 (the invoice counts nothing until paid, so the note adjusts nothing)');
+      return 'posted; G1 0 1A 0';
     });
   } finally {
     await pg.end();

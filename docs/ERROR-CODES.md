@@ -607,7 +607,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | NETWORK_TOO_LARGE | 413 | Drawing too large | The drawing is too big to save. | Take some of it out and save again. | - | network | 2026-10-23 |
 | NET_KEY_TAKEN | 409 | Installation key already taken | That installation key is already in the member registry (hosted here, retired, or an active member), so it was not overwritten. Nothing was changed. | Pick a new key, or add --update to change an active member. | - | network | 2026-11-12 |
 | NET_WRITE_DISABLED | 503 | Network editing is off | Network changes aren't available yet. | Try again later. | - | network | 2026-10-23 |
-| NOTE_NUMBER_INVALID | 409 | Note number not allowed | The note number would not fit this country’s rule for a document number, so no note was issued. Tell us; the note prefix needs a change. | Tell us; we change the note prefix. | - | accounting | 2026-11-08 |
+| NOTE_NUMBER_INVALID | 409 | Note number not allowed | The note number would not fit this country’s rule for a document number, so no note was issued. Tell us; the note prefix needs a change. | Tell us; we change the note prefix. | none ~ Tell support the code | accounting | 2026-11-08 |
 | NOTHING_TO_DO | 400 | Nothing to do | Say who to add or remove. | Pick at least one customer. | action:fix-field ~ Pick at least one customer | crm | 2026-10-23 |
 | NOTHING_TO_UPDATE | 400 | Nothing to update | Nothing was sent to change. | Fill in at least one field. | - | actors | 2026-10-23 |
 | NOTIF_DISMISS_NOT_MIGRATED | 503 | Activity clearing update pending | The Activity clear-out arrives after the next update. Activity stays as it is. | Try again after the next update. | - | notifications | 2026-11-07 |

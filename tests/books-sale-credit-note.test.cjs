@@ -1,7 +1,6 @@
 /**
  * books-sale-credit-note.test.cjs - CREDITNOTE-1223 (the owner, 23 Dec 2026): the refusals of the keyed credit-note door (lib/books-sale-credit-note.js), each in words with its code and nothing posted.
- * HAND: a customer on the rail is refused PARTY_ON_RAIL (one door per party); a pack that splits tax over several heads (India) is refused CREDIT_NOTE_NOT_OPEN; a CASH-basis shop is refused CREDIT_NOTE_CASH_HELD
- * on a day the shop reports on cash, and an ACCRUAL shop passes the same check; a shop whose cash stretch starts after the note's day passes. The posting figures (revenue -500.00, GST -50.00, debtors -550.00 on a 2,200.00
+ * HAND: a customer on the rail is refused PARTY_ON_RAIL (one door per party); a pack that splits tax over several heads (India) is refused CREDIT_NOTE_NOT_OPEN; the cash basis is NOT refused here any more (AU pack 1.0.20 decides: au-keyed-credit-note.realstack.cjs CN-6). The posting figures (revenue -500.00, GST -50.00, debtors -550.00 on a 2,200.00
  * invoice) are proved on real Postgres by tests/au-keyed-credit-note.realstack.cjs.
  * Run: the api test runner on a SIT box or CI.
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
@@ -17,7 +16,6 @@ const { ok, eq, done } = counter();
 
 const books = require('../lib/books');
 const db = require('../db');
-const Basis = require('../lib/books-return-tax-basis');
 const invoice = require('../lib/books-manual-invoice');
 const door = require('../lib/books-sale-credit-note');
 
@@ -27,7 +25,7 @@ async function refused(run) {
 }
 
 (async () => {
-  const realPack = books.packOf, realWith = db.withEntity, realAsked = Basis.heldAsked, realRail = invoice.onRail;
+  const realPack = books.packOf, realWith = db.withEntity, realRail = invoice.onRail;
   const x = { entity: 'e1', s: { country: 'AU' }, cur: 'AUD' };
   try {
     /* one door per party */
@@ -43,21 +41,8 @@ async function refused(run) {
     books.packOf = () => ({ taxHeads: ['gst'] });
     const one = await refused(() => door.refuseWhereNotKeyed(x, 'cust-1'));
     ok('a one-head pack with a customer off the rail passes this check', one === null, String(one && one.message));
-
-    /* the cash basis */
-    books.packOf = () => ({ taxHeads: ['gst'], returns: {} });
-    db.withEntity = async (entity, run) => run({});
-    Basis.heldAsked = async () => ({ basis: 'cash' });
-    const cash = await refused(() => door.refuseOnCashBasis(x, '2026-10-20'));
-    ok('a cash-basis shop is refused CREDIT_NOTE_CASH_HELD, nothing posted', !!cash && codeOf(cash) === 'CREDIT_NOTE_CASH_HELD' && /Nothing was posted/.test(cash.message) && /cash basis/.test(cash.message), String(cash && cash.message));
-    Basis.heldAsked = async () => ({ basis: 'accrual' });
-    eq('an accrual shop passes the cash check', await refused(() => door.refuseOnCashBasis(x, '2026-10-20')), null);
-    Basis.heldAsked = async () => ({ basis_history: [{ from: '2026-11-01', basis: 'cash' }] });
-    eq('a cash stretch that starts after the note day does not hold it', await refused(() => door.refuseOnCashBasis(x, '2026-10-20')), null);
-    Basis.heldAsked = async () => null;
-    eq('a shop that never said a basis (accrual) passes', await refused(() => door.refuseOnCashBasis(x, '2026-10-20')), null);
   } finally {
-    books.packOf = realPack; db.withEntity = realWith; Basis.heldAsked = realAsked; invoice.onRail = realRail;
+    books.packOf = realPack; db.withEntity = realWith; invoice.onRail = realRail;
   }
   done();
 })();
