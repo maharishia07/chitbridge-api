@@ -41780,6 +41780,12 @@
           "on_account_minor": {
             "type": "number"
           },
+          "held": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "skipped": {
             "type": "array",
             "items": {
@@ -41804,6 +41810,10 @@
       },
       "observed": 2,
       "open": [
+        {
+          "path": "held",
+          "reason": "a value passed through (an expression: its keys are not written in the handler)"
+        },
         {
           "path": "party",
           "reason": "a value passed through (an expression: its keys are not written in the handler)"
@@ -56942,7 +56952,7 @@
     "POST /api/books/packs": "open at manifest — a value passed through (an expression: its keys are not written in the handler)",
     "POST /api/books/payments": "open at payment — a value passed through (an expression: its keys are not written in the handler); posted — a value passed through (an expression: its keys are not written in the handler); allocation — a value passed through (an expression: its keys are not written in the handler); outcome — a value passed through (an expression: its keys are not written in the handler); advice — a value passed through (an expression: its keys are not written in the handler)",
     "POST /api/books/payments/:id/propose": "open at proposal[] — a value passed through (an expression: its keys are not written in the handler); skipped[] — a value passed through (an expression: its keys are not written in the handler)",
-    "POST /api/books/payments/preview": "open at party — a value passed through (an expression: its keys are not written in the handler); proposal[] — a value passed through (an expression: its keys are not written in the handler); skipped[] — a value passed through (an expression: its keys are not written in the handler); warnings[] — a value passed through (an expression: its keys are not written in the handler)",
+    "POST /api/books/payments/preview": "open at held — a value passed through (an expression: its keys are not written in the handler); party — a value passed through (an expression: its keys are not written in the handler); proposal[] — a value passed through (an expression: its keys are not written in the handler); skipped[] — a value passed through (an expression: its keys are not written in the handler); warnings[] — a value passed through (an expression: its keys are not written in the handler)",
     "POST /api/books/preview": "open at voucher — a value passed through (an expression: its keys are not written in the handler); lines[] — a value passed through (an expression: its keys are not written in the handler); totals — a value passed through (an expression: its keys are not written in the handler)",
     "POST /api/books/recurring": "open at event — a value passed through (an expression: its keys are not written in the handler)",
     "POST /api/books/recurring/:id/post": "open at posted — a value passed through (an expression: its keys are not written in the handler); template — a value passed through (an expression: its keys are not written in the handler)",
