@@ -138,4 +138,4 @@ const todoRow = async (pack, shop) => { const rows = []; Todo.addReturnOwed((kin
     assert.ok(/require\('\.\/books-still-owed'\)\.returnsStillToPay/.test(code('books-cashflow-return.js')), 'the Cash view reads the ONE list');
   });
   console.log(pass + ' passed');
-})().catch((error) => { console.error(error); process.exit(1); });
+})().catch((error) => { console.error(error); process.exitCode = 1; });
