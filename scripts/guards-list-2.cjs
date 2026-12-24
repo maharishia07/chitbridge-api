@@ -335,7 +335,7 @@ const GUARDS_PART = [
   'purge-erase-guards.test.cjs', // 27 Auto-purge / erase: a sent or received copy is never purged · an open or unreadable dispute refuses · only the creator, only my entity · erase is platform-only, tombstone not delete
   'storage-ownership.test.cjs', // 27 Object storage: a key not under the owner is NOT_OWNER before any read · one replicated row per participant · a replay stores once · a half-set config falls back to the db
   'trace-edge.test.cjs', // 13 Batch traceability: no silent holes · is_origin only a true boolean · parents a UUID set · units to one base, unknown unit says so (the qty coercion holes: trace-edge-qty.known-failing.cjs)
-  'inventory-engine.test.cjs', // 13 On hand & movements: the sign comes from the reason · every refusal says why · weighted average and its three edges · replay equals applying one by one (null-rate hole: inventory-null-rate.known-failing.cjs)
+  'inventory-engine.test.cjs', // 13 On hand & movements: the sign comes from the reason · every refusal says why · weighted average and its three edges · replay of the stored log equals applying one by one (a return live = replayed = hand, circles-1224 stock r8; a null or blank cost refused, OPS-97)
   'stocked-counted.test.cjs', // 13 what is not stock never moves a balance: the product flag wins · else the trade · one query · an unreadable flag keeps items counted
   /* QA-79 (22 Oct): tests that passed offline (stub db, no server) and no runner reached. Their output is counted as '<n> passed' too. */
   'account-sessions.test.cjs',
