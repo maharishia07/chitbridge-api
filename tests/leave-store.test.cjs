@@ -77,10 +77,10 @@ const CHANGE = { person_id: ANA, type_key: 'annual', minutes: 1053, effective_on
     refusedAs(await approve('yes'), sent, 'LEAVE_BALANCE_SHORT');
     shop({ entries: accrued(455) }); assert.ok((await approve(true)).request);
   });
-  await it('a type with no balance writes no ledger row and is never short', async () => {
+  await it('a type with no balance records what was taken, shows no balance and is never short', async () => {
     const sent = shop({ request: held({ type_key: 'unpaid' }), entries: [] });
     assert.strictEqual((await approve()).balance_minutes, null);
-    assert.strictEqual(writes(sent).length, 1);
+    assert.strictEqual(writes(sent).length, 2, 'the taken row (so a balance switched on later is right) and the decision');
   });
   await it('your own leave, one already decided, one still waiting: refused, nothing written', async () => {
     let sent = shop({ request: held({ person_id: SHOP }) });
