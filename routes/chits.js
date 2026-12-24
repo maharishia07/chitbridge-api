@@ -82,7 +82,7 @@ const policy = require('../lib/policy'); // ⚠️ backlog 11 — each copy owne
 const deliverline = require('../lib/deliverline');
 const { boundRead } = require('../lib/bound-read'); /* SEC-198: the identities read runs under its own id's binding */
 const cost = require('../lib/cost');
-const { queueRows } = require('../lib/dispute-queue');
+const { queueRows } = require('../lib/dispute-may');
 const raida = require('../lib/raida'); // b182 — the register on a line
 const { requireRegister } = require('../lib/register-gate'); // RAIL-90 — the register is a per-shop capability: off for a shop that never used it
 const reprice = require('../lib/reprice'); // pull catalogue prices onto a chit — as AMENDMENTS, never a silent edit // ⚠️ b145 — PRIVATE + write-without-read; the gate is here, RLS cannot express it // ⚠️ b144 — per-line delivery. SHARED: replicated into every copy // ⚠️ b143 — who is doing which line. PRIVATE; never crosses to a counterparty
@@ -6502,7 +6502,7 @@ router.get('/disputes/queue', auth, ...checked('GET /disputes/queue'), async (re
     // SEC-105: my own copies named in the SQL too (entity_id = $1), not left to RLS alone.
     // B1 RLS: own-copy subselects (chit_header/chit_status) -> withEntity(me). per-copy: RLS returns only MY OWN dispute copies.
     const got = await withEntity(entity_id, async (db) => {
-      const r = await db.query(
+      const listed = await db.query(
         `SELECT x.*, count(*) OVER() AS _total FROM (
            SELECT cd.*,
                   (SELECT ch.auto_subject FROM chit_header ch WHERE ch.chit_id=cd.chit_id AND ch.entity_id=$1 LIMIT 1) AS auto_subject,
@@ -6519,9 +6519,9 @@ router.get('/disputes/queue', auth, ...checked('GET /disputes/queue'), async (re
          LIMIT $5 OFFSET $6`,
         [entity_id, status, side, like, limit, pageAsked.offset]
       );
-      const c = await db.query(
+      const counted = await db.query(
         `SELECT count(*) FILTER (WHERE status = 'open')::int AS open, count(*) FILTER (WHERE status <> 'open')::int AS resolved FROM chit_disputes WHERE entity_id = $1`, [entity_id]);
-      return { rows: r.rows, counts: c.rows[0] || { open: 0, resolved: 0 } };
+      return { rows: listed.rows, counts: counted.rows[0] || { open: 0, resolved: 0 } };
     });
     const total = got.rows.length ? Number(got.rows[0]._total) : 0;
     // evidence_snapshot is PII — expose presence only, never its contents; the roster as participants (live status per party) so the raiser can resolve each party
