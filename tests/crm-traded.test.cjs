@@ -33,7 +33,7 @@ it('routes/chits.js: the bump runs INSIDE the delivery\'s withEntity, on deliver
   const m = /await withEntity\(sender_id, async \(entityClient\) => \{\r?\n(?:\s*await creditCap\.holdUnderLock\(entityClient, sendState\);[^\n]*\r?\n)?(?:\s*await require\('\.\.\/lib\/bill-number-taken'\)\.judge\(entityClient, [^\n]*\r?\n)?(?:\s*if \(sendState\.sourceCarry\) await costWrite\.verifySourceCarry\(entityClient, [^\n]*\r?\n)?\s*await mint\.deliver\(sender_id, chit_id, copies, \{ is_draft: !!promote_draft_id, client: entityClient \}\);/.exec(s);
   const i = m ? m.index : -1;
   assert.ok(i > 0, 'deliver runs on the route\'s own withEntity client');
-  const block = s.slice(i, i + 900);
+  const block = s.slice(i, i + 1100);
   assert.ok(/trySavepoint\(entityClient, \(\) => require\('\.\.\/lib\/crm'\)\.traded\(entityClient, sender_id, namedParty, require\('\.\.\/lib\/crm'\)\.billMoment\(business_json, now\)\), null\)/.test(block), 'traded in a savepoint, at the bill\'s own moment (FW24-W04)');
   assert.ok(/namedParty && !isRecipient/.test(block), 'a named party that also receives the chit is counted by the recipient block only');
   assert.ok(/require\('\.\.\/lib\/crm'\)\.namedParty\(business_json\)/.test(s), 'whom the bill names: lib/crm.namedParty → books-hooks.partyFromCustomer, the one reading');
