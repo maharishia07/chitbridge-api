@@ -41,7 +41,7 @@ of file each thing is; this says what already does the job.
 | 108 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 107 | `host` | `cap-books-where.js` | the report's own body |
 | 106 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
-| 103 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
+| 104 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 100 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 100 | `account` | `home-facts.js` | OMITTED: |
@@ -72,8 +72,8 @@ of file each thing is; this says what already does the job.
 | 79 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 79 | `note` | `dbwatch.js` |  |
 | 78 | `shape` | `books-practice.js` | a client's practice row: |
+| 76 | `write` | `bank-rules.js` | write: |
 | 76 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
-| 75 | `write` | `bank-rules.js` | write: |
 | 75 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 74 | `view` | `books-payables.js` | group: |
 | 73 | `statement` | `books-practice.js` | SPECBAL G2: |
@@ -161,6 +161,7 @@ of file each thing is; this says what already does the job.
 | 42 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 41 | `control` | `period-pick.js` | the control: |
 | 41 | `inline` | `ui.js` | LEVEL 2: |
+| 41 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 41 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 41 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 40 | `figures` | `bank-demo.js` |  |
@@ -172,7 +173,6 @@ of file each thing is; this says what already does the job.
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 40 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 40 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
-| 40 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 40 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `value` | `books-doc.js` |  |
