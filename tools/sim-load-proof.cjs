@@ -73,7 +73,7 @@ async function balanceChecks(ctx, shopId, line) {
 
 /** cash, each FY: opening (the STORED summaries of the years before) + net flow (this year's LINES) = closing (the stored summaries up to this year) */
 async function cashChecks(ctx, shopId, line, balanceRows) {
-  const { sql, majorText, ZERO, AP: accountPacks, FYPACK } = ctx;
+  const { sql, majorText, ZERO, ACCOUNT_PACKS: accountPacks, FYPACK } = ctx;
   const years = [...new Set(balanceRows.map((item) => item.fiscal_year))].sort();
   for (const fiscalYear of years) {
     const range = accountPacks.fyRange(fiscalYear, FYPACK),
