@@ -30,7 +30,7 @@ function grab(name, optional) {
   return PAGE.slice(at, i + 1);
 }
 const PAGE_FNS = ['esc', 'r2', 'rmoney', 'money', 'shopCur', 'docCountry', 'shopPack', 'registryTaxId', 'taxIdLabel', 'countryWords', 'schemeWord', 'invoiceRule', 'NOT_DECIDED', 'taxFigure',
-  'shopMinor', 'booksMajor', 'buyerFromMajor', 'unratedOnBill', 'taxSummaryHTML', 'rewardOnSlip', 'slipCheckedHTML', 'shopTax', 'bandWordsOf', 'packKinds', 'kindWord', 'kindWordsOf', 'kindRowsOf',
+  'shopMinor', 'booksMajor', 'buyerFromMajor', 'unratedOnBill', 'taxSummaryHTML', 'rewardOnSlip', 'encashedRow', 'slipCheckedHTML', 'shopTax', 'bandWordsOf', 'packKinds', 'kindWord', 'kindWordsOf', 'kindRowsOf',
   'classesOf', 'reducedNoteHTML', 'unratedBaseOf', 'unratedApart', 'noRateWord', 'noReasonZeroWord', 'kindLabelOf', 'borderKindsPack', 'packSplitsByState', 'zeroKindIdOf', 'zeroKindWord', 'lineZeroWordOf', 'taxHeadWord', 'domesticFootHTML', 'perRateFootHTML', 'packCollectsWithoutId',
   'cashRule', 'payWayId', 'cashDue', 'cashRoundWords', 'restBeforeLast', 'changeOf', 'cashRoundOf'];
 

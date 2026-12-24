@@ -719,13 +719,13 @@ async function drain() {
 function chitOf(bill) {
   /* a shift travels as its own chit — the same queue, a different shape */
   if (bill.shift) {
-    const sh = bill.shift;
+    const shift = bill.shift;
     return {
       recipients: [{ self: true, name: 'self' }], purpose: 'general',
-      subject: 'Shift — ' + sh.by.name + ' — ' + String(sh.to).slice(0, 10),
-      manual_subject: 'Shift — ' + sh.by.name + ' — ' + String(sh.to).slice(0, 10),
+      subject: 'Shift — ' + shift.by.name + ' — ' + String(shift.to).slice(0, 10),
+      manual_subject: 'Shift — ' + shift.by.name + ' — ' + String(shift.to).slice(0, 10),
       client_ref: bill.no,
-      business_json: { shift: sh, till: { id: tillCfg.id, name: tillCfg.name, host: os.hostname(), by: sh.by } },
+      business_json: { shift: shift, till: { id: tillCfg.id, name: tillCfg.name, host: os.hostname(), by: shift.by } },
       line_items: [],
     };
   }
@@ -751,8 +751,7 @@ function chitOf(bill) {
       /* ⭐⭐⭐ THE INVOICE (2026-10-02) — CBTax.determine()'s result, computed once by the page's billMoney() and arriving on
          this bill; carried UNCHANGED, never recomputed here. One shape for both hosts (tests/tax-truth.test.cjs). */
       invoice: bill.invoice || undefined,
-      delivery: bill.delivery || undefined,
-      redemption: bill.redemption || undefined,   /* points-1224: the page's chitOf carries the same */
+      delivery: bill.delivery || undefined, redemption: bill.redemption,   /* points-1224: as the page's chitOf */
     },
     line_items: (bill.lines || []).map((l) => Object.assign({
       particulars: l.name, quantity: l.qty, unit: l.unit || 'piece', price: l.price, total: l.net,

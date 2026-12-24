@@ -1,10 +1,11 @@
+// @guard
 'use strict';
 /**
  * tests/points-settle.test.cjs — points-1224 (Athi, 24 Dec 2026): the points SPENT come from the server's own bill (business_json.redemption),
  * and nothing is EARNED on the part covered by points (the bill's total is already net of them; there is no setting).
  * OWNS      reward-store.settle over a fake ledger and a fake bill: the slot wins over the till's figure; a bill from before the slot keeps it;
  *           a replay that states another figure but matches the bill is answered, any other is refused in words.
- * CALLED BY scripts/guards-list-1.cjs
+ * CALLED BY the guard runner (`// @guard`)
  * FLOW      fake bill + fake ledger -> settle -> ledger rows
  *
  * Run: node tests/points-settle.test.cjs   · no DB, no network.
@@ -64,4 +65,4 @@ const spentOn = (ref) => -ledger.filter((x) => x.ref === ref && x.why === 'spent
   assert.deepStrictEqual([before.spent, spentOn('B2')], [40, 40], 'a queued post for a bill from before the slot keeps its figure');
   console.log('  ok a bill without the slot: the till\'s figure stands');
   console.log('\n3 checks passed');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });

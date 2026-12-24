@@ -1,10 +1,11 @@
+// @guard
 'use strict';
 /**
  * tests/points-till.test.cjs — points-1224 (Athi, 24 Dec 2026): at the counter redeemed points are a DISCOUNT, never a payment part.
  * OWNS      the proof over the till's OWN functions, lifted out of tools/tally-connector/till.html: one press asks, the offers engine takes it
  *           off, the chit's slot records what was used; a second press undoes; a shrinking bill takes the points down with it; an offers engine
  *           that does not know `redeem` takes NOTHING (fail closed); a 'Points' part on a kept bill is taken off and said.
- * CALLED BY scripts/guards-list-1.cjs
+ * CALLED BY the guard runner (`// @guard`)
  * FLOW      till master text -> functions lifted by name -> vm with the real engines -> RW / PARTS / the engine's line nets
  *
  * The engines are api lib/ (adopted copies). Before the engines release carrying `redeem` is adopted they drop it, so the figure checks run only
