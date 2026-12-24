@@ -1,5 +1,5 @@
 /**
- * books-points-discount.test.cjs — points-1224: LOYALTY POINTS REDEEMED ARE A DISCOUNT, NEVER A PAYMENT (Athi, 24 Dec 2026, PM/ATHI-DECISIONS.md).
+ * books-points-discount.test.cjs — points-1224: LOYALTY POINTS REDEEMED ARE A DISCOUNT, NEVER A PAYMENT (the owner, 24 Dec 2026, PM/ATHI-DECISIONS.md).
  *
  *   A bill part-paid with points posts the sale at the NET price and the tax on the net: the points are the bill's own discount (the frozen invoice's
  *   Discount), the tenders add up to what the customer paid, and the books post that bill with the rule they always had. No "Points" payment mode, no

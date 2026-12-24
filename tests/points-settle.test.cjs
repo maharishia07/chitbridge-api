@@ -1,7 +1,7 @@
 // @guard
 'use strict';
 /**
- * tests/points-settle.test.cjs — points-1224 (Athi, 24 Dec 2026): the points SPENT come from the server's own bill (business_json.redemption),
+ * tests/points-settle.test.cjs — points-1224 (the owner, 24 Dec 2026): the points SPENT come from the server's own bill (business_json.redemption),
  * and nothing is EARNED on the part covered by points (the bill's total is already net of them; there is no setting).
  * OWNS      reward-store.settle over a fake ledger and a fake bill: the slot wins over the till's figure; a bill from before the slot keeps it;
  *           a replay that states another figure but matches the bill is answered, any other is refused in words.

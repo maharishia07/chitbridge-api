@@ -1,7 +1,7 @@
 // @guard
 'use strict';
 /**
- * tests/points-till.test.cjs — points-1224 (Athi, 24 Dec 2026): at the counter redeemed points are a DISCOUNT, never a payment part.
+ * tests/points-till.test.cjs — points-1224 (the owner, 24 Dec 2026): at the counter redeemed points are a DISCOUNT, never a payment part.
  * OWNS      the proof over the till's OWN functions, lifted out of tools/tally-connector/till.html: one press asks, the offers engine takes it
  *           off, the chit's slot records what was used; a second press undoes; a shrinking bill takes the points down with it; an offers engine
  *           that does not know `redeem` takes NOTHING (fail closed); a 'Points' part on a kept bill is taken off and said.
