@@ -13812,6 +13812,7 @@
    "since": "2026-10-22",
    "raised_by": [
     "GET /api/books/daybook",
+    "GET /api/books/overview",
     "GET /api/books/todo",
     "GET /api/integrations/catalogue",
     "GET /api/integrations/download/:id",
@@ -18404,8 +18405,10 @@
    "raised_by": [
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
+    "GET /api/books/daybook",
     "GET /api/books/overview",
     "GET /api/books/returns",
+    "GET /api/books/todo",
     "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
