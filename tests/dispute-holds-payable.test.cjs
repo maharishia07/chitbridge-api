@@ -94,7 +94,7 @@ const openBills = (byRef) => Object.keys(byRef).filter((ref) => byRef[ref].kind 
   ok('P4 a dispute dated after now holds nothing yet', ahead.apply_minor === 88000, String(ahead.apply_minor));
 
   /* R: the books' own Hold / Release beside the rail hold (cb-critic, 24 Dec). The database rolls a refused write back; the twin keeps the row, so each case reads its own fresh shop. */
-  const status = (S, word, date) => S.dbStub.withEntity(SHOP, (db) => S.B.postEntry(db, SHOP, { type: 'party_status', party: SUPPLIER, side: 'supplier', against_ref: 'FB-201', status: word, currency: 'AUD', by: SHOP, date })).then((out) => out, (e) => e);
+  const status = (S, word, date) => S.dbStub.withEntity(SHOP, (db) => S.B.postEntry(db, SHOP, { type: 'party_status', party: SUPPLIER, side: 'supplier', against_ref: CHIT[201] /* the id the bill is held under: the twin has no bill numbers */, status: word, currency: 'AUD', by: SHOP, date })).then((out) => out, (e) => e);
   const R = await shop();
   raise(R, CHIT[201]);
   const lifted = await status(R, 'undisputed');
