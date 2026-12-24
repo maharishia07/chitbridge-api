@@ -44,6 +44,8 @@ it('FW24-W04: the last purchase is the day the bill was made (a July bill keyed 
   assert.strictEqual(crm.billMoment({ billed_at: '2026-07-02T11:00:00' }, now), '2026-07-02T11:00:00');
   assert.strictEqual(crm.billMoment({}, now), now); assert.strictEqual(crm.billMoment(null, new Date(now)), now); assert.strictEqual(crm.billMoment({ billed_at: 'last July' }, now), now);
   assert.strictEqual(crm.billMoment({ billed_at: '2030-01-01T00:00:00Z' }, new Date(now)), now);
+  ['2026-02-31T10:00', '2026-07-02T10:00 or so'].forEach((typed) => assert.strictEqual(crm.billMoment({ billed_at: typed }, now), now, typed + ' is no moment: the send stands, so the bill is still counted'));
+  assert.strictEqual(crm.billMoment({ billed_at: '2028-02-29T10:00' }, '2028-03-01T10:00:00.000Z'), '2028-02-29T10:00');
 });
 it('FW24-W04: a customer typed by name on the bill, and a connected customer sent one, take the same moment (no NOW() in the send-bill writers)', async () => {
   const billed = { billed_at: '2026-07-02T11:00:00', customer: { name: 'Tobin Ames' } }, now = '2026-12-24T10:00:00.000Z';
