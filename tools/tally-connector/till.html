@@ -18386,31 +18386,14 @@ function pricedUnitOf(c){
   var pr = pricedAt(c, itemQty(c));
   return (pr && (pr.tier || pr.kind === 'fixed') && Number(c.mod_add) > 0) ? Object.assign({}, pr, { amount: rmoney((Number(pr.amount) || 0) + Number(c.mod_add)) }) : pr;
 }
-/**
- * ⭐ CTR-173: THE CATEGORY IDS A LINE SITS UNDER, for the offer engine. An offer stores ids (applies_to.category_ids), so a line
- * that answers with the category NAME matches nothing: "10% off Pantry" stayed off every bill and the shelf said "On offer 0".
- * The ids are the product's own (item_data.categories, as taxInputOf carries them onto every row), each with its ancestors from
- * the category master (an offer on a parent reaches a child, as on the product page). Read through CBOffers.lineCategories, the
- * ONE reader, at call time: a till served beside an old cached engine still bills, on the plain ids.
- * ⚠️ NEVER THE NAME (`category`): that is a display word, re-stamped from the master, and no offer is scoped by it.
- */
-function lineCategoriesOf(c, d){
-  var ids = (Array.isArray(d.categories) && d.categories.length) ? d.categories : (Array.isArray(c.categories) ? c.categories : []);
-  var master = (S && Array.isArray(S.category_master)) ? S.category_master : [];
-  function parentOf(id){
-    var row = master.filter(function(x){ return x && String(x.id) === String(id); })[0];
-    return row ? row.parent : null;
-  }
-  try {
-    if (window.CBOffers && typeof CBOffers.lineCategories === 'function') return CBOffers.lineCategories({ category_ids: ids }, parentOf);
-  } catch (e) { cbQuiet('lineCategoriesOf:1', e); }
+/** ⭐ CTR-173: THE CATEGORY IDS A LINE CITES, for the offer engine, NEVER THE NAME. An offer stores ids (applies_to.category_ids); the line answered with the display name (shelf) or nothing (bill), so "10% off Pantry"
+ *  came off no bill. The ids ride every row in item_data.categories (taxInputOf); CBOffers.lineCategories is the ONE reader, asked at call time (an old cached engine bills on the plain ids). */
+function lineCategoriesOf(cartRow, itemData){
+  var ids = (Array.isArray(itemData.categories) && itemData.categories.length) ? itemData.categories : (Array.isArray(cartRow.categories) ? cartRow.categories : []);
+  try { if (window.CBOffers && typeof CBOffers.lineCategories === 'function') return CBOffers.lineCategories({ category_ids: ids }); } catch (e) { cbQuiet('lineCategoriesOf:1', e); }
   return ids.filter(function(id){ return id != null && id !== ''; }).map(String);
 }
-/** ⭐ CTR-173: a SHELF product described as the row addItem() would put on the bill (same item_data builder), so the chip, the offer card and the bill read one description */
-function shelfRowOf(i, price, qty){
-  return { item_id:i.item_id, code:i.code, name:i.name, unit:i.unit, price:price, qty:qty,
-           item_data:Object.assign({ offers_excluded:i.offers_excluded }, taxInputOf(i)) };
-}
+function shelfRowOf(i, price, qty){ return { item_id:i.item_id, code:i.code, name:i.name, unit:i.unit, price:price, qty:qty, item_data:Object.assign({ offers_excluded:i.offers_excluded }, taxInputOf(i)) }; }   /* ⭐ CTR-173: a SHELF product as the row addItem() would bill (same item_data builder): the chip, the offer card and the bill read ONE description */
 function lineOf(c, n){
   var d = c.item_data || {}, pr = pricedUnitOf(c);
   return { key: (n == null ? (c.key || c.item_id) : String(n)), item_id: c.item_id, sku: c.code || d.code || null,

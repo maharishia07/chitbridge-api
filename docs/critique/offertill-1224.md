@@ -20,13 +20,15 @@ VERDICT: BUILD WITH CHANGES (twin PRs, not one web PR; the till master is in the
 - A cached old engine without lineCategories must still bill: read it at call time, fall back to the plain ids.
 
 (c) Simpler way
-- No new function, no new field for the names fix: lineCategoriesOf reads the ids the row already carries and the three shelf callers
-  describe a product through the same builder addItem uses (taxInputOf). Parent walk: category_master gains `parent` (one SQL column
-  read, lib/categories.js), so an offer on a parent category reaches a child at the counter as it does on the product page.
+- No new field: lineCategoriesOf reads the ids the row already carries and the three shelf callers describe a product through the
+  same builder addItem uses (taxInputOf), in one small helper (shelfRowOf).
+- CUT after the first build pass: the PARENT walk (an offer on a parent category reaching a child at the counter). A category parent
+  lives in definition_version.rules, not on definition, so carrying it means a join in the shared reader lib/categories.listCategories,
+  and the server order path (lib/offers-live.js) has no walk either. One follow-up for both surfaces (backlog), not this P1.
 
 (d) Risks
 - Money: bills get cheaper where a live category offer was silently skipped. That is the offer's stated term; hand figures in the PR.
 - A legacy NAME-scoped offer (applies_to.category) showed a shelf chip but never came off a bill; after this neither happens (same as
   the server order path, which sends ids only for own lines). Named in the PR.
-- Old server, new till: `parent` absent, ids still match (no walk). New server, old till: extra key ignored.
+- A till served beside an old cached engine (no CBOffers.lineCategories) falls back to the plain ids; the old engine reads them the same way.
 - Twin landing: web first, api in the same tick.

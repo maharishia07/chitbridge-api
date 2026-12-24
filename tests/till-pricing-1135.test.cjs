@@ -7,7 +7,7 @@
  *   CAT-340  the same paint rung as two lines (two shades, 6 + 6): breaks are read per ITEM (12 units) so each unit is 50.00 = 600.00 (before: 2 x 6 x 55.00 = 660.00).
  *   CTR-173  seat d5h10-cat on sit-au (Clove & Crate Grocers, AUD, GST-inclusive 10%): Olive oil 22.00 in Pantry, "Pantry week 10% off" scoped by applies_to.category_ids = [Pantry id].
  *            5 x 22.00 = 110.00 -> 10% off = 11.00 -> 99.00; GST 99.00/11 = 9.00 (before: 110.00, GST 10.00, the offer silently skipped because the line answered with the NAME "Pantry").
- *            Pasta 2 x 5.50 = 11.00 -> 9.90. Cold brew (Drinks) 6.00 stays 6.00. An offer on a PARENT category reaches a child through category_master[].parent.
+ *            Pasta 2 x 5.50 = 11.00 -> 9.90. Cold brew (Drinks) 6.00 stays 6.00.
  * Run: node tests/till-pricing-1135.test.cjs
  */
 'use strict';
@@ -30,7 +30,7 @@ function fnText(src, sig) {
 }
 const LIFT = ['var QUIET_MAX = 200, QUIET = [];', 'function cbQuiet(', 'function billMoney(', 'function stateOfTaxId(', 'function billWhen(', 'function billStopMoney(', 'function noDayMoney(', 'function dayInZone(', 'function tzOpt(', 'function shopTz(',
   'function taxIncluded(', 'function taxInputOf(', 'function lineOf(', 'function pricedUnitOf(', 'function lineCategoriesOf(', 'function pricedAt(', 'function price(', 'function priceCartLine(', 'function stampTaxRate(', 'function custGroupsNow(', 'function itemQty(', 'function addItem(', 'function lineKey(', 'function moneyOf(', 'function moneyStop(',
-  'function shelfRowOf(', 'function offersFor(', 'function offerEpoch(', 'var FILTER = { offer:false, cat:null, off:false, job:null }, OFFER_STAMP = null;'];
+  'function shelfRowOf(', 'function offersFor(', 'function offerEpoch('];
 const SLAB10 = { definition_id: 'gst-10', kind: 'tax', name: 'GST 10%', rate: 10 };
 const PAINT = { item_id: 'P', name: 'Paint 4L', price: 60, unit: 'piece', gst_rate: 10, pricing_kind: 'tiered', pricing_def_name: 'Paint breaks', pricing_tiers: [{ qty: 4, price: 55 }, { qty: 10, price: 50 }] };
 const PRIMER = { item_id: 'R', name: 'Primer', price: 40, unit: 'piece', gst_rate: 10 };
@@ -80,13 +80,13 @@ c = counter('Rita Regular'); c.ctx.S.customers = [{ identity_id: 'c-reg', name: 
 ok('CAT-347: a named group the seller placed the customer in ("group:trade") applies too', minor(c.line().net) === 3600, 'net ' + c.line().net);
 
 /* CTR-173: a category offer reaches the bill and the shelf by the category IDS (the seat's own rows from sit-au d5h10-cat) */
-const PANTRY = '041599d5-d862-402e-ba8f-b82e4c723725', DRINKS = '09c0fdba-0711-4567-b14e-f7f773f24c42', SPICES = 'c0ffee00-0000-4000-8000-000000000001';
+const PANTRY = '041599d5-d862-402e-ba8f-b82e4c723725', DRINKS = '09c0fdba-0711-4567-b14e-f7f773f24c42';
 const OLIVE = { item_id: '7c6351ed-53f2-47ee-8c58-457ff66069fe', name: 'Olive oil', price: 22, unit: 'piece', gst_rate: 10, categories: [PANTRY], category: 'Pantry', category_id: PANTRY, offers_excluded: [] };
 const PASTA = { item_id: '7e40a0db-f478-4aa9-a556-5fad076f0d05', name: 'Pasta', price: 5.5, unit: 'piece', gst_rate: 10, categories: [PANTRY], category: 'Pantry', category_id: PANTRY, offers_excluded: [] };
 const BREW = { item_id: 'd1fadecc-5cc6-4440-91e6-0c8f99414df7', name: 'Cold brew', price: 6, unit: 'piece', gst_rate: 10, categories: [DRINKS], category: 'Drinks', category_id: DRINKS, offers_excluded: [] };
 const PANTRY_WEEK = { id: 'be915448-3faf-403d-9477-a5af4da844e0', kind: 'percent_off', label: 'Pantry week 10% off', percent: 10, applies_to: { category_ids: [PANTRY] } };
-const MASTER = [{ id: DRINKS, name: 'Drinks', status: 'live', parent: null }, { id: PANTRY, name: 'Pantry', status: 'live', parent: null }];
-const grocer = (offers, master) => { const k = counter(''); k.ctx.S.offers = offers || [PANTRY_WEEK]; k.ctx.S.category_master = master || MASTER; k.ctx.S.items = [OLIVE, PASTA, BREW]; return k; };
+const MASTER = [{ id: DRINKS, name: 'Drinks', status: 'live' }, { id: PANTRY, name: 'Pantry', status: 'live' }];
+const grocer = () => { const k = counter(''); k.ctx.S.offers = [PANTRY_WEEK]; k.ctx.S.category_master = MASTER; k.ctx.OFFER_STAMP = null; k.ctx.S.items = [OLIVE, PASTA, BREW]; return k; };
 const chips = (k, item) => { k.ctx.__i = Object.assign({}, item); return vm.runInContext('offersFor(__i)', k.ctx); };
 
 c = grocer(); c.add(OLIVE, 5); m = c.run();
@@ -99,14 +99,6 @@ ok('CTR-173: that bill totals 15.90 with GST 15.90 / 11 = 1.45', minor(m.total) 
 c = grocer();
 ok('CTR-173: the shelf promises what the bill gives: Olive oil shows the offer, Cold brew none', chips(c, OLIVE).length === 1 && chips(c, BREW).length === 0, chips(c, OLIVE).length + ' / ' + chips(c, BREW).length);
 ok('CTR-173: a product the shop took OUT of the offer shows none on the shelf', chips(c, Object.assign({}, OLIVE, { offers_excluded: [PANTRY_WEEK.id] })).length === 0);
-/* an offer on a PARENT category reaches a product filed under its child, through the master's parent */
-const CUMIN = { item_id: 'cumin-1', name: 'Cumin', price: 4.4, unit: 'piece', gst_rate: 10, categories: [SPICES], category: 'Spices', category_id: SPICES };
-c = grocer(null, MASTER.concat([{ id: SPICES, name: 'Spices', status: 'live', parent: PANTRY }])); c.add(CUMIN, 5); c.run();
-ok('CTR-173: Cumin in Spices (under Pantry) takes the Pantry offer: 5 x 4.40 = 22.00 -> 19.80', minor(c.line().net) === 1980, 'net ' + c.line().net);
-c = grocer(null, MASTER.concat([{ id: SPICES, name: 'Spices', status: 'live' }])); c.add(CUMIN, 5); c.run();
-ok('CTR-173: a master from an older server (no parent) still bills, at the full 22.00, never a crash', minor(c.line().net) === 2200, 'net ' + c.line().net);
-c = grocer(null, [{ id: SPICES, name: 'Spices', parent: PANTRY }, { id: PANTRY, name: 'Pantry', parent: SPICES }]); c.add(CUMIN, 5); c.run();
-ok('CTR-173: a parent loop in the master ends (the engine stops at a repeat) and the offer still applies', minor(c.line().net) === 1980, 'net ' + c.line().net);
 /* the guard: a NAME never stands in for an id again */
 c = grocer(); c.ctx.CART.push({ key: 'n', item_id: 'n', name: 'Named only', unit: 'piece', price: 22, qty: 5, category: 'Pantry', item_data: { category: 'Pantry' } });
 const named = vm.runInContext('lineOf(CART[0])', c.ctx);
@@ -115,14 +107,12 @@ c = grocer(); c.add(OLIVE, 1);
 const sent = vm.runInContext('lineOf(CART[0])', c.ctx);
 ok('CTR-173 guard: a billed line sends the product category ids, exactly', JSON.stringify(sent.categories) === JSON.stringify([PANTRY]), JSON.stringify(sent.categories));
 const catFn = fnText(PAGE, 'function lineCategoriesOf('), lineFn = fnText(PAGE, 'function lineOf(');
-ok('CTR-173 guard: lineCategoriesOf reads through CBOffers.lineCategories (the one reader) and never the name key', /CBOffers\.lineCategories\(\{ category_ids: ids \}, parentOf\)/.test(catFn) && !/[cd]\.category\b(?!_)/.test(catFn) && !/[cd]\.category\b(?!_)/.test(lineFn));
+ok('CTR-173 guard: lineCategoriesOf reads through CBOffers.lineCategories (the one reader) and never the name key', /CBOffers\.lineCategories\(\{ category_ids: ids \}\)/.test(catFn) && !/\.category\b(?!_)/.test(catFn) && !/\.category\b(?!_)/.test(lineFn));
 ok('CTR-173 guard: no shelf caller describes a product by its category name', !/item_data:\{ category:i\.category/.test(PAGE) && (PAGE.match(/lineOf\(shelfRowOf\(/g) || []).length === 3);
 /* a till served beside an old cached engine (no lineCategories) still applies the offer on the plain ids */
 c = grocer(); const keptReader = c.ctx.CBOffers.lineCategories; c.ctx.CBOffers.lineCategories = undefined; c.add(OLIVE, 5);
 const oldEngine = vm.runInContext('lineCategoriesOf(CART[0], CART[0].item_data)', c.ctx); c.ctx.CBOffers.lineCategories = keptReader;
 ok('CTR-173: without the engine reader the line still answers its own ids', JSON.stringify(oldEngine) === JSON.stringify([PANTRY]), JSON.stringify(oldEngine));
-const tillRoute = fs.readFileSync(path.join(API, 'routes', 'till.js'), 'utf8'), catLib = fs.readFileSync(path.join(API, 'lib', 'categories.js'), 'utf8');
-ok('CTR-173: the snapshot category master carries each category parent', /category_master: catList\.map\(\(item\) => \(\{ id: item\.id, name: item\.name, status: item\.status, parent: item\.parent \|\| null \}\)\)/.test(tillRoute) && /rules->>'parent' AS parent/.test(catLib));
 
 /* the snapshot carries what the counter needs */
 const src = fs.readFileSync(path.join(API, 'routes', 'till.js'), 'utf8');

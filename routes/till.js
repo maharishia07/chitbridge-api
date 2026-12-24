@@ -1183,7 +1183,7 @@ function snapshotBody(snap) {
     since: asked.since || null,
     offers,
     staff,
-    category_master: catList.map((item) => ({ id: item.id, name: item.name, status: item.status, parent: item.parent || null })) /* CTR-173: parent, so a parent category's offer reaches a child at the counter */,
+    category_master: catList.map((item) => ({ id: item.id, name: item.name, status: item.status })),
     total: totalOf(liveCount, paged.items),
     network: { lines: paged.items.filter((item) => item.source).length, unpriced: network.unpriced },
     ...taxBlock(shelf),
