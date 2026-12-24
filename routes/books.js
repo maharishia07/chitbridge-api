@@ -932,7 +932,7 @@ function alreadyPaid(res, err) {
 /**
  * POST /payments/preview { party_id, direction, amount_minor, currency, allocate?: 'oldest_first'|'none' } — NO WRITE (M26, SPEC-payments §4.1)
  * → { currency, party: { party_id, name }, open_minor, proposal: [{ against_ref, bill_no, due_date, open_minor, due_minor, apply_minor, disputed }],
- *     apply_minor, on_account_minor, skipped, warnings: [{ code, words, entry_no? }], words }
+ *     apply_minor, on_account_minor, held: null | { minor, bills, said, words }, skipped, warnings: [{ code, words, entry_no? }], words }
  * The proposal is B.proposeFor (the one function /propose and the one-call record use); the warnings are the duplicate rule
  * (PAY D5: W1–W4, 24 h). The web paints them; it composes none of the words.
  */
@@ -962,7 +962,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
         open_minor: prop.open_minor,
         proposal: prop.proposal,
         apply_minor: prop.apply_minor,
-        on_account_minor: prop.on_account_minor,
+        on_account_minor: prop.on_account_minor, held: prop.held /* payhold-1224: the part an open dispute holds, with its bill numbers and the sentence (null when none) */,
         skipped: prop.skipped,
         why: prop.why,
         warnings,
@@ -972,7 +972,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
         checks: marking ? true : undefined /* says the rows below carry the bill checks, so a caller never mistakes an older answer for "every bill paid" */
       };
     });
-    res.json(await forPayer(req, e, 'preview', question.direction, { currency: out.currency, bills_currency: out.bills_currency, party: out.party, open_minor: out.open_minor, proposal: out.proposal, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why, warnings: out.warnings, words: out.words, ...(out.checks ? { mark_actions: out.mark_actions, checks: true } : {}) }, out.side));
+    res.json(await forPayer(req, e, 'preview', question.direction, { currency: out.currency, bills_currency: out.bills_currency, party: out.party, open_minor: out.open_minor, proposal: out.proposal, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, held: out.held, skipped: out.skipped, why: out.why, warnings: out.warnings, words: out.words, ...(out.checks ? { mark_actions: out.mark_actions, checks: true } : {}) }, out.side));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }

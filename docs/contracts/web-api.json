@@ -6249,12 +6249,18 @@
     ],
     "apply_minor": 20000,
     "on_account_minor": 0,
+    "held": null,
     "skipped": [],
     "why": null,
     "warnings": [],
     "words": "₹200 settles 1 bill"
    },
-   "optional": []
+   "optional": [
+    "held"
+   ],
+   "also_optional": [
+    "held"
+   ]
   },
   "POST /api/books/periods/:fy/:p/lock": {
    "status": 200,
