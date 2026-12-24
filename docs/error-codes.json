@@ -11322,6 +11322,26 @@
    ]
   },
   {
+   "code": "INVOICE_NUMBER_NONE_FREE",
+   "status": "422",
+   "title": "No free invoice number",
+   "shopkeeper": "The next numbers of your invoice series are already on invoices you typed, so no number was given and nothing was posted.",
+   "hint": "Save it again, or type the invoice number yourself.",
+   "fix": {
+    "action": "retry",
+    "label": "Save it again"
+   },
+   "owner_area": "accounting",
+   "since": "2026-12-24",
+   "raised_by": [
+    "POST /api/books/check",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
    "code": "IN_FLIGHT",
    "status": "409",
    "title": "Open chit on the connection",
