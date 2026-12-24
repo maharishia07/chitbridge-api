@@ -111,6 +111,23 @@ t('a CLAIMED purchase reversed later stays in its period and its reversal reduce
   const q2 = W.adjust([{ code: '2310', role: 'gst_paid', dr_minor: 0, cr_minor: 1500 }], position, Q2P, { pack: PACK });
   assert.deepStrictEqual([net(q1, 'gst_paid'), net(q2, 'gst_paid'), W.holdBackAt(position, '2026-09-30')], [1500, -1500, 0]);
 });
+t('critic 1: an invoice first held on or after the reversal day claims nothing (the quarter holding the reversal must not move); held before it, the claim stands', () => {
+  const periods = [Object.assign({ closed: true }, Q1P), Object.assign({ closed: false }, Q2P), { key: 'BAS:2027-Q3', start: '2027-01-01', end: '2027-03-31', closed: false }];
+  const facts = (heldDay) => ({ rule: { claimIn: () => 'BAS:2027-Q3', lostBy: () => false }, periods, active: periods, stored: new Map([['BAS:2026-Q1', new Set()]]), claimedBy: new Map(), held: new Map([['e1', heldDay]]), open: periods.slice(1), today: '2027-01-20' });
+  const late = W.placeEntry({ id: 'e1', posting: '2026-08-10', reversed_on: '2026-10-01', tax_minor: 1500, lines }, facts('2027-01-15'));
+  assert.deepStrictEqual([late.state, late.claimed_in, late.held], ['taken_back', null, null]);
+  const sameDay = W.placeEntry({ id: 'e1', posting: '2026-08-10', reversed_on: '2026-10-01', tax_minor: 1500, lines }, facts('2026-10-01'));
+  assert.deepStrictEqual([sameDay.state, sameDay.claimed_in], ['taken_back', null]);
+  const early = W.placeEntry({ id: 'e1', posting: '2026-08-10', reversed_on: '2026-10-01', tax_minor: 1500, lines }, facts('2026-09-20'));
+  assert.deepStrictEqual([early.state, early.claimed_in, early.held], ['claimed', 'BAS:2027-Q3', '2026-09-20']);
+});
+t('critic 4: a reversal read with no posting day is refused, never placed by a guess; a reversal whose credit is not in the rows takes nothing out (no row below zero)', () => {
+  const AUPACK = require('../lib/books').packOf({ country: 'AU' });
+  const raw = [{ account_role: 'purchases', dr_minor: 200000, cr_minor: 0 }, { account_role: (AUPACK.returns.creditWaits || {}).tax_role, dr_minor: 20000, cr_minor: 0 }].map((line) => Object.assign({ entry_id: 'x', event_type: 'purchase_bill', posting_date: '2026-07-02', doc_date: '2026-07-02', currency: 'AUD', reversed_by_id: 'rv' }, line));
+  if (W.ruleOf(AUPACK)) assert.throws(() => W.needInvoice(raw, { pack: AUPACK, cur: 'AUD' }), /no posting day/);
+  const q2 = W.adjust([{ code: '2310', role: 'gst_paid', dr_minor: 0, cr_minor: 0 }], { currency: 'AUD', entries: [takenBack()] }, Q2P, { pack: PACK });
+  assert.strictEqual(q2.find((row) => row.code === '2310').cr_minor, 0);
+});
 t('needInvoice reads a reversed purchase as it was posted and carries the reversal day (the Day book flag still leaves it alone)', () => {
   const AUPACK = require('../lib/books').packOf({ country: 'AU' });
   if (!W.ruleOf(AUPACK)) return;
