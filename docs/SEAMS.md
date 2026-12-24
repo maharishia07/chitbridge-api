@@ -46,7 +46,7 @@ of file each thing is; this says what already does the job.
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 100 | `account` | `home-facts.js` | OMITTED: |
 | 99 | `items` | `books-store.js` | PERF1: |
-| 96 | `named` | `bank-rec-log.js` | W15-71: |
+| 97 | `named` | `bank-rec-log.js` | W15-71: |
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
 | 94 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
@@ -105,9 +105,9 @@ of file each thing is; this says what already does the job.
 | 58 | `shop` | `page-live.js` |  |
 | 58 | `names` | `shortcuts.js` |  |
 | 58 | `status` | `books-backfill.js` | read: |
+| 58 | `gate` | `country-setup.js` | gate(h, entity): |
 | 57 | `card` | `accounts-page-states.js` | A CLASSIC SCRIPT, NOT A MODULE: |
 | 57 | `order` | `cap-iddocs.js` | the document schemes in display order, cut to the ones this country's catalogue offers (all of them until the  |
-| 57 | `gate` | `country-setup.js` | gate(h, entity): |
 | 57 | `hold` | `orders.js` |  |
 | 57 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 56 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
