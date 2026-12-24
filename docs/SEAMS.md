@@ -9,27 +9,27 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 302 | `rows` | `crm-rows.js` | still in them: |
+| 303 | `rows` | `crm-rows.js` | still in them: |
 | 281 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 270 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 247 | `words` | `variant.browser.js` |  |
 | 218 | `item` | `bank-band.js` |  |
 | 212 | `answer` | `availability.js` | from March; then nearest. |
-| 186 | `money` | `bill-privacy.js` | the api's line money: |
+| 187 | `money` | `bill-privacy.js` | the api's line money: |
 | 178 | `list` | `cap-flag.js` |  |
 | 177 | `withEntity` | `books-hooks.js` |  |
 | 167 | `entry` | `books-store.js` |  |
 | 167 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 162 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 162 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 161 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 148 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 147 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 147 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 145 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 141 | `pack` | `books-store-packs.js` |  |
 | 137 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 136 | `again` | `signin-ui.js` |  |
 | 135 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
-| 135 | `again` | `signin-ui.js` |  |
 | 132 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 131 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 125 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
@@ -43,10 +43,10 @@ of file each thing is; this says what already does the job.
 | 106 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 104 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 100 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
+| 100 | `named` | `bank-rec-log.js` | W15-71: |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 100 | `items` | `books-store.js` | PERF1: |
 | 100 | `account` | `home-facts.js` | OMITTED: |
-| 99 | `named` | `bank-rec-log.js` | W15-71: |
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
 | 95 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
@@ -130,9 +130,9 @@ of file each thing is; this says what already does the job.
 | 49 | `next` | `cap-stock.js` | the next level: |
 | 49 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
 | 48 | `modal` | `app.html` |  |
-| 48 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 48 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 47 | `group` | `cart.js` | A heading's control adds ONE of each — |
+| 47 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 47 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
 | 47 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
 | 47 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
