@@ -63,7 +63,8 @@ async function addPerson(shop, name, tag, access) {
   await kase('LV-02', 'the hand figures: 1,053 · 597 after the request · 597 approved · 1,053 cancelled', async () => {
     for (const on of ['2026-07-10', '2026-07-24', '2026-08-07']) await admin.query("INSERT INTO leave_entry (entity_id, person_id, type_key, kind, minutes, effective_on, recorded_by) VALUES ($1, $2, 'annual', 'accrual', 351, $3, $1)", [shopId, ana.id, on]);
     expect(annual(ok(await get(ana.token, ''), 'own')).minutes === 1053, 'not 1,053');
-    const request = ok(await post(ana.token, '/request', asked()), 'ask').b.request;
+    const wanted = asked();
+    const request = ok(await post(ana.token, '/request', wanted), 'ask').b.request;
     const waiting = annual(await get(ana.token, ''));
     expect(waiting.minutes === 1053 && waiting.pending_minutes === 456 && waiting.after_pending === 597, JSON.stringify(waiting));
     const queue = ok(await get(shop.token, '/requests'), 'queue').b.requests;
@@ -71,6 +72,8 @@ async function addPerson(shop, name, tag, access) {
     const yes = ok(await post(shop.token, '/approve', { request_id: request.id }), 'approve').b;
     expect(yes.balance_minutes === 597 && yes.request.state === 'approved' && yes.open_jobs === 0, JSON.stringify(yes).slice(0, 200));
     expect(await minutesOf(ana) === 597, 'not 597 once approved');
+    is(await post(ana.token, '/request', wanted), 409, 'LEAVE_OVERLAP');
+    expect(await minutesOf(ana) === 597 && annual(await get(ana.token, '')).pending_minutes === 0, 'a refused ask moved the balance');
     const back = ok(await post(shop.token, '/cancel', { request_id: request.id }), 'cancel').b;
     expect(back.balance_minutes === 1053 && await minutesOf(ana) === 1053, 'not 1,053 once cancelled');
     is(await post(shop.token, '/approve', { request_id: request.id }), 409, 'LEAVE_ALREADY_DECIDED');
