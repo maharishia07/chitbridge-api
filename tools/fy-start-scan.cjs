@@ -10,7 +10,7 @@
  */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const ALLOW = ['lib/chart.js', 'lib/rollup.js', 'lib/accounts-packs.js', 'lib/books-engines.js', 'lib/books-pack-pin.js', 'lib/books-fy-month.js', 'lib/regulation.js', 'lib/tax-engine.browser.js', 'lib/reg-au-v1012.js', 'lib/reg-in-filing.js', 'lib/reg-au-v1013.js', 'lib/reg-au-v1014.js', 'lib/reg-au-v1015.js', 'lib/reg-au-v1017.js', 'lib/reg-au-v1019.js'];
+const ALLOW = ['lib/chart.js', 'lib/rollup.js', 'lib/accounts-packs.js', 'lib/books-engines.js', 'lib/books-pack-pin.js', 'lib/books-fy-month.js', 'lib/regulation.js', 'lib/tax-engine.browser.js', 'lib/reg-au-v1012.js', 'lib/reg-in-filing.js', 'lib/reg-au-v1013.js', 'lib/reg-au-v1014.js', 'lib/reg-au-v1015.js', 'lib/reg-au-v1017.js', 'lib/reg-au-v1019.js', 'lib/reg-au-v1022.js' /* FROM 2026-07-01 is the effective date of AU pack 1.0.22's PAYG row, not an assumed year start */];
 const PATTERNS = [/fiscalYear\.startMonth/g, /fy_start_month/g, /['"`][^'"`\n]*-(?:04|07|01)-01/g, /fyStartMonth\s*\|\|\s*\d/g, /start_month\s*\|\|\s*\d/g, /fyMonth\s*\|\|\s*\d/g];
 const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
 function filesOf(dir) { return fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.js')).map((f) => dir + '/' + f); }
