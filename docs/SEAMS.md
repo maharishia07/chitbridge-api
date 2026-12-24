@@ -18,20 +18,20 @@ of file each thing is; this says what already does the job.
 | 186 | `money` | `bill-privacy.js` | the api's line money: |
 | 177 | `withEntity` | `books-hooks.js` |  |
 | 176 | `list` | `cap-flag.js` |  |
+| 167 | `entry` | `books-store.js` |  |
 | 167 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 166 | `entry` | `books-store.js` |  |
 | 162 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 157 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 158 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 147 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 147 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
-| 145 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
+| 146 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 145 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 140 | `pack` | `books-store-packs.js` |  |
-| 134 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
+| 135 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 134 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 133 | `again` | `signin-ui.js` |  |
 | 131 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
-| 127 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
+| 128 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 125 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 125 | `next` | `dayopen.js` | the next thing to do — |
 | 112 | `read` | `books-grant-asks.js` |  |
@@ -109,11 +109,11 @@ of file each thing is; this says what already does the job.
 | 57 | `gate` | `country-setup.js` | gate(h, entity): |
 | 57 | `hold` | `orders.js` |  |
 | 57 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
+| 56 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 56 | `order` | `cap-iddocs.js` | the document schemes in display order, cut to the ones this country's catalogue offers (all of them until the  |
 | 56 | `column` | `books-source-gen.js` | the extra insert column of a re-post (generation above 0 only); pushes its value → { columns, marks } |
 | 55 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 55 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
-| 55 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 55 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 53 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 52 | `start` | `app.html` |  |
@@ -138,8 +138,8 @@ of file each thing is; this says what already does the job.
 | 47 | `work` | `pay-calc-run.js` | the people of a run worked out, door and all: |
 | 46 | `bkDate` | `cap-books.js` |  |
 | 46 | `group` | `cart.js` | A heading's control adds ONE of each — |
+| 46 | `kept` | `cb-lock.js` | a kept value, or null |
 | 46 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
-| 45 | `kept` | `cb-lock.js` | a kept value, or null |
 | 45 | `head` | `list-ctl.js` |  |
 | 44 | `form` | `accounts-shell-unsaved.js` | registration.key (optional): |
 | 44 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
@@ -188,6 +188,7 @@ of file each thing is; this says what already does the job.
 | 38 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 37 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 37 | `side` | `books-grant-reports.js` |  |
+| 37 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 37 | `shows` | `edition.js` |  |
 | 37 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
@@ -196,7 +197,6 @@ of file each thing is; this says what already does the job.
 | 37 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 37 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 36 | `pick` | `assign-bar.js` | open the person popover (ui.dialog, the library popup) → done({ id·null, note }) on a press; nothing when it i |
-| 36 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 36 | `governance` | `home-facts.js` | governance — |
 | 36 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 36 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
