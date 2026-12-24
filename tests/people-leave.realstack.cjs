@@ -132,6 +132,21 @@ async function addPerson(shop, name, tag, access) {
     is(await adjust(bo.id, 456, 'bo-opening-1'), 201); is(await adjust(bo.id, 456, 'bo-opening-1'), 409, 'LEAVE_ADJUST_REPEAT');
     is(await adjust(bo.id, 60, 'bo-opening-1'), 409, 'LEAVE_REF_USED'); is(await adjust(ana.id, 456, 'bo-opening-1'), 409, 'LEAVE_REF_USED');
     expect(await minutesOf(bo) === 0, 'the change counted twice');
+    /* a type with its balance switched off still records what was taken; a correction dated ahead counts before a yes */
+    const sick = async () => ok(await get(shop.token, '?person_id=' + bo.id), 'read').b.balances.find((type) => type.type_key === 'personal').minutes;
+    const track = (to) => j(LEAVE + '/types/personal', { method: 'PUT', token: shop.token, body: { tracks_balance: to } });
+    const change = (minutes, effective_on, client_ref) => post(shop.token, '/adjust', { person_id: bo.id, type_key: 'personal', minutes, effective_on, note: 'Opening', client_ref });
+    ok(await track(false), 'untracked');
+    const off = ok(await post(bo.token, '/request', asked({ type_key: 'personal' })), 'sick').b.request;
+    expect(ok(await post(shop.token, '/approve', { request_id: off.id }), 'sick yes').b.balance_minutes === null, 'untracked shows a balance');
+    ok(await track(true), 'tracked again');
+    expect(await sick() === -456, 'leave taken while untracked was forgotten');
+    is(await change(1056, '2026-01-01', 'bo-sick-open'), 201);
+    is(await change(-600, '2030-01-01', 'bo-sick-ahead'), 201);
+    const short = ok(await post(bo.token, '/request', asked({ type_key: 'personal' })), 'sick again').b.request;
+    is(await post(shop.token, '/approve', { request_id: short.id }), 409, 'LEAVE_BALANCE_SHORT');
+    expect(await sick() === 600, 'a refused yes moved the balance');
+    ok(await post(bo.token, '/withdraw', { request_id: short.id }), 'tidy');
     is(await post(bo.token, '/request', asked({ from_day: '2027-02-30' })), 400, 'LEAVE_INPUT_INVALID');
     is(await post(bo.token, '/request', { ...asked(), reason: 'flu' }), 422, 'INVALID_INPUT');
   });
