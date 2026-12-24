@@ -61,8 +61,8 @@ of file each thing is; this says what already does the job.
 | 88 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 87 | `lines` | `cart.js` |  |
 | 86 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
+| 84 | `record` | `access-events.js` | write one access-event row for a change (before/after per field), inside a savepoint when the caller hands in  |
 | 83 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
-| 83 | `record` | `access-events.js` | write one access-event row for a change (before/after per field), inside a savepoint when the caller hands in  |
 | 83 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 83 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 81 | `name` | `role-names.js` | the one word for the role |
