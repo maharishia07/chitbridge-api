@@ -27,7 +27,7 @@ router.post('/events/batch', auth, noKey, ownerOrAccountant, on, ...checked('POS
     const entity = auth.entityOf(req);
     const batch = await postEventsBatch({
       entity, books: req.books, by: (req.identity && req.identity.identity_id) || null, request_id: req.id || null,
-      isHeld: () => require('../lib/books-approval').bindsRequest(req, entity),
+      isHeld: () => require('../lib/books-approval').batchHeld(req, entity, req.body && req.body.events), /* FW24-W01: the ONE owner-approves predicate (every entry, or a pay run among the rows); never the every-entry switch alone */
       said: (err) => refusalOf(err, req)
     }, req.body && req.body.events);
     await require('../lib/books-tax-invoice-mark').recordHeldBatch(req, batch); /* W-42: one rule for the owner's word, the same helper as POST /events; the batch answer has no note, so a word not kept leaves the line flagged (fails closed) */
