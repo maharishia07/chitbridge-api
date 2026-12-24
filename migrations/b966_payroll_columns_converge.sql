@@ -64,7 +64,7 @@ BEGIN
   IF to_regclass('public.employee_pay') IS NULL THEN RAISE NOTICE 'b966: no employee_pay table (b957 has not run): nothing to do for it'; RETURN; END IF;
   ALTER TABLE public.employee_pay ADD COLUMN IF NOT EXISTS rate_currency text;
   IF EXISTS (SELECT 1 FROM public.employee_pay WHERE rate_currency IS NULL) THEN
-    RAISE EXCEPTION 'b966: employee_pay has rows without rate_currency. A rate''s money is never assumed: state it for each row, then run this file again; nothing was changed';
+    RAISE EXCEPTION 'b966: employee_pay has rows without rate_currency. A rate''s money is never assumed and nothing was changed. First: ALTER TABLE employee_pay ADD COLUMN IF NOT EXISTS rate_currency text; then UPDATE each row with its own ISO 4217 code; then run this file again';
   END IF;
   ALTER TABLE public.employee_pay ALTER COLUMN rate_currency SET NOT NULL;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.employee_pay'::regclass AND conname = 'employee_pay_rate_currency') THEN
