@@ -43,11 +43,11 @@ const { ok, eq, done } = counter();
   eq('101 events: 400', (await q('POST', '/events/batch', { events: Array.from({ length: 101 }, (_, i) => line('z' + i)) })).status, 400);
   eq('no events key: 400', (await q('POST', '/events/batch', {})).status, 400);
   const held = require('../lib/books-approval');
-  const realBinds = held.bindsRequest;
-  held.bindsRequest = async () => true;
+  const realBinds = held.batchHeld; /* FW24-W01: the batch door asks the one owner-approves predicate over its rows */
+  held.batchHeld = async () => true;
   const n1 = T.entries.length;
   const h = await q('POST', '/events/batch', { events: [line('h0')] });
-  held.bindsRequest = realBinds;
+  held.batchHeld = realBinds;
   eq('held shop: 409 BOOKS_BATCH_HELD, nothing posted', [h.status, h.body.code, T.entries.length - n1], [409, 'BOOKS_BATCH_HELD', 0]);
   ok('route: the body carries the receipt beside the old keys', r2.body.ok === false && r2.body.capability === 'CAP-BOOKS-EVENTS-BATCH' && r2.body.written === 3 && r2.body.held === 0 && r2.body.refused.length === 2 && 'request_id' in r2.body, JSON.stringify(r2.body.refused));
   const routeText = require('fs').readFileSync(require.resolve('../routes/books-events-batch'), 'utf8');
