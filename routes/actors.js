@@ -863,13 +863,13 @@ async function breakStatusCounts(entityId, queryInShop = db) {
 async function readActorList(req, entity_id, status, actor_type) {
   let where = `parent_entity_id = $1 AND identity_type = 'actor'`;
   const params = [entity_id];
-  let p = 1;
+  let paramCount = 1;
   where += STATUS_FILTER.get(status) || ''; // the ?status= filter: none for 'all' or an unknown word
 
   // Filter by type
   if (actor_type) {
-    p++;
-    where += ` AND actor_type = $${p}`;
+    paramCount++;
+    where += ` AND actor_type = $${paramCount}`;
     params.push(actor_type);
   }
 

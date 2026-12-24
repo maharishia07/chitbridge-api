@@ -961,14 +961,14 @@ router.get('/stock/:handle', schemaValidate(STOCK_OPERATION), ...filterFor('/sto
   try {
     const entity_id = await publicEntityOfHandle(req.params.handle);
     if (!entity_id) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: NOT_FOUND_SAID, legacy: { error: 'Not found' } });
-    const r = await require('../db').withEntity(entity_id, (db) =>
+    const stockRead = await require('../db').withEntity(entity_id, (db) =>
       db.query(`SELECT item_id, item_data->'avail' AS avail FROM catalogue_items WHERE entity_id = $1 AND is_active = true AND item_data ? 'avail' ORDER BY item_id`, [
         entity_id
       ])
     );
     const page = PL.pageOut(
       'stock',
-      r.rows.map((x) => ({ item_id: x.item_id, avail: x.avail })),
+      stockRead.rows.map((item) => ({ item_id: item.item_id, avail: item.avail })),
       PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX)
     );
     /* every key of PL.pageOut is named here: a new key goes here AND into its shape (tools/api-allowlist.cjs --write), or the answer drops it uncounted */

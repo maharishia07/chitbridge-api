@@ -191,7 +191,7 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
       logger.fellBack('definitions GET /: the read failed — answered with nothing', e);
       rows = null;
     }
-    const r = rows === null ? await withEntity(entity_id, (db) => db.query(listSql, params)) : null;
+    const plainRead = rows === null ? await withEntity(entity_id, (db) => db.query(listSql, params)) : null;
     /**
      * ⭐⭐ THE JURISDICTION'S SLABS RIDE ALONG WITH THE ENTITY'S OWN. Athi, 2026-09-04: *"why each entity should
      * create one for them … it has to come from governance layer and across the country."* India's GST slabs live
@@ -202,7 +202,7 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
      */
     let governedWhy = null;
     if (rows === null) {
-      rows = r.rows;
+      rows = plainRead.rows;
       if (wantsTax && wantsLive) {
         const governed = await governedNote(entity_id);
         rows = rows.concat(governed.rows);
