@@ -98,6 +98,15 @@ check('books ledger: one keyset page, 500 unasked and 500 at most (lib/books-day
   assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 500, 500, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
+check('books-grants practice: one page of clients, 200 unasked and 200 at most (lib/books-practice firstPage), no causes (R6, 24 Dec)', () => {
+  const f = facts('/api/books-grants/practice', 'routes/books-grants.js');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 200, 200, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+  const text = fs.readFileSync(path.join(__dirname, '..', 'lib/books-practice.js'), 'utf8');
+  assert.ok(text.includes('firstPageOf(query, PAGE_MAX, PAGE_MAX)'), 'firstPage no longer reads one page of PAGE_MAX');
+  assert.ok(text.includes("PAGE_MAX = require('./bounds').LIMIT_MAX"), 'PAGE_MAX is no longer the contract maximum');
+  assert.strictEqual(require('../lib/bounds').LIMIT_MAX, 200);
+});
 check('a route that is NOT in the map is never called proven', () => {
   assert.strictEqual(require('../lib/list-allowance').boundedBehindLib('routes/books.js', '/api/books/not-listed'), null);
 });
