@@ -78,7 +78,8 @@ const todoRow = async (pack, shop) => { const rows = []; Todo.addReturnOwed((kin
   await it('the To do of a BAS-type pack names the period closed and not paid (count 1, its due day, the same 2,330.00 on the item, no amount in the sentence)', async () => {
     const row = await todoRow(AU, SHOP);
     assert.ok(row && row.kind === 'gst_due' && row.count === 1, JSON.stringify(row));
-    assert.strictEqual(row.words, 'BAS closed but not paid: ' + Q1.label + ', due by 28 Oct — that day has passed. Pay it, then record the payment.');
+    assert.strictEqual(row.words, 'BAS ' + Q1.label + ' is closed but not paid, due by 28 Oct — that day has passed.');
+    assert.strictEqual(row.action.label, 'Record payment');
     assert.deepStrictEqual(row.items, [{ period: '2026-Q1', name: Q1.label, due: '2026-10-28', overdue: true, owed_minor: 233000, currency: 'AUD' }]);
     assert.strictEqual(row.items[0].owed_minor, listed[0].payable_minor);
     assert.ok(!/\d,\d{3}|\$/.test(row.words), 'a cost-blind seat reads the sentence: it holds no amount');
