@@ -557,7 +557,7 @@ async function networkStoreOf(handle) {
   const brand = await resolveEntity(String(handle || '').trim());
   if (!brand) return null;
   const members = await membership.members(brand.identity_id);
-  return { brand, members: [String(brand.identity_id)].concat(members.map(String)) };
+  return { brand, members: [String(brand.identity_id)].concat(members.map(String).sort()) }; /* by id: the roster has no order of its own, and a paged store needs one */
 }
 /**
  * ⭐⭐ SEC-126 · THE LENS SHOWS WHAT EACH SHOP'S OWN STOREFRONT SHOWS, AND NOTHING MORE. This read used to be its own SQL over
@@ -2025,7 +2025,7 @@ router.get('/enquiry/:item_id', auth, ...routeCheck('GET /enquiry/:item_id'), as
           db.query(
             `SELECT * FROM chit_messages
         WHERE subject_type = 'product' AND subject_id = $1
-        ORDER BY created_at ASC`,
+        ORDER BY created_at ASC, message_id`,
             [req.params.item_id]
           )
         );

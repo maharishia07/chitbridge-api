@@ -69,7 +69,7 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
     const saved = await withEntity(entity_id, (db) =>
       db.query(
         `SELECT ${COLS} FROM combo_templates
-       WHERE entity_id=$1 ORDER BY created_at DESC LIMIT 200`,
+       WHERE entity_id=$1 ORDER BY created_at DESC, id LIMIT 200`,
         [entity_id]
       )
     );

@@ -142,7 +142,7 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
          LEFT JOIN definition_version v
            ON v.definition_id = d.definition_id AND v.version = d.current_version
         WHERE ${where}
-        ORDER BY d.kind, d.name`;
+        ORDER BY d.kind, d.name, d.definition_id`;
     /* ⚠ among the kinds asked for, not equal to the whole parameter — `kind=tax,category` wants them too */
     const wantsTax = !kinds.length || kinds.indexOf('tax') >= 0;
     const wantsLive = !req.query.status || String(req.query.status) === 'live';

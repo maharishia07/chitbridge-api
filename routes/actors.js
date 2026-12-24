@@ -901,7 +901,7 @@ async function readActorList(req, entity_id, status, actor_type) {
            WHEN 'deactivated' THEN 4
            WHEN 'removed' THEN 5
          END,
-         display_name ASC`),
+         display_name ASC, identity_id`),
     params
   );
 

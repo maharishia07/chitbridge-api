@@ -962,7 +962,7 @@ router.get('/stock/:handle', schemaValidate(STOCK_OPERATION), ...filterFor('/sto
     const entity_id = await publicEntityOfHandle(req.params.handle);
     if (!entity_id) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: NOT_FOUND_SAID, legacy: { error: 'Not found' } });
     const r = await require('../db').withEntity(entity_id, (db) =>
-      db.query(`SELECT item_id, item_data->'avail' AS avail FROM catalogue_items WHERE entity_id = $1 AND is_active = true AND item_data ? 'avail'`, [
+      db.query(`SELECT item_id, item_data->'avail' AS avail FROM catalogue_items WHERE entity_id = $1 AND is_active = true AND item_data ? 'avail' ORDER BY item_id`, [
         entity_id
       ])
     );
