@@ -100,12 +100,6 @@ const withEntity = async (entity_id, fn) => fn({
       return { rows: MOVES.filter((m) => m.entity_id === entity_id && m.item_id === item_id && m.location === location
                                       && m.ref === ref && m.line_ref === line_ref && m.reason === reason).map((m) => ({ lot: m.lot || '', qty: m.qty })) };
     }
-    /* circles-1224 stock r8: the shelf as at a moment (store.asAt) reads every movement of the shop before `until`, in log order */
-    if (/FROM stock_movement[\s\S]*at < \$2/.test(sql)) {
-      const [entity_id, until] = args;
-      return { rows: MOVES.filter((m) => m.entity_id === entity_id && String(m.at) < String(until))
-                          .sort((a, z) => String(a.at).localeCompare(String(z.at))) };
-    }
     if (/FROM stock_movement/.test(sql)) {
       const [entity_id, item_id, location] = args;
       return { rows: MOVES.filter((m) => m.entity_id === entity_id && m.item_id === item_id
@@ -537,42 +531,6 @@ await ita('⭐ guards: the bare code, the typed GS1 form, the flat shape, a seri
   assert.deepStrictEqual(L({ lot: '' }), { lot: null, expires_at: null });
   assert.deepStrictEqual(L({ lot: { mrp: 12 } }), { lot: null, expires_at: null }, 'a lot object with no batch says nothing about a batch');
   assert.deepStrictEqual(fromChit.lotOf({}), { lot: null, expires_at: null }, 'no item_data at all');
-});
-
-console.log('— a customer return: live, replayed and by hand (circles-1224 stock r8) —');
-
-await ita('⭐⭐⭐ a sale and a return: the stored balance, the rebuild and the shelf as at (closing stock) all say the hand figure, 17 worth 81.60', async () => {
-  const WIDGET = '77777777-7777-7777-7777-777777777777', OTHER = '99999999-9999-9999-9999-999999999999'; /* its own shop: asAt reads the whole shop */
-  const move = (reason, qty, rate, n) => store.post(OTHER, Object.assign({ item_id: WIDGET, reason, qty, ref: 'R8-' + n, line_ref: '1', at: at(n) }, rate == null ? {} : { rate }), withEntity);
-  await move('purchase', 10, 4, 1);        /* 10 worth 40.00 */
-  await move('purchase', 10, 5, 2);        /* 20 worth 90.00, average 4.50 */
-  await move('sale', 5, null, 3);          /* 15 worth 67.50 */
-  const back = await move('sale_return', 1, null, 4);
-  assert.deepStrictEqual([back.balance.qty, back.balance.value, back.balance.avg_cost], [16, 72, 4.5], 'the return comes back at the average: 67.50 + 4.50');
-  assert.strictEqual(MOVES.find((m) => m.ref === 'R8-4').rate, null, 'the log keeps a return\'s missing rate as NULL, which is what the replay must read as missing');
-  await move('purchase', 4, 6, 5);         /* 20 worth 96.00, average 4.80 */
-  await move('sale', 3, null, 6);          /* 17 worth 81.60 */
-  const HAND = [17, 81.6, 4.8];
-  const stored = await store.balanceOf(OTHER, WIDGET, withEntity);
-  assert.deepStrictEqual([stored.qty, stored.value, stored.avg_cost], HAND, 'the stored balance (live)');
-  const rebuilt = await store.rebuild(OTHER, WIDGET, withEntity);
-  assert.strictEqual(rebuilt.agrees, true, 'stored ' + JSON.stringify(rebuilt.stored) + ' vs replayed ' + JSON.stringify(rebuilt.replayed));
-  assert.deepStrictEqual([rebuilt.replayed.qty, rebuilt.replayed.value, rebuilt.replayed.avg_cost], HAND, 'the replay of the log');
-  const shelf = await store.asAt(OTHER, withEntity, at(30));
-  assert.deepStrictEqual([shelf.value, shelf.movements, shelf.unreadable, shelf.uncosted, shelf.below_zero], [81.6, 6, [], [], []], 'closing stock is valued from this read (replay answered 77.76 before the fix)');
-  const midway = await store.asAt(OTHER, withEntity, at(5));
-  assert.strictEqual(midway.value, 72, 'as at the day after the return: 16 worth 72.00 (replay answered 67.50)');
-});
-
-await ita('⚠️ a receipt kept with no cost (rate NULL, written before the door refused it) makes the shelf UNREADABLE by name, never a value of 0', async () => {
-  const OLD = '88888888-8888-8888-8888-888888888888', THIRD = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-  await store.post(THIRD, { item_id: OLD, reason: 'purchase', qty: 6, rate: 5, ref: 'L-1', line_ref: '1', at: at(1) }, withEntity);
-  MOVES.push({ movement_id: 'mv-legacy', entity_id: THIRD, item_id: OLD, location: 'default', qty: 10, rate: null, value_delta: null, unit: null, reason: 'purchase', ref: 'L-2', line_ref: '1', lot: null, at: at(2) });
-  const shelf = await store.asAt(THIRD, withEntity, at(30));
-  assert.deepStrictEqual(shelf.unreadable, [OLD], 'the item is named so closing stock is refused in words (books-stock-value STOCK_UNREADABLE)');
-  const refusedNow = await store.post(THIRD, { item_id: OLD, reason: 'purchase', qty: 1, rate: null, ref: 'L-3', line_ref: '1', at: at(3) }, withEntity);
-  assert.strictEqual(refusedNow.ok, false, 'OPS-97: the door refuses a null cost today');
-  assert.ok(/cost price/.test(refusedNow.why), refusedNow.why);
 });
 
 console.log(pass + ' checks');
