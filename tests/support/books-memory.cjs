@@ -556,6 +556,13 @@ const fakeDb = {
     if (fakeDb.govRow && t.includes('country-setup') && t.includes('FROM entity_governance')) return { rows: [fakeDb.govRow] }; /* W-28: a shop's answered setup (fakeDb.govRow); the return's own held-answer read (below) still sees none */
     if ((t.includes('country-setup') || /^SELECT tax_registration FROM entity_governance/.test(t.trim())) && t.includes('FROM entity_governance')) return { rows: [] }; /* AE-F-03 heldAnswersInto reads tax_registration too: in memory none is held, so a value sent is the only one */
     if (/^\s*(SAVEPOINT|RELEASE|ROLLBACK)/i.test(t) || /FROM identities WHERE identity_id = \$1$/.test(t.trim())) return { rows: [] };
+    if (/FROM journal_entry j JOIN chit_disputes d/.test(t)) { /* dispute-may.DISPUTES_OF_SQL (dishold-1224): MY disputes on the chits these entries came from, the state columns only */
+      if (fakeDb.disputesUnreadable) throw Object.assign(new Error('relation "chit_disputes" does not exist'), { code: '42P01' });
+      const T = fakeDb.T || { entries: [], disputes: [] }, out = [];
+      T.entries.filter((h) => h.entity_id === v[0] && h.source_chit_id && v[1].indexOf(String(h.entry_id)) >= 0).forEach((h) => T.disputes.filter((d) => d.entity_id === v[0] && d.chit_id === h.source_chit_id)
+        .forEach((d) => out.push({ entry_id: h.entry_id, chit_id: d.chit_id, dispute_id: d.dispute_id || null, role: d.role || null, raised_by_entity_id: d.raised_by_entity_id || null, status: d.status, created_at: d.created_at || null, resolved_at: d.resolved_at || null })));
+      return { rows: out };
+    }
     if (/FROM journal_entry WHERE entity_id = \$1 AND created_at >/.test(t)) return { rows: (fakeDb.T ? fakeDb.T.entries : []).filter((x) => x.entity_id === v[0]).slice().reverse().slice(0, 25).map((x) => ({ entry_id: x.entry_id, entry_no: x.entry_no, source_ref: x.source_ref || null })) }; /* R4 (lib/books-event-guard.recent): in memory every entry is 'recent' */
     if (/^SELECT l\.row_id AS entry_id, j\.entry_no/.test(t.trim()) || /^SELECT customer_identity_id AS party_id, to_jsonb\(cl\)->>'merged_into'/.test(t.trim())) return { rows: [] }; /* FIN-128 lib/payee-memo statementKeys / familyOf: no payee memo and no merge in memory (the real reads are proved by tests/payee-memo.test.cjs on its own handle) */ if (/to_regclass\(/.test(t)) return { rows: [{ i: false, f: false }] }; /* "is table X there?" (lib/crm-followups.migrated — F3's promise dates ask it): in memory the CRM tables are NOT; the reader takes that answer and goes on */
     if (/FROM cb_attachment WHERE chit_id = ANY/.test(t)) return { rows: [] }; /* the evidence behind a books row (lib/books-evidence.attach): no file is held in memory */
