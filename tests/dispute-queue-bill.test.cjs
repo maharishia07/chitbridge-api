@@ -26,5 +26,5 @@ const ROW = { dispute_id: 'd1', reason: 'damaged' };
   console.log('3 passed, 0 failed');
 })().catch((failure) => {
   console.error(failure);
-  process.exit(1);
+  process.exitCode = 1;
 });
