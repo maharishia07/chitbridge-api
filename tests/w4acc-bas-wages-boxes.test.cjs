@@ -25,7 +25,7 @@ assert.deepStrictEqual(codes(simple).slice(0, 3), ['G1', '1A', '1B'], 'Simpler B
     const b = r.boxes.find((x) => x.code === code);
     assert.ok(b, code + ' is listed');
     assert.strictEqual(b.amount_minor, null, code + ' is null, never 0');
-    assert.ok(/not worked out here yet/.test(b.note) && /payroll/.test(b.note), code + ' says why');
+    assert.ok(/(not worked out here yet|worked out here from \d+ [A-Z][a-z]+ \d{4})/.test(b.note) && /payroll/.test(b.note), code + ' says why'); /* booksfix2-1224: the sentence names the pack's own first day once the engines change is adopted; both spellings pass so the adoption needs no second edit */
   });
 });
 assert.ok(simple.notes.some((n) => /G3/.test(n) && /Full/.test(n)), 'Simpler BAS names the boxes it leaves out and where to see them');
