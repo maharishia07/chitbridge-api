@@ -1051,7 +1051,7 @@
    "code": "AMEND_LINE_NEEDS_ITEM",
    "status": "400",
    "title": "Replacement line has no item",
-   "shopkeeper": "A replacement line needs an item. To remove the line, send line: null.",
+   "shopkeeper": "A replacement line needs an item. Name the item, or remove the line.",
    "hint": "Name the item on the line, or remove the line.",
    "owner_area": "chits",
    "since": "2026-10-25",
@@ -1097,7 +1097,7 @@
    "code": "AMOUNT_IN_MINOR",
    "status": "400",
    "title": "Send the amount in the smallest unit",
-   "shopkeeper": "Send the amount as a whole number in the smallest unit (50050 for 500.50), once.",
+   "shopkeeper": "The amount was not sent in the form the books read, so nothing was saved.",
    "hint": "Use amount_minor; a decimal amount is not read.",
    "owner_area": "chits",
    "since": "2026-11-21",
@@ -1176,7 +1176,7 @@
    "code": "ASSIGN_AT_CAPACITY",
    "status": "409",
    "title": "Retired: not raised",
-   "shopkeeper": "RETIRED 3 Dec 2026 — a hand-assign is never refused on the task limit (DECISIONS-SLICE1 line 151: the limit steers auto-assign only), so the bulk door now warns instead and the auto door does not raise it.",
+   "shopkeeper": "Retired: giving work by hand is no longer refused at the task limit.",
    "hint": "Nothing to do: the answer says who went over the limit.",
    "owner_area": "actors",
    "since": "2026-11-17",
@@ -1421,7 +1421,7 @@
    "hint": "Open a chit you are part of and try again.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Nothing to press here"
    },
    "owner_area": "attachments",
    "since": "2026-10-23",
@@ -2267,7 +2267,7 @@
    "code": "BAD_PRICE",
    "status": "400",
    "title": "Price below zero or not a number",
-   "shopkeeper": "A line, on a quote, on a chit being sent, on the pricing service (also a pricing structure amount, minimum, maximum or tier price) or on the offers service (also a missing price), has a price below 0, a price or discount that is not a number, or a discount (with any offers) larger than the line.",
+   "shopkeeper": "A price or discount on this line cannot be used. Check it is 0 or more.",
    "hint": "Send a price of 0 or more, as a number, and a discount no larger than the line.",
    "owner_area": "tax",
    "since": "2026-10-23",
@@ -2319,7 +2319,7 @@
    "code": "BAD_RATE",
    "status": "400",
    "title": "Tax rate out of range or not a number",
-   "shopkeeper": "A line has a tax rate outside 0 to 100 percent, a cess below 0, or a rate that is not a number (on a chit being sent, a blank rate the shelf cannot fill too).",
+   "shopkeeper": "A tax rate on this line is not between 0 and 100. Check the rate.",
    "hint": "Send a rate from 0 to 100 (cess 0 or more), as a number.",
    "owner_area": "tax",
    "since": "2026-10-23",
@@ -2822,7 +2822,7 @@
    "hint": "It is tried again once the bill arrives.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Record the bill first"
    },
    "owner_area": "till",
    "since": "2026-10-22",
@@ -4322,7 +4322,7 @@
    "hint": "Try again after the next update.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Try after the next update"
    },
    "owner_area": "books",
    "since": "2026-11-28",
@@ -4741,7 +4741,7 @@
    "hint": "Move the older years in from the opening balances instead.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Use opening balances for older years"
    },
    "owner_area": "books",
    "since": "2026-12-16",
@@ -4760,7 +4760,7 @@
    "hint": "Open it again first, then move your earlier years in.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Those years stay closed"
    },
    "owner_area": "books",
    "since": "2026-12-16",
@@ -4779,7 +4779,7 @@
    "hint": "Move in only the years your books do not hold.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Pick years your books do not hold"
    },
    "owner_area": "books",
    "since": "2026-12-16",
@@ -4798,7 +4798,7 @@
    "hint": "Try again after the next update.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Try after the next update"
    },
    "owner_area": "books",
    "since": "2026-12-16",
@@ -4816,7 +4816,7 @@
    "hint": "Reverse the opening first, then move your earlier years in.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Reverse the opening first"
    },
    "owner_area": "books",
    "since": "2026-12-16",
@@ -4835,7 +4835,7 @@
    "hint": "Move in only the years your books do not hold.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Pick years your books do not hold"
    },
    "owner_area": "books",
    "since": "2026-12-16",
@@ -4854,7 +4854,7 @@
    "hint": "Anything older goes in as an opening balance.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Put older amounts in the opening balance"
    },
    "owner_area": "books",
    "since": "2026-12-16",
@@ -4873,7 +4873,7 @@
    "hint": "Confirm it to go on.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Confirm to go on"
    },
    "owner_area": "books",
    "since": "2026-12-16",
@@ -6005,7 +6005,7 @@
    "code": "CONNECTOR_DOWN",
    "status": "503",
    "title": "Service not answering",
-   "shopkeeper": "An outside service this needs (e-mail, WhatsApp, AI or speech) is not answering right now, so this was not sent. Nothing is lost: it is kept and shown as not sent.",
+   "shopkeeper": "An outside service is not answering, so this was not sent. It is kept.",
    "hint": "Try again in a few minutes.",
    "owner_area": "connectors",
    "since": "2026-11-20",
@@ -6228,7 +6228,7 @@
    "hint": "Do not message them on this channel.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Do not message them here"
    },
    "owner_area": "crm",
    "since": "2026-10-23",
@@ -7076,7 +7076,7 @@
    "code": "CTP_EVENT_CHANGE_NOT_APPLIED",
    "status": "409",
    "title": "Change not applied here",
-   "shopkeeper": "This installation could not apply the agreed version to its own copy, or the decision or round that arrived was not the sender’s to make or came after a newer round (it is refused back, never acknowledged).",
+   "shopkeeper": "The other side’s change could not be applied here. They can propose it again.",
    "hint": "Check the lines on this side; the sender can propose again.",
    "owner_area": "ctp",
    "since": "2026-10-25",
@@ -7262,7 +7262,7 @@
    "hint": "Ask the operator if it is coming back.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Ask the operator"
    },
    "owner_area": "ctp",
    "since": "2026-10-25",
@@ -9196,7 +9196,7 @@
    "code": "FLAG_NOTE_REQUIRED",
    "status": "422",
    "title": "Write the note",
-   "shopkeeper": "Write the note.",
+   "shopkeeper": "Write the note before you save it.",
    "hint": "Type the note.",
    "owner_area": "accounting",
    "since": "2026-11-17",
@@ -9344,7 +9344,7 @@
    "code": "FLAG_REPLY_REQUIRED",
    "status": "422",
    "title": "Write your reply",
-   "shopkeeper": "Write your reply.",
+   "shopkeeper": "Write your reply before you send it.",
    "hint": "Type the reply.",
    "owner_area": "accounting",
    "since": "2026-11-17",
@@ -9843,7 +9843,7 @@
    "hint": "Try again after the next update.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Try after the next update"
    },
    "owner_area": "crm",
    "since": "2026-11-07",
@@ -11357,7 +11357,7 @@
    "hint": "Nothing to do.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Nothing to do"
    },
    "owner_area": "crm",
    "since": "2026-10-23",
@@ -13092,7 +13092,7 @@
    "code": "MONEY_INPUT_UNREADABLE",
    "status": "422",
    "title": "Retired: a line could not be read",
-   "shopkeeper": "Retired 2026-11-07 (ACC-271): a chit line with a figure that is not a number is now answered BAD_QTY, BAD_PRICE or BAD_RATE (400).",
+   "shopkeeper": "Retired: a figure that is not a number is now named on its own line.",
    "hint": "Fix that line and send again.",
    "owner_area": "chits",
    "since": "2026-10-30",
@@ -14662,7 +14662,7 @@
    "hint": "Ask for their consent first.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Ask for their consent first"
    },
    "owner_area": "marketing-results",
    "since": "2026-10-22",
@@ -15602,7 +15602,7 @@
    "hint": "Use another way, or leave them.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Use another way"
    },
    "owner_area": "crm",
    "since": "2026-10-23",
@@ -16044,7 +16044,7 @@
    "hint": "Ask them to change it on their side.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Ask them to change it"
    },
    "owner_area": "relationships",
    "since": "2026-10-25",
@@ -16129,7 +16129,7 @@
    "code": "PAYMENT_ABOVE_QUOTE",
    "status": "422",
    "title": "DEPRECATED 2026-10-29 (FIN-53): Above the quoted amount",
-   "shopkeeper": "No longer answered: money above what a bill owes is the books' one question (409 ALREADY_PAID, \"More than is owed\"), confirmed once as an advance.",
+   "shopkeeper": "Retired: money above what a bill owes is now asked as an advance.",
    "hint": "Nothing to do; an old client reading this code should ask the 409's warnings instead.",
    "owner_area": "chits",
    "since": "2026-10-23",
@@ -16654,7 +16654,7 @@
    "hint": "Close it once its last day has passed.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Close after the last day"
    },
    "owner_area": "books",
    "since": "2026-11-17",
@@ -17452,7 +17452,7 @@
    "code": "PROPOSAL_NOT_YOURS",
    "status": "403",
    "title": "Your own proposal",
-   "shopkeeper": "You made this proposal, or it is put to another party (a CC or For party is only told of a round), so you cannot decide it. Over CTP (409) it also refuses a round a peer was not entitled to put forward or to decide.",
+   "shopkeeper": "You cannot decide this proposal. Wait for the other side.",
    "hint": "Wait for the other side.",
    "owner_area": "rail",
    "since": "2026-10-25",
@@ -18617,7 +18617,7 @@
    "hint": "Leave them be, unless they say yes later.",
    "fix": {
     "none": true,
-    "label": ""
+    "label": "Leave them be"
    },
    "owner_area": "crm",
    "since": "2026-10-23",

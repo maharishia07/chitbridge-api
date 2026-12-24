@@ -709,5 +709,5 @@
    "test": "tests/books-statement-count.test.cjs"
   }
  },
- "why_lint_max": 13
+ "why_lint_max": 1
 }
