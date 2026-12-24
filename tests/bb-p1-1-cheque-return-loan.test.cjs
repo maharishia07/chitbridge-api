@@ -122,7 +122,8 @@ const call = (port, method, p, body) => new Promise((done) => {
   eq('givenDay: a person reversal on 20 Oct is that day', Returned.givenDay(helpers, {}, {}, orig, { owner: true, returned_on: '2026-10-20' }), '2026-10-20');
   let said = ''; try { Returned.givenDay(helpers, {}, {}, orig, { owner: true, returned_on: '2026-10-01' }); } catch (e) { said = e.message; }
   ok('givenDay: a day before the entry is refused in words', /before the entry it reverses \(2026-10-12\)/.test(said), said);
-  eq('returnedRows: a receipt that is not a payment makes nothing', (await Returned.returnedRows(helpers, {}, SHOP, orig, '2026-10-20', null)).length, 0);
+  const notCheque = await Returned.chequeOf(helpers, {}, SHOP, orig);
+  eq('chequeOf + returnedRows: a receipt that is not a payment is no cheque, makes nothing and adds no document', [notCheque, (await Returned.returnedRows(helpers, {}, SHOP, notCheque, '2026-10-20', null)).length, Returned.reversalDocumentsOf(orig, notCheque).length], [null, 0, 0]);
   const taken = await q('POST', '/loans', { ref: 'acct:9999', lender: 'X', amount_minor: 100, into: 'bank', date: '2026-10-28' });
   ok('a taken loan cannot be named acct:... (it would collide with an opening loan)', taken.status >= 400 && /acct:/.test(JSON.stringify(taken.body)), JSON.stringify(taken.body));
   srv.close();

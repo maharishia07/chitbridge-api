@@ -5,9 +5,9 @@
  * UNIT      13 INVENTORY / STOCK & TRACEABILITY / On hand & movements (test = 0.5: `T: stock-cycle` and the stock specs are cited without a path that resolves)
  * OWNS      the engine rules a movement meets before the log is touched: every reason has a direction and the SIGN comes from the reason, never from the caller
  *           (a sale given a positive number still takes stock out) · a movement is refused, in words, for no reason / an unknown reason / a non-number / zero /
- *           the wrong sign / a missing product / a missing cost price (including the `null >= 0` trap) · a write-down moves value and never quantity · one unit per
+ *           the wrong sign / a missing product / a missing cost price (absent, null or blank; including the `null >= 0` trap) · a write-down moves value and never quantity · one unit per
  *           balance (the refusal names both units) · the weighted average moves only on a receipt, never on an issue · the three edges (zero, negative, receipt into
- *           negative) · REPLAY of the log in timestamp order equals applying one by one, whatever order the rows arrive in · two balances agree only on quantity AND value.
+ *           negative) · REPLAY of the stored log (a missing rate kept as null) in timestamp order equals applying one by one, whatever order the rows arrive in · the circle stock round by hand (live = replay = hand) · two balances agree only on quantity AND value.
  * CALLED BY scripts/guards.cjs · CI. Pure: no database.
  * FLOW      check → signedQty → apply → replay → asserted (seeded property loop, no Math.random)
  * CARD      13-inventory-stock-and-traceability/on-hand-and-movements
@@ -65,9 +65,9 @@ it('refusal: an inbound reason handed a negative, and an outbound reason handed 
   assert.strictEqual(inv.check(mv({ reason: 'sale', qty: -2 }), { stored: true }).ok, true);
 });
 
-it('refusal: stock that comes in must carry a cost price — absent, a word, negative (null and "" are a KNOWN GAP: tests/inventory-null-rate.known-failing.cjs); a zero cost is a real (free) price and is allowed', () => {
+it('refusal: stock that comes in must carry a cost price — absent, null, blank, a word, negative (OPS-97: null and "" were read as 0); a zero cost is a real (free) price and is allowed', () => {
   for (const reason of ['opening', 'purchase']) {
-    for (const rate of [undefined, 'free', -1]) assert.strictEqual(inv.check(mv({ reason, qty: 3, rate })).ok, false, reason + ' rate ' + String(rate));
+    for (const rate of [undefined, null, '', '  ', 'free', -1]) assert.strictEqual(inv.check(mv({ reason, qty: 3, rate })).ok, false, reason + ' rate ' + String(rate));
     assert.strictEqual(inv.check(mv({ reason, qty: 3, rate: 0 })).ok, true, reason + ' rate 0');
   }
   assert.strictEqual(inv.check(mv({ reason: 'sale_return', qty: 1 })).ok, true, 'a customer return needs no price');
@@ -126,6 +126,59 @@ it('a sale return with no price comes back at the current average', () => {
   assert.deepStrictEqual([r.qty, r.value, r.avg_cost], [7, 700, 100]);
 });
 
+/* circles-1224 stock r8: the SAME return read live (no rate key) and from the log (rate null) must land on one figure */
+const STORED = (m) => Object.assign({}, m, { qty: inv.signedQty(m), rate: m.rate == null ? null : m.rate }); /* the row lib/stock-store post() keeps: signed, a missing rate is SQL NULL */
+
+it('a blank is no number: null, undefined, "" and spaces are missing, 0 and "0" are zero', () => {
+  for (const none of [null, undefined, '', '   ', 'x', NaN]) assert.strictEqual(inv.num(none), null, JSON.stringify(none));
+  assert.deepStrictEqual([inv.num(0), inv.num('0'), inv.num('4.5'), inv.num(-2)], [0, 0, 4.5, -2]);
+});
+
+it('a return valued live and replayed from the log is ONE figure: 15 at 4.50 + 1 back = 16 worth 72.00 (replay answered 67.50)', () => {
+  const shelf = { qty: 15, value: 67.5, avg_cost: 4.5 };
+  const back = mv({ reason: 'sale_return', qty: 1, at: '2026-12-24T10:00:00Z' });
+  const live = inv.apply(shelf, back);
+  const again = inv.apply(shelf, STORED(back), { stored: true });
+  assert.deepStrictEqual([live.qty, live.value, live.avg_cost], [16, 72, 4.5], 'live');
+  assert.deepStrictEqual([again.qty, again.value, again.avg_cost], [16, 72, 4.5], 'replayed from the stored row');
+});
+
+it('the circle stock round by hand: receipts 10 at 4.00, 10 at 5.00, sale 5, return 1, receipt 4 at 6.00, despatch 3 → 17 worth 81.60; live = replay = hand', () => {
+  const day = (n) => '2026-12-' + String(n).padStart(2, '0') + 'T10:00:00Z';
+  const round = [
+    mv({ reason: 'purchase', qty: 10, rate: 4, at: day(1) }), /* 10 worth 40.00 */
+    mv({ reason: 'purchase', qty: 10, rate: 5, at: day(2) }), /* 20 worth 90.00, average 4.50 */
+    mv({ reason: 'sale', qty: 5, at: day(3) }), /* 15 worth 67.50 */
+    mv({ reason: 'sale_return', qty: 1, at: day(4) }), /* 16 worth 72.00: back at the average */
+    mv({ reason: 'purchase', qty: 4, rate: 6, at: day(5) }), /* 20 worth 96.00, average 4.80 */
+    mv({ reason: 'sale', qty: 3, at: day(6) }) /* 17 worth 81.60 */
+  ];
+  let live = EMPTY;
+  for (const m of round) live = inv.apply(live, m);
+  const replayed = inv.replay(round.map(STORED));
+  assert.deepStrictEqual([live.qty, live.value, live.avg_cost], [17, 81.6, 4.8], 'live against the hand figure');
+  assert.deepStrictEqual([replayed.qty, replayed.value, replayed.avg_cost, replayed.refused.length], [17, 81.6, 4.8, 0], 'replay against the hand figure');
+});
+
+it('a stored sale taken at zero stock replays at the kept average, as it was posted (a null rate is not a named rate of 0)', () => {
+  const emptied = { qty: 0, value: 0, avg_cost: 50 };
+  const sale = mv({ reason: 'sale', qty: 3 });
+  const live = inv.apply(emptied, sale);
+  const again = inv.apply(emptied, STORED(sale), { stored: true });
+  assert.deepStrictEqual([live.qty, live.value], [-3, -150]);
+  assert.deepStrictEqual([again.qty, again.value], [-3, -150]);
+});
+
+it('a stored receipt with no cost (rate NULL in the log) is refused on replay and named, never valued at 0', () => {
+  const log = [
+    { item_id: 'r', reason: 'purchase', qty: 6, rate: 5, at: '2026-12-01T10:00:00Z' },
+    { item_id: 'r', reason: 'purchase', qty: 10, rate: null, at: '2026-12-02T10:00:00Z' }
+  ];
+  const replayed = inv.replay(log);
+  assert.deepStrictEqual([replayed.qty, replayed.value, replayed.applied, replayed.refused.length], [6, 30, 1, 1]);
+  assert.ok(/needs a cost price/.test(replayed.refused[0].why), replayed.refused[0].why);
+});
+
 it('a count is a signed DIFFERENCE: +2 and -2 both post, the history keeps that a count happened', () => {
   const up = inv.apply({ qty: 5, value: 500, avg_cost: 100 }, mv({ reason: 'count_adjust', qty: 2 }));
   const down = inv.apply({ qty: 5, value: 500, avg_cost: 100 }, mv({ reason: 'count_adjust', qty: -2 }));
@@ -146,11 +199,13 @@ it('property: replaying a stored log equals applying the movements one by one �
     for (let i = 0; i < 12; i++) {
       const reason = reasons[Math.floor(rnd() * reasons.length)];
       const qty = Math.round((rnd() * 9 + 1) * 10) / 10 * (reason === 'count_adjust' && rnd() < 0.5 ? -1 : 1);
-      const m = mv({ reason, qty, rate: Math.round(rnd() * 200 + 1), at: '2026-11-01T10:' + String(i).padStart(2, '0') + ':00Z' });
+      const cost = Math.round(rnd() * 200 + 1);
+      /* a rate only where the door gives one: a sale, a return, a loss and a count carry none (lib/stock-from-chit), and the log keeps that as null */
+      const m = mv({ reason, qty, rate: inv.REASONS[reason].rate === 'required' ? cost : undefined, at: '2026-11-01T10:' + String(i).padStart(2, '0') + ':00Z' });
       const out = inv.apply(b, m);
       if (!out.ok) continue;
       b = { qty: out.qty, value: out.value, avg_cost: out.avg_cost };
-      log.push(Object.assign({}, m, { qty: inv.signedQty(m) })); /* the stored row carries the signed quantity */
+      log.push(STORED(m)); /* the stored row carries the signed quantity, and null where no rate was given */
     }
     const rebuilt = inv.replay(log);
     assert.ok(inv.agrees(b, rebuilt), 'run ' + run + ': running ' + JSON.stringify(b) + ' vs replay ' + JSON.stringify(rebuilt));

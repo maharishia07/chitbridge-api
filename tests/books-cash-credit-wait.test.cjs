@@ -96,5 +96,26 @@ t('IN, AE and NZ: no pack of theirs carries creditWaits, so no position is read 
   assert.strictEqual(has('AU', 'AUD'), true);
   W.applyToCash(null, inputsOf([doc('d1')], [alloc('d1', '2026-10-15')], { d1: 'e1' }));
 });
+/* basclose-1224 (living demo finding 3), CASH basis. HAND: GST 9.00 on a purchase of 10 Oct (October closed, never claimed), reversed on 1 Nov. */
+const OCTP = { key: 'BAS:2026-10', start: '2026-10-01', end: '2026-10-31' }, NOVP = { key: 'BAS:2026-11', start: '2026-11-01', end: '2026-11-30' };
+const octRows = () => [{ code: '5000', role: 'purchases', dr_minor: 9000, cr_minor: 0 }, { code: '2310', role: 'gst_paid', dr_minor: 900, cr_minor: 0 }];
+const novRows = () => [{ code: '5000', role: 'purchases', dr_minor: 0, cr_minor: 9000 }, { code: '2310', role: 'gst_paid', dr_minor: 0, cr_minor: 900 }];
+t('cash, an EXPENSE (no document) taken back after its month closed: October reads as it closed (1B 0.00, 9.00 waiting), November hands nothing back, the hold-back follows the reversal day', () => {
+  const position = { currency: 'AUD', entries: [entry('x1', { state: 'taken_back', reversed_on: '2026-11-01' })] };
+  W.applyToCash(position, inputsOf([], [], {}));
+  const oct = W.adjust(octRows(), position, OCTP, { pack: PACK }), nov = W.adjust(novRows(), position, NOVP, { pack: PACK });
+  assert.deepStrictEqual([net(oct, 'gst_paid'), net(oct, 'gst_paid_waiting'), net(nov, 'gst_paid'), net(nov, 'purchases')], [0, 900, 0, 0]);
+  assert.deepStrictEqual([W.holdBackAt(position, '2026-10-31'), W.holdBackAt(position, '2026-11-30'), W.waitingAt(position, '2026-10-31'), W.waitingAt(position, '2026-11-30')], [900, 0, 900, 0]);
+});
+t('cash, a BILL (document) taken back: the engine is told nothing more (it holds a reversed document itself), adjust never moves it, and October keeps its waiting row and its waiting figure until the reversal day', () => {
+  const position = { currency: 'AUD', entries: [entry('e1', { state: 'taken_back', reversed_on: '2026-11-01' })] };
+  const input = inputsOf([doc('d1', { reversed: true })], [alloc('d1', '2026-10-15')], { d1: 'e1' });
+  W.applyToCash(position, input);
+  assert.strictEqual(input.documents[0].held, undefined);
+  assert.deepStrictEqual([...position.document_entries], ['e1']);
+  const oct = W.adjust(octRows(), position, OCTP, { pack: PACK }), nov = W.adjust(novRows(), position, NOVP, { pack: PACK });
+  assert.deepStrictEqual([net(oct, 'gst_paid'), net(oct, 'gst_paid_waiting'), net(nov, 'gst_paid')], [900, 900, -900], 'the ledger rows of a cash bill are the engine\'s to place; only the waiting row is the standing\'s');
+  assert.deepStrictEqual([W.waitingAt(position, '2026-10-31'), W.waitingAt(position, '2026-11-30'), W.holdBackAt(position, '2026-10-31')], [900, 0, 0]);
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 if (fail) process.exitCode = 1;

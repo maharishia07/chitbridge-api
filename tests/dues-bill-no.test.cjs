@@ -20,18 +20,18 @@ const items = [bill('INV-7'), bill('ev:expense:e4'), bill('ev:expense:' + NONE),
     store.billNos = async () => { trips++; return { [RAIL]: 'SUP-0042' }; };
     const said = await shownRefs(handle, 'e', items);
     assert.strictEqual(said['INV-7'], 'INV-7', 'a typed number reads as itself');
-    assert.strictEqual(said['ev:expense:e4'], 'e4', 'a keyed bill: its key, not the wire prefix');
+    assert.strictEqual(said['ev:expense:e4'], null, 'a keyed bill with no entry number of its own: null, never the client key (INVNO-1223)');
     assert.strictEqual(said['ev:expense:' + NONE], null, 'a key that is an id is no number');
     assert.strictEqual(said[RAIL], 'SUP-0042', 'a rail bill: its own paper number');
     assert.strictEqual(said[ENTRYBILL], 'MJ/2026-27/000001', 'no paper number: the entry number');
     assert.strictEqual(said[NONE], null, 'nothing names it: null, never the id');
-    assert.strictEqual(trips, 2, 'six bills, two reads');
+    assert.strictEqual(trips, 3, 'six bills, three reads (the rail numbers, the entries, the keyed documents by source_ref)');
     assert.strictEqual(await shownRef(handle, 'e', items, NONE), 'an earlier bill', 'the sentence reader still never says an id');
     /* the receivable side (FIN-173, the Receive sheet's BILL column): the same reader, the paper numbers already read are handed in, no entry read */
     trips = 0;
     const sold = await shownRefs(handle, 'e', [], ['INV-new-1', 'ev:sale_invoice:k1', RAIL, NONE, 'ev:sale_invoice:' + NONE], { [RAIL]: 'C1/26-27/0099' });
-    assert.deepStrictEqual(sold, { 'INV-new-1': 'INV-new-1', 'ev:sale_invoice:k1': 'k1', [RAIL]: 'C1/26-27/0099', [NONE]: null, ['ev:sale_invoice:' + NONE]: null }, 'keyed sale invoice, typed invoice, chit-born, none (null), id-named key (null)');
-    assert.strictEqual(trips, 0, 'numbers handed in and no items: no read at all');
+    assert.deepStrictEqual(sold, { 'INV-new-1': 'INV-new-1', 'ev:sale_invoice:k1': null, [RAIL]: 'C1/26-27/0099', [NONE]: null, ['ev:sale_invoice:' + NONE]: null }, 'keyed sale invoice with no entry found (null, never its key), typed invoice, chit-born, none (null), id-named key (null)');
+    assert.strictEqual(trips, 1, 'numbers handed in and no items: only the keyed documents are read, by source_ref');
     const base = { asOf: '2026-10-12', currency: 'INR', country: 'IN', creditDaysOf: () => 30, cheques: [], names: new Map(), chart: [], bill_nos: { 'INV-7': 'INV-7', 'ev:expense:e4': 'e4' } };
     const row = (ref) => ({ item_id: 'i-' + ref, party: 'p1', party_id: 'p1', side: 'payable', ref_kind: 'bill', kind: 'purchase', ref, against_ref: ref, amount_minor: 5000, currency: 'INR', date: '2026-09-20', due_date: '2026-10-20' });
     const view = Payables.view(Object.assign({}, base, { payable_items: [row('INV-7'), row('ev:expense:e4'), row('ev:expense:zz')] }));
