@@ -85646,6 +85646,166 @@
     }
    ]
   },
+  "GET /api/people/payroll/calendar": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_details_seat",
+      "title": "Pay details are private",
+      "status": 403,
+      "code": "PAY_DETAILS_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see or change what a person is paid.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to list people",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "ytd-no-day",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    },
+    {
+     "scenario": "ytd-bad-day",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/pay_calc_input_invalid",
+      "title": "Pay run not accepted",
+      "status": 400,
+      "code": "PAY_CALC_INPUT_INVALID",
+      "detail": "Say the day to read to, written like 2026-12-23 (as_at).",
+      "hint": "Check the pay date and each line, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Check the pay run"
+      }
+     }
+    }
+   ]
+  },
   "GET /api/people/payroll/ytd": {
    "answers": [
     {

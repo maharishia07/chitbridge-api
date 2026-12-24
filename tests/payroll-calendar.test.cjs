@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/payroll-calendar.test.cjs — payui-1224: the pay calendar's pure parts (no database): the range refusal, the missed and late pay days, the grouping of the statement's rows.
  * CARD 17-people-employees-hr-and-payroll/payroll-wage-advances-payslip-pay · OWNER cb-people · RISK money

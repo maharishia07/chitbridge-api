@@ -56624,6 +56624,243 @@
         }
       }
     },
+    "GET /api/people/payroll/calendar": {
+ "status": "200",
+ "schema": {
+  "type": "object",
+  "required": [
+   "available",
+   "from",
+   "to",
+   "today",
+   "pay_days",
+   "due",
+   "flags"
+  ],
+  "properties": {
+   "available": {
+    "type": "boolean"
+   },
+   "from": {
+    "type": "string"
+   },
+   "to": {
+    "type": "string"
+   },
+   "today": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "pay_days": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "date",
+      "periods",
+      "lines",
+      "totals"
+     ],
+     "properties": {
+      "date": {
+       "type": "string"
+      },
+      "periods": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "from",
+         "to"
+        ],
+        "properties": {
+         "from": {
+          "type": "string"
+         },
+         "to": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "lines": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "employee_id",
+         "name",
+         "currency",
+         "lines",
+         "gross_minor",
+         "withheld_minor",
+         "super_minor",
+         "net_minor",
+         "period_from",
+         "period_to"
+        ],
+        "properties": {
+         "employee_id": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "name": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "currency": {
+          "type": "string"
+         },
+         "lines": {
+          "type": "integer"
+         },
+         "gross_minor": {
+          "type": "integer"
+         },
+         "withheld_minor": {
+          "type": "integer"
+         },
+         "super_minor": {
+          "type": "integer"
+         },
+         "net_minor": {
+          "type": "integer"
+         },
+         "period_from": {
+          "type": "string"
+         },
+         "period_to": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "totals": {
+       "type": "object",
+       "required": [
+        "by_currency"
+       ],
+       "properties": {
+        "by_currency": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "currency",
+           "n",
+           "gross_minor",
+           "withheld_minor",
+           "super_minor",
+           "net_minor"
+          ],
+          "properties": {
+           "currency": {
+            "type": "string"
+           },
+           "n": {
+            "type": "integer"
+           },
+           "gross_minor": {
+            "type": "integer"
+           },
+           "withheld_minor": {
+            "type": "integer"
+           },
+           "super_minor": {
+            "type": "integer"
+           },
+           "net_minor": {
+            "type": "integer"
+           }
+          },
+          "additionalProperties": false
+         }
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "additionalProperties": false
+    }
+   },
+   "due": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "kind",
+      "date",
+      "label",
+      "pay_days"
+     ],
+     "properties": {
+      "kind": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string"
+      },
+      "label": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "pay_days": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "additionalProperties": false
+    }
+   },
+   "flags": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "kind",
+      "date",
+      "from",
+      "to"
+     ],
+     "properties": {
+      "kind": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string"
+      },
+      "from": {
+       "type": "string"
+      },
+      "to": {
+       "type": "string"
+      }
+     },
+     "additionalProperties": false
+    }
+   }
+  },
+  "additionalProperties": false
+ },
+ "observed": 2,
+ "open": [],
+ "closed_by": "recordings",
+ "example": {
+  "url": "/api/people/payroll/calendar?from=2026-07-01&to=2026-12-23"
+ }
+},
     "GET /api/people/payroll/ytd": {
       "status": "200",
       "schema": {
