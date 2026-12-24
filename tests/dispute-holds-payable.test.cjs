@@ -1,5 +1,5 @@
 /**
- * dispute-holds-payable.test.cjs — A DISPUTE ON A BILL WE OWE HOLDS IT FROM PAYMENT UNTIL RESOLVED (Athi, 24 Dec 2026, PM/ATHI-DECISIONS.md; Fable review FW24-D01).
+ * dispute-holds-payable.test.cjs — A DISPUTE ON A BILL WE OWE HOLDS IT FROM PAYMENT UNTIL RESOLVED (the owner, 24 Dec 2026, PM/ATHI-DECISIONS.md; Fable review FW24-D01).
  * Hand figures (the sit-x5 Juniper Deli case; AU shop, AUD): supplier Fig & Barrel has three open bills, FB-201 440.00, FB-202 275.00, FB-203 165.00 = 880.00 (88000 minor).
  *   P1  no dispute: 880.00 offered settles 3 bills (apply 88000).
  *   P2  an OPEN rail dispute on FB-201's chit: 880.00 offered settles FB-202 + FB-203 = 440.00 (44000), FB-201 reads disputed with apply 0, 440.00 stays on account.

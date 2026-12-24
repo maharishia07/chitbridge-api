@@ -2,7 +2,7 @@
  * disputed-one-writer.guard.test.cjs — the GUARD of DESIGN-DISPUTED-RAIL-READ (s10): the rail's dispute is READ by the books, never written into them, and it enters each path in
  * ONE named place.
  *   G1  lib/books-rail-held.js is required ONLY by (a) the read seam (books-side-items.js: dues, the cash view, the party's bill list) and (b) since 24 Dec 2026 the ONE row reader of the
- *       payment path (books-payment-advice.js partyItems, through heldPayableRows: the PAYABLE side only). Athi, 24 Dec 2026 (PM/ATHI-DECISIONS.md, Fable review FW24-D01): "A dispute on a
+ *       payment path (books-payment-advice.js partyItems, through heldPayableRows: the PAYABLE side only). The owner, 24 Dec 2026 (PM/ATHI-DECISIONS.md, Fable review FW24-D01): "A dispute on a
  *       bill we owe HOLDS it from payment until resolved"; raising a dispute and "Hold this bill" are one act. This SUPERSEDES the coordinator's ruling of 2 Dec 2026 that this guard held
  *       until then ("no money outcome moves, no allocation freeze"). books.js (lockedItems, proposeFor, writeAllocation, planItems, writeStatus), bank-open.js, books-store.js,
  *       books-replay.js, books-hooks.js and every route get the hold only by reading partyItems and the engine's one flag; none may ask the rail itself (that would be a second check).
@@ -32,7 +32,7 @@ const sources = [];
 const filesWith = (re) => sources.filter((s) => re.test(s.text)).map((s) => s.file).sort();
 
 /* G1 */
-const SEAMS = ['lib/books-payment-advice.js', 'lib/books-side-items.js']; /* 24 Dec 2026 (Athi): + the payment path's one row reader, partyItems; see G1 AMENDED above */
+const SEAMS = ['lib/books-payment-advice.js', 'lib/books-side-items.js']; /* 24 Dec 2026 (the owner): + the payment path's one row reader, partyItems; see G1 above */
 const users = filesWith(/require\([^)]*books-rail-held/).filter((f) => f !== 'lib/books-rail-held.js');
 ok('G1 books-rail-held is required only by the read seam and the payment path\'s one row reader', JSON.stringify(users) === JSON.stringify(SEAMS), 'found: ' + users.join(', '));
 ['lib/books.js', 'lib/books-store.js', 'lib/books-replay.js', 'lib/books-hooks.js', 'lib/bank-open.js'].forEach((f) => {
