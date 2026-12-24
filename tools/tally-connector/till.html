@@ -6940,6 +6940,7 @@ function chitOf(bill){
          ledgers post from (lib/tax-copy entryFor). A bill saved before it existed carries none; the server keeps its old path. */
       invoice: bill.invoice || undefined,
       delivery: bill.delivery || undefined,
+      redemption: bill.redemption || undefined,   /* points-1224: the points used as a discount (points, worth); the server spends what this says */
       /* ⭐ where the order went (Dine-in/table, Takeaway, Delivery) — a reprint from the server copy says it too (BF8) */
       order: bill.order || undefined,
     },
@@ -17575,7 +17576,7 @@ function bumpLast(d){
 function drop(k){ CART.splice(k,1); if (CARTSEL === k) CARTSEL = -1; else if (CARTSEL > k) CARTSEL--; repaint(); }
 function clearBill(){
   BILL_ORDER = null;   /* M126: clearing the bill lets go of the online order on it - the order stays open */
-  KOT_N = 0;   /* a new customer is a new set of tickets — see sendKOT */ ageClear(); CART = []; CARTSEL = -1; PARTS = []; PAY_ASKED = false; paintParts(); document.getElementById('tendered').value=''; document.getElementById('cname').value=''; document.getElementById('cphone').value=''; if (typeof clearBuyerTax === 'function') clearBuyerTax(); price(); stepGo('pick'); focusSearch();
+  KOT_N = 0;   /* a new customer is a new set of tickets — see sendKOT */ ageClear(); CART = []; CARTSEL = -1; PARTS = []; PAY_ASKED = false; paintParts(); document.getElementById('tendered').value=''; document.getElementById('cname').value=''; document.getElementById('cphone').value=''; if (typeof clearBuyerTax === 'function') clearBuyerTax(); if (typeof rwLook === 'function') rwLook(); price(); stepGo('pick'); focusSearch();
   /* ⭐ a screen style that was held back because a bill was in hand lands HERE ([TILL-84]) */
   try { stylePendFlush(); } catch (e) { cbQuiet('clearBill:1', e); }
   try { shopHeldFlush(); } catch (e) { cbQuiet('clearBill:3', e); }   /* CTR-157: offers that changed under that bill land now */
@@ -17638,6 +17639,7 @@ function parkBill(){
   /* and the next bill starts clean — parts taken on the parked one are not the next customer's */
   PICKED = 'Cash'; PAY_ASKED = false; PARTS = []; try { paintParts(); } catch (e) { cbQuiet('parkBill:1', e); }
   ageClear(); CART = []; document.getElementById('cname').value = ''; document.getElementById('cphone').value = ''; if (typeof clearBuyerTax === 'function') clearBuyerTax(); document.getElementById('tendered').value = '';
+  if (typeof rwLook === 'function') rwLook();   /* points-1224: the parked customer's points do not follow to the next bill */
   price(); focusSearch();
 }
 function unpark(n){
@@ -17657,10 +17659,17 @@ function unpark(n){
   document.getElementById('cphone').value = p.phone || '';
   /* ⭐ ITS OWN payment and order type — or the defaults for a bill parked before they were kept. NEVER the previous bill's. */
   var pp = p.pay || {};
-  PICKED = pp.picked || 'Cash'; PAY_ASKED = !!pp.asked; PARTS = Array.isArray(pp.parts) ? pp.parts : [];
+  PICKED = pp.picked || 'Cash'; PAY_ASKED = !!pp.asked; PARTS = withoutPointsParts(pp.parts);
   try { setOrderKind(pp.otype || 'dine'); setOrderTable(pp.table || ''); } catch (e) { cbQuiet('unpark:1', e); }
   try { paintParts(); } catch (e) { cbQuiet('unpark:2', e); }
+  if (typeof rwLook === 'function') rwLook();
   PARKED.splice(n, 1); parkedSave(); price(); focusSearch(); recheckAfterUnpark(p.at).catch(function(e){ cbQuiet('unpark:3', e); });   /* CTR-212: parked past the timer, or the owner said every bill → read the catalogue again */
+}
+/** points-1224: a bill kept before points became a discount holds a 'Points' PART; points are not a payment, so it is taken off and said */
+function withoutPointsParts(parts){
+  var all = Array.isArray(parts) ? parts : [], kept = all.filter(function(part){ return part && part.how !== 'Points'; });
+  if (kept.length !== all.length) say('Points are a discount now, not a payment. The points on this kept bill were taken off.\n\nPress Encash again to use them.');
+  return kept;
 }
 function dropParked(n){ PARKED.splice(n, 1); parkedSave(); }
 /* ═══ CTR-212 · PRICES ARE READ AGAIN BEFORE A BILL IS FINISHED ═══════════════════════════════════════════════════
@@ -17976,7 +17985,7 @@ function draftApply(d){
   try {
     CART = d.cart || [];
     CARTSEL = (typeof d.sel === 'number' && d.sel < CART.length) ? d.sel : -1;
-    PARTS = Array.isArray(d.parts) ? d.parts : [];
+    PARTS = withoutPointsParts(d.parts);
     PICKED = d.picked || PICKED; PAY_ASKED = !!d.asked; KOT_N = Number(d.kot) || 0;
     /* ⚠ the checks come back with the bill — an 18+ line whose check was wiped would finish with age_checks:
        null on a sale where a check HAD been made. Same reasoning as unpark(). */
@@ -17987,6 +17996,7 @@ function draftApply(d){
   } catch (e) { cbQuiet('draftApply:1', e); }
   DRAFT_HOLD = false;
   try { paintParts(); paintPays(); } catch (e) { cbQuiet('draftApply:2', e); }
+  if (typeof rwLook === 'function') rwLook();
   price();                       /* re-priced against today's offers, then written back as the draft */
   try { focusSearch(); } catch (e) { cbQuiet('draftApply:3', e); }
   toastLine('Brought that bill back — ' + CART.length + ' line' + (CART.length === 1 ? '' : 's') + '.');
@@ -18416,8 +18426,7 @@ function price(){
    */
   var lines = CART.map(function(c){ return lineOf(c); });
   var ev = null;
-  try { if (window.CBOffers && S && (S.offers||[]).length)
-    ev = CBOffers.evaluate({ lines:lines, offers:S.offers, ctx:{ currency:shopCur(), now:new Date().toISOString(), customer_groups:custGroupsNow() } }); } catch(_){ ev = null; }
+  try { ev = evaluateBill(lines); } catch (e) { cbQuiet('price:offers', e); ev = null; }
   /* ⭐ kept for the totals, so "Saved" can name what it is made of rather than being a lump nobody can check */
   EV = ev;
   CART.forEach(function(c, n){ priceCartLine(c, n, lines, ev); });
@@ -18492,8 +18501,11 @@ function priceCartLine(c, n, lines, evaluation){
   /* ⚠️ what the named offers account for, so the row can OWN UP to the remainder instead of implying the
      named ones explain the whole figure. A share of a bill-wide offer is the usual remainder. */
   var named = rmoney(c.offs.reduce(function(t, a){ return t + Math.abs(a.amount); }, 0));
-  c.save_unnamed = rmoney(c.save - named);
-  c.off_label = (c.offs[0] && (c.offs[0].label || c.offs[0].why)) || '';
+  /* points-1224: this line's share of the redeemed points is named in its own words, never counted as an unnamed offer */
+  var used = ((evaluation && evaluation.cart_shares && evaluation.cart_shares[lk]) || []).filter(function(share){ return share.kind === 'redemption'; })[0];
+  c.redeemed = used ? rmoney(Math.abs(used.amount)) : 0; c.redeemed_label = used ? used.label : '';
+  c.save_unnamed = rmoney(c.save - named - c.redeemed);
+  c.off_label = (c.offs[0] && (c.offs[0].label || c.offs[0].why)) || c.redeemed_label;
   stampTaxRate(c);
 
 }
@@ -18676,7 +18688,7 @@ function offerRate(offerId){
 function lineFigures(c){
   var price = Number(c.unitPrice != null ? c.unitPrice : c.price) || 0;
   var gross = Number(c.gross != null ? c.gross : rmoney(price * (Number(c.qty) || 0))) || 0;
-  var off   = rmoney(Math.max(0, (Number(c.save) || 0) - (Number(c.save_unnamed) || 0)));
+  var off   = rmoney(Math.max(0, (Number(c.save) || 0) - (Number(c.save_unnamed) || 0) - (Number(c.redeemed) || 0)));
   return { price: price, gross: gross, off: off, value: rmoney(gross - off) };
 }
 /**
@@ -19401,18 +19413,12 @@ function healthWorst(){ var h = health(); return h.some(function(x){ return x.le
  * visit, so a repeated customer can be invented."* And: *"reward points added, and reward points encashed"* on the
  * bill itself.
  *
- * ⭐⭐⭐ ENCASHING IS A TENDER, NOT A DISCOUNT — and that is the one design decision here worth arguing about.
- * The obvious build is to take the money off the bill like an offer does. It is wrong, for a reason that only
- * shows up months later at a GST return: a discount RESTATES THE TAXABLE VALUE. Points came from an earlier sale
- * that was already taxed, so letting them reduce today's taxable value takes the tax off twice — and the shop,
- * not the engine, answers for that.
- * So points pay for part of the bill instead, exactly as ₹500 in cash and the rest on UPI already does. The total,
- * the tax split and the slip are untouched; a tender called "Points" covers some of it.
- * ⚠️ AND THIS IS REUSE, NOT A PARALLEL PATH. It rides PARTS — the split-tender mechanism the counter already has —
- * so the day close counts it, the chit carries it in payment.parts, and the shop see a real tender rather than a
- * discount that has to be explained.
+ * ⭐⭐⭐ REDEEMED POINTS ARE A DISCOUNT ON THE SALE (Athi, 24 Dec 2026 — reverses the 9 Sep "a tender, not a discount"). Tax is worked out only on what
+ * the customer actually pays. Never a payment method, never a PART. The amount goes to the offers engine as `redeem` (after every offer, capped and
+ * spread by it), so each line's saving, the frozen invoice and every reader downstream carry it as any discount. The cashier's ASK is kept here; what
+ * was really USED (points, money) is derived again on every price(), and the chit records it in ONE slot, business_json.redemption.
  */
-var RW = { holder:null, points:0, worth:0, spend:0, says:null, seq:0 };
+var RW = { holder:null, points:0, worth:0, ask:0, spend:0, off:0, says:null, seq:0 };
 
 /** the shop's programme, or nothing — most shops run none, and then this whole feature is invisible */
 function rwProg(){ return (S && S.reward) || null; }
@@ -19449,6 +19455,8 @@ function rwWorth(points){
   return CBRewards.liability(p, points);
 }
 
+/** the same holder as before? (retyping their name must not take their discount off) */
+function rwSame(one, other){ return !!(one && other && one.scheme === other.scheme && one.value === other.value); }
 /**
  * ⭐ THE LOOKUP. A balance lives on the shop, so this needs the line — and a counter that is offline simply does
  * not offer encashment, which is honest: it cannot know what is left. Earning still works offline, because earning
@@ -19456,8 +19464,10 @@ function rwWorth(points){
  */
 async function rwLook(){
   var p = rwProg();
-  var h = rwHolder();
-  RW.holder = h; RW.spend = 0; RW.points = 0; RW.worth = 0; RW.says = null;
+  var h = rwHolder(), used = !rwSame(h, RW.holder) && RW.ask;
+  if (!rwSame(h, RW.holder)) RW.ask = 0;
+  RW.holder = h; RW.points = 0; RW.worth = 0; RW.says = null;
+  if (used) price();                         /* the discount belonged to the holder who just changed */
   paintRw();
   if (!p || !h) return;
   var seq = ++RW.seq;                       /* ⚠️ a slow answer for a customer who has already left must not land */
@@ -19479,9 +19489,6 @@ function paintRw(){
   el.className = 'rw on';
   var will = rwEarns();
   var minSpend = Number(p.min_balance_to_spend) || 0;
-  var m = billMoney();
-  /* ⚠️ NEVER MORE THAN THE BILL. Encashing 900 points against a ₹4 bill would hand back change in cash. */
-  var canSpend = Math.min(RW.points, rwPointsFor(m.net));
   var parts = [];
   parts.push('<b>' + esc(p.name || 'Points') + '</b>');
   parts.push('<span class="u">' + esc(window.CBRewards ? CBRewards.describeEarn(p, { money: money }) : '') + '</span>');
@@ -19497,38 +19504,70 @@ function paintRw(){
       parts.push('<span data-testid="till-rw-balance">· has <b>' + RW.points + '</b> ('
                  + money(RW.worth) + ')</span>');
       if (RW.expiring) parts.push('<span class="u">· ' + RW.expiring + ' just expired</span>');
-      if (RW.points < minSpend) parts.push('<span class="u">· ' + minSpend + ' needed to encash</span>');
-      else if (canSpend > 0) parts.push('<button data-cbsid="CTR006-B11" data-testid="till-rw-encash" class="' + (RW.spend ? 'on' : '')
-        + '" onclick="rwEncash()">' + (RW.spend ? 'Encashed ' + RW.spend : 'Encash ' + canSpend + ' → ' + money(rwWorth(canSpend))) + '</button>');
+      if (!RW.ask && RW.points < minSpend) parts.push('<span class="u">· ' + minSpend + ' needed to encash</span>');
     }
+    parts.push(rwButtonHTML(minSpend));
     if (RW.says) parts.push('<span class="u">· ' + esc(RW.says) + '</span>');
   }
   el.innerHTML = parts.join(' ');
 }
 
-/** ⚠️ how many points it takes to cover an amount — asked of the programme, never of a constant here */
-function rwPointsFor(amount){
-  var p = rwProg(); if (!p || !window.CBRewards) return 0;
-  var r = (p.redeem || []).filter(function(x){ return x.kind === 'money'; })[0];
-  if (!r || !(Number(r.amount) > 0) || !(Number(r.points) > 0)) return 0;
-  return Math.floor((Number(amount) || 0) / Number(r.amount) * Number(r.points));
+/** the most whole points that may still go on this bill: never more than the balance, never more than is left to pay after offers and parts taken */
+function rwCanSpend(){
+  var taken = PARTS.reduce(function(a,x){ return rmoney(a + x.amount); }, 0);
+  return Math.min(RW.points, rwPointsFor(rmoney(billMoney().net - taken)));
 }
-
+/** encash, or once encashed its undo (one button, so pressing twice can never take twice); nothing while there is nothing to use */
+function rwButtonHTML(minSpend){
+  var can = RW.ask || RW.points < minSpend ? 0 : rwCanSpend();
+  if (!RW.ask && !(can > 0)) return '';
+  return '<button data-cbsid="CTR006-B11" data-testid="till-rw-encash" class="' + (RW.ask ? 'on' : '') + '" onclick="rwEncash()">'
+    + (RW.ask ? 'Encashed ' + RW.spend + ' · undo' : 'Encash ' + can + ' → ' + money(rwWorth(can))) + '</button>';
+}
+/** how many points cover an amount — the rewards engine's inverse of its own money rule; the counter holds no rate and no cap */
+function rwPointsFor(amount){
+  var p = rwProg(); if (!p || !window.CBRewards || !CBRewards.pointsFor) return 0;
+  return CBRewards.pointsFor(p, amount);
+}
+/** the redemption as the offers engine takes it, named in the rewards engine's own words; null when there is nothing to use */
+function rwRedemption(points){
+  var amount = points > 0 ? rwWorth(points) : 0;
+  if (!(amount > 0)) return null;
+  var said = CBRewards.billSays(rwProg(), { spent: points }).lines[0];
+  return { amount: amount, points: points, label: said.label };
+}
+/** the engine's redemption adjustment in its answer, or null (an engine that does not know `redeem` answers none, and no point is spent) */
+function redemptionOf(evaluation){
+  return ((evaluation && evaluation.adjustments) || []).filter(function(a){ return a.kind === 'redemption'; })[0] || null;
+}
 /**
- * ⭐ ENCASH — as a payment part, for the reason at the top of this block. It is one press: the counter works out
- * the most that can sensibly come off, rather than asking a cashier to do arithmetic with a customer waiting.
+ * the offers engine's answer for these lines: the shop's offers, then the points asked for (RW.ask). When the bill is now worth less than the points
+ * would take off, the points fall with it and it is asked once more, so money off and points spent always agree. Sets RW.spend and RW.off.
+ */
+function evaluateBill(lines){
+  RW.spend = 0; RW.off = 0;
+  if (!window.CBOffers || !S || !((S.offers||[]).length || RW.ask)) return null;
+  var run = function(points){
+    return CBOffers.evaluate({ lines:lines, offers:S.offers||[], redeem:rwRedemption(points), ctx:{ currency:shopCur(), now:new Date().toISOString(), customer_groups:custGroupsNow() } });
+  };
+  var points = RW.ask || 0, answer = run(points), taken = redemptionOf(answer);
+  if (taken && taken.capped) { points = rwPointsFor(-taken.amount); answer = run(points); taken = redemptionOf(answer); }
+  if (taken) { RW.spend = points; RW.off = rmoney(-taken.amount); }
+  return answer;
+}
+/** what the chit records of the points used on this bill (the ONE slot, business_json.redemption), or undefined */
+function rwRecorded(){ return RW.spend ? { points: RW.spend, worth: RW.off } : undefined; }
+/**
+ * ⭐ ENCASH — a discount, never a payment. One press: the counter works out the most that can sensibly come off; a second press takes it back.
+ * ⚠️ FAIL CLOSED: the points are kept only when the engine's answer carries the redemption (an older engine would drop it while the points were still spent).
  */
 function rwEncash(){
-  if (RW.spend) return;                            /* pressing twice must not take twice */
-  var m = billMoney(), taken = PARTS.reduce(function(a,x){ return rmoney(a + x.amount); }, 0);
-  var left = rmoney(m.net - taken);
-  var pts = Math.min(RW.points, rwPointsFor(left));
-  var amt = rwWorth(pts);
-  if (!(pts > 0) || !(amt > 0)) { say('There is nothing that can be encashed against this bill.'); return; }
-  RW.spend = pts;
-  PARTS.push({ how:'Points', amount: amt });
-  PAY_ASKED = true;
-  paintParts(); paintTotals(); paintRw();
+  if (RW.ask) { RW.ask = 0; price(); return; }
+  var points = rwCanSpend();
+  if (!(points > 0)) { say('There is nothing that can be encashed against this bill.'); return; }
+  RW.ask = points;
+  price();
+  if (!RW.spend) { RW.ask = 0; price(); say('Points cannot be used on this counter yet. Nothing was taken off.\n\nReload the counter and try again.'); }
 }
 
 /**
@@ -21743,9 +21782,12 @@ function paintTotals(){
    */
   var lineSum  = rmoney(CART.reduce(function(t, c){ return t + lineFigures(c).value; }, 0));
   var billWide = rmoney(CART.reduce(function(t, c){ return t + (Number(c.save_unnamed) || 0); }, 0));
-  var wideRows = (billWide > 0.004)
+  var redeemed = rmoney(CART.reduce(function(t, c){ return t + (Number(c.redeemed) || 0); }, 0));
+  var redeemedWords = (CART.filter(function(c){ return c.redeemed; })[0] || {}).redeemed_label;
+  var wideRows = (billWide > 0.004 || redeemed > 0)
     ? '<div class="t" data-testid="till-nets-total"><span>Lines total</span><span>' + money(lineSum) + '</span></div>'
-      + '<div class="t save" data-testid="till-billwide"><span>Offer on the whole bill</span><span>−' + money(billWide) + '</span></div>'
+      + (billWide > 0.004 ? '<div class="t save" data-testid="till-billwide"><span>Offer on the whole bill</span><span>−' + money(billWide) + '</span></div>' : '')
+      + (redeemed > 0 ? '<div class="t save" data-testid="till-redeemed"><span>' + esc(redeemedWords) + '</span><span>−' + money(redeemed) + '</span></div>' : '')
     : '';
   /**
    * ⭐⭐⭐ "Saved" NAMES ITSELF (Athi, 2026-09-10). Every offer that made up the figure is listed under it, by
@@ -22528,7 +22570,7 @@ function saleStopLast(){
  */
 async function postRewardBehindBill(bill){
   if (!(RW.holder && rwProg())) return null;
-  var spent = RW.spend || 0;
+  var spent = (bill.redemption && bill.redemption.points) || 0;   /* the bill's own record, not the screen's */
   var posted = await HOST.tillPost('/api/till/reward', { ref: bill.no, holder: RW.holder, spend: spent, at: bill.at }, { queueAs: bill.no + '/reward' });
   /* ⚠️ QUEUED IS CHECKED FIRST: a queued post answers ok:true with no figures, so testing ok first would print 'earned 0' for a customer who earned 40. */
   if (posted && posted.queued) return { queued: true, added: rwEarns(), spent: spent };
@@ -22560,7 +22602,7 @@ async function billPartsOf(billTotals, cust, tendered){
 function resetAfterBill(bill){
   ageClear(); CART = []; PARTS = []; BILL_DELIVERY = null; BILL_DELIVERY_ASKED = false; paintDeliver(); paintParts();
   /* ⚠️ the balance on screen belonged to the customer who just left */
-  RW = { holder:null, points:0, worth:0, spend:0, says:null, seq: RW.seq + 1 }; paintRw();
+  RW = { holder:null, points:0, worth:0, ask:0, spend:0, off:0, says:null, seq: RW.seq + 1 }; paintRw();
   document.getElementById('tendered').value=''; document.getElementById('cname').value=''; document.getElementById('cphone').value=''; if (typeof clearBuyerTax === 'function') clearBuyerTax();
   price(); document.getElementById('lastnote').textContent = 'last bill ' + bill.no;
   /* ⚠ the day just changed — so must anything on screen that is showing the day. See menuFresh(). */
@@ -22600,6 +22642,7 @@ async function finish(){
     /* ⚠️ THE POINTS RIDE THE BILL. The counter may be offline; the reward post goes through the SAME queue and the
        server's unique index makes a replay a no-op — so a bill that syncs twice does not award twice. */
     reward: RW.holder ? { holder: RW.holder, spend: RW.spend || 0 } : null,
+    redemption: rwRecorded(),   /* points-1224: the points used as a discount and what they took off */
     payment_asked: PAY_ASKED, change: changeOf(tendered, m.net, parts), cash_round: cashRoundOf(parts, m.net) || undefined,
     total: m.net, taxable: m.base, tax: m.tax /* ACC-191: null = not decided (supply unknown), stored as the engine said it, never 0 */, saved: m.save,
     /* ⚠️ THE SPLIT IS RECORDED, NOT RE-DERIVED. A reprint months later must show the heads this bill was ISSUED with —
@@ -22738,7 +22781,8 @@ function billLineOf(cartLine){
        nobody can re-derive which offers applied. Kept beside off_label rather than replacing it, so every existing reader keeps working. */
     offers:(cartLine.offs||[]).map(function(a){
       return { id:a.offer_id||null, label:a.label||a.kind||'Offer',
-               off:rmoney(Math.abs(a.amount)), why:a.why||null }; }),
+               off:rmoney(Math.abs(a.amount)), why:a.why||null }; })
+      .concat(cartLine.redeemed ? [{ id:null, label:cartLine.redeemed_label, off:cartLine.redeemed, why:null }] : []),
     save_unnamed:cartLine.save_unnamed || 0,
     /* ⭐ the CHOSEN modifiers ride the line (BF3) — the paper and the kitchen both name them */
     mods:(cartLine.mods && cartLine.mods.length ? cartLine.mods : null),
@@ -24493,10 +24537,11 @@ function taxSummaryHTML(bill, t, dash){
 }
 /** ⚠️ ONE PLACE the paper, the screen and the reprint all read, so a customer is never told two different numbers */
 function rewardOnSlip(bill, t, dash){
-  var rw = bill && bill.reward; if (!rw) return '';
+  var used = bill && bill.redemption, rw = (bill && bill.reward) || (used && { spent: used.points }); if (!rw) return '';
   var name = (rwProg() && rwProg().name) || 'Points';
   var out = '';
-  if (rw.spent > 0) out += t(name + ' encashed', '−' + rw.spent);
+  var spent = rw.spent || (used ? used.points : 0);   /* a reprint reads the bill's own slot */
+  if (spent > 0) out += t(name + ' encashed', '−' + spent + (used ? ' · ' + money(used.worth) + ' off' : ''));
   if (rw.added > 0) out += t(name + ' earned',  '+' + rw.added);
   if (!out) return '';
   if (rw.points != null && !rw.failed && !rw.queued) out += t(name + ' balance', String(rw.points));

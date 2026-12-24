@@ -1448,16 +1448,12 @@ it('⭐⭐⭐ the counter and the server compute points with the SAME file, byte
     '/api/till/engine/rewards must serve lib/rewards.js itself, not a generated copy');
 });
 
-it('⚠️ encashing is a TENDER, not a discount — the taxable value must not move', () => {
+it('⚠️ encashing is a DISCOUNT, never a tender (points-1224): no payment part, the offers engine takes it off', () => {
   const page = require('fs').readFileSync(
     require('path').join(__dirname, '..', 'tools', 'tally-connector', 'till.html'), 'utf8');
   const fn = page.slice(page.indexOf('function rwEncash()'), page.indexOf('function billMoney()'));
-  assert.ok(fn.indexOf('PARTS.push') > 0, 'encashing must add a payment part');
-  /* ⚠️ THE REAL ASSERTION: it must not touch a line, a total or the tax. Points came from a sale that was already
-     taxed; letting them reduce today's taxable value takes the tax off twice, and the SHOP answers for that. */
-  for (const forbidden of ['CART[', 'c.net =', 'm.base', 'm.tax'])
-    assert.ok(fn.indexOf(forbidden) < 0,
-      'rwEncash touches ' + forbidden + ' — a redemption must never restate the taxable value of a bill');
+  assert.ok(fn.indexOf('PARTS') < 0, 'redeemed points are not a way of paying');
+  assert.ok(page.indexOf('redeem:rwRedemption(points)') > 0, 'the redemption must reach the offers engine, which re-works the line nets the tax is taken on');
 });
 
 /**

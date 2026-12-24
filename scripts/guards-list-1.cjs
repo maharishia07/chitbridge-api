@@ -407,6 +407,8 @@ const GUARDS_PART = [
   'walkd-csv-yes-no.test.cjs', // ⭐ WALK-D D-F-09: CSV stocked / batch_tracked yes/no become booleans at import (text 'yes' was ignored by the reader)
   'walkd-lot-trace-lines.test.cjs', // ⭐ WALK-D D-F-07: by-batch reads the lot on chit_detail.line_items (goods-in receipts, supplier bills) - SQL checked not run, no local Postgres
   'walkd-reward-replay.test.cjs', // ⭐ WALK-D D-F-12: a reward replay answers what the first call recorded (added 10, points 10), never the sum twice
+  'points-till.test.cjs', // ⭐ points-1224: redeemed points are a discount at the counter, never a payment part; fails closed on an engine without `redeem`
+  'points-settle.test.cjs', // ⭐ points-1224: the points spent are the server bill's own (business_json.redemption); nothing earned on the part they cover
   'walkd-rfq-not-issued.test.cjs', // ⭐ WALK-D D-F-10: an RFQ not posted or frozen is not an issued invoice (isIssuedRow), so the seller prices it as a round
   'walkd-credit-note-waits-for-supplier.test.cjs', // ⭐ WALK-D D-F-11: a received supplier credit note carries supplier_check, so it waits for the supplier list like its bill (A$4.80 / GST 0.44)
   'acc-new-2-supply-kind.test.cjs', // ⭐ l16-accfix ACC-new-2: a supply kind the pack does not define is 422 SUPPLY_KIND_UNKNOWN listing the pack's kinds (AU, AE, IN)

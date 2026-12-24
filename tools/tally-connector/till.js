@@ -752,6 +752,7 @@ function chitOf(bill) {
          this bill; carried UNCHANGED, never recomputed here. One shape for both hosts (tests/tax-truth.test.cjs). */
       invoice: bill.invoice || undefined,
       delivery: bill.delivery || undefined,
+      redemption: bill.redemption || undefined,   /* points-1224: the page's chitOf carries the same */
     },
     line_items: (bill.lines || []).map((l) => Object.assign({
       particulars: l.name, quantity: l.qty, unit: l.unit || 'piece', price: l.price, total: l.net,
