@@ -56,6 +56,7 @@ ok('month-end still-owed control: a pack without creditWaits has no position, so
   assert.strictEqual(Waits.holdBackAt(null, '2026-10-31'), 0);
 });
 const owed = require('../lib/books-todo-return-owed');
+require('../lib/books-still-owed').closedUnpaidToday = async () => []; /* basowed-1224: a BAS shop asks the ONE list of periods closed and not paid (tests/basowed-1224-closed-unpaid); none here */
 owed.returnOwedLine(null, 'e', { country: 'AU' }, { returns: { id: 'BAS' } }, { fy: 'FY27', period: 4, end: '2026-10-31' }, '2026-12-18').then((line) => {
   assert.strictEqual(line, null, 'AU (BAS): no still-owed row, so gstStillToPay is not read');
   console.log('  ok   a BAS shop gets no month-end still-owed row (gstStillToPay is unreachable for AU)');
