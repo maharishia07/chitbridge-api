@@ -599,6 +599,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/hc-journal-5000-lines.realstack.cjs
+      - name: BATCH PARITY (24 Dec) · bank lines posted one by one and in a batch make the same books - entry numbers with no gap, journal lines, balances, GST boxes, row counts per table; a reused or reversed reference is refused the same on both doors; the batch reads the settings once - real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-events-batch-parity.realstack.cjs
       - name: DRIFT card clearing (#1468) · GET /api/books/bank/statement-files card_unsettled (per-day net of the card ledgers, first in first out) on real Postgres as cb_app, RLS on - hand case, the seeded shop against an owner-role read, shop B gets nothing of shop A, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000

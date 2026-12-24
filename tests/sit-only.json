@@ -28,6 +28,13 @@
    "run": "sh toolset/sit-realstack.sh <box> <list> --lane <lane>; ADMIN_DATABASE_URL and NET_SCHEMA=after|before as its header says",
    "owner": "cb-finance",
    "row": "BNK-new-4"
+  },
+  {
+   "file": "books-events-batch-parity-5000.realstack.cjs",
+   "reason": "posts 5,000 bank lines one by one and again in batches (about 15 minutes of single posts): too long for a CI step; the same checks run in CI at 1, 63 and 150 lines (tests/books-events-batch-parity.realstack.cjs)",
+   "run": "on a booked SIT box: T_TIMEOUT=2400 API_DIR=<api worktree> API_REF=<ref> sh toolset/sit-realstack.sh <box> <list naming this file> --lane <lane>",
+   "owner": "cb-speed",
+   "row": "SPD-BATCH-POST"
   }
  ]
 }
