@@ -22,8 +22,12 @@ const ROW = { dispute_id: 'd1', reason: 'damaged' };
   assert.deepStrictEqual([blind.bill_no, blind.bill_total], ['FB-201', null], 'a cost-blind seat gets no amount');
   const none = await seat(false, null);
   assert.deepStrictEqual([none.bill_no, none.bill_total, none.currency_code], [null, null, null], 'no copy, nothing invented');
+  const { BILL_NO_SEARCH_SQL } = require('../lib/dispute-may');
+  require('../lib/bill-no').BILL_NO_FIELDS.forEach((field) => assert.ok(BILL_NO_SEARCH_SQL.includes("->>'" + field + "'"), 'search reads ' + field));
+  const route = require('fs').readFileSync(require('path').join(__dirname, '..', 'routes', 'chits.js'), 'utf8');
+  assert.ok(/concat_ws\([^)]*frag\(BILL_NO_SEARCH_SQL\)\) ILIKE/.test(route), 'the queue search matches the bill number the row shows');
   console.log('dispute-queue-bill: ok');
-  console.log('3 passed, 0 failed');
+  console.log('5 passed, 0 failed');
 })().catch((failure) => {
   console.error(failure);
   process.exitCode = 1;

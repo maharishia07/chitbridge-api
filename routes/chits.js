@@ -82,7 +82,7 @@ const policy = require('../lib/policy'); // ⚠️ backlog 11 — each copy owne
 const deliverline = require('../lib/deliverline');
 const { boundRead } = require('../lib/bound-read'); /* SEC-198: the identities read runs under its own id's binding */
 const cost = require('../lib/cost');
-const { queueRows } = require('../lib/dispute-may');
+const { queueRows, BILL_NO_SEARCH_SQL } = require('../lib/dispute-may');
 const raida = require('../lib/raida'); // b182 — the register on a line
 const { requireRegister } = require('../lib/register-gate'); // RAIL-90 — the register is a per-shop capability: off for a shop that never used it
 const reprice = require('../lib/reprice'); // pull catalogue prices onto a chit — as AMENDMENTS, never a silent edit // ⚠️ b145 — PRIVATE + write-without-read; the gate is here, RLS cannot express it // ⚠️ b144 — per-line delivery. SHARED: replicated into every copy // ⚠️ b143 — who is doing which line. PRIVATE; never crosses to a counterparty
@@ -6514,7 +6514,7 @@ router.get('/disputes/queue', auth, ...checked('GET /disputes/queue'), async (re
             WHERE cd.entity_id = $1 AND ($2::text = 'all' OR ($2::text = 'open' AND cd.status = 'open') OR ($2::text = 'resolved' AND cd.status <> 'open'))
               AND ($3::text IS NULL OR ($3::text = 'mine' AND cd.raised_by_entity_id = $1) OR ($3::text = 'against' AND cd.raised_by_entity_id <> $1))
          ) x
-         WHERE ($4::text IS NULL OR concat_ws(' ', x.auto_subject, x.purpose, x.category, x.reason, x.raised_by_display_name, x.resolution_note) ILIKE $4::text)
+         WHERE ($4::text IS NULL OR concat_ws(' ', x.auto_subject, x.purpose, x.category, x.reason, x.raised_by_display_name, x.resolution_note, ${frag(BILL_NO_SEARCH_SQL)}) ILIKE $4::text)
          ORDER BY x.created_at ${frag(dir)}, x.dispute_id
          LIMIT $5 OFFSET $6`,
         [entity_id, status, side, like, limit, pageAsked.offset]
