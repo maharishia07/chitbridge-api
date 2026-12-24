@@ -5,7 +5,8 @@
  *   Tallowood Wholesale — W-C11 1,100.00 and W-C12 1,100.00, W-C12 in an open rail dispute. Payable now 1,100.00, held 1,100.00.
  *   H1  the proposal says both figures: payable_minor (the bills not held) and held { minor, bills, words }; open_minor still counts every open bill.
  *   H2  the held sentence names the bill: "A$880.00 is held by a dispute on S-C12 and is not offered" (two or three bills are named too; a bill with no number is counted, not named).
- *   H3  Quillfield: 880.00 meant for bills is ASKED (W1 nothing_owed, the dispute named), never a silent advance; "keep it as an advance" (allocate none) is the owner's own choice and is not asked.
+ *   H3  Quillfield: 880.00 meant for bills is ASKED (W1 nothing_owed, the dispute named), never a silent advance.
+ *   H9  "keep it as an advance" and a cheque (allocate none) are ASKED too while a dispute holds a bill (the coordinator's default of 25 Dec, fail closed; the owner's ruling is asked for): Quillfield 880.00 → W1, Tallowood 2,200.00 → W2 with no "would stay" half, Tallowood 500.00 → nothing; the unacknowledged cheque is refused, nothing posted; with no dispute an advance is asked nothing, as before.
  *   H4  Tallowood: 2,200.00 is ASKED (W2 excess 1,100.00 over the 1,100.00 payable now, the dispute named); 1,100.00 is asked nothing.
  *   H5  the one-call record refuses the unacknowledged 880.00 with the same words, nothing posted.
  *   H6  resolved on the rail: nothing is held, 880.00 settles the bill and is asked nothing.
@@ -75,7 +76,11 @@ const pay = (X, party, more) => X.dbStub.withEntity(SHOP, (db) => X.B.recordPaym
   const w1 = await warn(X, QUILL, 'Quillfield Studio', 88000);
   ok('H3 Quillfield 880.00 for bills is asked: W1 nothing_owed, 880.00 over, the dispute named', codes(w1) === 'nothing_owed' && w1[0].over_minor === 88000 && /^Nothing is payable to Quillfield Studio now: \D*880\.00 is held by a dispute\b/.test(w1[0].words), JSON.stringify(w1));
   const advance = await warn(X, QUILL, 'Quillfield Studio', 88000, { allocate: 'none' });
-  ok('H3 "keep it as an advance" (allocate none) is the owner\'s choice: not asked', advance.length === 0, JSON.stringify(advance));
+  ok('H9 "keep it as an advance" (allocate none) of 880.00 to Quillfield is asked: W1, the dispute named', codes(advance) === 'nothing_owed' && /^Nothing is payable to Quillfield Studio now: \D*880\.00 is held by a dispute\b/.test(advance[0].words), JSON.stringify(advance));
+  const keptOver = await warn(X, TALLOW, 'Tallowood Wholesale', 220000, { allocate: 'none' });
+  ok('H9 an advance of 2,200.00 to Tallowood is asked: W2, the dispute named, no "would stay" half', codes(keptOver) === 'excess' && /2,200\.00 is more than the \D*1,100\.00 payable now \(\D*1,100\.00 is held by a dispute\)\.$/.test(keptOver[0].words), JSON.stringify(keptOver));
+  const keptSmall = await warn(X, TALLOW, 'Tallowood Wholesale', 50000, { allocate: 'none' });
+  ok('H9 an advance of 500.00 to Tallowood (under the 1,100.00 payable) is asked nothing', keptSmall.length === 0, JSON.stringify(keptSmall));
   const w2 = await warn(X, TALLOW, 'Tallowood Wholesale', 220000);
   ok('H4 Tallowood 2,200.00 is asked: W2 excess 1,100.00 over the 1,100.00 payable now, the dispute named', codes(w2) === 'excess' && w2[0].over_minor === 110000 && /2,200\.00 is more than the \D*1,100\.00 payable now \(\D*1,100\.00 is held by a dispute\) — \D*1,100\.00 would stay with Tallowood Wholesale as an advance\.$/.test(w2[0].words), JSON.stringify(w2));
   const exact = await warn(X, TALLOW, 'Tallowood Wholesale', 110000);
@@ -86,7 +91,12 @@ const pay = (X, party, more) => X.dbStub.withEntity(SHOP, (db) => X.B.recordPaym
   ok('H5 the one-call record refuses the unacknowledged 880.00 with the dispute named', refused instanceof Error && /Nothing is payable to Quillfield Studio now/.test(String(refused.message)) && codes(refused.warnings || []) === 'nothing_owed', String(refused && (refused.message || JSON.stringify(refused))));
   ok('H5 …and posted no entry', entriesBefore === null || X.T.entries.length === entriesBefore, String(X.T.entries && X.T.entries.length) + ' vs ' + entriesBefore);
 
+  const cheque = await pay(X, QUILL, { amount_minor: 88000, client_ref: 'payhold-quill-chq', mode: 'cheque', cheque: { no: '000123', bank: 'Test Bank', date: '2026-12-24' }, allocate: 'none', warn: { acknowledge: [], country: 'AU', name: 'Quillfield Studio' } }).then((out) => out, (e) => e);
+  ok('H9 the unacknowledged cheque of 880.00 to Quillfield is refused with the dispute named, nothing posted', cheque instanceof Error && /Nothing is payable to Quillfield Studio now/.test(String(cheque.message)) && (entriesBefore === null || X.T.entries.length === entriesBefore), String(cheque && (cheque.message || JSON.stringify(cheque))));
+
   const Y = await shop();
+  const plain = await warn(Y, QUILL, 'Quillfield Studio', 99000, { allocate: 'none' });
+  ok('H9 no dispute: an advance (allocate none) is asked nothing, as before', plain.length === 0, JSON.stringify(plain));
   const open = raise(Y, CHIT.SC12);
   ok('H6 held while open: payable 0.00', (await ask(Y, QUILL, 88000)).payable_minor === 0);
   open.status = 'resolved'; open.resolved_at = '2026-12-24T02:30:00Z';
