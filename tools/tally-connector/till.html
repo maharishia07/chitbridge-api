@@ -8511,8 +8511,7 @@ function offersFor(i){
   if (i._off) return i._off;
   /* ⚠️ THE SAME DESCRIPTION THE BILL USES (lineOf). Built separately, these two drifted — the row promised an offer the cart
      could not apply, because only one of them carried the category. */
-  var line = lineOf({ item_id:i.item_id, code:i.code, name:i.name, unit:i.unit, price:i.price, qty:1,
-                      item_data:{ category:i.category, offers_excluded:i.offers_excluded } });
+  var line = lineOf(shelfRowOf(i, i.price, 1));
   var got = [];
   try { got = CBOffers.forLine(line, (S.offers || []), { currency:shopCur(), now:new Date().toISOString() }) || []; } catch (_) { got = []; }
   i._off = got;
@@ -15006,8 +15005,7 @@ function offerState(i, o){
                   && o.applies_to.item_ids.map(String).indexOf(String(i.item_id)) >= 0);
   var covered = false;
   try {
-    var line = lineOf({ item_id:i.item_id, code:i.code, name:i.name, unit:i.unit, price:i.price, qty:1,
-                        item_data:{ category:i.category } });
+    var line = lineOf(shelfRowOf(i, i.price, 1));
     line.excluded = [];                              /* ⚠️ ask what the RULE reaches, not what survives the opt-out */
     /* W1-TILL: the shop's own money (shopCur, the one reader) — an INR by name hid every offer written in another currency */
     covered = CBOffers.forLine(line, [o], { currency:shopCur(), now:new Date().toISOString() }).length > 0;
@@ -15042,8 +15040,7 @@ function offerExample(i, o){
     var applies = Object.assign({}, o.applies_to || {});
     applies.item_ids = (Array.isArray(applies.item_ids) ? applies.item_ids.map(String) : []).concat([String(i.item_id)]);
     var trial = Object.assign({}, o, { applies_to: applies });
-    var line = lineOf({ item_id:i.item_id, code:i.code, name:i.name, unit:i.unit, price:price, qty:q,
-                        item_data:{ category:i.category } });
+    var line = lineOf(shelfRowOf(i, price, q));
     line.excluded = [];
     var ev = CBOffers.evaluate({ lines:[line], offers:[trial],
       ctx:{ currency:shopCur(), now:new Date().toISOString() } });
@@ -17498,7 +17495,7 @@ async function addWeighed(w){
               mrp: (Number(i.mrp) > 0 ? Number(i.mrp) : null),
               /* ⭐ the same stamp addItem() puts on a line — a reprint must show which item needed checking */
               age: ageOf(i) || null,
-              item_data: Object.assign({ name: i.name }, taxInputOf(i)) });
+              item_data: rowDataOf(i) });
   toastLine(i.name + ' · ' + n + ' ' + (i.unit || 'kg') + ' — ' + w.why);
   /* ⚠️ INSIDE, AFTER THE AWAIT — not at the call site. addWeighed() can return early (ageAllow() refused),
      and the call site cannot know that without awaiting it; announcing from out there would speak an item
@@ -17536,7 +17533,7 @@ function addItem(i, qty, mods){
                    age:ageOf(i) || null,
                    /* ⭐⭐⭐ WHICH STATION MAKES IT, COPIED ONTO THE LINE ([TILL-178b]): the kitchen screen reads lines, not products (same argument as mrp and age). ⚠️ No stations = null, nothing changes: one kitchen sees everything. [[feedback-the-data-decides-not-the-trade]] */
                    station:i.station || null,
-                   item_data:Object.assign({ name:i.name }, taxInputOf(i)) });
+                   item_data:rowDataOf(i) });
   /* ⭐ NO TAX RATE IS SAID WHERE IT IS SOLD (BF1), not found on the slip afterwards. The bill also carries the warning (billWarnHTML). */
   /* ⚠️ M42 (walk 2026-10-10): the footer line outlived the bill (after Park it still said "Masala Dosa has no tax rate"); the bill's own row (billWarnHTML) says it and clears with the bill. */
 }
@@ -17761,7 +17758,7 @@ function recheckRefresh(cartLine, answerRow){
   cartLine.mrp = Number(answerRow.mrp) > 0 ? Number(answerRow.mrp) : null;
   cartLine.hsn = answerRow.hsn || null;
   if (answerRow.unit) cartLine.unit = String(answerRow.unit);
-  cartLine.item_data = Object.assign({ name: answerRow.name }, taxInputOf(answerRow));
+  cartLine.item_data = rowDataOf(answerRow, cartLine.item_data);
   cartLine.catalogue_stamp = answerRow.stamp || null;
   delete cartLine.kept;
 }
@@ -18389,17 +18386,20 @@ function pricedUnitOf(c){
   var pr = pricedAt(c, itemQty(c));
   return (pr && (pr.tier || pr.kind === 'fixed') && Number(c.mod_add) > 0) ? Object.assign({}, pr, { amount: rmoney((Number(pr.amount) || 0) + Number(c.mod_add)) }) : pr;
 }
-/** the category names a line carries for the offer engine: the product's own (item_data) first, else the cart row's */
-function lineCategoriesOf(c, d){
-  var category = d.category || c.category;
-  return category ? [String(category)] : [];
+/** ⭐ CTR-173: THE CATEGORY IDS A LINE CITES, for the offer engine, NEVER THE NAME. An offer stores ids (applies_to.category_ids); the line answered with the display name (shelf) or nothing (bill), so "10% off Pantry"
+ *  came off no bill. The ids ride every row in item_data.categories (taxInputOf); CBOffers.lineCategories is the ONE reader, asked at call time (an old cached engine bills on the plain ids). */
+function lineCategoriesOf(cartRow, itemData){
+  var ids = (Array.isArray(itemData.categories) && itemData.categories.length) ? itemData.categories : (Array.isArray(cartRow.categories) ? cartRow.categories : []);
+  try { if (window.CBOffers && typeof CBOffers.lineCategories === 'function') return CBOffers.lineCategories({ category_ids: ids }); } catch (e) { cbQuiet('lineCategoriesOf:1', e); }
+  return ids.filter(function(id){ return id != null && id !== ''; }).map(String);
 }
+function rowDataOf(item, was){ return Object.assign({ name:item.name, offers_excluded:(item.offers_excluded !== undefined ? item.offers_excluded : (was || {}).offers_excluded) }, taxInputOf(item)); }   /* ⭐ CTR-173: THE ONE item_data OF A ROW (bill, weighed, re-read, shelf): name, tax facts with the category ids, the offer opt-outs; a re-read that does not say the opt-outs keeps the row's own (was) */
+function shelfRowOf(i, price, qty){ return { item_id:i.item_id, code:i.code, name:i.name, unit:i.unit, price:price, qty:qty, item_data:rowDataOf(i) }; }   /* a SHELF product as the row addItem() would bill, so the chip, the offer card and the bill read ONE description */
 function lineOf(c, n){
   var d = c.item_data || {}, pr = pricedUnitOf(c);
   return { key: (n == null ? (c.key || c.item_id) : String(n)), item_id: c.item_id, sku: c.code || d.code || null,
            name: c.name, unit: c.unit, qty: Number(c.qty) || 0, unitPrice: Number(pr.amount) || 0,
            priced: pr,
-           category: d.category || c.category || null,
            categories: lineCategoriesOf(c, d),
            /* a product the shop has taken OUT of an offer: item_data.offers_excluded, carried as the engine expects it */
            excluded: Array.isArray(d.offers_excluded) ? d.offers_excluded.map(String) : [] };
@@ -19160,7 +19160,7 @@ async function rateAskPick(id){
 function rateApplied(item_id, slab, answer){
   var item = RATE.item;
   if (item) { CBTax.slab.setOn(item, slab); delete item._rate; }
-  CART.forEach(function(cartLine){ if (item && String(cartLine.item_id) === String(item_id)) cartLine.item_data = Object.assign({ name: item.name }, taxInputOf(item)); });
+  CART.forEach(function(cartLine){ if (item && String(cartLine.item_id) === String(item_id)) cartLine.item_data = rowDataOf(item, cartLine.item_data); });
   price();
   toastLine((answer && answer.words) || ((item ? item.name : 'It') + ' now carries the rate.'));
   rateAskClose();
