@@ -353,8 +353,8 @@ async function runSendSteps(req, res) {
 }
 /** one pass through the steps */
 async function sendStepsOnce(req, res) {
-  const st = {};
-  for (const step of SEND_STEPS) if (await step(st, req, res)) return;
+  const sendState = {};
+  for (const step of SEND_STEPS) if (await step(sendState, req, res)) return;
 }
 /**
  * ⭐ CTR-181 · TWO RE-CLOSES, ONE VERSION NUMBER. Both judge "#2"; the loser's insert meets the unique reference (23505) and the race answer below would call it the
@@ -5820,10 +5820,10 @@ router.post(
          answer: a push that cannot be sent never fails the message. kind · id · who — nothing of the text rides it (lib/events). */
       if (thread_type === 'external') {
         try {
-          const aud = await withEntity(entity_id, (db) =>
+          const audienceRead = await withEntity(entity_id, (db) =>
             db.query(`SELECT sender_entity_id, all_recipients FROM chit_header WHERE chit_id = $1 AND entity_id = $2 LIMIT 1`, [chit_id, entity_id])
           );
-          const header = aud.rows[0] || {};
+          const header = audienceRead.rows[0] || {};
           const others = (
             disputeRoster || [header.sender_entity_id].concat((Array.isArray(header.all_recipients) ? header.all_recipients : []).map((x) => x && x.entity_id))
           ).filter((x) => x && String(x) !== String(entity_id));
