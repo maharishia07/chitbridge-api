@@ -83,6 +83,44 @@ t('a return against a CLAIMED purchase stays and reduces 1B in its own period (1
 t('the close holds back the waiting purchase NET of its return (10.00)', () => {
   assert.strictEqual(W.holdBackAt({ currency: 'AUD', entries: [withReturn()] }, '2026-09-30'), 1000);
 });
+/* basclose-1224 (living demo finding 3): a purchase reversed before any return claimed it is 'taken_back'. HAND: e1 (GST 15.00, 10 Aug, Q1) never claimed, reversed on 1 Oct (Q2) after Q1 closed. */
+const Q1P = { key: 'BAS:2026-Q1', start: '2026-07-01', end: '2026-09-30' }, Q2P = { key: 'BAS:2026-Q2', start: '2026-10-01', end: '2026-12-31' };
+const takenBack = (over) => entry(Object.assign({ state: 'taken_back', reversed_on: '2026-10-01', net_minor: 1500, pair: [] }, over));
+t('taken back after the close: Q1 reads as it closed (1B 0.00, 15.00 at the waiting role), though the purchase no longer waits', () => {
+  const rows = W.adjust(rowsOf(), { currency: 'AUD', entries: [takenBack()] }, Q1P, { pack: PACK });
+  assert.deepStrictEqual([net(rows, 'purchases'), net(rows, 'gst_paid'), net(rows, 'gst_paid_waiting')], [0, 0, 1500]);
+});
+t('taken back: the reversal leaves the quarter it is posted in (Q2 1B 0.00, not -15.00): a credit in no return is not handed back', () => {
+  const q2 = W.adjust([{ code: '5000', role: 'purchases', dr_minor: 0, cr_minor: 15000 }, { code: '2310', role: 'gst_paid', dr_minor: 0, cr_minor: 1500 }], { currency: 'AUD', entries: [takenBack()] }, Q2P, { pack: PACK });
+  assert.deepStrictEqual([net(q2, 'purchases'), net(q2, 'gst_paid'), net(q2, 'gst_paid_waiting')], [0, 0, 0]);
+});
+t('taken back in the quarter it was posted in: both sides leave, nothing waits', () => {
+  const rows = rowsOf().map((row) => Object.assign(row, { cr_minor: row.dr_minor }));
+  const out = W.adjust(rows, { currency: 'AUD', entries: [takenBack({ reversed_on: '2026-08-20' })] }, Q1P, { pack: PACK });
+  assert.deepStrictEqual([net(out, 'purchases'), net(out, 'gst_paid'), net(out, 'gst_paid_waiting')], [0, 0, 0]);
+});
+t('the hold-back follows the reversal day: 15.00 at the end of Q1 (the ledger still held it), 0.00 at the end of Q2; two carried totals differ by the tax the reversal gave back', () => {
+  const position = { currency: 'AUD', entries: [takenBack()] };
+  assert.deepStrictEqual([W.holdBackAt(position, '2026-09-30'), W.holdBackAt(position, '2026-12-31')], [1500, 0]);
+  assert.deepStrictEqual([W.waitingAt(position, '2026-09-30'), W.waitingAt(position, '2026-12-31')], [1500, 0]);
+  assert.strictEqual(W.holdBackAt(position, '2026-09-30') - W.holdBackAt(position, '2026-12-31'), takenBack().tax_minor);
+});
+t('a CLAIMED purchase reversed later stays in its period and its reversal reduces the open one (-15.00): the standing moves nothing', () => {
+  const position = { currency: 'AUD', entries: [entry({ state: 'claimed', claimed_in: 'BAS:2026-Q1', reversed_on: '2026-10-01' })] };
+  const q1 = W.adjust(rowsOf(), position, Q1P, { pack: PACK });
+  const q2 = W.adjust([{ code: '2310', role: 'gst_paid', dr_minor: 0, cr_minor: 1500 }], position, Q2P, { pack: PACK });
+  assert.deepStrictEqual([net(q1, 'gst_paid'), net(q2, 'gst_paid'), W.holdBackAt(position, '2026-09-30')], [1500, -1500, 0]);
+});
+t('needInvoice reads a reversed purchase as it was posted and carries the reversal day (the Day book flag still leaves it alone)', () => {
+  const AUPACK = require('../lib/books').packOf({ country: 'AU' });
+  if (!W.ruleOf(AUPACK)) return;
+  const role = AUPACK.returns.creditWaits.tax_role;
+  const raw = (id, more) => [{ account_role: 'purchases', dr_minor: 200000, cr_minor: 0 }, { account_role: role, dr_minor: 20000, cr_minor: 0 }, { account_role: 'payables', dr_minor: 0, cr_minor: 220000 }]
+    .map((line) => Object.assign({ entry_id: id, event_type: 'purchase_bill', posting_date: '2026-07-02', doc_date: '2026-07-02', currency: 'AUD' }, more, line));
+  const found = W.needInvoice(raw('live').concat(raw('gone', { reversed_by_id: 'rv', reversed_on: '2026-10-01' })), { pack: AUPACK, cur: 'AUD' });
+  assert.deepStrictEqual(found.map((item) => [item.id, item.reversed_on, item.tax_minor]), [['live', null, 20000], ['gone', '2026-10-01', 20000]]);
+  assert.strictEqual(require('../lib/books-evidence').flagOf(raw('gone', { reversed_by_id: 'rv' })[0], raw('gone'), [], { pack: AUPACK, cur: 'AUD' }, false, false), null);
+});
 t('fail closed: a pack without a rule is untouched and a missing position adds nothing', () => {
   assert.strictEqual(W.summary(null, 'AUD'), null);
   assert.strictEqual(W.holdBackAt(null, '2026-09-30'), 0);
