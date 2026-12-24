@@ -6155,11 +6155,12 @@
     },
     "GET /api/people/payroll/calendar": {
       "file": "people.js",
-      "trips": 3,
+      "trips": 4,
       "wire": null,
-      "fired": false,
+      "fired": true,
+      "status": 200,
       "registered_only": true,
-      "why": "estimated from the reads, not measured: the shop setting, the pay-line table check and the one statement over pay_run_line (the year to date's, asked by day; measured 3 there)"
+      "basis": "measured on sit-au 2026-12-24 (throwaway Postgres, real api, shop trace on, X-DB-Trips, owner token), tests/payroll-ytd.realstack.cjs PC-03: cold 4, warm 4 on a shop with posted pay runs"
     },
     "GET /api/people/payroll/ytd": {
       "file": "people.js",
