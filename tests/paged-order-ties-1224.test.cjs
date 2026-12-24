@@ -133,10 +133,10 @@ async function main() {
   }
   server.close();
   console.log('\n  ' + (lab.count.passed + lab.count.failed) + ' checks, ' + lab.count.failed + ' failed');
-  process.exit(lab.count.failed || lab.count.passed !== LISTS.length * 3 ? 1 : 0);
+  process.exitCode = lab.count.failed || lab.count.passed !== LISTS.length * 3 ? 1 : 0;
 }
 
 main().catch((failure) => {
   console.log('paged-order-ties-1224 crashed:', failure);
-  process.exit(1);
+  process.exitCode = 1;
 });
