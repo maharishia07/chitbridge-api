@@ -9,6 +9,7 @@
  *   H4  Tallowood: 2,200.00 is ASKED (W2 excess 1,100.00 over the 1,100.00 payable now, the dispute named); 1,100.00 is asked nothing.
  *   H5  the one-call record refuses the unacknowledged 880.00 with the same words, nothing posted.
  *   H6  resolved on the rail: nothing is held, 880.00 settles the bill and is asked nothing.
+ *   H8  payables only (the owner's line is "a bill we owe"): a receipt answers payable_minor null and held null, and W1/W2 read every open invoice as before.
  *   H7  no dispute: W2's words are the ones before ("… is more than the A$880.00 open …"); a payment that names its own bills is asked about those bills, with no hold named.
  * Red first: on develop before this change (books.openFor read open_minor, no books-pay-held) H1 to H5 fail: no held key, and 880.00 against a held bill raised no warning.
  * OWNS      the proof of the held part of a pay proposal and its question · CALLED BY scripts/guards.cjs (the @guard marker) · CARD 16-finance/README
@@ -54,15 +55,15 @@ const pay = (X, party, more) => X.dbStub.withEntity(SHOP, (db) => X.B.recordPaym
 
   /* H2: the sentence, from rows as proposeFor builds them (the twin keeps no bill numbers, so the naming is proved on the rows themselves) */
   const row = (bill_no, open_minor, disputed) => ({ against_ref: 'r-' + bill_no, bill_no, open_minor, apply_minor: 0, disputed });
-  const one = PayHeld.partOf([row('S-C12', 88000, true)], 'AUD');
+  const one = PayHeld.partOf([row('S-C12', 88000, true)], 'AUD', 'out');
   ok('H2 one held bill: payable 0.00, held 880.00, named', one.payable_minor === 0 && one.held.minor === 88000 && /^\D*880\.00 is held by a dispute on S-C12 and is not offered$/.test(one.held.words) && one.held.bills.length === 1 && one.held.bills[0].bill_no === 'S-C12', JSON.stringify(one));
-  const two = PayHeld.partOf([row('W-C11', 110000, false), row('W-C12', 110000, true)], 'AUD');
+  const two = PayHeld.partOf([row('W-C11', 110000, false), row('W-C12', 110000, true)], 'AUD', 'out');
   ok('H2 one of two held: payable 1,100.00, held 1,100.00 on W-C12', two.payable_minor === 110000 && two.held.minor === 110000 && /1,100\.00 is held by a dispute on W-C12 and is not offered$/.test(two.held.words), JSON.stringify(two));
-  const many = PayHeld.partOf([row('A-1', 100, true), row('A-2', 200, true), row('A-3', 300, true), row(null, 400, true)], 'AUD');
+  const many = PayHeld.partOf([row('A-1', 100, true), row('A-2', 200, true), row('A-3', 300, true), row(null, 400, true)], 'AUD', 'out');
   ok('H2 several held: every one counted (10.00), the numbered ones named "A-1, A-2 and A-3"', many.held.minor === 1000 && / on A-1, A-2 and A-3 and is not offered$/.test(many.held.words) && many.held.bills.length === 4, JSON.stringify(many.held));
-  const none = PayHeld.partOf([row('A-1', 100, false)], 'AUD');
+  const none = PayHeld.partOf([row('A-1', 100, false)], 'AUD', 'out');
   ok('H2 nothing held: held is null and payable is the open', none.held === null && none.payable_minor === 100, JSON.stringify(none));
-  ok('H2 a held bill with no number is said without a number', /\.00 is held by a dispute and is not offered$/.test(PayHeld.partOf([row(null, 400, true)], 'AUD').held.words));
+  ok('H2 a held bill with no number is said without a number', /\.00 is held by a dispute and is not offered$/.test(PayHeld.partOf([row(null, 400, true)], 'AUD', 'out').held.words));
 
   const X = await shop();
   raise(X, CHIT.SC12); raise(X, CHIT.WC12);
@@ -98,6 +99,11 @@ const pay = (X, party, more) => X.dbStub.withEntity(SHOP, (db) => X.B.recordPaym
   const refOfC11 = tallow.proposal.find((item) => !item.disputed).against_ref;
   const named = await warn(X, TALLOW, 'Tallowood Wholesale', 120000, { allocate: undefined, allocations: [{ against_ref: refOfC11, amount_minor: 120000 }] });
   ok('H7 a payment that names W-C11 is asked about W-C11 alone (100.00 over its 1,100.00), no hold named', codes(named) === 'excess' && named[0].over_minor === 10000 && !/held by a dispute/.test(named[0].words), JSON.stringify(named));
+
+  /* H8: the owner's line covers a bill WE OWE: the Receive side answers as before (no held key, no payable figure, W1/W2 against every open invoice) */
+  const receipt = PayHeld.partOf([row('INV-1', 33000, true)], 'AUD', 'in');
+  ok('H8 a receipt is not judged by this rule: payable_minor null, held null', receipt.payable_minor === null && receipt.held === null, JSON.stringify(receipt));
+  ok('H8 books.openFor falls back to every open bill when the proposal names no payable figure', X.B.openFor({}, { open_minor: 33000, payable_minor: null }) === 33000 && X.B.openFor({}, { open_minor: 33000, payable_minor: 0 }) === 0);
 
   console.log('\n' + (fail ? '  FAIL ' + fail + ' failed' : '  ok ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
   process.exitCode = fail ? 1 : 0;
