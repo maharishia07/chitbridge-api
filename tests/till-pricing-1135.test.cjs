@@ -29,7 +29,7 @@ function fnText(src, sig) {
   return src.slice(at, end + 2);
 }
 const LIFT = ['var QUIET_MAX = 200, QUIET = [];', 'function cbQuiet(', 'function billMoney(', 'function stateOfTaxId(', 'function billWhen(', 'function billStopMoney(', 'function noDayMoney(', 'function dayInZone(', 'function tzOpt(', 'function shopTz(',
-  'function taxIncluded(', 'function taxInputOf(', 'function lineOf(', 'function pricedUnitOf(', 'function lineCategoriesOf(', 'function pricedAt(', 'function price(', 'function priceCartLine(', 'function stampTaxRate(', 'function custGroupsNow(', 'function itemQty(', 'function addItem(', 'function lineKey(', 'function moneyOf(', 'function moneyStop(',
+  'function taxIncluded(', 'function taxInputOf(', 'function rowDataOf(', 'function lineOf(', 'function pricedUnitOf(', 'function lineCategoriesOf(', 'function pricedAt(', 'function price(', 'function priceCartLine(', 'function stampTaxRate(', 'function custGroupsNow(', 'function itemQty(', 'function addItem(', 'function lineKey(', 'function moneyOf(', 'function moneyStop(',
   'function shelfRowOf(', 'function offersFor(', 'function offerEpoch('];
 const SLAB10 = { definition_id: 'gst-10', kind: 'tax', name: 'GST 10%', rate: 10 };
 const PAINT = { item_id: 'P', name: 'Paint 4L', price: 60, unit: 'piece', gst_rate: 10, pricing_kind: 'tiered', pricing_def_name: 'Paint breaks', pricing_tiers: [{ qty: 4, price: 55 }, { qty: 10, price: 50 }] };
@@ -99,6 +99,9 @@ ok('CTR-173: that bill is 15.90 with GST 15.90 / 11 = 1.45 on a base of 14.45', 
 c = grocer();
 ok('CTR-173: the shelf promises what the bill gives: Olive oil shows the offer, Cold brew none', chips(c, OLIVE).length === 1 && chips(c, BREW).length === 0, chips(c, OLIVE).length + ' / ' + chips(c, BREW).length);
 ok('CTR-173: a product the shop took OUT of the offer shows none on the shelf', chips(c, Object.assign({}, OLIVE, { offers_excluded: [PANTRY_WEEK.id] })).length === 0);
+c = grocer(); c.add(Object.assign({}, OLIVE, { offers_excluded: [PANTRY_WEEK.id] }), 5); m = c.run();
+ok('CTR-173: the BILL honours the opt-out too: 5 opted-out Olive oil ring the full 110.00 with GST 10.00', minor(c.line().net) === 11000 && minor(m.tax) === 1000 && minor(m.net) === 11000, 'net ' + c.line().net + ' tax ' + m.tax);
+ok('CTR-173 guard: the bill, the weighed line, the two re-reads and the shelf build item_data with ONE builder (rowDataOf)', (PAGE.match(/rowDataOf\(/g) || []).length === 6 && !/item_data ?[:=] ?Object\.assign\(/.test(PAGE), 'rowDataOf( ' + (PAGE.match(/rowDataOf\(/g) || []).length);
 /* the guard: a NAME never stands in for an id again */
 c = grocer(); c.ctx.CART.push({ key: 'n', item_id: 'n', name: 'Named only', unit: 'piece', price: 22, qty: 5, category: 'Pantry', item_data: { category: 'Pantry' } });
 const named = vm.runInContext('lineOf(CART[0])', c.ctx);
