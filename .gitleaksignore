@@ -3,3 +3,5 @@ migrations/schema-lint.baseline.json:generic-api-key:119
 # test-only JWT_SECRET values set inside offline tests (process.env.JWT_SECRET = '<test name>-secret'), never a real key
 tests/ctr-117-trade-name-profile-first.test.cjs:generic-api-key:17
 tests/ctr-245-ack-audience.test.cjs:generic-api-key:18
+# same kind: a test-only JWT_SECRET literal in an earlier commit of this branch (covtest-1224, since replaced by 'test-secret'); the commit scan still reads it
+3ecfc2732c6cf82fa82f27552ef88fefa1c56da4:tests/held-door-libs.test.cjs:generic-api-key:14

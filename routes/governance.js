@@ -59,17 +59,17 @@ router.get('/entities/:id', auth, ...checked('GET /entities/:id'), async (req, r
       [req.params.id]
     );
     if (!rows.length) return problem(req, res, notGoverned());
-    const ent = rows[0];
+    const entitlement = rows[0];
 
     const active = await loadActiveConstitution();
     if (!active) return problem(req, res, said({ status: 503, code: 'NO_CONSTITUTION' }, 'no active constitution'));
 
-    const { effective, exceptions } = resolve(active, ent.params_override || {});
+    const { effective, exceptions } = resolve(active, entitlement.params_override || {});
     res.json({
-      minted_version: ent.constitution_version,
+      minted_version: entitlement.constitution_version,
       active_version: active.version,
-      drift: driftStatus(ent.constitution_version, active.version),
-      plan: ent.plan,
+      drift: driftStatus(entitlement.constitution_version, active.version),
+      plan: entitlement.plan,
       effective,
       exceptions
     });
@@ -491,7 +491,7 @@ router.get('/country-setup', grantFront, auth, ...checked('GET /country-setup'),
     if (req.acting_for_grant) return res.json(registrationView.registrationCut(setup)); /* ACC-449: the named keys only: country · tax.registered · tax.number · asked.basis */
     /* S34: the profile's keys, all named (lib/country-setup.js profile) */
     // prettier-ignore
-    res.json({ migrated: setup.migrated, done: setup.done, missing: require('../lib/country-setup-missing').missingOf(setup), set_at: setup.set_at, required: setup.required, country: setup.country, currency: setup.currency, fy_start_month: setup.fy_start_month, tax: setup.tax, asks: setup.asks, asked: setup.asked, timezone: setup.timezone, zones: setup.zones, constituted: setup.constituted, constituted_by: setup.constituted_by, countries: setup.countries, source: setup.source, pack: setup.pack, tax_checked: setup.tax_checked, notice: setup.notice });
+    res.json({ migrated: setup.migrated, done: setup.done, missing: require('../lib/country-setup-missing').missingOf(setup), set_at: setup.set_at, required: setup.required, country: setup.country, currency: setup.currency, fy_start_month: setup.fy_start_month, tax: setup.tax, asks: setup.asks, asked: setup.asked, entity_basis: setup.entity_basis, takes_drawings: setup.takes_drawings, timezone: setup.timezone, zones: setup.zones, constituted: setup.constituted, constituted_by: setup.constituted_by, countries: setup.countries, source: setup.source, pack: setup.pack, tax_checked: setup.tax_checked, notice: setup.notice });
   } catch (err) {
     problem(req, res, countrySetupFault(err, req, 'Country setup could not be read', 500));
   }
@@ -507,17 +507,17 @@ router.put('/country-setup', auth, ownerGate, ...checked('PUT /country-setup'), 
     /* the books gate's cached answer and the books-hooks switch cache both move with the country */
     try {
       require('../lib/books-hooks').forget(entity_id);
-    } catch (e) {
-      log.fellBack('governance PUT /country-setup: the helper failed — carried on without it', e);
+    } catch (failure) {
+      log.fellBack('governance PUT /country-setup: the helper failed — carried on without it', failure);
     }
     try {
       require('../lib/shopchanged').shopChanged(entity_id, 'profile');
-    } catch (e) {
-      log.fellBack('governance PUT /country-setup: the signal was not sent — carried on without it', e);
+    } catch (failure) {
+      log.fellBack('governance PUT /country-setup: the signal was not sent — carried on without it', failure);
     }
     /* S34: the profile's keys, all named as GET answers them, and `rederived` when the country was corrected (lib/country-setup.js save) */
     // prettier-ignore
-    res.json({ migrated: out.migrated, done: out.done, missing: require('../lib/country-setup-missing').missingOf(out), set_at: out.set_at, required: out.required, country: out.country, currency: out.currency, fy_start_month: out.fy_start_month, tax: out.tax, asks: out.asks, asked: out.asked, timezone: out.timezone, zones: out.zones, constituted: out.constituted, constituted_by: out.constituted_by, countries: out.countries, source: out.source, pack: out.pack, tax_checked: out.tax_checked, notice: out.notice, rederived: out.rederived });
+    res.json({ migrated: out.migrated, done: out.done, missing: require('../lib/country-setup-missing').missingOf(out), set_at: out.set_at, required: out.required, country: out.country, currency: out.currency, fy_start_month: out.fy_start_month, tax: out.tax, asks: out.asks, asked: out.asked, entity_basis: out.entity_basis, takes_drawings: out.takes_drawings, timezone: out.timezone, zones: out.zones, constituted: out.constituted, constituted_by: out.constituted_by, countries: out.countries, source: out.source, pack: out.pack, tax_checked: out.tax_checked, notice: out.notice, rederived: out.rederived });
   } catch (err) {
     problem(req, res, countrySetupFault(err, req, 'Country setup could not be saved', 422));
   }

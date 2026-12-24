@@ -28,7 +28,7 @@ function payerRows(docKind, ordering) {
 }
 /** the payer_kind subquery of the allocation statement, run over `rows` the way the database runs it: the filter the text states, the ORDER BY it states, else the physical order; LIMIT 1 */
 function payerKindOf(text, rows) {
-  const sub = (/\(SELECT p\.kind FROM party_item p WHERE([\s\S]*?)\) AS payer_kind/.exec(text) || [])[1] || '';
+  const sub = (/LEFT JOIN LATERAL \(SELECT p\.kind, p\.entry_id[\s\S]*?WHERE([\s\S]*?)\) payer ON true/.exec(text) || [])[1] || '';
   const documentsOnly = /p\.ref_kind IN \('bill', ?'on_account', ?'advance'\)/.test(sub);
   const ordered = /ORDER BY/.test(sub);
   const hits = rows.filter((row) => row.ref === 'PAY-1' && row.ref === row.against_ref && (documentsOnly ? ['bill', 'on_account', 'advance'].includes(row.ref_kind) : row.ref_kind !== 'status'));
@@ -59,8 +59,8 @@ const heldWhen = async (docKind, ordering) => (await Docs.cashInputs(dbOf(payerR
   const noneA = await heldWhen(null, 'document-first'), noneB = await heldWhen(null, 'allocation-first');
   ok('a payer with no document row still holds the sale as unallocated in both orders', noneA === 'unallocated' && noneB === 'unallocated', noneA + ' · ' + noneB);
   const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-cash-docs.js'), 'utf8');
-  const sub = (/\(SELECT p\.kind FROM party_item p WHERE([\s\S]*?)\) AS payer_kind/.exec(source) || [])[1] || '';
-  ok('the payer_kind subquery names the payer document kinds and an ORDER BY', /p\.ref_kind IN \('bill', ?'on_account', ?'advance'\)/.test(sub) && /ORDER BY/.test(sub), sub.trim().slice(0, 200));
+  const sub = (/LEFT JOIN LATERAL \(SELECT p\.kind, p\.entry_id[\s\S]*?WHERE([\s\S]*?)\) payer ON true/.exec(source) || [])[1] || '';
+  ok('the payer row (read once for kind, entry and posting day) names the payer document kinds and an ORDER BY', /p\.ref_kind IN \('bill', ?'on_account', ?'advance'\)/.test(sub) && /ORDER BY/.test(sub), sub.trim().slice(0, 200));
   console.log('cash-docs-payer-kind-order-1223: ' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
 })().catch((error) => { console.error(error); process.exitCode = 1; });

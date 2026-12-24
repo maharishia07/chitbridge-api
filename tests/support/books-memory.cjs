@@ -575,7 +575,7 @@ const fakeDb = {
       const seen = new Set(), reversed = (src) => (T.entries || []).some((h) => h.source_ref === src && (T.entries || []).some((r) => r.reverses_entry_id === h.entry_id));
       return { rows: (T.changes || []).filter((c) => c.table_name === v[1] && c.field === v[2] &&(Array.isArray(v[3]) ? v[3].indexOf(c.row_id) >= 0 : c.row_id === v[3]) && c.old !== v[4] && !reversed(c.old) && !seen.has(c.old) && seen.add(c.old)).map((c) => ({ sale_ref: c.row_id, source_ref: c.old, minor: c.new })) };
     }
-    throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
+    if (/^SELECT source_ref, entry_no FROM journal_entry WHERE entity_id = \$1 AND source_ref = ANY/.test(t.trim())) return { rows: (T.entries || []).filter((h) => h.entity_id === v[0] && v[1].indexOf(h.source_ref) >= 0).map((h) => ({ source_ref: h.source_ref, entry_no: h.entry_no })) }; /* INVNO-1223 (lib/books-bill-ref keyedEntryNos): the entry number a keyed document posted under its source ref */ throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },
 };
 require('./answered-setup.cjs')(fakeDb, 'IN'); /* the stand-in India shop has answered its setup, the filing period (IN pack 1.1.4) included; a test that wants it unanswered sets fakeDb.govRow = null */ module.exports = { create, fakeDb, ZERO, ymd };
