@@ -82,7 +82,7 @@ const policy = require('../lib/policy'); // ⚠️ backlog 11 — each copy owne
 const deliverline = require('../lib/deliverline');
 const { boundRead } = require('../lib/bound-read'); /* SEC-198: the identities read runs under its own id's binding */
 const cost = require('../lib/cost');
-const { billNoRawOf } = require('../lib/bill-no');
+const { queueRows } = require('../lib/dispute-queue');
 const raida = require('../lib/raida'); // b182 — the register on a line
 const { requireRegister } = require('../lib/register-gate'); // RAIL-90 — the register is a per-shop capability: off for a shop that never used it
 const reprice = require('../lib/reprice'); // pull catalogue prices onto a chit — as AMENDMENTS, never a silent edit // ⚠️ b145 — PRIVATE + write-without-read; the gate is here, RLS cannot express it // ⚠️ b144 — per-line delivery. SHARED: replicated into every copy // ⚠️ b143 — who is doing which line. PRIVATE; never crosses to a counterparty
@@ -6474,16 +6474,6 @@ router.put(
   }
 );
 
-/** what a dispute is about, read off my own copy of the chit: { bill_no, bill_total, currency_code } (the shared readers; nothing is worked out here) */
-function disputeBill(copy, blind) {
-  const summary = (copy && copy.summary_json) || {};
-  return {
-    bill_no: billNoRawOf(copy && copy.business_json) || null,
-    bill_total: !copy || blind ? null : ownBill.pickOf(copy).total,
-    currency_code: (summary.money && summary.money.currency_code) || null
-  };
-}
-
 // ─── GET /chits/disputes/queue ────────────────────────────────
 // All open disputes across all chits for this entity — used by DisputesPage sidebar
 // Safe: /disputes/queue has 2 segments; /:chit_id matches 1 segment only — no conflict
@@ -6534,19 +6524,13 @@ router.get('/disputes/queue', auth, ...checked('GET /disputes/queue'), async (re
       return { rows: r.rows, counts: c.rows[0] || { open: 0, resolved: 0 } };
     });
     const total = got.rows.length ? Number(got.rows[0]._total) : 0;
-    /* FW24-D06: the list names the bill (its number; its total only to a seat that may read cost: a cost-blind seat gets none) */
-    const blind = got.rows.length ? await cost.isCostBlind(req, entity_id) : true;
-    const named = new Map(got.rows.map((item) => [item.dispute_id, disputeBill(item._bill, blind)]));
     // evidence_snapshot is PII — expose presence only, never its contents; the roster as participants (live status per party) so the raiser can resolve each party
     const finished = await finishDisputes(
       got.rows.map(({ _total, _bill, ...d }) => d),
       entity_id,
       railActions.meOf(req)
     );
-    /* S34: a dispute is chit_disputes' columns (cd.*, in table order: migrations/000_baseline_2026-10-21.sql and after) less evidence_snapshot and roster,
-       the three subselects, then what finishDisputes adds. Named here, so a column added to the table later is not answered until it is named. */
-    // prettier-ignore
-    const rows = finished.map((x) => ({ dispute_id: x.dispute_id, chit_id: x.chit_id, raised_by_entity_id: x.raised_by_entity_id, raised_by_display_name: x.raised_by_display_name, category: x.category, reason: x.reason, status: x.status, resolution_note: x.resolution_note, resolved_by_entity_id: x.resolved_by_entity_id, resolved_at: x.resolved_at, created_at: x.created_at, target_entity_id: x.target_entity_id, target_display_name: x.target_display_name, scope: x.scope, mode: x.mode, answerable: x.answerable, parity_state: x.parity_state, via: x.via, entity_id: x.entity_id, role: x.role, auto_subject: x.auto_subject, purpose: x.purpose, sender_display_name: x.sender_display_name, has_evidence: x.has_evidence, participants: x.participants, others: x.others, mine: x.mine, actions: x.actions, ...named.get(x.dispute_id) }));
+    const rows = await queueRows(req, entity_id, finished, got.rows);
     // "other" now means disputes targeting me (untargeted ones no longer leak)
     const myDisputes = rows.filter((item) => item.raised_by_entity_id === entity_id);
     const otherDisputes = rows.filter((item) => item.raised_by_entity_id !== entity_id);
