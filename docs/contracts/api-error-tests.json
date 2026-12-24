@@ -3809,7 +3809,6 @@
   500
  ],
  "GET /api/people/payroll/calendar": [
-  400,
   401,
   403,
   409,
