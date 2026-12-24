@@ -11,6 +11,7 @@
  *   H4  Tallowood: 2,200.00 is ASKED (W2 excess 1,100.00 over the 1,100.00 payable now, the dispute named); 1,100.00 is asked nothing.
  *   H5  the one-call record refuses the unacknowledged 880.00 with the same words, nothing posted.
  *   H6  resolved on the rail: nothing is held, 880.00 settles the bill and is asked nothing.
+ *   H11 every HTTP caller of POST /api/books/payments is the Pay sheet's request (routes/books.js writes sheet: true whatever the body holds), so a BANK LINE recorded through it to a supplier whose bills are held is asked too, whatever it sends for allocate (nothing at all included); acknowledged, it posts (noted by the cb-api signer).
  *   H8  payables only (the owner's line is "a bill we owe"): a receipt answers payable_minor null and held null, and W1/W2 read every open invoice as before.
  *   H7  no dispute: W2's words are the ones before ("… is more than the A$880.00 open …"); a payment that names its own bills is asked about those bills, with no hold named.
  * Red first: on develop before this change (books.openFor read open_minor, no books-pay-held) H1 to H5 fail: no held key, and 880.00 against a held bill raised no warning.
@@ -101,6 +102,15 @@ const pay = (X, party, more) => X.dbStub.withEntity(SHOP, (db) => X.B.recordPaym
 
   const order = await pay(X, QUILL, { amount_minor: 88000, client_ref: 'payhold-quill-order', allocate: 'none', warn: { acknowledge: [], country: 'AU', name: 'Quillfield Studio' } }).then((out) => out, (e) => e);
   ok('H10 a Mark paid on an order (allocate none, warn with no sheet flag, as books-hooks sends it) still POSTS with every bill held', !(order instanceof Error) && !!order.payment && order.payment.status === 'recorded' && (entriesBefore === null || X.T.entries.length > entriesBefore), String(order && (order.message || JSON.stringify(order.payment))));
+
+  const bankLine = { amount_minor: 88000, client_ref: 'payhold-quill-bankline', mode: 'bank', reference: 'bank line 24 Dec' }; /* as a bank line records it: no allocate, no list */
+  const lineRefused = await pay(X, QUILL, Object.assign({}, bankLine, { warn: { acknowledge: [], country: 'AU', name: 'Quillfield Studio', sheet: true } })).then((out) => out, (e) => e);
+  const beforeLine = X.T.entries ? X.T.entries.length : null;
+  ok('H11 a bank line of 880.00 to Quillfield through POST /payments (no allocate sent) is refused unacknowledged, the dispute named', lineRefused instanceof Error && codes(lineRefused.warnings || []) === 'nothing_owed' && /held by a dispute/.test(String(lineRefused.message)), String(lineRefused && (lineRefused.message || JSON.stringify(lineRefused.payment))));
+  const lineTaken = await pay(X, QUILL, Object.assign({}, bankLine, { warn: { acknowledge: [{ code: 'nothing_owed', over_minor: 88000 }], country: 'AU', name: 'Quillfield Studio', sheet: true } })).then((out) => out, (e) => e);
+  ok('H11 acknowledged, the same bank line posts', !(lineTaken instanceof Error) && !!lineTaken.payment && (beforeLine === null || X.T.entries.length > beforeLine), String(lineTaken && (lineTaken.message || JSON.stringify(lineTaken.payment))));
+  const routeText = require('fs').readFileSync(path.join(H.API, 'routes', 'books.js'), 'utf8');
+  ok('H11 the route writes the flag itself on both questions and never reads it from the body', (routeText.match(/sheet: true/g) || []).length === 2 && !/body\.sheet\b|\(req\.body \|\| \{\}\)\.sheet\b/.test(routeText));
 
   const Y = await shop();
   const plain = await warn(Y, QUILL, 'Quillfield Studio', 99000, { allocate: 'none', sheet: true });
