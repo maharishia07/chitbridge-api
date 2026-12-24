@@ -33,7 +33,11 @@ const rowOf = (country, pack) => owedLine.returnOwedLine({}, 'e1', { country }, 
   REG = 'regular'; STILL = 0;
   ok('nothing owed gives no row', (await rowOf('AE', { id: 'AE', returns: { id: 'VAT201' } })) === null);
   STILL = 12500;
-  ok('a BAS pack keeps its own overdue and due-next rows: no second row here', (await rowOf('AU', { id: 'AU', returns: { id: 'BAS' } })) === null);
+  periods.closedUnpaidToday = async () => []; /* basowed-1224: a BAS pack asks the ONE list of closed, unpaid periods (its own test: basowed-1224-closed-unpaid); nothing on it = no row */
+  ok('a BAS pack with no closed, unpaid period keeps its own overdue and due-next rows: no second row here', (await rowOf('AU', { id: 'AU', returns: { id: 'BAS' } })) === null);
+  periods.closedUnpaidToday = async () => [{ period: '2026-Q1', label: 'FY27 Q1', due_date: '2026-10-28', overdue: true, closed: true, payable_minor: 83000 }];
+  const closedRow = await rowOf('AU', { id: 'AU', currency: 'AUD', returns: { id: 'BAS', short: 'BAS' } });
+  ok('the other way: a BAS period closed but not paid IS a row, with the amount the list carries (a close is not a payment)', closedRow && closedRow.kind === 'gst_due' && closedRow.items[0].owed_minor === 83000 && closedRow.action.label === 'Record payment', JSON.stringify(closedRow));
   DUE = null;
   const noDay = await rowOf('AE', { id: 'AE', returns: { id: 'VAT201' } });
   ok('no due day known (AE with no stagger held): the row is still there, never a guessed day', noDay && !/due by/.test(noDay.words) && noDay.items[0].due === null, JSON.stringify(noDay));

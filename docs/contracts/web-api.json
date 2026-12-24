@@ -887,6 +887,7 @@
     },
     "gst": {
      "payable_minor": 9000,
+     "owed_total_minor": 9000,
      "due_date": "2027-05-20",
      "counted": false,
      "estimated": true,
@@ -2187,6 +2188,7 @@
      "headline_minor": 0,
      "gst": {
       "payable_minor": 9000,
+      "owed_total_minor": 9000,
       "due_date": "2027-05-20",
       "counted": false,
       "estimated": true,
