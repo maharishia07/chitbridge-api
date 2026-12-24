@@ -37,8 +37,8 @@ of file each thing is; this says what already does the job.
 | 113 | `read` | `books-grant-asks.js` |  |
 | 112 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 111 | `count` | `money-check.js` | the count /health reads |
-| 109 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
-| 108 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
+| 110 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
+| 109 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 107 | `host` | `cap-books-where.js` | the report's own body |
 | 106 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 104 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
@@ -145,24 +145,25 @@ of file each thing is; this says what already does the job.
 | 45 | `head` | `list-ctl.js` |  |
 | 45 | `post` | `books-manual.js` | POST /events — |
 | 45 | `group` | `identity.js` | again in a different costume. |
+| 45 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 44 | `form` | `accounts-shell-unsaved.js` | registration.key (optional): |
 | 44 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 44 | `done` | `attach-ui.js` |  |
 | 44 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 44 | `more` | `lab-kit.js` | idKey: |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
-| 44 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 43 | `account` | `cap-settings.js` |  |
 | 43 | `place` | `focus-pop.js` | the buttons follow their boxes: |
 | 43 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 42 | `step` | `cart.js` |  |
 | 42 | `plan` | `books-missed-years.js` |  |
+| 42 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 42 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 42 | `guess` | `move-in.js` | `table` (optional, PR1): |
+| 42 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 41 | `control` | `period-pick.js` | the control: |
 | 41 | `inline` | `ui.js` | LEVEL 2: |
 | 41 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
-| 41 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 41 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 40 | `figures` | `bank-demo.js` |  |
 | 40 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
@@ -172,7 +173,6 @@ of file each thing is; this says what already does the job.
 | 40 | `panel` | `sides.js` |  |
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 40 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
-| 40 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 40 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `value` | `books-doc.js` |  |
