@@ -1,18 +1,15 @@
 /**
- * disputed-one-writer.guard.test.cjs — the GUARD of DESIGN-DISPUTED-RAIL-READ (s10, slice 1): the rail's dispute is READ by the books, never written into them, and the
- * read never reaches a write path.
- *   G1  lib/books-rail-held.js is required ONLY by the read seam (books-side-items.js: dues, the cash view, the party's bill list). So books.js (partyItems, lockedItems,
- *       proposeFor, paymentOutcome, confirmItems, writeAllocation, cheques, write-off, reversal), books-payment-advice.js, books-store.js, books-replay.js, books-hooks.js and every
- *       route never see a derived item: no money outcome moves, no allocation freeze (coordinator's ruling, 2 Dec 2026).
+ * disputed-one-writer.guard.test.cjs — the GUARD of DESIGN-DISPUTED-RAIL-READ (s10): the rail's dispute is READ by the books, never written into them, and it enters each path in
+ * ONE named place.
+ *   G1  lib/books-rail-held.js is required ONLY by (a) the read seam (books-side-items.js: dues, the cash view, the party's bill list) and (b) since 24 Dec 2026 the ONE row reader of the
+ *       payment path (books-payment-advice.js partyItems, through heldPayableRows: the PAYABLE side only). Athi, 24 Dec 2026 (PM/ATHI-DECISIONS.md, Fable review FW24-D01): "A dispute on a
+ *       bill we owe HOLDS it from payment until resolved"; raising a dispute and "Hold this bill" are one act. This SUPERSEDES the coordinator's ruling of 2 Dec 2026 that this guard held
+ *       until then ("no money outcome moves, no allocation freeze"). books.js (lockedItems, proposeFor, writeAllocation, planItems, writeStatus), bank-open.js, books-store.js,
+ *       books-replay.js, books-hooks.js and every route get the hold only by reading partyItems and the engine's one flag; none may ask the rail itself (that would be a second check).
  *   G2  the readers of the seam (books-dues.js, books-cashflow.js, and since 24 Dec 2026 books-party-bills.js: the party's bill list) never write; no file may set `derived: true` except books-rail-held.js.
  *   G3  dispute-may.disputesOf (the batch statement) is called only by books-rail-held.js.
  *   G4  the readers of chit_disputes are a NAME LIST (taken from `git grep -l chit_disputes -- lib routes` on 2 Dec 2026). It may only SHRINK: a new file that reads the table fails here;
  *       the owner decides (cb-rail) and adds it with a reason, or reuses dispute-may.
- * ⭐ G1 AMENDED (Athi, 24 Dec 2026, PM/ATHI-DECISIONS.md "A dispute on a bill we owe HOLDS it from payment until resolved"; Fable review FW24-D01). This SUPERSEDES the 2 Dec ruling quoted in G1
- *   above ("no money outcome moves, no allocation freeze") for bills WE OWE: raising a dispute and "Hold this bill" are one act. The rule now: books-rail-held.js is required by the read seam AND by
- *   the ONE row reader of the payment path (lib/books-payment-advice.js partyItems, through heldPayableRows: the payable side only), and by nothing else. books.js (lockedItems, proposeFor,
- *   writeAllocation, planItems), bank-open.js and the routes get the hold only by reading partyItems and the engine's one flag; none of them may ask the rail itself (a second check).
- *   Still true: the dispute is READ, never written into the books (G2: nobody else sets `derived: true`), and disputesOf has ONE caller (G3).
  * Red first: add `require('./books-rail-held')` to lib/books.js, or `derived: true` to routes/chits.js, or a new reader of chit_disputes: each fails this guard.
  */
 // @guard
