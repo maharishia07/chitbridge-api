@@ -9,6 +9,7 @@
  *   W-C12  5 Dec, unpaid, its chit in an OPEN rail dispute raised 20 Dec -> owed 110000, DISPUTED
  *   So: the chip's count of disputed bills is 1, and the list narrowed to "disputed" must show exactly 1 bill (W-C12) still owing 110000. What is owed in all stays 220000.
  * Red first: with books-party-bills reading Store.items (before this lane) S1 fails; with the seam's readParty not passing the rows through books-rail-held, H1-H3 fail.
+ * NOT figure-neutral with money on account (M1, M2): the on-account cover skips a disputed bill, so the split between a party's bills follows Dues; the party's total is the same.
  * Read-only: H5 proves no statement but the one dispute read reaches the database, and nothing is inserted. Run it with the api test runner (CI).
  */
 // @guard
@@ -64,7 +65,8 @@ function listOf(rows) {
 (async () => {
   const asked = [];
   const realItems = Store.items;
-  Store.items = async (db, entity, party, account) => { asked.push([entity, party, account]); return STORED(); };
+  let stored = STORED;
+  Store.items = async (db, entity, party, account) => { asked.push([entity, party, account]); return stored(); };
   try {
     const db = fakeDb(true);
     const rows = await SideItems.readParty(db, ME, SETTINGS, AS_OF, ACC, PARTY);
@@ -72,12 +74,41 @@ function listOf(rows) {
     ok('H1 the list narrowed to "disputed" shows exactly ONE bill, W-C12 (the chip says 1)', disputed.length === 1 && disputed[0].against_ref === 'W-C12', JSON.stringify(list.map((one) => [one.against_ref, one.owed_minor, one.disputed])));
     ok('H2 the disputed bill still owes 110000 (it is open, never shown as paid)', disputed.length === 1 && disputed[0].owed_minor === 110000 && disputed[0].status === 'unpaid');
     ok('H3 the other bills are not flagged: W-C11 owes 110000 undisputed, W-C10 is paid', list.filter((one) => one.against_ref === 'W-C11')[0].disputed === false && list.filter((one) => one.against_ref === 'W-C11')[0].owed_minor === 110000 && list.filter((one) => one.against_ref === 'W-C10')[0].owed_minor === 0);
-    ok('H4 what is owed in all does not move: 220000', list.reduce((sum, one) => sum + one.owed_minor, 0) === 220000);
+    ok('H4 what is owed in all does not move: 220000 (no money on account here; with it, see M1-M2)', list.reduce((sum, one) => sum + one.owed_minor, 0) === 220000);
     ok('H5 read-only: one party asked of the store, one dispute read, nothing inserted or updated', asked.length === 1 && asked[0][1] === PARTY && asked[0][2] === ACC && db.seen.filter((sql) => /chit_disputes/.test(sql)).length === 1 && !db.seen.some((sql) => /\b(INSERT|UPDATE|DELETE)\b/i.test(sql)));
     ok('H5 the flag is one derived in-memory row, never a stored one', rows.length === STORED().length + 1 && rows[rows.length - 1].derived === true && rows[rows.length - 1].amount_minor === 0);
 
     const clean = listOf(await SideItems.readParty(fakeDb(false), ME, SETTINGS, AS_OF, ACC, PARTY));
     ok('H6 no open dispute: no bill is flagged, the same two bills are open', clean.filter((one) => one.disputed).length === 0 && clean.filter((one) => one.owed_minor > 0).length === 2);
+
+    /* M: money on account (cb-critic, rail standard, 24 Dec). The on-account cover skips a disputed bill (lib/receivables.js propose), so the flag is NOT figure-neutral when the party has an unapplied payment:
+       the list now shows the split Dues has shown since api #1624. Hand figures: X1 5 Nov 110000 (its chit in the open dispute), X2 5 Dec 110000, 60000 paid on account, nothing allocated.
+       straight from the store (before): the cover goes to the oldest, X1 50000 · X2 110000 = 160000.  through the seam (now, as Dues): X1 is skipped, X1 110000 · X2 50000 = 160000. The party's total does not move; the split does. */
+    const onAccount = () => [
+      row({ ref: 'W-X1', against_ref: 'W-X1', ref_kind: 'bill', kind: 'sale', amount_minor: 110000, doc_date: '2026-11-05', due_date: '2026-11-05', entry_id: ENTRY.C12 }),
+      row({ ref: 'W-X2', against_ref: 'W-X2', ref_kind: 'bill', kind: 'sale', amount_minor: 110000, doc_date: '2026-12-05', due_date: '2026-12-05', entry_id: ENTRY.C11 }),
+      row({ ref: 'pay:9', against_ref: 'pay:9', ref_kind: 'advance', kind: 'payment', amount_minor: -60000, doc_date: '2026-12-10' })
+    ];
+    const owedOf = (list) => list.filter((one) => /^W-/.test(one.against_ref)).map((one) => one.against_ref + ':' + one.owed_minor).sort().join(' ');
+    stored = onAccount;
+    const raw = owedOf(listOf(onAccount())), seam = owedOf(listOf(await SideItems.readParty(fakeDb(true), ME, SETTINGS, AS_OF, ACC, PARTY)));
+    ok('M1 straight from the store the on-account 60000 covers the oldest bill: X1 50000, X2 110000', raw === 'W-X1:50000 W-X2:110000', raw);
+    ok('M2 through the seam (as Dues reads it) the disputed X1 is not covered: X1 110000, X2 50000; the 160000 in all is the same', seam === 'W-X1:110000 W-X2:50000', seam);
+    stored = STORED;
+
+    /* B: the boundary day. The dispute was raised 20 Dec 01:00 UTC = 20 Dec in Sydney; one raised 23 Dec 23:30 UTC is 24 Dec in Sydney. The seam must be handed the shop's settings, or the list and the chip differ on that day */
+    const late = { async query(sql, params) { if (/^(SAVEPOINT|RELEASE|ROLLBACK)/.test(sql)) return { rows: [] }; return { rows: params[1].includes(ENTRY.C12) ? [{ entry_id: ENTRY.C12, chit_id: CHIT_C12, dispute_id: 'e13', role: 'raiser', raised_by_entity_id: ME, status: 'open', created_at: new Date('2026-12-23T23:30:00Z'), resolved_at: null }] : [] }; } };
+    const flaggedAt = async (day) => listOf(await SideItems.readParty(late, ME, SETTINGS, day, ACC, PARTY)).filter((one) => one.disputed).length;
+    ok('B1 raised 23 Dec 23:30 UTC (24 Dec in Sydney): not disputed as at 23 Dec, disputed as at 24 Dec', (await flaggedAt('2026-12-23')) === 0 && (await flaggedAt('2026-12-24')) === 1);
+
+    /* B2: the list's own read hands the seam the shop's settings and the day it was asked for (read() -> itemsOf -> readParty): the call is caught and its arguments read */
+    const realAccounts = Store.accounts, realReadParty = SideItems.readParty, handed = [];
+    Store.accounts = async () => [{ role: 'creditors', account_id: ACC }];
+    SideItems.readParty = async (...args) => { handed.push(args); throw new Error('caught at the seam'); };
+    const books = { timezone: 'Australia/Sydney', marker: 'the shop setting' };
+    const caught = await PartyBills.read({}, ME, { books, query: {} }, { party: PARTY, side: 'supplier', asOf: '2026-12-23', pack: null, cur: 'AUD', query: {} }).then(() => 'no call', (failure) => failure.message);
+    Store.accounts = realAccounts; SideItems.readParty = realReadParty;
+    ok('B2 the bill list reads through the seam with the shop\'s settings, the asked day, the control account and the party', caught === 'caught at the seam' && handed.length === 1 && handed[0][2] === books && handed[0][3] === '2026-12-23' && handed[0][4] === ACC && handed[0][5] === PARTY, caught + ' ' + handed.length);
 
     const before = listOf(STORED());
     ok('H7 the fault, kept as the red: rows read straight from the store flag nothing (0 where the chip says 1)', before.filter((one) => one.reasons.includes('disputed')).length === 0);

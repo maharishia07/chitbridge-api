@@ -1,7 +1,7 @@
 /**
  * disputed-one-writer.guard.test.cjs — the GUARD of DESIGN-DISPUTED-RAIL-READ (s10, slice 1): the rail's dispute is READ by the books, never written into them, and the
  * read never reaches a write path.
- *   G1  lib/books-rail-held.js is required ONLY by the read seam (books-side-items.js: dues and the cash view). So books.js (partyItems, lockedItems,
+ *   G1  lib/books-rail-held.js is required ONLY by the read seam (books-side-items.js: dues, the cash view, the party's bill list). So books.js (partyItems, lockedItems,
  *       proposeFor, paymentOutcome, confirmItems, writeAllocation, cheques, write-off, reversal), books-payment-advice.js, books-store.js, books-replay.js, books-hooks.js and every
  *       route never see a derived item: no money outcome moves, no allocation freeze (coordinator's ruling, 2 Dec 2026).
  *   G2  the readers of the seam (books-dues.js, books-cashflow.js, and since 24 Dec 2026 books-party-bills.js: the party's bill list) never write; no file may set `derived: true` except books-rail-held.js.
@@ -39,7 +39,7 @@ ok('G1 books-rail-held is required only by the read seam', JSON.stringify(users)
 });
 ok('G1 no route requires it', filesWith(/require\([^)]*books-rail-held|railHeldRows/).every((f) => !f.startsWith('routes/')));
 
-/* G2: the readers of the flagged rows (dues, the cash view) never write: a derived row cannot be stored by an echo */
+/* G2: the readers of the flagged rows (dues, the cash view, the party's bill list) never write: a derived row cannot be stored by an echo */
 const READERS_OF_SEAM = filesWith(/require\([^)]*books-side-items/);
 /* bankfix2-1224 (coordinator's ruling, 24 Dec 2026): the party's bill list is the third reader. Its Needs you chip is counted by Dues through this seam, so its list must read the same rows or the chip counts a bill the list cannot show. A widening by ONE pure reader (the no-write check below covers it); G1 is untouched */
 ok('G2 the readers of the seam are dues, the cash view and the party bill list only', JSON.stringify(READERS_OF_SEAM) === JSON.stringify(['lib/books-cashflow.js', 'lib/books-dues.js', 'lib/books-party-bills.js']), 'found: ' + READERS_OF_SEAM.join(', '));
