@@ -67,8 +67,8 @@ t('a kept bill from before loses its Points part, is told, and keeps the other p
   assert.deepStrictEqual(json(c.withoutPointsParts(undefined)), []);
 });
 t('the chit carries the one slot, from the page and from the shop-PC program', () => {
-  assert.ok(/redemption: bill\.redemption \|\| undefined/.test(PAGE));
-  assert.ok(/redemption: bill\.redemption \|\| undefined/.test(fs.readFileSync(path.join(__dirname, '..', 'tools', 'tally-connector', 'till.js'), 'utf8')));
+  assert.ok(/redemption: bill\.redemption,/.test(PAGE));
+  assert.ok(/redemption: bill\.redemption,/.test(fs.readFileSync(path.join(__dirname, '..', 'tools', 'tally-connector', 'till.js'), 'utf8')));
   assert.ok(!/PARTS\.push\(\{\s*how:\s*'Points'/.test(PAGE), 'points are never a payment part');
 });
 

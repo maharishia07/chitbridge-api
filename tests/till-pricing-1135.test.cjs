@@ -29,7 +29,7 @@ function fnText(src, sig) {
   return src.slice(at, end + 2);
 }
 const LIFT = ['var QUIET_MAX = 200, QUIET = [];', 'function cbQuiet(', 'function billMoney(', 'function stateOfTaxId(', 'function billWhen(', 'function billStopMoney(', 'function noDayMoney(', 'function dayInZone(', 'function tzOpt(', 'function shopTz(',
-  'function taxIncluded(', 'function taxInputOf(', 'function rowDataOf(', 'function lineOf(', 'function pricedUnitOf(', 'function lineCategoriesOf(', 'function pricedAt(', 'function price(', 'function priceCartLine(', 'function stampTaxRate(', 'function custGroupsNow(', 'function itemQty(', 'function addItem(', 'function lineKey(', 'function moneyOf(', 'function moneyStop(',
+  'function taxIncluded(', 'function taxInputOf(', 'function rowDataOf(', 'function lineOf(', 'function pricedUnitOf(', 'function lineCategoriesOf(', 'function pricedAt(', 'function price(', 'function priceCartLine(', 'function stampRedeemed(', 'function evaluateBill(', 'function redemptionOf(', 'function rwRedemption(', 'function stampTaxRate(', 'function custGroupsNow(', 'function itemQty(', 'function addItem(', 'function lineKey(', 'function moneyOf(', 'function moneyStop(',
   'function shelfRowOf(', 'function offersFor(', 'function offerEpoch('];
 const SLAB10 = { definition_id: 'gst-10', kind: 'tax', name: 'GST 10%', rate: 10 };
 const PAINT = { item_id: 'P', name: 'Paint 4L', price: 60, unit: 'piece', gst_rate: 10, pricing_kind: 'tiered', pricing_def_name: 'Paint breaks', pricing_tiers: [{ qty: 4, price: 55 }, { qty: 10, price: 50 }] };
@@ -45,7 +45,7 @@ function counter(customerName) {
     CBUnits: require('../lib/units'), MONEY: () => MONEY, r2, rmoney: r2, esc: (v) => String(v == null ? '' : v), money: (v) => (Number(v) || 0).toFixed(2),
     S: { shop: { name: 'Riverbend', abn: '12345679016', country: 'AU', reg_type: 'regular', currency: 'AUD' }, slabs: [SLAB10], categories: [], face: {}, at: '2026-11-27T05:00:00.000Z', offers: [OFFER], customers: CUSTOMERS,
          policy: { price_includes_tax: 'yes' } },
-    CART: [], BILL_DELIVERY: null,
+    CART: [], BILL_DELIVERY: null, RW: {},
     packSplitsByState: () => false, shopTax: () => ({ charges: true, kind: 'tax' }), shopCur: () => 'AUD', custKnown: () => null, schemeWord: () => 'GST',
     modAdd: () => 0, shopDayOf: () => true, netKey: (k) => k, EV: null, ageOf: () => null, stampBands() {}, paintCartRow: () => true, paintCart() {}, paintTotals() {}, paintQuick() {}, paintHits() {}, paintDayPill() {}, draftSave() {},
     document: { getElementById: (id) => els[id] || { value: '', textContent: '', innerHTML: '' }, querySelectorAll: () => [] },
