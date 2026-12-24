@@ -18473,11 +18473,11 @@
    "code": "RETURN_PERIOD_UNKNOWN",
    "status": "422",
    "title": "Return period not offered",
-   "shopkeeper": "That return period is not one this country offers. Nothing was changed.",
-   "hint": "Pick the return period again under Country setup.",
+   "shopkeeper": "That is not one of your return periods, so nothing was read for it.",
+   "hint": "Pick a period from the list.",
    "fix": {
-    "link": "/settings.html#/country",
-    "label": "Finish the setup"
+    "none": true,
+    "label": "Pick a period from the list"
    },
    "owner_area": "books",
    "since": "2026-12-03",
@@ -18513,8 +18513,8 @@
     "POST /api/books/year/:fy/reopen",
     "POST /api/people/pay-run"
    ],
-   "mark": "defence",
-   "mark_test": "tests/nz-return-period-w48.test.cjs"
+   "mark": "tested",
+   "mark_test": "tests/books-returns.test.cjs"
   },
   {
    "code": "ROLLUP_PENDING",

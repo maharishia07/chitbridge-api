@@ -401,9 +401,9 @@
    "test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   "RETURN_PERIOD_UNKNOWN": {
-   "mark": "defence",
-   "why": "lib/books-period.js:1616: only a country pack with period choices raises it; AU and NZ answer 200 for any query",
-   "test": "tests/nz-return-period-w48.test.cjs"
+   "mark": "tested",
+   "why": "lib/books-return-notes.js namedPeriod: a period named that the business's table does not list, on any country pack (GET /api/books/returns, booksfix2-1224); a pack with period choices raises it too (lib/books-period.js ownPeriods)",
+   "test": "tests/books-returns.test.cjs"
   },
   "RETURN_PERIOD_NEEDS_BALANCE_MONTH": {
    "mark": "defence",
