@@ -61,8 +61,9 @@ const openBills = (byRef) => Object.keys(byRef).filter((ref) => byRef[ref].kind 
   const exact = await ask(X, 44000);
   ok('P2 440.00 offered settles FB-202 + FB-203 and nothing stays on account', exact.apply_minor === 44000 && exact.on_account_minor === 0 && settledOf(exact).length === 2, JSON.stringify([exact.apply_minor, exact.on_account_minor]));
 
+  ok('P6 the hold wrote nothing (read before any payment): no status row, no derived row, the item count as before the dispute', X.T.items.length === itemsBefore && !X.T.items.some((item) => item.ref_kind === 'status' || item.derived), String(X.T.items.length) + ' vs ' + itemsBefore);
   const refused = await pay(X, { amount_minor: 44000, client_ref: 'dishold-named', allocations: [{ against_ref: refOf201, amount_minor: 44000 }] }).then(() => null, (e) => e);
-  ok('P3 a payment that NAMES the held bill is refused in words (in dispute)', !!refused && /in dispute/i.test(String(refused.message)), String(refused && refused.message));
+  ok('P3 a payment that NAMES the held bill is refused in words (in dispute)', !!refused && /in dispute/i.test(String(refused.message)), String(refused && refused.message)); /* the database rolls the refused payment back with its transaction; the twin has no rollback, so its row stays here and the counts below read the bills only */
   const BankOpen = require(path.join(H.API, 'lib', 'bank-open'));
   const names = new Map([[SUPPLIER, { party_id: SUPPLIER, name: 'Fig & Barrel', supplier: true }], [CUSTOMER, { party_id: CUSTOMER, name: 'Corner Cafe', customer: true }]]);
   raise(X, CHIT.INV); /* P5: the customer's invoice is in an open rail dispute too */
@@ -74,7 +75,6 @@ const openBills = (byRef) => Object.keys(byRef).filter((ref) => byRef[ref].kind 
   ok('P5 payables only: the customer\'s disputed invoice still takes its receipt (330.00 applied)', receipt.apply_minor === 33000 && receipt.proposal.length === 1 && receipt.proposal[0].disputed === false, JSON.stringify([receipt.apply_minor, receipt.proposal]));
   ok('P5 …and the bank sheet still offers it to match', sheet.open_items.filter((doc) => doc.side === 'customer').length === 1, JSON.stringify(sheet.open_items.map((doc) => doc.side)));
 
-  ok('P6 the hold wrote nothing: no status row, no derived row, the item count as before the dispute', X.T.items.length === itemsBefore && !X.T.items.some((item) => item.ref_kind === 'status' || item.derived), String(X.T.items.length) + ' vs ' + itemsBefore);
   const oldest = await pay(X, { amount_minor: 44000, client_ref: 'dishold-oldest', allocate: 'oldest_first' }).then((out) => out, (e) => e);
   const after = X.E.receivables().outstanding(await X.dbStub.withEntity(SHOP, (db) => X.B.partyItems(db, SHOP, SUPPLIER, null))).by_ref;
   ok('P6 paying 440.00 oldest-first settles FB-202 + FB-203: only FB-201 stays open (440.00, disputed) and no hold row is stored',
