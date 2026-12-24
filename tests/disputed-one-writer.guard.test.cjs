@@ -1,9 +1,11 @@
 /**
- * disputed-one-writer.guard.test.cjs — the GUARD of DESIGN-DISPUTED-RAIL-READ (s10, slice 1): the rail's dispute is READ by the books, never written into them, and the
- * read never reaches a write path.
- *   G1  lib/books-rail-held.js is required ONLY by the read seam (books-side-items.js: dues, the cash view, the party's bill list). So books.js (partyItems, lockedItems,
- *       proposeFor, paymentOutcome, confirmItems, writeAllocation, cheques, write-off, reversal), books-payment-advice.js, books-store.js, books-replay.js, books-hooks.js and every
- *       route never see a derived item: no money outcome moves, no allocation freeze (coordinator's ruling, 2 Dec 2026).
+ * disputed-one-writer.guard.test.cjs — the GUARD of DESIGN-DISPUTED-RAIL-READ (s10): the rail's dispute is READ by the books, never written into them, and it enters each path in
+ * ONE named place.
+ *   G1  lib/books-rail-held.js is required ONLY by (a) the read seam (books-side-items.js: dues, the cash view, the party's bill list) and (b) since 24 Dec 2026 the ONE row reader of the
+ *       payment path (books-payment-advice.js partyItems, through heldPayableRows: the PAYABLE side only). The owner, 24 Dec 2026 (PM/ATHI-DECISIONS.md, Fable review FW24-D01): "A dispute on a
+ *       bill we owe HOLDS it from payment until resolved"; raising a dispute and "Hold this bill" are one act. This SUPERSEDES the coordinator's ruling of 2 Dec 2026 that this guard held
+ *       until then ("no money outcome moves, no allocation freeze"). books.js (lockedItems, proposeFor, writeAllocation, planItems, writeStatus), bank-open.js, books-store.js,
+ *       books-replay.js, books-hooks.js and every route get the hold only by reading partyItems and the engine's one flag; none may ask the rail itself (that would be a second check).
  *   G2  the readers of the seam (books-dues.js, books-cashflow.js, and since 24 Dec 2026 books-party-bills.js: the party's bill list) never write; no file may set `derived: true` except books-rail-held.js.
  *   G3  dispute-may.disputesOf (the batch statement) is called only by books-rail-held.js.
  *   G4  the readers of chit_disputes are a NAME LIST (taken from `git grep -l chit_disputes -- lib routes` on 2 Dec 2026). It may only SHRINK: a new file that reads the table fails here;
@@ -30,13 +32,22 @@ const sources = [];
 const filesWith = (re) => sources.filter((s) => re.test(s.text)).map((s) => s.file).sort();
 
 /* G1 */
-const SEAMS = ['lib/books-side-items.js'];
+const SEAMS = ['lib/books-payment-advice.js', 'lib/books-side-items.js']; /* 24 Dec 2026 (the owner): + the payment path's one row reader, partyItems; see G1 above */
 const users = filesWith(/require\([^)]*books-rail-held/).filter((f) => f !== 'lib/books-rail-held.js');
-ok('G1 books-rail-held is required only by the read seam', JSON.stringify(users) === JSON.stringify(SEAMS), 'found: ' + users.join(', '));
-['lib/books.js', 'lib/books-payment-advice.js', 'lib/books-store.js', 'lib/books-replay.js', 'lib/books-hooks.js'].forEach((f) => {
+ok('G1 books-rail-held is required only by the read seam and the payment path\'s one row reader', JSON.stringify(users) === JSON.stringify(SEAMS), 'found: ' + users.join(', '));
+['lib/books.js', 'lib/books-store.js', 'lib/books-replay.js', 'lib/books-hooks.js', 'lib/bank-open.js'].forEach((f) => {
   const s = sources.find((x) => x.file === f);
-  ok('G1 ' + f + ' never touches the disputed flag (a write path reads raw rows)', !s || !/require\([^)]*books-rail-held|railHeldRows/.test(s.text));
+  ok('G1 ' + f + ' never asks the rail itself (it reads partyItems and the engine\'s one flag)', !s || !/require\([^)]*books-rail-held|railHeldRows|heldPayableRows/.test(s.text));
 });
+{ /* the hold enters the payment path ONCE, for the payable side only: partyItems calls heldPayableRows, and nobody else does */
+  const advice = (sources.find((x) => x.file === 'lib/books-payment-advice.js') || { text: '' }).text;
+  const body = advice.slice(advice.indexOf('async function partyItems('), advice.indexOf('\n}\n', advice.indexOf('async function partyItems(')));
+  ok('G1 partyItems feeds the hold through heldPayableRows (payable side only), once', (advice.match(/heldPayableRows\(/g) || []).length === 1 && /heldPayableRows\(/.test(body) && !/railHeldRows/.test(advice));
+  const callers = filesWith(/heldPayableRows\s*\(/).filter((f) => f !== 'lib/books-rail-held.js');
+  ok('G1 heldPayableRows is called only by partyItems', JSON.stringify(callers) === JSON.stringify(['lib/books-payment-advice.js']), 'found: ' + callers.join(', '));
+  const held = (sources.find((x) => x.file === 'lib/books-rail-held.js') || { text: '' }).text;
+  ok('G1 heldPayableRows reads only rows of side payable (a customer\'s bill is not frozen on the payment path)', /row\.side === 'payable'/.test(held.slice(held.indexOf('async function heldPayableRows('))));
+}
 ok('G1 no route requires it', filesWith(/require\([^)]*books-rail-held|railHeldRows/).every((f) => !f.startsWith('routes/')));
 
 /* G2: the readers of the flagged rows (dues, the cash view, the party's bill list) never write: a derived row cannot be stored by an echo */
