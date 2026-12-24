@@ -115,7 +115,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   r = await q('GET', '/returns?frequency=monthly&period=2026-07');
   eq('monthly BAS: July alone (1A 10.00), due the 21st of August, the twelve months of the financial year the books start in', [r.body.period.period, r.body.period.due, box(r, '1A').amount_minor, r.body.periods.length, r.body.asked.frequency], ['2026-07', '2026-08-21', 1000, 12, 'monthly']);
   r = await q('GET', '/returns?period=2031-Q9');
-  ok('an unknown period name falls back to the latest ended, never a 500', r.status === 200 && r.body.period.period === '2026-Q1');
+  ok('an unknown period name is refused in words (422 RETURN_PERIOD_UNKNOWN, booksfix2-1224): never another period in silence, never a 500', r.status === 422 && r.body.code === 'RETURN_PERIOD_UNKNOWN' && /2031-Q9 is not one of/.test(r.body.detail || r.body.message || '') && !r.body.period, String(r.status) + ' ' + JSON.stringify(r.body).slice(0, 200));
   WHO = STAFF; r = await q('GET', '/returns'); WHO = owner(AU, 'Bondi Grocer');
   ok('a co-assist who is not whole-entity is refused (403, the return code, in words)', r.status === 403 && r.body.code === 'OWNER_ONLY' && r.body.message === require('../lib/books-readers').READ_MONEY_WORDS && /./.test(r.body.message), String(r.status) + ' ' + JSON.stringify(r.body));
 
