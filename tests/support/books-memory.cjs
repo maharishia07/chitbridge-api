@@ -66,7 +66,8 @@ function create() {
     },
     async hasTrading(db, e) { return T.entries.some((x) => x.entity_id === e && Number(x.period) > 0); }, async insertPeriod(db, e, p) { if (!T.periods.some((x) => x.entity_id === e && x.fiscal_year === p.fiscal_year && x.period === p.period)) T.periods.push(Object.assign({ entity_id: e, status: 'open' }, p)); },
     async setPeriodStatus(db, e, fy, p, status, by, reason) { const r = T.periods.find((x) => x.entity_id === e && x.fiscal_year === fy && Number(x.period) === Number(p)); if (!r) return null; Object.assign(r, { status, locked_by: by, reason }); return { status }; },
-    async giveBackNo(db, e, series, fy, n) { const k = e + '|' + series + '|' + (fy || '-'); if (T.counters.get(k) === n + 1) T.counters.set(k, n); },
+    async giveBackNo(db, e, series, fy, n) { const k = e + '|' + series + '|' + (fy || '-'); const last = T.counters.get(k) === n + 1; if (last) T.counters.set(k, n); return last; },
+    async saleNumberHeld(db, e, number) { const read = (text) => String(text).replace(/ +/g, '').toUpperCase(); return T.items.some((i) => i.entity_id === e && i.side === 'receivable' && i.ref_kind === 'bill' && read(i.ref) === read(number)); },
     async nextNo(db, e, series, fy) { const k = e + '|' + series + '|' + (fy || '-'); const n = (T.counters.get(k) || 1); T.counters.set(k, n + 1); return n; },
     async chitPosted(db, e, chit_id) { const ref = 'chit:' + chit_id; return T.entries.some((x) => x.entity_id === e && (x.source_ref === ref || String(x.source_ref).startsWith(ref + ':') || x.source_ref === 'walkin-late:' + chit_id || x.source_ref === 'bill:' + chit_id || (Array.isArray(x.source_chit_ids) && x.source_chit_ids.map(String).indexOf(String(chit_id)) >= 0))); },
     async entriesBySourceBase(db, e, base) {

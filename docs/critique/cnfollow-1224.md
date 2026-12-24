@@ -13,7 +13,7 @@ Written by the builder BEFORE any code; cb-critic gives the verdict on the final
   duplicateIn does not read party_item) is the rail's to decide: handed to cb-rail, not fixed here.
 - One tries constant: price-note.ASSIGN_TRIES (the series' home) is exported and read by the keyed door; the rail keeps its private 5 until cb-rail reads the shared one (same hand-off).
 - lib/books-store.js holds SQL and nothing else, and its size row may not grow past 2158: the give-back answers whether the counter moved; the ONE log line is written by its one caller (price-note.giveBackNumber).
-- A refusal when no number is free needs its own code row (docs/ERROR-CODES.md, cb-api's register; a code raised from a books route must carry a fix): INVOICE_NUMBER_NONE_FREE, 409.
+- A refusal when no number is free needs its own code row (docs/ERROR-CODES.md, cb-api's register; a code raised from a books route must carry a fix): INVOICE_NUMBER_NONE_FREE, 422 (the status lib/books-contract.js refusedAs gives every coded refusal of the ledger).
 (c) Simpler ways considered: a unique index on the bill number (a migration and prod SQL; typed duplicates are allowed today, named limit b: refused). One SQL "jump to the next free number" (would parse each country's
   number format in SQL: a second definition of docnumber.compose: refused). The loop with two look-ups is the smallest change that reuses the series, the lock and the give-back.
 (d) Risks: a number being TYPED at the same moment another is ASSIGNED is not serialised (the typed door takes no series lock): it stays inside named limit (b), a typed number is not duplicate-checked.
