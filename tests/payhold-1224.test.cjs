@@ -7,7 +7,7 @@
  *   H2  the held sentence names the bill: "A$880.00 is held by a dispute on S-C12 and is not offered" (two or three bills are named too; a bill with no number is counted, not named).
  *   H3  Quillfield: 880.00 meant for bills is ASKED (W1 nothing_owed, the dispute named), never a silent advance.
  *   H9  "keep it as an advance" and a cheque (allocate none) are ASKED too while a dispute holds a bill (the coordinator's default of 25 Dec, fail closed; the owner's ruling is asked for): Quillfield 880.00 → W1, Tallowood 2,200.00 → W2 with no "would stay" half, Tallowood 500.00 → nothing; the unacknowledged cheque is refused, nothing posted; with no dispute an advance is asked nothing, as before.
- *   H10 ONLY the Pay sheet's own request (question.sheet, set by routes/books.js) is asked that: a chit's Mark paid on an ORDER (lib/books-hooks sends allocate none with its warn, no sheet flag) still posts with every bill held, asked nothing.
+ *   H10 ONLY the Pay sheet's own request (question.sheet, set by routes/books.js) is asked that: a chit's Mark paid on an ORDER (lib/books-hooks sends allocate none with its warn, no sheet flag) still posts with every bill held, asked nothing; and W1/W2 of every caller without the flag compare with the whole open, as on develop (a chit Mark paid by cheque of 1,500.00 to Tallowood is asked nothing).
  *   H4  Tallowood: 2,200.00 is ASKED (W2 excess 1,100.00 over the 1,100.00 payable now, the dispute named); 1,100.00 is asked nothing.
  *   H5  the one-call record refuses the unacknowledged 880.00 with the same words, nothing posted.
  *   H6  resolved on the rail: nothing is held, 880.00 settles the bill and is asked nothing.
@@ -44,7 +44,7 @@ const raise = (X, chit) => { const row = { dispute_id: 'd-' + chit.slice(-4), en
 const ask = (X, party, amount) => X.dbStub.withEntity(SHOP, (db) => X.B.proposeFor(db, SHOP, { party, direction: 'out', amount_minor: amount, currency: 'AUD' }));
 /** the W1 to W4 list for one question, as the preview and the one-call record both ask it */
 const warn = (X, party, name, amount, more) => X.dbStub.withEntity(SHOP, async (db) => {
-  const question = Object.assign({ party, direction: 'out', amount_minor: amount, allocate: 'oldest_first', country: 'AU' }, more);
+  const question = Object.assign({ party, direction: 'out', amount_minor: amount, allocate: 'oldest_first', country: 'AU', sheet: true }, more); /* sheet: the Pay sheet's own request, as routes/books.js marks it */
   return X.B.duplicateWarnings(db, SHOP, question, await X.B.proposeFor(db, SHOP, { party, direction: 'out', amount_minor: amount, currency: 'AUD' }), name);
 });
 const codes = (list) => list.map((item) => item.code).join();
@@ -77,7 +77,9 @@ const pay = (X, party, more) => X.dbStub.withEntity(SHOP, (db) => X.B.recordPaym
   const w1 = await warn(X, QUILL, 'Quillfield Studio', 88000);
   ok('H3 Quillfield 880.00 for bills is asked: W1 nothing_owed, 880.00 over, the dispute named', codes(w1) === 'nothing_owed' && w1[0].over_minor === 88000 && /^Nothing is payable to Quillfield Studio now: \D*880\.00 is held by a dispute\b/.test(w1[0].words), JSON.stringify(w1));
   const advance = await warn(X, QUILL, 'Quillfield Studio', 88000, { allocate: 'none', sheet: true });
-  const hook = await warn(X, QUILL, 'Quillfield Studio', 88000, { allocate: 'none' });
+  const hook = await warn(X, QUILL, 'Quillfield Studio', 88000, { allocate: 'none', sheet: undefined });
+  const hookCheque = await warn(X, TALLOW, 'Tallowood Wholesale', 150000, { allocate: undefined, sheet: undefined });
+  ok('H10 a chit Mark paid by cheque (no allocate, no list, no sheet flag): 1,500.00 to Tallowood is under the 2,200.00 open and is asked nothing, as on develop', hookCheque.length === 0, JSON.stringify(hookCheque));
   ok('H10 allocate none with no sheet flag (a chit Mark paid on an order) is asked nothing under a hold', hook.length === 0, JSON.stringify(hook));
   ok('H9 "keep it as an advance" (allocate none) of 880.00 to Quillfield is asked: W1, the dispute named', codes(advance) === 'nothing_owed' && /^Nothing is payable to Quillfield Studio now: \D*880\.00 is held by a dispute\b/.test(advance[0].words), JSON.stringify(advance));
   const keptOver = await warn(X, TALLOW, 'Tallowood Wholesale', 220000, { allocate: 'none', sheet: true });
@@ -90,7 +92,7 @@ const pay = (X, party, more) => X.dbStub.withEntity(SHOP, (db) => X.B.recordPaym
   ok('H4 Tallowood 1,100.00 (what is payable) is asked nothing', exact.length === 0, JSON.stringify(exact));
 
   const entriesBefore = X.T.entries ? X.T.entries.length : null;
-  const refused = await pay(X, QUILL, { amount_minor: 88000, client_ref: 'payhold-quill', allocate: 'oldest_first', warn: { acknowledge: [], country: 'AU', name: 'Quillfield Studio' } }).then((out) => out, (e) => e);
+  const refused = await pay(X, QUILL, { amount_minor: 88000, client_ref: 'payhold-quill', allocate: 'oldest_first', warn: { acknowledge: [], country: 'AU', name: 'Quillfield Studio', sheet: true } }).then((out) => out, (e) => e);
   ok('H5 the one-call record refuses the unacknowledged 880.00 with the dispute named', refused instanceof Error && /Nothing is payable to Quillfield Studio now/.test(String(refused.message)) && codes(refused.warnings || []) === 'nothing_owed', String(refused && (refused.message || JSON.stringify(refused))));
   ok('H5 …and posted no entry', entriesBefore === null || X.T.entries.length === entriesBefore, String(X.T.entries && X.T.entries.length) + ' vs ' + entriesBefore);
 
