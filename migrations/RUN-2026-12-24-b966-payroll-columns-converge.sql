@@ -6,11 +6,10 @@
 -- WHY. b935 and b957 were amended before production ran them (22 Dec 2026: currency, rate_currency, deductions_minor, deduction_items). The ledger never re-runs a file it has recorded, so SIT boxes that ran the first text kept
 --    the old tables: pay run and year-to-date answered 500 there. On a database built from the current b935/b957 (production, a fresh database) this file changes NOTHING.
 -- RUN AS postgres (Supabase SQL editor, or tools/migrate.cjs as the owner). Safe to repeat. Adds only; no row is removed.
--- MONEY. pay_run_line.currency of an existing row is copied from that row's OWN journal entry (journal_entry.currency, the source lib/pay-run-staff.js writes it from). Nothing is guessed or defaulted: a row without an entry stops the file.
---    employee_pay.rate_currency of an existing row has no source to copy from, so the file STOPS and says so.
+-- MONEY. No row is edited and nothing is guessed or defaulted. If a table already holds rows without their currency (only a test database that ran the first text), the file STOPS, changes nothing and says how to state it.
+--    A pay run line's currency is its OWN journal entry's (journal_entry.currency, the source lib/pay-run-staff.js writes it from). The table is insert-only, so that fill is a deliberate hand step, never part of the chain.
 -- money-group: currency covers gross_minor, withheld_minor, super_minor, deductions_minor, net_minor
 -- money-group: rate_currency covers rate_minor
--- The one UPDATE needs pay_run_line's insert-only trigger off for this transaction only; it is switched back on before COMMIT, and a failure rolls the switch back with everything else.
 -- ROLL BACK: none needed where it changed nothing. On a box it converged: the columns may stay (b935/b957 define them).
 -- CHECK (read-only, must read ok = true):
 --    SELECT 'payroll columns' AS what, (SELECT count(*) FROM information_schema.columns WHERE (table_name, column_name) IN (('pay_run_line','currency'), ('pay_run_line','deductions_minor'), ('pay_run_line','deduction_items'), ('employee_pay','rate_currency')) AND is_nullable = 'NO') = 4 AS ok
@@ -20,7 +19,7 @@
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 
--- pay_run_line is under FORCE RLS: without bypass the copy below would see no rows and say nothing
+-- pay_run_line and employee_pay are under FORCE RLS: without bypass the row checks below would see nothing
 DO $$ BEGIN IF NOT (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user) THEN RAISE EXCEPTION 'b966 needs an owner with BYPASSRLS (run it as postgres)'; END IF; END $$;
 
 -- the same body as b935: a table made by its first text has no items CHECK and no function
@@ -34,19 +33,13 @@ CREATE OR REPLACE FUNCTION public.pay_run_line_items_sum(items jsonb) RETURNS bi
   END $$;
 
 DO $$
-DECLARE copied bigint;
 BEGIN
   IF to_regclass('public.pay_run_line') IS NULL THEN RAISE NOTICE 'b966: no pay_run_line table (b935 has not run): nothing to do for it'; RETURN; END IF;
   ALTER TABLE public.pay_run_line ADD COLUMN IF NOT EXISTS deductions_minor bigint NOT NULL DEFAULT 0;
   ALTER TABLE public.pay_run_line ADD COLUMN IF NOT EXISTS deduction_items jsonb NOT NULL DEFAULT '[]'::jsonb;
   ALTER TABLE public.pay_run_line ADD COLUMN IF NOT EXISTS currency text;
   IF EXISTS (SELECT 1 FROM public.pay_run_line WHERE currency IS NULL) THEN
-    ALTER TABLE public.pay_run_line DISABLE TRIGGER pay_run_line_insert_only;
-    UPDATE public.pay_run_line p SET currency = e.currency FROM public.journal_entry e WHERE e.entry_id = p.entry_id AND e.entity_id = p.entity_id AND p.currency IS NULL;
-    GET DIAGNOSTICS copied = ROW_COUNT;
-    ALTER TABLE public.pay_run_line ENABLE TRIGGER pay_run_line_insert_only;
-    RAISE NOTICE 'b966: % pay run line(s) took the currency of their journal entry', copied;
-    IF EXISTS (SELECT 1 FROM public.pay_run_line WHERE currency IS NULL) THEN RAISE EXCEPTION 'b966: a pay run line has no journal entry to take its currency from; nothing was changed'; END IF;
+    RAISE EXCEPTION 'b966: pay_run_line has rows without currency and nothing was changed. First: ALTER TABLE pay_run_line ADD COLUMN IF NOT EXISTS currency text; then give each line the currency of its own journal entry (journal_entry.currency by entry_id; the table is insert-only, so the owner does this by hand); then run this file again';
   END IF;
   ALTER TABLE public.pay_run_line ALTER COLUMN currency SET NOT NULL;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.pay_run_line'::regclass AND conname = 'pay_run_line_amounts' AND pg_get_constraintdef(oid) LIKE '%deductions_minor%') THEN

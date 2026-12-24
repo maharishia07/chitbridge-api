@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * tests/payroll-columns-converge-fresh-db.test.cjs — b966 on a REAL Postgres built from migrations/: a database that ran the FIRST text of b935/b957 converges to the current one (cb-db 24 Dec 2026).
- * One transaction, rolled back at the end. It takes the new columns away (the old shape), keeps a pay run line with its journal entry, runs b966's body and asks:
- *   1 the columns and CHECKs are the current ones again · 2 the old line took its entry's currency · 3 the insert-only trigger is on again (an UPDATE is refused) ·
- *   4 a second run changes nothing · 5 an employee_pay row with no rate_currency stops the file (nothing is assumed) · 6 MUTANT: without the trigger switch-off the file fails.
+ * One transaction, rolled back at the end. It takes the new columns away (the old shape), runs b966's body and asks:
+ *   1 on empty tables the columns and CHECKs are the current ones again · 2 a second run changes nothing ·
+ *   3 an old pay run line stops the file (its currency is never assumed) and the shape is left as it was · 4 once the currency is stated by hand the file completes ·
+ *   5 the line is still insert-only · 6 an employee_pay row with no rate_currency stops the file · 7 MUTANT: without the stop, the file would fail with a bare database error.
  * CI job `fresh-db` sets CB_FRESH_DB_URL; without it the file is skipped, exit 0 (the guards job has no DB).
  */
 'use strict';
@@ -34,12 +35,14 @@ const TO_FIRST_TEXT = `
   ALTER TABLE pay_run_line ADD CONSTRAINT pay_run_line_amounts CHECK (gross_minor > 0 AND withheld_minor >= 0 AND withheld_minor <= gross_minor AND super_minor >= 0 AND net_minor = gross_minor - withheld_minor);
   DROP FUNCTION pay_run_line_items_sum(jsonb);
   ALTER TABLE employee_pay DROP COLUMN rate_currency;`;
-/** an old-shape line with the journal entry whose currency b966 must copy */
+/** an old-shape line with its journal entry (NZD) */
 async function seedOldRun(db, entity, entry) {
   await db.query(`INSERT INTO journal_entry (entry_id, entity_id, entry_no, posting_date, fiscal_year, period, event_type, currency, total_minor) VALUES ($1, $2, 'T/1', current_date, '2026', 1, 'payroll', 'NZD', 100000)`, [entry, entity]);
   await db.query(`INSERT INTO pay_run_line (entity_id, entry_id, person_key, person_name, class, period_from, period_to, retain_until, gross_minor, withheld_minor, super_minor, net_minor)
     VALUES ($1, $2, 'ava', 'ava', 'wages', current_date, current_date, (current_date + interval '7 years')::date, 100000, 10000, 12000, 90000)`, [entity, entry]);
 }
+/** what the stop message asks the owner to do; the currency comes with the column's default so no row is updated */
+const STATE_BY_HAND = `ALTER TABLE pay_run_line ADD COLUMN currency text NOT NULL DEFAULT 'NZD'; ALTER TABLE pay_run_line ALTER COLUMN currency DROP DEFAULT;`;
 (async () => {
   const pool = new Pool({ connectionString: URL, max: 1 });
   const db = await pool.connect();
@@ -48,20 +51,25 @@ async function seedOldRun(db, entity, entry) {
     await db.query('BEGIN');
     const current = await shape(db);
     await db.query(TO_FIRST_TEXT);
-    await seedOldRun(db, entity, entry);
     await db.query('SAVEPOINT first_text');
-    const mutant = await refusal(db, BODY.replace(/^.*DISABLE TRIGGER.*$/m, ''));
-    ok('6 MUTANT: without the trigger switch-off the file is refused by the insert-only guard', /insert-only/i.test(mutant), mutant);
     await db.query(BODY);
-    ok('1 columns and CHECKs are the current ones', (await shape(db)) === current);
-    const line = (await db.query('SELECT currency, deductions_minor FROM pay_run_line WHERE entity_id = $1', [entity])).rows[0];
-    ok('2 the old line took its entry\'s currency', line.currency === 'NZD' && Number(line.deductions_minor) === 0, JSON.stringify(line));
-    ok('3 the insert-only trigger is on again', /insert-only/i.test(await refusal(db, 'UPDATE pay_run_line SET net_minor = net_minor WHERE entity_id = $1', [entity])));
+    ok('1 empty tables: columns and CHECKs are the current ones', (await shape(db)) === current);
     await db.query(BODY);
-    ok('4 a second run changes nothing', (await shape(db)) === current);
+    ok('2 a second run changes nothing', (await shape(db)) === current);
+    await db.query('ROLLBACK TO first_text');
+    await seedOldRun(db, entity, entry);
+    const old = await shape(db);
+    const stop = await refusal(db, BODY);
+    ok('3 an old line stops the file and leaves the shape as it was', /without currency/.test(stop) && (await shape(db)) === old, stop);
+    const mutant = await refusal(db, BODY.replace(/^ +RAISE EXCEPTION 'b966: pay_run_line has rows.*$/m, 'NULL;'));
+    ok('7 MUTANT: without the stop the database refuses with its own bare error', /null values/i.test(mutant), mutant);
+    await db.query(STATE_BY_HAND);
+    await db.query(BODY);
+    ok('4 once the currency is stated the file completes', (await shape(db)) === current);
+    ok('5 the line is still insert-only', /insert-only/i.test(await refusal(db, 'UPDATE pay_run_line SET net_minor = net_minor WHERE entity_id = $1', [entity])));
     await db.query('ROLLBACK TO first_text');
     await db.query(`INSERT INTO employee_pay (entity_id, person_id, pay_basis, rate_minor, frequency, start_date, updated_by) VALUES ($1, $1, 'hourly', 3000, 'weekly', current_date, $1)`, [entity]);
-    ok('5 a rate with no currency stops the file', /without rate_currency/.test(await refusal(db, BODY)));
+    ok('6 a rate with no currency stops the file', /without rate_currency/.test(await refusal(db, BODY)));
   } catch (err) {
     fail++; console.log('  FAIL ' + err.message);
   } finally {
