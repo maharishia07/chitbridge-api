@@ -33,7 +33,7 @@
  */
 'use strict';
 const express = require('express');
-const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
+const pageLimit = require('../lib/page-limit'); /* LIM2: the ONE pager; nothing asked = one default page (REQ-1133 H2) */
 const PAGE_DEFAULT = 50,
   PAGE_MAX = 200; /* one page of this file's lists */
 const logger = require('../lib/logger');
@@ -213,7 +213,7 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
       Object.assign(
         { count: rows.length },
         governedWhy ? { governed_why: governedWhy } : {},
-        PL.pageOut('definitions', rows, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))
+        pageLimit.pageOut('definitions', rows, pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))
       )
     );
   } catch (e) {
