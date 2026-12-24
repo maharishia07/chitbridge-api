@@ -43,9 +43,9 @@ of file each thing is; this says what already does the job.
 | 106 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 103 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
+| 100 | `account` | `home-facts.js` | OMITTED: |
 | 99 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 99 | `items` | `books-store.js` | PERF1: |
-| 99 | `account` | `home-facts.js` | OMITTED: |
 | 96 | `named` | `bank-rec-log.js` | W15-71: |
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
@@ -67,8 +67,8 @@ of file each thing is; this says what already does the job.
 | 83 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 81 | `name` | `role-names.js` | the one word for the role |
 | 81 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
+| 81 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 80 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
-| 80 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 79 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 79 | `note` | `dbwatch.js` |  |
 | 78 | `shape` | `books-practice.js` | a client's practice row: |
