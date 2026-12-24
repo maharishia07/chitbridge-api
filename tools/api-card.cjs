@@ -23,7 +23,7 @@ const AGENT_OF = {
   definitions: 'cb-catalogue', entities: 'cb-network', events: 'cb-rail', facts: 'cb-reports', folders: 'cb-rail', forms: 'cb-compliance',
   governance: 'cb-settings', 'identity-docs': 'cb-compliance', integrations: 'cb-connect', invoice: 'cb-accounting', keys: 'cb-security',
   kyb: 'cb-compliance', marketing: 'cb-marketing', network: 'cb-network', 'network-design': 'cb-network', 'network-offers': 'cb-network',
-  notifications: 'cb-rail', offers: 'cb-catalogue', openapi: 'cb-api', people: 'cb-people', 'people-attendance': 'cb-people', pricing: 'cb-catalogue', privacy: 'cb-compliance',
+  notifications: 'cb-rail', offers: 'cb-catalogue', openapi: 'cb-api', people: 'cb-people', 'people-attendance': 'cb-people', 'people-leave': 'cb-people', pricing: 'cb-catalogue', privacy: 'cb-compliance',
   products: 'cb-catalogue', 'quick-keys': 'cb-counter', relationships: 'cb-crm', 'repeat-supply': 'cb-orders', schemas: 'cb-capability',
   server: 'cb-platform', service: 'cb-rail', signin: 'cb-security', 'screen-lock': 'cb-security', 'signin-provider': 'cb-security', simulator: 'cb-demo', supplies: 'cb-operations', tax: 'cb-accounting',
   testing: 'cb-qa', till: 'cb-counter', work: 'cb-orders'

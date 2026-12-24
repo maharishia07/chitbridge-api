@@ -1393,6 +1393,26 @@
   404,
   500
  ],
+ "GET /api/people/leave": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
+ "GET /api/people/leave/requests": [
+  401,
+  403,
+  409,
+  422,
+  500
+ ],
+ "GET /api/people/leave/types": [
+  401,
+  409,
+  500
+ ],
  "GET /api/people/pay-items": [
   401,
   403,
@@ -3791,6 +3811,59 @@
   409,
   500
  ],
+ "POST /api/people/leave/adjust": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
+ "POST /api/people/leave/approve": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
+ "POST /api/people/leave/cancel": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
+ "POST /api/people/leave/decline": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
+ "POST /api/people/leave/request": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
+ "POST /api/people/leave/withdraw": [
+  400,
+  401,
+  404,
+  409,
+  422,
+  500
+ ],
  "POST /api/people/pay-calc": [
   400,
   401,
@@ -4727,6 +4800,15 @@
   403,
   404,
   409,
+  500
+ ],
+ "PUT /api/people/leave/types/:key": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  422,
   500
  ],
  "PUT /api/people/pay-items/:key": [

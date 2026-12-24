@@ -3158,6 +3158,36 @@
   },
   "POST /api/books/tax-invoice/confirm": {
    "output_allowlist": true
+  },
+  "GET /api/people/leave": {
+   "output_allowlist": true
+  },
+  "GET /api/people/leave/requests": {
+   "output_allowlist": true
+  },
+  "GET /api/people/leave/types": {
+   "output_allowlist": true
+  },
+  "POST /api/people/leave/adjust": {
+   "output_allowlist": true
+  },
+  "POST /api/people/leave/approve": {
+   "output_allowlist": true
+  },
+  "POST /api/people/leave/cancel": {
+   "output_allowlist": true
+  },
+  "POST /api/people/leave/decline": {
+   "output_allowlist": true
+  },
+  "POST /api/people/leave/request": {
+   "output_allowlist": true
+  },
+  "POST /api/people/leave/withdraw": {
+   "output_allowlist": true
+  },
+  "PUT /api/people/leave/types/:key": {
+   "output_allowlist": true
   }
  },
  "junk_fuzz": {
