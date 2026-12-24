@@ -22,6 +22,7 @@ const STATUS_FILTER = new Map([
   ['inactive', ` AND break_status = 'deactivated'`],
   ['removed', ` AND break_status = 'removed'`]
 ]);
+const presence = require('../lib/presence');
 const empCode = require('../lib/employee-code'); // M02: the one place an employee's first code is minted, e-mailed and shown
 /** The e-mail on file for an employee (identities.email), or '' — a read that can never fail the request. */
 const actorEmail = async (id) => {
@@ -845,32 +846,30 @@ router.post('/login', signin.door('actor-login'), declaresStatuses(VERIFY_REFUSA
    answers null here instead of failing, with NO probe round trip (lib/schema hasColumn would be a 3rd statement on a cold process; the otp_code_hash read in the list is the same pattern) */
 const LEVEL_COLUMNS = " access_level, whole_entity,";
 
-/** how many co-assists of the shop sit in each break_status (active, short_break, leave, …): the summary band of GET /api/actors */
+/** how many co-assists of the shop sit in each break_status (active, short_break, leave, …): the summary band of GET /api/actors; and the shop's switch and zone on the same statement (S13b) → { byStatus, shop } */
 async function breakStatusCounts(entityId, queryInShop = db) {
   const counts = await queryInShop(
-    `SELECT break_status, COUNT(*) as count
-       FROM identities
-      WHERE parent_entity_id = $1 AND identity_type = 'actor'
-      GROUP BY break_status`,
+    `SELECT i.break_status, COUNT(*) as count, ${presence.shopColumns('e')}
+       FROM identities e JOIN identities i ON i.parent_entity_id = e.identity_id AND i.identity_type = 'actor'
+      WHERE e.identity_id = $1
+      GROUP BY i.break_status, e.identity_id`,
     [entityId]
   );
   const byStatus = {};
   counts.rows.forEach((item) => { byStatus[item.break_status] = parseInt(item.count); });
-  return byStatus;
+  return { byStatus, shop: counts.rows[0] };
 }
 
 /* GET /: the people, the break counts and the open load, read in ONE shop binding (ACC-382). */
 async function readActorList(req, entity_id, status, actor_type) {
   let where = `parent_entity_id = $1 AND identity_type = 'actor'`;
   const params = [entity_id];
-  let p = 1;
   where += STATUS_FILTER.get(status) || ''; // the ?status= filter: none for 'all' or an unknown word
 
   // Filter by type
   if (actor_type) {
-    p++;
-    where += ` AND actor_type = $${p}`;
     params.push(actor_type);
+    where += ` AND actor_type = $${params.length}`;
   }
 
   /* ACC-382 (walk W21): the open-load column reads chit_status, a tenant table: it must run INSIDE the shop's binding or RLS hides every row and each person reads "holds 0". One binding for the whole answer: the people, the counts and the load all read the same rows the practice list's holder column reads. */
@@ -905,8 +904,9 @@ async function readActorList(req, entity_id, status, actor_type) {
     params
   );
 
-  const summary = await breakStatusCounts(entity_id, queryInShop);
-  const assignFacts = await assignPeople.factsOf(queryInShop, entity_id, result.rows, req.query.for); /* I4/I9: open_load per person + the ONE suggested */
+  const { byStatus: summary, shop: leaveShop } = await breakStatusCounts(entity_id, queryInShop);
+  const onLeave = await presence.onLeaveIn(queryInShop, entity_id, leaveShop); /* S13b: only the suggestion skips them; the rows, the filter and the counts keep break_status as it was set by hand */
+  const assignFacts = await assignPeople.factsOf(queryInShop, entity_id, result.rows, req.query.for, onLeave); /* I4/I9: open_load per person + the ONE suggested */
   return { result, summary, assignFacts };
   });
 return { result, summary, assignFacts };

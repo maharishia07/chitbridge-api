@@ -96,12 +96,13 @@ async function q(sql, params) {
   if (/^SELECT identity_id, break_status, hat, to_jsonb\(identities\) ->> 'access_level' AS access_level, delegate_actor_id FROM identities WHERE identity_id = \$1 AND parent_entity_id = \$2/i.test(s)) {
     const r = PEOPLE[p[0]]; return r && r.parent_entity_id === p[1] ? { rows: [{ identity_id: r.identity_id, break_status: r.break_status, hat: 'act', access_level: null, delegate_actor_id: r.delegate_actor_id }], rowCount: 1 } : { rows: [], rowCount: 0 };
   }
+  if (/FROM leave_request/.test(s)) return { rows: LEAVE_ROWS, rowCount: LEAVE_ROWS.length };
   if (/^SELECT user_id FROM identities/i.test(s)) return { rows: [{ user_id: 'shop' }], rowCount: 1 };
   return { rows: [], rowCount: 0 };
 }
 let TASKS = 0;
 const stub = (rel, exports) => { const p = require.resolve(path.join(API, rel)); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };
-let BATCH = [];
+let BATCH = [], LEAVE_ROWS = [];
 stub('db', { query: q, pool: { query: q, connect: async () => ({ query: q, release() {} }) }, withEntity: async (id, fn) => fn({ query: q }),
   withTransaction: async (fn) => fn({ query: q }), onEntity: async (id, db, fn) => fn({ query: q }),
   readBatch: async (e, a, stmts) => { stmts.forEach((x) => SQL.push({ sql: x.text, params: x.params })); return [{ rows: BATCH }]; },
@@ -288,6 +289,10 @@ const keyOf = (jti) => FLAGS.api_keys.find((k) => k.jti === jti);
     t('…figures { total 7, at_work 3, away 2, off 2 }', JSON.stringify(card.body.figures) === JSON.stringify({ total: 7, at_work: 3, away: 2, off: 2 }));
     t('…ONE statement, grouped in SQL, through the same people filter as GET /api/people', SQL.length === 1 && /GROUP BY i\.break_status/.test(SQL[0].sql)
       && SQL[0].sql.includes(people.peopleSql('i')));
+    BATCH = [{ break_status: 'active', n: 3, ids: ['a', 'b', 'c'], policy_flags: { payroll_suite: 'on' }, timezone: 'UTC', leave_there: true }, { break_status: 'short_break', n: 1, ids: ['d'] }];
+    LEAVE_ROWS = ['a', 'd'].map((id) => ({ person_id: id, state: 'approved', from_day: '2000-01-01', to_day: '2999-12-31' }));
+    const leaveCard = (await call('GET', '/facts/people')).body;
+    t('S13b: approved leave today counts as away, a person already on a break is counted once', JSON.stringify(leaveCard.figures) === JSON.stringify({ total: 4, at_work: 2, away: 2, off: 0 }), JSON.stringify(leaveCard));
     BATCH = [{ break_status: 'active', n: 1 }];
     const one = await call('GET', '/facts/people');
     t('1 person at work, no switched-off line', one.body.lines.length === 1 && one.body.lines[0].text === '1 person at work');

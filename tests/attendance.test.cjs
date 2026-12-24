@@ -71,6 +71,7 @@ const codeOf = (out) => (out.refused ? out.refused.code : out.known === false ? 
   await it('a shift is times OR hours: both, neither, a finish before the start, a break as long as the shift, a bad day, a stray key are refused', () => {
     const bad = [{ work_date: MONDAY }, { work_date: MONDAY, start: '09:00', finish: '17:00', hours: '8' }, { work_date: MONDAY, start: '17:00', finish: '09:00' }, { work_date: MONDAY, start: '09:00', finish: '10:00', break_minutes: 60 }, { work_date: '2026-13-40', hours: '8' }, { work_date: MONDAY, hours: '8', rate_minor: 5 }, { work_date: MONDAY, hours: '8', break_minutes: 30 }, { work_date: MONDAY, start: '25:00', finish: '26:00' }];
     bad.forEach((body) => assert.ok(att.shiftOf(body).refuse, JSON.stringify(body)));
+    assert.ok(att.shiftOf({ work_date: '2026-02-30', hours: '8' }).refuse, 'a day that does not exist'); assert.ok(!att.shiftOf({ work_date: '2028-02-29', hours: '8' }).refuse, 'a leap day does');
     assert.deepStrictEqual(timed(MONDAY, '09:00', '17:30', 30), { person_id: undefined, work_date: MONDAY, start_min: 540, finish_min: 1050, break_min: 30, minutes: 480, note: null });
     assert.strictEqual(typed(MONDAY, '7.5').minutes, 450);
   });

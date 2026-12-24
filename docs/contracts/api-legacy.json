@@ -86077,6 +86077,3284 @@
      }
     }
    ]
+  },
+  "GET /api/people/leave": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-read-switched-off",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-read-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-read-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-read-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "page must be a string.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "page",
+      "errors": [
+       {
+        "field": "page",
+        "code": "WRONG_VALUE",
+        "detail": "page must be a string."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "page must be a string.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "page",
+      "errors": [
+       {
+        "field": "page",
+        "code": "WRONG_VALUE",
+        "detail": "page must be a string."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "leave-read-seat",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_not_yours",
+      "title": "Leave is private",
+      "status": 403,
+      "code": "LEAVE_NOT_YOURS",
+      "detail": "You can see and ask for your own leave only.",
+      "hint": "Ask the owner of the shop.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_not_yours",
+      "title": "Leave is private",
+      "status": 403,
+      "code": "LEAVE_NOT_YOURS",
+      "detail": "You can see and ask for your own leave only.",
+      "hint": "Ask the owner of the shop.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     }
+    },
+    {
+     "scenario": "leave-read-unknown",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    }
+   ]
+  },
+  "GET /api/people/leave/requests": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-waiting-switched-off",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-waiting-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-waiting-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-waiting-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "page must be a string.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "page",
+      "errors": [
+       {
+        "field": "page",
+        "code": "WRONG_VALUE",
+        "detail": "page must be a string."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "page must be a string.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "page",
+      "errors": [
+       {
+        "field": "page",
+        "code": "WRONG_VALUE",
+        "detail": "page must be a string."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "leave-waiting-seat",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_seat",
+      "title": "Only the owner decides",
+      "status": 403,
+      "code": "LEAVE_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see that.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_seat",
+      "title": "Only the owner decides",
+      "status": 403,
+      "code": "LEAVE_SEAT",
+      "detail": "Only the owner and your own bookkeeper can see that.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     }
+    }
+   ]
+  },
+  "GET /api/people/leave/types": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-types-switched-off",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-types-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-types-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/leave/adjust": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-adjust-switched-off",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-adjust-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-adjust-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-adjust-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "leave-adjust-seat",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_seat",
+      "title": "Only the owner decides",
+      "status": 403,
+      "code": "LEAVE_SEAT",
+      "detail": "Only the owner can do that.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_seat",
+      "title": "Only the owner decides",
+      "status": 403,
+      "code": "LEAVE_SEAT",
+      "detail": "Only the owner can do that.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     }
+    },
+    {
+     "scenario": "leave-adjust-bad",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say why, in a few words.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say why, in a few words.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     }
+    },
+    {
+     "scenario": "leave-adjust-unknown-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "leave-adjust-self",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_self_approve",
+      "title": "Not your own leave",
+      "status": 403,
+      "code": "LEAVE_SELF_APPROVE",
+      "detail": "You cannot decide or change your own leave.",
+      "hint": "Someone else has to decide it.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_self_approve",
+      "title": "Not your own leave",
+      "status": 403,
+      "code": "LEAVE_SELF_APPROVE",
+      "detail": "You cannot decide or change your own leave.",
+      "hint": "Someone else has to decide it.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-adjust-repeat",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_adjust_repeat",
+      "title": "Already saved",
+      "status": 409,
+      "code": "LEAVE_ADJUST_REPEAT",
+      "detail": "That change was already saved.",
+      "hint": "Nothing more to do.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_adjust_repeat",
+      "title": "Already saved",
+      "status": 409,
+      "code": "LEAVE_ADJUST_REPEAT",
+      "detail": "That change was already saved.",
+      "hint": "Nothing more to do.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-adjust-reference-used",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_ref_used",
+      "title": "Reference already used",
+      "status": 409,
+      "code": "LEAVE_REF_USED",
+      "detail": "That reference was used for another change. Nothing was saved.",
+      "hint": "Send the change again with a new reference.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_ref_used",
+      "title": "Reference already used",
+      "status": 409,
+      "code": "LEAVE_REF_USED",
+      "detail": "That reference was used for another change. Nothing was saved.",
+      "hint": "Send the change again with a new reference.",
+      "request_id": "req-test"
+     }
+    }
+   ]
+  },
+  "POST /api/people/leave/approve": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-approve-switched-off",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-approve-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-approve-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-approve-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "leave-approve-seat",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_seat",
+      "title": "Only the owner decides",
+      "status": 403,
+      "code": "LEAVE_SEAT",
+      "detail": "Only the owner can do that.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_seat",
+      "title": "Only the owner decides",
+      "status": 403,
+      "code": "LEAVE_SEAT",
+      "detail": "Only the owner can do that.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     }
+    },
+    {
+     "scenario": "leave-approve-unknown",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that request.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that request.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "leave-approve-decided",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_already_decided",
+      "title": "Already dealt with",
+      "status": 409,
+      "code": "LEAVE_ALREADY_DECIDED",
+      "detail": "That request has already been dealt with. Open it again to see how.",
+      "hint": "Open the request again to see how it was decided.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_already_decided",
+      "title": "Already dealt with",
+      "status": 409,
+      "code": "LEAVE_ALREADY_DECIDED",
+      "detail": "That request has already been dealt with. Open it again to see how.",
+      "hint": "Open the request again to see how it was decided.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-approve-self",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_self_approve",
+      "title": "Not your own leave",
+      "status": 403,
+      "code": "LEAVE_SELF_APPROVE",
+      "detail": "You cannot decide or change your own leave.",
+      "hint": "Someone else has to decide it.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_self_approve",
+      "title": "Not your own leave",
+      "status": 403,
+      "code": "LEAVE_SELF_APPROVE",
+      "detail": "You cannot decide or change your own leave.",
+      "hint": "Someone else has to decide it.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-approve-short",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_balance_short",
+      "title": "Not enough leave left",
+      "status": 409,
+      "code": "LEAVE_BALANCE_SHORT",
+      "detail": "There is not enough leave left. Approve it anyway only if you accept a balance below zero.",
+      "hint": "Approve it anyway only if you accept a balance below zero.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_balance_short",
+      "title": "Not enough leave left",
+      "status": 409,
+      "code": "LEAVE_BALANCE_SHORT",
+      "detail": "There is not enough leave left. Approve it anyway only if you accept a balance below zero.",
+      "hint": "Approve it anyway only if you accept a balance below zero.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-approve-bad-word",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say yes or no to a balance below zero.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say yes or no to a balance below zero.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/leave/cancel": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-cancel-switched-off",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-cancel-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-cancel-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-cancel-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "leave-cancel-seat",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_seat",
+      "title": "Only the owner decides",
+      "status": 403,
+      "code": "LEAVE_SEAT",
+      "detail": "Only the owner can do that.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_seat",
+      "title": "Only the owner decides",
+      "status": 403,
+      "code": "LEAVE_SEAT",
+      "detail": "Only the owner can do that.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     }
+    },
+    {
+     "scenario": "leave-cancel-unknown",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that request.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that request.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "leave-cancel-none-named",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say which request.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say which request.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     }
+    },
+    {
+     "scenario": "leave-cancel-already",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_already_decided",
+      "title": "Already dealt with",
+      "status": 409,
+      "code": "LEAVE_ALREADY_DECIDED",
+      "detail": "That request has already been dealt with. Open it again to see how.",
+      "hint": "Open the request again to see how it was decided.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_already_decided",
+      "title": "Already dealt with",
+      "status": 409,
+      "code": "LEAVE_ALREADY_DECIDED",
+      "detail": "That request has already been dealt with. Open it again to see how.",
+      "hint": "Open the request again to see how it was decided.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-cancel-still-waiting",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_still_waiting",
+      "title": "Not decided yet",
+      "status": 409,
+      "code": "LEAVE_STILL_WAITING",
+      "detail": "That request is still waiting. Approve it or decline it instead.",
+      "hint": "Approve it or decline it instead.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_still_waiting",
+      "title": "Not decided yet",
+      "status": 409,
+      "code": "LEAVE_STILL_WAITING",
+      "detail": "That request is still waiting. Approve it or decline it instead.",
+      "hint": "Approve it or decline it instead.",
+      "request_id": "req-test"
+     }
+    }
+   ]
+  },
+  "POST /api/people/leave/decline": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-decline-switched-off",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-decline-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-decline-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-decline-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "leave-decline-seat",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_seat",
+      "title": "Only the owner decides",
+      "status": 403,
+      "code": "LEAVE_SEAT",
+      "detail": "Only the owner can do that.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_seat",
+      "title": "Only the owner decides",
+      "status": 403,
+      "code": "LEAVE_SEAT",
+      "detail": "Only the owner can do that.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     }
+    },
+    {
+     "scenario": "leave-decline-unknown",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that request.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that request.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "leave-decline-no-note",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say why, in a few words.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say why, in a few words.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/leave/request": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-request-switched-off",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-request-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-request-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-request-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "leave-request-seat",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_not_yours",
+      "title": "Leave is private",
+      "status": 403,
+      "code": "LEAVE_NOT_YOURS",
+      "detail": "You can see and ask for your own leave only.",
+      "hint": "Ask the owner of the shop.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_not_yours",
+      "title": "Leave is private",
+      "status": 403,
+      "code": "LEAVE_NOT_YOURS",
+      "detail": "You can see and ask for your own leave only.",
+      "hint": "Ask the owner of the shop.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     }
+    },
+    {
+     "scenario": "leave-request-bad",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Leave is whole minutes, more than nothing and no longer than the days asked for.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Leave is whole minutes, more than nothing and no longer than the days asked for.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     }
+    },
+    {
+     "scenario": "leave-request-unknown-person",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that person.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "leave-request-unknown-type",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_type_unknown",
+      "title": "Leave type not used",
+      "status": 404,
+      "code": "LEAVE_TYPE_UNKNOWN",
+      "detail": "That leave type is not used in this shop.",
+      "hint": "Choose a type from the list.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Choose a leave type"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_type_unknown",
+      "title": "Leave type not used",
+      "status": 404,
+      "code": "LEAVE_TYPE_UNKNOWN",
+      "detail": "That leave type is not used in this shop.",
+      "hint": "Choose a type from the list.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Choose a leave type"
+      }
+     }
+    },
+    {
+     "scenario": "leave-request-overlap",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_overlap",
+      "title": "Those days are taken",
+      "status": 409,
+      "code": "LEAVE_OVERLAP",
+      "detail": "There is already leave asked for or approved on those days.",
+      "hint": "Choose other days, or take the first request back.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Change the days"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_overlap",
+      "title": "Those days are taken",
+      "status": 409,
+      "code": "LEAVE_OVERLAP",
+      "detail": "There is already leave asked for or approved on those days.",
+      "hint": "Choose other days, or take the first request back.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Change the days"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/people/leave/withdraw": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-withdraw-switched-off",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-withdraw-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-withdraw-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-withdraw-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "leave-withdraw-none-named",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say which request.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Say which request.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     }
+    },
+    {
+     "scenario": "leave-withdraw-unknown",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that request.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "We could not find that request.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "leave-withdraw-decided",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_already_decided",
+      "title": "Already dealt with",
+      "status": 409,
+      "code": "LEAVE_ALREADY_DECIDED",
+      "detail": "That request has already been dealt with. Open it again to see how.",
+      "hint": "Open the request again to see how it was decided.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_already_decided",
+      "title": "Already dealt with",
+      "status": 409,
+      "code": "LEAVE_ALREADY_DECIDED",
+      "detail": "That request has already been dealt with. Open it again to see how.",
+      "hint": "Open the request again to see how it was decided.",
+      "request_id": "req-test"
+     }
+    }
+   ]
+  },
+  "PUT /api/people/leave/types/:key": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-type-change-switched-off",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/payroll_suite_off",
+      "title": "Payroll is switched off",
+      "status": 409,
+      "code": "PAYROLL_SUITE_OFF",
+      "detail": "Payroll is switched off for this shop. Nothing was read.",
+      "hint": "Ask the owner to switch it on when it is offered.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Try again later"
+      }
+     }
+    },
+    {
+     "scenario": "leave-type-change-not-ready",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_unavailable",
+      "title": "Leave not ready",
+      "status": 409,
+      "code": "LEAVE_UNAVAILABLE",
+      "detail": "Leave cannot be used yet. It will be available shortly.",
+      "hint": "Try again later.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "leave-type-change-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed to work with leave",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "leave-type-change-unknown-key",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "reason is not accepted here.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "reason",
+      "errors": [
+       {
+        "field": "reason",
+        "code": "UNKNOWN_FIELD",
+        "detail": "reason is not accepted here."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "leave-type-change-seat",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_seat",
+      "title": "Only the owner decides",
+      "status": 403,
+      "code": "LEAVE_SEAT",
+      "detail": "Only the owner can do that.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_seat",
+      "title": "Only the owner decides",
+      "status": 403,
+      "code": "LEAVE_SEAT",
+      "detail": "Only the owner can do that.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner"
+      }
+     }
+    },
+    {
+     "scenario": "leave-type-bad",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "The name is 1 to 60 letters, digits or common marks.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "The name is 1 to 60 letters, digits or common marks.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     }
+    },
+    {
+     "scenario": "leave-type-no-such-key",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_type_unknown",
+      "title": "Leave type not used",
+      "status": 404,
+      "code": "LEAVE_TYPE_UNKNOWN",
+      "detail": "That leave type is not used in this shop.",
+      "hint": "Choose a type from the list.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Choose a leave type"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_type_unknown",
+      "title": "Leave type not used",
+      "status": 404,
+      "code": "LEAVE_TYPE_UNKNOWN",
+      "detail": "That leave type is not used in this shop.",
+      "hint": "Choose a type from the list.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Choose a leave type"
+      }
+     }
+    },
+    {
+     "scenario": "leave-type-new-no-label",
+     "status": 400,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Give the new leave type a name.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/leave_input_invalid",
+      "title": "Leave not accepted",
+      "status": 400,
+      "code": "LEAVE_INPUT_INVALID",
+      "detail": "Give the new leave type a name.",
+      "hint": "Check the days, the minutes and the note, then send again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the leave"
+      }
+     }
+    }
+   ]
   }
  },
  "global": {
