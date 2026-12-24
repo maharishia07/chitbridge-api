@@ -14,6 +14,7 @@
  * Run: node tests/books-points-discount.test.cjs
  */
 'use strict';
+// @guard
 const path = require('path');
 const H = require('./support/books-harness.cjs');
 
@@ -81,5 +82,5 @@ const minor = (major) => Math.round(Number(major) * 100);
   eq('tenderWait: every tender known → nothing to say', WAITS.tenderWait({ unknown: [] }, parts([['Cash', 17]]), 'AUD', 'C1-0007'), null);
 
   console.log('\n' + (pass + fail) + ' checks · ' + pass + ' ok · ' + fail + ' failed\n');
-  if (fail) process.exit(1);
-})().catch((error) => { console.error(error); process.exit(1); });
+  if (fail) process.exitCode = 1;
+})().catch((error) => { console.error(error); process.exitCode = 1; });
