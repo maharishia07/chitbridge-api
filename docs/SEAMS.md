@@ -14,7 +14,7 @@ of file each thing is; this says what already does the job.
 | 269 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 247 | `words` | `variant.browser.js` |  |
 | 217 | `item` | `bank-band.js` |  |
-| 211 | `answer` | `availability.js` | from March; then nearest. |
+| 212 | `answer` | `availability.js` | from March; then nearest. |
 | 186 | `money` | `bill-privacy.js` | the api's line money: |
 | 178 | `list` | `cap-flag.js` |  |
 | 177 | `withEntity` | `books-hooks.js` |  |
@@ -35,8 +35,8 @@ of file each thing is; this says what already does the job.
 | 125 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 125 | `next` | `dayopen.js` | the next thing to do — |
 | 113 | `read` | `books-grant-asks.js` |  |
+| 112 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 111 | `count` | `money-check.js` | the count /health reads |
-| 111 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 109 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 108 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 107 | `host` | `cap-books-where.js` | the report's own body |
@@ -50,7 +50,7 @@ of file each thing is; this says what already does the job.
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
 | 94 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
-| 93 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
+| 93 | `posted` | `books-event-guard.js` | transaction (onSeen for a live entry, onRepost for a reversed bank line), and the look-alike warning was never |
 | 93 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 91 | `body` | `books-acting.js` | a write's body: |
 | 90 | `money` | `cart.js` |  |
@@ -71,6 +71,7 @@ of file each thing is; this says what already does the job.
 | 79 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 79 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 79 | `note` | `dbwatch.js` |  |
+| 78 | `write` | `bank-rules.js` | write: |
 | 78 | `shape` | `books-practice.js` | a client's practice row: |
 | 76 | `write` | `bank-rules.js` | write: |
 | 76 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
@@ -120,9 +121,9 @@ of file each thing is; this says what already does the job.
 | 52 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 52 | `held` | `books-grant-api.js` |  |
 | 52 | `shown` | `country-compare.js` | one side's value for the line: |
+| 52 | `guard` | `amend.js` | would disturb what has gone out. |
 | 52 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 51 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
-| 51 | `guard` | `amend.js` | would disturb what has gone out. |
 | 50 | `opts` | `books-grant-filters.js` |  |
 | 50 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 50 | `says` | `adopt.js` |  |
@@ -142,12 +143,12 @@ of file each thing is; this says what already does the job.
 | 46 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 45 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
 | 45 | `head` | `list-ctl.js` |  |
+| 45 | `post` | `books-manual.js` | POST /events — |
 | 45 | `group` | `identity.js` | again in a different costume. |
 | 44 | `form` | `accounts-shell-unsaved.js` | registration.key (optional): |
 | 44 | `note` | `device-id.js` | note(where, problem) — |
 | 44 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 44 | `more` | `lab-kit.js` | idKey: |
-| 44 | `post` | `books-manual.js` | POST /events — |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 44 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 43 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
