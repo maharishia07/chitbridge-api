@@ -208,8 +208,8 @@ router.get('/payroll/ytd', auth, seatGate, noStore, suiteDoor, ...contract.check
 router.get('/payroll/calendar', auth, seatGate, noStore, suiteDoor, ...contract.checked('GET /payroll/calendar'), async (req, res) => {
   try {
     const calendar = require('../lib/payroll-calendar'), range = { from: req.query.from, to: req.query.to };
-    const bad = calendar.rangeProblem(range.from, range.to);
-    if (bad) return problem(req, res, bad);
+    const refusal = calendar.rangeProblem(range.from, range.to);
+    if (refusal) return problem(req, res, refusal);
     const done = await calendar.read(req, auth.entityOf(req), req.identity.identity_id, range);
     return done.problem ? problem(req, res, done.problem) : res.json(done.answer);
   } catch (err) {
