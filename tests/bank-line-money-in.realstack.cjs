@@ -87,7 +87,8 @@ async function main() {
     const first = await pay({});
     show('first press', [first.status, first.body]);
     ok('1 the 20.00 line posts against the bill', first.status === 200 && first.body && first.body.payment && first.body.payment.duplicate === false, JSON.stringify([first.status, first.body]));
-    const boxesOf = async () => ((await call(own, 'GET', '/api/books/returns?period=' + day.slice(0, 7))).body.boxes || []).map((x) => [x.code, x.amount_minor, x.tax_minor]);
+    /* booksfix2-1224: no period named, so the read's own default (the period holding today) answers; a month named on a quarterly business is refused now, where it used to fall to this same default */
+    const boxesOf = async () => ((await call(own, 'GET', '/api/books/returns')).body.boxes || []).map((x) => [x.code, x.amount_minor, x.tax_minor]);
     const boxes1 = await boxesOf();
     show('boxes after 20.00', boxes1.filter((x) => x[1] || x[2]));
     const at = (boxes, code) => (boxes.find((x) => x[0] === code) || [])[1] === undefined ? null : boxes.find((x) => x[0] === code);

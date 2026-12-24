@@ -7,7 +7,7 @@
  *           (2) REVERSAL EVIDENCE: the BAS strip said "1 no receipt" for a reversal entry. A reversal is never a "no receipt" / "no file" gap of its own (the count's SQL and the
  *               row's chip read ONE rule: journal_entry.reverses_entry_id), and its chip lists the files of the entry it reverses; an ordinary entry with nothing behind it still counts.
  * CALLED BY scripts/guards.cjs, CI. Offline: a fake handle answers the reads.
- * TRACE     lib/books-period.js (namedPeriod, choosePeriod) · lib/books-evidence.js (kindsOf, reversesOf, evidenceOf, attach)
+ * TRACE     lib/books-return-notes.js (namedPeriod) · lib/books-period.js (choosePeriod) · lib/books-evidence.js (kindsOf, reversesOf, evidenceOf, attach)
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
  */
 process.env.DATABASE_URL = '';
