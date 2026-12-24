@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 301 | `rows` | `crm-rows.js` | still in them: |
-| 277 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 278 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 269 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 247 | `words` | `variant.browser.js` |  |
 | 217 | `item` | `bank-band.js` |  |
@@ -30,8 +30,8 @@ of file each thing is; this says what already does the job.
 | 137 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 135 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 135 | `again` | `signin-ui.js` |  |
+| 132 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 131 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
-| 131 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 125 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 125 | `next` | `dayopen.js` | the next thing to do — |
 | 113 | `read` | `books-grant-asks.js` |  |
@@ -73,7 +73,6 @@ of file each thing is; this says what already does the job.
 | 79 | `note` | `dbwatch.js` |  |
 | 78 | `write` | `bank-rules.js` | write: |
 | 78 | `shape` | `books-practice.js` | a client's practice row: |
-| 76 | `write` | `bank-rules.js` | write: |
 | 76 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 75 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 74 | `view` | `books-payables.js` | group: |
