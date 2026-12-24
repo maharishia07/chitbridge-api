@@ -121,7 +121,8 @@ const pay = (X, party, more) => X.dbStub.withEntity(SHOP, (db) => X.B.recordPaym
   /* H8: the owner's line covers a bill WE OWE: the Receive side answers as before (no held key, no payable figure, W1/W2 against every open invoice) */
   const receipt = PayHeld.partOf([row('INV-1', 33000, true)], 'AUD', 'in');
   ok('H8 a receipt is not judged by this rule: payable_minor null, held null', receipt.payable_minor === null && receipt.held === null, JSON.stringify(receipt));
-  ok('H8 books.openFor falls back to every open bill when the proposal names no payable figure', X.B.openFor({}, { open_minor: 33000, payable_minor: null }) === 33000 && X.B.openFor({}, { open_minor: 33000, payable_minor: 0 }) === 0);
+  ok('H8 books.openFor falls back to every open bill when the proposal names no payable figure', X.B.openFor({ sheet: true }, { open_minor: 33000, payable_minor: null }) === 33000 && X.B.openFor({ sheet: true }, { open_minor: 33000, payable_minor: 0 }) === 0);
+  ok('H10 books.openFor without the sheet flag is the whole open, as on develop, whatever the proposal says is payable', X.B.openFor({}, { open_minor: 33000, payable_minor: 0 }) === 33000);
 
   console.log('\n' + (fail ? '  FAIL ' + fail + ' failed' : '  ok ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
   process.exitCode = fail ? 1 : 0;
