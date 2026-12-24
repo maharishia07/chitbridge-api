@@ -56,5 +56,5 @@ const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + n
     log.warn = realWarn;
   }
   console.log('\n' + (fail ? '  FAILED ' + fail : '  passed ' + pass) + ' of ' + (pass + fail) + ' checks\n');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
