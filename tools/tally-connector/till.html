@@ -8511,8 +8511,7 @@ function offersFor(i){
   if (i._off) return i._off;
   /* ⚠️ THE SAME DESCRIPTION THE BILL USES (lineOf). Built separately, these two drifted — the row promised an offer the cart
      could not apply, because only one of them carried the category. */
-  var line = lineOf({ item_id:i.item_id, code:i.code, name:i.name, unit:i.unit, price:i.price, qty:1,
-                      item_data:{ category:i.category, offers_excluded:i.offers_excluded } });
+  var line = lineOf(shelfRowOf(i, i.price, 1));
   var got = [];
   try { got = CBOffers.forLine(line, (S.offers || []), { currency:shopCur(), now:new Date().toISOString() }) || []; } catch (_) { got = []; }
   i._off = got;
@@ -15006,8 +15005,7 @@ function offerState(i, o){
                   && o.applies_to.item_ids.map(String).indexOf(String(i.item_id)) >= 0);
   var covered = false;
   try {
-    var line = lineOf({ item_id:i.item_id, code:i.code, name:i.name, unit:i.unit, price:i.price, qty:1,
-                        item_data:{ category:i.category } });
+    var line = lineOf(shelfRowOf(i, i.price, 1));
     line.excluded = [];                              /* ⚠️ ask what the RULE reaches, not what survives the opt-out */
     /* W1-TILL: the shop's own money (shopCur, the one reader) — an INR by name hid every offer written in another currency */
     covered = CBOffers.forLine(line, [o], { currency:shopCur(), now:new Date().toISOString() }).length > 0;
@@ -15042,8 +15040,7 @@ function offerExample(i, o){
     var applies = Object.assign({}, o.applies_to || {});
     applies.item_ids = (Array.isArray(applies.item_ids) ? applies.item_ids.map(String) : []).concat([String(i.item_id)]);
     var trial = Object.assign({}, o, { applies_to: applies });
-    var line = lineOf({ item_id:i.item_id, code:i.code, name:i.name, unit:i.unit, price:price, qty:q,
-                        item_data:{ category:i.category } });
+    var line = lineOf(shelfRowOf(i, price, q));
     line.excluded = [];
     var ev = CBOffers.evaluate({ lines:[line], offers:[trial],
       ctx:{ currency:shopCur(), now:new Date().toISOString() } });
@@ -18389,17 +18386,36 @@ function pricedUnitOf(c){
   var pr = pricedAt(c, itemQty(c));
   return (pr && (pr.tier || pr.kind === 'fixed') && Number(c.mod_add) > 0) ? Object.assign({}, pr, { amount: rmoney((Number(pr.amount) || 0) + Number(c.mod_add)) }) : pr;
 }
-/** the category names a line carries for the offer engine: the product's own (item_data) first, else the cart row's */
+/**
+ * ⭐ CTR-173: THE CATEGORY IDS A LINE SITS UNDER, for the offer engine. An offer stores ids (applies_to.category_ids), so a line
+ * that answers with the category NAME matches nothing: "10% off Pantry" stayed off every bill and the shelf said "On offer 0".
+ * The ids are the product's own (item_data.categories, as taxInputOf carries them onto every row), each with its ancestors from
+ * the category master (an offer on a parent reaches a child, as on the product page). Read through CBOffers.lineCategories, the
+ * ONE reader, at call time: a till served beside an old cached engine still bills, on the plain ids.
+ * ⚠️ NEVER THE NAME (`category`): that is a display word, re-stamped from the master, and no offer is scoped by it.
+ */
 function lineCategoriesOf(c, d){
-  var category = d.category || c.category;
-  return category ? [String(category)] : [];
+  var ids = (Array.isArray(d.categories) && d.categories.length) ? d.categories : (Array.isArray(c.categories) ? c.categories : []);
+  var master = (S && Array.isArray(S.category_master)) ? S.category_master : [];
+  function parentOf(id){
+    var row = master.filter(function(x){ return x && String(x.id) === String(id); })[0];
+    return row ? row.parent : null;
+  }
+  try {
+    if (window.CBOffers && typeof CBOffers.lineCategories === 'function') return CBOffers.lineCategories({ category_ids: ids }, parentOf);
+  } catch (e) { cbQuiet('lineCategoriesOf:1', e); }
+  return ids.filter(function(id){ return id != null && id !== ''; }).map(String);
+}
+/** ⭐ CTR-173: a SHELF product described as the row addItem() would put on the bill (same item_data builder), so the chip, the offer card and the bill read one description */
+function shelfRowOf(i, price, qty){
+  return { item_id:i.item_id, code:i.code, name:i.name, unit:i.unit, price:price, qty:qty,
+           item_data:Object.assign({ offers_excluded:i.offers_excluded }, taxInputOf(i)) };
 }
 function lineOf(c, n){
   var d = c.item_data || {}, pr = pricedUnitOf(c);
   return { key: (n == null ? (c.key || c.item_id) : String(n)), item_id: c.item_id, sku: c.code || d.code || null,
            name: c.name, unit: c.unit, qty: Number(c.qty) || 0, unitPrice: Number(pr.amount) || 0,
            priced: pr,
-           category: d.category || c.category || null,
            categories: lineCategoriesOf(c, d),
            /* a product the shop has taken OUT of an offer: item_data.offers_excluded, carried as the engine expects it */
            excluded: Array.isArray(d.offers_excluded) ? d.offers_excluded.map(String) : [] };
