@@ -77,6 +77,10 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
     await kase('CC-2', 'PAID in full, then a credit note on account: the note is a decreasing adjustment in the period it is held: hand G1 165000 / 1A 15000', async () => {
       const saleB = idOf(await send(B.S, bill('S2/' + RUN, [[piece, 1]], { invoice: SALE_INV, customer: B.customer, parts: [{ how: 'On credit', amount: 2200 }], slip: 'credit', terms: { due_date: '2099-12-01' } })));
       expect(!!saleB, 'the sale posted no chit id');
+      /* the chit's books entry is written a moment after the send: wait for the sale's party item before paying it (CI, 24 Dec: the payment arrived first and was answered 409 "nothing is owed") */
+      const billed = async () => Number((await pg.query(`SELECT COUNT(*) AS n FROM party_item WHERE entity_id = $1 AND kind = 'sale' AND entry_id IS NOT NULL`, [B.S.entity])).rows[0].n);
+      for (let tries = 0; tries < 30 && (await billed()) === 0; tries++) await pause(500);
+      expect((await billed()) === 1, 'the sale did not reach the books within 15 s');
       ok(await j('/api/books/payments', { method: 'POST', token: B.S.token, body: { party_id: B.id, direction: 'in', amount_minor: 220000, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', client_ref: RUN + 'pay', acknowledge: true } }), 'payment in full');
       await note(B, 'CN2/' + RUN, 'S2/' + RUN, saleB);
       await pause(3500);

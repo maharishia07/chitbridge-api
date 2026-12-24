@@ -20,7 +20,7 @@
  *   E (CN on A) -10,000   -900.00  -900.00  NOT in November's return; NAMED (credit note, net -900.00 per head)
  *   F           1,000.00    90.00    90.00  typed with NO number (customer with GSTIN, 15 Oct, gross 1,180.00): NUMBERED 26-27/0001 by the post, B2B under that number   3.1(a) +1,000 / 90 / 90
  *   G             500.00    45.00    45.00  typed with NO number (customer with no GSTIN, 16 Oct, gross 590.00): NUMBERED 26-27/0002 by the post, B2CS; Table 13 gains the one series 0001 to 0002   3.1(a) +500 / 45 / 45
- * F AND G ARE COUNTED (Athi, 24 Dec 2026, PM/ATHI-DECISIONS.md "IN typed sale with no number", docs 9fdd92bfa): an India sale typed in with no number IS given an invoice number and IS reported in GSTR-1 / 3.1(a),
+ * F AND G ARE COUNTED (the owner, 24 Dec 2026,PM/ATHI-DECISIONS.md "IN typed sale with no number", docs 9fdd92bfa): an India sale typed in with no number IS given an invoice number and IS reported in GSTR-1 / 3.1(a),
  *   as every taxable outward supply needs an invoice and a GSTR-1 row (CGST Act s31, s37, cited as the decision cites them). Until api #2087 this file expected them NAMED and left out; the expectation was corrected to the decision, the code was not bent to the test.
  *   The number is the seller's ONE invoice series (lib/books-invoice-number.js beforePost over lib/price-note.nextSequence + numberOf, the series the rail's invoices use), in the financial year of the invoice's own day (India FY 2026-27: 26-27/NNNN).
  *   The return reads it through its one reader (lib/typed-sales.numberOf: the entry's doc_ref). The proof compares two CARRIED values: the number on the customer's bill (party_item.ref) and the inum of the GSTR-1 B2B row.
