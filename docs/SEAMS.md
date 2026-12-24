@@ -141,17 +141,17 @@ of file each thing is; this says what already does the job.
 | 46 | `kept` | `cb-lock.js` | a kept value, or null |
 | 46 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 45 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
+| 45 | `note` | `device-id.js` | note(where, problem) — |
 | 45 | `head` | `list-ctl.js` |  |
 | 45 | `post` | `books-manual.js` | POST /events — |
 | 45 | `group` | `identity.js` | again in a different costume. |
 | 44 | `form` | `accounts-shell-unsaved.js` | registration.key (optional): |
-| 44 | `note` | `device-id.js` | note(where, problem) — |
+| 44 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
+| 44 | `done` | `attach-ui.js` |  |
 | 44 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 44 | `more` | `lab-kit.js` | idKey: |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 44 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
-| 43 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
-| 43 | `done` | `attach-ui.js` |  |
 | 43 | `account` | `cap-settings.js` |  |
 | 43 | `place` | `focus-pop.js` | the buttons follow their boxes: |
 | 43 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
@@ -181,6 +181,7 @@ of file each thing is; this says what already does the job.
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 39 | `chart` | `fx-rates.js` |  |
+| 38 | `side` | `books-grant-reports.js` |  |
 | 38 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 38 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 38 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
@@ -189,7 +190,6 @@ of file each thing is; this says what already does the job.
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 38 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 37 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
-| 37 | `side` | `books-grant-reports.js` |  |
 | 37 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 37 | `settings` | `chart-draw-calendar.js` | the options with every default filled in |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
