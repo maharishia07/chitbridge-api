@@ -66,6 +66,20 @@ ok('(2) the ask counts (no tax invoice, open query) are not narrowed: a query on
   const ledger = [{ item: { entry_id: 'e-rev', reverses_entry_id: 'e-orig' }, chit_id: null, ref: null }, { item: { entry_id: 'e-bare', reverses_entry_id: null }, chit_id: null, ref: null }];
   await Evidence.attach(handle, ledger, { flag: false });
   ok('(2) a ledger line of a reversal reads the same rule', ledger[0].item.evidence.reversal === true && ledger[0].item.evidence.count === 1 && ledger[1].item.evidence.reversal === undefined);
+  /* (4b) cb-critic: periodDue feeds STORED closed-period ids into taxReturn. An id the shop's table no longer lists (books start or registration day moved) is one period with no due; it never ends the whole list */
+  const periods = require(path.join(API, 'lib', 'books-period')), cash = require(path.join(API, 'lib', 'books-cashflow-return')), books = require(path.join(API, 'lib', 'books')), heads = require(path.join(API, 'lib', 'books-remit-heads'));
+  const kept = { closeSpan: periods.closeSpan, taxReturn: periods.taxReturn, closed: cash.closedReturnsOf, held: cash.heldQuery, packOf: books.packOf };
+  let thrown = Object.assign(new Error('2025-Q9 is not one of this business\'s return periods'), { code: 'RETURN_PERIOD_UNKNOWN', refused: true });
+  Object.assign(periods, { closeSpan: () => ({ key: 'k', label: 'l' }), taxReturn: async () => { throw thrown; } });
+  Object.assign(cash, { closedReturnsOf: async () => ['2025-Q9', '2025-Q8'], heldQuery: async () => ({}) }); books.packOf = () => ({ currency: 'AUD', payHeads: ['gst'] });
+  const one = await heads.periodDue({}, 'ent', {}, '2025-Q9');
+  ok('(4b) a stored period the table no longer lists is answered { ok: false, why } with the refusal words', one.ok === false && /not one of this business/.test(one.why || ''), one);
+  const list = await heads.lodgedCandidates({}, 'ent', {}).then((rows) => rows, (failure) => ({ threw: failure.message }));
+  ok('(4b) the lodged list skips such periods and still answers (it used to read another period in silence; a throw would end bankPayment)', Array.isArray(list) && list.length === 0, list);
+  thrown = new Error('db down');
+  const other = await heads.periodDue({}, 'ent', {}, '2025-Q9').then(() => null, (failure) => failure.message);
+  ok('(4b) any other failure is still thrown, never swallowed as an unknown period', other === 'db down', other);
+  Object.assign(periods, { closeSpan: kept.closeSpan, taxReturn: kept.taxReturn }); Object.assign(cash, { closedReturnsOf: kept.closed, heldQuery: kept.held }); books.packOf = kept.packOf;
   console.log(fail ? 'booksfix2-1224: FAILED ' + fail : 'booksfix2-1224: all ok');
   process.exitCode = fail ? 1 : 0;
 })();
