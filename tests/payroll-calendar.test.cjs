@@ -12,9 +12,10 @@ const said = (value) => JSON.stringify(value);
 
 test('a range of 13 months is read, a day more or a backward one is refused', () => {
   assert.strictEqual(calendar.rangeProblem('2026-01-01', '2027-01-31'), null);
-  assert.strictEqual(calendar.rangeProblem('2026-01-01', '2027-02-01').status, 400);
-  assert.strictEqual(calendar.rangeProblem('2026-02-01', '2026-01-01').status, 400);
-  assert.strictEqual(calendar.rangeProblem('', '2026-01-01').status, 400);
+  assert.strictEqual(calendar.rangeProblem('2026-01-01', '2027-02-01').status, 422);
+  assert.strictEqual(calendar.rangeProblem('2026-02-01', '2026-01-01').status, 422);
+  assert.strictEqual(calendar.rangeProblem('', '2026-01-01').status, 422);
+  assert.deepStrictEqual(calendar.rangeProblem('', 'soon').errors.map((one) => one.field), ['from', 'to'], 'every bad field is named');
 });
 
 const run = (date, from, to) => ({ date, periods: [{ from, to }] });

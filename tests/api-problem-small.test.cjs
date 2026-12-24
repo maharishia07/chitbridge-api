@@ -100,6 +100,7 @@ const calcBody = (more) => Object.assign({ pay_date: '2026-07-17', extra_pay_per
 const CALC_FLAGS_ON = { pay_calc_door: 'on', whm_employer_registered: 'on' };
 const SUITE_ON = Object.assign({ payroll_suite: 'on' }, CALC_FLAGS_ON);
 const YTD_URL = '/api/people/payroll/ytd', RUN_URL = '/api/people/pay-run';
+const CALENDAR_URL = '/api/people/payroll/calendar';
 const runBody = (more) => calcBody(Object.assign({ period_from: '2026-07-04', period_to: '2026-07-17', basis: 'a'.repeat(32) }, more));
 const CALC_BOOKS = { entity_id: '66666666-6666-4666-8666-000000000001', enabled: true, walkin_grain: null, fy_start_month: 7, functional_currency: 'AUD', country: 'AU', pack_version: '1.0.17', pack_history: null, enabled_at: '2026-07-01T00:00:00.000Z', live_from: null, moved_in_until: null, last_check: null, timezone: 'Australia/Sydney' };
 const CALC_PAY = { person_id: PAY_PERSON, pay_basis: 'salary', rate_minor: '8500000', frequency: 'fortnightly', start_date: '2026-01-01', pack_json: { tax_free_threshold: true, tfn_declaration_held: true, scale: '2', student_loan: false, offsets_claimed: false, medicare_adjustment: false, foreign_resident: false } };
@@ -236,6 +237,9 @@ const EXTRAS = [
   /* S05/S06b: the pay run post and the year to date, with the payroll switch on: the refusals a body or a query can reach in this world (the 202 held and 503 are the books gate's and the approval path's, proven on a real stack by pay-run-post.realstack.cjs PR-06) */
   X('ytd-no-day', 'GET /api/people/payroll/ytd', 400, { url: YTD_URL, setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
   X('ytd-bad-day', 'GET /api/people/payroll/ytd', 400, { url: YTD_URL + '?as_at=17/07/2026', setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
+  X('calendar-no-range', 'GET /api/people/payroll/calendar', 422, { url: CALENDAR_URL, setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
+  X('calendar-bad-day', 'GET /api/people/payroll/calendar', 422, { url: CALENDAR_URL + '?from=2026-07-01&to=17/07/2026', setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
+  X('calendar-too-long', 'GET /api/people/payroll/calendar', 422, { url: CALENDAR_URL + '?from=2026-01-01&to=2027-02-01', setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
   X('pay-run-no-period', 'POST /api/people/pay-run', 422, { url: RUN_URL, body: calcBody(), setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
   X('pay-run-period-backwards', 'POST /api/people/pay-run', 400, { url: RUN_URL, body: runBody({ period_from: '2026-07-17', period_to: '2026-07-04' }), live: true, setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
   X('pay-run-malformed-person', 'POST /api/people/pay-run', 404, { url: RUN_URL, body: runBody({ lines: [{ person_id: 'not-an-id' }] }), live: true, setup: { sqlRows: calcRows({ flags: SUITE_ON }) } }),
