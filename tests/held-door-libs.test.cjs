@@ -12,7 +12,7 @@
 const assert = require('assert');
 const ROOT = '00000000-0000-4000-8000-000000000001';
 process.env.PLATFORM_ROOT_ENTITY = ROOT;
-process.env.JWT_SECRET = 'test_secret_at_least_32_characters_long_x';
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-only-secret-for-auth-guards';
 process.env.CB_SELF_URL = 'http://self.invalid';
 process.env.WHISPER_URL = 'http://whisper.invalid/';
 
