@@ -951,7 +951,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
       const warnings = await BooksLib.duplicateWarnings(
         handle,
         e,
-        { party: question.party, direction: question.direction, amount_minor: question.amount_minor, allocate: question.allocate, allocations: question.allocations, country: question.country },
+        { party: question.party, direction: question.direction, amount_minor: question.amount_minor, allocate: question.allocate, allocations: question.allocations, country: question.country, sheet: true },
         prop,
         name
       );
@@ -1027,7 +1027,7 @@ async function recordPaymentIn(handle, e, req, body, question, extras) {
     strict_date: body.if_locked !== 'next_open', /* l16 banklock: the owner's own press on a bank line in a locked month; its date stays received_at */
     allocations,
     allocate,
-    warn: { acknowledge: acknowledged, country: question.country, name }
+    warn: { acknowledge: acknowledged, country: question.country, name, sheet: true } /* payhold-1224: the Pay sheet's own request; under a hold its advance or cheque is asked too */
   });
   if (!rec.payment.duplicate) rec.outcome = await outcomeFor(handle, e, question, rec, name);
   rec.advice = await adviceOf(req, handle, e, { question: question, rec, payer: partyRow, date, reference: body.reference });
