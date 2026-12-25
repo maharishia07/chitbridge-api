@@ -106,7 +106,8 @@ t('walk 16 Dec round 4: moved-in ledgers carry no currency of their own (null): 
   const Store = require('../lib/books-store'), real = { accounts: Store.accounts, accountNet: Store.accountNet };
   const rows = [Object.assign({}, control, { currency: null }), Object.assign({}, unnamed, { currency: null })];
   const groupRow = { account_id: 'g1', code: 'G2100', name: 'Trade Creditors', role: null, parent_id: null, currency: null, is_group: true, tally_group: 'Trade Creditors' };
-  const Books = require('../lib/books'), sheet = Books.balanceSheet;
+  const Books = require('../lib/books'), sheet = Books.balanceSheet, readContext = Books.ledgerCtx;
+  Books.ledgerCtx = async () => ({ chart: rows.concat(groupRow) }); /* the chart is read once, with the sheet's context */
   const on = (accounts) => [{ accounts }]; /* controlTotals reads the balance sheet's lines (ACC-577) */
   Books.balanceSheet = async () => ({ assets: [], liabilities: on([{ code: control.code, role: 'creditors', amount_minor: 25000 }, { code: unnamed.code, role: null, amount_minor: 100000 }]) });
   Store.accounts = async () => rows.concat(groupRow);
@@ -125,7 +126,7 @@ t('walk 16 Dec round 4: moved-in ledgers carry no currency of their own (null): 
     assert.strictEqual(split.customer_ahead_minor, 900);
     assert.strictEqual(split.to_collect_minor, 100000);
     assert.strictEqual(split.to_pay_minor, 5000);
-  } finally { Object.assign(Store, real); Books.balanceSheet = sheet; }
+  } finally { Object.assign(Store, real); Books.balanceSheet = sheet; Books.ledgerCtx = readContext; }
 });
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
