@@ -45,7 +45,7 @@ const call = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.
     ok('controlTotals is the reader the card used (the same numbers straight from the lib)', JSON.stringify(await Dues.controlTotals(X.db, SHOP, 'INR', '2027-03-31')) === JSON.stringify({ to_collect_minor: 550000, to_pay_minor: 200000, unnamed_to_collect_minor: 0, unnamed_to_pay_minor: 0, customer_ahead_minor: 0, customer_ahead_name: '', supplier_ahead_minor: 0, supplier_ahead_name: '' })); /* 16 Dec: a shop with no moved-in 'not named' ledger shows 0 there */
     // 2: the control account moves by 10.00 beside the party items: Home follows the ledger, the page its list
     const chart = await X.store.accounts(X.db, SHOP), debtors = chart.find((account) => account.role === 'debtors');
-    X.T.balances.set('tamper', { entity_id: SHOP, account_id: debtors.account_id, party_key: ZERO, currency: 'INR', fiscal_year: 2026, period: 11, dr_minor: 1000, cr_minor: 0, line_count: 1 });
+    X.T.balances.set('tamper', { entity_id: SHOP, account_id: debtors.account_id, party_key: ZERO, currency: 'INR', fiscal_year: X.T.entries[0].fiscal_year, period: X.T.entries[0].period, dr_minor: 1000, cr_minor: 0, line_count: 1 }); /* the books' own year key: the sheet reads one year */
     const moved = await Dues.controlTotals(X.db, SHOP, 'INR', '2027-03-31'); /* the year end: the tampered row is in the sheet of that day */
     ok('a control account 10.00 above its party items: Home follows the ledger (the books\' truth) ...', moved.to_collect_minor === 551000, JSON.stringify(moved));
     ok('... and the dues page still totals its party list; the 10.00 is the difference controlOf shows', (await call(port, '/api/books/dues?side=customer')).aged_totals.customer.balance_minor === 550000);

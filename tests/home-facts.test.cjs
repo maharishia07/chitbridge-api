@@ -329,17 +329,18 @@ const get = (port, p) => new Promise((ok) => {
   t('finance: the cheques read is books-store\'s own (mode = cheque, the held ones), one transaction', [/p\.mode = 'cheque'/.test(F.chqSql || ''), r.trips <= 2], [true, true]);
   t('finance: as_of is the shop\'s day', /^\d{4}-\d{2}-\d{2}$/.test(String(r.json.figures.as_of)), true);
   const sheetOf = (assets, liabilities) => async () => ({ assets: [{ accounts: assets }], liabilities: [{ accounts: liabilities }] }); /* controlTotals reads the balance sheet's lines (ACC-577) */
+  const realSheet = require('../lib/books').balanceSheet; /* put back after each stand-in, or the next case reads its figures */
   { const wasAccounts = BS.accounts, wasNet = BS.accountNet; BS.accounts = async () => [{ account_id: 'd1', role: 'debtors' }]; BS.accountNet = async () => 357500;
     require('../lib/books').balanceSheet = sheetOf([{ role: 'debtors', amount_minor: 357500 }], []);
     F.cheques = 'none'; r = await g('finance');
     t('finance: what customers owe is a line, in the unit of the pack, and the card is in_use (it said Not started over A$3,575 to collect)', [r.json.lines[0].text, r.json.lines[0].money.amount, r.json.state, r.json.figures.to_collect_minor], ['Customers owe you {money}', 3575, 'in_use', 357500]);
-    BS.accounts = wasAccounts; BS.accountNet = wasNet; }
+    BS.accounts = wasAccounts; BS.accountNet = wasNet; require('../lib/books').balanceSheet = realSheet; }
   /* E5 (Fable walk 2026-11-17): A$9,284 owed to suppliers and nothing else -> the card is in use and says "To pay", never "Not started" (hand: 928400 credit = A$9,284.00) */
   { const wasAccounts = BS.accounts, wasNet = BS.accountNet; BS.accounts = async () => [{ account_id: 'd1', role: 'debtors' }, { account_id: 'c1', role: 'creditors' }]; BS.accountNet = async (h, e, id) => (id === 'c1' ? -928400 : 0);
     require('../lib/books').balanceSheet = sheetOf([], [{ role: 'creditors', amount_minor: 928400 }]);
     F.cheques = 'none'; r = await g('finance');
     t('finance: what the shop owes is a line, the card is in_use, the figure is the creditors balance', [r.json.lines[0].text, r.json.lines[0].money.amount, r.json.state, r.json.figures.to_pay_minor, r.json.figures.to_collect_minor], ['You owe suppliers {money}', 9284, 'in_use', 928400, 0]);
-    BS.accounts = wasAccounts; BS.accountNet = wasNet; }
+    BS.accounts = wasAccounts; BS.accountNet = wasNet; require('../lib/books').balanceSheet = realSheet; }
   /* E-F-03 (walk E, 21 Nov): books on and postings in the ledger, but no cheque and no dues -> in use, never "Not started" */
   { const wasPosted = BS.hasPostings; BS.hasPostings = async () => true; F.cheques = 'none'; r = await g('finance');
     t('finance: postings in the ledger, nothing owed either way -> in_use', r.json.state, 'in_use');
