@@ -51,6 +51,10 @@ const only = Object.assign({}, row, { history: [saved(1, 15, D26, '2027-01-01')]
 assert.throws(() => taxLines.decorate([{ item_id: 'p1' }], shelf('2026-12-26', [only])), (e) => e.code === rateAsAt.CODE && e.status === 409);
 t('a rate with no version today refuses the line in words', 'refused', 'refused');
 
+/* the counter's next rate, carried with today's */
+t('the shelf carries today’s rate and the one that takes over', [shelf('2026-12-26').slabs.get('s1').rate, shelf('2026-12-26').slabs.get('s1').next], [10, { effective_from: '2027-01-01', rate: 15, cess: 0 }]);
+t('on the start day there is no further one', shelf('2027-01-01').slabs.get('s1').next, undefined);
+
 /* a note: the bill's rate, never today's; and the day a document is dated */
 const note = [{ item_id: 'p1', qty: 1 }];
 const billRows = [{ item_id: 'p1', gst_rate: 10 }];
@@ -92,5 +96,5 @@ const direct = sources.filter((f) => /kind[^\n]{0,20}'tax'[\s\S]{0,400}definitio
 t('nobody else reads a tax rate’s rules from the definition', direct, []);
 later().then(() => console.log(done + ' passed'), (e) => {
   console.error(e);
-  process.exit(1);
+  process.exitCode = 1;
 });
