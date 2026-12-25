@@ -8,7 +8,7 @@
  *   LF-1 ?finance=1&side=customer&late=any: late_count 251, late_total_minor 265000, while the page of 100 holds fewer rows; total_minor keeps the whole set's 315000
  *   LF-2 late=31_60: 250 and 250000; late=over_60: 1 and 15000; late=up_to_30: 0 and 0
  *   LF-3 ?late= without finance=1 is refused (400)
- *   LF-4 GET /api/books/risk: credit 265000, the groups say over 60 days 1 / 15000 and 31 to 60 days 250 / 250000; summary.late 251
+ *   LF-4 GET /api/books/risk: credit 265000, the groups say over 60 days 1 / 15000 and 31 to 60 days 250 / 250000; every check read
  * TIMES are printed (GET /dues without ?late=, with it, and /risk; median of 5), to compare with the same run on origin/develop.
  */
 const path = require('path');

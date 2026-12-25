@@ -40,6 +40,7 @@ ok('refusal path: a side that is neither, and the late filter without the financ
   assert.strictEqual(Late.askRefusal(null, {}, true), 'Pick customer or supplier.');
   assert.strictEqual(Late.askRefusal(['debtors'], { late: 'any' }, false), 'The late filter needs the finance view.');
   assert.strictEqual(Late.askRefusal(['debtors'], { late: 'any' }, true), null);
+  assert.strictEqual(Late.askRefusal(['creditors'], { late: 'any', side: 'supplier' }, true), 'The late filter is for customers.');
 });
 ok('fail closed: a seat without costs gets no count or total; a row with nothing about lateness is not late', () => {
   assert.deepStrictEqual(Late.lateHead([row('a', 1, 'd0_30')], { late: 'any' }, 'AUD', true), { late_count: null, late_total_minor: null });
@@ -49,6 +50,7 @@ ok('GUARD: the Dues list and Risk & Compliance ask this one place and work out n
   const code = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   for (const name of ['lateRows', 'lateTotals', 'lateBandOf', 'lateHead', 'onList']) assert.strictEqual(Dues[name], Late[name], 'books-dues gives on another ' + name);
   assert.ok(/require\('\.\/books-dues-late'\)/.test(code('lib/books-dues.js')), 'books-dues no longer reads books-dues-late');
+  assert.ok(/rows: lateRows\(rows, 'customer'\)/.test(code('lib/books-dues.js')), 'Home and the To do (lateOfCustomers) no longer ask the one rule for late');
   assert.ok(/Dues\.lateTotals\(/.test(code('lib/risk-view.js')) && /Dues\.lateRows\(/.test(code('lib/risk-view.js')), 'risk-view no longer asks the Dues engine');
   assert.ok(/Dues\.lateHead\(/.test(code('routes/books.js')), 'the Dues route no longer says its late head through the Dues engine');
 });

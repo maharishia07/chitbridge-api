@@ -112,6 +112,29 @@ const boom = async () => { throw new Error('read failed'); };
     assert.strictEqual(out.summary.short, null);
     assert.strictEqual(out.summary.below_zero_now, true);
   });
+  await ok('the tax-invoice flag that could not be read fails that check only; late customers are still looked at', async () => {
+    const out = await view({ dues: async () => ({ rows: [late('A', 440000, 'd31_60')], noTaxInvoice: null }) });
+    const checks = Object.fromEntries(out.kinds.flatMap((one) => one.checks).map((one) => [one.key, one.state]));
+    assert.strictEqual(checks.tax_invoices, 'failed');
+    assert.strictEqual(checks.customers_late, 'looked');
+  });
+  await ok('bank -5,000.00 and drawer 200.00: a Cash point below zero today, 4,800.00 as the forecast says it; a drawer below zero is the Operations row alone', async () => {
+    const cash = (drawer) => async () => ({ days: 30, opening_minor: -480000, drawer_minor: drawer, shortfall: { date: '2026-12-25', short_minor: 480000 } });
+    const out = await view({ cash: cash(20000) });
+    assert.strictEqual(out.summary.below_zero_now, true);
+    assert.deepStrictEqual(kind(out, 'cash').items.filter((one) => one.rule === 'below_now').map((one) => one.amount_minor), [480000]);
+    assert.strictEqual(kind(await view({ cash: cash(-100) }), 'cash').items.some((one) => one.rule === 'below_now'), false);
+  });
+  await ok('the cash-below-zero row says the day it happened', async () => {
+    const out = await view({ todo: async () => [{ kind: 'cash_below_zero', count: 1, action: { screen: 'daybook' }, items: [{ date: '2026-08-14' }] }] });
+    assert.strictEqual(kind(out, 'operations').items[0].date, '2026-08-14');
+  });
+  await ok('a party on both lists: each list adds up its own half', async () => {
+    const both = { party_id: 'B', side: 'both', sides: { customer: { needs: { bills: 1, overdue_minor: 50000 } }, supplier: { needs: { bills: 1, overdue_minor: 90000 } } } };
+    const needs = Dues.needsBySide([both], ['debtors', 'creditors']);
+    assert.strictEqual(needs.customer.overdue_minor, 50000);
+    assert.strictEqual(needs.supplier.overdue_minor, 90000);
+  });
   await ok('2,000 late parties are grouped within 300 ms (this module only; the reads are not in it)', async () => {
     const rows = Array.from({ length: 2000 }, (_, i) => late('p' + i, 100 + i, 'd31_60'));
     const started = Date.now();
