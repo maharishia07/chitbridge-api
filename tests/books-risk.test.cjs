@@ -12,72 +12,89 @@ async function ok(name, run) {
   try { await run(); passed++; console.log('  ok   ' + name); } catch (err) { failed++; console.log('  FAIL ' + name + ' - ' + err.message); }
 }
 
+const Dues = require(path.join(__dirname, '..', 'lib', 'books-dues'));
+const late = (id, minor, worst, side = 'customer') => ({ party_id: id, name: id, side, balance_minor: minor, needs: { overdue_minor: minor }, follow_up: side === 'customer' ? { worst } : undefined });
 const reads = (over = {}) => Object.assign({
-  dues: async () => ({
-    rows: [
-      { party_id: 'p1', name: 'Customer A', side: 'customer', balance_minor: 540000, over_limit: true, credit_limit_minor: 500000, needs: { overdue_minor: 440000 } },
-      { party_id: 'p2', name: 'Customer B', side: 'customer', balance_minor: 120000, over_limit: false, needs: { overdue_minor: 0 } }
-    ],
-    noTaxInvoice: 8
-  }),
-  cash: async () => ({ days: 30, to: '2027-01-23', shortfall: { date: '2027-01-02', short_minor: 170000 } }),
-  todo: async () => [{ kind: 'cash_below_zero', count: 1, words: 'Cash went below zero.', action: { screen: 'daybook' } }, { kind: 'months_not_locked', count: 2, words: 'x', action: { screen: 'lock' } }],
-  returns: async () => ({ overdue: [{ form: 'BAS', label: 'Jul-Sep', period: '2026-Q1', due: '2026-10-28', days_late: 58 }], next: { form: 'BAS', label: 'Oct-Dec', period: '2026-Q2', due: '2027-02-28' } }),
-  privacy: async () => ({ late: 0, requests: [{ request_id: 'r1', due_at: '2027-01-12T00:00:00.000Z' }] })
+  /* the hand case: customer A with three late bills (one row), customer B with one, supplier C with two late bills of ours, one BAS, one privacy request = 5 */
+  dues: async () => ({ rows: [late('A', 440000, 'd31_60'), late('B', 120000, 'd0_30'), late('C', 90000, null, 'supplier')], noTaxInvoice: 8 }),
+  cash: async () => ({ days: 30, shortfall: { date: '2027-01-02', short_minor: 170000 } }),
+  todo: async () => [{ kind: 'cash_below_zero', count: 1, action: { screen: 'daybook' } }, { kind: 'months_not_locked', count: 2 }],
+  returns: async () => ({ overdue: [{ form: 'BAS', label: 'Jul-Sep', period: '2026-Q1', due: '2026-10-28', days_late: 58 }], next: { due: '2027-02-28' } }),
+  privacy: async () => ({ total: 1, late: 1, requests: [{ request_id: 'r1', due_at: '2026-12-20T00:00:00.000Z' }] })
 }, over);
 const view = (over) => RiskView.view({ asOf: '2026-12-25', currency: 'AUD', reads: reads(over), report: () => 'ref-1' });
 const kind = (out, key) => out.kinds.find((one) => one.key === key);
+const credit = async (rows) => kind(await view({ dues: async () => ({ rows, noTaxInvoice: 0 }) }), 'credit');
 const boom = async () => { throw new Error('read failed'); };
 
 (async () => {
-  await ok('five kinds in one order, Market not looked at', async () => {
+  await ok('late counts people and duties: A (three bills) 1, B 1, supplier C 1, BAS 1, privacy 1 = 5', async () => {
     const out = await view();
-    assert.deepStrictEqual(out.kinds.map((one) => one.key), ['credit', 'cash', 'operations', 'market', 'compliance']);
-    assert.strictEqual(kind(out, 'market').state, 'not_looked');
-    assert.deepStrictEqual(kind(out, 'market').items, []);
-  });
-  await ok('summary: late customers by party + overdue returns + late requests; earliest coming date; the shortfall with its window', async () => {
-    const out = await view();
-    assert.strictEqual(out.summary.late, 2);
-    assert.strictEqual(out.summary.next_date, '2027-01-12');
+    assert.strictEqual(out.summary.late, 5);
     assert.deepStrictEqual(out.summary.short, { minor: 170000, date: '2027-01-02', window_days: 30 });
+    assert.strictEqual(out.summary.next_date, '2027-02-28');
     assert.strictEqual(out.summary.complete, true);
     assert.strictEqual(out.summary.accepted, null);
   });
-  await ok('a failed read marks its kind failed and the summary never says a number for late', async () => {
+  await ok('five kinds in one order; Market not looked at; Operations by name; no bank pattern from the server', async () => {
+    const out = await view();
+    assert.deepStrictEqual(out.kinds.map((one) => one.key), ['credit', 'cash', 'operations', 'market', 'compliance']);
+    assert.strictEqual(kind(out, 'market').state, 'not_looked');
+    assert.deepStrictEqual(kind(out, 'operations').checks.map((one) => one.key), ['cash_below_zero', 'bank_unexplained']);
+  });
+  await ok('a failed read is failed, and the summary says no late number', async () => {
     const out = await view({ returns: boom });
-    assert.strictEqual(kind(out, 'compliance').checks.find((one) => one.key === 'returns').state, 'failed');
     assert.strictEqual(kind(out, 'compliance').state, 'failed');
     assert.strictEqual(out.summary.late, null);
     assert.strictEqual(out.summary.complete, false);
   });
   await ok('a failed cash read is failed, not "never short"', async () => {
-    const out = await view({ cash: boom });
-    assert.strictEqual(kind(out, 'cash').state, 'failed');
-    assert.strictEqual(out.summary.complete, false);
+    assert.strictEqual(kind(await view({ cash: boom }), 'cash').state, 'failed');
   });
-  await ok('bank patterns are not run by the server: that check says not_looked', async () => {
-    const check = kind(await view(), 'operations').checks.find((one) => one.key === 'bank_patterns');
-    assert.strictEqual(check.state, 'not_looked');
+  await ok('cash and the summary name what is not counted', async () => {
+    const out = await view();
+    assert.deepStrictEqual(kind(out, 'cash').not_counted, ['wages', 'super']);
+    assert.deepStrictEqual(out.summary.not_counted, ['wages', 'super']);
   });
   await ok('a late return carries no amount', async () => {
-    const item = kind(await view(), 'compliance').items.find((one) => one.rule === 'return_overdue');
-    assert.ok(item && !Object.keys(item).some((key) => /_minor$/.test(key)));
+    const one = kind(await view(), 'compliance').items.find((item) => item.rule === 'return_overdue');
+    assert.ok(one && !Object.keys(one).some((key) => /_minor$/.test(key)));
   });
-  await ok('every item has a key of kind, rule, subject and facts; the key changes when the amount changes', async () => {
-    const first = kind(await view(), 'credit').items[0];
-    assert.strictEqual(first.key, 'credit|late|p1|440000');
-    const second = kind(await view({ dues: async () => ({ rows: [{ party_id: 'p1', name: 'Customer A', side: 'customer', needs: { overdue_minor: 100 } }], noTaxInvoice: 0 }) }), 'credit').items[0];
-    assert.strictEqual(second.key, 'credit|late|p1|100');
+  await ok('a key says the rule, the subject and the facts: it changes when the amount changes', async () => {
+    assert.strictEqual(kind(await view(), 'credit').items[0].key, 'credit|late|A|440000');
   });
-  await ok('cash names what it does not count', async () => {
-    assert.deepStrictEqual(kind(await view(), 'cash').not_counted, ['wages', 'super']);
+  await ok('a big shop travels as groups, no names; each group equals the Dues list filtered the same way', async () => {
+    const rows = [['d90_plus', 18], ['d31_60', 37], ['d0_30', 57]].flatMap(([worst, n]) => Array.from({ length: n }, (_, i) => late(worst + i, 1000 + i, worst)));
+    const got = await credit(rows);
+    assert.deepStrictEqual(got.items, []);
+    for (const [band, count] of [['over_60', 18], ['31_60', 37], ['up_to_30', 57]]) {
+      const list = Dues.listOf(rows, { late: band });
+      const one = got.groups.find((item) => item.rule === band);
+      assert.strictEqual(one.count, count);
+      assert.strictEqual(one.amount_minor, Dues.lateHead(list, { late: band }, 'AUD').late_total_minor);
+    }
+    assert.strictEqual(Dues.listOf(rows, { late: 'any' }).length, 112);
   });
-  await ok('at most five items a kind, the rest counted', async () => {
-    const rows = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ party_id: 'p' + n, name: 'C' + n, side: 'customer', needs: { overdue_minor: n } }));
-    const credit = kind(await view({ dues: async () => ({ rows, noTaxInvoice: 0 }) }), 'credit');
-    assert.strictEqual(credit.items.length, 5);
-    assert.strictEqual(credit.more, 2);
+  await ok('250 customers late 10.00 each and 5 not yet due: 250 and 2,500.00 while a page holds 100, never 3,000.00', async () => {
+    const rows = Array.from({ length: 250 }, (_, i) => late('L' + i, 1000, 'd31_60')).concat(Array.from({ length: 5 }, (_, i) => ({ party_id: 'N' + i, side: 'customer', balance_minor: 10000, needs: { overdue_minor: 0 } })));
+    const list = Dues.listOf(rows, { late: 'any' });
+    assert.strictEqual(Dues.pageOfParties(list, { limit: 100, offset: 0 }).parties.length, 100);
+    const head = Dues.lateHead(list, { late: 'any' }, 'AUD');
+    assert.deepStrictEqual([head.late_count, head.late_total_minor], [250, 250000]);
+    const got = await credit(rows);
+    assert.strictEqual(got.amount_minor, 250000);
+    assert.strictEqual(got.groups.find((one) => one.rule === '31_60').count, 250);
+  });
+  await ok('one customer 100.00 at 70 days and 50.00 at 10 days: over 60 days, 1 customer, 150.00; up to 30 days, none', async () => {
+    const rows = [late('X', 15000, 'd61_90')];
+    assert.deepStrictEqual(Dues.listOf(rows, { late: 'up_to_30' }), []);
+    assert.deepStrictEqual((await credit(rows)).groups.map((one) => [one.rule, one.count, one.amount_minor]), [['over_60', 1, 15000]]);
+  });
+  await ok('2,000 late parties are grouped within 300 ms (this module only; the reads are not in it)', async () => {
+    const rows = Array.from({ length: 2000 }, (_, i) => late('p' + i, 100 + i, 'd31_60'));
+    const started = Date.now();
+    await credit(rows);
+    assert.ok(Date.now() - started < 300, Date.now() - started + ' ms');
   });
   await ok('the route answers the owner only: a key, a co-assist and a firm under a grant are refused', () => {
     assert.strictEqual(RiskView.ownerOnly({}), true);

@@ -723,7 +723,7 @@ const duesRoute = (idsOnly) => async (req, res) => {
     const withFinance = req.query.finance === '1';
     if (withFinance && !require('../lib/seat-abilities').mayDo('collections', req)) return problem(req, res, Dues.financeRefusal(req.query.side));
     const sides = Dues.sidesOf(req.query.side);
-    if (!sides) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick customer or supplier.', 'Pick customer or supplier.'); /* AX-F-07: a side that is neither was read as both */
+    if (!sides || (req.query.late && !withFinance)) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', sides ? 'The late filter needs the finance view.' : 'Pick customer or supplier.', sides ? 'The late filter needs the finance view.' : 'Pick customer or supplier.'); /* AX-F-07: a side that is neither was read as both */
     const entity = ctx(req),
       asOf = agedAt(req);
     const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
@@ -734,7 +734,7 @@ const duesRoute = (idsOnly) => async (req, res) => {
       });
     const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
-    res.json(Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after)));
+    res.json(Object.assign({}, whole, Dues.lateHead(matched, req.query, curOf(req)), Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
