@@ -283,7 +283,7 @@ const FULL = () => { TABLES = new Set(['register_entry', 'register_subject', 're
   const rt = CF.read(API);
   const addRoute = rt.slice(rt.indexOf("router.post('/:chit_id/raida'"), rt.indexOf("router.post('/:chit_id/raida/:raida_id/close'"));
   ['likelihood', 'severity', 'treatment', 'verification_method', 'response', 'owner_name', 'due_date']
-    .forEach((f) => t('  the line card can send ' + f, new RegExp(f + ': req\.body\.' + f).test(addRoute)));
+    .forEach((f) => t('  the line card can send ' + f, new RegExp(f + ': req\\.body\\.' + f).test(addRoute)));
   /* ⚠️ And the ids it must NOT take from the body — the route proved ownership, the caller did not. */
   t('  ...but never subject_id or entity_id from the body',
     !/subject_id: req\.body|entity_id: req\.body/.test(addRoute));
