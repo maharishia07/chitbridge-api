@@ -435,6 +435,7 @@ function whyNot(e) {
 async function healed(snap, held) {
   if (!held || !snap.delta || !snap.row_shape || snap.row_shape === held.row_shape) return snap;
   const full = await cb.call('GET', '/api/till/snapshot').catch((e) => log('the whole shop could not be read yet: ' + e.message));
+  if (full && full.more) full.items = [...new Map((snap.items || []).concat(full.items || []).map((i) => [i.item_id, i])).values()];   /* a capped whole read (20,000 rows) goes over the held list, never in its place */
   return full && full.shop && !full.delta ? full : Object.assign(snap, { row_shape: held.row_shape });
 }
 
