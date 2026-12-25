@@ -1,7 +1,14 @@
+// @guard
 /* tests/order-billing-1226.test.cjs — what of an order is billed, what is left to bill and what a saved bill adds to "delivered", by quantity. Hand cases.
- * module under test: lib/order-billing.js (linesToBill · owedOf · creditedInFull). Pure: no database. */
+ * module under test: lib/order-billing.js (linesToBill · owedOf · creditedInFull · owedRows) · lib/delivery-rows.js (givenRows refuses). Pure: no database.
+ */
 'use strict';
 const assert = require('assert');
+const { givenRows } = require('../lib/delivery-rows');
+/* fail closed: a row that says nothing is refused before anything is written */
+for (const row of [{ quantity: 1 }, { line_id: 'L1', quantity: 0 }, { line_id: 'L1', kind: 'add' }]) assert.throws(() => givenRows(row), (e) => e.status === 400);
+assert.throws(() => givenRows([]), (e) => e.status === 400);
+assert.strictEqual(givenRows({ line_id: 'L1', quantity: -2 }).length, 1);
 const { linesToBill, owedOf, creditedInFull } = require('../lib/order-billing');
 
 const orderLine = (line_id, ordered, rate, moved = 0, item_id = 'soap', unit = 'piece') => ({ line_id, item_id, name: item_id, unit, rate, ordered, moved, remaining: ordered - moved });
@@ -57,5 +64,5 @@ ok('credited in full only when every quantity came back');
   console.log('order-billing: all passed');
 })().catch((failure) => {
   console.error(failure);
-  process.exit(1);
+  process.exitCode = 1;
 });
