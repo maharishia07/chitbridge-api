@@ -197,8 +197,8 @@ async function main() {
     await withEntity(M.id, (h) => h.query("INSERT INTO chit_status (chit_id, entity_id, current_status, direction) VALUES ($1, $2, 'cancelled', 'sent')", [chit, M.id]));
     const freed = await event(eventBody('other_income', lineRef(21)));
     ok('14 the sale cancelled with nothing posted for it: the line is free again', freed.status === 200 && !freed.body.duplicate, said(freed));
-    const late = await withEntity(M.id, (h) => gate.judge(h, { sender_id: M.id, client_ref: 'another', business_json: { bank_line: lineRef(21) } })).then(() => null, (e) => e);
-    ok('14 then a sale of that line is 409 BANK_LINE_TAKEN naming the income entry', !!late && late.code === 'BANK_LINE_TAKEN' && late.message.includes(String((freed.body || {}).entry_no)), late && late.message);
+    const refusedSale = await withEntity(M.id, (h) => gate.judge(h, { sender_id: M.id, client_ref: 'another', business_json: { bank_line: lineRef(21) } })).then(() => null, (e) => e);
+    ok('14 then a sale of that line is 409 BANK_LINE_TAKEN naming the income entry', !!refusedSale && refusedSale.code === 'BANK_LINE_TAKEN' && refusedSale.message.includes(String((freed.body || {}).entry_no)), refusedSale && refusedSale.message);
     const chit2 = await sale(lineRef(22), 'sale-22');
     await require(path.join(API, 'lib', 'books.js')).postEntry(null, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'The sale as posted', lines: [{ code: bankCode, dr_minor: 4400 }, { code: spentCode, cr_minor: 4400 }], source_ref: 'chit:' + chit2, bank_ref: lineRef(22) });
     const afterSale = await event(eventBody('other_income', lineRef(22)));
