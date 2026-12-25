@@ -177,7 +177,7 @@ async function main() {
     const made6 = await call(ownerOf(M6), 'POST', '/api/books-grants', { body: { grantee: P.id, preset: 'adviser', posting: 'owner_approves', purpose: 'prepare the returns', consent: true } });
     for (const registered of [true, false]) {
       const said = await call(ownerOf(M6), 'PUT', REG, { body: { country: 'AU', tax: { registered, number: NUMBER }, confirm_deregister: true } });
-      ok('9 the owner says registered ' + registered + ' (200)', made6.status === 201 && said.status === 200, text(made6) + text(said));
+      ok('9 the owner says registered ' + registered + ' (200)', made6.status === 201 && said.status === 200, 'grant ' + made6.status + ', save ' + said.status + ' ' + text(said));
       r = await via(accountant, M6, 'GET', REG, { role: 'adviser' });
       const own6 = await call(ownerOf(M6), 'GET', REG);
       ok('9 the adviser grant reads input_credit ' + registered + ', the same as the owner', r.status === 200 && r.body.tax.input_credit === registered && own6.body.tax.input_credit === registered, text(r) + text(own6.body && own6.body.tax));
