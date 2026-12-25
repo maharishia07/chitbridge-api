@@ -4681,6 +4681,12 @@ var DB = (function(){
     t.oncomplete = function(){ res(rq && ('result' in rq) ? rq.result : undefined); }; t.onerror = function(){ rej(t.error); };
     t.onabort = function(){ rej(t.error || new Error('the database stopped the save')); };   /* T4-18: a write aborted for quota neither resolved nor rejected, so finish() hung with no words */
   }); }); }
+  function editTx(store, key, change){ return open().then(function(db){ return new Promise(function(res, rej){
+    var t = db.transaction(store, 'readwrite'), s = t.objectStore(store), written = null, read = s.get(key);
+    read.onsuccess = function(){ var row = read.result; if (!row || !ownOK(row) || change(row) === false) return; written = ownRow(row); s.put(written); };
+    t.oncomplete = function(){ res(written); }; t.onerror = function(){ rej(t.error); };
+    t.onabort = function(){ rej(t.error || new Error('the database stopped the save')); };
+  }); }); }
   /* every call falls back to localStorage if IndexedDB refuses — the till keeps billing on a device that will not give us a database */
   /**
    * ⚠️⚠️ THE FALLBACK IS NOT A NON-EVENT. This threw the database's own reason away, so a counter that had
@@ -4740,6 +4746,8 @@ var DB = (function(){
     set: function(k,v){ if (k !== 'owner' && k !== 'rejected') v = ownRow(v);
                         return stopped() || fall('set', function(){ return tx('kv','readwrite',function(s){ return s.put(v,k); }); }, function(){ return MEM.put('kv',v,k); }); },
     put: function(store,row){ row = ownRow(row); return stopped() || fall('put', function(){ return tx(store,'readwrite',function(s){ return s.put(row); }); }, function(){ return MEM.put(store,row); }); },
+    /** one row read, changed by change(row) and written back in ONE transaction, so no other writer's change is lost; change returns false to leave it → the row written, else null */
+    edit: function(store,key,change){ return stopped() || fall('edit', function(){ return editTx(store,key,change); }, function(){ var row = MEM.get(store,key); if (!row || !ownOK(row) || change(row) === false) return Promise.resolve(null); MEM.put(store, ownRow(row), key); return Promise.resolve(row); }); },
     del: function(store,key){ return stopped() || fall('del', function(){ return tx(store,'readwrite',function(s){ return s.delete(key); }); }, function(){ return MEM.del(store,key); }); },
     /* ⚠️ a row belonging to another shop is never handed back — not to the bill list, not to the drain, not to the day totals */
     all: function(store){ return stopped() || fall('all', function(){ return tx(store,'readonly',function(s){ return s.getAll(); }); }, function(){ return MEM.all(store); })
@@ -5541,10 +5549,13 @@ var CloudHost = {
        * work out why: we take the whole shop again. It costs one big read on a day somebody made a bulk change, and it is the only
        * check that heals a cause nobody predicted.
        */
-      if (snap.total != null && snap.items.length !== snap.total) {
-        var full = await fetchBy(this.api + '/api/till/snapshot', { headers: this.auth() }, SLOW);
-        if (full.ok) { snap = await snapParts.call(this, await full.json()); snap.rebuilt = true; }
+      /* CTR-291: a server whose row gained a key (row_shape) is read whole, once; a kept row would never get it */
+      var reshaped = !!snap.row_shape && have.row_shape !== snap.row_shape, rebuilt = false;
+      if (reshaped || (snap.total != null && snap.items.length !== snap.total)) {
+        var full = await fetchBy(this.api + '/api/till/snapshot', { headers: this.auth() }, SLOW).catch(function(e){ cbQuiet('refresh:reshape', e); return { ok: false }; });
+        if (full.ok) { snap = await snapParts.call(this, await full.json()); snap.rebuilt = rebuilt = true; }
       }
+      if (reshaped && !rebuilt) snap.row_shape = have.row_shape;   /* only a FULL read says the copy is healed */
     }
     /* ⚠️ THE WHOLE ENTITY ID, not a fingerprint. It never crosses the wire — it is written as the rows are stored — so there is
        nothing to save by shortening the one value the audit is about, and a prefix can collide. */
@@ -17723,12 +17734,19 @@ function recheckBaseOf(cartLine){ return rmoney((Number(cartLine.price) || 0) - 
 /** what moved on one cart line against the catalogue's answer → { c, it, gone, price: [from, to]|null, rate: [from, to]|null } or null */
 function recheckLineChange(cartLine, answerRow, ctx){
   if (!answerRow || answerRow.checked === false) return null;
-  var gone = recheckGone(answerRow), change = { cartLine: cartLine, answerRow: answerRow, gone: gone, price: null, rate: null, unit: null };
+  var gone = recheckGone(answerRow), change = { cartLine: cartLine, answerRow: answerRow, gone: gone, price: null, rate: null, unit: null, why: null };
   if (gone) return change;
   change.price = recheckPriceMove(cartLine, answerRow);
   change.rate = recheckRateMove(cartLine, answerRow, ctx);
   change.unit = recheckUnitMove(cartLine, answerRow);
-  return (change.price || change.rate || change.unit) ? change : null;
+  change.why = recheckWhyMove(cartLine, answerRow);
+  return (change.price || change.rate || change.unit || change.why) ? change : null;
+}
+/** CTR-291: the reason for 0% moved (set at another counter) → [was, now], or null; an answer without the key says nothing */
+function recheckWhyMove(cartLine, answerRow){
+  if (!('tax_kind' in answerRow)) return null;
+  var was = (cartLine.item_data && cartLine.item_data.tax_kind) || null, now = answerRow.tax_kind || null;
+  return was === now ? null : [was, now];
 }
 /** the shelf price moved? → [from, to], or null (the same price, or the very price the owner already chose to keep) */
 function recheckPriceMove(cartLine, answerRow){
@@ -17796,6 +17814,7 @@ function recheckWords(change){
   if (change.price) bits.push(money(change.price[0]) + ' → ' + money(change.price[1]));
   if (change.unit) bits.push('sold per ' + change.unit[0] + ' → per ' + change.unit[1] + ' (the quantity stays ' + change.cartLine.qty + ')');
   if (change.rate) bits.push(schemeWord() + ' ' + (change.rate[0] == null ? '?' : change.rate[0]) + '% → ' + (change.rate[1] == null ? '?' : change.rate[1]) + '%');
+  if (change.why) bits.push(change.why[1] ? schemeWord() + ' 0%: ' + kindWord(change.why[1]) : 'no reason for 0%');
   return name + ': ' + bits.join(' · ');
 }
 /**
@@ -17804,7 +17823,7 @@ function recheckWords(change){
  */
 async function recheckAsk(changes, trial){
   var gone = changes.some(function(change){ return change.gone; });
-  var keepAllowed = !gone && changes.every(function(change){ return change.price && !change.rate && !change.unit; });
+  var keepAllowed = !gone && changes.every(function(change){ return change.price && !change.rate && !change.unit && !change.why; });
   var said = changes.map(recheckWords).join('\n') + '\n\nThis bill: ' + money(trial.before) + ' → ' + money(trial.after);
   var yes = await sure(said, gone ? 'Remove them' : 'Use new prices', gone ? 'No longer sold' : 'Prices changed', keepAllowed ? 'Keep as quoted' : 'Go back');
   if (yes) return gone ? 'remove' : 'use';
@@ -19035,14 +19054,17 @@ function noTaxAnswerWords(names){
 }
 /** 1129 (ZERO-REASON): the sentence for 0% lines that say no reason — said before tender, same stop as a missing rate */
 function noZeroReasonWords(names){
-  return 'Say why ' + names.join(', ') + ' is ' + schemeWord() + ' 0% (zero-rated, exempt or nil-rated) — pick the reason';
+  var reasons = zeroKinds().map(function(kind){ return kind.words; }).join(', ') || 'zero-rated, exempt or nil-rated';
+  return 'Say why ' + names.join(', ') + ' is ' + schemeWord() + ' 0% (' + reasons + ')' + (zeroReasonMay().ok ? ' — pick the reason' : '');
 }
+/** who may say why: rateMay, with the sentence a cashier reads (the bill waits, nothing is lost) */
+function zeroReasonMay(){ var may = rateMay(); return may.ok ? may : { ok: false, why: 'Ask the owner to set why this is 0%' }; }
 /** the warning rows above the total: day not open, lines with no tax answer or no zero reason, state clash, address, buyer, and the money stop */
 function billWarnHTML(m){
   var out = [], noRateNames = unratedNames(), noReasonNames = zeroNoReasonNames(), stateClash = shopTax().charges ? shopStateClash() : null;
   var dayWarn = dayWarnWords(); if (dayWarn) out.push(billWarnLine('day', dayWarn, 'Open the day'));
   if (noRateNames.length) out.push(billWarnLine('norate', noTaxAnswerWords(noRateNames), 'Fix', rateMay()));
-  if (noReasonNames.length) out.push(billWarnLine('norate', noZeroReasonWords(noReasonNames), 'Pick reason', rateMay()));
+  if (noReasonNames.length) out.push(billWarnLine('norate', noZeroReasonWords(noReasonNames), 'Pick reason', zeroReasonMay()));
   if (stateClash) out.push(billWarnLine('state', 'GSTIN state ≠ address'));
   var addressWarn = addressWarnWords(); if (addressWarn) out.push(billWarnLine('address', addressWarn, 'Add it'));
   var buyerWarn = buyerWarnWords(m); if (buyerWarn) out.push(billWarnLine('buyer', buyerWarn, 'Name them'));
@@ -19121,10 +19143,35 @@ function rateMenuFor(item, line){
 /** the sheet's body: "<item>: GST?", the menu (or where to set it instead), the outcome line, Not now */
 function rateAskHTML(line, menu){
   return '<h3 data-testid="till-rate-title">' + esc(line.name) + ': ' + (line.gst_rate != null && Number(line.gst_rate) === 0 ? 'why ' + esc(schemeWord()) + ' 0%?' : esc(schemeWord()) + '?') + '</h3>'
-    + (menu ? cbSlabMenuHTML(menu, { pick: function(id){ return "rateAskPick('" + escJs(id) + "')"; } })
-            : '<p class="ssay warn">No rate menu on this counter yet. Set the rate in the catalogue.</p>')
+    + rateChoiceHTML(line, menu)
     + '<p class="ssay warn" id="rateout" data-testid="till-rate-out" hidden></p>'
     + '<div class="sbtns"><button class="pill" data-testid="till-rate-no" onclick="rateAskClose()" data-cbsid="CTR006-B10">Not now</button></div>';
+}
+/** the sheet's choices: the shop's slabs; for a 0% line with none that names a reason, the pack's own 0% reasons (CTR-291) */
+function rateChoiceHTML(line, menu){
+  var zero = line.gst_rate != null && Number(line.gst_rate) === 0, named = !!(menu && menu.rows && menu.rows.length);
+  var ask = (zero && !named && typeof cbKindAskOf === 'function') ? cbKindAskOf(shopPack()) : null;
+  if (ask) return '<p class="ssay">This changes the product from now on. Old bills stay as they are.</p>'
+    + cbKindAskHTML(ask, { cls: 'choice', pick: function(id){ return "rateKindPick('" + escJs(id) + "')"; } });
+  return menu ? cbSlabMenuHTML(menu, { pick: function(id){ return "rateAskPick('" + escJs(id) + "')"; } })
+    : '<p class="ssay warn">No rate menu on this counter yet. Set the rate in the catalogue.</p>';
+}
+/** the country pack's 0% reasons, in its words: [{ id, words }]; none for a pack without them */
+function zeroKinds(){
+  var table = packKinds() || {};
+  return Object.keys(table).filter(function(id){ return Number(table[id].rate) === 0; }).map(function(id){ return { id: id, words: kindWord(id) }; });
+}
+/** a reason tapped: confirm, POST /api/till/rate (the server decides who may), then the lines re-read the product */
+async function rateKindPick(kind){
+  var line = RATE.line;
+  if (!line) return;
+  var agreed = await sure(line.name + ': ' + kindWord(kind) + ' from now on. Old bills stay as they are.', 'Set reason', line.name + ': why ' + schemeWord() + ' 0%?', 'Not now');
+  if (!agreed) return;
+  var answer = await HOST.tillPost('/api/till/rate', { item_id: String(line.item_id), kind: kind }, { noQueue: true });
+  if (!answer || !answer.ok) { rateSaid((answer && answer.why) || 'Not set. Nothing changed.'); return; }
+  var item = RATE.item;
+  if (item) { item.tax_slab = null; item.tax_slab_name = null; item.gst_rate = 0; item.tax_kind = kind; delete item._rate; }
+  rateReread(line.item_id, answer.words);
 }
 /** open the ask-once sheet for an unrated line: remember the line and its shelf row, draw the menu, show the sheet */
 function rateAskOpen(line){
@@ -19160,9 +19207,14 @@ async function rateAskPick(id){
 function rateApplied(item_id, slab, answer){
   var item = RATE.item;
   if (item) { CBTax.slab.setOn(item, slab); delete item._rate; }
+  rateReread(item_id, (answer && answer.words) || ((item ? item.name : 'It') + ' now carries the rate.'));
+}
+/** the shelf row changed: the bill's lines re-read it, the bill re-prices, the next unrated line is asked */
+function rateReread(item_id, words){
+  var item = RATE.item;
   CART.forEach(function(cartLine){ if (item && String(cartLine.item_id) === String(item_id)) cartLine.item_data = rowDataOf(item, cartLine.item_data); });
   price();
-  toastLine((answer && answer.words) || ((item ? item.name : 'It') + ' now carries the rate.'));
+  toastLine(words);
   rateAskClose();
   var next = taxAskLines().filter(function(unrated){ return String(unrated.item_id) !== String(item_id); })[0];
   if (next) rateAskOpen(next);
@@ -22581,7 +22633,7 @@ async function finish(){
   var moneyOver = await moneyStopAsk(m.stop); if (moneyOver === false) return { ok: false };   /* ACC-206 H: a bill the engine says does not add up stops unless the owner lets it through */
   var notInvoice = notInvoiceWhy(m);
   var noTax = typeof unratedNames === 'function' ? unratedNames() : []; if (noTax.length) { var noTaxSay = noTaxAnswerWords(noTax); say(noTaxSay); saleStopNote(noTaxSay); return { ok: false }; }   /* 1129: never a 0-tax line */
-  var noWhy = typeof zeroNoReasonNames === 'function' ? zeroNoReasonNames() : []; if (noWhy.length) { var noWhySay = noZeroReasonWords(noWhy); say(noWhySay); saleStopNote(noWhySay); return { ok: false }; }   /* 1129 ZERO-REASON: the api refuses a 0% line with no reason, so the till asks before tender */
+  var noWhy = typeof zeroNoReasonNames === 'function' ? zeroNoReasonNames() : []; if (noWhy.length) { var noWhySay = noZeroReasonWords(noWhy) + (zeroReasonMay().ok ? '' : ' — ' + zeroReasonMay().why); say(noWhySay); saleStopNote(noWhySay); return { ok: false }; }   /* 1129 ZERO-REASON: the api refuses a 0% line with no reason, so the till asks before tender */
   var tendered = Number(document.getElementById('tendered').value) || 0;
   /* parts if any were taken; otherwise the one mode and what was handed over — the ordinary case stays one keystroke */
   /* ⭐ BOOKS v2 — a known customer rides the bill BY ID; On credit is what is left after any parts already taken */
@@ -23123,8 +23175,8 @@ async function dayMarkWithdrawn(gone){
     for (var i = 0; i < all.length; i++) {
       var row = all[i];
       if (!row || !row.no || row._withdrawn || !gone[String(row.no)]) continue;
-      row._withdrawn = { at: Date.now() };
-      await DB.put('bills', row); markedCount++;
+      var marked = await DB.edit('bills', row.no, function(kept){ if (kept._withdrawn) return false; kept._withdrawn = { at: Date.now() }; });
+      if (marked) markedCount++;
     }
   } catch (e) { cbQuiet('dayMarkWithdrawn:1', e); }
   return markedCount;
@@ -24695,7 +24747,7 @@ async function resendBill(no){
     var b = ((await DB.all('bills')) || []).filter(function(x){ return x && String(x.no) === String(no); })[0];
     if (!b) { toastLine('That bill is not on this counter any more.'); return; }
     /* putting it back cancels the setting-aside — otherwise the bill would carry a stale "given up on" stamp */
-    if (b._aside) { delete b._aside; try { await DB.put('bills', b); } catch (e) { cbQuiet('resendBill:1', e); } }
+    if (b._aside) { delete b._aside; try { b = (await DB.edit('bills', b.no, function(kept){ delete kept._aside; })) || b; } catch (e) { cbQuiet('resendBill:1', e); } }
     await DB.put('queue', b);
     await queueTally(); paintStatus();
     toastLine('Bill ' + no + ' is back in the queue — sending it now.');
@@ -24819,7 +24871,7 @@ async function rekeyCompanions(from, to){
 async function rememberRenumber(bill, to){
   var stamped = Object.assign({}, bill, { renumber_to: to });
   await DB.put('queue', stamped);
-  await DB.put('bills', stamped);
+  await DB.edit('bills', bill.no, function(kept){ kept.renumber_to = to; });
   bill.renumber_to = to;
 }
 /**
@@ -24855,18 +24907,19 @@ async function checkAbsorbed(force){
   for (var i = 0; i < list.length; i++) {
     var v = list[i], b = byNo[v.no];
     if (!b) continue;
-    if (v.verdict === 'ok') { b._verified = Date.now(); try { await DB.put('bills', b); } catch (e) { cbQuiet('checkAbsorbed:1', e); } continue; }
+    if (v.verdict === 'ok') { try { await DB.edit('bills', b.no, function(kept){ kept._verified = Date.now(); }); } catch (e) { cbQuiet('checkAbsorbed:1', e); } continue; }
     if (v.verdict !== 'absorbed' && v.verdict !== 'missing') continue;     /* 'unknown' is left alone */
     delete b._sent;                                                        /* it never landed — say so */
     /* ⚠️ a credit note / expense recorded under ANOTHER counter's document is never renumbered as if it were a
        sale, and never re-sent (client_ref would answer with the other counter's chit): it is marked, and the
        close says so, for a person to resolve */
-    if (v.verdict === 'absorbed' && !isSaleRow(b)) { b._absorbed = v.recorded_as || true; try { await DB.put('bills', b); } catch (e) { cbQuiet('checkAbsorbed:2', e); } continue; }
+    if (v.verdict === 'absorbed' && !isSaleRow(b)) { try { await DB.edit('bills', b.no, function(kept){ delete kept._sent; kept._absorbed = v.recorded_as || true; }); } catch (e) { cbQuiet('checkAbsorbed:2', e); } continue; }
+    try { b = (await DB.edit('bills', b.no, function(kept){ delete kept._sent; })) || b; } catch (e) { cbQuiet('checkAbsorbed:3', e); continue; }
     if (v.verdict === 'absorbed') {
       var m = await renumberBill(b, 'ChitBridge had recorded another counter\'s sale under ' + b.no);
       if (m) { renumbered.push(m); fixed++; continue; }
     }
-    try { await DB.put('bills', b); await DB.put('queue', b); fixed++; } catch (e) { cbQuiet('checkAbsorbed:3', e); }
+    try { await DB.put('queue', b); fixed++; } catch (e) { cbQuiet('checkAbsorbed:3', e); }
   }
   if (fixed) {
     try { await queueTally(); paintStatus(); } catch (e) { cbQuiet('checkAbsorbed:4', e); }
@@ -24956,7 +25009,7 @@ async function closeCounter(already){
     try {
       var inQ = {}; ((await DB.allRaw('queue')) || []).forEach(function(x){ if (x && x.no) inQ[x.no] = 1; });
       var bare = ((await DB.all('bills')) || []).filter(function(b){ return b && isIssuedRow(b) && !b._sent && !b._absorbed && !inQ[b.no]; });
-      for (var bi = 0; bi < bare.length; bi++) { if (bare[bi]._aside) delete bare[bi]._aside; await DB.put('bills', bare[bi]); await DB.put('queue', bare[bi]); }
+      for (var bi = 0; bi < bare.length; bi++) { var again = await DB.edit('bills', bare[bi].no, function(kept){ delete kept._aside; }); if (again) await DB.put('queue', again); }
     } catch (e) { cbQuiet('closeCounter:3', e); }
     try { await HOST.drain(); } catch (e) { cbQuiet('closeCounter:4', e); }
     /**
@@ -25337,7 +25390,7 @@ async function setAside(no){
   try {
     var q = ((await DB.allRaw('queue')) || []).filter(function(x){ return x && String(x.no) === String(no); })[0];
     var b = ((await DB.all('bills')) || []).filter(function(x){ return x && String(x.no) === String(no); })[0];
-    if (b) { b._aside = { at: Date.now(), why: (q && q._why) || null, tries: (q && q._tries) || 0 }; await DB.put('bills', b); }
+    if (b) await DB.edit('bills', b.no, function(kept){ kept._aside = { at: Date.now(), why: (q && q._why) || null, tries: (q && q._tries) || 0 }; });
     await DB.del('queue', no);
     try { await queueTally(); paintStatus(); } catch (e) { cbQuiet('setAside:1', e); }
     toastLine('Bill ' + no + ' set aside. It is still in today’s list, marked not confirmed.');
@@ -26187,8 +26240,8 @@ async function releaseQueue(){ if (frozenStop('moving the bills')) return;
     for (var j = 0; j < bills.length; j++) {
       var b = bills[j];
       if (!b || b._sent || inQ[b.no]) continue;          /* acknowledged, or already waiting */
-      if (b._aside) delete b._aside;
-      await DB.put('bills', b); await DB.put('queue', b); back++;
+      var freed = await DB.edit('bills', b.no, function(kept){ delete kept._aside; });
+      if (freed) { await DB.put('queue', freed); back++; }
     }
   } catch (e) { cbQuiet('releaseQueue:2', e); }
   if (back) did.push('put ' + back + ' unconfirmed bill(s) back in the queue');
@@ -30020,8 +30073,7 @@ async function drainRecordSent(response, bill){
   /* ⚠️ the RECEIPT goes on the bill, not on the queue row — the queue row is about to be deleted, and a
      proof that dies with the thing it proves is not a proof. */
   try {
-    var kept = (await DB.all('bills')).filter(function(x){ return x && String(x.no) === String(bill.no); })[0];
-    if (kept) { kept._sent = { at: Date.now(), chit_id: proof.ack || null, one_sided: proof.oneSided }; await DB.put('bills', kept); }
+    await DB.edit('bills', bill.no, function(kept){ kept._sent = { at: Date.now(), chit_id: proof.ack || null, one_sided: proof.oneSided }; });
   } catch (_) { /* a bill we cannot stamp still went — it will read "not confirmed", which is honest */ }
 }
 /** the shop's answer to an accepted bill → { ack: the chit id, oneSided: the reason the customer's copy was not sent }; a number that fails the country's rule is put where the shopkeeper reads it */
@@ -30144,12 +30196,10 @@ async function staleRead(cands){
 /** the same change on the queue row AND the bill row, each re-read by key just before its put (a put of an older copy must never undo a hold or an ack) → true when the queue row was found and written */
 async function staleMark(no, edit, queueOnly){
   var key = String(no);
-  var queued = ((await DB.all('queue')) || []).filter(function(x){ return x && String(x.no) === key; })[0];
-  if (!queued) return false;
-  edit(queued); await DB.put('queue', queued);
+  var change = function(row){ edit(row); };
+  if (!(await DB.edit('queue', key, change))) return false;
   if (queueOnly) return true;
-  var kept = ((await DB.all('bills')) || []).filter(function(x){ return x && String(x.no) === key; })[0];
-  if (kept) { edit(kept); await DB.put('bills', kept); }
+  await DB.edit('bills', key, change);
   return true;
 }
 /** the acknowledgement stored with the bill: what was seen, who let it go and how. The figures of the bill are NEVER touched */
