@@ -86,8 +86,6 @@ async function refused(M, name, first, second, ref, before) {
 }
 
 async function main() {
-  const M = await shopOf('m');
-  const S = await business('s');
   const app = express();
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js')));
@@ -95,6 +93,8 @@ async function main() {
   app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
+  const M = await shopOf('m');
+  const S = await business('s');
   try {
     await withEntity(M.id, (h) => h.query('INSERT INTO supplier_list (owner_entity_id, supplier_entity_id, nickname) VALUES ($1, $2, $3)', [M.id, S.id, 'Supplier S']));
     const own = ownerOf(M);
