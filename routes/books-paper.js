@@ -5,7 +5,7 @@
  * RISK      a tax document with the buyer's name and address
  * OWNS      the door only: the gates and the answer. The paper is lib/books-paper.read.
  * CALLED BY server.js (mounted beside routes/books.js at /api/books); the Print of an invoice in Accounts and on the bill page.
- * FLOW      auth → moneyReader → on → the id is an entry id → books-paper.read → the kept paper, the honest older record, or 404
+ * FLOW      auth → moneyReader → on → the id is an entry id → books-paper.read → the kept paper (a firm's grant seat: without the customer's phone or e-mail), the honest older record, or 404
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
  */
 const express = require('express');
@@ -26,7 +26,7 @@ router.get('/entries/:id/paper', auth, moneyReader, on, ...checked('GET /entries
     const entity = ctx(req);
     const paper = UUID.test(entryId) ? await withEntity(entity, (handle) => require('../lib/books-paper').read(handle, entity, entryId)) : null;
     if (!paper) return refuse(req, res, 404, 'NOT_FOUND', NO_PAPER, NO_PAPER);
-    res.json(paper);
+    res.json(req.acting_for_grant ? require('../lib/books-paper').forGrantSeat(paper) : paper);
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
