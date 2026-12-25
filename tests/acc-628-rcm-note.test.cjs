@@ -79,7 +79,9 @@ async function shopOf(shopRow, setting) {
     const shown = await X.B.previewEntry(X.db, SHOP, built.ev);
     return (shown.lines || []).filter((row) => row.role === 'creditors').reduce((total, row) => total + Number(row.dr_minor || 0) - Number(row.cr_minor || 0), 0) / 100;
   };
-  return { X, bill, note, preview, moved, mark: () => X.T.lines.length, say: (word) => { said = word; } };
+  /** a bill accepted and not completed: nothing is frozen, and what is computed today no longer says reverse charge (the supplier has registered since) */
+  const unfreeze = (id) => held.set(id, require('../lib/tax-lines').invoiceFor({ lines: [goods(10000, 18)], seller: CARRIER, buyer: IN_BUYER, currency, chit_id: id }).invoice);
+  return { X, bill, note, preview, unfreeze, moved, mark: () => X.T.lines.length, say: (word) => { said = word; } };
 }
 const line = (price, rate, extra) => Object.assign({ name: 'Back', qty: 1, unit_price: price, gst_rate: rate }, extra || {});
 const owed = (sums) => Math.round(-(sums.rcm_cgst + sums.rcm_sgst + sums.rcm_igst + sums.rcm_vat) * 100) / 100;
@@ -106,6 +108,12 @@ async function india() {
   let books = await start('b-part');
   await S.note('b-part', [line(2000, 18)]);
   eq('IN part 2,000.00: supplier 8,000.00, owed 720 + 720, claim 720 + 720', [-books().creditors, -books().rcm_cgst, -books().rcm_sgst, books().input_cgst, books().input_sgst], [8000, 720, 720, 720, 720]);
+
+  books = await start('b-nofreeze');
+  S.unfreeze('b-nofreeze');
+  await S.note('b-nofreeze', [line(2000, 18)]);
+  await S.note('b-nofreeze', [line(8000, 0)]);
+  eq('IN bill with no frozen invoice, one rate: read from the books, part then the rest end every ledger at 0', [books().creditors, books().rcm_cgst, books().rcm_sgst, books().input_cgst, books().input_sgst], [0, 0, 0, 0, 0]);
 
   books = await start('b-over');
   await S.note('b-over', [line(6000, 18)]);
