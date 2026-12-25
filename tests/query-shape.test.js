@@ -123,7 +123,7 @@ const BUDGET = {
   'lib/reward-store.js': 1,    // a01d22fe: strict claims need each half to land or throw 409; REAL but small (a claim is 2 rows), left for cb-catalogue
   'lib/whatsapp-out.js': 1,    // f4f65a1b: already BATCHED, one INSERT per chunk of REFUSED_CHUNK rows
   'src/services/network.js': 1,
-  /* NET-114, row security: a giver's grants are seen and changed only under its own binding, so ending a connection binds and reads once a giver (a bind the counter sees, a read behind books-grant.openBetween).
+  /* NET-114, row security: a grant is locked and changed only under its giver's binding (the grantee may only read it), so ending a connection binds and reads once a giver; reading under the holders first could narrow this, not done.
      How many givers: 1 for a firm or a joined store; for a tree connection every business in the branch that leaves (no cap of its own). It runs only when a connection is ended. */
   'lib/books-grant-connection.js': 1,
 };
