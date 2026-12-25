@@ -22,7 +22,14 @@ const stranger = () => {
 async function post(url, body) {
   const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
   const got = await res.json().catch(() => ({}));
-  return { status: res.status, code: got.code || null, accepted: got.accepted === true, applied: got.applied === undefined ? null : got.applied, duplicate: got.duplicate === true || got.repeat === true, why: String(got.why || got.error || '').slice(0, 160) };
+  return { status: res.status, code: got.code || null, accepted: got.accepted === true, applied: got.applied === undefined ? null : got.applied, answer: got.answer || null, duplicate: got.duplicate === true || got.repeat === true, why: String(got.why || got.error || '').slice(0, 160) };
+}
+
+/** what the product's own sending code makes of the far door's real answer to the same change */
+async function senderReading(door, env) {
+  const answers = require(path.join(root, 'lib/ctp-answers'));
+  const receipt = await require(path.join(root, 'lib/ctptransport')).send(door, env);
+  return { far_answer: receipt.far_answer || null, notApplied: answers.notApplied(receipt) === true };
 }
 
 (async () => {
@@ -37,6 +44,7 @@ async function post(url, body) {
     const text = job.tag + ' trust ' + c.name;
     let env = make(text, c.seq === 'older' ? seq - 3 : seq, c);
     if (c.version) env.ctp = c.version;
+    if (c.alter === 'empty') env.event.message_text = '';
     if (c.alter === 'resealed') env.event.message_text += ' CHANGED';
     env = envelope.sign(env, c.signer === 'stranger' ? stranger() : keys.signer());
     if (c.alter === 'body') env.event.message_text += ' CHANGED';
@@ -45,7 +53,7 @@ async function post(url, body) {
     if (c.alter === 'old') env.sealed.at = '2020-01-01T00:00:00.000Z';
     const posts = c.twice === 'at-once' ? await Promise.all([post(job.door, env), post(job.door, env)]) : [await post(job.door, env)];
     if (c.twice === 'again') posts.push(await post(job.door, env));
-    out.push({ name: c.name, text, posts });
+    out.push({ name: c.name, text, posts, sender: c.stale ? await senderReading(job.door, make(text, seq, c)) : undefined });
   }
   console.log('TRUST ' + JSON.stringify(out));
   process.exit(0);

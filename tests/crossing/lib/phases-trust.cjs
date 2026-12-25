@@ -26,9 +26,11 @@ module.exports = ({ fs, path, OUT, state, save, check, answer, topo, shop, chitP
       { name: 'claims-another-shop', from: { bridge_id: c.bridge_id }, stored: 0, refused: true },
       { name: 'wrong-recipient', to: c.bridge_id, stored: 0, refused: true },
       { name: 'other-major-version', version: '2', stored: 0, refused: true, code: 'CTP_VERSION_UNSUPPORTED' },
-      { name: 'dated-2020', alter: 'old', stored: 1, status: 200 },
+      { name: 'version-1', alter: 'old', stored: 1, status: 200 },
       { name: 'body-changed-then-resealed', alter: 'resealed', stored: 1, status: 200 },
-      { name: 'stale-status', move: 'rejected', stale_seq: 1, stored: 0, stale: true }
+      { name: 'stale-status', move: 'rejected', stale_seq: 1, stored: 0, stale: true },
+      { name: 'badly-shaped', alter: 'empty', stored: 0, refused: true, code: 'CTP_EVENT_BAD' },
+      { name: 'after-a-badly-shaped-one', stored: 1, status: 200 }
     ];
     const job = { tag: tag('D2'), chit_id: id, from_entity_id: s[buyerKey].entity_id, to_bridge: s[sellerKey].bridge_id, door: topo.base(s[sellerKey].box) + '/api/ctp/deliver', seq_from: 100, cases };
     state.chits.trust = { chit: id, cases, seller: sellerKey };
@@ -60,7 +62,9 @@ module.exports = ({ fs, path, OUT, state, save, check, answer, topo, shop, chitP
       }
       const said = got.posts.map((p) => p.status + (p.code ? ' ' + p.code : '') + (p.duplicate ? ' repeat' : '') + ' ' + p.why).join(' / ');
       if (c.stale) {
-        check('F4.stale', 'a change the far side ignores is not answered as accepted', got.posts.every((p) => !p.accepted), said + ' applied=' + got.posts.map((p) => p.applied).join(','));
+        check('F4.stale', 'an older change is taken in but not used, and the answer says "older"', got.posts.every((p) => p.accepted && p.applied === false && p.answer === 'older'), said + ' answer=' + got.posts.map((p) => p.answer + ' applied=' + p.applied).join(','));
+        /* the sender's own reading of that real answer; the row's words are held offline by tests/ctp-answers.test.cjs */
+        check('F4.sender', 'the sending code reads the answer as not applied', !!got.sender && got.sender.notApplied === true, got.sender || 'no sender reading');
         continue;
       }
       const right = c.refused ? got.posts.every((p) => !p.accepted && p.status >= 400 && p.status < 500 && (!c.code || p.code === c.code)) : got.posts.every((p) => p.status === c.status && p.accepted);

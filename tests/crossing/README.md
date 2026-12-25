@@ -4,14 +4,14 @@ The 25 Oct 2026 hand walk (`docs/walks/WALK-2026-10-25-IN-AU.md`: R1–R30 IN↔
 Two sides: **headless** (this folder, Node, no browser) and **browser** (web repo `e2e/tests/crossing.spec.js`, Playwright). Both read ONE file: `topology.json`.
 
 ## Where it runs
-On a laptop that holds the SIT ssh key (`~/.ssh/sit_oracle`, user `ubuntu`) and can reach the four SIT hosts (all `staging.*.sslip.io`). Nothing runs on CI (it needs the VMs).
+On a laptop that holds the SIT ssh key (`~/.ssh/sit_oracle`, user `ubuntu`) and can reach the SIT hosts named in `PM/SIT-SERVERS.json` (the docs repo). Nothing runs on CI (it needs the VMs).
 It is listed in `toolset/packs.json` as area `crossing` (white = the offline self-test and the unit tests that already cover pieces; black = the headless runner and the Playwright spec, both `live`, so
 `/pack crossing` lists them and runs only the offline part unless `--live`).
 
 ## What it does
 1. Reads the **tester code at run time** over ssh (`sudo docker exec <project>-api-1 sh -c 'printf "%s\n%s" "$TESTER_CODE" "$TESTER_CODE_TZ"'`), expands `{yymmdd}` / `{yyyymmdd}` in `TESTER_CODE_TZ`
    (default **Asia/Kolkata** — what the api does in `lib/dev-otp.js testerCodesNow`, not UTC) and keeps it in memory. It is never written, logged, printed, or put in a URL; errors are redacted.
-2. Signs each shop in through the app's own door (`POST /api/signin/ask` then `/verify`, `mode: login`). **Hard guard**: it refuses any host that does not start with `staging.` or is not an installation in `topology.json`, before any request.
+2. Signs each shop in through the app's own door (`POST /api/signin/ask` then `/verify`, `mode: login`). **Hard guard**: it refuses any host that is not a `sit-*` box of the servers file (never the UAT one), before any request.
 3. Drives the screen's own routes (supplier add/search/catalogue, `/api/chits/send`, `/amend`, `/proposals` + `/counter` `/accept` `/reject`, status, messages, disputes, void, attachments).
 4. Verifies **both sides in the database**: read-only `psql` over ssh (`PGOPTIONS default_transaction_read_only=on`, one `SELECT`/`WITH` only, enforced in code): `chit_header` copies (`business_json.currency / deal_type / jurisdiction`,
    `summary_json.money`, md5 of the invoice and of the header money), `chit_status`, `chit_proposal` rounds, `ctp_event_out`, `chit_messages`, `chit_disputes`, `cb_attachment`, `entity_profile`, `supplier_list`.
@@ -58,7 +58,7 @@ Browser: see web `e2e/README.md` "Crossing" (`CB_CROSSING=1 CB_API_DIR=<this che
 | G4 | AUD buyer ↔ DKK exporter: search, catalogue, quotation + jurisdiction, pro-forma crosses, accept identical | yes | G4b search, G4c catalogue/cart |
 
 ## Add an installation (or a shop, or another pair)
-1. `topology.json` → `installations`: key, `host` (must start `staging.`), `ip`, compose `project`. Add `"db_key"` only if the installation's key in the database differs from the file key (the search `where=` and `jurisdiction.*_installation` use the database key).
+1. `topology.json` → `installations`: key (host, ip and compose project come from the servers file, `PM/SIT-SERVERS.json`). Add `"db_key"` only if the installation's key in the database differs from the file key (the search `where=` and `jurisdiction.*_installation` use the database key).
 2. `shops`: `user_id`, `bridge_id`, `currency`, `installation`, `exporter`, optional `fixture.item_match` (a regex for the catalogue item to order).
 3. `pairs`: `{ buyer, seller }` shop keys; `bindings`: which pair each scenario id drives. Re-pointing `R16` at another pair is a one-line change; nothing else names a host.
 4. `node tests/crossing/run.cjs --multi --dry-run` shows the plan; `node tests/ctp-crossing-pack.test.cjs` proves the file still validates.

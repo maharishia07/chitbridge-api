@@ -296,7 +296,7 @@ const PHASES = {
     }
   },
 
-  /** F1: a file the sender's own door takes (its name is two spaces) and the far door refuses as badly shaped, then an ordinary message behind it */
+  /** F1: a file whose name is two spaces is refused at the sender's own door, so it never queues; an ordinary message after it arrives. The badly shaped event itself is a trust case (badly-shaped) */
   async hold([buyerKey = 'customer', sellerKey = 'sydney']) {
     const seller = await shop(sellerKey);
     const buyer = await shop(buyerKey);
@@ -304,7 +304,7 @@ const PHASES = {
     const id = o.sent.body.chit_id;
     await arrives(seller, chitPath(id), 'F1 blank name');
     const up = await buyer.post('/api/attachments', { chit_id: id, name: '  ', mime: 'text/plain', data_base64: Buffer.from('F1 ' + state.run).toString('base64') });
-    if (!check('F1.upload', 'the sender\'s own door takes the file', up.ok, { http: up.status, code: up.body.code, ctp: up.body.ctp })) return;
+    check('F1.door', 'the sender\'s own door refuses a name of blanks', up.status === 400, { http: up.status, code: up.body.code });
     await sleep(5000);
     const after = 'F1AFTER-' + Date.now().toString(36);
     const said = await buyer.post(chitPath(id, '/messages'), { message_text: after, thread_type: 'external' });
