@@ -3,9 +3,19 @@
  * tests/crossing/lib/phases-trust.cjs — phases of proof.cjs: forged, altered and repeated envelopes (trust-job, trust-check).
  * proof.cjs passes its own helpers in; nothing here keeps state of its own.
  */
+/** what a case expects of its answers, written with the case before any run → [in words, met?] */
+function verdict(c, posts) {
+  if (c.answers) return ['answers ' + c.answers.join(' then '), c.answers.every((word, i) => posts[i] && posts[i].answer === word)];
+  if (c.sameWords) return ['the same words for both, and found nothing', posts.length === 2 && posts[0].found === false && posts[1].found === false && posts[0].why === posts[1].why];
+  if (c.lastRefused) return ['the second sending refused ' + c.code, posts.length === 2 && !posts[1].accepted && posts[1].code === c.code];
+  if (!c.refused) return ['accepted', posts.every((p) => p.status === c.status && p.accepted)];
+  const statusRight = (p) => (c.status ? p.status === c.status : p.status >= 400 && p.status < 500);
+  return ['refused' + (c.code ? ' ' + c.code : ''), posts.every((p) => !p.accepted && statusRight(p) && (!c.code || p.code === c.code))];
+}
+
 module.exports = ({ fs, path, OUT, state, save, check, answer, topo, shop, chitPath, arrives, tag, order, sleep }) => ({
   /** prints the job for lib/trust-inside.cjs, run inside sit-in's api container (the sender) against sit-au's door */
-  async 'trust-job'([buyerKey = 'chennai', sellerKey = 'sydney', other = 'customer']) {
+  async 'trust-job'([buyerKey = 'chennai', sellerKey = 'sydney', other = 'customer', receiver = 'same']) {
     await shop(buyerKey);
     const c = await shop(other);
     const s = state.shops;
@@ -33,7 +43,7 @@ module.exports = ({ fs, path, OUT, state, save, check, answer, topo, shop, chitP
       { name: 'after-a-badly-shaped-one', stored: 1, status: 200 }
     ];
     const job = { tag: tag('D2'), chit_id: id, from_entity_id: s[buyerKey].entity_id, to_bridge: s[sellerKey].bridge_id, door: topo.base(s[sellerKey].box) + '/api/ctp/deliver', seq_from: 100, cases };
-    state.chits.trust = { chit: id, cases, seller: sellerKey };
+    state.chits.trust = { chit: id, cases, seller: sellerKey, oldReceiver: receiver === 'old' };
     save();
     fs.writeFileSync(path.join(OUT, 'trust-job.b64'), Buffer.from(JSON.stringify(job)).toString('base64'));
   },
@@ -61,14 +71,22 @@ module.exports = ({ fs, path, OUT, state, save, check, answer, topo, shop, chitP
         continue;
       }
       const said = got.posts.map((p) => p.status + (p.code ? ' ' + p.code : '') + (p.duplicate ? ' repeat' : '') + ' ' + p.why).join(' / ');
+      if (c.stale && state.chits.trust.oldReceiver) {
+        /* a new sender and a receiver from before the answer set: it says only "accepted", and the sender must read that as taken, never as not applied */
+        check('F4.old-receiver', 'the older change is accepted and the answer carries no `answer` word', got.posts.every((p) => p.accepted && !p.answer), said);
+        check('F4.old-receiver.sender', 'the sending code reads it as taken', !!got.sender && got.sender.notApplied === false && !got.sender.far_answer, got.sender || 'no sender reading');
+        continue;
+      }
       if (c.stale) {
         check('F4.stale', 'an older change is taken in but not used, and the answer says "older"', got.posts.every((p) => p.accepted && p.applied === false && p.answer === 'older'), said + ' answer=' + got.posts.map((p) => p.answer + ' applied=' + p.applied).join(','));
         /* the sender's own reading of that real answer; the row's words are held offline by tests/ctp-answers.test.cjs */
         check('F4.sender', 'the sending code reads the answer as not applied', !!got.sender && got.sender.notApplied === true, got.sender || 'no sender reading');
         continue;
       }
-      const right = c.refused ? got.posts.every((p) => !p.accepted && p.status >= 400 && p.status < 500 && (!c.code || p.code === c.code)) : got.posts.every((p) => p.status === c.status && p.accepted);
-      check('D2.' + c.name, c.refused ? 'refused' + (c.code ? ' ' + c.code : '') : 'accepted', right, said);
+      const label = 'D2.' + (c.row ? 'row' + c.row + '.' : '') + c.name;
+      const [want, right] = verdict(c, got.posts);
+      check(label, want, right, said);
+      if (c.stored === undefined) continue;
       const stored = msgs.filter((m) => String(m.message_text).startsWith(got.text)).length;
       check('D2.' + c.name + '.rows', c.stored + ' message(s) on the receiver', stored === c.stored, 'found ' + stored + ' of ' + msgs.length);
     }

@@ -19,7 +19,7 @@ const AU = (flags) => ({ country: 'AU', currency_code: 'AUD', gstn: '12345679016
 /* every function of lib/books*.js that puts tax on an event (or reads it), and what it does about a shop that is not registered or never said */
 const DOORS = {
   'books-period.js:assetPrice': 'asks (through addAsset)', 'books-period.js:addAsset': 'asks',
-  'books-manual.js:expenseFromBill': 'OPEN ACC-593 case 3: the typed expense and supplier bill',
+  'books-manual.js:expenseFromBill': 'asks (BUILD.expense: the typed expense and the supplier bill)',
   'books-hooks-use.js:expenseEvent': 'OPEN ACC-593 case 5: an own-use received expense carries input_tax, which is not read before posting',
   'books-hooks-use.js:assetEvent': 'asks (withBuyerCredit) · OPEN ACC-593 case 6: the register cost is taken before tax',
   'books-hooks-use.js:resaleEvent': 'asks (withBuyerCredit)',
@@ -38,7 +38,8 @@ const NOT_AN_EVENT = ['gstBalances', 'setOffOf', 'minorMap', 'namedPayments', 'g
 /* doors that name no tax key, found by their own words. Reversal, move-in and opening balances copy figures already in a book: exempt */
 const BY_WORDS = [
   ['books-action.js', 'journalEvent', 'OPEN ACC-593 case 2: the accountant\'s journal on a tax account'],
-  ['books-manual.js', 'noCreditOf(x), taxed', 'OPEN ACC-593 case 4: the debit note does not ask']
+  ['books-manual.js', 'noteCreditOf(x, held', 'the debit note takes back what was claimed on its bill'],
+  ['books-manual.js', 'billTax.noCreditOf(x, event)', 'the typed expense asks']
 ];
 const KEY = /(^|[\s{,.(])(input_tax|fee_input_tax|output_tax|by_rate|rcm)\s*(:|=(?![=>]))/;
 const sourceOf = (name) => fs.readFileSync(path.join(__dirname, '..', 'lib', name), 'utf8');
