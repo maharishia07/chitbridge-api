@@ -22,7 +22,7 @@
  */
 (function () {
   if (typeof CBSTR === 'undefined') return;
-  var hi = CBSTR.hi || (CBSTR.hi = {});
+  var hindi = CBSTR.hi || (CBSTR.hi = {});
   var pack = {
     '↑ accessible / leveling': '↑ सुलभ / समतल',
     '↑ Your plan · what it entitles you to': '↑ आपका प्लान · इससे क्या मिलता है',
@@ -513,7 +513,7 @@
     'This shop': 'यह दुकान',
     'Not signed in yet': 'अभी साइन इन नहीं किया'
   };
-  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) hi[k] = pack[k];
+  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) hindi[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
   } catch (_) {}
@@ -522,7 +522,7 @@
 /** Batch 2 — the remaining keys, so Hindi matches the shared key set exactly. */
 (function () {
   if (typeof CBSTR === 'undefined') return;
-  var hi = CBSTR.hi || (CBSTR.hi = {});
+  var hindi = CBSTR.hi || (CBSTR.hi = {});
   var pack = {
     'Off — received chits wait in the pool': 'बंद — प्राप्त चिट पूल में प्रतीक्षा करती हैं',
     'Offer': 'ऑफ़र',
@@ -932,7 +932,7 @@
     'Info': 'जानकारी',
     'More': 'और'
   };
-  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) hi[k] = pack[k];
+  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) hindi[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
   } catch (_) {}
@@ -1103,7 +1103,7 @@
     'Closed — prepared, not lodged': 'बंद — तैयार, दाखिल नहीं किया गया',
     'overdue': 'अतिदेय',
     'Overdue': 'अतिदेय',
-    'Return overdue': 'रिटर्न की समय-सीमा निकल गई',
+    'Return late': 'रिटर्न की समय-सीमा निकल गई',
     'Closed on {day} by {name}': '{day} को {name} ने बंद किया',
     'Closed on {day}': '{day} को बंद किया',
     'Returns lodged outside ChitBridge, as you said': 'रिटर्न ChitBridge के बाहर दाखिल किए गए, जैसा आपने बताया',
