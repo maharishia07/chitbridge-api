@@ -20,8 +20,9 @@ const AU = (flags) => ({ country: 'AU', currency_code: 'AUD', gstn: '12345679016
 const DOORS = {
   'books-period.js:assetPrice': 'asks (through addAsset)', 'books-period.js:addAsset': 'asks',
   'books-manual.js:expenseFromBill': 'asks (BUILD.expense: the typed expense and the supplier bill)',
-  'books-hooks-use.js:expenseEvent': 'OPEN ACC-593 case 5: an own-use received expense carries input_tax, which is not read before posting',
-  'books-hooks-use.js:assetEvent': 'asks (withBuyerCredit) · OPEN ACC-593 case 6: the register cost is taken before tax',
+  'books-hooks-use.js:assetTaxedCost':'exempt: reads the rows for the register cost, puts no tax on an event',
+  'books-hooks-use.js:expenseEvent': 'asks (withBuyerCredit reads input_tax too)',
+  'books-hooks-use.js:assetEvent': 'asks (withBuyerCredit), and the register takes the ledger\'s cost',
   'books-hooks-use.js:resaleEvent': 'asks (withBuyerCredit)',
   'books-hooks.js:withRcm': 'asks (withBuyerCredit)', 'books-hooks.js:receiptPostEvent': 'asks (withBuyerCredit)', 'books-hooks.js:expenseVerdict': 'asks (withBuyerCredit)',
   'books-hooks.js:supplierNoteVerdict': 'asks (withBuyerCredit)', 'books-hooks.js:boughtCounterBillVerdict': 'asks (withBuyerCredit)',
@@ -37,7 +38,7 @@ const DOORS = {
 const NOT_AN_EVENT = ['gstBalances', 'setOffOf', 'minorMap', 'namedPayments', 'gstStillOwed', 'closeCarryOf', 'storedPayment', 'gstPay'];
 /* doors that name no tax key, found by their own words. Reversal, move-in and opening balances copy figures already in a book: exempt */
 const BY_WORDS = [
-  ['books-action.js', 'journalEvent', 'OPEN ACC-593 case 2: the accountant\'s journal on a tax account'],
+  ['books-action.js', 'checkedEvent(store, books, journalEvent(','the accountant\'s journal asks before a tax account'],
   ['books-manual.js', 'noteCreditOf(x, held', 'the debit note takes back what was claimed on its bill'],
   ['books-manual.js', 'billTax.noCreditOf(x, event)', 'the typed expense asks']
 ];
