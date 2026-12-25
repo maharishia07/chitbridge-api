@@ -686,6 +686,14 @@
       "status": 422,
       "basis": "live from sit-in 2026-11-06"
     },
+    "GET /api/books/risk": {
+      "file": "books.js",
+      "trips": 9,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "basis": "new route, read live on sit-x5 2026-12-25 with the trip count switched on (made-up shop of 155 bills, api b9a72e3a0, 3 calls: 9 cold, 8 steady); statements not read"
+    },
     "GET /api/books/status": {
       "file": "books.js",
       "trips": 1,
