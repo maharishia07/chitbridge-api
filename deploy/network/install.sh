@@ -126,5 +126,8 @@ SYNC_EVERY=1; MEM_KB=$(awk '/^MemTotal:/{print $2}' "${MEMINFO:-/proc/meminfo}" 
 SYNC_SPEC="*/$SYNC_EVERY * * * *"; [ "$SYNC_EVERY" = 1 ] && SYNC_SPEC="* * * * *"
 say "cron: network-sync every $SYNC_EVERY min"
 LINE="$SYNC_SPEC cd $SIT && $DC exec -T api node tools/network-sync.cjs >> $NET/sync.log 2>&1"
-( crontab -l 2>/dev/null | grep -v 'network-sync.cjs' || true; echo "$LINE" ) | crontab -
+# PLT-115: the return path's retry. A change to the other side that failed once stays queued until this runs; flock keeps one run at a time.
+say "cron: ctp-return every minute"
+RETRY_LINE="* * * * * flock -n /tmp/ctp-return.lock timeout 120 sh -c 'cd $SIT && $DC exec -T api node tools/ctp-return.cjs' >> $NET/ctp-return.log 2>&1"
+( crontab -l 2>/dev/null | grep -v -e 'network-sync\.cjs' -e 'ctp-return\.cjs' || true; echo "$LINE"; echo "$RETRY_LINE" ) | crontab -
 echo "SPIN_RESULT {\"installation_key\":\"$SPIN_KEY\",\"role\":\"$SPIN_ROLE\",\"root_handle\":\"$SPIN_HANDLE\",\"root_uuid\":\"$UUID\",\"root_bridge_id\":\"$BRIDGE\",\"host\":\"$SPIN_HOST\"}"
