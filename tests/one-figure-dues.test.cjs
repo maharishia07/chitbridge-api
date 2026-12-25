@@ -50,6 +50,12 @@ const call = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.
     ok('a control account 10.00 above its party items: Home follows the ledger (the books\' truth) ...', moved.to_collect_minor === 551000, JSON.stringify(moved));
     ok('... and the dues page still totals its party list; the 10.00 is the difference controlOf shows', (await call(port, '/api/books/dues?side=customer')).aged_totals.customer.balance_minor === 550000);
     X.T.balances.delete('tamper');
+    // 2b: the sheet fold by hand. HAND: none -> 0; two debtors' entries 1000 + 250 = 1250; one entry whose amount is missing -> refused, never 1000
+    const fold = (assets) => require('../lib/books-dues-rows').standingOnSheet({ assets: [{ accounts: assets }], liabilities: [] }, { debtors: [], creditors: [] }, 'INR').to_collect_minor;
+    const owes = (amount) => ({ role: 'debtors', amount_minor: amount });
+    let refused = '';
+    try { fold([owes(1000), owes(undefined)]); } catch (error) { refused = error.code; }
+    ok('the sheet fold: nothing owed is 0, two entries add to 1250, a missing amount is refused', fold([]) === 0 && fold([owes(1000), owes(250)]) === 1250 && refused === 'MONEY_AMOUNT_INVALID', [fold([]), refused].join());
     // 3: the counter's balance = the engine's per-party outstanding
     const row = (party, side, kind, ref, against, amount) => ({ item_id: ref + amount, party_id: party, side, ref_kind: kind, ref, against_ref: against, amount_minor: amount, currency: 'INR', doc_date: '2026-10-01', due_date: kind === 'bill' ? '2026-10-31' : null, created_at: '2026-10-01T06:00:00Z' });
     const stored = [row(RAVI, 'receivable', 'bill', 'B1', 'B1', 100000), row(RAVI, 'receivable', 'advance', 'R2', 'R2', -20000), row(RAVI, 'receivable', 'bill', 'B2', 'B2', 5000), row(ANAND, 'payable', 'bill', 'P1', 'P1', -70000)];
