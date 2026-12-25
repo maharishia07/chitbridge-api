@@ -83,6 +83,15 @@ const actor = (level) => ({ identity: { identity_id: 'a1', identity_type: 'actor
   out = await Attach.put(actor('editor'), SHOP, body(PDF, { name: 'bill.pdf' }));
   check('an edit seat attaches a PDF', out.ok && out.ok.mime === 'application/pdf', out);
 
+  console.log('-- the same file twice on one entry --');
+  storage.listForEntries = async () => [{ id: 'f1', name: 'receipt.png', mime: 'image/png', size: PNG.length, entry_id: ENTRY, sha256: sha }];
+  const before = stored.length;
+  out = await Attach.put(owner(), SHOP, body(PNG, { name: 'again.png' }));
+  check('the same bytes again on the same entry: the one already there is answered, nothing stored', out.ok && out.ok.already === true && out.ok.id === 'f1' && out.ok.name === 'receipt.png' && stored.length === before, out);
+  out = await Attach.put(owner(), SHOP, body(JPG, { name: 'other.jpg' }));
+  check('other bytes on that entry are stored', out.ok && !out.ok.already && stored.length === before + 1, out);
+  storage.listForEntries = async () => [];
+
   console.log('-- add-only --');
   storage.meta = async (id) => (id === '33333333-3333-4333-8333-333333333333' ? { id, entry_id: ENTRY } : { id, entry_id: null, chit_id: 'c' });
   let refused = await Attach.guardChange(SHOP, '33333333-3333-4333-8333-333333333333');
