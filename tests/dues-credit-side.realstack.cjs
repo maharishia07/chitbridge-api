@@ -74,6 +74,14 @@ const DAY = shopDayAt(-1, 'Australia/Sydney');
     expect(tile.ahead_minor === 900, 'paid ahead beside the tile is ' + tile.ahead_minor + ', X paid 9.00 more than the bill');
     expect(of(sheet.assets, 'debtors') === tile.minor && of(sheet.liabilities, 'customer_advance') === tile.ahead_minor, 'the sheet says ' + of(sheet.assets, 'debtors') + ' owed and ' + of(sheet.liabilities, 'customer_advance') + ' deposits');
   });
+  await kase('CS-4b', 'ACC-577, an entry dated next week: F pays 5.00 ahead today and is billed 5.00 dated next week; today F is paid ahead and owes nothing', async () => {
+    const f = await customer('Ahead F');
+    ok(await j('/api/books/payments', { method: 'POST', token: shop.token, body: { party_id: f, direction: 'in', amount_minor: 500, currency: 'AUD', mode: 'cash', allocate: 'oldest_first', received_at: DAY, client_ref: RUN + '-f', acknowledge: ACK } }), 'F pays 5.00 ahead');
+    const posted = await Books.postEntry(null, shop.entity, { type: 'sale_bill', date: shopDayAt(7, 'Australia/Sydney'), currency: 'AUD', party: f, source_chit_id: chitId(), by_rate: [{ rate: 0, taxable: 5 }], paid: {}, round_off: 0, source_ref: 'future:' + RUN });
+    expect(posted && !posted.refused && !posted.error, 'the dated-ahead sale was not posted: ' + JSON.stringify(posted).slice(0, 200));
+    const tile = (await j('/api/books/overview?period=ytd', { token: shop.token })).b.to_collect;
+    expect(tile.minor === 23100 && tile.ahead_minor === 1400, 'today: To collect ' + tile.minor + ' and paid ahead ' + tile.ahead_minor + ', the hand figures are 23100 and 900 + 500');
+  });
   /* a second fresh shop: a credit of exactly 0 and a party on BOTH lists (hand figures, A$ minor units): Z a sale of 11.00 paid in full 11.00 = 0, no row; B a sale of 11.00 to it and a purchase of 20.00 from the SAME party = net -900 */
   const two = await freshShop(RUN + 'c2', 'Dues credit side two', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false } });
   ok(await j('/api/books/enable', { method: 'POST', token: two.token }), 'books on (two)');
