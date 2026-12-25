@@ -83,6 +83,15 @@ const actor = (level) => ({ identity: { identity_id: 'a1', identity_type: 'actor
   out = await Attach.put(actor('editor'), SHOP, body(PDF, { name: 'bill.pdf' }));
   check('an edit seat attaches a PDF', out.ok && out.ok.mime === 'application/pdf', out);
 
+  console.log('-- the same file twice on one entry --');
+  storage.listForEntries = async () => [{ id: 'f1', name: 'receipt.png', mime: 'image/png', size: PNG.length, entry_id: ENTRY, sha256: sha }];
+  const before = stored.length;
+  out = await Attach.put(owner(), SHOP, body(PNG, { name: 'again.png' }));
+  check('the same bytes again on the same entry: the one already there is answered, nothing stored', out.ok && out.ok.already === true && out.ok.id === 'f1' && out.ok.name === 'receipt.png' && stored.length === before, out);
+  out = await Attach.put(owner(), SHOP, body(JPG, { name: 'other.jpg' }));
+  check('other bytes on that entry are stored', out.ok && !out.ok.already && stored.length === before + 1, out);
+  storage.listForEntries = async () => [];
+
   console.log('-- add-only --');
   storage.meta = async (id) => (id === '33333333-3333-4333-8333-333333333333' ? { id, entry_id: ENTRY } : { id, entry_id: null, chit_id: 'c' });
   let refused = await Attach.guardChange(SHOP, '33333333-3333-4333-8333-333333333333');
@@ -108,6 +117,10 @@ const actor = (level) => ({ identity: { identity_id: 'a1', identity_type: 'actor
   const quiet = [{ item: { entry_id: ENTRY }, chit_id: null }];
   await Evidence.attach(handle, quiet, { flag: false });
   check('a genuinely different receipt (another hash) is silent', quiet[0].item.evidence.count === 1 && !quiet[0].item.evidence.duplicate);
+  handle.query = async (sql) => ({ rows: /books_change_log/.test(sql) ? [{ new: JSON.stringify({ file_id: 'f9', by_name: 'Meera', by_firm: 'Harbour Accounts' }) }] : [] });
+  const stamped = [{ item: { entry_id: ENTRY }, chit_id: null }];
+  await Evidence.attach(handle, stamped, { flag: false });
+  check('a file a firm added says who and which firm', JSON.stringify(stamped[0].item.evidence.files[0].added_by) === JSON.stringify({ name: 'Meera', firm: 'Harbour Accounts' }), stamped[0].item.evidence.files[0]);
 
   const seen = [];
   const spy = { query: async (sql) => { seen.push(sql); return { rows: [{ total: 0, nodoc: 0, none: 0 }] }; } };
