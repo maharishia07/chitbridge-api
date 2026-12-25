@@ -81,7 +81,9 @@ const WHO_READS_TAX_RULES = {
   'routes/definitions.js': 'the shelf of rates itself and the takeover, which refuses a rate not yet in force',
   'lib/slab-cites.js': 'counts citers; takeover rewrite is CAT-362',
   'routes/till.js': 'offers and the till rate door',
-  'routes/testing.js': 'seeds'
+  'routes/testing.js': 'seeds',
+  'lib/books-store.js': 'a books check that counts 0% rates saved without a kind; no rate is put on a document',
+  'lib/definitions-guards.js': 'the save check of a rate’s own words; no rate is put on a document'
 };
 /* guard: every shelf read says the day it judges rates on; these doors have no document date of their own, so today is their document's day */
 const NO_DOCUMENT_DAY = {
