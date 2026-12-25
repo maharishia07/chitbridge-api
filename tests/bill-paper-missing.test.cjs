@@ -9,7 +9,7 @@ const { paperOf, missingOf, PARTICULARS } = require('../lib/bill-paper');
 const { judge } = require('../lib/books-paper');
 
 const TRN = '100000000000003';
-const invoiceOf = (total, tax, seller, buyer) => ({ SellerDtls: seller, BuyerDtls: buyer, ItemList: [{ GstRt: tax ? 10 : 0, PrdDesc: 'x' }], ValDtls: { AssVal: total - tax, TaxVal: tax, TotInvVal: total } });
+const invoiceOf = (total, tax, seller, buyer) => ({ DocDtls: { No: 'T-1' }, SellerDtls: seller, BuyerDtls: buyer, ItemList: [{ GstRt: tax ? 10 : 0, PrdDesc: 'x' }], ValDtls: { AssVal: total - tax, TaxVal: tax, TotInvVal: total } });
 const missing = (who, what) => ({ who, what });
 let failed = 0;
 const say = (name, run) => { try { run(); console.log('ok  ' + name); } catch (failure) { failed++; console.log('FAIL ' + name + ': ' + failure.message); } };
@@ -32,6 +32,18 @@ say('AE 10,500.00 to a registered buyer without an address: the buyer address is
   const got = asked('AE', 'AED', invoiceOf(10500, 500, { LglNm: 'S', Gstin: TRN, Addr1: 'a' }, { LglNm: 'B', Gstin: TRN }));
   assert.deepStrictEqual(got.missing, [missing('buyer', 'address')]);
   assert.strictEqual(got.title, 'Invoice');
+});
+say('AE full without a number is not a Tax Invoice (ER Art. 59(1)(d)); the simplified one may be; a typed number is enough', () => {
+  const full = invoiceOf(10500, 500, { LglNm: 'S', Gstin: TRN, Addr1: 'a' }, { LglNm: 'B', Gstin: TRN, Addr1: 'b' });
+  full.DocDtls.No = null;
+  const got = asked('AE', 'AED', full);
+  assert.deepStrictEqual(got.missing, [missing('seller', 'number')]);
+  assert.strictEqual(got.title, 'Invoice');
+  full.DocDtls.No = 'INV-77';
+  assert.strictEqual(asked('AE', 'AED', full).title, 'Tax Invoice');
+  const simple = invoiceOf(1050, 50, { LglNm: 'S', Gstin: TRN, Addr1: 'a' }, { LglNm: 'B' });
+  simple.DocDtls.No = null;
+  assert.deepStrictEqual(asked('AE', 'AED', simple).missing, []);
 });
 say('AU 110.00 without any address: Tax invoice, nothing missing', () => {
   const got = asked('AU', 'AUD', invoiceOf(110, 10, { LglNm: 'S', Gstin: '51824753556' }, { LglNm: 'B' }));
