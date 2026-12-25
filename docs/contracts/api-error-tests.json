@@ -428,6 +428,12 @@
   422,
   500
  ],
+ "GET /api/books/entries/:id/paper": [
+  401,
+  403,
+  404,
+  500
+ ],
  "GET /api/books/events": [
   401,
   403,
@@ -1396,6 +1402,20 @@
  "GET /api/people/pay-items": [
   401,
   403,
+  500
+ ],
+ "GET /api/people/payroll/calendar": [
+  401,
+  403,
+  409,
+  422,
+  500
+ ],
+ "GET /api/people/payroll/ytd": [
+  400,
+  401,
+  403,
+  409,
   500
  ],
  "GET /api/pricing/kinds": [
@@ -3806,20 +3826,6 @@
   404,
   409,
   422,
-  500
- ],
- "GET /api/people/payroll/calendar": [
-  401,
-  403,
-  409,
-  422,
-  500
- ],
- "GET /api/people/payroll/ytd": [
-  400,
-  401,
-  403,
-  409,
   500
  ],
  "POST /api/pricing/price": [

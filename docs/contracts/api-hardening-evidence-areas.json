@@ -1721,7 +1721,8 @@
   },
   "POST /api/books/events": {
    "output_allowlist": true,
-   "junk_fuzz": true
+   "junk_fuzz": true,
+   "output_allowlist_basis": "recordings"
   },
   "POST /api/books/events/batch": {
    "output_allowlist": true,
@@ -1840,7 +1841,8 @@
   },
   "POST /api/books/preview": {
    "output_allowlist": true,
-   "junk_fuzz": true
+   "junk_fuzz": true,
+   "output_allowlist_basis": "recordings"
   },
   "POST /api/books/recurring": {
    "output_allowlist": true,
@@ -3156,11 +3158,16 @@
   },
   "POST /api/books/bank/statement-files/:id/count": {
    "output_allowlist": true,
-   "foreign_id_404": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "POST /api/books/tax-invoice/confirm": {
    "output_allowlist": true
+  },
+  "GET /api/books/entries/:id/paper": {
+   "output_allowlist": true,
+   "output_allowlist_basis": "recordings",
+   "foreign_id_404": true
   }
  },
  "junk_fuzz": {

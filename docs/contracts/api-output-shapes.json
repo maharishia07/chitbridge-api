@@ -3518,10 +3518,10 @@
                   ]
                 },
                 "starts_on": {
-                 "type": [
-                  "string",
-                  "null"
-                 ]
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "additionalProperties": false,
@@ -3635,10 +3635,10 @@
                   "type": "number"
                 },
                 "open_lines": {
-                 "type": [
-                  "integer",
-                  "null"
-                 ]
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "closing_minor": {}
               },
@@ -5199,6 +5199,76 @@
       "open": [],
       "example": {
         "url": "/api/books/dues"
+      }
+    },
+    "GET /api/books/entries/:id/paper": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "kept",
+          "reversed_on"
+        ],
+        "properties": {
+          "kept": {
+            "type": "boolean"
+          },
+          "reversed_on": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "invoice": {
+            "type": "object"
+          },
+          "entry_no": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "total_minor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [
+        {
+          "path": "invoice",
+          "reason": "the stored document passed through (the engine business_json.invoice shape; DocDtls.No is null where no number was given)"
+        }
+      ],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/entries/22222222-2222-4222-8222-222222222222/paper"
       }
     },
     "GET /api/books/events": {
@@ -41511,6 +41581,25 @@
               "string",
               "null"
             ]
+          },
+          "paper": {
+            "type": "object",
+            "required": [
+              "title",
+              "missing",
+              "kept"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "missing": {},
+              "kept": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           }
         },
         "additionalProperties": false
@@ -42003,6 +42092,30 @@
               "string",
               "null"
             ]
+          },
+          "paper": {
+            "type": "object",
+            "required": [
+              "title",
+              "missing",
+              "kept"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "missing": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "kept": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           }
         },
         "additionalProperties": false
@@ -56722,242 +56835,242 @@
       }
     },
     "GET /api/people/payroll/calendar": {
- "status": "200",
- "schema": {
-  "type": "object",
-  "required": [
-   "available",
-   "from",
-   "to",
-   "today",
-   "pay_days",
-   "due",
-   "flags"
-  ],
-  "properties": {
-   "available": {
-    "type": "boolean"
-   },
-   "from": {
-    "type": "string"
-   },
-   "to": {
-    "type": "string"
-   },
-   "today": {
-    "type": [
-     "string",
-     "null"
-    ]
-   },
-   "pay_days": {
-    "type": "array",
-    "items": {
-     "type": "object",
-     "required": [
-      "date",
-      "periods",
-      "lines",
-      "totals"
-     ],
-     "properties": {
-      "date": {
-       "type": "string"
-      },
-      "periods": {
-       "type": "array",
-       "items": {
+      "status": "200",
+      "schema": {
         "type": "object",
         "required": [
-         "from",
-         "to"
+          "available",
+          "from",
+          "to",
+          "today",
+          "pay_days",
+          "due",
+          "flags"
         ],
         "properties": {
-         "from": {
-          "type": "string"
-         },
-         "to": {
-          "type": "string"
-         }
-        },
-        "additionalProperties": false
-       }
-      },
-      "lines": {
-       "type": "array",
-       "items": {
-        "type": "object",
-        "required": [
-         "employee_id",
-         "name",
-         "currency",
-         "lines",
-         "gross_minor",
-         "withheld_minor",
-         "super_minor",
-         "net_minor",
-         "period_from",
-         "period_to"
-        ],
-        "properties": {
-         "employee_id": {
-          "type": [
-           "string",
-           "null"
-          ]
-         },
-         "name": {
-          "type": [
-           "string",
-           "null"
-          ]
-         },
-         "currency": {
-          "type": "string"
-         },
-         "lines": {
-          "type": "integer"
-         },
-         "gross_minor": {
-          "type": "integer"
-         },
-         "withheld_minor": {
-          "type": "integer"
-         },
-         "super_minor": {
-          "type": "integer"
-         },
-         "net_minor": {
-          "type": "integer"
-         },
-         "period_from": {
-          "type": "string"
-         },
-         "period_to": {
-          "type": "string"
-         }
-        },
-        "additionalProperties": false
-       }
-      },
-      "totals": {
-       "type": "object",
-       "required": [
-        "by_currency"
-       ],
-       "properties": {
-        "by_currency": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "required": [
-           "currency",
-           "n",
-           "gross_minor",
-           "withheld_minor",
-           "super_minor",
-           "net_minor"
-          ],
-          "properties": {
-           "currency": {
-            "type": "string"
-           },
-           "n": {
-            "type": "integer"
-           },
-           "gross_minor": {
-            "type": "integer"
-           },
-           "withheld_minor": {
-            "type": "integer"
-           },
-           "super_minor": {
-            "type": "integer"
-           },
-           "net_minor": {
-            "type": "integer"
-           }
+          "available": {
+            "type": "boolean"
           },
-          "additionalProperties": false
-         }
-        }
-       },
-       "additionalProperties": false
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "today": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pay_days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "periods",
+                "lines",
+                "totals"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "periods": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "from",
+                      "to"
+                    ],
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "employee_id",
+                      "name",
+                      "currency",
+                      "lines",
+                      "gross_minor",
+                      "withheld_minor",
+                      "super_minor",
+                      "net_minor",
+                      "period_from",
+                      "period_to"
+                    ],
+                    "properties": {
+                      "employee_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "lines": {
+                        "type": "integer"
+                      },
+                      "gross_minor": {
+                        "type": "integer"
+                      },
+                      "withheld_minor": {
+                        "type": "integer"
+                      },
+                      "super_minor": {
+                        "type": "integer"
+                      },
+                      "net_minor": {
+                        "type": "integer"
+                      },
+                      "period_from": {
+                        "type": "string"
+                      },
+                      "period_to": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "totals": {
+                  "type": "object",
+                  "required": [
+                    "by_currency"
+                  ],
+                  "properties": {
+                    "by_currency": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "currency",
+                          "n",
+                          "gross_minor",
+                          "withheld_minor",
+                          "super_minor",
+                          "net_minor"
+                        ],
+                        "properties": {
+                          "currency": {
+                            "type": "string"
+                          },
+                          "n": {
+                            "type": "integer"
+                          },
+                          "gross_minor": {
+                            "type": "integer"
+                          },
+                          "withheld_minor": {
+                            "type": "integer"
+                          },
+                          "super_minor": {
+                            "type": "integer"
+                          },
+                          "net_minor": {
+                            "type": "integer"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "due": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "date",
+                "label",
+                "pay_days"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pay_days": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "date",
+                "from",
+                "to"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/payroll/calendar?from=2026-07-01&to=2026-12-23"
       }
-     },
-     "additionalProperties": false
-    }
-   },
-   "due": {
-    "type": "array",
-    "items": {
-     "type": "object",
-     "required": [
-      "kind",
-      "date",
-      "label",
-      "pay_days"
-     ],
-     "properties": {
-      "kind": {
-       "type": "string"
-      },
-      "date": {
-       "type": "string"
-      },
-      "label": {
-       "type": [
-        "string",
-        "null"
-       ]
-      },
-      "pay_days": {
-       "type": "array",
-       "items": {
-        "type": "string"
-       }
-      }
-     },
-     "additionalProperties": false
-    }
-   },
-   "flags": {
-    "type": "array",
-    "items": {
-     "type": "object",
-     "required": [
-      "kind",
-      "date",
-      "from",
-      "to"
-     ],
-     "properties": {
-      "kind": {
-       "type": "string"
-      },
-      "date": {
-       "type": "string"
-      },
-      "from": {
-       "type": "string"
-      },
-      "to": {
-       "type": "string"
-      }
-     },
-     "additionalProperties": false
-    }
-   }
-  },
-  "additionalProperties": false
- },
- "observed": 2,
- "open": [],
- "closed_by": "recordings",
- "example": {
-  "url": "/api/people/payroll/calendar?from=2026-07-01&to=2026-12-23"
- }
-},
+    },
     "GET /api/people/payroll/ytd": {
       "status": "200",
       "schema": {
@@ -57114,6 +57227,7 @@
     "GET /api/attachments/:id": "not reached: no recorded request reaches a success answer, so there is no shape (observed 0); add a scenario that does, or leave the route partial",
     "GET /api/books/cashflow": "open at opening[] — a value passed through (an expression: its keys are not written in the handler); lowest — a value passed through (an expression: its keys are not written in the handler); uncounted — a value passed through (an expression: its keys are not written in the handler); gst — a value passed through (an expression: its keys are not written in the handler); series[] — a value passed through (an expression: its keys are not written in the handler)",
     "GET /api/books/compare/:id/csv": "not reached: no recorded request reaches a success answer, so there is no shape (observed 0); add a scenario that does, or leave the route partial",
+    "GET /api/books/entries/:id/paper": "open at invoice — the stored document passed through (the engine business_json.invoice shape; DocDtls.No is null where no number was given)",
     "GET /api/books/events": "open at events[] — a value passed through (an expression: its keys are not written in the handler); picks — a value passed through (an expression: its keys are not written in the handler); pending[] — a value passed through (an expression: its keys are not written in the handler); golden — a value passed through (an expression: its keys are not written in the handler)",
     "GET /api/books/fx-rates": "open at may.add — a value passed through (an expression: its keys are not written in the handler)",
     "GET /api/books/health": "open at country — a value passed through (an expression: its keys are not written in the handler); engines — a value passed through (an expression: its keys are not written in the handler)",

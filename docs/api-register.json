@@ -2,22 +2,22 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 740,
+  "routes": 741,
   "no_does": 3,
   "not_started": 0,
   "partial": 0,
-  "meets": 740,
+  "meets": 741,
   "columns": {
    "strict_input": {
     "applies": 384,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 740,
+    "applies": 741,
     "failing": 0
    },
    "foreign_id_404": {
-    "applies": 226,
+    "applies": 227,
     "failing": 0
    },
    "idempotent_money_write": {
@@ -29,33 +29,33 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 740,
+    "applies": 741,
     "failing": 0
    }
   },
   "reported": {
    "bfla_role_check": {
-    "applies": 91,
-    "failing": 0
+    "applies": 92,
+    "failing": 1
    },
    "parameterised_query": {
     "applies": 274,
     "failing": 1
    },
    "rate_limited": {
-    "applies": 740,
-    "failing": 545
+    "applies": 741,
+    "failing": 546
    },
    "role_matrix": {
-    "applies": 740,
-    "failing": 675
+    "applies": 741,
+    "failing": 676
    },
    "junk_fuzz": {
-    "applies": 740,
-    "failing": 99
+    "applies": 741,
+    "failing": 100
    },
    "resource_cap": {
-    "applies": 740,
+    "applies": 741,
     "failing": 0
    },
    "audit_logged": {
@@ -67,8 +67,8 @@
     "failing": 66
    },
    "documented_example": {
-    "applies": 740,
-    "failing": 738
+    "applies": 741,
+    "failing": 739
    },
    "paged_read": {
     "applies": 83,
@@ -77,7 +77,7 @@
   },
   "resource_cap_causes": {},
   "tolerant_outward": 26,
-  "output_allowlist_from_recordings": 196
+  "output_allowlist_from_recordings": 199
  },
  "machine_columns": [
   "schema_in",
@@ -9486,6 +9486,134 @@
    "round_trips": {
     "trips": 3,
     "wire": 3,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "GET /api/books/entries/:id/paper",
+   "method": "GET",
+   "path": "/api/books/entries/:id/paper",
+   "owner_area": "books-paper",
+   "owner_agent": "unassigned",
+   "file": "routes/books-paper.js",
+   "line": 23,
+   "hash": "371aa7e20d2d3e96",
+   "does": "An entry id in -> we read the invoice kept with it -> the paper as saved, or what an older entry holds.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     401,
+     403,
+     404,
+     422,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": false,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": true,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "single",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": "no rows answered"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-25 branch circlep2/paper-1225 (ACC-598; reviewer, not the route builder; area books, behaviour owner cb-accounting): new route read (routes/books-paper.js, lib/books-paper.js read): gates auth, moneyReader, on; a non-uuid, another shop's id and an entry that is not a keyed sale invoice or credit note are one 404 NOT_FOUND; errors through refusalOf; 13 of 13 columns true. invoice is published open (a stored document passed through). Read by a books grant too (buyer name and address as issued): that choice is cb-accounting's, not judged here. Evidence from a SIT box run with stand-ins; realstack not run by me.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 2,
+    "wire": null,
     "screens": []
    },
    "measured": {
@@ -53480,7 +53608,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1614,
-   "hash": "aa43caf420e4df83",
+   "hash": "0619a2a759f16646",
    "does": "A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).",
    "errors": {
     "count": 3,
@@ -53542,6 +53670,7 @@
     "auth middleware answers 401 in the old body",
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
     "bfla_role_check": true,
     "parameterised_query": true,
@@ -53587,7 +53716,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-23 PR#2065 RE-SIGN (hash aa43caf420e4df83 unchanged, lib-only; independent review, not the builder; area books, behaviour owner cb-finance): lib/books-manual.js endOf and lib/books-pay-account.js endOf/ledgerEnd: paid_from (expense) and into (other_income, bank_sale) take a pack mode as before, else the code of a cash or bank ledger of the shop through the same mustFit as a payment account (active, not a group, cash or bank, same currency), refused in words with BANK_ACCOUNT_INVALID (422, registered) or the pack-mode question; no new key, status or code on the route; 13 machine columns true on the regenerated register. | prior: cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; kind staff_payment now accepts pays=payg (+fy, period) as the BAS door own tax_payment; body keys unchanged (fy, period, part already in EVENT_BODY), refusals still 409 with registered codes, replay of a stored PAYG payment no longer a false conflict (storedPayment), GST overpay check reads tax heads only; PAYG part payment allowed without part:true is documented in the lib header; business rules signed by cb-accounting stage2",
+    "signed_off_by_date": "cb-api 2026-12-25 branch circlep2/paper-1225 (ACC-598; reviewer, not the route builder; area books, behaviour owner cb-accounting) RE-SIGN (hash moved): diff read (routes/books.js passes paper; lib/books.js writeJournal calls books-paper.store in the entry's own transaction, a paper over the line limit refuses the post); additive key, same statuses; shape row gains paper only; 13 of 13 columns true. stage2 | prior: cb-api 2026-12-23 PR#2065 RE-SIGN (hash aa43caf420e4df83 unchanged, lib-only; independent review, not the builder; area books, behaviour owner cb-finance): lib/books-manual.js endOf and lib/books-pay-account.js endOf/ledgerEnd: paid_from (expense) and into (other_income, bank_sale) take a pack mode as before, else the code of a cash or bank ledger of the shop through the same mustFit as a payment account (active, not a group, cash or bank, same currency), refused in words with BANK_ACCOUNT_INVALID (422, registered) or the pack-mode question; no new key, status or code on the route; 13 machine columns true on the regenerated register. | prior: cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; kind staff_payment now accepts pays=payg (+fy, period) as the BAS door own tax_payment; body keys unchanged (fy, period, part already in EVENT_BODY), refusals still 409 with registered codes, replay of a stored PAYG payment no longer a false conflict (storedPayment), GST overpay check reads tax heads only; PAYG part payment allowed without part:true is documented in the lib header; business rules signed by cb-accounting stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -57169,7 +57298,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1604,
-   "hash": "4ea486e624fd34b2",
+   "hash": "2d74cf8fe4b872de",
    "does": "A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.",
    "errors": {
     "count": 2,
@@ -57230,6 +57359,7 @@
     "auth middleware answers 401 in the old body",
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
     "bfla_role_check": true,
     "parameterised_query": true,
@@ -57275,7 +57405,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; same composed event as /events via previewGate (no write); pays=payg, fy, period are existing body keys; same codes and statuses; no new answer key stage2",
+    "signed_off_by_date": "cb-api 2026-12-25 branch circlep2/paper-1225 (ACC-598; reviewer, not the route builder; area books, behaviour owner cb-accounting) RE-SIGN (hash moved): diff read (routes/books.js passes paper {title, missing, kept} for a sale invoice or credit note; lib/books-manual.js preview, lib/books-paper.js answer); additive key, no new status or code; shape row gains paper only; 13 of 13 columns true. stage2 | prior: cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; same composed event as /events via previewGate (no write); pays=payg, fy, period are existing body keys; same codes and statuses; no new answer key stage2 | cb-api 2026-12-25 PR#2145 re-sign (hash moved, SEC-220): read routes/books.js POST /preview, lib/books-manual.js preview + blankPreview, the closed output schema and books-grant.js acting_for_grant. Input unchanged. A seat that may post (owner, Bookkeeper) is unchanged; a seat under a live grant still gets the lines with ok:false 'Only the owner may record this.'; any other seat now gets 200 with the same required keys, empty (kind/voucher/date null, lines [], totals 0, that one refusal, code null) before any read; no new key, status or code; web-api.json still holds; 13 of 13 columns true at d6a896f588631182 · S · api #2145",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -78029,7 +78159,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-07 PR#953: handler read at the hash; the answer now names its 8 keys (net.edgeView) as the closed schema lists; web netmAct and e2e read no dropped key; 13 columns pass",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-07 PR#953: handler read at the hash; the answer now names its 8 keys (net.edgeView) as the closed schema lists; web netmAct and e2e read no dropped key; 13 columns pass | cb-api 2026-12-25 NET-114 review (register hash unmoved f2723d9cbe44782d, the h() wrapper hides the handler text): read the handler, src/services/network.js disconnect, lib/books-grant-connection.js endingConnection and books-grant.js endGrant. `by` comes from the sign-in, never the body; same input, statuses and edgeView answer; the access the connection carried now ends in the same transaction (cb-network rule); an unexpected failure still goes through netFault to the generic sentence · S · api circlep2/net114-1225",
     "lifecycle": "stable"
    },
    "status": "meets standard",

@@ -5828,6 +5828,14 @@
       "status": 422,
       "basis": "live from the sit-grund throwaway api 2026-11-16 (3 cold: chart + items + terms; 2 warm; the marks and evidence read ride the list transaction)"
     },
+    "GET /api/books/entries/:id/paper": {
+      "file": "books-paper.js",
+      "trips": 2,
+      "wire": null,
+      "fired": true,
+      "status": 422,
+      "basis": "ACC-598 hand count by reading the code path (no run): the books setting gate, then the entry's head and its kept paper in one transaction; the table check is cached; live measure pending"
+    },
     "GET /api/books/evidence/:id": {
       "file": "books.js",
       "trips": 4,
