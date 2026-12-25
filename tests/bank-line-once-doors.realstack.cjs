@@ -73,7 +73,7 @@ const liveOf = (M, ref) => withEntity(M.id, (h) => h.query(
 const bankBalance = (M) => withEntity(M.id, (h) => h.query("SELECT COALESCE(SUM(l.dr_minor - l.cr_minor), 0)::bigint AS n FROM journal_line l JOIN ledger_account a ON a.account_id = l.account_id AND a.entity_id = l.entity_id WHERE l.entity_id = $1 AND a.role = 'bank'", [M.id])).then((r) => Number(r.rows[0].n));
 const payRows = (M, ref) => withEntity(M.id, (h) => h.query('SELECT count(*)::int AS n FROM books_payment WHERE entity_id = $1 AND client_ref = $2', [M.id, ref])).then((r) => r.rows[0].n);
 
-const eventBody = (kind, ref, extra) => Object.assign({ kind, amount_minor: 4400, date: day, paid_from: 'bank', client_ref: ref, narration: 'Line ' + ref.slice(-3) }, kind === 'expense' ? { class: 'rent' } : {}, kind === 'other_income' ? { class: incomeClass } : {}, extra);
+const eventBody = (kind, ref, extra) => Object.assign({ kind, amount_minor: 4400, date: day, paid_from: 'bank', client_ref: ref, narration: 'Line ' + ref.slice(-3) }, kind === 'expense' ? { class: 'rent' } : {}, kind === 'other_income' ? { class: incomeClass, into: 'bank' } : {}, extra);
 const transferBody = (ref) => ({ from: 'bank', to: 'cash', amount_minor: 4400, date: day, client_ref: ref });
 
 /** the second door is refused naming the first entry, one entry lives, the bank moved 44.00 once */
@@ -89,8 +89,8 @@ async function refused(M, name, first, second, ref, before) {
 async function main() {
   const app = express();
   app.use(express.json());
+  app.use('/api/books', require(path.join(API, 'routes', 'books.js'))); /* server.js order: its router carries the grant front */
   app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js')));
-  app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;

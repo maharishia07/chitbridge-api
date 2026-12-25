@@ -42,8 +42,8 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 function serve() {
   const app = express();
   app.use(express.json({ limit: '2mb' }));
+  app.use('/api/books', require(path.join(API, 'routes', 'books.js'))); /* server.js order: its router carries the grant front */
   app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js')));
-  app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
   return new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
 }
