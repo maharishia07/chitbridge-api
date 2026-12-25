@@ -32,7 +32,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 41; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 45; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 500);
@@ -203,6 +203,26 @@ async function main() {
     await require(path.join(API, 'lib', 'books.js')).postEntry(null, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'The sale as posted', lines: [{ code: bankCode, dr_minor: 4400 }, { code: spent, cr_minor: 4400 }], source_ref: 'chit:' + chit2, bank_ref: lineRef(22) });
     const afterSale = await event(eventBody('other_income', lineRef(22)));
     ok('14 the sale in the books: the same line as other income is 409 naming it', afterSale.status === 409 && afterSale.body.code === 'EVENT_REF_REUSED' && !!afterSale.body.entry_no, said(afterSale));
+
+    /* 17 — two tabs (bankp2, 25 Dec): Accept in one, "+ Entry" for the same bank line in the other, one after the other and at the same moment */
+    const plusEntry = (ref) => ({ event: 'expense', client_ref: ref, class: 'rent', amount_minor: 4400, date: day, paid_from: 'bank' });
+    const tabA = await prepare(lineRef(30));
+    const accepted = tabA.ok ? await accept(tabA.view) : { status: 0 };
+    const no = ((await liveOf(M, lineRef(30)))[0] || {}).entry_no;
+    const seen = await call(own, 'POST', '/api/books/preview', plusEntry(lineRef(30)));
+    ok('17 the preview of "+ Entry" says it before Save, naming the entry', accepted.status === 200 && seen.status === 200 && (seen.body.refusals || []).join(' ').includes('already in the books as entry ' + no), said(accepted) + said(seen));
+    const saved = await call(own, 'POST', '/api/books/events', plusEntry(lineRef(30)));
+    ok('17 and Save is 409 naming it; ONE live entry', saved.status === 409 && JSON.stringify(saved.body).includes(String(no)) && (await liveOf(M, lineRef(30))).length === 1, said(saved));
+    const fresh = await call(own, 'POST', '/api/books/preview', plusEntry(lineRef(31)));
+    ok('17 the preview of a line not yet in says nothing of it', fresh.status === 200 && !(fresh.body.refusals || []).join(' ').includes('already in the books'), said(fresh));
+    let single = 0;
+    for (let round = 0; round < 10; round++) {
+      const ref = lineRef(200 + round);
+      const tab = await prepare(ref);
+      const both = tab.ok ? await Promise.all([accept(tab.view), call(own, 'POST', '/api/books/events', plusEntry(ref))]) : [];
+      if (both.map((x) => x.status).sort().join() === '200,409' && (await liveOf(M, ref)).length === 1) single++;
+    }
+    ok('17 accept and "+ Entry" at the same moment: 10 rounds of one 200 and one 409', single === 10, single + ' of 10');
 
     /* 15 — the same reference in another business is another line */
     const N = await shopOf('n');
