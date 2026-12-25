@@ -2,7 +2,7 @@
 /**
  * tests/bank-statement-undo.realstack.cjs - "Undo this statement" (lane bank-undo-1216) on REAL Postgres as cb_app (RLS on), through the real routes.
  * OWNS      the proof that POST /api/books/bank/statements/:file_id/undo reverses exactly the entries one kept file posted, in one transaction, and refuses the rest in words.
- * USES      lib/bank-statement-undo.js · lib/bank-statement-undo-route.js · migrations/b942_bank_statement_undo.sql (applied through ADMIN_DATABASE_URL, or already there)
+ * USES      lib/bank-statement-undo.js · lib/bank-statement-undo-route.js · migrations/b942_bank_statement_undo.sql + b963 (applied through ADMIN_DATABASE_URL, or already there)
  * FAILS WHEN  the live set is read without the file filter (a neighbour's entries go), a signed month is undone, a list that is not the file's is accepted, the 'undone' event is not written, a file of another shop is linked,
  *             or the api answers anything but 503 before b942.
  * HAND FIGURES (AUD minor units, the bank ledger is debit-positive; every entry dated today in the shop's zone):
@@ -46,7 +46,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = MODE === 'before' ? 4 : 47; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = MODE === 'before' ? 4 : 51; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bu' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -60,8 +60,18 @@ async function adminRun(sqls) {
   try { for (const sql of sqls) await client.query(sql); } finally { await client.end(); }
 }
 async function setSchema() {
-  if (MODE === 'after') return adminRun([fs.readFileSync(path.join(API, 'migrations', 'b942_bank_statement_undo.sql'), 'utf8')]); /* safe to repeat */
-  await adminRun([fs.readFileSync(path.join(API, 'migrations', 'b942_bank_statement_undo.sql'), 'utf8'), 'ALTER TABLE journal_entry DROP COLUMN IF EXISTS file_id']); /* the chain first (the column must be droppable), then removed: the world before b942 */
+  const drop = 'ALTER TABLE journal_entry DROP COLUMN IF EXISTS file_id';
+  if (MODE === 'before') return adminRun([drop]); /* the world before b942, as the door sees it: no column */
+  /* b942 rewrites the event check WITHOUT 'counted': run on a database that already holds counted rows it is refused. So it runs only where its column is missing (dropped by the -before twin, or never applied); b963 is safe to repeat */
+  const { Client } = require('pg');
+  const client = new Client({ connectionString: ADMIN });
+  await client.connect();
+  const sql = (name) => fs.readFileSync(path.join(API, 'migrations', name), 'utf8');
+  try {
+    const has = await client.query("SELECT 1 FROM information_schema.columns WHERE table_name = 'journal_entry' AND column_name = 'file_id'");
+    if (!has.rows.length) await client.query(sql('b942_bank_statement_undo.sql').replace("'downloaded', 'undone')", "'downloaded', 'undone', 'counted')"));
+    await client.query(sql('b963_bank_statement_open_lines.sql'));
+  } finally { await client.end(); }
 }
 async function business(tag) {
   const bridgeId = 'CB' + RUN + tag;
@@ -117,6 +127,7 @@ async function main() {
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js'))); /* the batch door is its own router in server.js */
+  app.use('/api/books', require(path.join(API, 'routes', 'books-statement-count.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
@@ -207,6 +218,17 @@ async function main() {
     const batchIds = (await withEntity(M.id, (h) => h.query('SELECT entry_id::text AS entry_id FROM journal_entry WHERE entity_id = $1 AND file_id = $2', [M.id, BT]))).rows.map((row) => row.entry_id);
     const batchUndo = await undo(M, BT, batchIds);
     ok('6 undo takes both back: 200, two reversals, books 50000', batchUndo.status === 200 && batchUndo.body.reversed.length === 2 && (await bankNow(M)) === 50000, JSON.stringify(batchUndo.body) + ' ' + (await bankNow(M)));
+
+    /* 7 - FIN-218: counted 0, then undone: not counted again, in the To do and in the Bank list alike */
+    const Z = await shopOf('z'), ZF = await fileOf(Z, 'z.csv', today, today);
+    const Z1 = await post(Z, 'Z1', 600, 0, ZF);
+    const kept = await call(ownerOf(Z), 'POST', '/api/books/bank/statement-files/' + ZF + '/count', { open_lines: 0 });
+    const toAnswer = () => withEntity(Z.id, (h) => require(path.join(API, 'lib', 'books-todo-bank-lines')).lineCounts(h, Z.id));
+    const listed = async () => ((await call(ownerOf(Z), 'GET', '/api/books/bank/statement-files')).body.files || []).find((x) => x.id === ZF) || {};
+    ok('7 all answered: the count 0 is kept, nothing to do', kept.status === 200 && (await toAnswer()).uncounted === 0 && (await listed()).open_lines === 0, JSON.stringify(kept.body));
+    const zUndo = await undo(Z, ZF, [Z1.entry_id]), zCounts = await toAnswer();
+    ok('7 after Undo this statement: one statement not counted, the To do has its row', zUndo.status === 200 && zCounts.open === 0 && zCounts.uncounted === 1, JSON.stringify([zUndo.body, zCounts]));
+    ok('7 and the Bank list says the same: open_lines null, not 0', (await listed()).open_lines === null, JSON.stringify(await listed()));
 
     /* a file of another shop is never linked */
     const foreign = await fileOf(N, 'n.csv', today, today);
