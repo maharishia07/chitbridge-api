@@ -49,6 +49,7 @@ const { priceRefusal, isUsablePrice } = require('../lib/price-refusal');
 const catwrite = require('../lib/catalogue-write'); /* ⭐ CAT-W1: the one product writer (patchItems) */
 const catalogueView = require('../lib/catalogue-view');
 const taxShelf = require('../lib/tax-shelf');
+const { rateBodyOf, kindRefused, setRateOnce, rateAnswer } = require('../lib/till-rate'); /* POST /rate's words and its one transaction */
 /** what tax-shelf.readShelf needs from this router — the db, the region layer, the catalogue face — in ONE place for its two callers (the snapshot, the rate door) */
 const shelfDeps = () => ({ withEntity, query, regionLayer: regional.regionLayer, getFace: (shopId) => catalogueView.getFace({ entity_id: shopId, withEntity }) });
 /* CTR-244: rateOf · taxFactsOf · soldPriceOf live in lib/till-row (the recheck's drift check at send reads the same projection); the row is still built here */
@@ -172,7 +173,7 @@ router.get('/snapshot', auth, sellsOnly, ...checked('GET /snapshot'), async (req
   try {
     const taken = await takeSnapshot(req);
     const answer = taken.screen ? screenView(taken.body) : taken.body;
-    res.json({ at: answer.at, more: answer.more, limit: answer.limit, entity_id: answer.entity_id, till: answer.till, shop: answer.shop, items: answer.items, removed: answer.removed, delta: answer.delta, since: answer.since, offers: answer.offers, staff: answer.staff, category_master: answer.category_master, total: answer.total, network: answer.network, slabs: answer.slabs, categories: answer.categories, face: answer.face, customers: answer.customers, suppliers: answer.suppliers, reward: answer.reward, policy: answer.policy, lot_fields: answer.lot_fields, books: answer.books, version: answer.version }); /* S34: the keys named; a TV's screenView leaves most undefined and JSON leaves those out, so each answer is byte for byte what it was */
+    res.json({ row_shape: require('../lib/till-row').ROW_SHAPE, at: answer.at, more: answer.more, limit: answer.limit, entity_id: answer.entity_id, till: answer.till, shop: answer.shop, items: answer.items, removed: answer.removed, delta: answer.delta, since: answer.since, offers: answer.offers, staff: answer.staff, category_master: answer.category_master, total: answer.total, network: answer.network, slabs: answer.slabs, categories: answer.categories, face: answer.face, customers: answer.customers, suppliers: answer.suppliers, reward: answer.reward, policy: answer.policy, lot_fields: answer.lot_fields, books: answer.books, version: answer.version }); /* S34: the keys named; a TV's screenView leaves most undefined and JSON leaves those out, so each answer is byte for byte what it was */
   } catch (e) {
     problem(req, res, failed(e, req));
   }
@@ -2355,54 +2356,6 @@ async function writePrice(db, entity_id, item_id, price, currency, changedBy) {
  * (tax-shelf.taxWordOf), never "GST" in code. Trips: readShelf (its transaction, the face, the governed slabs) + ONE transaction (shop · item · write).
  */
 /* who may answer the counter's "which rate?" is lib/rate-door setsRate: the business itself, or a co-assist whose hat is manager (one rule on every door, CAT-210) */
-/** the merge-patch setOn makes on this product: every key it changed; a key it removed travels as null (jsonb || keeps every other key) */
-function slabPatchOf(item_data, slab) {
-  const before = Object.assign({}, item_data || {});
-  const after = taxSlab.setOn(Object.assign({}, before), slab);
-  const patch = {};
-  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) if (after[key] !== before[key] && !(after[key] === undefined && before[key] === null)) patch[key] = after[key] === undefined ? null : after[key];
-  return patch;
-}
-/**
- * the shop's tax facts in ONE read → { word, charges, ask }: the pack's word for its tax, and whether a sale of this shop carries it (tax-shelf.chargesTax:
- * true · false · null = nobody said the registration, with `ask` the question, CTR-170). `registration` = country-setup.registrationOfShop's answer, read before the transaction.
- */
-async function shopTaxFacts(db, entity_id, registration) {
-  const shop = (await db.query('SELECT gstn, country, policy_flags FROM identities WHERE identity_id = $1', [entity_id])).rows[0] || {};
-  const flags = shop.policy_flags || {};
-  const charges = taxShelf.chargesTax({ gstin: shop.gstn, reg_type: countrySetup.registrationWord(registration, flags.gst_registration) }, taxPacks.packFor(shop.country));
-  return { word: taxShelf.taxWordOf(shop.country), charges, ask: charges === null ? countrySetup.registrationAsk(shop.country) : null };
-}
-/** the slab the owner picked, if the shop's shelf (own + governed) holds it */
-const slabOnShelf = (shelf, slab_id) => (shelf && shelf.slabs instanceof Map && shelf.slabs.get(slab_id)) || null;
-/** the body, read once: { item_id, slab_id, missing } — `missing` is the sentence for a blank id, else null */
-function rateBodyOf(req) {
-  const body = req.body || {};
-  const item_id = String(body.item_id || ''),
-    slab_id = String(body.slab_id || '');
-  return { item_id, slab_id, missing: !item_id ? 'item_id required' : !slab_id ? 'slab_id required' : null };
-}
-/** the door's one transaction: the shop's tax facts, the slab, the product, the write — or WHICH refusal the handler answers ('unknown' · 'no_tax' · 'no_slab' · 'no_item'; the statuses stay in the handler, S15) */
-async function setRateOnce(db, entity_id, shelf, item_id, slab_id, registration) {
-  const facts = await shopTaxFacts(db, entity_id, registration);
-  if (facts.charges === null) return { refused: 'unknown', word: facts.word, ask: facts.ask };
-  if (!facts.charges) return { refused: 'no_tax', word: facts.word };
-  const slab = slabOnShelf(shelf, slab_id);
-  if (!slab) return { refused: 'no_slab', word: facts.word };
-  const current = await db.query('SELECT item_data FROM catalogue_items WHERE entity_id = $1 AND item_id = $2 AND is_active = true', [entity_id, item_id]);
-  if (!current.rows.length) return { refused: 'no_item', word: facts.word };
-  const item_data = current.rows[0].item_data || {};
-  const patch = slabPatchOf(item_data, slab);
-  const changed = Object.keys(patch).length > 0;
-  if (changed) await catwrite.patchItems(db, entity_id, [{ item_id, merge: patch }]);
-  return { changed, name: item_data.name || null, slab, word: facts.word };
-}
-/** the 200's two worked parts: the rate (null when the slab names none) and the words a counter shows */
-function rateAnswer(out) {
-  const slabWords = out.slab.name || out.word + ' ' + out.slab.rate + '%';
-  const rate = out.slab.rate == null ? null : out.slab.rate;
-  return { rate, words: (out.name || 'The product') + (out.changed ? ' now carries ' : ' already carries ') + slabWords + '.' };
-}
 /* ═══ CTR-213 · INVOICE NUMBER BLOCKS (ACC-192 S2, Athi 8 Nov: the SERVER owns the invoice counter) ═══════════════════════════════════════════════════════════════
  * A counter asks for a block of invoice numbers, prints from it (offline too), and the day close says what became of every number. All of it is lib/invoice-lease (one counter, the series
  * lock, the pack gate); these three doors only read the request and say the answer in words. WHO: a paired counter key (scope till). A counter may only lease for its OWN id.
@@ -2468,18 +2421,20 @@ router.post('/rate', auth, ...checked('POST /rate'), async (req, res) => {
     /* the door, before any lookup (cb-api round 1, rule 2): a key or a cashier is refused with the same sentence, and nothing is read */
     if (!setsRate(req)) return problem(req, res, { status: 403, ...said(RATE_OWNER_ONLY, 'Forbidden', RATE_ASK_OWNER, { may: false, why: RATE_ASK_OWNER }) });
     const entity_id = auth.entityOf(req);
-    const { item_id, slab_id, missing } = rateBodyOf(req);
-    if (missing) return refuseBad(req, res, missing);
+    const asked = rateBodyOf(req), { item_id } = asked;
+    if (asked.missing) return refuseBad(req, res, asked.missing);
+    const wrongKind = asked.kind ? await kindRefused(entity_id, asked.kind) : null;
+    if (wrongKind) return refuseBad(req, res, wrongKind);
     const shelf = await taxShelf.readShelf(entity_id, shelfDeps(), { withItems: false });
     const registration = await countrySetup.registrationOfShop(entity_id); /* CTR-170: the ONE reader, before the transaction (its own RLS read) */
-    const out = await withEntity(entity_id, (db) => setRateOnce(db, entity_id, shelf, item_id, slab_id, registration));
+    const out = await withEntity(entity_id, (db) => setRateOnce(db, entity_id, shelf, asked, registration));
     /* the refusals, in the pack's word for its tax (never "GST" in code), the caller's values never echoed (Q19) */
     if (out.refused === 'unknown') return problem(req, res, { status: 409, ...said('TAX_REGISTRATION_UNKNOWN', 'refused', out.ask.question + ' Answer it in Settings → Country setup.') });
     if (out.refused === 'no_tax') return problem(req, res, { status: 409, ...said('TILL_NO_TAX_SCHEME', 'refused', 'This shop charges no ' + out.word + ', so no rate is needed.') });
     if (out.refused) return problem(req, res, { status: 404, ...notFound(out.refused === 'no_slab' ? 'That rate is not one of this shop’s ' + out.word + ' slabs.' : 'That product is not in this shop’s catalogue.') });
     if (out.changed) shopChanged(entity_id, 'rate set');
     const answer = rateAnswer(out);
-    res.json({ ok: true, item_id, slab_id: out.slab.id, rate: answer.rate, changed: out.changed, words: answer.words });
+    res.json({ ok: true, item_id, ...answer, changed: out.changed });
   } catch (e) {
     problem(req, res, failed(e, req));
   }

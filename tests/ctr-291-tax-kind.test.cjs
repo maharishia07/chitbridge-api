@@ -71,5 +71,22 @@ ok('invoice build: a line with no reason anywhere names none', () => {
   assert.doesNotMatch(JSON.stringify((inv._cb && inv._cb.kinds) || []), /gst_free|input_taxed/);
 });
 
+/* POST /api/till/rate with a reason: the words and the patch */
+const rate = require('../lib/till-rate');
+ok('the body takes a reason or a slab, never neither', () => {
+  assert.strictEqual(rate.rateBodyOf({ body: { item_id: 'a', kind: 'gst_free' } }).missing, null);
+  assert.strictEqual(rate.rateBodyOf({ body: { item_id: 'a' } }).missing, 'slab_id required');
+});
+ok('the answer says the pack\'s word', () => {
+  const a = rate.rateAnswer({ kind: 'gst_free', kindName: 'GST-free', name: 'Apples', changed: true });
+  assert.strictEqual(a.words, 'Apples is now GST-free.');
+  assert.strictEqual(a.rate, 0);
+  assert.strictEqual(a.slab_id, null);
+});
+ok('the snapshot says its row shape', () => {
+  assert.strictEqual(tillRow.ROW_SHAPE, 2);
+  assert(fs.readFileSync(path.join(__dirname, '..', 'routes', 'till.js'), 'utf8').includes("row_shape: require('../lib/till-row').ROW_SHAPE"));
+});
+
 console.log('\n  ' + n + ' ok, ' + failed + ' failed');
 process.exitCode = failed ? 1 : 0;
