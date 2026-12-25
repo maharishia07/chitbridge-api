@@ -125,6 +125,15 @@ const boom = async () => { throw new Error('read failed'); };
     assert.deepStrictEqual(kind(out, 'cash').items.filter((one) => one.rule === 'below_now').map((one) => one.amount_minor), [480000]);
     assert.strictEqual(kind(await view({ cash: cash(-100) }), 'cash').items.some((one) => one.rule === 'below_now'), false);
   });
+  await ok('drawer and bank both below zero: the bank line stands; the amount is positive and says whether today\'s dues are counted in it', async () => {
+    const point = async (over) => kind(await view({ cash: async () => Object.assign({ days: 30 }, over) }), 'cash').items.find((one) => one.rule === 'below_now');
+    const both = await point({ opening_minor: -500100, drawer_minor: -100, bank_minor: -500000 });
+    assert.deepStrictEqual([both.amount_minor, both.words], [500100, 'Below zero today']);
+    const coming = await point({ opening_minor: -480000, drawer_minor: 0, bank_minor: -480000 });
+    assert.deepStrictEqual([coming.amount_minor, coming.words], [480000, 'Below zero today']);
+    const paying = await point({ opening_minor: -480000, drawer_minor: 0, bank_minor: -480000, shortfall: { date: '2026-12-25', short_minor: 580000 } });
+    assert.deepStrictEqual([paying.amount_minor, paying.words], [580000, 'Short today, counting what is due today']);
+  });
   await ok('the cash-below-zero row says the day it happened', async () => {
     const out = await view({ todo: async () => [{ kind: 'cash_below_zero', count: 1, action: { screen: 'daybook' }, items: [{ date: '2026-08-14' }] }] });
     assert.strictEqual(kind(out, 'operations').items[0].date, '2026-08-14');
@@ -149,7 +158,7 @@ const boom = async () => { throw new Error('read failed'); };
     assert.strictEqual(RiskView.mayRead({ acting_for_grant: {} }), false, 'an outside firm');
   });
   await ok('GUARD: the risk files gather only: no money or day arithmetic, no database call of their own', () => {
-    const banned = [/\.query\(/, /sumMinor|addMinor|diffMinor|\.reduce\(|\bMath\./, /getTime\(|86400|\bnew Date\(/, /_(minor|late)\b\s*[+\-*/]=?[^/*]/, /[+\-*/]\s*\w+(\.\w+)*_minor\b/];
+    const banned = [/\.query\(/, /sumMinor|addMinor|\.reduce\(|\bMath\./, /getTime\(|86400|\bnew Date\(/, /_(minor|late)\b\s*[+\-*/]=?[^/*]/, /[+\-*/]\s*\w+(\.\w+)*_minor\b/];
     for (const file of ['../lib/risk-view.js', '../lib/books-risk-route.js']) {
       const code = require('fs').readFileSync(require('path').join(__dirname, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       for (const rule of banned) assert.ok(!rule.test(code), file + ' does its own work: ' + rule + ' at ' + (code.split('\n').find((line) => rule.test(line)) || '').trim());

@@ -2210,6 +2210,6 @@ Additive: every old key and the default first page stay. One pager (lib/page-lim
 | `GET /api/books/dues?late=` | `late_count` | number, or null where `total_minor` is hidden: customers late among everyone matched (filter and search), before the page is cut |
 | `GET /api/books/dues?late=` | `late_total_minor` | minor units, or null as above: everything late of those customers; a party who is also a supplier counts the customer half only |
 | `GET /api/books/dues` (`parties[].sides.customer` and `.supplier`) | `needs` | that list's own late bills and late money, before the two halves are added |
-| `GET /api/books/risk` | `summary` | `late` (people and duties late; null = a check could not be read), `next_date`, `short` `{minor,date,window_days}`, `below_zero_now`, `not_counted`, `complete`, `accepted` (null until reasons are kept) |
+| `GET /api/books/risk` | `summary` | `next_date` (null = a check could not be read), `short` `{minor,date,window_days}`, `below_zero_now`, `not_counted`, `complete`, `accepted` (null until reasons are kept) |
 | `GET /api/books/risk` | `kinds[]` | `key`, `label`, `state` (check states `looked`, `not_looked`, `failed`), `checks[]`, `groups[]`, `items[]`, `amount_minor`, `not_counted` |
 | `GET /api/books/risk` | `kinds[].groups[]` and `items[]` | `key` (stable for the same facts), `rule` (which check or band found it), `words`, `who`, `count`, `amount_minor`, `date`, `screen` |
