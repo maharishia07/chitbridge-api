@@ -488,6 +488,7 @@
     'Back as': 'वापसी का तरीका',
     'To give back': 'लौटाना है',
     'Give back {total}': '{total} लौटाएँ',
+    'this item': 'यह सामान',
     'Nothing chosen': 'कुछ चुना नहीं गया',
     '{tender} can take back {left}, not {total}: that is what it paid. Choose another way, or return fewer items.': '{tender} अधिकतम {left} वापस ले सकता है, {total} नहीं: इससे इतना ही भुगतान हुआ था। कोई और तरीका चुनें, या कम सामान लौटाएँ।',
     'This counter does not hold what was paid for {name}, so it cannot be returned here.': 'इस काउंटर के पास {name} के लिए चुकाई गई रकम नहीं है, इसलिए इसे यहाँ वापस नहीं किया जा सकता।',

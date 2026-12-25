@@ -26807,7 +26807,7 @@ function retMoney(){
                                           gross: -part('gross'),
                                           taxable: -taxable, tax: taxUndecided ? null : -tax, save: -save }, retKindOf(RET_FOR, n) ? { tax_kind: retKindOf(RET_FOR, n) } : {}));
     var money_back = retPaidFor(l, net, taxable, tax, taxUndecided);
-    out.total = rmoney(out.total + Number(money_back)); out.unknown = money_back === null ? l.name : out.unknown; out.taxable = rmoney(out.taxable + taxable);
+    out.total = rmoney(out.total + Number(money_back)); out.unknown = money_back === null ? l : out.unknown; out.taxable = rmoney(out.taxable + taxable);
     out.tax = rmoney(out.tax + tax); out.saved = rmoney(out.saved + save);
     out.count = r2(out.count + q);
     if (rate) {
@@ -26820,10 +26820,10 @@ function retMoney(){
   if (out.unknown) out.total = 0;   return out;   /* an unknown line: the sheet refuses */
 }
 function retPaidFor(l, net, taxable, tax, undecided){ return undecided ? net : (l.taxable != null || l.tax != null) ? rmoney(taxable + tax) : Number(RET_FOR.tax) ? null : net; }   /** what was PAID for a returned line: taxable + tax (`net` is the shelf amount, without tax when prices are before tax); tax not decided: net; a taxed bill line that says neither: null, not guessed */   /* sum-ok: the counter prices a return itself, line down or not */
-function retCardShort(bill, tender, total){   /** a refund never goes to a card for more than that card paid on this bill, less what already went back to it → the sentence that stops it, or '' */
+function retCardShort(bill, tender, total){   /** a refund never goes to a card for more than that card paid on this bill, less what already went back to it, give or take the bill's own round-off; payments not held here = not known, no stop → the sentence, or '' */
   var onCard = function(list){ return (list || []).reduce(function(sum, part){ return part && part.how === tender ? rmoney(sum + (Number(part.amount) || 0)) : sum; }, 0); }, left = /card/i.test(String(tender || '')) ? retPriorOf(bill).reduce(function(sum, note){ return rmoney(sum - onCard(note.refunds)); }, onCard(bill.payments)) : total;   /* sum-ok: what this bill paid by card, less what went back */
-  return total > left + 0.004 ? txf('{tender} can take back {left}, not {total}: that is what it paid. Choose another way, or return fewer items.', { tender: tender, left: money(Math.max(0, left)), total: money(total) }) : ''; }   /* sum-ok: the refusal shows what the card can still take */
-function retStopWords(m){ return m.unknown ? txf('This counter does not hold what was paid for {name}, so it cannot be returned here.', { name: m.unknown }) : retCardShort(RET_FOR, RET_HOW, m.total); }   /** why this cannot be given as chosen; '' = it can */
+  return (bill.payments || []).length && total > left + Math.max(0, -(Number(bill.round_off) || 0)) + 0.004 ? txf('{tender} can take back {left}, not {total}: that is what it paid. Choose another way, or return fewer items.', { tender: tender, left: money(Math.max(0, left)), total: money(total) }) : ''; }   /* sum-ok: the refusal shows what the card can still take */
+function retStopWords(m){ return m.unknown ? txf('This counter does not hold what was paid for {name}, so it cannot be returned here.', { name: m.unknown.name || tx('this item') }) : retCardShort(RET_FOR, RET_HOW, m.total); }   /** why this cannot be given as chosen; '' = it can */
 function retStopHTML(m){ var why = retStopWords(m); return why ? '<div class="u" data-testid="till-ret-stop">' + esc(why) + '</div>' : ''; }   function retCanGo(m){ return m.total > 0 && !retStopWords(m); }
 function retPaint(){
   var box = document.getElementById('retbody'); if (!box || !RET_FOR) return;

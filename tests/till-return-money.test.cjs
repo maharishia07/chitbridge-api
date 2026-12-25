@@ -24,9 +24,9 @@ function lift(name) {
 }
 const round = (value) => Math.round(Number(value) * 100) / 100;
 const till = { rmoney: round, r2: round, window: {}, RET_FOR: null, RET_QTY: null, RET_PRIOR: null, retKindOf: () => undefined, money: (value) => Number(value).toFixed(2),
-  txf: (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => values[key]) };
+  tx: (words) => words, txf: (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => values[key]) };
 vm.createContext(till);
-vm.runInContext(['firstStated', 'retLineOf', 'retPaidFor', 'retRateOf', 'retPriorOf', 'retLeft', 'retBack', 'retMoney', 'retCardShort', 'creditNoteSplit', 'dayFigures'].map((name) => (name === 'firstStated' ? '' : lift(name))).join(''), till);
+vm.runInContext(['firstStated', 'retLineOf', 'retPaidFor', 'retRateOf', 'retPriorOf', 'retLeft', 'retBack', 'retMoney', 'retCardShort', 'retStopWords', 'creditNoteSplit', 'dayFigures'].map((name) => (name === 'firstStated' ? '' : lift(name))).join(''), till);
 
 /** a bill as the counter holds it: each line's shelf amount (net), taxable value and tax */
 const line = (qty, net, taxable, tax) => ({ name: 'Item', qty, net, taxable, tax, gst_rate: 10 });
@@ -58,7 +58,9 @@ eq('a shop that charges no tax, set to "on top": 200.00', giveBack(bill([line(1,
 const thirds = bill([line(3, 99.99, 99.99, 10)], 10), notes = [];
 for (let turn = 0; turn < 3; turn++) notes.push(noteOf(giveBack(thirds, [1], notes)));
 eq('3 x 33.33 + 10% returned one at a time: 36.66, 36.66, 36.67', notes.map((note) => -note.total), [36.66, 36.66, 36.67]);
-eq('a bill that carries tax whose line says neither figure is refused, not guessed', [giveBack(bill([{ name: 'Old', qty: 1, net: 200 }], 20), [1]).total, giveBack(bill([{ name: 'Old', qty: 1, net: 200 }], 20), [1]).unknown], [0, 'Old']);
+eq('a bill that carries tax whose line says neither figure is refused, not guessed', [giveBack(bill([{ name: 'Old', qty: 1, net: 200 }], 20), [1]).total, giveBack(bill([{ name: 'Old', qty: 1, net: 200 }], 20), [1]).unknown.name], [0, 'Old']);
+const nameless = giveBack(bill([line(1, 200, 200, 20), { qty: 1, net: 50 }], 20), [1, 1]);
+eq('a line with no name and no figures beside a good one stops the whole return, never counted as 0.00', [nameless.total, /for this item,/.test(till.retStopWords(nameless))], [0, true]);
 eq('the sheet reads the bill, never the shop\'s price setting of today', /taxIncluded|price_includes_tax/.test(lift('retMoney') + lift('retLineOf') + lift('retPaidFor')), false);
 
 const split = bill([line(1, 200, 200, 20)], 20, [{ how: 'Card', amount: 100 }, { how: 'Cash', amount: 120 }]);
@@ -67,6 +69,10 @@ eq('a card that paid 100.00 cannot take 220.00 back; cash can', [/100\.00/.test(
 Object.assign(till, { RET_PRIOR: { 'C1/1': [{ refunds: [{ how: 'Card', amount: 60 }], lines: [] }] } });
 eq('what already went back to the card counts: 40.00 is left on it', [till.retCardShort(split, 'Card', 40), /40\.00/.test(till.retCardShort(split, 'Card', 41))], ['', true]);
 
+Object.assign(till, { RET_PRIOR: {} });
+const rounded = Object.assign(bill([line(1, 10.02, 9.11, 0.91)], 0.91, [{ how: 'Card', amount: 10.01 }]), { round_off: -0.01 });
+eq('lines 10.02 charged 10.01 by card: everything back goes through; 10.03 does not', [till.retCardShort(rounded, 'Card', 10.02), till.retCardShort(rounded, 'Card', 10.03) !== ''], ['', true]);
+eq('payments not held on this counter: not known, so no card stop', till.retCardShort(bill([line(1, 200, 200, 20)], 20), 'Card', 220), '');
 const sale = { total: 220, payments: [{ how: 'Cash', amount: 220 }] };
 eq('a sale of 220.00 fully returned leaves 0.00 in the day (200.00 given left 20.00)', [till.dayFigures([sale, Object.assign({ kind: 'credit_note' }, noteOf(onTop))]).total,
   till.dayFigures([sale, { kind: 'credit_note', total: -200, refunds: [{ how: 'Cash', amount: 200 }] }]).total], [0, 20]);
