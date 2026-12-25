@@ -757,6 +757,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/practice-over60.realstack.cjs
+      - name: ACC-588 · the firm statement reads what late and next are worked out from (held monthly answer, registration, tax closes) on real Postgres as cb_app, RLS on - equals the hand case
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/acc-588-firm-facts.realstack.cjs
       - name: DRIFT 8 payables held (#1464) · held_minor / held_bills on /dues and /overview on real Postgres as cb_app, RLS on - hand case, shop B sees none of shop H's held bill, both doors timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000
@@ -859,6 +864,15 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/acc-176-books-grant.realstack.cjs
+      - name: NET-114 · ending a connection ends the access it carried, connecting again starts with nothing, a never-ended one keeps reading (real Postgres, api role cb_app, RLS on)
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/net114-ended-connection.realstack.cjs
+      - name: NET-114 · a connection is ended through one door (guard), and what that door does (no database)
+        run: |
+          node tests/books-grant-connection.test.cjs
+          node tests/net114-one-door.test.cjs
       - name: CON-165 · a firm seat under a live books grant reads the client's parties (list, record, pickers) cut to names, numbers, terms and dues, never writes, no phone search (real Postgres, api role cb_app, RLS on)
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
