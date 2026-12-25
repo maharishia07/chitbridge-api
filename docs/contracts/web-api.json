@@ -887,6 +887,7 @@
     },
     "gst": {
      "payable_minor": 9000,
+     "owed_total_minor": 9000,
      "due_date": "2027-05-20",
      "counted": false,
      "estimated": true,
@@ -2191,6 +2192,7 @@
      "headline_minor": 0,
      "gst": {
       "payable_minor": 9000,
+      "owed_total_minor": 9000,
       "due_date": "2027-05-20",
       "counted": false,
       "estimated": true,
@@ -6249,12 +6251,18 @@
     ],
     "apply_minor": 20000,
     "on_account_minor": 0,
+    "held": null,
     "skipped": [],
     "why": null,
     "warnings": [],
     "words": "₹200 settles 1 bill"
    },
-   "optional": []
+   "optional": [
+    "held"
+   ],
+   "also_optional": [
+    "held"
+   ]
   },
   "POST /api/books/periods/:fy/:p/lock": {
    "status": 200,

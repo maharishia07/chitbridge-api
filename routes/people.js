@@ -204,5 +204,18 @@ router.get('/payroll/ytd', auth, seatGate, noStore, suiteDoor, ...contract.check
   }
 });
 
+// @does GET payroll/calendar in -> the first and last day (at most 13 months) -> each pay day with its period and each person's pay, the dates that follow and the missed or late days (logged by field names) -> { available, pay_days, due, flags }.
+router.get('/payroll/calendar', auth, seatGate, noStore, suiteDoor, ...contract.checked('GET /payroll/calendar'), async (req, res) => {
+  try {
+    const calendar = require('../lib/payroll-calendar'), range = { from: req.query.from, to: req.query.to };
+    const refusal = calendar.rangeProblem(range.from, range.to);
+    if (refusal) return problem(req, res, refusal);
+    const done = await calendar.read(req, auth.entityOf(req), req.identity.identity_id, range);
+    return done.problem ? problem(req, res, done.problem) : res.json(done.answer);
+  } catch (err) {
+    problem(req, res, failed(err, req));
+  }
+});
+
 router.openapi = { paths: contract.pathsOf(), schemas: {} }; // S9: the route (lib/people-contract.js)
 module.exports = router;

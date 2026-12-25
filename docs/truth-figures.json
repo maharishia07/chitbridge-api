@@ -919,6 +919,7 @@
     "lib/books-period.js:closeFigures",
     "lib/books-period.js:itcCarriedInto",
     "lib/books-period.js:refuseOverpay",
+    "lib/books-still-owed.js:restToday",
     "lib/books-todo-return-owed.js:stillOwed"
    ],
    "excluded": [
@@ -1024,6 +1025,7 @@
     "lib/books-period.js:closeFigures",
     "lib/books-period.js:itcCarriedInto",
     "lib/books-period.js:refuseOverpay",
+    "lib/books-still-owed.js:restToday",
     "lib/books-todo-return-owed.js:stillOwed"
    ],
    "excluded": [
@@ -1134,6 +1136,7 @@
     "lib/books-period.js:closeFigures",
     "lib/books-period.js:itcCarriedInto",
     "lib/books-period.js:refuseOverpay",
+    "lib/books-still-owed.js:restToday",
     "lib/books-todo-return-owed.js:stillOwed"
    ],
    "excluded": [

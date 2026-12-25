@@ -82,6 +82,7 @@ const policy = require('../lib/policy'); // ⚠️ backlog 11 — each copy owne
 const deliverline = require('../lib/deliverline');
 const { boundRead } = require('../lib/bound-read'); /* SEC-198: the identities read runs under its own id's binding */
 const cost = require('../lib/cost');
+const { queueRows, BILL_NO_SEARCH_SQL } = require('../lib/dispute-may');
 const raida = require('../lib/raida'); // b182 — the register on a line
 const { requireRegister } = require('../lib/register-gate'); // RAIL-90 — the register is a per-shop capability: off for a shop that never used it
 const reprice = require('../lib/reprice'); // pull catalogue prices onto a chit — as AMENDMENTS, never a silent edit // ⚠️ b145 — PRIVATE + write-without-read; the gate is here, RLS cannot express it // ⚠️ b144 — per-line delivery. SHARED: replicated into every copy // ⚠️ b143 — who is doing which line. PRIVATE; never crosses to a counterparty
@@ -4146,7 +4147,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
         ${invoiceIssued.FACTS_SCALAR}                                                                     AS issued_facts,
         -- ⭐ STD1: what the books wait on for THIS chit (books_outbox, b273: todo · name · why · candidates) — a scalar, no round trip;
         -- the bill's Accept verdict below is composed from it (the server's may/why), never from a list the page happens to hold.
-        ${require('../lib/books-store').waitOfChitSql('$1', '$2')}                                        AS books_wait, ${orderBilledSql(data.header.rows[0])} AS order_billed`;
+        ${require('../lib/books-store').waitOfChitSql('$1', '$2')}                                        AS books_wait, ${orderBilledSql(data.header.rows[0])} AS order_billed, (${disputeMay.openCountSql('$2', '$1')}) AS open_disputes /* FW24-R11 */`;
 
     let bundle = null;
     try {
@@ -4162,7 +4163,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
           my_received: oneShotRow.my_received || null,
           books_wait: oneShotRow.books_wait || null,
           issued_facts: oneShotRow.issued_facts || null,
-          order_billed: oneShotRow.order_billed /* W36: orderBilledSql */, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], oneShotRow.deliveries)) /* RAIL-146: a blind actor's party role and the delivery rows (his own adds); {} for everyone else */,
+          order_billed: oneShotRow.order_billed /* W36: orderBilledSql */, open_disputes: oneShotRow.open_disputes /* FW24-R11 */, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], oneShotRow.deliveries)) /* RAIL-146: a blind actor's party role and the delivery rows (his own adds); {} for everyone else */,
           /**
            * ⭐ THE ATTACHMENT LIST RIDES ALONG — it cost a whole transaction of its own, measured at 1074ms,
            * for a four-column SELECT. See lib/storage.listForChit: it takes a `db` now precisely so a caller
@@ -4218,7 +4219,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
               .then((reply) => (reply.rows[0] && reply.rows[0].w) || null),
           null
         );
-        return { participants: participants2, amd: nestedAmd, rows, assigned, prog, my_received, books_wait, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], null)) };
+        return { participants: participants2, amd: nestedAmd, rows, assigned, prog, my_received, books_wait, open_disputes: await disputeMay.openOn(db, chit_id, entity_id), ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], null)) };
       });
     _mark('bundle_6_reads');
     await withFreshWait(bundle, entity_id, chit_id); /* AE-F-19: a "not on your supplier list" line is read against the live list */
@@ -4331,7 +4332,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
       /* ⭐ STD1: WHAT DOCUMENT THIS COPY IS, said by the server (lib/folder-inventory docOf — the Bills folders' own classification), so the popup
          never guesses whether it holds a bill; and what the books wait on for it (books_wait: todo · name · why · candidates, or null) */
       doc: _doc,
-      books_wait: bundle.books_wait || null,
+      books_wait: bundle.books_wait || null, open_disputes: bundle.open_disputes /* FW24-R11: the header says Disputed as the lists do */,
       credit: _credit || undefined,
       order_billed: bundle.order_billed /* W36: true · false on an order, null otherwise; absent on the fallback path */,
       /* ⭐ THE LIVE SET — one entry per ORIGINAL line, carrying what it is now and everything it has been.
@@ -6501,37 +6502,35 @@ router.get('/disputes/queue', auth, ...checked('GET /disputes/queue'), async (re
     // SEC-105: my own copies named in the SQL too (entity_id = $1), not left to RLS alone.
     // B1 RLS: own-copy subselects (chit_header/chit_status) -> withEntity(me). per-copy: RLS returns only MY OWN dispute copies.
     const got = await withEntity(entity_id, async (db) => {
-      const r = await db.query(
+      const listed = await db.query(
         `SELECT x.*, count(*) OVER() AS _total FROM (
            SELECT cd.*,
                   (SELECT ch.auto_subject FROM chit_header ch WHERE ch.chit_id=cd.chit_id AND ch.entity_id=$1 LIMIT 1) AS auto_subject,
                   (SELECT ch.purpose      FROM chit_header ch WHERE ch.chit_id=cd.chit_id AND ch.entity_id=$1 LIMIT 1) AS purpose,
+                  (SELECT json_build_object('business_json', ch.business_json, 'summary_json', ch.summary_json) FROM chit_header ch WHERE ch.chit_id=cd.chit_id AND ch.entity_id=$1 LIMIT 1) AS _bill,
                   (SELECT se.display_name FROM chit_header ch LEFT JOIN identities se ON se.identity_id=ch.sender_entity_id
                     WHERE ch.chit_id=cd.chit_id AND ch.entity_id=$1 LIMIT 1) AS sender_display_name
              FROM chit_disputes cd
             WHERE cd.entity_id = $1 AND ($2::text = 'all' OR ($2::text = 'open' AND cd.status = 'open') OR ($2::text = 'resolved' AND cd.status <> 'open'))
               AND ($3::text IS NULL OR ($3::text = 'mine' AND cd.raised_by_entity_id = $1) OR ($3::text = 'against' AND cd.raised_by_entity_id <> $1))
          ) x
-         WHERE ($4::text IS NULL OR concat_ws(' ', x.auto_subject, x.purpose, x.category, x.reason, x.raised_by_display_name, x.resolution_note) ILIKE $4::text)
+         WHERE ($4::text IS NULL OR concat_ws(' ', x.auto_subject, x.purpose, x.category, x.reason, x.raised_by_display_name, x.resolution_note, ${frag(BILL_NO_SEARCH_SQL)}) ILIKE $4::text)
          ORDER BY x.created_at ${frag(dir)}, x.dispute_id
          LIMIT $5 OFFSET $6`,
         [entity_id, status, side, like, limit, pageAsked.offset]
       );
-      const c = await db.query(
+      const counted = await db.query(
         `SELECT count(*) FILTER (WHERE status = 'open')::int AS open, count(*) FILTER (WHERE status <> 'open')::int AS resolved FROM chit_disputes WHERE entity_id = $1`, [entity_id]);
-      return { rows: r.rows, counts: c.rows[0] || { open: 0, resolved: 0 } };
+      return { rows: listed.rows, counts: counted.rows[0] || { open: 0, resolved: 0 } };
     });
     const total = got.rows.length ? Number(got.rows[0]._total) : 0;
     // evidence_snapshot is PII — expose presence only, never its contents; the roster as participants (live status per party) so the raiser can resolve each party
     const finished = await finishDisputes(
-      got.rows.map(({ _total, ...d }) => d),
+      got.rows.map(({ _total, _bill, ...d }) => d),
       entity_id,
       railActions.meOf(req)
     );
-    /* S34: a dispute is chit_disputes' columns (cd.*, in table order: migrations/000_baseline_2026-10-21.sql and after) less evidence_snapshot and roster,
-       the three subselects, then what finishDisputes adds. Named here, so a column added to the table later is not answered until it is named. */
-    // prettier-ignore
-    const rows = finished.map((x) => ({ dispute_id: x.dispute_id, chit_id: x.chit_id, raised_by_entity_id: x.raised_by_entity_id, raised_by_display_name: x.raised_by_display_name, category: x.category, reason: x.reason, status: x.status, resolution_note: x.resolution_note, resolved_by_entity_id: x.resolved_by_entity_id, resolved_at: x.resolved_at, created_at: x.created_at, target_entity_id: x.target_entity_id, target_display_name: x.target_display_name, scope: x.scope, mode: x.mode, answerable: x.answerable, parity_state: x.parity_state, via: x.via, entity_id: x.entity_id, role: x.role, auto_subject: x.auto_subject, purpose: x.purpose, sender_display_name: x.sender_display_name, has_evidence: x.has_evidence, participants: x.participants, others: x.others, mine: x.mine, actions: x.actions }));
+    const rows = await queueRows(req, entity_id, finished, got.rows);
     // "other" now means disputes targeting me (untargeted ones no longer leak)
     const myDisputes = rows.filter((item) => item.raised_by_entity_id === entity_id);
     const otherDisputes = rows.filter((item) => item.raised_by_entity_id !== entity_id);

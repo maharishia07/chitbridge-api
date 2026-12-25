@@ -59,7 +59,7 @@ const groupOf = (row) => row.data && row.data.group_code;
 
 console.log('\nMOVEIN-DEPRECIATN-1 / TYPE-NAMES-1 · the class is a default the person can flip');
 t('the adopted pack is AU 1.0.11 or later and carries the choices', () => {
-  assert.ok(['1.0.11', '1.0.12', '1.0.13', '1.0.14', '1.0.15', '1.0.16', '1.0.17', '1.0.18', '1.0.19', '1.0.20', '1.0.21'].includes(AU.version), 'the pack is 1.0.11 to 1.0.14 (later versions keep the 1.0.11 map)');
+  assert.ok(['1.0.11', '1.0.12', '1.0.13', '1.0.14', '1.0.15', '1.0.16', '1.0.17', '1.0.18', '1.0.19', '1.0.20', '1.0.21', '1.0.22'].includes(AU.version), 'the pack is 1.0.11 to 1.0.14 (later versions keep the 1.0.11 map)');
   assert.strictEqual(typeof AU.moveIn.choicesFor, 'function');
 });
 t('Xero Depreciation lands as an EXPENSE (operating_expenses) and the row carries the switch with expense chosen', () => {

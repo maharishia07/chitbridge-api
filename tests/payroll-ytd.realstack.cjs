@@ -87,5 +87,33 @@ const FIG = (p) => [p.gross_minor, p.withheld_minor, p.super_minor, p.net_minor]
     console.log('     TRIPS ytd (x-db-trips): ' + raw.headers.get('x-db-trips'));
   });
 
+  await kase('PC-01', 'the pay calendar: the lines of its pay days, added per person, are the figures of the payroll summary for the same people; reversed and totals-only runs are not there', async () => {
+    const summary = ok(await ytd(A.token, '2026-12-23'), 'ytd').b;
+    const calendar = ok(await j('/api/people/payroll/calendar?from=2026-07-01&to=2026-12-23', { token: A.token }), 'calendar').b;
+    const got = {};
+    calendar.pay_days.forEach((day) => day.lines.forEach((line) => { got[line.employee_id] = (got[line.employee_id] || [0, 0, 0, 0]).map((v, i) => v + FIG(line)[i]); }));
+    expect(summary.people.length === 5 && Object.keys(got).length === 5 && summary.people.every((p) => JSON.stringify(got[p.employee_id]) === JSON.stringify(FIG(p))), 'calendar ' + JSON.stringify(got) + ' summary ' + JSON.stringify(summary.people));
+    expect(calendar.pay_days.map((d) => d.date).join() === '2026-07-01,2026-09-25,2026-11-06', 'pay days ' + calendar.pay_days.map((d) => d.date));
+    expect(calendar.due.some((d) => d.kind === 'super') && calendar.due.some((d) => d.kind === 'return' && d.label === 'BAS'), 'dues ' + JSON.stringify(calendar.due));
+  });
+
+  await kase('PC-03', 'the calendar read costs no more round trips than its budget row says (counted by the server: X-DB-Trips, shop trace on)', async () => {
+    ok(await j('/api/testing/trace', { method: 'POST', token: A.token, body: { minutes: 5 } }), 'trace on');
+    const url = '/api/people/payroll/calendar?from=2026-07-01&to=2026-12-23';
+    const cold = (await H.raw(url, A.token, {})).headers.get('x-db-trips'), warm = (await H.raw(url, A.token, {})).headers.get('x-db-trips');
+    console.log('     TRIPS calendar (x-db-trips): cold ' + cold + ' / warm ' + warm);
+    const budget = require('../round-trips.budget.json').routes['GET /api/people/payroll/calendar'].trips;
+    expect(warm !== null && Number(warm) <= budget, 'trips cold ' + cold + ' warm ' + warm + ' budget ' + budget);
+    ok(await j('/api/testing/trace', { method: 'POST', token: A.token, body: { off: true } }), 'trace off');
+  });
+
+  await kase('PC-02', 'the calendar refuses more than 13 months and an employee seat', async () => {
+    const long = await j('/api/people/payroll/calendar?from=2025-07-01&to=2026-12-23', { token: A.token });
+    expect(long.status === 422 && long.b.errors[0].field === 'to', 'long ' + said(long));
+    const emp = await signIn(await addActor(A, 'Ira Employee', 'i'));
+    const refused = await j('/api/people/payroll/calendar?from=2026-07-01&to=2026-12-23', { token: emp });
+    expect(refused.status === 403, 'employee ' + said(refused));
+  });
+
   finish();
 })().catch((e) => { console.error(e); process.exitCode = 1; });

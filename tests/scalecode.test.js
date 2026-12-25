@@ -175,7 +175,7 @@ it('⭐⭐⭐ no scale brand is named anywhere in the engine', () => {
   /* ⚠️ WHOLE WORDS. The first draft searched for the substring 'digi' and found it inside 'digit' — a guard
      that fails on the thing it is written in is the same prose-as-code trap as one-name-one-function. */
   ['essae', 'avery', 'bizerba', 'digi', 'mettler'].forEach((b) => {
-    assert.ok(!new RegExp('\b' + b + '\b', 'i').test(body), 'a scale brand (' + b + ') is hard-wired into the engine');
+    assert.ok(!new RegExp('\\b' + b + '\\b', 'i').test(body), 'a scale brand (' + b + ') is hard-wired into the engine');
   });
 });
 
