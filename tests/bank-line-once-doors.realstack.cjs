@@ -1,0 +1,185 @@
+'use strict';
+const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, never the UTC day */
+/**
+ * tests/bank-line-once-doors.realstack.cjs — FIN-207: ONE BANK LINE = AT MOST ONE LIVE ENTRY, whichever door or kind, on a REAL Postgres as cb_app (RLS on), through the real
+ * routes (routes/books.js, routes/books-actions.js, routes/books-events-batch.js) and the real writer. Sign-in is a stand-in (x-test-as), as tests/bank-line-ref-once.realstack.cjs.
+ * Figures (AUD, minor units): each line is 44.00 out (4400), bank. "live" = entries under the reference that are neither a reversal nor reversed; the bank account's balance moves 4400 once per line.
+ * The cases are the numbered tests of docs REQ-FIRM-BANK-BATCH.md "Design facts".
+ * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-line-once-doors.realstack.cjs
+ * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
+ */
+const url = process.env.DATABASE_URL || '';
+const ALLOWED_HOSTS = /^(localhost|127\.0\.0\.1|db|sit-[a-z]+(\.[a-z0-9.-]+)?)$/;
+const parts = /^postgres(?:ql)?:\/\/([^:@/]+):[^@]*@([^:/]+)/.exec(url);
+if (!parts || parts[1] !== 'cb_app' || !ALLOWED_HOSTS.test(parts[2])) { console.error('REFUSED: needs DATABASE_URL as cb_app on localhost, the compose db or a SIT host'); process.exit(3); }
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'bankonce_test_secret_at_least_32_chars_pad';
+const path = require('path');
+const crypto = require('crypto');
+const express = require('express');
+const API = path.join(__dirname, '..');
+
+const authPath = require.resolve(path.join(API, 'middleware', 'auth.js'));
+const { query, withEntity } = require(path.join(API, 'db'));
+const fakeAuth = async (req, res, next) => {
+  if (req.identity) return next();
+  let who;
+  try { who = JSON.parse(String(req.headers['x-test-as'] || '')); } catch (_) { return res.status(401).json({ error: 'no test identity' }); }
+  req.identity = who;
+  return next();
+};
+fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
+require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
+
+const net = require(path.join(API, 'src', 'services', 'network'));
+const EXPECTED = 34; /* the checks below, counted: fewer ran = a failure */
+let pass = 0, fail = 0;
+const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
+const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 500);
+const RUN = 'bo' + (Date.now() % 1e10).toString(36).padStart(6, '0');
+const day = shopToday();
+const FP = (RUN.replace(/[^0-9a-f]/g, 'b') + 'b'.repeat(24)).slice(0, 24);
+const lineRef = (n) => 'bank:' + FP + '-' + n;
+let base = '';
+async function call(who, method, route, body) {
+  const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': 'bo-' + crypto.randomUUID() };
+  const res = await fetch(base + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  let out = null;
+  try { out = await res.json(); } catch (_) { out = null; }
+  return { status: res.status, body: out };
+}
+async function business(tag) {
+  const bridgeId = 'CB' + RUN + tag;
+  const { rows: [identity] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id, display_name", [bridgeId, 'Bank once ' + tag + ' ' + RUN, bridgeId.toLowerCase()]);
+  return { tag, bridgeId, id: identity.identity_id, name: identity.display_name, node: await net.nodeOf(identity.identity_id, { ensure: true }) };
+}
+const ownerOf = (biz) => ({ identity_id: biz.id, bridge_id: biz.bridgeId, identity_type: 'entity', parent_entity_id: null, display_name: biz.name });
+async function shopOf(tag) {
+  const biz = await business(tag);
+  await withEntity(biz.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, biz.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, biz.id));
+  const on = await call(ownerOf(biz), 'POST', '/api/books/enable', {});
+  if (on.status !== 200) throw new Error('enable ' + said(on));
+  return biz;
+}
+/** the live entries of a line, whichever door wrote them: by the words of source_ref, the payment's client_ref and the accepted action's reference */
+const liveOf = (M, ref) => withEntity(M.id, (h) => h.query(
+  `SELECT j.entry_no, j.source_ref FROM journal_entry j
+    WHERE j.entity_id = $1 AND j.reverses_entry_id IS NULL AND NOT EXISTS (SELECT 1 FROM journal_entry r WHERE r.entity_id = j.entity_id AND r.reverses_entry_id = j.entry_id)
+      AND (j.source_ref LIKE '%' || $2
+        OR EXISTS (SELECT 1 FROM books_payment p WHERE p.entity_id = j.entity_id AND p.client_ref = $2 AND j.source_ref = 'pay:' || p.payment_id::text)
+        OR EXISTS (SELECT 1 FROM books_action_step s WHERE s.store = $1 AND s.action_ref = $2 AND j.source_ref = 'action:' || s.action_id::text))`,
+  [M.id, ref])).then((r) => r.rows);
+const bankBalance = (M) => withEntity(M.id, (h) => h.query("SELECT COALESCE(SUM(l.dr_minor - l.cr_minor), 0)::bigint AS n FROM journal_line l JOIN ledger_account a ON a.account_id = l.account_id AND a.entity_id = l.entity_id WHERE l.entity_id = $1 AND a.role = 'bank'", [M.id])).then((r) => Number(r.rows[0].n));
+const payRows = (M, ref) => withEntity(M.id, (h) => h.query('SELECT count(*)::int AS n FROM books_payment WHERE entity_id = $1 AND client_ref = $2', [M.id, ref])).then((r) => r.rows[0].n);
+
+const eventBody = (kind, ref, extra) => Object.assign({ kind, amount_minor: 4400, date: day, paid_from: 'bank', client_ref: ref, narration: 'Line ' + ref.slice(-3) }, kind === 'expense' ? { class: 'rent' } : {}, extra);
+const transferBody = (ref) => ({ from: 'bank', to: 'cash', amount_minor: 4400, date: day, client_ref: ref });
+
+/** the second door is refused naming the first entry, one entry lives, the bank moved 44.00 once */
+async function refused(M, name, first, second, ref, before) {
+  ok(name + ': the first door posts', first.status === 200 && first.body && first.body.ok !== false, said(first));
+  const words = JSON.stringify(second.body || {});
+  const no = first.body && ((first.body.posted && first.body.posted.entry_no) || first.body.entry_no);
+  ok(name + ': the second is 409 EVENT_REF_REUSED naming ' + no + ', never duplicate:true', second.status === 409 && second.body && second.body.code === 'EVENT_REF_REUSED' && words.includes(String(no)), said(second));
+  const live = await liveOf(M, ref);
+  ok(name + ': ONE live entry, the bank 44.00 lower once', live.length === 1 && before - (await bankBalance(M)) === 4400, JSON.stringify([live, before - (await bankBalance(M))]));
+}
+
+async function main() {
+  const M = await shopOf('m');
+  const S = await business('s');
+  const app = express();
+  app.use(express.json());
+  app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js')));
+  app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
+  app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
+  const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+  base = 'http://127.0.0.1:' + server.address().port;
+  try {
+    await withEntity(M.id, (h) => h.query('INSERT INTO supplier_list (owner_entity_id, supplier_entity_id, nickname) VALUES ($1, $2, $3)', [M.id, S.id, 'Supplier S']));
+    const own = ownerOf(M);
+    const event = (body) => call(own, 'POST', '/api/books/events', body);
+    const pay = (ref) => call(own, 'POST', '/api/books/payments', { party_id: S.id, direction: 'out', amount_minor: 4400, mode: 'bank', received_at: day, reference: ref, client_ref: ref, allocate: 'none' });
+    const reverse = (answer) => call(own, 'POST', '/api/books/entries/' + answer.body.entry_id + '/reverse', { reason: 'test reversal' });
+
+    /* 1 — drawings, then a typed journal under the same line */
+    let before = await bankBalance(M);
+    const first = await event(eventBody('drawings', lineRef(1)));
+    const codes = await withEntity(M.id, (h) => h.query('SELECT a.code, l.dr_minor FROM journal_line l JOIN ledger_account a ON a.account_id = l.account_id AND a.entity_id = l.entity_id WHERE l.entity_id = $1 AND l.entry_id = $2', [M.id, (first.body || {}).entry_id])).then((r) => r.rows);
+    const journal = (ref) => ({ date: day, client_ref: ref, narration: 'Typed for the line', lines: codes.map((c) => (Number(c.dr_minor) ? { code: c.code, dr_minor: 4400 } : { code: c.code, cr_minor: 4400 })) });
+    await refused(M, '1 drawings then /entries', first, await call(own, 'POST', '/api/books/entries', journal(lineRef(1))), lineRef(1), before);
+    /* 2 — the other way round */
+    before = await bankBalance(M);
+    await refused(M, '2 /entries then drawings', await call(own, 'POST', '/api/books/entries', journal(lineRef(2))), await event(eventBody('drawings', lineRef(2))), lineRef(2), before);
+    /* 3 — two kinds of one door, and a transfer */
+    before = await bankBalance(M);
+    await refused(M, '3 expense then transfer', await event(eventBody('expense', lineRef(3))), await call(own, 'POST', '/api/books/contra', transferBody(lineRef(3))), lineRef(3), before);
+    before = await bankBalance(M);
+    await refused(M, '3 transfer then expense', await call(own, 'POST', '/api/books/contra', transferBody(lineRef(4))), await event(eventBody('expense', lineRef(4))), lineRef(4), before);
+    /* 4 — a supplier payment and an expense */
+    before = await bankBalance(M);
+    await refused(M, '4 payment then expense', await pay(lineRef(5)), await event(eventBody('expense', lineRef(5))), lineRef(5), before);
+    before = await bankBalance(M);
+    await refused(M, '4 expense then payment', await event(eventBody('expense', lineRef(6))), await pay(lineRef(6)), lineRef(6), before);
+    ok('4 and the refused payment left no payment row', (await payRows(M, lineRef(6))) === 0);
+    /* 5 — the same body twice through one door: as today */
+    const again = await event(eventBody('drawings', lineRef(1)));
+    ok('5 the same press again: 200 duplicate true, the same number', again.status === 200 && again.body.duplicate === true && again.body.entry_no === first.body.entry_no, said(again));
+
+    /* 6 — hole (a): a held action waits, the owner enters the line, then accepts */
+    const books = await withEntity(M.id, (h) => require(path.join(API, 'lib', 'books-store.js')).setting(h, M.id));
+    const actions = require(path.join(API, 'lib', 'books-action.js'));
+    const prepare = (ref) => actions.prepareAction(M.id, { identity_id: M.id, name: M.name, staff: true }, { kind: 'event', body: eventBody('expense', ref), client_ref: ref }, books).then((view) => ({ ok: true, view }), (e) => ({ ok: false, e }));
+    const accept = (view) => call(own, 'POST', '/api/books-actions/' + view.action_id + '/accept', { body_hash: view.body_hash, total_minor: view.total_minor, currency: view.currency });
+    before = await bankBalance(M);
+    const held = await prepare(lineRef(7));
+    ok('6 the action is prepared, nothing posted', held.ok && (await liveOf(M, lineRef(7))).length === 0, held.e && held.e.message);
+    const direct = await event(eventBody('drawings', lineRef(7)));
+    ok('6 the owner enters the line while it waits: 200', direct.status === 200, said(direct));
+    const late = held.ok ? await accept(held.view) : { status: 0 };
+    ok('6 the later accept is 409 naming the entry', late.status === 409 && JSON.stringify(late.body).includes(String(direct.body && direct.body.entry_no)), said(late));
+    ok('6 ONE live entry, bank 44.00 lower once', (await liveOf(M, lineRef(7))).length === 1 && before - (await bankBalance(M)) === 4400);
+    /* 7 — hole (b): accepted first, then entered directly */
+    before = await bankBalance(M);
+    const held2 = await prepare(lineRef(8));
+    const taken = held2.ok ? await accept(held2.view) : { status: 0 };
+    ok('7 the accept posts', taken.status === 200, said(taken));
+    const after = await event(eventBody('drawings', lineRef(8)));
+    ok('7 the direct entry is 409 EVENT_REF_REUSED', after.status === 409 && after.body && after.body.code === 'EVENT_REF_REUSED', said(after));
+    ok('7 ONE live entry, bank 44.00 lower once', (await liveOf(M, lineRef(8))).length === 1 && before - (await bankBalance(M)) === 4400);
+    const second = await prepare(lineRef(8));
+    ok('7 and preparing it again is ACTION_REF_POSTED', !second.ok && second.e.code === 'ACTION_REF_POSTED', second.ok ? 'prepared' : second.e.code);
+
+    /* 8, 9 — reversed frees the line, also for another kind; then the first kind again is refused */
+    before = await bankBalance(M);
+    const drawn = await event(eventBody('drawings', lineRef(9)));
+    const back = await reverse(drawn);
+    const spent = await event(eventBody('expense', lineRef(9)));
+    ok('8 drawings, reversed, then expense: all 200', drawn.status === 200 && back.status === 200 && spent.status === 200 && !spent.body.duplicate, said(spent));
+    ok('8 live: the expense only; bank 44.00 lower once', (await liveOf(M, lineRef(9))).map((r) => r.source_ref).join() === 'ev:expense:' + lineRef(9) && before - (await bankBalance(M)) === 4400, JSON.stringify(await liveOf(M, lineRef(9))));
+    const third = await event(eventBody('drawings', lineRef(9)));
+    ok('9 drawings again: 409 naming the expense', third.status === 409 && JSON.stringify(third.body).includes(String(spent.body.entry_no)), said(third));
+    /* 10 — two doors at the same moment, 20 rounds */
+    let oneEach = 0;
+    for (let round = 0; round < 20; round++) {
+      const ref = lineRef(100 + round);
+      const both = await Promise.all([event(eventBody('expense', ref)), call(own, 'POST', '/api/books/contra', transferBody(ref))]);
+      if (both.map((x) => x.status).sort().join() === '200,409' && (await liveOf(M, ref)).length === 1) oneEach++;
+    }
+    ok('10 two requests at once: 20 rounds of one 200 and one 409', oneEach === 20, oneEach + ' of 20');
+    /* 11 — a batch with one line already in */
+    await call(own, 'POST', '/api/books/contra', transferBody(lineRef(11)));
+    const batch = await call(own, 'POST', '/api/books/events/batch', { events: [eventBody('expense', lineRef(10)), eventBody('expense', lineRef(11)), eventBody('expense', lineRef(12))] });
+    ok('11 lines 1 and 3 posted, line 2 refused with its reason', batch.status === 200 && batch.body.posted === 2 && batch.body.failed === 1 && batch.body.results[1].code === 'EVENT_REF_REUSED', said(batch));
+    /* 12 — two places of one day are two lines */
+    before = await bankBalance(M);
+    const p1 = await event(eventBody('expense', lineRef(13))), p2 = await event(eventBody('expense', lineRef(14)));
+    ok('12 two lines of the same day and amount: both post, bank 88.00 lower', p1.status === 200 && p2.status === 200 && !p2.body.duplicate && before - (await bankBalance(M)) === 8800, said(p2));
+  } finally {
+    server.close();
+  }
+  console.log('\n' + pass + ' passed, ' + fail + ' failed');
+  if (fail || pass < EXPECTED) { console.log(fail ? '' : 'FAIL only ' + pass + ' of ' + EXPECTED + ' checks ran'); process.exitCode = 1; }
+  process.exit(process.exitCode || 0);
+}
+main().catch((error) => { console.error(error); process.exit(1); });
