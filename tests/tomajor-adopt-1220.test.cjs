@@ -15,7 +15,7 @@
  */
 const assert = require('assert');
 const money = require('../lib/money');
-const { fromMinor } = require('../lib/books-cashflow');
+const { fromMinor, toMinor } = require('../lib/books-cashflow');
 let checks = 0;
 const check = (what, fn) => { fn(); checks++; console.log('   ok   ' + what); };
 /* the OLD books-cashflow.fromMinor, frozen here as the reference */
@@ -43,10 +43,18 @@ check('a pg bigint string reads as its number: "1234" AUD = old', () => assert.s
 check('lowercase and spaced currency read as before', () => assert.strictEqual(fromMinor(1234, ' aud '), oldFromMinor(1234, ' aud ')));
 check('zero stays zero', () => assert.strictEqual(fromMinor(-0, 'AUD'), 0));
 check('TOLERANT branch kept: no currency reads 2 decimals; null minor reads 0; a non-whole minor is rounded, all as before', () => {
-  for (const [minor, currency] of [[1234, null], [1234, undefined], [1234, ''], [1234, 'XXX'], [1234.5, 'AUD'], [-1234.5, 'AUD'], [null, 'AUD'], [1234.4, 'JPY']]) {
+  for (const [minor, currency] of [[1234, null], [1234, undefined], [1234, ''], [1234.5, 'AUD'], [-1234.5, 'AUD'], [null, 'AUD'], [1234.4, 'JPY']]) {
     assert.ok(sameFigure(fromMinor(minor, currency), oldFromMinor(minor, currency)), String(minor) + ' ' + String(currency));
   }
   assert.ok(Number.isNaN(fromMinor(undefined, 'AUD')) && Number.isNaN(oldFromMinor(undefined, 'AUD')));
+});
+check('XXX (no currency) is refused in words by both functions, on today\'s engine and the next (CUR-10)', () => {
+  const refused = (e) => e.code === 'MONEY_CURRENCY_UNKNOWN' && e.status === 422 && /XXX/.test(e.message) && /currency/.test(e.message);
+  for (const code of ['XXX', ' xxx ']) {
+    assert.throws(() => fromMinor(1234, code), refused);
+    assert.throws(() => fromMinor(1234.5, code), refused);
+    assert.throws(() => toMinor(12.34, code), refused);
+  }
 });
 check('an unlisted currency still refuses (MONEY_CURRENCY_UNKNOWN), as the old one did', () => {
   assert.throws(() => oldFromMinor(1234, 'ZZZ'), (e) => e.code === 'MONEY_CURRENCY_UNKNOWN');
