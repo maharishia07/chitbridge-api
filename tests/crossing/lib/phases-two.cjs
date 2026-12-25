@@ -4,7 +4,45 @@
  * proof.cjs passes its own helpers in; nothing here keeps state of its own.
  */
 module.exports = ({ crypto, state, save, check, note, answer, topo, shop, text, tag, connect, sleep, order, chitPath, arrives }) => ({
-  /** a change refused for good with one behind it, made by two ordinary calls at once: the seller prices again while the buyer accepts the round before */
+  /** rows 37, 39, 71 and 72: two acts that meet. Each is one order and two ordinary calls; the expected state is messages.tsv's, written before the run */
+  async meet([buyerKey = 'chennai', sellerKey = 'sydney']) {
+    const seller = await shop(sellerKey);
+    const buyer = await shop(buyerKey);
+    const fresh = async (label) => {
+      const mark = label + '-' + Date.now().toString(36);
+      const id = (await order(buyerKey, sellerKey, 10, mark)).sent.body.chit_id;
+      await arrives(seller, chitPath(id), mark);
+      return { id, mark };
+    };
+    const states = async (who, id) => (JSON.stringify((await who.get(chitPath(id))).body).match(/"current_status":"[a-z_]+"/g) || []).join(' ');
+    const both = async (id) => ({ buyer: await states(buyer, id), seller: await states(seller, id) });
+    const only = (text_, word) => !!text_ && text_.split(' ').every((one) => one === '"current_status":"' + word + '"');
+    const move = (id, status, mark) => seller.put(chitPath(id, '/status'), { status, note: tag(mark + ' ' + status) });
+    const withdraw = (id, mark) => buyer.put(chitPath(id, '/void'), { reason: tag(mark + ' withdrawn') });
+
+    const twice = await fresh('row37');
+    const quote = await seller.post(chitPath(twice.id, '/proposals'), { lines: [{ line_index: 0, price: 12, quantity: 10 }], note: tag(twice.mark + ' quote') });
+    await arrives(buyer, chitPath(twice.id, '/proposals'), twice.mark + ' quote');
+    const yes = () => buyer.post(chitPath(twice.id, '/proposals/' + quote.body.proposal_id + '/accept'), { note: tag(twice.mark + ' yes') });
+    const one = await yes();
+    await sleep(15000);
+    const two = await yes();
+    await sleep(15000);
+    const listed = JSON.stringify((await seller.get(chitPath(twice.id, '/proposals'))).body);
+    check('M.row37', 'yes to a quotation twice applies once: the seller holds one accepted round', one.ok && (listed.match(/"status":"accepted"/g) || []).length === 1, { first: answer(one), second: answer(two), seller: listed.slice(0, 600) });
+
+    for (const [row, status, expected] of [['39', 'cancelled', null], ['71', 'rejected', 'rejected'], ['72', 'accepted', 'accepted']]) {
+      const made = await fresh('row' + row);
+      const [theirs, mine] = await Promise.all([move(made.id, status, made.mark), withdraw(made.id, made.mark)]);
+      await sleep(90000);
+      const held = await both(made.id);
+      const right = expected ? only(held.buyer, expected) && only(held.seller, expected) : held.buyer === held.seller;
+      check('M.row' + row, expected ? 'both copies show ' + expected : 'both copies end in the same state', right, { seller_call: answer(theirs), buyer_call: answer(mine), held });
+    }
+    save();
+  },
+
+, made by two ordinary calls at once: the seller prices again while the buyer accepts the round before */
   async crossed([buyerKey = 'chennai', sellerKey = 'sydney', tries = '20']) {
     const seller = await shop(sellerKey);
     const buyer = await shop(buyerKey);

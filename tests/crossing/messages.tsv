@@ -34,10 +34,10 @@ id	group	what comes in	expected	product 25 Dec	proof case or reason	from
 33	A change to a document	a file over the limit	CTP_EVENT_TOO_LARGE	not run	D2.row33.a-file-over-the-limit	plan 33
 34	A change to a document	a file whose bytes are not those announced	CTP_EVENT_ATTACHMENT_UNREADABLE	not run	D2.row34.bytes-not-as-announced	plan 34
 35	A change to a document	a badly shaped file, then an ordinary message	the first is final at once, the second arrives	fails	F1.after, RAIL-248; E F1, RAIL-248	plan 35 · sim 5,36
-36	A change to a document	Yes to a quotation that was replaced	CTP_EVENT_CHANGE_NOT_APPLIED	not run	no case in the pack: T.closed reads the buyer's own door, nothing crosses	plan 36 · sim 15
-37	A change to a document	Yes to a quotation twice	once	not run	reading	plan 37
+36	A change to a document	Yes to a quotation that was replaced	CTP_EVENT_CHANGE_NOT_APPLIED	not run	Q.behind, Q.told (the two calls crossing, at most 20 tries)	plan 36 · sim 15
+37	A change to a document	Yes to a quotation twice	once	not run	M.row37	plan 37
 38	A change to a document	an answer before its quotation	CTP_EVENT_NOT_YET	not run	D2.row38.yes-before-its-quotation	plan 38
-39	A change to a document	both sides cancel at the same moment	both end in the same state	not run	not known	plan 39
+39	A change to a document	both sides cancel at the same moment	both end in the same state	not run	M.row39	plan 39
 40	A change to a document	a dispute message without a dispute	CTP_EVENT_NO_DISPUTE	not run	D2.row40.a-dispute-message-without-its-dispute	plan 40
 41	A change to a document	4 of 10 delivered	the buyer holds 4, 6 to come	fails	no case in the pack yet, RAIL-246	plan 41 · sim 16
 42	A change to a document	the same part delivery twice	still 4	fails	no case in the pack yet, RAIL-246	plan 42
@@ -69,8 +69,8 @@ id	group	what comes in	expected	product 25 Dec	proof case or reason	from
 68	E · business cases	sent to the wrong recipient	refused, nothing stored	passes	D2.wrong-recipient	sim 31
 69	E · business cases	renewal, after a message was waiting	the waiting message arrives once	not run	not run: waits on certificate renewal (RAIL-243)	sim 34
 70	E · business cases	a kind the receiver does not know	refused, not silently dropped	not run	D2.row70.a-kind-nobody-knows	sim 40
-71	E · business cases	buyer cancels while the refusal is still on the way	both show refused	not run	found by the generator, seed 6	sim 41
-72	E · business cases	a cancel crosses the acceptance	both show accepted	not run	T.cancel passes, the crossing was not provoked	sim 43
+71	E · business cases	buyer cancels while the refusal is still on the way	both show refused	not run	M.row71	sim 41
+72	E · business cases	a cancel crosses the acceptance	both show accepted	not run	M.row72	sim 43
 73	E · business cases	acceptance arrives before its order	accepted once the order is there	not run	D2.row73.accepted-before-its-order	sim 44
 74	E · business cases	corrected bill after a dispute	disputed ends, bill 2 on both sides	not run	SPEC-WIRE 9	sim 45
 75	E · business cases	one payment notice sent twice	counted once	no such message	no payment notice kind seen in MESSAGE-KINDS	sim 46
