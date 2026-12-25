@@ -453,11 +453,11 @@ router.delete('/:id', auth, ...checked('DELETE /:id'), async (req, res) => {
     if (taxGov.isGovernedId(req.params.id)) return problem(req, res, { status: 403, ...words.governed() });
     const entity_id = ctx(req);
     const out = await withEntity(entity_id, async (db) => {
-      const cur = await db.query(`SELECT kind, status FROM definition WHERE definition_id = $1`, [req.params.id]);
-      if (!cur.rows.length) return { missing: true };
-      const wasRetired = cur.rows[0].status === 'retired';
+      const current = await db.query(`SELECT kind, status FROM definition WHERE definition_id = $1`, [req.params.id]);
+      if (!current.rows.length) return { missing: true };
+      const wasRetired = current.rows[0].status === 'retired';
       let moved = null;
-      if (cur.rows[0].kind === 'tax') {
+      if (current.rows[0].kind === 'tax') {
         /* ⭐ A SLAB DOES NOT GO DARK UNDER ITS PRODUCTS. Refused with the counts; accepted with ?takeover=<slab id>,
            which re-points every citer first — all inside this one transaction (Athi, 2026-09-05). */
         if (ratesNotTheirs(req, 'tax')) return { rateRefused: true }; /* retiring a rate, with or without a takeover */
