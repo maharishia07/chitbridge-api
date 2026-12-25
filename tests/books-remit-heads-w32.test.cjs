@@ -155,7 +155,26 @@ it('no lib or routes file enumerates pack.taxLedgers raw (source pin: the PAYG l
 it('GET /returns (returnReply) names every key returnAnswer carries (incl. payg_payable_minor, total_payable_minor)', () => {
   const answer = require('../lib/books-box-rows').returnAnswer({}, { asked: {}, periods: [], period: null, stage: 's', boxes: [], notes: [], filed: { payable_minor: 1, refund_minor: 0, net_minor: 1, cite: {}, payg_payable_minor: 2, total_payable_minor: 3 } });
   const reply = require('../lib/books-box-rows').returnReply(Object.fromEntries(Object.keys(answer).map((key) => [key, 1])));
-  const missing = Object.keys(answer).filter((key) => key !== 'stage' /* known gap on develop, not this PR: the reply never named `stage` (YE-F-06); told to cb-api */ && !(key in reply));
+  const missing = Object.keys(answer).filter((key) => !(key in reply));
   assert.ok(fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8').includes('.returnReply(form)'), 'the route answers through returnReply');
   assert.deepStrictEqual(missing, []);
+});
+
+/* ACC-571: hand figures, the cafe's Oct-Dec (GST 613.00 + PAYG withheld 1,000.00 = 1,613.00) and a shop without a pay run (810.21) */
+const sent = (net, payg, extra) => require('../lib/books-box-rows').returnReply(Object.assign({ form: 'BAS', pack: 'AU', net_minor: net, payg_payable_minor: payg, total_payable_minor: payg === undefined ? undefined : Math.max(0, net) + payg, boxes: ['1A', '1B', 'W2', '9'].map((code) => ({ code })) }, extra));
+const codes = (reply) => reply.boxes.map((box) => box.code).join(' ');
+it('returnReply: with PAYG withheld box 9 is not sent; the total and net_minor are unchanged', () => {
+  const cafe = sent(61300, 100000);
+  assert.deepStrictEqual([codes(cafe), cafe.total_payable_minor, cafe.net_minor], ['1A 1B W2', 161300, 61300]);
+  assert.strictEqual(codes(sent(-61300, 100000)), '1A 1B W2'); /* a GST refund beside PAYG */
+});
+it('returnReply: without PAYG withheld box 9 is sent (no pay run, a refund, a return with no PAYG member such as VAT201)', () => {
+  assert.deepStrictEqual([sent(81021, 0), sent(-3000, 0), sent(81021, undefined, { form: 'VAT201' })].map(codes), Array(3).fill('1A 1B W2 9'));
+});
+it('returnReply sends the stage, and the output allow-list of GET /returns keeps stage and closed_state', () => {
+  const stage = { code: 'part', words: 'So far — this period has not ended', to: '2026-12-25' }, closed = { still_total_minor: 233000 };
+  const reply = sent(61300, 100000, { stage, closed_state: closed });
+  assert.deepStrictEqual(reply.stage, stage);
+  const shape = require('../docs/contracts/api-output-shapes.json').routes['GET /api/books/returns'].schema.properties;
+  assert.deepStrictEqual(['stage', 'closed_state'].filter((key) => !shape[key]), []);
 });
