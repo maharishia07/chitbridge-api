@@ -64,6 +64,25 @@ it('the same flag keeps the figures (positive control)', () => {
   assert.strictEqual(gated.row.health.profit_quarter_minor, 5000);
 });
 it('the stored row is not mutated by the gate', () => { const s = stored(true); R.gateCosts(s, false); assert.strictEqual(s.row_json.health.profit_quarter_minor, 5000); });
+/* SEC-219: the client's list is cut for the PERSON who reads it, not for the grant alone */
+it('SEC-219: a hidden loss leaves no status, reason or code behind, and says the seat hides it', () => {
+  const lossy = { costs_ok: true, row_json: { health: { status: 'help', reasons: ['loss 3 months'], codes: ['loss'], loss_months_running: 3, profit_quarter_minor: -90000, cash_days: 4 } } };
+  const gated = R.gateCosts(lossy, R.costsFor({ can_see_costs: true, reader_blind: true }), 'seat');
+  assert.deepStrictEqual([gated.row.health.status, gated.row.health.codes, gated.row.health.withheld.costs], ['none', [], 'seat']);
+  for (const key of R.COSTED) assert.strictEqual(gated.row.health[key], null);
+  assert.ok(!/loss/.test(JSON.stringify(gated.row.health.reasons)));
+});
+it('SEC-219: the owner sees; a person of the firm only with their own right; unknown is no', () => {
+  const { personSeesCosts } = require('../lib/owner');
+  assert.deepStrictEqual([personSeesCosts({}), personSeesCosts({ parent_entity_id: 'f', can_see_costs: true }), personSeesCosts({ parent_entity_id: 'f' }), personSeesCosts(undefined)], [true, true, false, false]);
+});
+it('SEC-219 guard: no code of the firm list or the grant door decides costs from the grant alone', () => {
+  const fs = require('fs'), path = require('path');
+  const allowed = [/costsFor = |hiddenWhy = |grantViewOf\(grant, today, grant\.can_see_costs|personSeesCosts\(real\)|const expect = /];
+  const files = ['lib/books-practice.js', 'lib/practice-rollup.js', 'lib/practice-rollup-read.js', 'middleware/books-grant.js'];
+  const bare = files.flatMap((file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').split('\n').filter((line) => /\b(grant|g|c\.grant)\.can_see_costs === true/.test(line) && !allowed[0].test(line)).map((line) => file + ': ' + line.trim()));
+  assert.deepStrictEqual(bare, [], 'ask practice-rollup costsFor or cost.personSeesCosts (the refresh sweep, practice-rollup-refresh, is grant-only by design)');
+});
 
 it('as-of states: this shop day current, yesterday older, two days warn, none pending, touched-after older', () => {
   const at = (day) => ({ computed_at: day + 'T03:00:00Z', computed_for_day: day });

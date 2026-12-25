@@ -123,8 +123,8 @@ router.get(
     let nodes = nodes0,
       refused = null;
     if (rootBridge && rootBridge !== String(me.bridgeId || me.bridge_id || '')) {
-      const rc = await net.lookup(rootBridge);
-      const root = rc && (rc.entity || rc);
+      const rootCard = await net.lookup(rootBridge);
+      const root = rootCard && (rootCard.entity || rootCard);
       if (root && root.id) {
         /* ⭐ TOP-CORRECT: a SUSPENDED member is refused the network's tree (net.subtree, NOT_ALLOWED) — its own subtree still answers,
          with the refusal as a code + sentence the screen can branch on, never a 403 that reads like an outage */
@@ -251,7 +251,7 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/disconnect'),
-  h(async (req) => _answer(await net.disconnect({ edgeId: req.params.id, settle: !!(req.body || {}).settle }, await actorOf(req))))
+  h(async (req) => _answer(await net.disconnect({ edgeId: req.params.id, settle: !!(req.body || {}).settle, by: auth.entityOf(req) }, await actorOf(req))))
 );
 /** the answer of an edge route: both sides told, then the named keys only (net.edgeView) */
 const _answer = (edge) => net.edgeView(_told(edge));
