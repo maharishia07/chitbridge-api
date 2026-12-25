@@ -71,7 +71,7 @@ const text = async (who, p) => JSON.stringify((await who.get(p)).body);
 const chitPath = (id, tail) => '/api/chits/' + id + (tail || '');
 /** wait until the OTHER shop's own screen data (its api) holds the words */
 const arrives = async (who, p, words, ms) => (await waitFor(async () => ((await text(who, p)).includes(words) ? true : null), { timeoutMs: ms || 150000, everyMs: 5000 })).ok;
-const listOf = (body) => body.line_items || (body.chit || {}).line_items || [];
+const lineIdOf = (body) => (JSON.stringify(body).match(/"line_id":"([0-9a-f-]{36})"/) || [])[1];
 const tag = (w) => '[CTPX ' + state.run + '] ' + w;
 
 /** add the far shop as a supplier by its address, → the stub row */
@@ -230,7 +230,7 @@ const PHASES = {
 
     const acc = await seller.put(chitPath(id, '/status'), { status: 'accepted', note: tag('T12 accept status') });
     check('T.status', 'the seller\'s status crosses to the buyer', acc.ok && (await arrives(buyer, chitPath(id), 'T12 accept status')), answer(acc));
-    const line = listOf((await seller.get(chitPath(id))).body)[0] || {};
+    const line = { line_id: lineIdOf((await seller.get(chitPath(id))).body) };
     const part = await seller.post(chitPath(id, '/deliver-lines'), { rows: [{ line_id: line.line_id, quantity: 4 }] });
     check('F3.rec', 'the seller records 4 delivered', part.ok, answer(part));
     state.chits['order' + way].delivered = 4;

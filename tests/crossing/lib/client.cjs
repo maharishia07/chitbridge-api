@@ -11,9 +11,11 @@ const crypto = require('crypto');
 const topology = require('./topology.cjs');
 
 const TIMEOUT_MS = 30000;
+/* SEC-113: a person's sign-in names its device; one id for the whole process */
+const DEVICE = crypto.randomUUID();
 
 async function rawCall(base, method, path, token, body, extraHeaders) {
-  const headers = Object.assign({ 'content-type': 'application/json' }, token ? { authorization: 'Bearer ' + token } : {}, extraHeaders || {});
+  const headers = Object.assign({ 'content-type': 'application/json', 'x-device-id': DEVICE }, token ? { authorization: 'Bearer ' + token } : {}, extraHeaders || {});
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
