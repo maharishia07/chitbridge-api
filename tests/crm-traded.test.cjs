@@ -17,9 +17,9 @@ const handle = (rows) => { const h = { sql: [], params: [], query: async (s, p) 
 it('one UPDATE: txn_count + 1, last_txn_at = the bill\'s moment, scoped to the owner\'s list row — never an INSERT', async () => {
   const h = handle([{ party_id: P, txn_count: 1, last_txn_at: '2026-10-13T09:00:00.000Z' }]);
   const r = await crm.traded(h, OWNER, P, '2026-10-13T09:00:00.000Z');
-  assert.strictEqual(h.sql.length, 1); assert.ok(/^UPDATE customer_list SET txn_count = COALESCE\(txn_count, 0\) \+ 1, last_txn_at = COALESCE\(\$3::timestamptz, NOW\(\)\)/.test(h.sql[0]), h.sql[0]);
+  assert.strictEqual(h.sql.length, 1); assert.ok(/^UPDATE customer_list SET txn_count = COALESCE\(txn_count, 0\) \+ \$4, last_txn_at = GREATEST\(COALESCE\(last_txn_at, '-infinity'::timestamptz\), COALESCE\(\$3::timestamptz, NOW\(\)\)\)/.test(h.sql[0]), h.sql[0]);
   assert.ok(/WHERE owner_entity_id = \$1 AND customer_identity_id = \$2/.test(h.sql[0])); assert.ok(!/INSERT/.test(h.sql[0]));
-  assert.deepStrictEqual(h.params[0], [OWNER, P, '2026-10-13T09:00:00.000Z']); assert.strictEqual(r.txn_count, 1);
+  assert.deepStrictEqual(h.params[0], [OWNER, P, '2026-10-13T09:00:00.000Z', 1]); assert.strictEqual(r.txn_count, 1);
 });
 it('a party not on the list → null, nothing else tried (the counter picks from the list; a stranger is not minted here)', async () => {
   const h = handle([]); assert.strictEqual(await crm.traded(h, OWNER, P, null), null); assert.strictEqual(h.sql.length, 1);
@@ -33,11 +33,33 @@ it('routes/chits.js: the bump runs INSIDE the delivery\'s withEntity, on deliver
   const m = /await withEntity\(sender_id, async \(entityClient\) => \{\r?\n(?:\s*await creditCap\.holdUnderLock\(entityClient, sendState\);[^\n]*\r?\n)?(?:\s*await require\('\.\.\/lib\/bill-number-taken'\)\.judge\(entityClient, [^\n]*\r?\n)?(?:\s*if \(sendState\.sourceCarry\) await costWrite\.verifySourceCarry\(entityClient, [^\n]*\r?\n)?\s*await mint\.deliver\(sender_id, chit_id, copies, \{ is_draft: !!promote_draft_id, client: entityClient \}\);/.exec(s);
   const i = m ? m.index : -1;
   assert.ok(i > 0, 'deliver runs on the route\'s own withEntity client');
-  const block = s.slice(i, i + 900);
-  assert.ok(/trySavepoint\(entityClient, \(\) => require\('\.\.\/lib\/crm'\)\.traded\(entityClient, sender_id, namedParty, now\), null\)/.test(block), 'traded in a savepoint, the shop clock\'s moment');
+  const block = s.slice(i, i + 1100);
+  assert.ok(/trySavepoint\(entityClient, \(\) => require\('\.\.\/lib\/crm'\)\.traded\(entityClient, sender_id, namedParty, require\('\.\.\/lib\/crm'\)\.billMoment\(business_json, now\)\), null\)/.test(block), 'traded in a savepoint, at the bill\'s own moment (FW24-W04)');
   assert.ok(/namedParty && !isRecipient/.test(block), 'a named party that also receives the chit is counted by the recipient block only');
   assert.ok(/require\('\.\.\/lib\/crm'\)\.namedParty\(business_json\)/.test(s), 'whom the bill names: lib/crm.namedParty → books-hooks.partyFromCustomer, the one reading');
   assert.strictEqual(crm.namedParty({ customer: { name: 'Anbu', party_id: P } }), P); assert.strictEqual(crm.namedParty({ customer: { entity_id: P } }), P); assert.strictEqual(crm.namedParty({}), null);
+});
+it('FW24-W04: the last purchase is the day the bill was made (a July bill keyed in December is July), else the send; a till clock running ahead is not believed', () => {
+  const now = '2026-12-24T10:00:00.000Z';
+  assert.strictEqual(crm.billMoment({ billed_at: '2026-07-02T11:00:00' }, now), '2026-07-02T11:00:00');
+  assert.strictEqual(crm.billMoment({}, now), now); assert.strictEqual(crm.billMoment(null, new Date(now)), now); assert.strictEqual(crm.billMoment({ billed_at: 'last July' }, now), now);
+  assert.strictEqual(crm.billMoment({ billed_at: '2030-01-01T00:00:00Z' }, new Date(now)), now);
+  ['2026-02-31T10:00', '2026-07-02T10:00 or so'].forEach((typed) => assert.strictEqual(crm.billMoment({ billed_at: typed }, now), now, typed + ' is no moment: the send stands, so the bill is still counted'));
+  assert.strictEqual(crm.billMoment({ billed_at: '2028-02-29T10:00' }, '2028-03-01T10:00:00.000Z'), '2028-02-29T10:00');
+});
+it('FW24-W04: a customer typed by name on the bill, and a connected customer sent one, take the same moment (no NOW() in the send-bill writers)', async () => {
+  const billed = { billed_at: '2026-07-02T11:00:00', customer: { name: 'Tobin Ames' } }, now = '2026-12-24T10:00:00.000Z';
+  const stubs = [[path.join(API, 'db'), 'withEntity'], [path.join(API, 'lib', 'local-identity'), 'addCustomer'], [path.join(API, 'lib', 'customer-groups'), 'receiverBecomesCustomer']].map(([file, key]) => { const mod = require(file); return { mod, key, was: mod[key] }; });
+  const h = handle([{ party_id: P }]);
+  stubs[0].mod.withEntity = async (_owner, run) => run(h); stubs[1].mod.addCustomer = async () => ({ exists: true, local: { identity_id: P } }); stubs[2].mod.receiverBecomesCustomer = async () => true;
+  const file = require.resolve(path.join(API, 'lib', 'chits-send-bill')); delete require.cache[file];
+  try {
+    const send = require(file);
+    await send.addNamedCounterCustomer(OWNER, billed, now);
+    await send.addReceiverToCustomerList({ sender_id: OWNER, business_json: billed, now }, { entity_id: P });
+  } finally { stubs.forEach((stub) => { stub.mod[stub.key] = stub.was; }); delete require.cache[file]; }
+  assert.strictEqual(h.sql.length, 2); h.params.forEach((given) => assert.strictEqual(given[2], '2026-07-02T11:00:00'));
+  assert.ok(/last_txn_at = GREATEST\(customer_list\.last_txn_at, EXCLUDED\.last_txn_at\)/.test(h.sql[1]), 'an older bill that arrives late never moves the date back');
 });
 it('the stage stays DERIVED: assemble() says customer once txn_count > 0; isLead() is false then', () => {
   const src = fs.readFileSync(path.join(API, 'lib', 'crm.js'), 'utf8');

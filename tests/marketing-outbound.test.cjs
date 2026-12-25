@@ -113,7 +113,7 @@ const inserts = () => world.calls.filter((c) => /^INSERT INTO channel_outbound/.
     assert.ok(/const COUNTERPARTY_ID_SQL = `/.test(src)); assert.ok(/\$\{COUNTERPARTY_ID_SQL\}\s+AS counterparty_id/.test(src), 'the column uses the fragment');
     assert.ok(/put\(`\$\{COUNTERPARTY_ID_SQL\} = ANY\(\$\?::uuid\[\]\)`/.test(src), 'the filter uses the fragment');
     assert.ok(/sel(ector)?\.until\) put\('ch\.created_at < \$\?::timestamp'/.test(src));
-    assert.strictEqual((src.match(/business_json->'customer'->>'identity_id' ~\*/g) || []).length, 1, 'the uuid test is written once');
+    assert.strictEqual((src.match(/\$\{CUSTOMER_ID_SQL\} ~\*/g) || []).length, 1, 'the uuid test is written once');
   });
   await t('GET /api/channels/outbound: no session is refused 401 (anonymous), a member reads it; a malformed ?status= or ?page= is held by validation (never 500), a limit past the declared bound is refused 400; the same read twice answers the same (replay)', async () => {
     const http = require('http'), express = require('express');

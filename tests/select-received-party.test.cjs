@@ -23,7 +23,7 @@ const nameArms = /THEN ch\.business_json->'customer'->>'name'[\s\S]*?WHEN \$\{SE
 ok(nameArms.test(sel), 'counterparty_name: a self-addressed copy with a party names the party — after the customer arm, BEFORE the received branch');
 
 /* counterparty_id: the same arm, cast only when party_id IS a uuid (the filter counterparty_ids and the scorecard read this expression) */
-const idArms = /THEN \(ch\.business_json->'customer'->>'identity_id'\)::uuid\s+WHEN \$\{SELF_ADDRESSED_SQL\}\s+AND ch\.business_json->'party'->>'party_id' ~\* \$\{UUID_SQL\}\s+THEN \(ch\.business_json->'party'->>'party_id'\)::uuid\s+WHEN cs\.direction = 'received' THEN ch\.sender_entity_id/;
+const idArms = /THEN \(\$\{CUSTOMER_ID_SQL\}\)::uuid\s+WHEN \$\{SELF_ADDRESSED_SQL\}\s+AND ch\.business_json->'party'->>'party_id' ~\* \$\{UUID_SQL\}\s+THEN \(ch\.business_json->'party'->>'party_id'\)::uuid\s+WHEN cs\.direction = 'received' THEN ch\.sender_entity_id/;
 ok(idArms.test(sel), 'counterparty_id: the party\'s id, uuid-guarded, before the received branch');
 ok(/const UUID_SQL = `'\^\[0-9a-f\]\{8\}-/.test(sel), 'the uuid guard is one named constant');
 

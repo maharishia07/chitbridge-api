@@ -49,7 +49,9 @@ t('the header says the bill was On credit, never "paid by Cash"', () => {
 t('the slip names the credit kept', () => { assert.ok(/till-ret-slip-kept/.test(SRC) && /kept_credit/.test(SRC)); });
 t('the api bill row carries customer_id beside the name', () => {
   const routes = fs.readFileSync(path.join(__dirname, '..', 'routes', 'till.js'), 'utf8');
-  assert.ok(/customer_id: customer\.identity_id/.test(routes));
+  assert.ok(/customer_id: require\('\.\.\/lib\/books-hooks'\)\.partyFromCustomer\(customer\)/.test(routes), 'through the one reader of whom a bill names');
+  const { partyFromCustomer } = require('../lib/books-hooks');
+  assert.deepStrictEqual([{ identity_id: 'till' }, { party_id: 'bank' }, { name: 'Walk-in' }].map(partyFromCustomer), ['till', 'bank', null]);
 });
 t('books: the note with no refund parts and the party posts a return against Maya (Cr debtors 22.00), no cash', () => {
   const H = require('./support/books-harness.cjs'); H.load();

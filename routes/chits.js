@@ -353,8 +353,8 @@ async function runSendSteps(req, res) {
 }
 /** one pass through the steps */
 async function sendStepsOnce(req, res) {
-  const st = {};
-  for (const step of SEND_STEPS) if (await step(st, req, res)) return;
+  const sendState = {};
+  for (const step of SEND_STEPS) if (await step(sendState, req, res)) return;
 }
 /**
  * ⭐ CTR-181 · TWO RE-CLOSES, ONE VERSION NUMBER. Both judge "#2"; the loser's insert meets the unique reference (23505) and the race answer below would call it the
@@ -2664,7 +2664,7 @@ async function sendWrite(sendState, req, res) {
       await require('../lib/bill-number-taken').judge(entityClient, sendState, { locked: true }); /* AB-F-06: the number's lock, the same read, in this transaction */
       if (sendState.sourceCarry) await costWrite.verifySourceCarry(entityClient, sender_id, sendState.sourceId, sendState.sourceCarry, sendState.sourceOptions); /* RAIL-149: the draft's money is still what was carried, read under the lock */
       await mint.deliver(sender_id, chit_id, copies, { is_draft: !!promote_draft_id, client: entityClient });
-      if (namedParty && !isRecipient) await trySavepoint(entityClient, () => require('../lib/crm').traded(entityClient, sender_id, namedParty, now), null);
+      if (namedParty && !isRecipient) await trySavepoint(entityClient, () => require('../lib/crm').traded(entityClient, sender_id, namedParty, require('../lib/crm').billMoment(business_json, now)), null);
     });
   } else {
     await sendLegacyWrite(sendState);
@@ -2900,7 +2900,7 @@ async function sendCustomers(sendState, req, res) {
   /* WALK-N N-F-06 + ACC-new-1: who is a customer is customer-groups.receiverBecomesCustomer's word (chit direction, supplier only through a sales bill), asked per receiver */
   if (!is_draft) for (const receiver of receiverDetails) await addReceiverToCustomerList(sendState, receiver);
   /* ⭐ WALK I I-F-07: a counter bill that NAMES its customer (business_json.customer, no rail entity) puts that customer on the ONE party list — it said "customers appear when you bill them" and the list stayed empty. Best-effort, after commit. */
-  if (!is_draft) await addNamedCounterCustomer(sender_id, sendState.business_json);
+  if (!is_draft) await addNamedCounterCustomer(sender_id, sendState.business_json, sendState.now);
   /* ⭐ THE SELLER'S CUSTOMER LIST for an order sent from the Suppliers menu (2026-09-06, found by [OFF-03]): the block above records the
      RECEIVER as the SENDER's customer — right for a bill the seller sends, backwards for an order, where the BUYER sends. The seller
      (the recipient who sells) gets the row, the way the storefront order path gives the shop one (CJ-06). Best-effort, after commit. */
@@ -5820,10 +5820,10 @@ router.post(
          answer: a push that cannot be sent never fails the message. kind · id · who — nothing of the text rides it (lib/events). */
       if (thread_type === 'external') {
         try {
-          const aud = await withEntity(entity_id, (db) =>
+          const audienceRead = await withEntity(entity_id, (db) =>
             db.query(`SELECT sender_entity_id, all_recipients FROM chit_header WHERE chit_id = $1 AND entity_id = $2 LIMIT 1`, [chit_id, entity_id])
           );
-          const header = aud.rows[0] || {};
+          const header = audienceRead.rows[0] || {};
           const others = (
             disputeRoster || [header.sender_entity_id].concat((Array.isArray(header.all_recipients) ? header.all_recipients : []).map((x) => x && x.entity_id))
           ).filter((x) => x && String(x) !== String(entity_id));
