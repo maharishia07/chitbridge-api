@@ -9,9 +9,9 @@
 const http = require('http');
 const ITEMS = [{ item_id: 'z1', name: 'Basmati 25kg', sku: 'BAS-25', unit: 'bag', rate: 1000, hsn_or_sac: '1006', status: 'active' }, { item_id: 'z2', name: 'Groundnut Oil 1L', sku: 'GNO-1', unit: 'nos', rate: 240, hsn_or_sac: '1508', status: 'active' }];
 /* GST groups (inside a state) and IGST (across states). FAKE_ZOHO_IGST_FIRST=1 puts IGST first; FAKE_ZOHO_NO_IGST=18 leaves that rate's IGST out */
-const GST = [5, 12, 18].map((p) => ({ tax_id: 'gst' + p, tax_name: 'GST' + p, tax_percentage: p, tax_type: 'tax_group' }));
+const GST_GROUPS = [5, 12, 18].map((p) => ({ tax_id: 'gst' + p, tax_name: 'GST' + p, tax_percentage: p, tax_type: 'tax_group' }));
 const IGST = [5, 12, 18].filter((p) => String(p) !== process.env.FAKE_ZOHO_NO_IGST).map((p) => ({ tax_id: 'igst' + p, tax_name: 'IGST' + p, tax_percentage: p, tax_type: 'tax', tax_specific_type: 'igst' }));
-const TAXES = process.env.FAKE_ZOHO_IGST_FIRST ? IGST.concat(GST) : GST.concat(IGST);
+const TAXES = process.env.FAKE_ZOHO_IGST_FIRST ? IGST.concat(GST_GROUPS) : GST_GROUPS.concat(IGST);
 /* Zoho answers a bill with its own tax figure, worked out from the lines' tax ids */
 const taxOf = (lines) => Math.round((lines || []).reduce((sum, l) => { const t = TAXES.find((x) => x.tax_id === l.tax_id); const gross = Number(l.rate) * Number(l.quantity) * (1 - (parseFloat(l.discount) || 0) / 100); return sum + (t ? gross * t.tax_percentage / 100 : 0); }, 0) * 100) / 100;
 const invoices = [];

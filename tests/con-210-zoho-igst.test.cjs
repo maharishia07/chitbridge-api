@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/con-210-zoho-igst.test.cjs — CON-210 · a bill from another state goes to Zoho with IGST, never with the CGST+SGST group.
  * OWNS      the proof for tools/tally-connector/adapters/zoho.js pushPurchase (and the missing-IGST refusal on the sales side too)
