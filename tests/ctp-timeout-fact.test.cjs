@@ -49,6 +49,12 @@ const COMPARES = /(timed.?out|did not answer in time)[^\n]{0,40}?\/[a-z]*\.(test
   assert.strictEqual(sent, 0, 'nothing sent');
   checks += 1;
 
+  /* a far end that answers 200 and says no: its own words are nowhere in what the page is given */
+  global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: false, why: 'FAR-WORDS-<b>x</b>' }) });
+  const refused = [await remote.forPage()(supplier('c')), await remote.forSupplier(supplier('c'))];
+  assert.ok(!/FAR-WORDS/.test(JSON.stringify(refused)) && /refused the question/.test(refused[0].unasked), 'a refusal is said in our sentence: ' + JSON.stringify(refused));
+  checks += 1;
+
   assert.ok(COMPARES.test("if (/timed out/i.test(reason)) return x;") && COMPARES.test("why.includes('did not answer in time')") && !COMPARES.test("why: 'the far installation did not answer in time'"), 'the guard sees a comparison');
   checks += 1;
   const offenders = [];
