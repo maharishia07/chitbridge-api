@@ -8,6 +8,7 @@
  *           NZ two-monthly and AE quarterly (stagger held): the firm's next due date is the pack's own period table with the held answer, the same the shop's own return page reads.
  * GUARD     only lib/return-overdue.js may call overdueReturns / closedByMonths / nextReturnDue for the late-and-next answer: a second place turns this red.
  */
+// @guard
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
