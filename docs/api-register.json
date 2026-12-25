@@ -2,18 +2,18 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 739,
+  "routes": 740,
   "no_does": 3,
   "not_started": 0,
   "partial": 0,
-  "meets": 739,
+  "meets": 740,
   "columns": {
    "strict_input": {
     "applies": 384,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 739,
+    "applies": 740,
     "failing": 0
    },
    "foreign_id_404": {
@@ -29,7 +29,7 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 739,
+    "applies": 740,
     "failing": 0
    }
   },
@@ -43,19 +43,19 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 739,
-    "failing": 544
+    "applies": 740,
+    "failing": 545
    },
    "role_matrix": {
-    "applies": 739,
-    "failing": 674
+    "applies": 740,
+    "failing": 675
    },
    "junk_fuzz": {
-    "applies": 739,
-    "failing": 98
+    "applies": 740,
+    "failing": 99
    },
    "resource_cap": {
-    "applies": 739,
+    "applies": 740,
     "failing": 0
    },
    "audit_logged": {
@@ -67,8 +67,8 @@
     "failing": 66
    },
    "documented_example": {
-    "applies": 739,
-    "failing": 737
+    "applies": 740,
+    "failing": 738
    },
    "paged_read": {
     "applies": 83,
@@ -33323,6 +33323,133 @@
    "offline": "online-only",
    "round_trips": {
     "trips": 2,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "GET /api/people/payroll/calendar",
+   "method": "GET",
+   "path": "/api/people/payroll/calendar",
+   "owner_area": "people",
+   "owner_agent": "cb-people",
+   "file": "routes/people.js",
+   "line": 208,
+   "hash": "cd62185d76dcc76f",
+   "does": "GET payroll/calendar in -> the first and last day (at most 13 months) -> each pay day with its period and each person's pay, the dates that follow and the missed or late days (logged by field names) -> { available, pay_days, due, flags }.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     401,
+     403,
+     409,
+     422,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    409,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "single",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": "no rows answered"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-24 · M · api #2111 stage2 new-route sign-off at cd62185d76dcc76f: route and lib diffs read; register row (CI api-register artifact, head 3dbfacf85) 13 of 13. Read only, no table written. Entity from the token, the lines read filters entity_id under readBatch, owner and manager seat gate, no-store, suite switch; from/to at most 13 months, a bad range is 422 with errors[] naming the fields; closed output schema, money integer minor units, each person's read logged. Noted, not blocking: due[].label also carries 'provisional' for super; no paging (window-bounded, like the year to date).",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 4,
     "wire": null,
     "screens": []
    },

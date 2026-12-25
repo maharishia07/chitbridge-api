@@ -73,7 +73,7 @@ async function balanceChecks(ctx, shopId, line) {
 
 /** cash, each FY: opening (the STORED summaries of the years before) + net flow (this year's LINES) = closing (the stored summaries up to this year) */
 async function cashChecks(ctx, shopId, line, balanceRows) {
-  const { sql, majorText, ZERO, AP: accountPacks, FYPACK } = ctx;
+  const { sql, majorText, ZERO, ACCOUNT_PACKS: accountPacks, FYPACK } = ctx;
   const years = [...new Set(balanceRows.map((item) => item.fiscal_year))].sort();
   for (const fiscalYear of years) {
     const range = accountPacks.fyRange(fiscalYear, FYPACK),
@@ -112,9 +112,10 @@ async function dayChecks(ctx, shopId, line) {
     shopId
   ]);
   line(locked.rows[0].n >= YEARS * 12, 'months locked (' + locked.rows[0].n + ' of ' + YEARS * 12 + ')');
-  const waiting = await sql(`SELECT count(*)::int AS n FROM books_outbox WHERE entity_id = $1 AND done_at IS NULL`, [shopId]).catch(() => ({
-    rows: [{ n: 'n/a' }]
-  }));
+  const waiting = await sql(`SELECT count(*)::int AS n FROM books_outbox WHERE entity_id = $1 AND done_at IS NULL`, [shopId]).catch((error) => {
+    if (error.code !== '42P01') throw error; /* only a database without the table reads n/a; any other failure is a failure */
+    return { rows: [{ n: 'n/a' }] };
+  });
   line(waiting.rows[0].n === 0 || waiting.rows[0].n === 'n/a', 'nothing waiting in books_outbox (' + waiting.rows[0].n + ')');
 }
 
