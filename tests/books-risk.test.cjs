@@ -118,10 +118,11 @@ const boom = async () => { throw new Error('read failed'); };
     assert.ok(Date.now() - started < 300, Date.now() - started + ' ms');
   });
   await ok('the route answers the owner only: a key, a co-assist and a firm under a grant are refused', () => {
-    assert.strictEqual(RiskView.ownerOnly({}), true);
-    assert.strictEqual(RiskView.ownerOnly({ api_key: {} }), false);
-    assert.strictEqual(RiskView.ownerOnly({ identity: { parent_entity_id: 'e' } }), false);
-    assert.strictEqual(RiskView.ownerOnly({ acting_for_grant: {} }), false);
+    assert.strictEqual(RiskView.mayRead({}), true);
+    assert.strictEqual(RiskView.mayRead({ identity: { identity_type: 'actor', parent_entity_id: 'e', hat: 'manager' } }), true, 'the in-house accountant');
+    assert.strictEqual(RiskView.mayRead({ identity: { identity_type: 'actor', parent_entity_id: 'e', hat: 'cashier' } }), false, 'the counter');
+    assert.strictEqual(RiskView.mayRead({ api_key: {} }), false);
+    assert.strictEqual(RiskView.mayRead({ acting_for_grant: {} }), false, 'an outside firm');
   });
   console.log('books-risk: ' + passed + ' passed, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);
