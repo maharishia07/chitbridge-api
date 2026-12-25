@@ -22,6 +22,16 @@ ok('rule: a both-sides party answers with that list\'s own half, never the two a
   assert.strictEqual(Late.overdueOn(both, 'supplier'), 900);
   assert.strictEqual(Late.onList(row('a', 1, 'd0_30'), 'supplier'), null);
 });
+ok('rule: a customer who is also a supplier keeps the customer half\'s age after the two are netted, whichever list was read first', () => {
+  const { mergeSides } = require(path.join(__dirname, '..', 'lib', 'books-dues-rows'));
+  const half = (side, minor, worst) => ({ party_id: 'B', side, balance_minor: minor, disputed_minor: 0, advance_minor: 0, oldest_due: null, buckets: {}, needs: { overdue_minor: minor }, follow_up: { worst } });
+  const customer = () => half('customer', 50000, 'd0_30'), supplier = () => half('supplier', 90000, 'd61_90'); /* 10 days late, 70 days late */
+  for (const [into, other] of [[customer(), supplier()], [supplier(), customer()]]) {
+    mergeSides(into, other, null, false, 'AUD');
+    assert.strictEqual(Late.lateBandOf(into), 'up_to_30');
+    assert.deepStrictEqual(Late.lateTotals([into], 'customer', 'AUD'), { count: 1, amount_minor: 50000 });
+  }
+});
 ok('rule: the late parties, the most late money first; the count and total over all of them', () => {
   const rows = [row('a', 100, 'd0_30'), row('b', 300, 'd31_60'), row('c', 0, 'd0_30')];
   assert.deepStrictEqual(Late.lateRows(rows, 'customer').map((one) => one.party_id), ['b', 'a']);

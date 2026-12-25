@@ -49,6 +49,10 @@ const boom = async () => { throw new Error('read failed'); };
     for (const one of points) assert.deepStrictEqual([one.date, one.late], ['2026-12-27', false]);
     assert.strictEqual(out.summary.next_date, '2026-12-27');
   });
+  await ok('more open privacy requests than were read: not complete, and no next date', async () => {
+    const out = await view({ privacy: async () => ({ total: 51, late: 1, requests: [{ request_id: 'r1', due_at: '2026-12-20T00:00:00.000Z' }] }) });
+    assert.deepStrictEqual([out.summary.complete, out.summary.next_date], [false, null]);
+  });
   await ok('a failed read is failed, and the summary says no next date', async () => {
     const out = await view({ returns: boom });
     assert.strictEqual(kind(out, 'compliance').state, 'failed');
