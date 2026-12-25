@@ -5,8 +5,8 @@
   "routes": 740,
   "no_does": 3,
   "not_started": 0,
-  "partial": 1,
-  "meets": 739,
+  "partial": 0,
+  "meets": 740,
   "columns": {
    "strict_input": {
     "applies": 384,
@@ -33366,7 +33366,7 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
@@ -33445,7 +33445,7 @@
     "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-24 · M · api #2111 stage2 new-route sign-off at cd62185d76dcc76f: route and lib diffs read; register row (CI api-register artifact, head 3dbfacf85) 13 of 13. Read only, no table written. Entity from the token, the lines read filters entity_id under readBatch, owner and manager seat gate, no-store, suite switch; from/to at most 13 months, a bad range is 422 with errors[] naming the fields; closed output schema, money integer minor units, each person's read logged. Noted, not blocking: due[].label also carries 'provisional' for super; no paging (window-bounded, like the year to date).",
     "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -62576,7 +62576,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
    "line": 5724,
-   "hash": "11153dfb623d1d96",
+   "hash": "a0de6a8fec11b923",
    "does": "A chit id and message text in -> we post it to the chit thread, internal or external, read-only people may write internal only -> the posted message.",
    "errors": {
     "count": 1,
@@ -62685,7 +62685,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-24 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "signed_off_by_date": "cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
