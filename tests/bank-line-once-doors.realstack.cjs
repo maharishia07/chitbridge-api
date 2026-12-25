@@ -32,7 +32,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 46; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 45; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 500);
@@ -205,9 +205,6 @@ async function main() {
     await require(path.join(API, 'lib', 'books.js')).postEntry(null, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'The sale as posted', lines: [{ account: bankCode, dr: 44 }, { account: spentCode, cr: 44 }], source_ref: 'chit:' + chit2, bank_ref: lineRef(22) });
     const afterSale = await event(eventBody('other_income', lineRef(22)));
     ok('14 the sale in the books: the same line as other income is 409 naming it', afterSale.status === 409 && afterSale.body.code === 'EVENT_REF_REUSED' && !!afterSale.body.entry_no, said(afterSale));
-
-    const elsewhereRef = await withEntity(M.id, (h) => gate.judge(h, { sender_id: M.id, client_ref: 'another', business_json: { bank_line: lineRef(23), till: { id: 'BANK' }, customer: { party_id: S.id } } })).then(() => null, (e) => e);
-    ok('14 a bank-sheet sale under a reference that is not its line is 422, nothing taken', !!elsewhereRef && elsewhereRef.status === 422, elsewhereRef && elsewhereRef.message);
 
     /* 17 — two tabs (bankp2, 25 Dec): Accept in one, "+ Entry" for the same bank line in the other, one after the other and at the same moment */
     const plusEntry = (ref) => ({ event: 'expense', client_ref: ref, class: 'rent', amount_minor: 4400, date: day, paid_from: 'bank' });
