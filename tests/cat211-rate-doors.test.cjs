@@ -169,7 +169,8 @@ const call = (port, method, p, body) => new Promise((done) => {
   });
   walk(API + '/routes'); walk(API + '/lib');
   t('only the face route and the slab hand-over write the two defaults', writers.sort(), ['lib/slab-cites.js', 'routes/catalogue-face.js']);
-  t('the hand-over is reached only from routes/definitions.js (gated above)', takeoverCallers, ['routes/definitions.js']);
+  /* definitions-guards asks the same question for an edit and names no takeover, so it never writes */
+  t('the hand-over is reached only from the definitions route and its edit gate (both gated above)', takeoverCallers.sort(), ['lib/definitions-guards.js', 'routes/definitions.js']);
   server.close();
   console.log('\n' + pass + ' passed, ' + fail + ' failed\n');
   process.exit(fail ? 1 : 0);
