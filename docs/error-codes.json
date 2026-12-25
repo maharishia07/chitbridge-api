@@ -20510,6 +20510,33 @@
    ]
   },
   {
+   "code": "TAX_INPUT_COMPOSITION",
+   "status": "422",
+   "title": "Input tax not open on the composition scheme",
+   "shopkeeper": "This shop is on the composition scheme and claims no input tax, so a journal cannot debit an input tax ledger. Nothing was posted.",
+   "hint": "Put the tax into the cost ledger, then post the entry again.",
+   "fix": {
+    "none": true,
+    "label": "Put the tax into the cost"
+   },
+   "owner_area": "accounting",
+   "since": "2026-12-26",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
    "code": "TAX_LEDGER_UNREGISTERED",
    "status": "422",
    "title": "Tax ledger not open to this shop",
