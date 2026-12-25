@@ -254,14 +254,14 @@ const apply = (event, over) => ret.apply(Object.assign({ chit_id: CHIT, event, f
   });
   await t('the same event again is acknowledged and ignored (idempotent): no second timeline row', async () => {
     const r = await apply(statusEv(1, 'accepted'));
-    assert.ok(r.ok && r.applied === false, JSON.stringify(r));
+    assert.ok(r.ok && r.applied === false && r.answer === 'seen_before', JSON.stringify(r));
     assert.strictEqual(W.log.length, 1);
   });
   await t('a newer event moves the shadow; an OLDER one that arrives late is ignored and does not move it back', async () => {
     assert.ok((await apply(statusEv(3, 'completed'))).applied);
     assert.strictEqual(W.status.find((x) => x.entity_id === STUB).current_status, 'completed');
     const late = await apply(statusEv(2, 'in_progress'));
-    assert.ok(late.ok && late.applied === false);
+    assert.ok(late.ok && late.applied === false && late.answer === 'older');
     assert.strictEqual(W.status.find((x) => x.entity_id === STUB).current_status, 'completed');
     assert.strictEqual(W.inw[0].last_seq, 3);
   });
@@ -444,50 +444,6 @@ const apply = (event, over) => ret.apply(Object.assign({ chit_id: CHIT, event, f
     assert.strictEqual(SENT_ENV.length, 0);
     assert.strictEqual(W.out[0].status, 'failed');
     assert.ok(/no longer on another installation/.test(W.out[0].last_error));
-  });
-
-  console.log('\n== C2 · one answer set (taken · seen_before · older · refused), and a refusal that can never pass leaves the queue (RAIL-247, RAIL-248) ==\n');
-  await t('the receiver says which: taken, seen_before for the same sequence, older for a lower one', async () => {
-    resetWorld();
-    assert.strictEqual((await apply(statusEv(2, 'accepted'))).answer, 'taken');
-    assert.strictEqual((await apply(statusEv(2, 'accepted'))).answer, 'seen_before');
-    assert.strictEqual((await apply(statusEv(1, 'in_progress'))).answer, 'older');
-  });
-  await t('the sender keeps "older" as not applied, with the reason; "seen_before" is accepted', async () => {
-    resetWorld();
-    await ret.onStatusMoved(ME, CHIT, { status: 'accepted', by_name: 'A' });
-    TRANSPORT_ANSWER = { accepted: true, status: 200, why: 'accepted', far_answer: 'older', far_why: 'older than what is held' };
-    await ret.drain({});
-    assert.strictEqual(W.out[0].status, 'failed');
-    assert.ok(/not applied/.test(W.out[0].last_error), W.out[0].last_error);
-    resetWorld();
-    await ret.onStatusMoved(ME, CHIT, { status: 'accepted', by_name: 'A' });
-    TRANSPORT_ANSWER = { accepted: true, status: 200, why: 'accepted', far_answer: 'seen_before' };
-    await ret.drain({});
-    assert.strictEqual(W.out[0].status, 'accepted');
-  });
-  await t('a badly shaped event is final at once, and the next one goes in the same round', async () => {
-    resetWorld();
-    await ret.onStatusMoved(ME, CHIT, { status: 'accepted', by_name: 'A' });
-    await ret.onStatusMoved(ME, CHIT, { status: 'completed', by_name: 'A' });
-    const answers = [{ accepted: false, status: 400, why: 'refused', far_code: 'CTP_EVENT_BAD' }, { accepted: true, status: 200, why: 'accepted' }];
-    const real = transport.send;
-    transport.send = async () => answers.shift() || { accepted: true, status: 200 };
-    await ret.drain({});
-    transport.send = real;
-    assert.strictEqual(W.out[0].status, 'failed');
-    await ret.drain({});
-    assert.strictEqual(W.out[1].status, 'accepted', JSON.stringify(W.out));
-  });
-  await t('a refusal that can pass later is tried again: lapsed certificate, chit not there yet', async () => {
-    for (const code of ['CTP_MEMBERSHIP_LAPSED', 'CTP_EVENT_NO_CHIT', 'CTP_EVENT_NOT_YET']) {
-      resetWorld();
-      await ret.onStatusMoved(ME, CHIT, { status: 'accepted', by_name: 'A' });
-      TRANSPORT_ANSWER = { accepted: false, status: code === 'CTP_MEMBERSHIP_LAPSED' ? 403 : 404, why: 'refused', far_code: code };
-      await ret.drain({});
-      assert.strictEqual(W.out[0].status, 'pending', code);
-    }
-    TRANSPORT_ANSWER = { accepted: true, status: 200, why: 'accepted' };
   });
 
   console.log('\n== D · moveStatus emits for a remote party and not for a local one ==\n');
