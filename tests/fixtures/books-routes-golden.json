@@ -4670,19 +4670,19 @@
  "POST /api/books/entries/:id/reverse|entry-already-reversed": [
   409,
   "d3b68d61f03ffd4762b1b322643bd34c9e894b41c5a97ed44200505940dffc67",
-  "f57642fe2d8d8fd242db1ae4b4965dad13180a2dc2a7426902fd4cfc68fd4b03",
+  "69f070b05ebbfdf0ab87ac9d0c7ad0128ba0ef87b2ec4ae7840113a97d21ff07",
   6
  ],
  "POST /api/books/entries/:id/reverse|entry-reversed": [
   200,
   "d8ef6eb850301eca0cd8aa5c3bef96fb3b22303d81e2bdfcce5d2d0a3b629e88",
-  "f57642fe2d8d8fd242db1ae4b4965dad13180a2dc2a7426902fd4cfc68fd4b03",
+  "69f070b05ebbfdf0ab87ac9d0c7ad0128ba0ef87b2ec4ae7840113a97d21ff07",
   6
  ],
  "POST /api/books/entries/:id/reverse|entry-reversed-reopens": [
   200,
   "5e6de9bae23c97449ce857c17419a30cb1fd374cf223fb2dd7ef0fff56bd023f",
-  "f57642fe2d8d8fd242db1ae4b4965dad13180a2dc2a7426902fd4cfc68fd4b03",
+  "69f070b05ebbfdf0ab87ac9d0c7ad0128ba0ef87b2ec4ae7840113a97d21ff07",
   6
  ],
  "POST /api/books/entries/:id/reverse|key-asks": [
@@ -4700,7 +4700,7 @@
  "POST /api/books/entries/:id/reverse|nothing-found": [
   422,
   "f2ba84d2870e4999bdb7dafe42894ea456e015c85d7e2fc0941f97b54f78a350",
-  "f57642fe2d8d8fd242db1ae4b4965dad13180a2dc2a7426902fd4cfc68fd4b03",
+  "69f070b05ebbfdf0ab87ac9d0c7ad0128ba0ef87b2ec4ae7840113a97d21ff07",
   6
  ],
  "POST /api/books/entries/:id/reverse|signed-out": [
