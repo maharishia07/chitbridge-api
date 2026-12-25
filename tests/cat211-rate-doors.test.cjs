@@ -123,6 +123,13 @@ const call = (port, method, p, body) => new Promise((done) => {
     t(hat + ' makes a tax rate live or draft: 403, nothing written', [refused(await put(SLAB, { status: 'draft' })), writes], [REFUSED, 0]);
     KIND = 'category';
   }
+  KIND = 'tax';
+  for (const [who, seat] of [['owner', OWNER], ['manager', actor('manager')]]) {
+    WHO = seat; writes = 0;
+    const gone = await put(SLAB, { status: 'retired' });
+    t(who + ' retires a USED tax rate through the edit route: the removal\'s own 409, nothing written', [gone.status, gone.body.error, writes], [409, 'cited', 0]);
+  }
+  KIND = 'category';
   for (const [who, seat] of [['owner', OWNER], ['manager', actor('manager')]]) {
     WHO = seat; writes = 0;
     t(who + ' creates a tax rate: 201', (await call(port, 'POST', '/api/definitions', { kind: 'tax', name: 'GST 10%', rules: { rate: 10 } })).status, 201);
