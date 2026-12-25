@@ -6,6 +6,7 @@
  *
  * OWNS      the refusal of an unknown or missing offer kind (lib/definition-check.js) through the real POST /api/definitions, and that every kind the engine does know still saves.
  *           BREAK CASE: { offer, sub_kind: 'bundle' } saved LIVE, rode the till's snapshot, and the counter skipped it without a word.
+ *           An old draft of such a kind, saved before the refusal existed, cannot be MADE live either, also when the save sends only the status; it can still be renamed or retired.
  *           The list of good kinds is the ENGINE'S (CBOffers.kinds), so a kind added there needs a sound rule in SOUND below, or this test fails.
  * CALLED BY scripts/guards.cjs · CI. No database, no network.
  * FLOW      the real route over tests/lib/problem-world.cjs → POST → status, code and sentence → what was written
@@ -80,6 +81,36 @@ async function main() {
   lab.check('a known kind without its value keeps its own sentence', refused(noPercent) && /Percent off is needed/.test(noPercent.said), noPercent);
   const pricing = await save({ kind: 'pricing', sub_kind: 'carton', rules: {} });
   lab.check('only offers are asked: a price rule of any kind still saves', pricing.status === 201 && pricing.written === 2, pricing);
+
+  /* a shelf row saved before the refusal existed; the edit is asked for with the given body */
+  async function edit(shelfRow, body) {
+    const row = Object.assign({ definition_id: NEW_ID, entity_id: SHOP, kind: 'offer', name: 'Old', status: 'draft', current_version: 1 }, shelfRow);
+    written = 0;
+    const rowsOf = (sql) => {
+      if (/^\s*SELECT \* FROM definition WHERE/.test(sql)) return { rows: [row], rowCount: 1 };
+      if (/^\s*SELECT rules FROM definition_version/.test(sql)) return { rows: [{ rules: { percent: 10 } }], rowCount: 1 };
+      if (/d\.status = 'live'/.test(sql)) return { rows: [], rowCount: 0 };
+      if (!/^\s*UPDATE definition/.test(sql)) return null;
+      written++;
+      return { rows: [Object.assign({}, row, { status: body.status || row.status })], rowCount: 1 };
+    };
+    Object.assign(lab.world, { who: OWNER, db: 'ok', sqlRows: rowsOf });
+    const answer = await lab.send(port, 'PUT', DOOR + '/' + NEW_ID, body);
+    const given = answer.json || {};
+    return { status: answer.status, type: answer.type, code: given.code, said: String(given.detail || given.message || ''), written };
+  }
+  for (const status of ['draft', 'paused']) {
+    const got = await edit({ sub_kind: 'bundle', status }, { status: 'live', confirmed: true });
+    lab.check('a ' + status + ' offer of an unknown kind cannot be made live by its status alone', refused(got) && /not a kind of offer/.test(got.said), got);
+  }
+  const noKind = await edit({ sub_kind: null }, { status: 'live', confirmed: true });
+  lab.check('nor can an offer with no kind', refused(noKind), noKind);
+  const good = await edit({ sub_kind: 'percent_off' }, { status: 'live', confirmed: true });
+  lab.check('a draft of a known kind goes live as before', good.status === 200 && good.written === 1, good);
+  for (const body of [{ status: 'retired' }, { status: 'paused' }, { name: 'Renamed' }]) {
+    const got = await edit({ sub_kind: 'bundle', status: 'live' }, body);
+    lab.check('an old live offer of an unknown kind still takes ' + JSON.stringify(body), got.status === 200 && got.written === 1, got);
+  }
 
   server.close();
   console.log('\n  ' + (lab.count.passed + lab.count.failed) + ' checks, ' + lab.count.failed + ' failed');
