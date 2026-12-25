@@ -296,7 +296,7 @@
      guess when it landed. */
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-ar: the app was not repainted with these words', failure); }
 })();
 
 /**

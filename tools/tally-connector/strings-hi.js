@@ -518,7 +518,7 @@
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) hindi[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-hi: the app was not repainted with these words', failure); }
 })();
 
 /** Batch 2 — the remaining keys, so Hindi matches the shared key set exactly. */
