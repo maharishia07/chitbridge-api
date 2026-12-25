@@ -16,7 +16,7 @@ of file each thing is; this says what already does the job.
 | 220 | `item` | `bank-band.js` |  |
 | 213 | `answer` | `availability.js` | from March; then nearest. |
 | 188 | `money` | `bill-privacy.js` | the api's line money: |
-| 182 | `list` | `cap-flag.js` |  |
+| 183 | `list` | `cap-flag.js` |  |
 | 179 | `withEntity` | `books-hooks.js` |  |
 | 171 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 170 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
@@ -28,9 +28,9 @@ of file each thing is; this says what already does the job.
 | 148 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 145 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 143 | `pack` | `books-store-packs.js` |  |
+| 140 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 139 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
-| 139 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
-| 138 | `again` | `signin-ui.js` |  |
+| 139 | `again` | `signin-ui.js` |  |
 | 132 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 125 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 125 | `next` | `dayopen.js` | the next thing to do — |
@@ -47,7 +47,7 @@ of file each thing is; this says what already does the job.
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 100 | `items` | `books-store.js` | PERF1: |
 | 100 | `account` | `home-facts.js` | OMITTED: |
-| 98 | `lines` | `cart.js` |  |
+| 99 | `lines` | `cart.js` |  |
 | 95 | `body` | `books-acting.js` | a write's body: |
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 95 | `posted` | `books-event-guard.js` | transaction (onSeen for a live entry, onRepost for a reversed bank line), and the look-alike warning was never |
@@ -88,10 +88,10 @@ of file each thing is; this says what already does the job.
 | 69 | `live` | `receivables.js` | the allocations that still count: |
 | 65 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 65 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
+| 64 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 64 | `rate` | `convert.js` | A rate, with its evidence. |
 | 64 | `rules` | `docnumber.js` | the rule set for a country — |
 | 63 | `items` | `cap-entry-history.js` | the entry's story, oldest first; undated steps (a reversal the read names without a time) come last, in the or |
-| 63 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 63 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 63 | `entries` | `books-store.js` |  |
 | 62 | `closeModal` | `app.html` |  |
