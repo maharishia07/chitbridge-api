@@ -80,7 +80,7 @@ ok('move-in "Wages and salaries" (no ledger of that name) finds the standard one
 /* the other door, the accounts file: it takes the ROLE first, so "Wages" goes to the standard ledger; with the standard one not in the chart yet, to the own 6015 */
 const MoveIn = lib('move-in');
 const fileTarget = (chart) => {
-  const ctx = { index: MoveIn.chartIndex({ chart, pack }), map: { roleFor: () => null }, source: 'xero', srcWord: 'Xero', claimed: new Map() };
+  const ctx = { index: MoveIn.chartIndex({ chart, pack }), map: { roleFor: () => null, groupFor: () => null }, source: 'xero', srcWord: 'Xero', claimed: new Map() };
   const answer = MoveIn.accountTarget(ctx, { line: 2 }, { name: 'Wages', type: '', code: '', what: 'account Wages', nature: 'expense' });
   return answer && answer.account_id;
 };
