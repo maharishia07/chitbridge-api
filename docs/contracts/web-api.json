@@ -590,7 +590,10 @@
       },
       "change_minor": 0,
       "change_bp": null,
-      "change_over": false
+      "change_over": false,
+      "month_change_minor": 0,
+      "month_change_bp": 0,
+      "month_change_over": false
      }
     ],
     "liabilities": [
@@ -614,7 +617,10 @@
       ],
       "change_minor": 0,
       "change_bp": null,
-      "change_over": false
+      "change_over": false,
+      "month_change_minor": 0,
+      "month_change_bp": 0,
+      "month_change_over": false
      }
     ],
     "equity": [
@@ -629,7 +635,10 @@
       "group": null,
       "change_minor": 0,
       "change_bp": null,
-      "change_over": false
+      "change_over": false,
+      "month_change_minor": 0,
+      "month_change_bp": 0,
+      "month_change_over": false
      }
     ],
     "total_liabilities_minor": 188000,
@@ -677,7 +686,17 @@
       "total_liabilities_minor": 188000,
       "total_equity_minor": -70000,
       "total_liab_equity_minor": 118000,
-      "net_assets_minor": -70000
+      "net_assets_minor": -70000,
+      "total_assets_change_minor": 0,
+      "total_assets_change_bp": 0,
+      "total_liabilities_change_minor": 0,
+      "total_liabilities_change_bp": 0,
+      "total_equity_change_minor": 0,
+      "total_equity_change_bp": 0,
+      "total_liab_equity_change_minor": 0,
+      "total_liab_equity_change_bp": 0,
+      "net_assets_change_minor": 0,
+      "net_assets_change_bp": 0
      },
      "year": {
       "as_at": "2026-03-31",
@@ -784,6 +803,25 @@
     "wages_owed.payg_payable_minor",
     "wages_owed.super_payable_minor",
     "wages_owed.wages_payable_minor",
+    "assets[].month_change_bp",
+    "assets[].month_change_minor",
+    "assets[].month_change_over",
+    "liabilities[].month_change_bp",
+    "liabilities[].month_change_minor",
+    "liabilities[].month_change_over",
+    "equity[].month_change_bp",
+    "equity[].month_change_minor",
+    "equity[].month_change_over",
+    "compare.month.total_assets_change_minor",
+    "compare.month.total_assets_change_bp",
+    "compare.month.total_liabilities_change_minor",
+    "compare.month.total_liabilities_change_bp",
+    "compare.month.total_equity_change_minor",
+    "compare.month.total_equity_change_bp",
+    "compare.month.total_liab_equity_change_minor",
+    "compare.month.total_liab_equity_change_bp",
+    "compare.month.net_assets_change_minor",
+    "compare.month.net_assets_change_bp",
     "assets[].change_bp",
     "assets[].change_minor",
     "assets[].change_over",
