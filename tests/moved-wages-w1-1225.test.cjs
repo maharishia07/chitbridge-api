@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /* ACC-608: wages posted on a ledger whose number the pack has since retired still make BAS W1 / W2, though the ledger gave its role up. No database: the SQL itself is not run here. */
 const path = require('path');
@@ -45,8 +46,18 @@ const ok = (what, pass, got) => { done++; if (!pass) failed++; console.log((pass
   const box = (code) => (boxes.find((item) => item.code === code) || {}).amount_minor;
   ok('W1 5,000.00 and W2 1,000.00', box('W1') === 500000 && box('W2') === 100000, [box('W1'), box('W2')]);
 
-  const EXPECTED = 6;
+  /* the role goes with ANY ledger added on first use, not only wages: a chart without 2440 and 6015, first posting that needs 2440 */
+  const Books = lib('books'), kept = { insert: Store.insertAccount, free: Store.freeRetiredRoles, log: Store.logChange }, seen = [];
+  const old = { account_id: 'w', code: '5100', name: 'Wages', role: 'wages', is_group: false };
+  Store.freeRetiredRoles = async (_db, _e, codes) => { if (!codes.includes(old.code) || !old.role) return []; const was = old.role; old.role = null; return [{ account_id: 'w', code: old.code, role: was }]; };
+  Store.logChange = async (_db, _e, change) => seen.push(change);
+  Store.insertAccount = async () => 'new-2440';
+  const added = await Books.accountOfLine(null, 'e', { country: 'AU', pack_version: pack.version }, { chart: [old], byCode: new Map([['5100', old]]), byRole: new Map([['wages', old]]), byId: new Map() }, { code: '2440' }, false);
+  Store.insertAccount = kept.insert; Store.freeRetiredRoles = kept.free; Store.logChange = kept.log;
+  ok('adding 2440 takes the role off 5100 and leaves the mark that keeps it counted', added.code === '2440' && old.role === null && seen.some((change) => change.row_id === 'w' && change.old === 'wages' && String(change.new).startsWith(Moved.HANDED)), [added.code, old.role, seen]);
+
+  const EXPECTED = 7;
   if (done !== EXPECTED) { console.log('FAIL ran ' + done + ' of ' + EXPECTED); failed++; }
   console.log(failed ? 'FAILED ' + failed : 'all ' + done + ' passed');
-  process.exit(failed ? 1 : 0);
-})().catch((error) => { console.log('FAIL ' + error.stack); process.exit(1); });
+  process.exitCode = failed ? 1 : 0;
+})().catch((error) => { console.log('FAIL ' + error.stack); process.exitCode = 1; });
