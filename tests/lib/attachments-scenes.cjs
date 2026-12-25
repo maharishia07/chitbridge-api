@@ -92,6 +92,8 @@ function extras(tools) {
     up('up-needs-chit_id', 400, { name: 'receipt.png', data_base64: B64 }),
     up('up-needs-name', 400, { chit_id: CHIT, data_base64: B64 }),
     up('up-needs-the-bytes', 400, { chit_id: CHIT, name: 'receipt.png' }),
+    /* RAIL-248: the other installation refuses a name of blanks as badly shaped, so this door must not take it */
+    up('up-name-of-blanks', 400, withBody({ name: '   ' }), null),
     up('up-body-a-list', 400, []),
     up('up-chit-unknown', 403, withBody({ chit_id: UNKNOWN_CHIT })),
     up('up-chit-of-another-shop', 403, good, { headers: [headerFor(PEER_ID, ROSTER)] }),

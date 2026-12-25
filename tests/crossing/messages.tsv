@@ -1,0 +1,80 @@
+id	group	what comes in	expected	product 25 Dec	proof case or reason	from
+1	A whole document	an honest one	accepted, stored once	passes	T.send, T.arrive; T.reverse	plan 1 · sim 1,2
+2	A whole document	the same one twice	"repeat", nothing written	passes	D2.sent-twice; D2.older-after-newer	plan 2 · sim 19,21
+3	A whole document	the same one twice at the same moment	stored once	passes	D2.two-at-once	plan 3 · sim 20
+4	A whole document	the same id from another sender	CTP_CHIT_ID_TAKEN	not run	reading	plan 4
+5	A whole document	not signed	refused, nothing stored	passes	D2.unsigned	plan 5 · sim 24
+6	A whole document	the content altered	CTP_ENVELOPE_REFUSED	passes	D2.body-altered	plan 6 · sim 25
+7	A whole document	the seal altered	CTP_ENVELOPE_REFUSED	passes	D2.seal-altered	plan 7 · sim 26
+8	A whole document	signed with another key	refused	passes	D2.wrong-key	plan 8 · sim 27
+9	A whole document	claims to come from another installation	refused	passes	D2.claims-another-installation	plan 9 · sim 29
+10	A whole document	claims to come from a shop of another installation	CTP_SENDER_NOT_THEIRS	passes	D2.claims-another-shop	plan 10 · sim 30
+11	A whole document	from an installation nobody knows	refused	passes	D2.unknown-installation	plan 11 · sim 28
+12	A whole document	for a business that is not here	CTP_RECIPIENT_NOT_HERE	passes	proven	plan 12
+13	A whole document	another major version	CTP_VERSION_UNSUPPORTED	passes	D2.other-major-version	plan 13 · sim 32
+14	A whole document	a higher minor version with a field we do not know	accepted, the field ignored	passes	own test	plan 14
+15	A whole document	version 1.1 with a part that is not sealed	CTP_ENVELOPE_REFUSED	not run	reading	plan 15
+16	A whole document	version 1.1, sealed 11 minutes ago	CTP_ENVELOPE_REFUSED	not run	reading. A version 1 message has no such rule and is accepted; our servers send version 1 unless CTP_SEAL_VERSION says 1.1 (api lib/ctpenvelope.js:71), which fits the "dated 2020" that the proof saw accepted	plan 16
+17	A whole document	sealed 3 minutes in the future	CTP_ENVELOPE_REFUSED	not run	reading	plan 17
+18	A whole document	version 1.1 without its time or its number used once	CTP_ENVELOPE_REFUSED	not run	reading	plan 18
+19	A whole document	with nothing, an empty text and a zero in it	all three arrive as they were	passes	own test	plan 19
+20	A whole document	with a day in it	the seal holds after the trip	passes	own test	plan 20
+21	A whole document	from a test world to the live world	CTP_CROSSING_REFUSED	not run	reading	plan 21
+22	A whole document	certificate lapsed	CTP_MEMBERSHIP_LAPSED	fails	L.connect, RAIL-244 (L.send not run)	plan 22 · sim 33
+23	A whole document	certificate withdrawn	CTP_MEMBERSHIP_REVOKED	not run	reading	plan 23
+24	A change to a document	a new state	applied once	passes	T.status	plan 24 · sim 6
+25	A change to a document	the same change twice	applied once	not run	reading	plan 25
+26	A change to a document	an older change after a newer one	not applied, and the sender is TOLD so	fails	F4.stale, RAIL-247	plan 26 · sim 35
+27	A change to a document	an older message after a newer one	kept, in its place	not run	reading	plan 27
+28	A change to a document	the same message twice	once	not run	reading	plan 28
+29	A change to a document	a state nobody knows	CTP_EVENT_BAD, final at once	not run	reading	plan 29
+30	A change to a document	for a document that is not here	CTP_EVENT_NO_CHIT	not run	reading	plan 30
+31	A change to a document	from someone who is not a party	CTP_EVENT_PARTY_MISMATCH	not run	reading	plan 31
+32	A change to a document	a file before its message	CTP_EVENT_NOT_YET, goes in later	not run	reading	plan 32
+33	A change to a document	a file over the limit	CTP_EVENT_TOO_LARGE	not run	reading	plan 33
+34	A change to a document	a file whose bytes are not those announced	CTP_EVENT_ATTACHMENT_UNREADABLE	not run	reading	plan 34
+35	A change to a document	a badly shaped file, then an ordinary message	the first is final at once, the second arrives	fails	F1.after, RAIL-248; E F1, RAIL-248	plan 35 · sim 5,36
+36	A change to a document	Yes to a quotation that was replaced	CTP_EVENT_CHANGE_NOT_APPLIED	passes	T.closed	plan 36 · sim 15
+37	A change to a document	Yes to a quotation twice	once	not run	reading	plan 37
+38	A change to a document	an answer before its quotation	CTP_EVENT_NOT_YET	not run	reading	plan 38
+39	A change to a document	both sides cancel at the same moment	both end in the same state	not run	not known	plan 39
+40	A change to a document	a dispute message without a dispute	CTP_EVENT_NO_DISPUTE	not run	reading	plan 40
+41	A change to a document	4 of 10 delivered	the buyer holds 4, 6 to come	fails	F3.there, RAIL-246	plan 41 · sim 16
+42	A change to a document	the same part delivery twice	still 4	fails	red, RAIL-246	plan 42
+43	The line	two receivers, the second does not answer	nobody holds it, or the sender knows who does	fails	F5.first, RAIL-249	plan 43 · sim 37
+44	The line	stored, but the answer is lost; sent again	once	not run	reading	plan 44
+45	The line	off for an hour	arrives once, in order	not run	not run	plan 45
+46	The line	off for longer than the tries last	the sender is told, and can send again	fails	F2, by reading: no door exists	plan 46 · sim 38
+47	Questions and names	a business that is here, and one that is not	found; not found	passes	proven for found	plan 47
+48	Questions and names	the catalogue of a shop that does not sell outside	the same words as for an unknown shop	not run	reading	plan 48
+49	Questions and names	the same question sent again by a stranger	CTP_QUERY_REFUSED	not run	reading	plan 49
+50	Questions and names	a question nobody knows	CTP_UNKNOWN_QUESTION	not run	reading	plan 50
+51	Questions and names	search by bridge id	found	fails	N.by-id, NET-41	plan 51 · sim 39
+52	Questions and names	one bridge id on both sides, two businesses	both kept, told apart	fails	red, RAIL-102	plan 52
+53	Questions and names	a dispute about a version that was replaced meanwhile	it names its version; both sides show the same one	not run	found by the generator, seed 10 (and on 25 Dec by hand)	plan 53 · sim 42
+54	E · business cases	message with non-English letters	same bytes, once	passes	T.msg.ab, T.msg.ba	sim 3
+55	E · business cases	file	listed, same bytes on the other side	passes	T.file, T.file.bytes	sim 4
+56	E · business cases	buyer withdraws / asks to cancel	reaches the other side	passes	T.withdraw, T.cancel	sim 7
+57	E · business cases	cancel confirmed	reaches the sender	passes	cancel_confirm, both directions	sim 8
+58	E · business cases	dispute raised	same dispute id both sides	passes	T.disp.raise	sim 9
+59	E · business cases	message inside a dispute	arrives	passes	T.disp.msg	sim 10
+60	E · business cases	dispute resolved	note travels	passes	T.disp.res	sim 11
+61	E · business cases	quotation	same figures both sides (10 x 12 = 120)	passes	T.quote	sim 12
+62	E · business cases	counter offer, new quotation	counter carries no money; 138 both sides	passes	T.counter, T.requote	sim 13
+63	E · business cases	quotation accepted	invoice identical both sides	passes	T.accept	sim 14
+64	E · business cases	internal note	never leaves the seller	passes	T.internal	sim 17
+65	E · business cases	price list asked from outside	no cost, no supplier note	passes	P.wire.cost, P.wire.note	sim 18
+66	E · business cases	send pressed twice	one document	passes	D.double	sim 22
+67	E · business cases	document dated long ago	taken, once	passes	D2.dated-2020	sim 23
+68	E · business cases	sent to the wrong recipient	refused, nothing stored	passes	D2.wrong-recipient	sim 31
+69	E · business cases	renewal, after a message was waiting	the waiting message arrives once	not run	L.after	sim 34
+70	E · business cases	a kind the receiver does not know	refused, not silently dropped	not run	V.root	sim 40
+71	E · business cases	buyer cancels while the refusal is still on the way	both show refused	not run	found by the generator, seed 6	sim 41
+72	E · business cases	a cancel crosses the acceptance	both show accepted	not run	T.cancel passes, the crossing was not provoked	sim 43
+73	E · business cases	acceptance arrives before its order	accepted once the order is there	not run	SPEC-WIRE 6	sim 44
+74	E · business cases	corrected bill after a dispute	disputed ends, bill 2 on both sides	not run	SPEC-WIRE 9	sim 45
+75	E · business cases	one payment notice sent twice	counted once	no such message	no payment notice kind seen in MESSAGE-KINDS	sim 46
+76	E · business cases	two equal instalments	counted twice	no such message	as 46	sim 47
+77	E · business cases	two suppliers with the same bill number	two documents	not run	SPEC-WIRE, names are owner plus number	sim 48
+78	E · business cases	a shop's corrected summary arrives before the first one	head office shows the corrected figure	no such message	no summary kind today	sim 49
+79	E · business cases	a shop that sent no summary	shown as missing, never zero	no such message	no summary kind today	sim 50

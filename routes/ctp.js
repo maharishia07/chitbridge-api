@@ -185,7 +185,7 @@ async function answerSearch(question, refuse, res) {
 async function answerEvent(res, refuse, ctx) {
   const done = await returnPath.apply({ chit_id: ctx.opened.chit_id, event: ctx.opened.event, from: ctx.from, to: { identity_id: ctx.to.identity_id } });
   if (!done.ok) return refuse({ status: done.status, code: done.code, why: done.why });
-  return res.json({ accepted: true, applied: done.applied, why: done.why, chit_id: ctx.opened.chit_id, to: ctx.toBridge });
+  return res.json({ accepted: true, applied: done.applied, answer: done.answer || (done.applied ? 'taken' : 'seen_before'), why: done.why, chit_id: ctx.opened.chit_id, to: ctx.toBridge });
 }
 
 /**

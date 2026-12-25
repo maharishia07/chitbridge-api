@@ -53,7 +53,7 @@ const lab = harness({
   routeFiles: { [MOUNT]: ROUTE_FILE },
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
   inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out',
-  notFrozen: (one, scenario) => one.status === 401 && scenario === 'signed-out',
+  notFrozen: (one, scenario) => (one.status === 401 && scenario === 'signed-out') || scenario === 'up-name-of-blanks' /* RAIL-248: a refusal that did not exist before the sweep */,
   before: async (scenario) => {
     const key = scenario.route + '|' + scenario.id;
     sqlLog[key] = [];
