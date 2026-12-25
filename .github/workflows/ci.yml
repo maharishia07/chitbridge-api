@@ -1126,6 +1126,8 @@ jobs:
         run: node tests/rls-fresh-db.test.cjs
       - name: b916 · the bank sign-off evidence columns (nullable, insert-only log intact) on the fresh database
         run: node tests/bank-evidence-fresh-db.test.cjs
+      - name: the Day book read of parks with a clear - a page with no park never searches the shop (25 Dec, past the 15 s statement timeout)
+        run: node tests/suspense-parks-fresh-db.test.cjs
       - name: b935 · pay_run_line on the fresh database - the purge deletes past retention and keeps the rest; update, direct delete, a hand-set flag and cb_app are refused; a mutant guard is caught (PPL-52)
         run: node tests/pay-run-line-fresh-db.test.cjs
       - name: b966 - a database that ran the first text of b935/b957 converges to the current columns and CHECKs; an old line without a currency stops the file and is never guessed; a no-stop mutant is caught
