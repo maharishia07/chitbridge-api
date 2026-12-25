@@ -2662,7 +2662,6 @@ async function sendWrite(sendState, req, res) {
     await withEntity(sender_id, async (entityClient) => {
       await creditCap.holdUnderLock(entityClient, sendState); /* ACC-286: under the bill's lock, in this transaction, before anything is written */
       await require('../lib/bill-number-taken').judge(entityClient, sendState, { locked: true }); /* AB-F-06: the number's lock, the same read, in this transaction */
-      await require('../lib/bank-line-once').judge(entityClient, sendState); /* FIN-207: one bank line, one entry */
       if (sendState.sourceCarry) await costWrite.verifySourceCarry(entityClient, sender_id, sendState.sourceId, sendState.sourceCarry, sendState.sourceOptions); /* RAIL-149: the draft's money is still what was carried, read under the lock */
       await mint.deliver(sender_id, chit_id, copies, { is_draft: !!promote_draft_id, client: entityClient });
       if (namedParty && !isRecipient) await trySavepoint(entityClient, () => require('../lib/crm').traded(entityClient, sender_id, namedParty, require('../lib/crm').billMoment(business_json, now)), null);
