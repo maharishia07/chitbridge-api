@@ -178,9 +178,9 @@ async function main() {
 
     /* 13 — a line parked in suspense and then cleared: a clear is not a second entry of the line */
     const bankCode = await withEntity(M.id, (h) => h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' ORDER BY code LIMIT 1", [M.id])).then((r) => r.rows[0].code);
-    const spent = codes.find((c) => Number(c.dr_minor)).code;
+    const spentCode = codes.find((c) => Number(c.dr_minor)).code;
     const parked = await event({ kind: 'journal', client_ref: lineRef(20), date: day, narration: 'Parked', lines: [{ code: '2900', dr_minor: 4400 }, { code: bankCode, cr_minor: 4400 }] });
-    const cleared = await call(own, 'POST', '/api/books/entries', { clears_suspense: (parked.body || {}).entry_no, client_ref: lineRef(20), date: day, narration: 'Cleared', lines: [{ code: spent, dr_minor: 4400 }, { code: '2900', cr_minor: 4400 }] });
+    const cleared = await call(own, 'POST', '/api/books/entries', { clears_suspense: (parked.body || {}).entry_no, client_ref: lineRef(20), date: day, narration: 'Cleared', lines: [{ code: spentCode, dr_minor: 4400 }, { code: '2900', cr_minor: 4400 }] });
     ok('13 parked in suspense, then cleared: both post', parked.status === 200 && cleared.status === 200 && !cleared.body.duplicate, said(parked) + said(cleared));
 
     /* 14 — a sale raised from a bank line: its chit is seeded as the send door leaves it; the door's gate is asked as the send asks it */
@@ -200,7 +200,7 @@ async function main() {
     const late = await withEntity(M.id, (h) => gate.judge(h, { sender_id: M.id, client_ref: 'another', business_json: { bank_line: lineRef(21) } })).then(() => null, (e) => e);
     ok('14 then a sale of that line is 409 BANK_LINE_TAKEN naming the income entry', !!late && late.code === 'BANK_LINE_TAKEN' && late.message.includes(String((freed.body || {}).entry_no)), late && late.message);
     const chit2 = await sale(lineRef(22), 'sale-22');
-    await require(path.join(API, 'lib', 'books.js')).postEntry(null, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'The sale as posted', lines: [{ code: bankCode, dr_minor: 4400 }, { code: spent, cr_minor: 4400 }], source_ref: 'chit:' + chit2, bank_ref: lineRef(22) });
+    await require(path.join(API, 'lib', 'books.js')).postEntry(null, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'The sale as posted', lines: [{ code: bankCode, dr_minor: 4400 }, { code: spentCode, cr_minor: 4400 }], source_ref: 'chit:' + chit2, bank_ref: lineRef(22) });
     const afterSale = await event(eventBody('other_income', lineRef(22)));
     ok('14 the sale in the books: the same line as other income is 409 naming it', afterSale.status === 409 && afterSale.body.code === 'EVENT_REF_REUSED' && !!afterSale.body.entry_no, said(afterSale));
 
