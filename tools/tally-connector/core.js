@@ -5,18 +5,14 @@
  * CALLED BY the adapters' runners (./index.js, ./till.js) on the shop PC.
  * FLOW      adapter reads the outside system → core.call → ChitBridge → adapter writes back
  * CARD      23-connectors-and-integrations/tally-connector
- * Athi, 2026-09-05: "read the product data from the existing system, create offers in ours and pass back to their
- * system; when the order is made we take care of network connectivity and others." — and: "does it mean we can use it
- * for any system which has a similar connector? GoFrugal or any other system in the world?" Yes: this core never knows
- * what Tally is. An adapter is two functions — readProducts() and pushOrder(order) — and a name; readStock(), readProfile()
+ * Athi, 2026-09-05: "read the product data from the existing system, create offers in ours and pass back to their system; when the order is made we take care of network connectivity and others." — and: "does it mean we can use it
+ * for any system which has a similar connector? GoFrugal or any other system in the world?" Yes: this core never knows what Tally is. An adapter is two functions — readProducts() and pushOrder(order) — and a name; readStock(), readProfile()
  * and pushReceipt(p) (the Receipt voucher when the seller marks a chit paid) are optional and skipped when absent.
  * ── WHAT RUNS WHERE ──────────────────────────────────────────────────────────────────────────────────────────
  *   The store PC runs this (node ≥ 18, no dependencies). It needs OUTBOUND internet only: it calls ChitBridge with an
- *   API key minted under Settings › Integrations (scope 'connector'), and it holds the push stream (the mailbox bell)
- *   so an order rings here within a second. No open port, no static IP, no VPN.
+ *   API key minted under Settings › Integrations (scope 'connector'), and it holds the push stream (the mailbox bell) so an order rings here within a second. No open port, no static IP, no VPN.
  * ── TRANSFER MODE: PROCESS-THEN-FORGET, KEEP A RECEIPT ───────────────────────────────────────────────────────
- *   Every transfer writes one line to receipts.jsonl — { at, kind, ref, hash, outcome }. A product whose hash is
- *   unchanged is not sent again; an order whose chit_id has a receipt is never pushed twice, however many times the
+ *   Every transfer writes one line to receipts.jsonl — { at, kind, ref, hash, outcome }. A product whose hash is unchanged is not sent again; an order whose chit_id has a receipt is never pushed twice, however many times the
  *   stream reconnects or the catch-up runs. A failure is a receipt too (outcome 'failed'), retried on the next run.
  */
 'use strict';
@@ -38,8 +34,7 @@ function billPick(header) {
 const UNITS = (() => { try { return require('../../lib/units'); } catch (_) { return null; } })();
 function unitOf(u) { const k = UNITS && UNITS.unitOf(u); return k || String(u || 'unit').trim().toLowerCase(); }
 /**
- * ⭐⭐ ONE OWNER PER STREAM (Athi, 2026-09-07: "quantity gets posted in ERP, sales record in Tally and possibly Zoho CRM — will it not
- * confuse the purpose?"). `cb.owns` is what the heartbeat answered: the streams THIS connector owns. Absent (an older API, or a
+ * ⭐⭐ ONE OWNER PER STREAM (Athi, 2026-09-07: "quantity gets posted in ERP, sales record in Tally and possibly Zoho CRM — will it not confuse the purpose?"). `cb.owns` is what the heartbeat answered: the streams THIS connector owns. Absent (an older API, or a
  * connector that reported none) means the old behaviour — carry everything. A stream someone else owns is skipped once, out loud.
  */
 function ownsStream(cb, stream, log) {
@@ -206,6 +201,7 @@ async function refuseNoTotal({ cb, adapter, receipts, log, chit_id, order, kind,
 function paymentOf(chit) { const header = chit.header || chit.chit || chit; const business = (header && header.business_json) || chit.business_json || {}; return business.payment || null; }
 /** what the receipt carries: the amount the seller recorded, else the bill total (null when neither exists) */
 const receiptAmount = (payment, order) => (payment.amount != null ? Number(payment.amount) : order.total);
+/* a payment recorded on the Task, written once against its voucher */
 async function pushReceipt({ cb, adapter, receipts, log, chit_id }) {
   if (!ownsStream(cb, 'receipt', log)) return { chit_id, outcome: 'skipped', why: 'not the owner' };
   const last = receipts.last('receipt', chit_id);
@@ -224,8 +220,7 @@ async function pushReceipt({ cb, adapter, receipts, log, chit_id }) {
 /** the write-back: the Task says "written to Tally · voucher · when" (or why not) — best effort, never fails a push */
 async function tellBooks(cb, kind, chit_id, rec) { try { await cb.call('POST', '/api/integrations/books', Object.assign({ chit_id, kind, host: require('os').hostname() }, rec)); } catch (e) { (cb.log || (() => {}))('books write-back: ' + e.message); } }
 /**
- * ⭐ THE TRIGGER (Athi, 2026-09-06: "each task cannot be done on its own, there must be some trigger to be allowed to go to Tally").
- * cb.policy.books_at (the heartbeat brings it from Settings › Governance): received · accepted · completed · manual. An order whose
+ * ⭐ THE TRIGGER (Athi, 2026-09-06: "each task cannot be done on its own, there must be some trigger to be allowed to go to Tally"). cb.policy.books_at (the heartbeat brings it from Settings › Governance): received · accepted · completed · manual. An order whose
  * state has not reached the trigger WAITS — no receipt, so the next bell or the five-minute catch-up asks again. "Send to books" on the
  * Task (business_json.books_request) sends it now whatever the setting. Cancelled / rejected never go.
  */
@@ -244,8 +239,7 @@ function booksGate(chit, policy) {
 }
 /**
  * ⭐ THE B2B BLOCK OF AN ORDER (2026-09-05; one function since 2026-09-29 so the ledger pack builds the SAME Tally voucher the
- * connector posts — lib/books-tally.js): the registered buyer, the place of supply and the tax split, all from the invoice.
- * null for a buyer without a GSTIN (a walk-in books as before).
+ * connector posts — lib/books-tally.js): the registered buyer, the place of supply and the tax split, all from the invoice. null for a buyer without a GSTIN (a walk-in books as before).
  */
 function b2bOf(invoice, order) {
   const b = (invoice && invoice.invoice && invoice.invoice.BuyerDtls) || {};
@@ -272,6 +266,7 @@ function priorOrder(last, chit_id, log) {
   if (last && last.outcome === 'ok') log('order ' + chit_id.slice(0, 8) + ' already pushed');
   return last && (last.outcome === 'ok' || last.outcome === 'skipped') ? { chit_id, outcome: 'duplicate' } : null;
 }
+/* an order I received, booked once as a sale once its books trigger is reached */
 async function pushOrder({ cb, adapter, receipts, log, chit_id }) {
   if (!ownsStream(cb, 'order', log)) return { chit_id, outcome: 'skipped', why: 'not the owner' };
   const last = receipts.last('order', chit_id);
@@ -336,6 +331,13 @@ function purchaseOf(chit, invoice) {
   return { chit_id: header.chit_id, at: (I.frozen_at || header.updated_at || header.created_at || null), ref: 'CB-' + String(header.chit_id).slice(0, 8), seller, items, taxes, taxable: Number(heads.taxable) || 0, total: Number(heads.total) || 0,
            itc_claim: Math.round(((taxes.cgst + taxes.sgst + taxes.igst + taxes.cess)) * 100) / 100, place_of_supply: (I._cb && I._cb.place_of_supply) || null, buyer_state: (I.BuyerDtls && I.BuyerDtls.State) || null, frozen: !!(invoice && invoice.frozen) };
 }
+/* CON-210: their input tax against ours; no figure back = not checked, said in words */
+function itcCheck(system, result, claim) {
+  const booked = result && result.input_tax != null ? Math.round(Number(result.input_tax) * 100) / 100 : null;
+  if (booked == null) return { booked, note: 'input tax not checked: ' + system + ' gave no figure back' };
+  return { booked, note: Math.abs(booked - claim) > 0.01 ? 'input tax differs: ' + system + ' says ' + booked + ', our books say ' + claim : null };
+}
+/* a completed order I placed, booked once as a purchase in my books */
 async function pushPurchase({ cb, adapter, receipts, log, chit_id }) {
   if (!ownsStream(cb, 'purchase', log)) return { chit_id, outcome: 'skipped', why: 'not the owner' };
   const last = receipts.last('purchase', chit_id);
@@ -358,11 +360,10 @@ async function pushPurchase({ cb, adapter, receipts, log, chit_id }) {
     if (adapter.ensureItems) { const itemsResult = await adapter.ensureItems(purchase.items); if (itemsResult && itemsResult.created && itemsResult.created.length) log('stock items created: ' + itemsResult.created.join(' · ')); }
     const result = await adapter.pushPurchase(purchase);
     if (result && result.ref === 'dry-run') { receipts.add({ kind: 'purchase', ref: chit_id, hash: hashOf(purchase), outcome: 'dry' }); return { chit_id, outcome: 'dry' }; }
-    const booked = result && result.input_tax != null ? Math.round(Number(result.input_tax) * 100) / 100 : null;
-    const itcNote = booked == null ? 'input tax not checked: ' + adapter.name + ' gave no figure back' : Math.abs(booked - purchase.itc_claim) > 0.01 ? 'input tax differs: ' + adapter.name + ' says ' + booked + ', our books say ' + purchase.itc_claim : null;
-    if (itcNote) log('purchase ' + chit_id.slice(0, 8) + ' · ' + itcNote);
-    receipts.add({ kind: 'purchase', ref: chit_id, hash: hashOf(purchase), outcome: 'ok', their_ref: (result && result.ref) || null, itc: purchase.itc_claim, itc_theirs: booked, total: purchase.total });
-    await tellBooks(cb, 'purchase', chit_id, { system: adapter.name, ref: (result && result.ref) || null, outcome: 'ok', why: 'completed by the seller' + (itcNote ? ' · ' + itcNote : '') });
+    const itcTax = itcCheck(adapter.name, result, purchase.itc_claim);
+    if (itcTax.note) log('purchase ' + chit_id.slice(0, 8) + ' · ' + itcTax.note);
+    receipts.add({ kind: 'purchase', ref: chit_id, hash: hashOf(purchase), outcome: 'ok', their_ref: (result && result.ref) || null, itc: purchase.itc_claim, itc_theirs: itcTax.booked, total: purchase.total });
+    await tellBooks(cb, 'purchase', chit_id, { system: adapter.name, ref: (result && result.ref) || null, outcome: 'ok', why: ['completed by the seller', itcTax.note].filter(Boolean).join(' · ') });
     log('purchase ' + chit_id.slice(0, 8) + ' → ' + adapter.name + ' ' + ((result && result.ref) || '') + ' · ' + purchase.total + ' incl. ITC ' + purchase.itc_claim);
     return { chit_id, outcome: 'ok', their_ref: result && result.ref, itc: purchase.itc_claim };
   } catch (e) { receipts.add({ kind: 'purchase', ref: chit_id, hash: hashOf(purchase), outcome: 'failed', why: e.message }); log('purchase ' + chit_id.slice(0, 8) + ' failed: ' + e.message); return { chit_id, outcome: 'failed', why: e.message }; }
@@ -485,8 +486,7 @@ async function kitUpdate({ cb, dir, log, live, staged }) {
 }
 /**
  * ⚠️⚠️ `opts.keyless` EXISTS FOR THE COUNTER ALONE ([TILL-121]). Without it this threw on a PC that had never
- * been paired — so till.js died before its HTTP server existed, and the sign-in screen that server is supposed
- * to offer could never be reached. The only way to get a key was to already have one.
+ * been paired — so till.js died before its HTTP server existed, and the sign-in screen that server is supposed to offer could never be reached. The only way to get a key was to already have one.
  * ⚠️ THE CONNECTOR STILL REFUSES. index.js syncs in the background with nobody watching: it has no way to ask
  * for a key and nothing to show, so for it a keyless config remains a hard stop. A counter has a screen.
  */

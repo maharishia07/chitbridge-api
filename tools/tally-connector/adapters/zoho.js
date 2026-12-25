@@ -18,6 +18,39 @@
  * live run may need a field name (customer_id vs customer_name, item_id on lines) corrected in this one file.
  */
 'use strict';
+/* one row of the organisation's tax list, a single tax or a tax group, in one shape */
+const taxRow = (t) => ({
+  id: t.tax_id || t.tax_group_id, name: String(t.tax_name || t.tax_group_name || ''),
+  pct: Number(t.tax_percentage != null ? t.tax_percentage : t.tax_group_percentage),
+  group: String(t.tax_type || '') === 'tax_group' || !!t.tax_group_id,
+  igst: String(t.tax_specific_type || '').toLowerCase() === 'igst' || /^igst/i.test(String(t.tax_name || '')) });
+
+/* the tax for a rate: IGST across states, the CGST+SGST group inside one. CON-210: never the other kind as a fall-back, a wrong one is a wrong return, so the order waits */
+function pickTax(taxes, rate, interstate) {
+  const same = taxes.filter((t) => t.pct === Number(rate));
+  const hit = interstate ? same.find((t) => t.igst) : (same.find((t) => t.group && !t.igst) || same.find((t) => !t.igst));
+  if (!hit && Number(rate) > 0 && (interstate || same.length)) {
+    const missing = new Error('Zoho has no ' + (interstate ? 'IGST ' : 'CGST + SGST group for ') + rate + '% in its tax list — add it in Zoho (Settings, Taxes); this one waits and is tried again at the next catch-up');
+    missing.code = 'ZOHO_TAX_MISSING'; throw missing;
+  }
+  return hit ? hit.id : null;
+}
+
+/* one answer for both sides (sales and purchases, CON-210): the invoice carries IGST, else the two states differ */
+const acrossStates = (igst, from, to) => Number(igst || 0) > 0 || !!(from && to && from !== to);
+
+/* input tax as ZOHO worked it out on the bill it returns; null = it gave no figure, so nothing is checked (never our own sum against itself) */
+function theirInputTax(bill) {
+  if (bill.tax_total != null) return Number(bill.tax_total);
+  return Array.isArray(bill.taxes) && bill.taxes.length ? bill.taxes.reduce((sum, t) => sum + Number(t.tax_amount || 0), 0) : null;
+}
+
+/* one line of a purchase as Zoho's bill takes it; a lower assessable value than quantity x rate is sent as a discount */
+function billLine(it, tax_id) {
+  return { name: it.name, quantity: it.qty, rate: it.rate, unit: it.unit || undefined, ...(it.hsn ? { hsn_or_sac: it.hsn } : {}), ...(it.rate > 0 && it.ass < Math.round(it.rate * it.qty * 100) / 100 ? { discount: (Math.round((1 - it.ass / (it.rate * it.qty)) * 10000) / 100) + '%' } : {}), ...(tax_id ? { tax_id } : {}) };
+}
+
+/* the Zoho Books adapter: the same functions as every adapter (core.js), speaking Zoho's REST api */
 module.exports = function zohoAdapter(cfg) {
   const z = Object.assign({ base: 'https://www.zohoapis.in', org: '', token: '', customer_name: 'Walk-in', client_id: '', client_secret: '', refresh_token: '', token_at: 0 }, cfg.zoho || {});
   const dry = !!cfg.dry, log = cfg.log || (() => {});
@@ -78,11 +111,7 @@ module.exports = function zohoAdapter(cfg) {
     if (rate == null || !(Number(rate) >= 0)) return null;
     if (!_taxes) {
       try { const j = await call('GET', '/books/v3/settings/taxes');
-        _taxes = (j.taxes || []).concat(j.tax_groups || []).map((t) => ({
-          id: t.tax_id || t.tax_group_id, name: String(t.tax_name || t.tax_group_name || ''),
-          pct: Number(t.tax_percentage != null ? t.tax_percentage : t.tax_group_percentage),
-          group: String(t.tax_type || '') === 'tax_group' || !!t.tax_group_id,
-          igst: String(t.tax_specific_type || '').toLowerCase() === 'igst' || /^igst/i.test(String(t.tax_name || '')) }));
+        _taxes = (j.taxes || []).concat(j.tax_groups || []).map(taxRow);
       } catch (e) {
         /* ⚠️ SEC3: a tax list that did not load is NOT "no taxes" — it booked every order untaxed without a word (and cached the
            empty list for the run). Stop: the order waits (core.pushOrder keeps a 'failed' receipt and retries at the next catch-up). */
@@ -91,17 +120,8 @@ module.exports = function zohoAdapter(cfg) {
         x.code = 'ZOHO_TAX_LIST'; throw x;
       }
     }
-    const same = _taxes.filter((t) => t.pct === Number(rate));
-    const hit = interstate ? same.find((t) => t.igst) : (same.find((t) => t.group && !t.igst) || same.find((t) => !t.igst));
-    /* CON-210: never the other kind of tax as a fall-back. Across states wants IGST; inside a state wants CGST+SGST. The wrong one is a wrong return, so the order waits. */
-    if (!hit && Number(rate) > 0 && (interstate || same.length)) {
-      const x = new Error('Zoho has no ' + (interstate ? 'IGST ' : 'CGST + SGST group for ') + rate + '% in its tax list — add it in Zoho (Settings, Taxes); this one waits and is tried again at the next catch-up');
-      x.code = 'ZOHO_TAX_MISSING'; _taxes = null; throw x;
-    }
-    return hit ? hit.id : null;
+    try { return pickTax(_taxes, rate, interstate); } catch (e) { _taxes = null; throw e; }   /* a tax added in Zoho is read again at the next try */
   }
-  /* one answer for both sides (sales and purchases, CON-210): the invoice carries IGST, else the two states differ */
-  const acrossStates = (igst, from, to) => Number(igst || 0) > 0 || !!(from && to && from !== to);
   async function findContact(name) {
     try { const j = await call('GET', '/books/v3/contacts?search_text=' + encodeURIComponent(name)); return (j.contacts || []).find((c) => String(c.contact_name).toLowerCase() === String(name).toLowerCase()) || null; } catch (_) { return null; }
   }
@@ -147,6 +167,7 @@ module.exports = function zohoAdapter(cfg) {
       for (const k of Object.keys(out)) if (!out[k]) delete out[k];
       return out;
     },
+    /** POST /books/v3/invoices — my sale in their books, each line with the tax that fits the two states */
     async pushOrder(order) {
       /* B2B: the buyer's own contact (GSTIN, place of contact) and the place of supply from the chit's invoice; a walk-in
          books under the one Walk-in contact. The tax per line is the org's GST group for that rate — Zoho splits it. */
@@ -190,18 +211,15 @@ module.exports = function zohoAdapter(cfg) {
     async pushPurchase(p) {
       const s = await this.ensureSupplier(p.seller); const vendor_id = s.vendor_id || null;
       if (!vendor_id && !dry) throw new Error('no vendor contact for ' + p.seller.name);
-      const lines = [];
-      const interstate = acrossStates(p.taxes.igst, abbr(p.seller.state_code), abbr(p.buyer_state));
-      for (const it of p.items) { const tax_id = await taxIdFor(it.gst_rate, interstate); lines.push({ name: it.name, quantity: it.qty, rate: it.rate, unit: it.unit || undefined, ...(it.hsn ? { hsn_or_sac: it.hsn } : {}), ...(it.rate > 0 && it.ass < Math.round(it.rate * it.qty * 100) / 100 ? { discount: (Math.round((1 - it.ass / (it.rate * it.qty)) * 10000) / 100) + '%' } : {}), ...(tax_id ? { tax_id } : {}) }); }
+      const interstate = acrossStates(p.taxes.igst, abbr(p.seller.state_code), abbr(p.buyer_state)), lines = [];
+      for (const it of p.items) lines.push(billLine(it, await taxIdFor(it.gst_rate, interstate)));
       const inputTax = Math.round(((p.taxes.cgst || 0) + (p.taxes.sgst || 0) + (p.taxes.igst || 0) + (p.taxes.cess || 0)) * 100) / 100;
       const body = { vendor_id: vendor_id || undefined, bill_number: p.ref, date: (p.at || new Date().toISOString()).slice(0, 10), reference_number: p.ref,
         gst_treatment: p.seller.gstin ? 'business_gst' : 'business_none', gst_no: p.seller.gstin || undefined, source_of_supply: abbr(p.seller.state_code) || undefined, destination_of_supply: abbr(p.buyer_state) || undefined,
         notes: 'ChitBridge purchase ' + p.chit_id + ' from ' + p.seller.name + ' · seller invoice ' + p.ref + ' · ITC ' + inputTax, line_items: lines };
       if (dry) { log('[dry] Zoho bill for ' + p.chit_id + ':\n' + JSON.stringify(body, null, 2)); return { ref: 'dry-run', input_tax: inputTax }; }
       const j = await call('POST', '/books/v3/bills', body); const b = j.bill || {};
-      /* CON-210: input_tax is THEIR figure, read off the bill Zoho returns; our own sum is not a check of itself. No figure back = not checked. */
-      const theirs = b.tax_total != null ? Number(b.tax_total) : Array.isArray(b.taxes) && b.taxes.length ? b.taxes.reduce((sum, t) => sum + Number(t.tax_amount || 0), 0) : null;
-      return { ref: b.bill_number || b.bill_id || 'created', their_id: b.bill_id || null, input_tax: theirs };
+      return { ref: b.bill_number || b.bill_id || 'created', their_id: b.bill_id || null, input_tax: theirInputTax(b) };
     },
     /** a payment recorded in ChitBridge → a Customer Payment applied to that order's invoice (needs the invoice the order push created) */
     async pushReceipt(p) {

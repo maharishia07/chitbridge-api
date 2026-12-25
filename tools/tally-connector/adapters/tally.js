@@ -84,6 +84,7 @@ function offerNote(order) {
   if (!seen.size) return '';
   return ' · offers: ' + [...seen.entries()].map(([k, v]) => k + (v ? ' −' + Math.round(v * 100) / 100 : '')).join(', ');
 }
+/* one order as a Tally Sales voucher, with the tax split when the buyer is registered */
 function voucherXML(order, opt) {
   const b2b = order.b2b || null;
   const party = b2b ? partyLedgerName(b2b.buyer) : (opt.partyLedger || 'Cash'), sales = opt.salesLedger || 'Sales', vtype = opt.voucherType || 'Sales';
@@ -173,6 +174,7 @@ function mastersEnvelope(masters, opt) {
 /* ⭐ the pure builders, without an adapter instance (no Tally, no network) — lib/books-tally.js and the tests */
 const BUILDERS = { voucherXML, receiptXML, partyLedgerXML, ledgerMasterXML, accountingVoucherBody, vouchersEnvelope, mastersEnvelope, partyLedgerName, stateName };
 
+/* the Tally adapter: reads and writes one company over Tally's XML port */
 module.exports = function tallyAdapter(cfg) {
   const url = (cfg.tally && cfg.tally.url) || 'http://localhost:9000';
   const opt = Object.assign({ company: null, partyLedger: 'Cash', salesLedger: 'Sales', voucherType: 'Sales' }, cfg.tally || {});
