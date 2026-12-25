@@ -6198,7 +6198,7 @@ router.post(
       await ringDisputeRaised(entity_id, chit_id, partyIds, display_name);
       /* RAIL-106: told to the roster's parties on other installations, who record it on their own copy (the decision above is not re-run there) */
       const crossed = await ctpReturn.onDisputeRaised(entity_id, chit_id, { dispute_id, category, reason, scope, mode: parity.mode, answerable: parity.answerable, parity_state: parity.parity_state, via, evidence, actor_name: display_name, raiser_id: entity_id, target_id: target.id, target_name: target.name, roster, partyIds, reason_message_id: raised.reason_message_id });
-      const d = {
+      const disputeView = {
         dispute_id,
         mode: parity.mode,
         answerable: parity.answerable,
@@ -6206,19 +6206,19 @@ router.post(
         target_display_name: scope === 'targeted' ? parity.target_display_name : null
       };
       res.json({
-        dispute_id: d.dispute_id,
+        dispute_id: disputeView.dispute_id,
         category,
         reason,
         status: 'open',
-        warning: closedWarning, // C2: set when raised on an already-closed chit
+        warning: closedWarning, // C2: set when disputeView on an already-closed chit
         scope,
-        mode: d.mode,
-        answerable: d.answerable,
-        parity_state: d.parity_state,
-        target_display_name: d.target_display_name,
+        mode: disputeView.mode,
+        answerable: disputeView.answerable,
+        parity_state: disputeView.parity_state,
+        target_display_name: disputeView.target_display_name,
         raised_by_display_name: entityName,
-        alert: disputeAlert.said(d, widened),
-        message: 'Dispute raised',
+        alert: disputeAlert.said(disputeView, widened),
+        message: 'Dispute disputeView',
         ...ctpReturn.answerOf(crossed)
       });
     } catch (err) {
@@ -6354,7 +6354,7 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
     }
 
     // same audience rule as GET disputes — never leak someone else's dispute
-    const d = await withEntity(entity_id, (db) =>
+    const ownDisputes = await withEntity(entity_id, (db) =>
       db.query(
         // per-copy: RLS returns MY OWN dispute copies
         `SELECT dispute_id, category, reason, status, created_at,
@@ -6367,7 +6367,7 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
       )
     );
 
-    const diagnoses = d.rows.map((x) => ({
+    const diagnoses = ownDisputes.rows.map((x) => ({
       dispute_id: x.dispute_id,
       category: x.category,
       reason: x.reason,
@@ -6430,11 +6430,11 @@ router.put(
       );
       if (dispute.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Dispute not found' }, 'NOT_FOUND') });
 
-      const d = dispute.rows[0];
+      const found = dispute.rows[0];
       /* T3-DISPUTES-ASSIST: the SAME verdict GET answers as actions.resolve (lib/dispute-may) — the status codes and words unchanged, `why` added */
       const mayRaise = disputeMay.resolve(railActions.can({ held: true }, railActions.meOf(req), 'dispute'), {
-        open: d.status === 'open',
-        raisedByMe: d.raised_by_entity_id === entity_id
+        open: found.status === 'open',
+        raisedByMe: found.raised_by_entity_id === entity_id
       });
       if (!mayRaise.ok && mayRaise.why === 'already_resolved') return problem(req, res, { status: 400, ...said({ error: 'Dispute already resolved', why: mayRaise.why }, 'DISPUTE_ALREADY_RESOLVED') });
       if (!mayRaise.ok && mayRaise.why === 'not_raiser') {
@@ -6452,11 +6452,11 @@ router.put(
       }
 
       const out = await withEntity(entity_id, (client) =>
-        recordResolve(client, { dispute_id, chit_id, resolver_id: entity_id, resolver_name: entityName, actor_name: display_name, targetParty, resolution_note, category: d.category })
+        recordResolve(client, { dispute_id, chit_id, resolver_id: entity_id, resolver_name: entityName, actor_name: display_name, targetParty, resolution_note, category: found.category })
       );
       releaseAfterResolve(out, chit_id, [entity_id]);
       if (await require('../lib/chit-proposal').usesRfq(entity_id, chit_id)) require('../lib/events').emit(out.resolvedPartyIds || [], { kind: 'dispute', id: chit_id, what: 'resolved', who: display_name }); /* RAIL-106: an international or proposal deal only: the cleared parties are rung */
-      const crossed = await ctpReturn.onDisputeResolved(entity_id, chit_id, { dispute_id, scope: d.scope, target_id: targetParty, resolution_note, category: d.category, actor_name: display_name, resolver_name: entityName, resolve_message_id: out.resolve_message_id });
+      const crossed = await ctpReturn.onDisputeResolved(entity_id, chit_id, { dispute_id, scope: found.scope, target_id: targetParty, resolution_note, category: found.category, actor_name: display_name, resolver_name: entityName, resolve_message_id: out.resolve_message_id });
 
       res.json({
         dispute_id,
