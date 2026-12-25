@@ -53,6 +53,7 @@ async function shopOf(shopRow, setting) {
     const verdict = K.classify({ chit: { chit_id: id, created_at: '2026-10-02T05:00:00Z', purpose: 'invoice', business_json: {}, currency_code: currency }, entry: { sells: false, seller: { entity_id: SUPP }, invoice },
       setting, status: 'accepted' });
     for (const event of verdict.events || [verdict.event]) {
+      if (said !== 'regular') require('../lib/books-hooks-use').withoutCredit(event); /* what the shop's registration does to a bill at posting */
       const answer = await X.B.postEntry(X.db, SHOP, event);
       if (!answer.ok) throw new Error('bill not posted: ' + JSON.stringify(answer));
     }
@@ -71,7 +72,14 @@ async function shopOf(shopRow, setting) {
       return { code: failure.code, bills: failure.bills, message: failure.message };
     }
   };
-  return { X, bill, note, moved, mark: () => X.T.lines.length, say: (word) => { said = word; } };
+  /** the same note, previewed only → the supplier's debit in major units */
+  const preview = async (id, lines) => {
+    const body = { kind: 'debit_note', supplier: SUPP, against_ref: id, reason: 'return', client_ref: 'p-' + id, date: '2026-10-05', lines };
+    const built = await require('../lib/books-manual').BUILD.debit_note({ entity: SHOP, s: setting, cur: currency, by: null }, body);
+    const shown = await X.B.previewEntry(X.db, SHOP, built.ev);
+    return (shown.lines || []).filter((row) => row.role === 'creditors').reduce((total, row) => total + Number(row.dr_minor || 0) - Number(row.cr_minor || 0), 0) / 100;
+  };
+  return { X, bill, note, preview, moved, mark: () => X.T.lines.length, say: (word) => { said = word; } };
 }
 const line = (price, rate, extra) => Object.assign({ name: 'Back', qty: 1, unit_price: price, gst_rate: rate }, extra || {});
 const owed = (sums) => Math.round(-(sums.rcm_cgst + sums.rcm_sgst + sums.rcm_igst + sums.rcm_vat) * 100) / 100;
@@ -91,6 +99,9 @@ async function india() {
     eq('IN full note, typed ' + rate + '%: supplier 0, owed 0, input 0', [books().creditors, owed(books()), books().input_cgst, books().input_sgst], [0, 0, 0, 0]);
     ok('IN full note, typed ' + rate + '%: the answer says what falls', /falls by .*1,800\.00/.test(String(out.answer && out.answer.note)), JSON.stringify(out));
   }
+
+  await start('b-preview');
+  eq('IN preview of the full note: the supplier is debited the bill, not the bill plus tax', await S.preview('b-preview', [line(10000, 18)]), 10000);
 
   let books = await start('b-part');
   await S.note('b-part', [line(2000, 18)]);
@@ -127,7 +138,8 @@ async function india() {
 }
 
 async function emirates() {
-  const S = await shopOf({ identities: {}, gov: {} }, { enabled: true, walkin_grain: 'day', country: 'AE', functional_currency: 'AED' });
+  const S = await shopOf({ country: 'AE', currency_code: 'AED', gstn: '100000000000003', timezone: 'Asia/Dubai', policy_flags: { gst_registration: 'regular' } },
+    { enabled: true, walkin_grain: 'day', country: 'AE', functional_currency: 'AED' });
   if (!S) return false;
   const from = S.mark();
   await S.bill('a-full', [carriage(10000, 5)], AE_SELLER, AE_BUYER);
@@ -145,4 +157,4 @@ ok('guard: the typed note asks it before any tax question', /books-rcm-note'\)\.
   if (!(await india())) return console.log('   SKIP: no engines source');
   await emirates();
   done();
-})().catch((failure) => { console.log('   CRASH ' + (failure && failure.stack)); process.exitCode = 1; });
+})().catch((failure) => { console.log('   CRASH ' + (failure && failure.stack)); process.exit(1); });
