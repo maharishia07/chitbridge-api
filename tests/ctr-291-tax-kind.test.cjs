@@ -50,7 +50,7 @@ ok('the snapshot row names every one of them', () => {
 });
 
 /* POST /api/invoice/build: the line is rated from the product (rateLines) and priced by the engine (computeTax) */
-const AU = { Country: 'AU', Gstin: '51824753556', RegType: 'regular', LglNm: 'Demo grocer' };
+const AU = { Country: 'AU', Gstin: '12345679016', RegType: 'regular', LglNm: 'Demo grocer' };
 const product = { item_id: 'f1', item_data: { name: 'Apples', price: 4, gst_rate: 0, tax_kind: 'gst_free' } };
 const shelfAnswer = { shelf: { items: [product], slabs: [], categories: [], face: {}, zone: { country: 'AU' } }, productOf: () => product.item_data, idOf: () => 'f1' };
 const invoiceOf = (lines) => services.computeTax({ seller: AU, buyer: {}, lines: services.rateLines(lines, shelfAnswer), priceIncludesTax: true });
