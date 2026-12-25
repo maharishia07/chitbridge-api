@@ -19,7 +19,7 @@ const { liveGrantSql } = require('../lib/books-grant');
 
 /* NET-114: the third clause (the connection was not ended) is a subquery, proven on a real Postgres by net114-ended-connection.realstack.cjs */
 const { cutAtSql } = require('../lib/books-grant-connection');
-assert.strictEqual(liveGrantSql(), 'revoked_at IS NULL AND expires_at > now() AND ' + cutAtSql() + ' IS NULL', 'no alias');
+assert.strictEqual(liveGrantSql(), 'revoked_at IS NULL AND expires_at > now() AND ' + cutAtSql('books_access_grant') + ' IS NULL', 'no alias');
 assert.strictEqual(liveGrantSql('g'), 'g.revoked_at IS NULL AND g.expires_at > now() AND ' + cutAtSql('g') + ' IS NULL', 'alias on both columns');
 
 /* read the fragment's two row clauses against a row: the database clock is `now` */

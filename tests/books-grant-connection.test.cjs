@@ -14,6 +14,7 @@ let hasTable = true, failing = false;
 const ended = [];
 stand('lib/schema.js', { hasTable: async () => hasTable, hasColumn: async () => true });
 stand('lib/books-grant.js', {
+  openBetween: async (client, grantor) => [{ grant_id: 'kept-' + grantor, parent: true }, { grant_id: 'lost-' + grantor, parent: false }],
   endGrant: async (client, row, by, how) => { if (failing) throw new Error('refused: the event row could not be written'); ended.push([row.grant_id, by, how.queue]); }
 });
 const { endingConnection, cutAtSql, holdConnections } = require(path.join(API, 'lib/books-grant-connection.js'));
@@ -26,8 +27,6 @@ function client() {
       said.push([sql, params]);
       if (/array_agg/.test(sql)) return { rows: [{ grantor: 'shop', grantees: ['keeper', 'loser'] }] };
       if (/current_setting/.test(sql)) return { rows: [{ entity: '' }] };
-      if (/AS parent/.test(sql)) return { rows: [{ parent: params[0] === 'keeper' }] };
-      if (/FOR UPDATE/.test(sql)) return { rows: [{ grant_id: 'kept-' + params[0], grantee_entity: 'keeper' }, { grant_id: 'lost-' + params[0], grantee_entity: 'loser' }] };
       return { rows: [] };
     }
   };
@@ -58,6 +57,6 @@ const edge = { type: 'agency', parent_id: 'p', child_id: 'c' };
   c = client();
   await holdConnections(c, 'shop');
   assert.ok(/FOR SHARE OF e/.test(c.said[0][0]), 'a grant holds the connections it stands on');
-  assert.ok(/books_access_grant\.granted_at/.test(cutAtSql()) && /g\.granted_at/.test(cutAtSql('g')), 'the rule names its row');
+  assert.ok(/g\.granted_at/.test(cutAtSql('g')), 'the rule names its row');
   console.log('books-grant-connection: ok');
 })().catch((e) => { console.error(e); process.exitCode = 1; });

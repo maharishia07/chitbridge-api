@@ -279,6 +279,7 @@ async function joinTree(dbClient, edge) {
     [parent.path, child.path]
   );
 }
+/** the other side's yes: the connection goes live, and a tree edge moves the child's branch under its parent */
 async function approve({ edgeId }, actor) {
   return withTx(async (c) => {
     const {
@@ -364,8 +365,7 @@ async function disconnect({ edgeId, settle = false, by = null }, actor) {
       if (await chit.edgeHasOpenChit(edge.id, c)) throw err(409, 'a chit on this edge was already accepted — finish or cancel it first; settle only withdraws chits not yet taken up', 'IN_FLIGHT');
       await c.query(`update cb_edge set in_flight=false where id=$1`, [edgeId]);
     }
-    /* NET-114: the access this connection carried ends with it, in this same transaction */
-    return require('../../lib/books-grant-connection').endingConnection(c, edge, by, async () => {
+    return require('../../lib/books-grant-connection').endingConnection(c, edge, by, async () => { /* NET-114: the access it carried ends with it, in this transaction */
       if (edge.type === TREE) {
         const {
           rows: [child]
