@@ -6,7 +6,8 @@
  *           and hsn from `sac` (never from `code`); that POST /api/till/rate refuses a till KEY and a cashier in words, lets an owner or a manager
  *           set the slab through tax-slab.setOn + catalogue-write.patchItems (merge-patch), says it twice without a second write, refuses a shop
  *           that charges no tax (tax-shelf.chargesTax: a composition shop with a GSTIN) and an unknown slab; and the walk's arithmetic through
- *           the ENGINE: Veg Meals ₹120 including tax (the India pack's prices_include_tax) at 5%.
+ *           the ENGINE: Veg Meals ₹120 including tax (the India pack's prices_include_tax) at 5%. The door (lib/till-rate.js) stays closed when in
+ *           doubt: a reason outside the pack, or a shop with no registration said, is refused and nothing is written.
  * CALLED BY scripts/guards.cjs · CI. No database, no network: the real routes/till.js over a stand-in db and auth (the shape of tests/api-problem-till.test.cjs).
  * FLOW      world (who · key · rows) → real route → body → the facts, the refusal's words, the UPDATE's merge-patch
  *   node tests/till-rate-door.test.cjs

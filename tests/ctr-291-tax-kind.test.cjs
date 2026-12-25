@@ -7,6 +7,7 @@
  * FLOW      item_data → lib/till-row taxFactsOf → routes/till row → lib/till-contract RECHECK_ITEM_KEYS · lib/services rateLines → computeTax → the invoice's _cb.kinds
  * CARD      13-commerce-counter-storefront-orders/README
  * The kinds are the shop pack's own words: AU gst_free, input_taxed · AE zero_rated, exempt · IN nil, exempt. Nobody said = null, never invented.
+ * MIN fail-closed: lib/till-rate refuses a write when in doubt (no registration, no tax, nothing picked); the cases are in till-rate-repeat-press and till-rate-door.
  */
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = '';

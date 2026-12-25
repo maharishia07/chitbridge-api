@@ -49,7 +49,7 @@ const { priceRefusal, isUsablePrice } = require('../lib/price-refusal');
 const catwrite = require('../lib/catalogue-write'); /* ⭐ CAT-W1: the one product writer (patchItems) */
 const catalogueView = require('../lib/catalogue-view');
 const taxShelf = require('../lib/tax-shelf');
-const { reasonHasNoSlab, rateBodyOf, kindRefused, setRateOnce, rateAnswer } = require('../lib/till-rate'); /* POST /rate's words and its one transaction */
+const { reasonHasNoSlab, rateAsked, setRateOnce, rateAnswer } =require('../lib/till-rate'); /* POST /rate's words and its one transaction */
 /** what tax-shelf.readShelf needs from this router — the db, the region layer, the catalogue face — in ONE place for its two callers (the snapshot, the rate door) */
 const shelfDeps = () => ({ withEntity, query, regionLayer: regional.regionLayer, getFace: (shopId) => catalogueView.getFace({ entity_id: shopId, withEntity }) });
 /* CTR-244: rateOf · taxFactsOf · soldPriceOf live in lib/till-row (the recheck's drift check at send reads the same projection); the row is still built here */
@@ -2421,10 +2421,8 @@ router.post('/rate', auth, reasonHasNoSlab, ...checked('POST /rate'), async (req
     /* the door, before any lookup (cb-api round 1, rule 2): a key or a cashier is refused with the same sentence, and nothing is read */
     if (!setsRate(req)) return problem(req, res, { status: 403, ...said(RATE_OWNER_ONLY, 'Forbidden', RATE_ASK_OWNER, { may: false, why: RATE_ASK_OWNER }) });
     const entity_id = auth.entityOf(req);
-    const asked = rateBodyOf(req), { item_id } = asked;
-    if (asked.missing) return refuseBad(req, res, asked.missing);
-    const wrongKind = asked.kind ? await kindRefused(entity_id, asked.kind) : null;
-    if (wrongKind) return refuseBad(req, res, wrongKind);
+    const asked = await rateAsked(entity_id, req), { item_id } = asked;
+    if (asked.bad) return refuseBad(req, res, asked.bad);
     const shelf = await taxShelf.readShelf(entity_id, shelfDeps(), { withItems: false });
     const registration = await countrySetup.registrationOfShop(entity_id); /* CTR-170: the ONE reader, before the transaction (its own RLS read) */
     const out = await withEntity(entity_id, (db) => setRateOnce(db, entity_id, shelf, asked, registration));
