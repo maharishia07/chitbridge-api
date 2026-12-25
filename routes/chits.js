@@ -1516,11 +1516,13 @@ async function sendSeller(sendState, req, res) {
     );
     if (shelf) {
       const taxShelfOf = { items: shelf.items, slabs: shelf.slabs, categories: shelf.categories, face: shelf.face, zone: shelf.zone /* AE2-F-01: the shop's country, so a line's scheme is its pack's */ }; /* the Map, as the storefront passes it — see slabOf */
+      const rateAsAt = require('../lib/rate-as-at');
+      if (purpose === 'credit_note') line_items = rateAsAt.refuseTodaysRate(rateAsAt.creditLines(line_items, await rateAsAt.billLines((text, params) => queryAs(sellerId, text, params), sellerId, business_json)), taxLines.decorate(line_items, taxShelfOf));
       line_items = await require('../lib/default-tax-rate').stampTypedLines(sellerId, taxLines.decorate(line_items, taxShelfOf), blankRated.at, (text, params) => queryAs(sellerId, text, params)); /* TAXLINE-1132: a TYPED line (Compose: no catalogue item) takes the seller country's standard rate, like a new product */
       if (counterBill) ({ lines: line_items, changes: sendState.kindChanges } = counterKinds.stamp(line_items, taxShelfOf, { note: purpose === 'credit_note' })); /* AG-F-01: the catalogue's tax kind, not the till's */
     }
   } catch (e) {
-    if (e && e.code === taxShelf.UNREADABLE) throw e; /* TAX-01 r1: the shop's tax details unread = refused (503, TAX_SHELF_UNREADABLE), never a bill with no tax; the send door answers it through knownerr */
+    if (e && e.refused) throw e; /* CAT-363: a rate not yet in force, a credit note without its bill's rate */ /* TAX-01 r1: the shop's tax details unread = refused (503, TAX_SHELF_UNREADABLE), never a bill with no tax; the send door answers it through knownerr */
     cbLog.fellBack('chits: the read failed — carried on without it', e); /* rate-less lines are what every chit carried until tonight */
   }
   const unratedBlank = blankRated.at.filter((at) => line_items[at] && line_items[at].gst_rate == null && line_items[at].rate == null);

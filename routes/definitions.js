@@ -432,6 +432,12 @@ router.put('/:id', auth, ...checked('PUT /:id'), async (req, res) => {
  * pointer to the version it copied, and the pointer must not dead-end. So the verb is kept (a caller expects
  * DELETE) and the behaviour is honest, and the response says which it did rather than letting anyone assume.
  */
+/** has a rate's start day come, on the shop's own calendar (none stated = yes) */
+async function hasBegun(db, entity_id, rules) {
+  if (!rules || !rules.effective_from) return true;
+  const zone = (await db.query('SELECT country, timezone FROM identities WHERE identity_id = $1', [entity_id])).rows[0];
+  return String(rules.effective_from) <= require('../lib/shop-clock').today(zone);
+}
 /** the takeover slab: one of my LIVE slabs, or a governed one (lib/slab-cites has the why) */
 async function liveSlabById(db, entity_id, id) {
   if (taxGov.isGovernedId(id)) {
@@ -445,6 +451,7 @@ async function liveSlabById(db, entity_id, id) {
                            WHERE d.definition_id = $1 AND d.kind = 'tax' AND d.status = 'live'`,
     [id]
   );
+  if (r.rows.length && !(await hasBegun(db, entity_id, r.rows[0].rules))) return null; /* CAT-363: a rate not yet in force takes nothing over */
   return r.rows.length ? slabCites.S.slabOf(r.rows[0]) : null;
 }
 /** CAT-211: would this retire hand the slab's citers (products and categories) to another slab? A takeover that moves nothing sets no rate, so it is not refused. */

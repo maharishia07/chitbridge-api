@@ -240,7 +240,7 @@ async function repriceAgainstCatalogue(entity_id, rawItems, oi) {
    * can carry a rate; until then it carries none, which is honest.
    */
   const withTax = (line, item_data) =>
-    taxCtx ? taxSlab.applyToLine(line, taxSlab.resolve({ item_data, face: taxCtx.face, slabs: taxCtx.slabs, categories: taxCtx.categories, asOf: shopClock.today(taxCtx.zone) })) : line;
+    taxCtx ? taxSlab.applyToLine(line, require('../lib/rate-as-at').refuseNotYet(taxSlab.resolve({ item_data, face: taxCtx.face, slabs: taxCtx.slabs, categories: taxCtx.categories, asOf: shopClock.today(taxCtx.zone) }))) : line;
   // Finish map (reference catalogue) — resolve the shop's VISIBLE adoptions → norm(name) -> {price, combos, source}.
   // Priced from the adoption commercials, SERVER-side (never the customer). Empty if the shop has no finishes.
   const finishMap = new Map(); // STONE 3: keyed 'source|name' so same-named finishes from DIFFERENT brands don't collide
