@@ -59,7 +59,7 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | GET | /api/assist/resolve | assist | routes/assist.js:563 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
 | GET | /api/assist/standards | assist | routes/assist.js:174 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
 | GET | /api/assist/whoami | assist | routes/assist.js:717 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/attachments/:id | attachments | routes/attachments.js:143 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/attachments/:id | attachments | routes/attachments.js:174 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/books-actions | books-actions | routes/books-actions.js:128 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books-actions/:id | books-actions | routes/books-actions.js:130 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books-grants | books-grants | routes/books-grants.js:52 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
@@ -388,7 +388,7 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | POST | /api/assist/catalogue-structure | assist | routes/assist.js:197 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
 | POST | /api/assist/conform | assist | routes/assist.js:118 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
 | POST | /api/assist/publish | assist | routes/assist.js:662 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
-| POST | /api/attachments | attachments | routes/attachments.js:95 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/attachments | attachments | routes/attachments.js:128 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/books-actions | books-actions | routes/books-actions.js:132 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/books-actions/:id/accept | books-actions | routes/books-actions.js:148 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/books-actions/:id/return | books-actions | routes/books-actions.js:136 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
@@ -2337,7 +2337,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: A chit id and proposed changes in -> we send a proposal to the other party -> the proposal, or 409 if there is nobody to propose to.
 - errors: 0 code(s) [-] · statuses 401, 403, 404, 409, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 4; share cap-quotes.js 1/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): chit_header, chit_line · writes (derived): - · callers: cap-quotes.js · actions: -
+- reads (derived): chit_header · writes (derived): - · callers: cap-quotes.js · actions: -
 
 **POST /api/chits/:chit_id/proposals/:proposal_id/accept** · chits · cb-rail · meets standard
 - does: A proposal id and an optional note in -> we accept the other side's proposal and apply it to the chit -> the decision recorded.
@@ -2349,7 +2349,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: A proposal id and new terms in -> we answer it with a counter-proposal to the other party -> the new proposal, or 409 if there is nobody to ask.
 - errors: 0 code(s) [-] · statuses 401, 403, 404, 409, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 4; share cap-quotes.js 1/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): chit_header, chit_line · writes (derived): - · callers: cap-quotes.js · actions: -
+- reads (derived): chit_header · writes (derived): - · callers: cap-quotes.js · actions: -
 
 **POST /api/chits/:chit_id/proposals/:proposal_id/reject** · chits · cb-rail · meets standard
 - does: A proposal id and an optional note in -> we reject the other side's proposal and record why -> the decision recorded.

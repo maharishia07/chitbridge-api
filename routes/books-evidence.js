@@ -25,7 +25,7 @@ function evidenceRefusal(refusal) {
   const statuses = { ATTACHMENT_NOT_ENTRY_SEAT: { status: 403 }, ATTACHMENT_ENTRY_NOT_FOUND: { status: 404 }, BODY_TOO_LARGE: { status: 413 }, ATTACHMENT_TYPE_NOT_ALLOWED: { status: 415 }, ATTACHMENT_EMPTY: { status: 400 }, ATTACHMENT_ENTRY_NOT_READY: { status: 503 } };
   return Object.assign({}, refusal, statuses[refusal.code]);
 }
-/** POST /evidence { entry_id, name, data_base64 } → { id, name, mime, size, entry_id, duplicate? }: the owner, an editor seat, or an adviser acting for a client (the file lands in the CLIENT's books); nothing is stored on a refusal */
+/** POST /evidence { entry_id, name, data_base64 } → { id, name, mime, size, entry_id, duplicate?, already? }: the owner, an editor seat, or an adviser acting for a client (the file lands in the CLIENT's books); nothing is stored on a refusal */
 // @does An entry id and a file in -> we check the seat, the type by its bytes and that the entry is in these books -> the file kept beside the entry (add-only).
 router.post('/evidence', auth, noKey, editor, on, schemaValidate(operationFor(ROUTE)), async (req, res) => {
   try {

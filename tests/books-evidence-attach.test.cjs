@@ -15,7 +15,26 @@ const path = require('path');
 const dbPath = require.resolve('../db');
 const calls = { withEntity: 0 };
 let entryRows = [{ ok: 1 }]; /* what "is this entry in THIS shop" answers */
-require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { query: async () => ({ rows: [], rowCount: 0 }), withEntity: async (entity, fn) => { calls.withEntity += 1; return fn({ query: async () => ({ rows: entryRows }) }); } } };
+/* the database stand-in holds an advisory lock as Postgres does: a second holder of the same key waits until the first transaction ends */
+const locks = new Map();
+require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { query: async () => ({ rows: [], rowCount: 0 }), withEntity: async (entity, fn) => {
+  calls.withEntity += 1;
+  const mine = [];
+  try {
+    return await fn({ query: async (sql, params) => {
+      if (/pg_advisory_xact_lock/.test(sql)) {
+        const key = params.join('|'), before = locks.get(key);
+        let release;
+        const held = new Promise((resolve) => { release = resolve; });
+        locks.set(key, (before || Promise.resolve()).then(() => held));
+        mine.push(release);
+        await before;
+        return { rows: [] };
+      }
+      return { rows: entryRows };
+    } });
+  } finally { mine.forEach((release) => release()); }
+} } };
 const storage = require('../lib/storage');
 const Attach = require('../lib/books-evidence-attach');
 const Evidence = require('../lib/books-evidence');
@@ -48,6 +67,8 @@ const actor = (level) => ({ identity: { identity_id: 'a1', identity_type: 'actor
   console.log('-- put: refusals store nothing --');
   const stored = [];
   storage.putForParticipants = async (file) => { stored.push(file); return 'f' + stored.length; };
+  storage.putEntryFile = async (db, entity, file) => { stored.push(Object.assign({ participants: [entity] }, file)); return 'f' + stored.length; };
+  storage.ready = async () => {};
   let ready = true;
   storage.hasEntryColumns = async () => ready;
   storage.listForEntries = async () => [];
@@ -83,6 +104,22 @@ const actor = (level) => ({ identity: { identity_id: 'a1', identity_type: 'actor
   out = await Attach.put(actor('editor'), SHOP, body(PDF, { name: 'bill.pdf' }));
   check('an edit seat attaches a PDF', out.ok && out.ok.mime === 'application/pdf', out);
 
+  console.log('-- the same file twice on one entry --');
+  storage.listForEntries = async () => [{ id: 'f1', name: 'receipt.png', mime: 'image/png', size: PNG.length, entry_id: ENTRY, sha256: sha }];
+  const before = stored.length;
+  out = await Attach.put(owner(), SHOP, body(PNG, { name: 'again.png' }));
+  check('the same bytes again on the same entry: the one already there is answered, nothing stored', out.ok && out.ok.already === true && out.ok.id === 'f1' && out.ok.name === 'receipt.png' && stored.length === before, out);
+  out = await Attach.put(owner(), SHOP, body(JPG, { name: 'other.jpg' }));
+  check('other bytes on that entry are stored', out.ok && !out.ok.already && stored.length === before + 1, out);
+  storage.listForEntries = async () => [];
+
+  console.log('-- the same file twice at the same moment --');
+  storage.listForEntries = async () => stored.slice(racing).map((file, at) => ({ id: 'r' + at, name: file.name, mime: file.mime, size: file.size, entry_id: file.entry_id, sha256: file.sha256 }));
+  const racing = stored.length;
+  const both = await Promise.all([Attach.put(owner(), SHOP, body(PDF, { name: 'one.pdf' })), Attach.put(owner(), SHOP, body(PDF, { name: 'two.pdf' }))]);
+  check('two sends at once: one row, the second answers already there', stored.length === racing + 1 && both.filter((answer) => answer.ok && answer.ok.already).length === 1, { rows: stored.length - racing, both });
+  storage.listForEntries = async () => [];
+
   console.log('-- add-only --');
   storage.meta = async (id) => (id === '33333333-3333-4333-8333-333333333333' ? { id, entry_id: ENTRY } : { id, entry_id: null, chit_id: 'c' });
   let refused = await Attach.guardChange(SHOP, '33333333-3333-4333-8333-333333333333');
@@ -108,6 +145,10 @@ const actor = (level) => ({ identity: { identity_id: 'a1', identity_type: 'actor
   const quiet = [{ item: { entry_id: ENTRY }, chit_id: null }];
   await Evidence.attach(handle, quiet, { flag: false });
   check('a genuinely different receipt (another hash) is silent', quiet[0].item.evidence.count === 1 && !quiet[0].item.evidence.duplicate);
+  handle.query = async (sql) => ({ rows: /books_change_log/.test(sql) ? [{ new: JSON.stringify({ file_id: 'f9', by_name: 'Meera', by_firm: 'Harbour Accounts' }) }] : [] });
+  const stamped = [{ item: { entry_id: ENTRY }, chit_id: null }];
+  await Evidence.attach(handle, stamped, { flag: false });
+  check('a file a firm added says who and which firm', JSON.stringify(stamped[0].item.evidence.files[0].added_by) === JSON.stringify({ name: 'Meera', firm: 'Harbour Accounts' }), stamped[0].item.evidence.files[0]);
 
   const seen = [];
   const spy = { query: async (sql) => { seen.push(sql); return { rows: [{ total: 0, nodoc: 0, none: 0 }] }; } };

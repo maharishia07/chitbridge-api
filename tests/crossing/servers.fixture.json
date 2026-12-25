@@ -1,0 +1,10 @@
+{
+ "_about": "offline test only: documentation addresses",
+ "servers": [
+  { "name": "sit-root", "role": "master", "ip": "192.0.2.1", "project": "cbnet", "web_base": "https://sit-root.example.invalid" },
+  { "name": "sit-in", "role": "member", "ip": "192.0.2.2", "project": "cbnet", "web_base": "https://sit-in.example.invalid" },
+  { "name": "sit-au", "role": "member", "ip": "192.0.2.3", "project": "cbnet", "web_base": "https://sit-au.example.invalid" },
+  { "name": "sit-grund", "role": "member", "ip": "192.0.2.4", "project": "cbgrund", "web_base": "https://sit-grund.example.invalid" },
+  { "name": "sit-x3", "role": "uat", "ip": "192.0.2.9", "project": "cbgrund", "web_base": "https://uat.example.invalid" }
+ ]
+}

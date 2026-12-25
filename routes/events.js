@@ -37,9 +37,9 @@ router.get('/stream', ...contract.checked('GET /stream'), (req, res) => {
    * offer change reached every store's snapshot and no store's counter. Accepting both mends every page already open
    * in a shop, without anyone having to reload it.
    */
-  const v = events.spendFor(req.query.t || req.query.ticket);
-  if (!v) return problem(req, res, { status: 401, ...words.ticketRefused() });
-  events.subscribe(v.entity_id, req, res, { screen: v.screen });
+  const spent = events.spendFor(req.query.t || req.query.ticket);
+  if (!spent) return problem(req, res, { status: 401, ...words.ticketRefused() });
+  events.subscribe(spent.entity_id, req, res, { screen: spent.screen });
 });
 // @does Nothing in -> we read the live stream counts -> the stats (platform operators only).
 router.get('/stats', auth, rootGate, ...contract.checked('GET /stats'), (req, res) => {

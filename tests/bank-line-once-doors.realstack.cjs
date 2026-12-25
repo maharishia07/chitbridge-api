@@ -32,7 +32,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 45; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 52; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 500);
@@ -82,6 +82,7 @@ async function refused(M, name, first, second, ref, before) {
   const words = JSON.stringify(second.body || {});
   const no = first.body && ((first.body.posted && first.body.posted.entry_no) || first.body.entry_no);
   ok(name + ': the second is 409 EVENT_REF_REUSED naming ' + no + ', never duplicate:true', second.status === 409 && second.body && second.body.code === 'EVENT_REF_REUSED' && words.includes(String(no)), said(second));
+  ok(name + ': and it gives what a screen links to (entry_id, posting_date)', !!second.body && second.body.entry_id === first.body.entry_id && second.body.posting_date === day, said(second));
   const live = await liveOf(M, ref);
   ok(name + ': ONE live entry, the bank 44.00 lower once', live.length === 1 && before - (await bankBalance(M)) === 4400, JSON.stringify([live, before - (await bankBalance(M))]));
 }
@@ -173,6 +174,7 @@ async function main() {
     await call(own, 'POST', '/api/books/contra', transferBody(lineRef(11)));
     const batch = await call(own, 'POST', '/api/books/events/batch', { events: [eventBody('expense', lineRef(10)), eventBody('expense', lineRef(11)), eventBody('expense', lineRef(12))] });
     ok('11 lines 1 and 3 posted, line 2 refused with its reason', batch.status === 200 && batch.body.posted === 2 && batch.body.failed === 1 && batch.body.results[1].code === 'EVENT_REF_REUSED', said(batch));
+    ok('11 and the refused row names the entry that holds the line', !!batch.body.results[1].entry_id && !!batch.body.results[1].entry_no, said(batch));
     /* 12 — two places of one day are two lines */
     before = await bankBalance(M);
     const p1 = await event(eventBody('expense', lineRef(13))), p2 = await event(eventBody('expense', lineRef(14)));
