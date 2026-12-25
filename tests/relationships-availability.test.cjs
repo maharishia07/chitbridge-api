@@ -81,7 +81,7 @@ const asking = (rows) => { Object.assign(world, { realAuth: false, who: OWNER, a
       asked.push(question.bridge_id);
       if (question.bridge_id === 'B201') return { ok: true, found: true, bridge_id: 'B201', shop: { currency_code: 'AUD' }, items: [item('Black tea')] };
       if (question.bridge_id === 'B202') return { ok: true, found: false, why: 'Supplier 202 has no public catalogue' };
-      return { ok: false, why: 'timed out' };
+      return { ok: false, timed_out: true, why: 'the far installation did not answer in time' };
     };
     const one = async (n) => { asking([supplier(n, false)]); const got = await ask(); return (got.json.results || [])[0] || {}; };
     const stocks = await one(201);

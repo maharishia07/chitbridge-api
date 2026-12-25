@@ -43,7 +43,7 @@ const ask = (answer) => async (target, want, deps) => { ASKED.push({ target, wan
     ok(ASKED[0].want.want === 'catalogue' && ASKED[0].want.bridge_id === FAR.bridge_id && ASKED[0].target.domain === 'au.example.com' && ASKED[0].deps.timeout === 5000);
   });
   await t('far side silent: words in the payload, not an empty "nothing published"', async () => {
-    const out = await remoteCatalogue.forSupplier(FAR, { ask: ask({ ok: false, why: 'could not reach x: timed out' }) });
+    const out = await remoteCatalogue.forSupplier(FAR, { ask: ask({ ok: false, timed_out: true, why: 'the far installation did not answer in time' }) });
     ok(out.items.length === 0 && out.remote.ok === false && out.remote.answered === false && /Sit AU did not answer in 5 seconds/.test(out.remote.why));
   });
   await t('far side throws: fail closed (nothing shown as published), said in words', async () => {
