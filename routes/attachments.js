@@ -98,7 +98,7 @@ router.post('/', auth, viewerGate, declaresStatuses([404, 415, 503]) /* the entr
     const entity_id = auth.entityOf(req);
     const { chit_id, message_id, line_index, name, mime, data_base64, entry_id } = req.body || {};
     if (entry_id) return onEntry(req, res, entity_id, { entry_id, name, data_base64 });
-    if (!chit_id || !data_base64 || !hasFileName(name)) return problem(req, res, { status: 400, ...words.missingFields() });
+    if (!chit_id || !data_base64 || !hasFileName(String(name || ''))) return problem(req, res, { status: 400, ...words.missingFields() });
 
     // caller must be a participant — and its own copy carries the full roster (all_recipients)
     const audience = await audienceFor(entity_id, chit_id, message_id);

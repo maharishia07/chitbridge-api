@@ -813,6 +813,8 @@ const ENGINE_OTHER = [
   /* sit/run6 (RAIL-106, 2026-10-25): the rail's own decisions across installations: the return path (a status, message, dispute or proposal told to the far side and
      applied there through the same writers) and the ONE proposal mechanism (rounds, counters, change orders). CB's rules, not plumbing. */
   'ctpreturn.js', 'chit-proposal.js',
+  /* RAIL-247/248 (25 Dec): what the other side's answer does to a queued event, and the one rule both ends of a crossing hold a file name to. CB's rules, part of the return path. */
+  'ctp-answers.js', 'crossing-rules.js',
   'invoice-issued.js',   /* ACC-192: what "issued" means for an invoice, and the one refusal of a money change on it */
   'invoice-lease.js', /* CTR-213 (ACC-192 S2): the block of invoice numbers a counter leases from the issuer's one counter, and the day close of what became of each number */
   'price-note.js',    /* ACC-192 1b + 2: the credit or debit note an accepted price change on an issued invoice issues (changed lines only, one direction, idempotent, through the one send path) */
