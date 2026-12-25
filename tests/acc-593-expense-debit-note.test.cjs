@@ -14,6 +14,21 @@ const { rig, counter, SUPP } = require('./support/books-manual-rig.cjs');
 const { ok, eq, done } = counter();
 const AU = (flags) => ({ country: 'AU', currency_code: 'AUD', gstn: '12345679016', timezone: 'Australia/Sydney', policy_flags: flags });
 
+/* India, not registered, a note whose price is without tax and no supplier number: asked in words its form can act on (it has no "price includes tax" choice) */
+async function india(setup) {
+  const R = await rig({ country: 'IN', currency_code: 'INR', gstn: null, timezone: 'Asia/Kolkata', policy_flags: { gst_registration: 'unregistered' } });
+  setup.registrationOfShop = async () => 'unregistered';
+  await R.X.B.postEntry(R.X.db, R.SHOP, { type: 'purchase_bill', ref: 'IN-1', date: '2026-10-02', currency: 'INR', party: SUPP, by_rate: [{ rate: 0, taxable: 1180, cgst: 0, sgst: 0, igst: 0 }], paid: {} });
+  const was = R.X.T.entries.length;
+  const note = { kind: 'debit_note', supplier: SUPP, against_ref: 'IN-1', reason: 'other', date: '2026-10-05', lines: [{ name: 'Back', qty: 1, unit_price: 100, gst_rate: 18 }], client_ref: 'DN-IN' };
+  const asked = await R.q('POST', '/events', note);
+  eq('India, a note without a supplier number: asked, nothing posted', [asked.status, R.X.T.entries.length - was], [400, 0]);
+  ok('…in words the note form can act on', /supplier number box/.test(String(asked.body.error)) && /set the rate to 0/.test(String(asked.body.error)) && !/enter the price/i.test(String(asked.body.error)), asked.body.error);
+  const whole = await R.q('POST', '/events', Object.assign({}, note, { lines: [{ name: 'Back', qty: 1, unit_price: 118, gst_rate: 0 }], client_ref: 'DN-IN-0' }));
+  eq('…and the second way posts', [whole.status, R.X.T.entries.length - was], [200, 1]);
+  R.close();
+}
+
 (async () => {
   console.log('\n══ ACC-593: the typed expense and the debit note, by what the shop said about registration ══\n');
   const R = await rig(AU({ gst_registration: 'regular' }));
@@ -61,5 +76,7 @@ const AU = (flags) => ({ country: 'AU', currency_code: 'AUD', gstn: '12345679016
   shop({ gst_registration: 'regular' });
   const later = await send('/events', note('DN-4', 'B-NONE'));
   eq('registered now, the bill claimed nothing: nothing comes off the claim', [later.status, later.gst], [200, 0]);
+  R.close();
+  await india(setup);
   done();
 })().catch((e) => { ok('the run finished', false, String((e && e.stack) || e).slice(0, 900)); done(); });
