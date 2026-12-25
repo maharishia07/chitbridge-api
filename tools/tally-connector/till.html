@@ -26802,18 +26802,18 @@ function retMoney(){
      * unreturnable. A shop could have refunded the same goods twice. Found before it shipped, by asking what
      * "already returned" means when two lines are returned separately.
      */
-    var rt = retRateOf(RET_FOR, n, l);   /* CTRY-139: the rate the original invoice charged (a price band may have set it), not the catalogue's stored one */
-    out.lines.push(Object.assign({}, l, { from_line: n, qty: -q, net: -net, gst_rate: rt || l.gst_rate,
+    var rate = retRateOf(RET_FOR, n, l);   /* CTRY-139: the rate the original invoice charged (a price band may have set it), not the catalogue's stored one */
+    out.lines.push(Object.assign({}, l, { from_line: n, qty: -q, net: -net, gst_rate: rate || l.gst_rate,
                                           gross: -part('gross'),
                                           taxable: -taxable, tax: taxUndecided ? null : -tax, save: -save }, retKindOf(RET_FOR, n) ? { tax_kind: retKindOf(RET_FOR, n) } : {}));
     var money_back = retPaidFor(l, net, taxable, tax, taxUndecided);
     out.total = rmoney(out.total + Number(money_back)); out.unknown = money_back === null ? l.name : out.unknown; out.taxable = rmoney(out.taxable + taxable);
     out.tax = rmoney(out.tax + tax); out.saved = rmoney(out.saved + save);
     out.count = r2(out.count + q);
-    if (rt) {
-      out.byRate[rt] = out.byRate[rt] || { taxable: 0, tax: 0 };
-      out.byRate[rt].taxable = rmoney(out.byRate[rt].taxable + taxable);
-      out.byRate[rt].tax = rmoney(out.byRate[rt].tax + tax);
+    if (rate) {
+      out.byRate[rate] = out.byRate[rate] || { taxable: 0, tax: 0 };
+      out.byRate[rate].taxable = rmoney(out.byRate[rate].taxable + taxable);
+      out.byRate[rate].tax = rmoney(out.byRate[rate].tax + tax);
     }
   });
   if (out.taxUndecided) { out.tax = null; Object.keys(out.byRate).forEach(function(rate){ out.byRate[rate].tax = null; }); }
