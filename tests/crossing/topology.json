@@ -1,0 +1,434 @@
+{
+ "_about": "THE one description of the crossing test topology. Addresses are NOT here: an installation name is looked up in PM/SIT-SERVERS.json (lib/servers.cjs). Shops marked make:true are registered on first use through the app, as @test.chitbridge seats with invented names; {seats} is CTPX_SEATS (default x1225). Nothing is ever removed.",
+ "ssh": {
+  "user": "ubuntu",
+  "key": "~/.ssh/sit_oracle"
+ },
+ "installations": {
+  "sit-root": {
+   "project": "cbnet",
+   "db_key": "sit-root",
+   "role": "network master"
+  },
+  "sit-in": {
+   "project": "cbnet",
+   "role": "member"
+  },
+  "sit-au": {
+   "project": "cbnet",
+   "role": "member"
+  },
+  "sit-grund": {
+   "project": "cbgrund",
+   "role": "member"
+  }
+ },
+ "shops": {
+  "chennai": {
+   "user_id": "ctpx-malabar-{seats}",
+   "name": "Malabar Grain Depot",
+   "installation": "sit-in",
+   "country": "IN",
+   "currency": "INR",
+   "timezone": "Asia/Kolkata",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Basmati rice 25 kg",
+     "price": 2150,
+     "gst_rate": 5,
+     "unit": "bag"
+    },
+    {
+     "name": "Toor dal 30 kg",
+     "price": 3900,
+     "gst_rate": 5,
+     "unit": "bag"
+    }
+   ],
+   "fixture": {
+    "item_match": "basmati"
+   }
+  },
+  "sydney": {
+   "user_id": "ctpx-wattle-{seats}",
+   "name": "Wattle Lane Spice Co",
+   "installation": "sit-au",
+   "country": "AU",
+   "currency": "AUD",
+   "timezone": "Australia/Sydney",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Chilli flakes 1 kg",
+     "price": 18.5,
+     "gst_rate": 0,
+     "unit": "bag"
+    },
+    {
+     "name": "Pepper grinder",
+     "price": 12.4,
+     "gst_rate": 10,
+     "unit": "piece"
+    }
+   ],
+   "fixture": {
+    "item_match": "chil"
+   }
+  },
+  "grund-hq": {
+   "user_id": "ctpx-oresund-{seats}",
+   "name": "Oresund Pump Works",
+   "installation": "sit-grund",
+   "country": "DK",
+   "currency": "DKK",
+   "timezone": "Europe/Copenhagen",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "CR pump seal",
+     "price": 8500,
+     "gst_rate": 25,
+     "unit": "piece"
+    }
+   ],
+   "fixture": {
+    "item_match": "CR"
+   }
+  },
+  "grund-hu": {
+   "user_id": "ctpx-danube-{seats}",
+   "name": "Danube Castings Home",
+   "installation": "sit-grund",
+   "country": "IN",
+   "currency": "INR",
+   "timezone": "Asia/Kolkata",
+   "make": true,
+   "bridge_id": null,
+   "public": true,
+   "products": [
+    {
+     "name": "GC-80 casting",
+     "price": 800,
+     "gst_rate": 18,
+     "unit": "piece"
+    }
+   ],
+   "fixture": {
+    "item_match": "GC-80"
+   }
+  },
+  "grund-plant": {
+   "user_id": "ctpx-nilgiri-{seats}",
+   "name": "Nilgiri Plant Stores",
+   "installation": "sit-grund",
+   "country": "IN",
+   "currency": "INR",
+   "timezone": "Asia/Kolkata",
+   "make": true,
+   "bridge_id": null
+  },
+  "kiwi": {
+   "user_id": "ctpx-kauri-{seats}",
+   "name": "Kauri Point Traders",
+   "installation": "sit-au",
+   "country": "NZ",
+   "currency": "NZD",
+   "timezone": "Pacific/Auckland",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Manuka honey 500 g",
+     "price": 24,
+     "gst_rate": 15,
+     "unit": "piece"
+    }
+   ]
+  },
+  "aubuyer": {
+   "user_id": "ctpx-banksia-{seats}",
+   "name": "Banksia Corner Store",
+   "installation": "sit-in",
+   "country": "AU",
+   "currency": "AUD",
+   "timezone": "Australia/Perth",
+   "make": true,
+   "bridge_id": null
+  },
+  "customer": {
+   "user_id": "ctpx-palm-{seats}",
+   "name": "Palm Quay Grocers",
+   "installation": "sit-grund",
+   "country": "AE",
+   "currency": "AED",
+   "timezone": "Asia/Dubai",
+   "make": true,
+   "bridge_id": null
+  },
+  "twinA": {
+   "user_id": "ctpx-twin-in-{seats}",
+   "name": "Harbour Twin Supplies",
+   "installation": "sit-in",
+   "country": "AU",
+   "currency": "AUD",
+   "timezone": "Australia/Sydney",
+   "make": true,
+   "bridge_id": null,
+   "public": true,
+   "exporter": true
+  },
+  "twinB": {
+   "user_id": "ctpx-twin-au-{seats}",
+   "name": "Harbour Twin Supplies",
+   "installation": "sit-au",
+   "country": "AU",
+   "currency": "AUD",
+   "timezone": "Australia/Sydney",
+   "make": true,
+   "bridge_id": null,
+   "public": true,
+   "exporter": true
+  },
+  "firm": {
+   "user_id": "ctpx-firm-{seats}",
+   "name": "Ibis Ledger Partners",
+   "installation": "sit-au",
+   "country": "AU",
+   "currency": "AUD",
+   "timezone": "Australia/Sydney",
+   "make": true,
+   "bridge_id": null
+  },
+  "in-cafe": {
+   "user_id": "ctpx-tamarind-{seats}",
+   "name": "Tamarind Corner Cafe",
+   "installation": "sit-in",
+   "country": "IN",
+   "currency": "INR",
+   "timezone": "Asia/Kolkata",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Filter coffee powder 500 g",
+     "price": 312.5,
+     "gst_rate": 5,
+     "unit": "pack"
+    }
+   ],
+   "fixture": {
+    "item_match": "coffee"
+   }
+  },
+  "in-workshop": {
+   "user_id": "ctpx-neem-{seats}",
+   "name": "Neem Street Motor Workshop",
+   "installation": "sit-in",
+   "country": "IN",
+   "currency": "INR",
+   "timezone": "Asia/Kolkata",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Brake shoe set",
+     "price": 845.25,
+     "gst_rate": 18,
+     "unit": "set"
+    }
+   ],
+   "fixture": {
+    "item_match": "brake"
+   }
+  },
+  "au-workshop": {
+   "user_id": "ctpx-ironbark-{seats}",
+   "name": "Ironbark Auto Repairs",
+   "installation": "sit-au",
+   "country": "AU",
+   "currency": "AUD",
+   "timezone": "Australia/Sydney",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Wheel alignment",
+     "price": 95,
+     "gst_rate": 10,
+     "unit": "job"
+    }
+   ],
+   "fixture": {
+    "item_match": "alignment"
+   }
+  },
+  "au-service": {
+   "user_id": "ctpx-saltbush-{seats}",
+   "name": "Saltbush Design Service",
+   "installation": "sit-au",
+   "country": "AU",
+   "currency": "AUD",
+   "timezone": "Australia/Sydney",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Design hour",
+     "price": 160,
+     "gst_rate": 10,
+     "unit": "hour"
+    }
+   ],
+   "fixture": {
+    "item_match": "design"
+   }
+  },
+  "grund-trader": {
+   "user_id": "ctpx-samphire-{seats}",
+   "name": "Samphire Lane Traders",
+   "installation": "sit-grund",
+   "country": "AE",
+   "currency": "AED",
+   "timezone": "Asia/Dubai",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Date syrup 1 L",
+     "price": 21,
+     "gst_rate": 5,
+     "unit": "bottle"
+    }
+   ],
+   "fixture": {
+    "item_match": "date"
+   }
+  },
+  "twinG": {
+   "user_id": "ctpx-twin-ae-{seats}",
+   "name": "Harbour Twin Supplies",
+   "installation": "sit-grund",
+   "country": "AE",
+   "currency": "AED",
+   "timezone": "Asia/Dubai",
+   "make": true,
+   "bridge_id": null,
+   "public": true,
+   "exporter": true
+  },
+  "root-shop": {
+   "user_id": "ctpx-kurrajong-{seats}",
+   "name": "Kurrajong Supply Desk",
+   "installation": "sit-root",
+   "country": "AU",
+   "currency": "AUD",
+   "timezone": "Australia/Sydney",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Packing tape roll",
+     "price": 4,
+     "gst_rate": 10,
+     "unit": "roll"
+    }
+   ],
+   "fixture": {
+    "item_match": "tape"
+   }
+  }
+ },
+ "pairs": {
+  "in_buys_au": {
+   "buyer": "chennai",
+   "seller": "sydney",
+   "note": "R1-R22: IN buys, AU sells"
+  },
+  "au_buys_in": {
+   "buyer": "sydney",
+   "seller": "chennai",
+   "note": "R23-R30: the reverse direction"
+  },
+  "au_buys_hq": {
+   "buyer": "sydney",
+   "seller": "grund-hq",
+   "note": "G4: across to a third installation"
+  },
+  "au_vs_hu": {
+   "buyer": "sydney",
+   "seller": "grund-hu",
+   "note": "the refusal: a shop that sells only at home"
+  },
+  "plant_buys_hu": {
+   "buyer": "grund-plant",
+   "seller": "grund-hu",
+   "note": "G1-G3: same installation"
+  }
+ },
+ "bindings": {
+  "R0": "in_buys_au",
+  "R1": "in_buys_au",
+  "R2": "in_buys_au",
+  "R3": "in_buys_au",
+  "R4": "in_buys_au",
+  "R5": "in_buys_au",
+  "R6": "in_buys_au",
+  "R7": "in_buys_au",
+  "R8": "in_buys_au",
+  "R9": "in_buys_au",
+  "R10": "in_buys_au",
+  "R11": "in_buys_au",
+  "R12": "au_vs_hu",
+  "R13": "in_buys_au",
+  "R14": "in_buys_au",
+  "R15": "au_vs_hu",
+  "R16": "in_buys_au",
+  "R17": "in_buys_au",
+  "R18": "in_buys_au",
+  "R19": "in_buys_au",
+  "R20": "in_buys_au",
+  "R21": "in_buys_au",
+  "R22": "in_buys_au",
+  "R23": "au_buys_in",
+  "R24": "au_buys_in",
+  "R25": "au_buys_in",
+  "R26": "au_buys_in",
+  "R27": "au_buys_in",
+  "R28": "au_buys_in",
+  "R29": "au_buys_in",
+  "R30": "au_buys_in",
+  "G1": "plant_buys_hu",
+  "G2": "plant_buys_hu",
+  "G3": "plant_buys_hu",
+  "G4": "au_buys_hq"
+ },
+ "waits": {
+  "crossMs": 150000,
+  "everyMs": 3000,
+  "outageMs": 100000
+ }
+}
