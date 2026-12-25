@@ -1832,8 +1832,8 @@
  "GET /api/books/overview|nothing-found": [
   200,
   "f9274ff8178408d1e2ebf31193875a34db1857987e16f209bc1815635ac4b887",
-  "38b370dbe8e96816e7f879a7c637a2ff35ef9024bcf35ab8afb6a35041b922cf",
-  70
+  "4f6fee7a135561ecfed75604a52fbf3ee1692e4b1ed9af23bdc2b4f47cefc89e",
+  69
  ],
  "GET /api/books/overview|overview-period-unknown": [
   400,
