@@ -19,8 +19,10 @@ const BILL = { supplier_gstin: '98765432122', my_gstin: '12345679016', price_inc
 async function vanOf(shop, ref) {
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
   ok(await j('/api/books/assets', { method: 'POST', token: shop.token, body: { name: 'Van', class: klass, date: '2026-10-05', how: 'bank', bill: BILL, client_ref: ref } }), 'van');
-  const row = (ok(await j('/api/books/assets', { token: shop.token }), 'register').b.assets || [])[0] || {};
-  return JSON.stringify([row.cost_minor, row.ledger_cost_minor, row.agrees]);
+  /* the register row's own cost, then the books' figure for its class beside the register's (net_block) */
+  const book = ok(await j('/api/books/assets', { token: shop.token }), 'register').b;
+  const row = (book.assets || [])[0] || {}, block = (book.net_block || [])[0] || {};
+  return JSON.stringify([row.cost_minor, block.ledger_cost_minor, block.agrees]);
 }
 
 (async () => {
