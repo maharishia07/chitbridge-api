@@ -1,7 +1,8 @@
+// @guard
 'use strict';
 /**
  * tests/tax-standing-guard.test.cjs — FIN-208: one answer to "does this shop collect tax, may it claim it" (tax-facts.taxStandingOn), and a list of the files that still compare the answer themselves.
- * The list may only SHRINK: a new file, or one more compare in a listed file, fails; a compare taken away fails until the number here is lowered. Run by scripts/guards-list-3.cjs.
+ * The list may only SHRINK: a new file, or one more compare in a listed file, fails; a compare taken away fails until the number here is lowered. Found by the runner (the @guard mark).
  * CARD      28-platform-and-operations/country-setup
  */
 const assert = require('assert');
