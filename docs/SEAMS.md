@@ -16,16 +16,16 @@ of file each thing is; this says what already does the job.
 | 220 | `item` | `bank-band.js` |  |
 | 213 | `answer` | `availability.js` | from March; then nearest. |
 | 188 | `money` | `bill-privacy.js` | the api's line money: |
-| 183 | `list` | `cap-flag.js` |  |
+| 184 | `list` | `cap-flag.js` |  |
 | 179 | `withEntity` | `books-hooks.js` |  |
-| 171 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 172 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 171 | `entry` | `books-store.js` |  |
 | 170 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
-| 170 | `entry` | `books-store.js` |  |
 | 162 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 156 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
+| 157 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 151 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
+| 149 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 148 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
-| 148 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 145 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 143 | `pack` | `books-store-packs.js` |  |
 | 140 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
@@ -48,11 +48,11 @@ of file each thing is; this says what already does the job.
 | 100 | `items` | `books-store.js` | PERF1: |
 | 100 | `account` | `home-facts.js` | OMITTED: |
 | 99 | `lines` | `cart.js` |  |
+| 96 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 95 | `body` | `books-acting.js` | a write's body: |
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 95 | `posted` | `books-event-guard.js` | transaction (onSeen for a live entry, onRepost for a reversed bank line), and the look-alike warning was never |
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
-| 95 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 94 | `money` | `cart.js` |  |
 | 93 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 90 | `facts` | `bill-steps.js` | MY state_log — |
@@ -74,8 +74,8 @@ of file each thing is; this says what already does the job.
 | 78 | `write` | `bank-rules.js` | write: |
 | 78 | `shape` | `books-practice.js` | a client's practice row: |
 | 76 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
+| 76 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 76 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
-| 75 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 74 | `view` | `books-payables.js` | group: |
 | 74 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 73 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
@@ -198,12 +198,12 @@ of file each thing is; this says what already does the job.
 | 37 | `settings` | `chart-draw-calendar.js` | the options with every default filled in |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 37 | `shows` | `edition.js` |  |
+| 37 | `count` | `home2-doors.js` | the big digit |
 | 37 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 37 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 37 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 36 | `typed` | `books-ledger-window.js` | the typed amount in minor units; null when the box is empty or is not an amount |
 | 36 | `cell` | `cap-payroll-summary.js` | var HEADS = ['Person', 'Gross', 'Tax withheld', 'Super', 'Take home']; |
-| 36 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
 | 36 | `governance` | `home-facts.js` | governance — |
 | 36 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 36 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
