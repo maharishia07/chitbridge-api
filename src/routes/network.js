@@ -251,7 +251,7 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/disconnect'),
-  h(async (req) => _answer(await net.disconnect({ edgeId: req.params.id, settle: !!(req.body || {}).settle }, await actorOf(req))))
+  h(async (req) => _answer(await net.disconnect({ edgeId: req.params.id, settle: !!(req.body || {}).settle, by: auth.entityOf(req) }, await actorOf(req))))
 );
 /** the answer of an edge route: both sides told, then the named keys only (net.edgeView) */
 const _answer = (edge) => net.edgeView(_told(edge));
