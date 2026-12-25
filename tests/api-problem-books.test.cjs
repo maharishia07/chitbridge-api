@@ -406,10 +406,12 @@ const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
 
 /* FIN-63: every call is its own attempt (a fresh Idempotency-Key: the money doors require one); `noKey` leaves it off to see the refusal */
 let attempts = 0;
+/* a read added after the golden replay was recorded takes no attempt number: the number is written into the statements of every write after it, so it would move their recordings */
+const UNNUMBERED = [MOUNT + '/risk'];
 function send(port, method, urlPath, body, noKey, extraHeaders) {
   return new Promise((resolve) => {
     const data = body === undefined ? null : JSON.stringify(body);
-    const once = noKey ? {} : { 'idempotency-key': 'attempt-' + ++attempts };
+    const once = noKey ? {} : { 'idempotency-key': UNNUMBERED.includes(urlPath) ? 'attempt-read' : 'attempt-' + ++attempts };
     const options = { port, path: urlPath, method, headers: Object.assign(once, extraHeaders || {}, data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {}) };
     const request = http.request(options, (response) => {
       let text = '';
