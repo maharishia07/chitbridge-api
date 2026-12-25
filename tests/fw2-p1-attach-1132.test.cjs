@@ -22,7 +22,8 @@ const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a
 /** what the books door makes of an adviser's request: the firm person as an editor of the CLIENT's books, stamped with the live grant (middleware/books-grant syntheticOf) */
 const acting = (preset, level) => ({ identity: { identity_id: 'p1', identity_type: 'actor', parent_entity_id: CLIENT, access_level: level, acting_for_grant: 'g1', acting_preset: preset }, acting_for_grant: 'g1', headers: { 'x-books-for': CLIENT } });
 const stored = [];
-storage.putForParticipants = async (file) => { stored.push(file); return 'f1'; };
+storage.putEntryFile = async (db, entity, file) => { stored.push(Object.assign({ participants: [entity] }, file)); return 'f1'; };
+storage.ensureTable = async () => {};
 storage.hasEntryColumns = async () => true;
 storage.listForEntries = async () => [];
 const body = { entry_id: ENTRY, name: 'receipt.png', data_base64: PNG.toString('base64') };
