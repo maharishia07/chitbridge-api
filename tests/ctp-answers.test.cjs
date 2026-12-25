@@ -105,5 +105,5 @@ const refused = (status, code) => ({ accepted: false, status, why: 'refused', fa
     assert.strictEqual(answers.refusedForGood({ kind: 'message' }, { accepted: false, status: 503, far_code: 'CTP_EVENT_CHANGE_NOT_APPLIED' }), false);
   });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
