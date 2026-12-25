@@ -44,7 +44,7 @@ const ask = (answer) => async (target, want, deps) => { ASKED.push({ target, wan
   });
   await t('far side silent: words in the payload, not an empty "nothing published"', async () => {
     const out = await remoteCatalogue.forSupplier(FAR, { ask: ask({ ok: false, why: 'could not reach x: timed out' }) });
-    ok(out.items.length === 0 && out.remote.ok === false && /Sit AU did not answer in 5 seconds/.test(out.remote.why));
+    ok(out.items.length === 0 && out.remote.ok === false && out.remote.answered === false && /Sit AU did not answer in 5 seconds/.test(out.remote.why));
   });
   await t('far side throws: fail closed (nothing shown as published), said in words', async () => {
     const out = await remoteCatalogue.forSupplier(FAR, { ask: async () => { throw new Error('boom'); } });
@@ -52,7 +52,7 @@ const ask = (answer) => async (target, want, deps) => { ASKED.push({ target, wan
   });
   await t('a non-public remote shop: "does not show a catalogue" words', async () => {
     const out = await remoteCatalogue.forSupplier(FAR, { ask: ask({ ok: true, found: false, why: 'AU Pumps has no public catalogue' }) });
-    ok(out.remote.ok === false && /does not show a catalogue/.test(out.remote.why) && out.items.length === 0);
+    ok(out.remote.ok === false && out.remote.answered === true && /does not show a catalogue/.test(out.remote.why) && out.items.length === 0);
   });
   await t('DECISIONS 14:50 · an EXISTING supplier row is kept; when its shop no longer sells outside the far side answers "no business here" and the catalogue says the sentence, not "does not show a catalogue"', async () => {
     const out = await remoteCatalogue.forSupplier(FAR, { ask: ask({ ok: true, found: false, why: 'no business here with bridge id CBMZ5MN34G' }) });
