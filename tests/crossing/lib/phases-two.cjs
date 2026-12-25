@@ -59,6 +59,43 @@ module.exports = ({ crypto, state, save, check, note, answer, topo, shop, text, 
     save();
   },
 
+  /** the recipient that was asked cancels: does the SENDER's copy on the other installation say it was confirmed? */
+  async 'cancel-confirm'([buyerKey = 'sydney', sellerKey = 'root-shop']) {
+    const buyer = await shop(buyerKey);
+    const seller = await shop(sellerKey);
+    const stub = (await connect(buyerKey, sellerKey)).stub;
+    const mark = 'CCX' + Date.now().toString(36);
+    const subject = tag('cancel confirm ' + mark);
+    const sent = await buyer.send({
+      recipients: [{ name: stub.display_name, display_name: stub.display_name, entity_id: stub.supplier_entity_id, bridge_id: seller.bridge_id, kind: 'to', role: 'to', self: false }],
+      purpose: 'general', subject, manual_subject: subject, client_ref: 'cc-' + mark, business_json: { note: mark }
+    });
+    if (!check('CC.send', buyerKey + ' sends to ' + sellerKey, sent.ok, answer(sent))) return;
+    const id = sent.body.chit_id;
+    await sleep(15000);
+    const v = await buyer.put('/api/chits/' + id + '/void', { reason: tag('CC withdrawn ' + mark) });
+    check('CC.withdraw', 'the sender asks to cancel', v.ok, answer(v));
+    await sleep(20000);
+    const c = await seller.put('/api/chits/' + id + '/status', { status: 'cancelled', note: tag('CC agreed ' + mark) });
+    check('CC.agree', 'the recipient cancels its own copy', c.ok, answer(c));
+    await sleep(75000);
+    const at = async (who) => {
+      const body = JSON.stringify((await who.get('/api/chits/' + id)).body);
+      return {
+        confirmed_at: (body.match(/"cancel_confirmed_at":("[^"]*"|null)/) || [])[1] || 'not sent',
+        requested_at: (body.match(/"cancel_requested_at":("[^"]*"|null)/) || [])[1] || 'not sent',
+        says_confirmed: body.includes('[cancel confirmed]')
+      };
+    };
+    const mine = await at(buyer);
+    note('CC.sender', 'what the sender holds after the agreement', mine);
+    note('CC.recipient', 'what the recipient holds', await at(seller));
+    /* the single-chit answer carries no cancel_confirmed_at; the posted message is the sign here, the column is read in the database */
+    check('CC.confirmed', 'the sender is told the recipient cancelled its copy', mine.says_confirmed, mine);
+    state.chits['cc-' + mark] = { chit: id };
+    save();
+  },
+
   async names([asker = 'customer', first = 'twinA', second = 'twinB']) {
     const a = await shop(asker);
     const one = await shop(first);

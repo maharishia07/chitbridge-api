@@ -241,6 +241,7 @@ const PHASES = {
     await arrives(seller, chitPath(w), 'T13 withdraw');
     const v = await buyer.put(chitPath(w, '/void'), { reason: tag('T13 withdrawn') });
     check('T.withdraw', 'a withdraw asks the seller to cancel; its reason reaches them', v.ok && (await arrives(seller, chitPath(w), 'T13 withdrawn')), answer(v));
+    await sleep(15000); /* the cancel flag is its own event, behind the message (RAIL-251) */
     const c = await seller.put(chitPath(w, '/status'), { status: 'cancelled', note: tag('T14 agreed') });
     check('T.cancel', 'the seller\'s agreement to cancel reaches the buyer', c.ok && (await arrives(buyer, chitPath(w), 'T14 agreed')), answer(c));
     state.chits['withdrawn' + way] = { chit: w };
