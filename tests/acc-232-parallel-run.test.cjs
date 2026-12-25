@@ -143,11 +143,11 @@ const bracketRun = (theirRow) =>
   PR.compare({ parts: [tbPart([theirRow])], chart: bracketChart, ours: { tb: tb([['4000', 'Sales (standard-rated)', 0, 60000]]) }, lines: [], currency: 'AED', from: '2026-10-01', to: '2026-10-31' });
 t('ACC-507: the two halves put back together are our own ledger: equal, nothing "only ours"', () => {
   const r = bracketRun(Object.assign(their('Sales', -60000), { code: 'standard-rated' }));
-  assert.deepStrictEqual(r.parts.tb.lines.map((x) => [x.status, x.our_codes[0]]), [['equal', '4000']]);
+  assert.deepStrictEqual(r.parts.tb.lines.filter((x) => !x.total).map((x) => [x.status, x.our_codes[0]]), [['equal', '4000']]); /* compare() puts the total line first: the ledger lines are the ones without `total` */
 });
 t('ACC-507: brackets that are not part of a name of ours change nothing (their code still finds no ledger of that name)', () => {
   const r = bracketRun(Object.assign(their('Wages', -60000), { code: 'casual' }));
-  assert.ok(r.parts.tb.lines.every((x) => x.status !== 'equal'));
+  assert.ok(r.parts.tb.lines.filter((x) => !x.total).every((x) => x.status !== 'equal'));
 });
 t('ACC-236: ours is more and no entry of ours is in the period: it never says "open our 0 entries"', () => {
   const r = run(tbPart([their('Sales', 0)]), tb([['4000', 'Sales', 0, 22000]]), []);
