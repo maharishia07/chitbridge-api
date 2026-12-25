@@ -86,6 +86,21 @@ const thrown = async (run) => { try { await run(); return null; } catch (e) { re
   said = 'regular';
   const reg = await K.withBuyerCredit(SHOP, van(), 'AU');
   eq('registered: the van is 20,000.00 in the register', reg.events[0].asset_register.map((row) => row.cost), [20000]);
+
+  /* ACC-614: reverse charge on an asset. A shop that claims nothing pays the tax itself and it is part of the cost: the ledger takes it, so the register must. 10,000.00 + 18% under reverse charge = 11,800.00 */
+  const inBuyer = { Gstin: '33AAAAA0000A1Z5', LglNm: 'Shop', State: '33', Pos: '33', Country: 'IN', RegType: 'regular' };
+  const carrier = { LglNm: 'Example Transport', State: '33', Country: 'IN', RegType: 'unregistered' };
+  const freight = require('../lib/tax-lines').invoiceFor({ lines: [{ particulars: 'Van fitting', quantity: 1, price: 10000, hsn: '996511', gst_rate: 18, rcm_category: 'gta' }], seller: carrier, buyer: inBuyer, currency: 'INR', chit_id: 'rcm-asset' }).invoice;
+  const inCtx = { input: { assets: true, uses: { asset_class: 'vehicles', lines: [{ use: 'asset', name: 'Fitting' }] } }, entry: {}, base: { currency: 'INR', ref: 'B2' }, date: '2026-10-02' };
+  const fitting = () => {
+    const plan = K._assetPlanOf(inCtx, { asset: freight.ItemList, _cb: freight._cb }, false);
+    const event = { type: 'purchase_bill', accept: 'asset', by_rate: K.byRateOf(freight, 'INR').rows, rcm: require('../lib/tax').moneyOf(freight, 'INR').rcm.rows, asset_register: plan.asset.register };
+    return { kind: 'post', events: [event] };
+  };
+  said = 'unregistered';
+  eq('not registered, reverse charge: 11,800.00 in the register', (await K.withBuyerCredit(SHOP, fitting(), 'IN')).events[0].asset_register.map((row) => row.cost), [11800]);
+  said = 'regular';
+  eq('registered, reverse charge: 10,000.00 in the register', (await K.withBuyerCredit(SHOP, fitting(), 'IN')).events[0].asset_register.map((row) => row.cost), [10000]);
   R.close();
   done();
 })().catch((e) => { ok('the run finished', false, String((e && e.stack) || e).slice(0, 900)); done(); });
