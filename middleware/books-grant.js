@@ -59,7 +59,7 @@ const GRANT_HELD_BACK = {
   '/packs/:id/file': 'a file download (no export)',
   '/recurring': 'owner schedule',
   '/todo': 'owner to-do list',
-  '/risk': 'Risk & Compliance: the owner alone in step 1 (REQ-RISK-COMPLIANCE); what the firm may see is step 2',
+  '/risk': 'Risk & Compliance: the owner and the in-house accountant in step 1 (REQ-RISK-COMPLIANCE); what a firm may see is step 2',
   '/attention': 'who needs the owner and why: the owner own to-do, with party names (held back like /todo; the ADVISER reads it (ADVISER_EXTRA_READS); an auditor only after cb-finance agrees, and the web does not ask in the auditor seat)',
   '/party/:id/bills': 'one party own bills with the party name: party data (held back like the party statement; open to an auditor only after cb-finance agrees)',
   '/assets': 'owner register',

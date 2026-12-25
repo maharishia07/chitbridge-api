@@ -157,6 +157,34 @@ const boom = async () => { throw new Error('read failed'); };
     assert.strictEqual(RiskView.mayRead({ api_key: {} }), false);
     assert.strictEqual(RiskView.mayRead({ acting_for_grant: {} }), false, 'an outside firm');
   });
+  await ok('the door refuses a seat that may not see costs (403 COST_BLIND), the counter too, and lets the owner through', async () => {
+    const mount = require(path.join(__dirname, '..', 'lib', 'books-risk-route'));
+    const Cost = require(path.join(__dirname, '..', 'lib', 'cost'));
+    let gate;
+    const pass = (req, res, next) => next();
+    mount({ get: (...handlers) => { gate = handlers[3]; } }, { auth: pass, noKey: pass, on: pass, declaresStatuses: () => pass, checked: () => [], ctx: () => 'e', problem: (req, res, refusal) => res.refused(refusal) });
+    const ask = async (req, blind) => {
+      const was = Cost.isCostBlind;
+      Cost.isCostBlind = async () => blind;
+      try {
+        let said = null;
+        await gate(req, { refused: (refusal) => { said = refusal.code; } }, () => { said = 'through'; });
+        return said;
+      } finally { Cost.isCostBlind = was; }
+    };
+    assert.strictEqual(await ask({}, false), 'through');
+    assert.strictEqual(await ask({}, true), 'COST_BLIND');
+    assert.strictEqual(await ask({ identity: { identity_type: 'actor', parent_entity_id: 'e', hat: 'cashier' } }, false), 'OWNER_ONLY');
+  });
+  await ok('the answer carries no key the contract does not name', async () => {
+    const { prune } = require(path.join(__dirname, '..', 'lib', 'output-allowlist'));
+    const { RISK_SUMMARY, RISK_KIND } = require(path.join(__dirname, '..', 'lib', 'risk-contract'));
+    const out = await view();
+    for (const one of out.kinds) for (const list of [one.groups, one.items]) for (const point of list) for (const key of Object.keys(point)) assert.ok(key in RISK_KIND.properties.groups.items.properties, one.key + ' point key ' + key);
+    for (const one of out.kinds) for (const key of Object.keys(one)) assert.ok(key in RISK_KIND.properties, 'kind key ' + key);
+    for (const key of Object.keys(out.summary)) assert.ok(key in RISK_SUMMARY.properties, 'summary key ' + key);
+    assert.ok(typeof prune === 'function');
+  });
   await ok('GUARD: the risk files gather only: no money or day arithmetic, no database call of their own', () => {
     const banned = [/\.query\(/, /sumMinor|addMinor|\.reduce\(|\bMath\./, /getTime\(|86400|\bnew Date\(/, /_(minor|late)\b\s*[+\-*/]=?[^/*]/, /[+\-*/]\s*\w+(\.\w+)*_minor\b/];
     for (const file of ['../lib/risk-view.js', '../lib/books-risk-route.js']) {
