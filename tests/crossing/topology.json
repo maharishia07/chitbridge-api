@@ -302,6 +302,64 @@
    "fixture": {
     "item_match": "design"
    }
+  },
+  "grund-trader": {
+   "user_id": "ctpx-samphire-{seats}",
+   "name": "Samphire Lane Traders",
+   "installation": "sit-grund",
+   "country": "AE",
+   "currency": "AED",
+   "timezone": "Asia/Dubai",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Date syrup 1 L",
+     "price": 21,
+     "gst_rate": 5,
+     "unit": "bottle"
+    }
+   ],
+   "fixture": {
+    "item_match": "date"
+   }
+  },
+  "twinG": {
+   "user_id": "ctpx-twin-ae-{seats}",
+   "name": "Harbour Twin Supplies",
+   "installation": "sit-grund",
+   "country": "AE",
+   "currency": "AED",
+   "timezone": "Asia/Dubai",
+   "make": true,
+   "bridge_id": null,
+   "public": true,
+   "exporter": true
+  },
+  "root-shop": {
+   "user_id": "ctpx-kurrajong-{seats}",
+   "name": "Kurrajong Supply Desk",
+   "installation": "sit-root",
+   "country": "AU",
+   "currency": "AUD",
+   "timezone": "Australia/Sydney",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Packing tape roll",
+     "price": 4,
+     "gst_rate": 10,
+     "unit": "roll"
+    }
+   ],
+   "fixture": {
+    "item_match": "tape"
+   }
   }
  },
  "pairs": {

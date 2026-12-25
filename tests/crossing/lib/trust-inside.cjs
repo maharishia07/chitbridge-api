@@ -29,7 +29,7 @@ async function post(url, body) {
   const job = JSON.parse(Buffer.from(process.argv[2], 'base64').toString('utf8'));
   const from = await mint.senderAddress(job.from_entity_id);
   const event = (seq, text, id) => ({ kind: 'message', seq, message_id: id || crypto.randomUUID(), message_text: text, msg_type: 'info', sender_display_name: from.display_name, at: new Date().toISOString() });
-  const make = (text, seq, over, id) => envelope.buildEvent(Object.assign({}, from, (over || {}).from), { bridge_id: (over || {}).to || job.to_bridge }, { chit_id: job.chit_id, event: (over || {}).status ? { kind: 'status', seq: over.stale_seq, status: over.status, copy: 'received', by_name: from.display_name, note: text, at: new Date().toISOString() } : event(seq, text, id) });
+  const make = (text, seq, over, id) => envelope.buildEvent(Object.assign({}, from, (over || {}).from), { bridge_id: (over || {}).to || job.to_bridge }, { chit_id: job.chit_id, event: (over || {}).move ? { kind: 'status', seq: over.stale_seq, status: over.move, copy: 'received', by_name: from.display_name, note: text, at: new Date().toISOString() } : event(seq, text, id) });
   const out = [];
   let seq = job.seq_from;
   for (const c of job.cases) {
