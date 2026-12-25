@@ -46,10 +46,8 @@ const ctpReturn = require('../lib/ctpreturn'); // RAIL-106: a file on a chit is 
  * → { participants, internalNote, toIds? } or null when the caller holds no copy of the chit (not a participant).
  */
 async function audienceFor(entity_id, chit_id, message_id) {
-  const rosterRow = await withEntity(entity_id, (db) => db.query(`SELECT all_recipients FROM chit_header WHERE chit_id = $1 AND entity_id = $2 LIMIT 1`, [chit_id, entity_id]));
-  if (!rosterRow.rows.length) return null;
-  const participants = [...new Set((rosterRow.rows[0].all_recipients || []).map((item) => item.entity_id).filter(Boolean))];
-  if (!participants.includes(entity_id)) participants.push(entity_id);
+  const participants = await participantsOf(entity_id, chit_id);
+  if (!participants) return null;
   if (!message_id) return { participants, internalNote: false };
   // an INTERNAL-message attachment stays private to its entity (single copy)
   const message = await withEntity(entity_id, (db) => db.query(`SELECT visibility_entity_id, is_dispute, dispute_id FROM chit_messages WHERE message_id = $1 AND chit_id = $2 LIMIT 1`, [message_id, chit_id]));
@@ -58,6 +56,20 @@ async function audienceFor(entity_id, chit_id, message_id) {
   if (owner) return { participants: [owner], internalNote: true };
   const disputed = message.rows[0] && message.rows[0].is_dispute && message.rows[0].dispute_id;
   if (!disputed) return { participants, internalNote: false };
+  return disputeFileAudience(entity_id, chit_id, disputed, participants);
+}
+
+/** everyone on the caller's copy of the chit, the caller included, or null when the caller holds no copy */
+async function participantsOf(entity_id, chit_id) {
+  const rosterRow = await withEntity(entity_id, (db) => db.query(`SELECT all_recipients FROM chit_header WHERE chit_id = $1 AND entity_id = $2 LIMIT 1`, [chit_id, entity_id]));
+  if (!rosterRow.rows.length) return null;
+  const participants = [...new Set((rosterRow.rows[0].all_recipients || []).map((item) => item.entity_id).filter(Boolean))];
+  if (!participants.includes(entity_id)) participants.push(entity_id);
+  return participants;
+}
+
+/** a dispute message's file goes to that dispute's own audience */
+async function disputeFileAudience(entity_id, chit_id, disputed, participants) {
   const dispute = await disputeAudience.audienceOf(entity_id, chit_id, disputed);
   if (!dispute) return { participants: [entity_id], internalNote: false, toIds: [entity_id] }; /* fail closed: not a party to that dispute → my copy only */
   return dispute.wide ? { participants, internalNote: false } : { participants: dispute.ids, internalNote: false, toIds: dispute.ids };
@@ -77,6 +89,26 @@ function announcement(file, id, buffer) {
   };
 }
 
+/** the bytes of the base64 the request carries (a data: prefix allowed), or the refusal: empty, or over the limit */
+function payloadOf(data_base64) {
+  const buffer = Buffer.from(String(data_base64).replace(/^data:[^;]+;base64,/, ''), 'base64');
+  if (buffer.length === 0) return { refusal: { status: 400, ...words.emptyFile() } };
+  if (buffer.length > MAX_BYTES) return { refusal: { status: 413, ...words.tooLarge() } };
+  return { buffer };
+}
+
+/** what the request says of the file, each field bounded as its column is */
+const fileOf = ({ chit_id, message_id, line_index, name, mime }) => ({
+  chit_id,
+  message_id: message_id || null,
+  line_index: line_index == null ? null : parseInt(line_index),
+  name: String(name).slice(0, 200),
+  mime: String(mime || 'application/octet-stream').slice(0, 120)
+});
+
+/** RAIL-106: the party elsewhere pulls the bytes over the CTP door, from the copy this entity holds; an internal note's file stays here */
+const tellElsewhere = (entity_id, audience, file, id, buffer) => (audience.internalNote ? { queued: 0 } : ctpReturn.onAttachment(entity_id, announcement(file, id, buffer), audience.toIds));
+
 // POST /api/attachments — { chit_id, message_id?, line_index?, name, mime, data_base64 }
 /** S1: a file on an entry of the books, not on a chit: the books' own door logic (seat, type by bytes, add-only, duplicate note) */
 async function onEntry(req, res, entity_id, body) {
@@ -95,7 +127,7 @@ function viewerGate(req, res, next) {
 router.post('/', auth, viewerGate, declaresStatuses([404, 415, 503]) /* the entry door's own refusals: no such entry, bytes that are not JPEG/PNG/PDF, columns not built yet */, ...contract.checked('POST /'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    const { chit_id, message_id, line_index, name, mime, data_base64, entry_id } = req.body || {};
+    const { chit_id, message_id, name, mime, data_base64, entry_id } = req.body || {};
     if (entry_id) return onEntry(req, res, entity_id, { entry_id, name, data_base64 });
     if (!chit_id || !data_base64 || !name) return problem(req, res, { status: 400, ...words.missingFields() });
 
@@ -103,11 +135,10 @@ router.post('/', auth, viewerGate, declaresStatuses([404, 415, 503]) /* the entr
     const audience = await audienceFor(entity_id, chit_id, message_id);
     if (!audience) return problem(req, res, { status: 403, ...words.notParticipant() });
 
-    const buffer = Buffer.from(String(data_base64).replace(/^data:[^;]+;base64,/, ''), 'base64');
-    if (buffer.length === 0) return problem(req, res, { status: 400, ...words.emptyFile() });
-    if (buffer.length > MAX_BYTES) return problem(req, res, { status: 413, ...words.tooLarge() });
+    const { buffer, refusal } = payloadOf(data_base64);
+    if (refusal) return problem(req, res, refusal);
 
-    const file = { chit_id, message_id: message_id || null, line_index: line_index == null ? null : parseInt(line_index), name: String(name).slice(0, 200), mime: String(mime || 'application/octet-stream').slice(0, 120) };
+    const file = fileOf(req.body);
     const id = await storage.putForParticipants({
       ...file,
       size: buffer.length,
@@ -116,8 +147,7 @@ router.post('/', auth, viewerGate, declaresStatuses([404, 415, 503]) /* the entr
       participants: audience.participants,
       forEntity: entity_id
     });
-    /* ⭐ RAIL-106: the party elsewhere pulls the bytes over the CTP door, from the copy this entity holds. An internal note's file stays here. */
-    const crossed = audience.internalNote ? { queued: 0 } : await ctpReturn.onAttachment(entity_id, announcement(file, id, buffer), audience.toIds);
+    const crossed = await tellElsewhere(entity_id, audience, file, id, buffer);
     res.json({ id, name, mime: mime || 'application/octet-stream', size: buffer.length, ...ctpReturn.answerOf(crossed) });
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Upload failed')); /* the cause is logged with the request id; the caller gets the one generic sentence */
@@ -144,9 +174,9 @@ router.get('/:id', auth, ...contract.checked('GET /:id'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
     // PER-ENTITY: getBlob is entity-scoped (RLS) — it returns ONLY the caller's own copy, else nothing. No shared read.
-    const a = await storage.getBlob(req.params.id, entity_id);
-    if (!a) return problem(req, res, { status: 404, ...words.notHeld() });
-    sendBlob(res, a); /* S2: lib/attachment-send, the one writer of a stored file's headers */
+    const blob = await storage.getBlob(req.params.id, entity_id);
+    if (!blob) return problem(req, res, { status: 404, ...words.notHeld() });
+    sendBlob(res, blob); /* S2: lib/attachment-send, the one writer of a stored file's headers */
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Fetch failed')); /* the cause is logged with the request id; the caller gets the one generic sentence */
   }
