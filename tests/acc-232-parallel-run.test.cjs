@@ -136,5 +136,30 @@ t('a file that names no start date: compared as before, with the line saying it 
   assert.ok(/names no start date: it is read as ours \(2026-10-01 to 2026-10-31\)/.test(r.note), r.note);
 });
 
+console.log('\nACC-507 · a ledger name that ends in brackets, and ACC-236 · words and files');
+/* HAND: our 4000 named "Sales (standard-rated)" Cr 600.00; their line arrives split as name "Sales" + code "standard-rated", Cr 600.00 -> equal */
+const bracketChart = chart.map((item) => (item.code === '4000' ? Object.assign({}, item, { name: 'Sales (standard-rated)' }) : item));
+const bracketRun = (theirRow) =>
+  PR.compare({ parts: [tbPart([theirRow])], chart: bracketChart, ours: { tb: tb([['4000', 'Sales (standard-rated)', 0, 60000]]) }, lines: [], currency: 'AED', from: '2026-10-01', to: '2026-10-31' });
+t('ACC-507: the two halves put back together are our own ledger: equal, nothing "only ours"', () => {
+  const r = bracketRun(Object.assign(their('Sales', -60000), { code: 'standard-rated' }));
+  assert.deepStrictEqual(r.parts.tb.lines.map((x) => [x.status, x.our_codes[0]]), [['equal', '4000']]);
+});
+t('ACC-507: brackets that are not part of a name of ours change nothing (their code still finds no ledger of that name)', () => {
+  const r = bracketRun(Object.assign(their('Wages', -60000), { code: 'casual' }));
+  assert.ok(r.parts.tb.lines.every((x) => x.status !== 'equal'));
+});
+t('ACC-236: ours is more and no entry of ours is in the period: it never says "open our 0 entries"', () => {
+  const r = run(tbPart([their('Sales', 0)]), tb([['4000', 'Sales', 0, 22000]]), []);
+  const why = line(r, 'Sales').why;
+  assert.ok(/No entry of ours is dated in this period/.test(why) && !/open our 0/.test(why), why);
+});
+t('ACC-236: a P&L whose one amount column is headed "Oct 2026" is offered as the amount, still to be confirmed; two periods are left to the person', () => {
+  const one = PR.preflight({ csv: 'Account,Oct 2026\nSales,600.00\n' }, 'pl', 'AUD');
+  assert.deepStrictEqual([one.missing, one.ready, one.guess.find((g) => g.incoming === 'Oct 2026').field], [[], false, 'amount']);
+  const two = PR.preflight({ csv: 'Account,Sep 2026,Oct 2026\nSales,1.00,600.00\n' }, 'pl', 'AUD');
+  assert.deepStrictEqual(two.missing, ['amount']);
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
