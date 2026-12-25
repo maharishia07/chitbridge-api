@@ -7,6 +7,8 @@
  * CARD      23-connectors-and-integrations/tally-connector
  * Hand-computed: one line, 1 x 1,000.00 before tax, 18%. Inside state 33: CGST 90.00 + SGST 90.00 = 180.00, total 1,180.00, tax gst18.
  * Across 29 to 33: IGST 180.00, total 1,180.00, tax igst18.
+ * The bill's own tax wins: seller 29, buyer 33, place of supply 29, CGST 90.00 + SGST 90.00 = gst18, input tax 180.00, destination KA (29).
+ * A rate Zoho does not hold (28%, list has 5, 12, 18) is refused inside one state too.
  */
 'use strict';
 const path = require('path'), http = require('http'), net = require('net');
@@ -29,11 +31,11 @@ const purchase = (sellerState, ref) => {
   return { chit_id: ref + '-0000', ref, at: '2026-12-25T10:00:00Z', seller: { name: 'Maker ' + sellerState, gstin: null, state_code: sellerState }, buyer_state: '33',
     items: [{ name: 'Thing', qty: 1, rate: 1000, ass: 1000, gst_rate: 18, unit: 'nos' }], taxes: across ? { cgst: 0, sgst: 0, igst: 180, cess: 0 } : { cgst: 90, sgst: 90, igst: 0, cess: 0 }, total: 1180 };
 };
-async function bill(env, sellerState) {
+async function bill(env, sellerState, change) {
   const z = await start(env);
   try {
     let result, error;
-    try { result = await adapter(z.port).pushPurchase(purchase(sellerState, 'CB-T' + sellerState)); } catch (e) { error = e; }
+    try { result = await adapter(z.port).pushPurchase(Object.assign(purchase(sellerState, 'CB-T' + sellerState), change)); } catch (e) { error = e; }
     return { result, error, bills: await get(z.port, '/_bills') };
   } finally { z.stop(); }
 }
@@ -53,6 +55,14 @@ const taxId = (r) => r.bills[0] && r.bills[0].line_items[0].tax_id;
   ok('C IGST first in the list: across states is igst18', taxId(r) === 'igst18', taxId(r));
   r = await bill({ FAKE_ZOHO_NO_IGST: '18' }, '29');
   ok('D no IGST18 in Zoho: the purchase is refused in words and no bill is made', !!r.error && /no IGST 18%/.test(r.error.message) && r.bills.length === 0, r.error ? r.error.message : 'made a bill with ' + taxId(r));
+
+  r = await bill({}, '29', { place_of_supply: '29', taxes: { cgst: 90, sgst: 90, igst: 0, cess: 0 } });
+  ok('E CGST + SGST on the bill wins over the two states: gst18', taxId(r) === 'gst18', taxId(r) || (r.error && r.error.message));
+  ok('E input tax 180.00 and the destination is the place of supply (29, KA)', r.result && r.result.input_tax === 180 && r.bills[0].destination_of_supply === 'KA', JSON.stringify([r.result, r.bills[0] && r.bills[0].destination_of_supply]));
+  r = await bill({}, '33', { items: [{ name: 'Thing', qty: 1, rate: 1000, ass: 1000, gst_rate: 28, unit: 'nos' }], taxes: { cgst: 140, sgst: 140, igst: 0, cess: 0 }, total: 1280 });
+  ok('F 28% is not in Zoho: refused in words inside one state, no bill', !!r.error && /no CGST \+ SGST group for 28%/.test(r.error.message) && r.bills.length === 0, r.error ? r.error.message : 'made a bill with ' + taxId(r));
+  r = await bill({}, '33', { place_of_supply: '29', taxes: { cgst: 0, sgst: 0, igst: 0, cess: 0 } });
+  ok('G a bill with neither tax asks the states, place of supply first: igst18', taxId(r) === 'igst18', taxId(r) || (r.error && r.error.message));
 
   const z = await start({ FAKE_ZOHO_NO_IGST: '18' });
   try {

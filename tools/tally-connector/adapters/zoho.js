@@ -29,15 +29,20 @@ const taxRow = (t) => ({
 function pickTax(taxes, rate, interstate) {
   const same = taxes.filter((t) => t.pct === Number(rate));
   const hit = interstate ? same.find((t) => t.igst) : (same.find((t) => t.group && !t.igst) || same.find((t) => !t.igst));
-  if (!hit && Number(rate) > 0 && (interstate || same.length)) {
+  /* a list with taxes but none for this rate is a gap too; only an entirely empty list is an organisation without GST */
+  if (!hit && Number(rate) > 0 && (interstate || taxes.length)) {
     const missing = new Error('Zoho has no ' + (interstate ? 'IGST ' : 'CGST + SGST group for ') + rate + '% in its tax list — add it in Zoho (Settings, Taxes); this one waits and is tried again at the next catch-up');
     missing.code = 'ZOHO_TAX_MISSING'; throw missing;
   }
   return hit ? hit.id : null;
 }
 
-/* one answer for both sides (sales and purchases, CON-210): the invoice carries IGST, else the two states differ */
-const acrossStates = (igst, from, to) => Number(igst || 0) > 0 || !!(from && to && from !== to);
+/* one answer for both sides (sales and purchases, CON-210): the bill's own tax wins (a hotel or repair bill is CGST + SGST whatever the buyer's state); only a bill with neither asks the two states */
+function acrossStates(taxes, from, to) {
+  if (Number(taxes.igst) > 0) return true;
+  if (Number(taxes.cgst) > 0 || Number(taxes.sgst) > 0) return false;
+  return !!(from && to && from !== to);
+}
 
 /* input tax as ZOHO worked it out on the bill it returns; null = it gave no figure, so nothing is checked (never our own sum against itself) */
 function theirInputTax(bill) {
@@ -96,6 +101,8 @@ module.exports = function zohoAdapter(cfg) {
   /* GST state code (first two digits of a GSTIN) → the two-letter code Zoho's place_of_supply / place_of_contact take */
   const STATE_ABBR = { '01': 'JK', '02': 'HP', '03': 'PB', '04': 'CH', '05': 'UK', '06': 'HR', '07': 'DL', '08': 'RJ', '09': 'UP', '10': 'BR', '11': 'SK', '12': 'AR', '13': 'NL', '14': 'MN', '15': 'MZ', '16': 'TR', '17': 'ML', '18': 'AS', '19': 'WB', '20': 'JH', '21': 'OD', '22': 'CG', '23': 'MP', '24': 'GJ', '26': 'DN', '27': 'MH', '29': 'KA', '30': 'GA', '31': 'LD', '32': 'KL', '33': 'TN', '34': 'PY', '35': 'AN', '36': 'TS', '37': 'AP', '38': 'LA' };
   const abbr = (code) => STATE_ABBR[String(code || '').padStart(2, '0')] || null;
+  /** where the supply is made, as Zoho's two-letter code: the bill's place of supply, else the buyer's state (purchases and sales) */
+  const supplyState = (place, buyer) => { const code = place || buyer; return code ? abbr(code) || String(code).toUpperCase() : null; };
   let _taxes = null, _walkin = null, _home;
   /** the organisation's own state, read off its GSTIN — a supply that leaves it is IGST, one that stays is CGST + SGST */
   async function homeState() {
@@ -173,9 +180,9 @@ module.exports = function zohoAdapter(cfg) {
          books under the one Walk-in contact. The tax per line is the org's GST group for that rate — Zoho splits it. */
       const b2b = order.b2b || null;
       /* interstate is not guessed: the chit's own invoice already split the tax, and the two GSTINs say the rest */
-      const pos = b2b ? (abbr(b2b.place_of_supply) || String(b2b.place_of_supply || '').toUpperCase()) : null;
+      const pos = b2b ? supplyState(b2b.place_of_supply, (b2b.buyer || {}).state_code) : null;
       const home = b2b ? await homeState() : null;
-      const interstate = !!b2b && acrossStates((b2b.taxes || {}).igst, home, pos);
+      const interstate = !!b2b && acrossStates(b2b.taxes || {}, home, pos);
       let customer_id = null;
       if (b2b) { const p = await this.ensureParty(b2b.buyer); customer_id = p.customer_id || null; }
       if (!customer_id) { if (!_walkin) await this.ensure(); customer_id = _walkin; }
@@ -211,11 +218,11 @@ module.exports = function zohoAdapter(cfg) {
     async pushPurchase(p) {
       const s = await this.ensureSupplier(p.seller); const vendor_id = s.vendor_id || null;
       if (!vendor_id && !dry) throw new Error('no vendor contact for ' + p.seller.name);
-      const interstate = acrossStates(p.taxes.igst, abbr(p.seller.state_code), abbr(p.buyer_state)), lines = [];
+      const destination = supplyState(p.place_of_supply, p.buyer_state), interstate = acrossStates(p.taxes, abbr(p.seller.state_code), destination), lines = [];
       for (const it of p.items) lines.push(billLine(it, await taxIdFor(it.gst_rate, interstate)));
       const inputTax = Math.round(((p.taxes.cgst || 0) + (p.taxes.sgst || 0) + (p.taxes.igst || 0) + (p.taxes.cess || 0)) * 100) / 100;
       const body = { vendor_id: vendor_id || undefined, bill_number: p.ref, date: (p.at || new Date().toISOString()).slice(0, 10), reference_number: p.ref,
-        gst_treatment: p.seller.gstin ? 'business_gst' : 'business_none', gst_no: p.seller.gstin || undefined, source_of_supply: abbr(p.seller.state_code) || undefined, destination_of_supply: abbr(p.buyer_state) || undefined,
+        gst_treatment: p.seller.gstin ? 'business_gst' : 'business_none', gst_no: p.seller.gstin || undefined, source_of_supply: abbr(p.seller.state_code) || undefined, destination_of_supply: destination || undefined,
         notes: 'ChitBridge purchase ' + p.chit_id + ' from ' + p.seller.name + ' · seller invoice ' + p.ref + ' · ITC ' + inputTax, line_items: lines };
       if (dry) { log('[dry] Zoho bill for ' + p.chit_id + ':\n' + JSON.stringify(body, null, 2)); return { ref: 'dry-run', input_tax: inputTax }; }
       const j = await call('POST', '/books/v3/bills', body); const b = j.bill || {};
