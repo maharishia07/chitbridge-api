@@ -29,10 +29,10 @@ const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error
 const { schemaValidate } = require('../middleware/validate'); // S9: the request is checked against the route's own schema
 const { UUID_RE } = require('../lib/trace');
 const { repeat: contract, schemaOptions, repeatFault, levelRefusal, badChit, noSuchAgreement } = require('../lib/orders-contract'); // the contract (each route's operation) and the words of a refusal
-const RS = () => require('../lib/repeat-supply');
+const repeatSupply = () => require('../lib/repeat-supply');
 
-const me = (req) => auth.entityOf(req);
-const who = (req) => ({ id: (req.identity && req.identity.identity_id) || null, name: (req.identity && req.identity.display_name) || null });
+const shopOf = (req) => auth.entityOf(req);
+const actorOf = (req) => ({ id: (req.identity && req.identity.identity_id) || null, name: (req.identity && req.identity.display_name) || null });
 /* S34: the agreement as lib/repeat-supply view answers it, every key named in the order the bytes had (rowOf, then side, actions, words, due) */
 // prettier-ignore
 const agreementOf = (held) => ({ agreement_id: held.agreement_id, entity_id: held.entity_id, chit_id: held.chit_id, customer_entity_id: held.customer_entity_id, source_chit_id: held.source_chit_id, every: held.every, unit: held.unit, anchor_day: held.anchor_day, next_on: held.next_on, end_on: held.end_on, runs_max: held.runs_max, runs_done: held.runs_done, mode: held.mode, state: held.state, terms: held.terms, counter: held.counter, skips: held.skips, runs: held.runs, last_run_on: held.last_run_on, state_by: held.state_by, state_at: held.state_at, state_note: held.state_note, created_by: held.created_by, created_at: held.created_at, updated_at: held.updated_at, customer: held.customer && { entity_id: held.customer.entity_id, name: held.customer.name }, money: held.money, currency: held.currency, subject: held.subject, side: held.side, actions: held.actions, words: held.words, due: held.due });
@@ -68,9 +68,9 @@ const customerGate = (action) => (req, res, next) => {
 // @does Nothing but the signed-in seller -> we list their repeat-supply agreements with what each side may do -> the agreements, or not-migrated.
 router.get('/', auth, async (req, res) => {
   try {
-    const R = RS();
-    if (!(await R.migrated(me(req)))) return res.json({ agreements: [], migrated: false, message: R.WHY.not_migrated });
-    res.json({ agreements: (await R.list(me(req))).map(agreementOf), migrated: true });
+    const R = repeatSupply();
+    if (!(await R.migrated(shopOf(req)))) return res.json({ agreements: [], migrated: false, message: R.WHY.not_migrated });
+    res.json({ agreements: (await R.list(shopOf(req))).map(agreementOf), migrated: true });
   } catch (e) {
     problem(req, res, repeatFault(e, req));
   }
@@ -79,7 +79,7 @@ router.get('/', auth, async (req, res) => {
 // @does A sent chit and how often it repeats, when it starts and ends -> we create the repeat agreement and send it to the customer -> the agreement.
 router.post('/', auth, writeGate, ...checked('POST /'), async (req, res) => {
   try {
-    res.json({ agreement: agreementOf(await RS().create(me(req), who(req), req.body || {})) });
+    res.json({ agreement: agreementOf(await repeatSupply().create(shopOf(req), actorOf(req), req.body || {})) });
   } catch (e) {
     problem(req, res, repeatFault(e, req));
   }
@@ -88,7 +88,7 @@ router.post('/', auth, writeGate, ...checked('POST /'), async (req, res) => {
 // @does The seller asks to run what is due now -> we run every agreement that is due, as the nightly would -> how many ran and any problems.
 router.post('/sweep', auth, writeGate, ...checked('POST /sweep'), async (req, res) => {
   try {
-    const swept = await RS().sweep(me(req), null, { request_id: req.id || null }); /* SEC-90: a fault in problems[] says the safe sentence and this id */
+    const swept = await repeatSupply().sweep(shopOf(req), null, { request_id: req.id || null }); /* SEC-90: a fault in problems[] says the safe sentence and this id */
     res.json({ ran: swept.ran, problems: swept.problems });
   } catch (e) {
     problem(req, res, repeatFault(e, req));
@@ -98,7 +98,7 @@ router.post('/sweep', auth, writeGate, ...checked('POST /sweep'), async (req, re
 // @does An agreement id from either side, the customer naming their chit -> we read that agreement -> the agreement, read-only for a third party.
 router.get('/:id', auth, ...checked('GET /:id'), async (req, res) => {
   try {
-    const found = await RS().one(me(req), req.params.id, chitOf(req));
+    const found = await repeatSupply().one(shopOf(req), req.params.id, chitOf(req));
     res.json(found.read_only ? { agreement: agreementOf(found.agreement), read_only: found.read_only } : { agreement: agreementOf(found.agreement) }); /* read_only only for a third party who holds the chit */
   } catch (e) {
     problem(req, res, repeatFault(e, req));
@@ -109,7 +109,7 @@ router.get('/:id', auth, ...checked('GET /:id'), async (req, res) => {
 // @does An agreement id from the customer who holds it -> we record their acceptance -> the updated agreement.
 router.post('/:id/accept', auth, customerGate('accept'), chitNamed, ...checked('POST /:id/accept'), async (req, res) => {
   try {
-    res.json({ agreement: agreementOf(await RS().accept(me(req), req.params.id, chitOf(req), who(req), railActions.meOf(req))) });
+    res.json({ agreement: agreementOf(await repeatSupply().accept(shopOf(req), req.params.id, chitOf(req), actorOf(req), railActions.meOf(req))) });
   } catch (e) {
     problem(req, res, repeatFault(e, req));
   }
@@ -118,7 +118,7 @@ router.post('/:id/accept', auth, customerGate('accept'), chitNamed, ...checked('
 // @does An agreement id and the customer's counter-offer of quantities, timing or note -> we record the counter for the seller to answer -> the updated agreement.
 router.post('/:id/counter', auth, customerGate('amend'), chitNamed, ...checked('POST /:id/counter'), async (req, res) => {
   try {
-    res.json({ agreement: agreementOf(await RS().counter(me(req), req.params.id, chitOf(req), who(req), req.body || {})) });
+    res.json({ agreement: agreementOf(await repeatSupply().counter(shopOf(req), req.params.id, chitOf(req), actorOf(req), req.body || {})) });
   } catch (e) {
     problem(req, res, repeatFault(e, req));
   }
@@ -126,7 +126,7 @@ router.post('/:id/counter', auth, customerGate('amend'), chitNamed, ...checked('
 // @does An agreement id and a reason from the customer -> we record that they decline the agreement -> the updated agreement.
 router.post('/:id/decline', auth, customerGate('reject'), chitNamed, ...checked('POST /:id/decline'), async (req, res) => {
   try {
-    res.json({ agreement: agreementOf(await RS().decline(me(req), req.params.id, chitOf(req), who(req), req.body || {}, railActions.meOf(req))) });
+    res.json({ agreement: agreementOf(await repeatSupply().decline(shopOf(req), req.params.id, chitOf(req), actorOf(req), req.body || {}, railActions.meOf(req))) });
   } catch (e) {
     problem(req, res, repeatFault(e, req));
   }
@@ -136,7 +136,7 @@ router.post('/:id/decline', auth, customerGate('reject'), chitNamed, ...checked(
 // @does An agreement id and a reason from either side -> we mark the next run to be skipped -> the updated agreement.
 router.post('/:id/skip', auth, writeGate, chitNamed, ...checked('POST /:id/skip'), async (req, res) => {
   try {
-    res.json({ agreement: agreementOf(await RS().skip(me(req), req.params.id, chitOf(req), who(req), req.body || {})) });
+    res.json({ agreement: agreementOf(await repeatSupply().skip(shopOf(req), req.params.id, chitOf(req), actorOf(req), req.body || {})) });
   } catch (e) {
     problem(req, res, repeatFault(e, req));
   }
@@ -159,38 +159,38 @@ const seller = (route, answer) => [
 router.post(
   '/:id/agree',
   auth,
-  ...seller('POST /:id/agree', async (req) => ({ agreement: agreementOf(await RS().agree(me(req), req.params.id, who(req))) }))
+  ...seller('POST /:id/agree', async (req) => ({ agreement: agreementOf(await repeatSupply().agree(shopOf(req), req.params.id, actorOf(req))) }))
 );
 // @does An agreement id and a reason from the seller -> we refuse the customer's counter and end the agreement -> the updated agreement.
 router.post(
   '/:id/refuse',
   auth,
-  ...seller('POST /:id/refuse', async (req) => ({ agreement: agreementOf(await RS().refuseCounter(me(req), req.params.id, who(req), req.body || {})) }))
+  ...seller('POST /:id/refuse', async (req) => ({ agreement: agreementOf(await repeatSupply().refuseCounter(shopOf(req), req.params.id, actorOf(req), req.body || {})) }))
 );
 // @does An agreement id from the seller -> we pause the agreement so no runs happen -> the updated agreement.
 router.post(
   '/:id/pause',
   auth,
-  ...seller('POST /:id/pause', async (req) => ({ agreement: agreementOf(await RS().pause(me(req), req.params.id, who(req), req.body || {})) }))
+  ...seller('POST /:id/pause', async (req) => ({ agreement: agreementOf(await repeatSupply().pause(shopOf(req), req.params.id, actorOf(req), req.body || {})) }))
 );
 // @does An agreement id from the seller -> we resume a paused agreement -> the updated agreement.
 router.post(
   '/:id/resume',
   auth,
-  ...seller('POST /:id/resume', async (req) => ({ agreement: agreementOf(await RS().resume(me(req), req.params.id, who(req))) }))
+  ...seller('POST /:id/resume', async (req) => ({ agreement: agreementOf(await repeatSupply().resume(shopOf(req), req.params.id, actorOf(req))) }))
 );
 // @does An agreement id from the seller -> we end the agreement for good -> the updated agreement.
 router.post(
   '/:id/end',
   auth,
-  ...seller('POST /:id/end', async (req) => ({ agreement: agreementOf(await RS().end(me(req), req.params.id, who(req), req.body || {})) }))
+  ...seller('POST /:id/end', async (req) => ({ agreement: agreementOf(await repeatSupply().end(shopOf(req), req.params.id, actorOf(req), req.body || {})) }))
 );
 // @does An agreement id from the seller -> we run that agreement now and make the order it is due -> the agreement, whether it ran and any problems.
 router.post(
   '/:id/run',
   auth,
   ...seller('POST /:id/run', async (req) => {
-    const moved = await RS().run(me(req), req.params.id, who(req), { request_id: req.id || null });
+    const moved = await repeatSupply().run(shopOf(req), req.params.id, actorOf(req), { request_id: req.id || null });
     return { agreement: agreementOf(moved.agreement), ran: moved.ran, problems: moved.problems };
   })
 );

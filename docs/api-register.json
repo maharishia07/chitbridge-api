@@ -2717,7 +2717,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/quick-keys.js",
    "line": 86,
-   "hash": "a42d62986c2586aa",
+   "hash": "8c1f5a075b9b287d",
    "does": "A group id and its version in -> we delete the quick-key group, refusing a stale version -> the deleted group.",
    "errors": {
     "count": 0,
@@ -2823,7 +2823,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-07 PR#865 stage2 (sign-off pass, shared)",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is the require alias qk -> quickKeys (lib/quick-keys); the deleteGroup call keeps its arguments, order and withEntity scope; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -2849,7 +2849,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/quick-keys.js",
    "line": 111,
-   "hash": "d25ee0c242aa26a6",
+   "hash": "61bffe52ccf34bb5",
    "does": "A group id and a product id in -> we take that product off the group's quick keys -> the result of the removal.",
    "errors": {
     "count": 0,
@@ -2955,7 +2955,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as registered, no web caller broken, 13 columns pass",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is the require alias qk -> quickKeys (lib/quick-keys); the removeItem call keeps its arguments, order and withEntity scope; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -5554,8 +5554,8 @@
    "owner_area": "attachments",
    "owner_agent": "cb-rail",
    "file": "routes/attachments.js",
-   "line": 143,
-   "hash": "09705a3e778db2e8",
+   "line": 173,
+   "hash": "6f5e95a7b95d3028",
    "does": "An attachment id in -> we stream the caller's own copy, rendering only images and PDFs inline -> the file bytes.",
    "errors": {
     "count": 0,
@@ -5654,7 +5654,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). MOVED CODE: the header writer is now lib/attachment-send sendBlob, the old logic line for line (inline only image/pdf, nosniff, private 1 day); same 404. 13 machine columns true.",
+    "signed_off_by_date": "cb-api 2026-12-25 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -13899,7 +13899,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/catalogue-face.js",
    "line": 65,
-   "hash": "ee712191c3c054d0",
+   "hash": "3bbbd99826fad867",
    "does": "Nothing in -> we read this shop's saved catalogue face -> the face and when it was saved, or null.",
    "errors": {
     "count": 0,
@@ -13996,7 +13996,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-10-29 PR#551 stage2 (B6 batch 1)",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is ent() -> shopOf(), same body; SELECT, parameters, answer and failure sentence unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -23453,7 +23453,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/events.js",
    "line": 32,
-   "hash": "f81c8bff83bce25a",
+   "hash": "11d94c628a8d42c3",
    "does": "A ticket in the query in -> we open a live stream that tells the page the shop changed -> a stream of events.",
    "errors": {
     "count": 0,
@@ -23549,7 +23549,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reader, not the builder) 2026-11-11 PR#1096 stage2: handler re-read and 13 columns checked; event stream, noKeys is the right allow-list; answers unchanged",
+    "signed_off_by_date": "cb-api 2026-12-25 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -35145,7 +35145,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/quick-keys.js",
    "line": 53,
-   "hash": "084336e713d643ce",
+   "hash": "3167b4f1f6c86a8b",
    "does": "Nothing but the signed-in shop -> we read its quick-key groups with the products on each -> the list of groups; people signed in with a session only.",
    "errors": {
     "count": 0,
@@ -35247,7 +35247,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-06 PR#762 k13 output shape",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is the require alias qk -> quickKeys (lib/quick-keys); the listGroups call keeps its arguments, order and withEntity scope; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -35273,7 +35273,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/quick-keys.js",
    "line": 133,
-   "hash": "89bb4938f0466843",
+   "hash": "057c5e5bd2cf084a",
    "does": "Nothing but the signed-in shop -> we read the shop's default till screen layout -> the screen config.",
    "errors": {
     "count": 0,
@@ -35373,7 +35373,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as registered, no web caller broken, 13 columns pass",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is the require alias qk -> quickKeys (lib/quick-keys); the getScreenConfig call keeps its arguments, order and withEntity scope; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -36445,7 +36445,7 @@
    "owner_agent": "cb-orders",
    "file": "routes/repeat-supply.js",
    "line": 69,
-   "hash": "6157dd476795ba4a",
+   "hash": "5ebca30ab53427c9",
    "does": "Nothing but the signed-in seller -> we list their repeat-supply agreements with what each side may do -> the agreements, or not-migrated.",
    "errors": {
     "count": 0,
@@ -36540,7 +36540,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-10-30 PR#588 stage2 (B6 batch 3)",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: only renames RS() -> repeatSupply(), me() -> shopOf(), who() -> actorOf() (railActions.meOf untouched), each with the same body; migrated and list takes the same arguments in the same order; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -36570,7 +36570,7 @@
    "owner_agent": "cb-orders",
    "file": "routes/repeat-supply.js",
    "line": 99,
-   "hash": "f5a594b885e4ce99",
+   "hash": "b51bbc6aa3cea1b4",
    "does": "An agreement id from either side, the customer naming their chit -> we read that agreement -> the agreement, read-only for a third party.",
    "errors": {
     "count": 0,
@@ -36669,7 +36669,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-10-30 PR#588 stage2 (B6 batch 3)",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: only renames RS() -> repeatSupply(), me() -> shopOf(), who() -> actorOf() (railActions.meOf untouched), each with the same body; one takes the same arguments in the same order; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -43057,7 +43057,7 @@
    "owner_agent": "cb-orders",
    "file": "routes/work.js",
    "line": 70,
-   "hash": "7c102f277678f0b8",
+   "hash": "53c6d8500802fe8f",
    "does": "A chit id in -> we read one piece of work with its stage, party, lines, assignee and the actions open to you -> the work card, or 404.",
    "errors": {
     "count": 0,
@@ -43158,7 +43158,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: answer gains seen_status and tax_minor, both in the closed shape; actions cancel via/needs additive.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is who(req,res) -> whoAsks(req,res), body unchanged (same 403 for key or customer, same context); work.one, the 404 and the named keys unchanged; the module header comment names whoAsks; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -43188,7 +43188,7 @@
    "owner_agent": "cb-orders",
    "file": "routes/work.js",
    "line": 58,
-   "hash": "54051ede65553eaf",
+   "hash": "7ff217974723cc85",
    "does": "An optional unbilled flag in -> we total the open work lines and money figures you hold -> counts, lines and figures.",
    "errors": {
     "count": 0,
@@ -43287,7 +43287,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-06 PR#837: whole handler and contract re-read after its hash moved (response schema closed from recordings, no behaviour change); caller-scoped, shapes and sentences as registered, 13 columns pass",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is who(req,res) -> whoAsks(req,res), body unchanged (same 403 for key or customer, same context); work.facts and the four answered keys unchanged; the module header comment names whoAsks; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -43317,7 +43317,7 @@
    "owner_agent": "cb-orders",
    "file": "routes/work.js",
    "line": 44,
-   "hash": "23db3d18527afa16",
+   "hash": "393921e1e74a9f80",
    "does": "View, status, assignee, search words and paging in -> we list the tasks and orders you hold -> a page of work rows with counts.",
    "errors": {
     "count": 0,
@@ -43416,7 +43416,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-03 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is who(req,res) -> whoAsks(req,res), body unchanged (same 403 for key or customer, same context); work.list and the named root keys unchanged; the module header comment names whoAsks; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -45989,7 +45989,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/quick-keys.js",
    "line": 74,
-   "hash": "aaef2bad2582262c",
+   "hash": "eaeb91eb40b11fd7",
    "does": "A group id, its version and the changes in -> we update the group, refusing if someone else changed it first -> the saved group.",
    "errors": {
     "count": 0,
@@ -46093,7 +46093,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-07 PR#865 stage2 (sign-off pass, shared)",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is the require alias qk -> quickKeys (lib/quick-keys); the updateGroup call keeps its arguments, order and withEntity scope; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -46119,7 +46119,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/quick-keys.js",
    "line": 122,
-   "hash": "328af0a0e03feeec",
+   "hash": "efd44a9343da3e53",
    "does": "A group id and the items in their new order -> we save the new key order for that group -> the reordered items.",
    "errors": {
     "count": 0,
@@ -46223,7 +46223,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as registered, no web caller broken, 13 columns pass",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is the require alias qk -> quickKeys (lib/quick-keys); the reorderItems call keeps its arguments, order and withEntity scope; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -48781,8 +48781,8 @@
    "owner_area": "attachments",
    "owner_agent": "cb-rail",
    "file": "routes/attachments.js",
-   "line": 95,
-   "hash": "5f840165102ab753",
+   "line": 127,
+   "hash": "ffb82032bd1937d2",
    "does": "A chit id, file name and base64 data in -> we store a copy for each participant of that chit -> the attachment record.",
    "errors": {
     "count": 0,
@@ -48895,7 +48895,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-03 PR#1670 RE-SIGN at 5f840165102ab753 (POST /api/attachments, hash unchanged; the same guard note covers POST /api/folders/move): read git diff 46d438001..2aee1c98d of lib/job-read-guard.js. The guard now also reads the chit named in the BODY at the two doors that take it there (BODY_DOORS: POST /api/attachments, POST /api/folders/move); a body chit_id the seat may not read is replaced by the nil uuid, so the route answers as it does for an unknown chit (at attachments that is the route's own unknown-chit answer, the same bytes for a held and an unknown id). The body is read after the JSON parser (JSON base64 body, not multipart). OUTSIDE_BODY lists the three other files that read req.body.chit_id with a reason each (actors tasks/route owner-or-manager, books-money, repeat-supply), and the stored door test checks BODY_DOORS plus OUTSIDE_BODY against every router file that reads it, so a new body door fails the test. The holder, owner and manager pass. No new key, status, input or code; 13 columns true (709 of 709). Cost: one extra read per seat write at those two doors. Conditional on CI green at the final head. | prior: cb-api (independent re-sign, not the builder) 2026-11-26 P2WAVE-SEC w5b: diff b1edc5fda..HEAD of lib/attachments-contract.js read; BASE64 pattern now matches one way (quadratic ReDoS gone: 60,000 newlines then a bad byte answers in 0 ms) and maxLength = ceil(MAX_BYTES*1.4)+256; tested: a valid 6 MB base64 with CRLF every 76 chars (8.6 MB, with or without the data: prefix) still passes; the only difference from the old accepted set is a line break directly before the = padding, which no encoder produces; 13 machine columns still true.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler and helpers read old beside new: participantsOf, disputeFileAudience, payloadOf, fileOf and tellElsewhere are the moved lines; same two reads in the same order, same fail-closed audience, 400 then 413 as before, file has the same five bounded fields (line_index now read from req.body in fileOf), internal note still not sent over CTP, answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -80162,7 +80162,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/pricing.js",
    "line": 70,
-   "hash": "50d14d8dfd03e1cd",
+   "hash": "c547c4000d6e90a9",
    "does": "Lines with items and quantities in -> we price them from the shelf and its offers, refusing bad quantities -> the priced lines (needs the pricing scope).",
    "errors": {
     "count": 0,
@@ -80268,7 +80268,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-13 PR#1151 stage2: handlers and diff re-read, all 13 columns true; items no longer typed object in the contract so a non-object line answers 400 BAD_LINE (was 422) and qty x price above 1e12 answers 400 BAD_BOUND, same problem shape, same one guard; the absent-qty BAD_QTY and offers-no-price BAD_PRICE differences came with #1223/CAT-312, not this PR; web has no app caller",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: only renames S -> services (lib/services, firstStructureRefusal too) and sh -> shelf; same refusals in the same order, one shelf read on the same condition, same total rounding and answer keys; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -82198,7 +82198,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/quick-keys.js",
    "line": 63,
-   "hash": "2e825a454d88c8ab",
+   "hash": "aaa7c0e3f9149c98",
    "does": "A group name and options in -> we create a quick-key group on the till screen -> the new group.",
    "errors": {
     "count": 0,
@@ -82300,7 +82300,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-12 PR#1148 stage2: handlers re-read and 13 columns checked after the hash moved; typed body fields now refused in the one error shape (no silent coercion), web and till callers send strings and numbers of the declared type, answers otherwise unchanged",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is the require alias qk -> quickKeys (lib/quick-keys); the createGroup call keeps its arguments, order and withEntity scope; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -82326,7 +82326,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/quick-keys.js",
    "line": 98,
-   "hash": "918fb318cf8a3d1c",
+   "hash": "33eb73fbc8aae194",
    "does": "A group id and a product (with an optional position) in -> we put that product on the group's quick keys -> the new group item.",
    "errors": {
     "count": 0,
@@ -82433,7 +82433,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-07 PR#865 stage2 (sign-off pass, shared)",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is the require alias qk -> quickKeys (lib/quick-keys); the addItem call keeps its arguments, order and withEntity scope; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -82884,7 +82884,7 @@
    "owner_agent": "cb-orders",
    "file": "routes/repeat-supply.js",
    "line": 80,
-   "hash": "2522e6bd4363543c",
+   "hash": "38f23a79efa3b313",
    "does": "A sent chit and how often it repeats, when it starts and ends -> we create the repeat agreement and send it to the customer -> the agreement.",
    "errors": {
     "count": 0,
@@ -82983,7 +82983,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api-reviewer 2026-11-05 PR#734 stage2",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: only renames RS() -> repeatSupply(), me() -> shopOf(), who() -> actorOf() (railActions.meOf untouched), each with the same body; create takes the same arguments in the same order; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -83013,7 +83013,7 @@
    "owner_agent": "cb-orders",
    "file": "routes/repeat-supply.js",
    "line": 110,
-   "hash": "f6f588fbc74ae1b8",
+   "hash": "4f1f35fd16918a96",
    "does": "An agreement id from the customer who holds it -> we record their acceptance -> the updated agreement.",
    "errors": {
     "count": 0,
@@ -83114,7 +83114,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api-reviewer 2026-11-05 PR#734 stage2",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: only renames RS() -> repeatSupply(), me() -> shopOf(), who() -> actorOf() (railActions.meOf untouched), each with the same body; accept takes the same arguments in the same order; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -83267,7 +83267,7 @@
    "owner_agent": "cb-orders",
    "file": "routes/repeat-supply.js",
    "line": 119,
-   "hash": "889f498dc1cd8691",
+   "hash": "24f9f6e4d9472f9d",
    "does": "An agreement id and the customer's counter-offer of quantities, timing or note -> we record the counter for the seller to answer -> the updated agreement.",
    "errors": {
     "count": 0,
@@ -83368,7 +83368,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api-reviewer 2026-11-05 PR#734 stage2",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: only renames RS() -> repeatSupply(), me() -> shopOf(), who() -> actorOf() (railActions.meOf untouched), each with the same body; counter takes the same arguments in the same order; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -83398,7 +83398,7 @@
    "owner_agent": "cb-orders",
    "file": "routes/repeat-supply.js",
    "line": 127,
-   "hash": "1f1b5936e40324e3",
+   "hash": "e3fcbda0106a50df",
    "does": "An agreement id and a reason from the customer -> we record that they decline the agreement -> the updated agreement.",
    "errors": {
     "count": 0,
@@ -83499,7 +83499,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api-reviewer 2026-11-05 PR#734 stage2",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: only renames RS() -> repeatSupply(), me() -> shopOf(), who() -> actorOf() (railActions.meOf untouched), each with the same body; decline takes the same arguments in the same order; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -84160,7 +84160,7 @@
    "owner_agent": "cb-orders",
    "file": "routes/repeat-supply.js",
    "line": 137,
-   "hash": "922f6bd9128ea8eb",
+   "hash": "02f306a07422a9fd",
    "does": "An agreement id and a reason from either side -> we mark the next run to be skipped -> the updated agreement.",
    "errors": {
     "count": 0,
@@ -84261,7 +84261,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api-reviewer 2026-11-05 PR#734 stage2",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: only renames RS() -> repeatSupply(), me() -> shopOf(), who() -> actorOf() (railActions.meOf untouched), each with the same body; skip takes the same arguments in the same order; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -84287,7 +84287,7 @@
    "owner_agent": "cb-orders",
    "file": "routes/repeat-supply.js",
    "line": 89,
-   "hash": "69f0d2f2a55a2ea6",
+   "hash": "575da9c76fb43c6c",
    "does": "The seller asks to run what is due now -> we run every agreement that is due, as the nightly would -> how many ran and any problems.",
    "errors": {
     "count": 0,
@@ -84386,7 +84386,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api-reviewer 2026-11-05 PR#734 stage2",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: only renames RS() -> repeatSupply(), me() -> shopOf(), who() -> actorOf() (railActions.meOf untouched), each with the same body; sweep takes the same arguments in the same order; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -94806,7 +94806,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/catalogue-face.js",
    "line": 77,
-   "hash": "756da2bc804a1d58",
+   "hash": "74372409a3a63a15",
    "does": "A whole face config in -> we check it is an object within the size limit and save it as the shop's face -> the saved face.",
    "errors": {
     "count": 0,
@@ -94913,7 +94913,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api-reviewer 2026-11-05 PR#743 stage2",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: ent() -> shopOf() and the local r -> saved (no other use of r left); refusals 400, 413, 403, 422 in the same order before the same upsert; answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -98161,7 +98161,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/quick-keys.js",
    "line": 144,
-   "hash": "bfba5022c74d6d89",
+   "hash": "3d17f024b983bd03",
    "does": "A screen config in -> we save it as the shop's default till screen layout -> the saved screen config.",
    "errors": {
     "count": 0,
@@ -98261,7 +98261,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-12 PR#1148 stage2: handlers re-read and 13 columns checked after the hash moved; typed body fields now refused in the one error shape (no silent coercion), web and till callers send strings and numbers of the declared type, answers otherwise unchanged",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler read old beside new: the one change is the require alias qk -> quickKeys (lib/quick-keys); the setScreenConfig call keeps its arguments, order and withEntity scope; gates, schema check, statuses and answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
