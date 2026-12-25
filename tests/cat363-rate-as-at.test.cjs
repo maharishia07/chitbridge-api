@@ -51,12 +51,20 @@ const only = Object.assign({}, row, { history: [saved(1, 15, D26, '2027-01-01')]
 assert.throws(() => taxLines.decorate([{ item_id: 'p1' }], shelf('2026-12-26', [only])), (e) => e.code === rateAsAt.CODE && e.status === 409);
 t('a rate with no version today refuses the line in words', 'refused', 'refused');
 
-/* the credit note: the bill's rate, never today's */
+/* a note: the bill's rate, never today's; and the day a document is dated */
 const note = [{ item_id: 'p1', qty: 1 }];
-const todays = taxLines.decorate(note, shelf('2027-01-05'));
-t('a line without a rate reads its bill’s line', rateAsAt.creditLines(note, [{ item_id: 'p1', gst_rate: 10 }])[0].gst_rate, 10);
-assert.throws(() => rateAsAt.refuseTodaysRate(rateAsAt.creditLines(note, []), todays), (e) => e.code === rateAsAt.CREDIT_CODE);
-t('and stops with words when it cannot', 'refused', 'refused');
+const billRows = [{ item_id: 'p1', gst_rate: 10 }];
+t('a line without a rate reads its bill’s line', rateAsAt.creditLines(note, billRows)[0].gst_rate, 10);
+const noteOf = (purpose, lines) => rateAsAt.noteLines(lines, { purpose, business_json: { against: { chit_id: '11111111-1111-4111-8111-111111111111' } }, entity: 'e1', queryAs: async () => ({ rows: [{ lines: billRows }] }) });
+const later = async () => {
+  t('a credit note reads its bill', (await noteOf('credit_note', note))[0].gst_rate, 10);
+  t('a debit note reads it too', (await noteOf('debit_note', note))[0].gst_rate, 10);
+  await assert.rejects(() => noteOf('credit_note', [{ name: 'Typed thing', qty: 1 }]), (e) => e.code === rateAsAt.CREDIT_CODE);
+  t('a typed line that is not on the bill is refused, never the standard rate', 'refused', 'refused');
+  t('an invoice is left alone', (await noteOf('invoice', note))[0].gst_rate, undefined);
+};
+t('a bill dated yesterday is judged on its day', rateAsAt.dayOfDocument({ invoice: { DocDtls: { Dt: '25/12/2026' } } }, 'invoice')(zone), '2026-12-25');
+t('a counter bill’s billed moment, on the shop’s calendar', rateAsAt.dayOfDocument({ billed_at: '2026-12-25T21:00:00Z' }, 'invoice')(zone), '2026-12-26');
 
 /* guard: a resolver call hands in a day; rate rules are read from the saved versions only where named */
 const root = path.join(__dirname, '..');
@@ -71,6 +79,18 @@ const WHO_READS_TAX_RULES = {
   'routes/till.js': 'offers and the till rate door',
   'routes/testing.js': 'seeds'
 };
+/* guard: every shelf read says the day it judges rates on; these doors have no document date of their own, so today is their document's day */
+const NO_DOCUMENT_DAY = {
+  'routes/catalogue.js': 'a shop window order is made now',
+  'lib/catalogue-view.js': 'the shop window shows today',
+  'lib/services.js': 'the service doors take no document date',
+  'routes/till.js': 'the counter snapshot, recheck and rate door are about now'
+};
+const readsWithoutDay = sources.filter((f) => !NO_DOCUMENT_DAY[f] && f !== 'lib/tax-shelf.js').filter((f) => read(f).split(/\.readShelf\(/).slice(1).some((call) => !/\bday:/.test(call.slice(0, 420))));
+t('every other shelf read hands in the document’s day', readsWithoutDay, []);
 const direct = sources.filter((f) => /kind[^\n]{0,20}'tax'[\s\S]{0,400}definition_version|definition_version[\s\S]{0,400}kind[^\n]{0,20}'tax'/.test(read(f))).filter((f) => !WHO_READS_TAX_RULES[f]);
 t('nobody else reads a tax rate’s rules from the definition', direct, []);
-console.log(done + ' passed');
+later().then(() => console.log(done + ' passed'), (e) => {
+  console.error(e);
+  process.exit(1);
+});

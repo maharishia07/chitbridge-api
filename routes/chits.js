@@ -1512,11 +1512,11 @@ async function sendSeller(sendState, req, res) {
     const shelf = await taxShelf.readShelf(
       sellerId,
       { withEntity, query, regionLayer: regional.regionLayer, getFace: (faceEntityId) => catalogueView.getFace({ entity_id: faceEntityId, withEntity }) },
-      { withItems: true }
+      { withItems: true, day: require('../lib/rate-as-at').dayOfDocument(business_json, purpose) }
     );
     if (shelf) {
-      const taxShelfOf = { items: shelf.items, slabs: shelf.slabs, categories: shelf.categories, face: shelf.face, zone: shelf.zone /* AE2-F-01: the shop's country, so a line's scheme is its pack's */ }; /* the Map, as the storefront passes it — see slabOf */
-      line_items = await require('../lib/default-tax-rate').stampTypedLines(sellerId, taxLines.decorate(await require('../lib/rate-as-at').noteLines(line_items, { purpose, business_json, entity: sellerId, queryAs, rate: (billed) => taxLines.decorate(billed, taxShelfOf) }), taxShelfOf), blankRated.at, (text, params) => queryAs(sellerId, text, params)); /* TAXLINE-1132: a TYPED line (Compose: no catalogue item) takes the seller country's standard rate, like a new product */
+      const taxShelfOf = { items: shelf.items, slabs: shelf.slabs, categories: shelf.categories, face: shelf.face, zone: shelf.zone, day: shelf.day /* AE2-F-01: the shop's country, so a line's scheme is its pack's */ }; /* the Map, as the storefront passes it — see slabOf */
+      line_items = await require('../lib/default-tax-rate').stampTypedLines(sellerId, taxLines.decorate(await require('../lib/rate-as-at').noteLines(line_items, { purpose, business_json, entity: sellerId, queryAs }), taxShelfOf), blankRated.at, (text, params) => queryAs(sellerId, text, params)); /* TAXLINE-1132: a TYPED line (Compose: no catalogue item) takes the seller country's standard rate, like a new product */
       if (counterBill) ({ lines: line_items, changes: sendState.kindChanges } = counterKinds.stamp(line_items, taxShelfOf, { note: purpose === 'credit_note' })); /* AG-F-01: the catalogue's tax kind, not the till's */
     }
   } catch (e) {
