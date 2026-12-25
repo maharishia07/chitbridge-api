@@ -136,5 +136,44 @@ t('a file that names no start date: compared as before, with the line saying it 
   assert.ok(/names no start date: it is read as ours \(2026-10-01 to 2026-10-31\)/.test(r.note), r.note);
 });
 
+t('RAIL-254: a REJECTED bill our books still count is ours to reverse too, said as rejected; a reversed one is not', () => {
+  const sales = line(wrongRun({ src_status: 'rejected' }), 'Sales');
+  assert.strictEqual(sales.cause, 'ours_wrong');
+  assert.ok(/on a bill that was rejected, but the books still count it/.test(sales.why), sales.why);
+  assert.notStrictEqual(line(wrongRun({ src_status: 'rejected', reversed_by_id: 'e2' }), 'Sales').cause, 'ours_wrong');
+});
+
+console.log('\nACC-507 · a ledger name that ends in brackets, and ACC-236 · words and files');
+/* HAND: our 4000 named "Sales (standard-rated)" Cr 600.00; their line arrives split as name "Sales" + code "standard-rated", Cr 600.00 -> equal */
+const bracketChart = chart.map((item) => (item.code === '4000' ? Object.assign({}, item, { name: 'Sales (standard-rated)' }) : item));
+const bracketRun = (theirRow) =>
+  PR.compare({ parts: [tbPart([theirRow])], chart: bracketChart, ours: { tb: tb([['4000', 'Sales (standard-rated)', 0, 60000]]) }, lines: [], currency: 'AED', from: '2026-10-01', to: '2026-10-31' });
+t('ACC-507: the two halves put back together are our own ledger: equal, nothing "only ours"', () => {
+  const r = bracketRun(Object.assign(their('Sales', -60000), { code: 'standard-rated' }));
+  assert.deepStrictEqual(r.parts.tb.lines.filter((x) => !x.total).map((x) => [x.status, x.our_codes[0]]), [['equal', '4000']]); /* compare() puts the total line first: the ledger lines are the ones without `total` */
+});
+t('ACC-507: brackets that are not part of a name of ours change nothing (their code still finds no ledger of that name)', () => {
+  const r = bracketRun(Object.assign(their('Wages', -60000), { code: 'casual' }));
+  assert.ok(r.parts.tb.lines.filter((x) => !x.total).every((x) => x.status !== 'equal'));
+});
+t('ACC-236: ours is more and no entry of ours is in the period: it never says "open our 0 entries"', () => {
+  const r = run(tbPart([their('Sales', 0)]), tb([['4000', 'Sales', 0, 22000]]), []);
+  const why = line(r, 'Sales').why;
+  assert.ok(/No entry of ours is dated in this period/.test(why) && !/open our 0/.test(why), why);
+});
+/* HAND: their Net profit 1,000.00, ours 1,220.00, with a sale in the period: ours is 220.00 more, and no entry is ever posted on the profit line */
+t('ACC-236: a balance sheet whose Net profit differs points at the profit and loss, never "the balance came in before it"', () => {
+  const bs = { assets: [], liabilities: [{ accounts: [{ role: 'profit_to_date', name: 'Net profit', amount_minor: 122000 }] }] };
+  const r = run({ part: 'bs', source: 'xero', period_to: '2026-10-31', rows: [their('Net profit', 100000)] }, bs, [{ code: '4000', entry_id: 'e1', entry_no: 1, date: '2026-10-05', dr_minor: 0, cr_minor: 22000 }]);
+  const found = r.parts.bs.lines.find((x) => x.name === 'Net profit' && !x.total);
+  assert.deepStrictEqual([found.diff_minor, found.why], [22000, 'This is the profit of the year: compare the profit and loss to find it.']);
+});
+t('ACC-236: a P&L whose one amount column is headed "Oct 2026" is offered as the amount, still to be confirmed; two periods are left to the person', () => {
+  const one = PR.preflight({ csv: 'Account,Oct 2026\nSales,600.00\n' }, 'pl', 'AUD');
+  assert.deepStrictEqual([one.missing, one.ready, one.guess.find((g) => g.incoming === 'Oct 2026').field], [[], false, 'amount']);
+  const two = PR.preflight({ csv: 'Account,Sep 2026,Oct 2026\nSales,1.00,600.00\n' }, 'pl', 'AUD');
+  assert.deepStrictEqual(two.missing, ['amount']);
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;

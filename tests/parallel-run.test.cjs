@@ -52,10 +52,11 @@ const byName = (lines, n) => lines.find((l) => l.name === n || l.their_name === 
     assert.throws(() => PR.tallyRows('<ENVELOPE></ENVELOPE>', 'tb', 'INR'), /No ledgers with a balance/);
     assert.throws(() => PR.tallyRows('<x/>', 'ret', 'INR'), /export it to Excel/);
   });
-  await ta('a Xero P&L (headings on row 5): headings set the side, totals and Gross / Net Profit are not lines; the date column is picked by the person', () => {
+  await ta('a Xero P&L (headings on row 5): headings set the side, totals and Gross / Net Profit are not lines; the one date column is offered as the amount, for the person to confirm (ACC-236)', () => {
     const b = { csv: FIX('xero-pl.csv'), header_row: 5 };
     const pre = PR.preflight(b, 'pl', 'AUD');
-    assert.strictEqual(pre.format, 'table'); assert.deepStrictEqual(pre.headers, ['Account', '30 Sep 2026']); assert.deepStrictEqual(pre.missing, ['amount']);
+    assert.strictEqual(pre.format, 'table'); assert.deepStrictEqual(pre.headers, ['Account', '30 Sep 2026']); assert.deepStrictEqual([pre.missing, pre.ready], [[], false]);
+    const offered = pre.guess.find((x) => x.incoming === '30 Sep 2026'); assert.deepStrictEqual([offered.field, offered.how], ['amount', 'period']);
     const r = PR.read(Object.assign(b, { decisions: [{ incoming: 'Account', field: 'account' }, { incoming: '30 Sep 2026', field: 'amount' }] }), 'pl', 'AUD');
     assert.deepStrictEqual(r.rows.map((x) => [x.name, x.side, x.amount_minor]), [['Sales', 'income', 10000], ['Purchases', 'expense', 50000], ['Bank Fees', 'expense', 1200]]);
   });

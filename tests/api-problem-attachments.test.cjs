@@ -47,13 +47,16 @@ const sqlLog = {};
 const sha = (value) => crypto.createHash('sha1').update(value).digest('hex').slice(0, 10);
 /** a statement parameter as the log keeps it: a file's bytes as their length and hash, NaN as a word (JSON would turn it into null) */
 const plain = (value) => (Buffer.isBuffer(value) ? '<bytes ' + value.length + ' ' + sha(value) + '>' : typeof value === 'number' && Number.isNaN(value) ? '<NaN>' : value);
+/* scenes whose refusal is new: the far side refuses such a name, so the door does (RAIL-248) */
+const NEW_REFUSALS = ['up-name-of-blanks', 'up-name-an-object-is-refused'];
 const lab = harness({
   here: HERE,
   mounts: [MOUNT],
   routeFiles: { [MOUNT]: ROUTE_FILE },
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
   inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out',
-  notFrozen: (one, scenario) => one.status === 401 && scenario === 'signed-out',
+  notFrozen: (one, scenario) => (one.status === 401 && scenario === 'signed-out') || NEW_REFUSALS.includes(scenario),
+  added: (route, id) => NEW_REFUSALS.includes(id) /* RAIL-248: refusals that did not exist before the sweep, so they have no frozen answer */,
   before: async (scenario) => {
     const key = scenario.route + '|' + scenario.id;
     sqlLog[key] = [];
@@ -197,7 +200,7 @@ function checkStoredAndEchoed(recording) {
   check('a name over 200 characters is stored cut at 200 and ECHOED WHOLE (the 200 repeats what was sent, not what was stored)', stored('up-name-is-cut-at-200-and-echoed-whole')[4].length === 200 && said('up-name-is-cut-at-200-and-echoed-whole').name.length === 300);
   check('a mime over 120 characters is stored cut at 120 and echoed whole', stored('up-mime-is-cut-at-120-and-echoed-whole')[5].length === 120 && said('up-mime-is-cut-at-120-and-echoed-whole').mime.length === 200);
   check('no mime, or an empty one, is stored and echoed as application/octet-stream', stored('up-no-mime-is-octet-stream')[5] === 'application/octet-stream' && said('up-no-mime-is-octet-stream').mime === 'application/octet-stream' && said('up-empty-mime-is-octet-stream').mime === 'application/octet-stream');
-  check('a name that is an object is stored as text and echoed as the object that was sent (caller text to its own caller)', stored('up-name-an-object-is-echoed-as-sent')[4] === '[object Object]' && sameValue(said('up-name-an-object-is-echoed-as-sent').name, { any: 'thing' }));
+  check('a name that is not text is refused and nothing is stored (RAIL-248: the other installation refuses it)', insertsOf(upKey('up-name-an-object-is-refused')).length === 0);
   check('a mime that is a number is stored as its text and echoed as the number', stored('up-mime-a-number-is-echoed-as-sent')[5] === '7' && said('up-mime-a-number-is-echoed-as-sent').mime === 7);
   const lines = [['up-line-index-text-2', 2], ['up-line-index-zero', 0], ['up-line-index-null', null]];
   check('line_index: "2" is 2, 0 is 0, null is null (a fraction, a text prefix and a negative are refused at the door: RAIL-209)', lines.every(([id, want]) => stored(id)[3] === want), lines.map(([id]) => stored(id)[3]));

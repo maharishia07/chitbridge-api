@@ -53,6 +53,9 @@ const it = async (what, fn) => { try { await fn(); pass++; console.log('  ok  ' 
     assert.strictEqual(w.pushed.length, 0, 'a voucher was pushed with a guessed total');
     assert.strictEqual(w.receipts.length, 0, 'a refused voucher must leave no receipt (the next catch-up asks again)');
     assert.strictEqual(w.said.filter((s) => s.p === '/api/integrations/books').length, 1, 'the books are told once, not at every catch-up');
+    const told = w.said.find((s) => s.p === '/api/integrations/books').body;
+    assert.ok(require('../lib/integrations-contract').BOOKS_OUTCOMES.includes(told.outcome), 'the books door refuses the outcome ' + told.outcome + ', so the reason is lost');
+    assert.strictEqual(told.outcome, 'failed'); assert.ok(/no total/.test(told.why), told.why);
     assert.strictEqual(w.logged.filter((l) => /no total/.test(l)).length, 1);
   });
   await it('pushOrder: an invoice with a total still pushes, carrying that total and its currency', async () => {
