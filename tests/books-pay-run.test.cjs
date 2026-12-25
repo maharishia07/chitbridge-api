@@ -43,14 +43,14 @@ const handleOf = (rows, seen) => ({ query: async (sql, args) => { seen.push({ sq
       tax('g', 'MJ/000018', '2026-12-20', 0, 900, 'last-year') /* reverses an entry that is not in the period */
     ];
     const rows = [];
-    const asks = await payRunRows(handleOf(lines, []), 'e1', { pack: { returns: { payg: PAYG } }, s: { functional_currency: 'AUD' } }, '2026-10-01', '2026-12-31', rows);
+    const asks = await payRunRows(handleOf(lines, []), 'e1', { pack: { returns: { payg: PAYG } }, s: { country: 'AU', functional_currency: 'AUD' } }, '2026-10-01', '2026-12-31', rows);
     assert.deepStrictEqual(rows, [], 'no figure moves');
     assert.strictEqual(asks.length, 1, asks.join(' | '));
     assert.ok(asks[0].startsWith('PAYG withholding of A$200.00 on 12 Dec (MJ/000012) has no wages beside it, so W1 and W2 leave it out.'), asks[0]);
   });
   await it('ACC-607: more than five are named five and the rest counted with their sum', async () => {
     const lines = Array.from({ length: 7 }, (_, at) => ({ entry_id: 'n' + at, entry_no: 'MJ/' + at, day: '2026-11-0' + (at + 1), reverses_entry_id: null, role: 'payg_withholding_payable', dr_minor: 0, cr_minor: 1000 }));
-    const asks = await payRunRows(handleOf(lines, []), 'e1', { pack: { returns: { payg: PAYG } }, s: { functional_currency: 'AUD' } }, '2026-10-01', '2026-12-31', []);
+    const asks = await payRunRows(handleOf(lines, []), 'e1', { pack: { returns: { payg: PAYG } }, s: { country: 'AU', functional_currency: 'AUD' } }, '2026-10-01', '2026-12-31', []);
     assert.strictEqual(asks.length, 6);
     assert.ok(asks[5].startsWith('2 more entries') && asks[5].includes('A$20.00'), asks[5]);
   });
