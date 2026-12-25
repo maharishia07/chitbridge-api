@@ -68,7 +68,7 @@ const actor = (level) => ({ identity: { identity_id: 'a1', identity_type: 'actor
   const stored = [];
   storage.putForParticipants = async (file) => { stored.push(file); return 'f' + stored.length; };
   storage.putEntryFile = async (db, entity, file) => { stored.push(Object.assign({ participants: [entity] }, file)); return 'f' + stored.length; };
-  storage.ensureTable = async () => {};
+  storage.ready = async () => {};
   let ready = true;
   storage.hasEntryColumns = async () => ready;
   storage.listForEntries = async () => [];
