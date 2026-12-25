@@ -41,6 +41,7 @@ const day = shopToday();
 const FP = (RUN.replace(/[^0-9a-f]/g, 'b') + 'b'.repeat(24)).slice(0, 24);
 const lineRef = (n) => 'bank:' + FP + '-' + n;
 let base = '';
+let incomeClass = ''; /* the pack's own first income class, read from the catalogue */
 async function call(who, method, route, body) {
   const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': 'bo-' + crypto.randomUUID() };
   const res = await fetch(base + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -72,7 +73,7 @@ const liveOf = (M, ref) => withEntity(M.id, (h) => h.query(
 const bankBalance = (M) => withEntity(M.id, (h) => h.query("SELECT COALESCE(SUM(l.dr_minor - l.cr_minor), 0)::bigint AS n FROM journal_line l JOIN ledger_account a ON a.account_id = l.account_id AND a.entity_id = l.entity_id WHERE l.entity_id = $1 AND a.role = 'bank'", [M.id])).then((r) => Number(r.rows[0].n));
 const payRows = (M, ref) => withEntity(M.id, (h) => h.query('SELECT count(*)::int AS n FROM books_payment WHERE entity_id = $1 AND client_ref = $2', [M.id, ref])).then((r) => r.rows[0].n);
 
-const eventBody = (kind, ref, extra) => Object.assign({ kind, amount_minor: 4400, date: day, paid_from: 'bank', client_ref: ref, narration: 'Line ' + ref.slice(-3) }, kind === 'expense' ? { class: 'rent' } : {}, extra);
+const eventBody = (kind, ref, extra) => Object.assign({ kind, amount_minor: 4400, date: day, paid_from: 'bank', client_ref: ref, narration: 'Line ' + ref.slice(-3) }, kind === 'expense' ? { class: 'rent' } : {}, kind === 'other_income' ? { class: incomeClass } : {}, extra);
 const transferBody = (ref) => ({ from: 'bank', to: 'cash', amount_minor: 4400, date: day, client_ref: ref });
 
 /** the second door is refused naming the first entry, one entry lives, the bank moved 44.00 once */
@@ -98,6 +99,7 @@ async function main() {
   try {
     await withEntity(M.id, (h) => h.query('INSERT INTO supplier_list (owner_entity_id, supplier_entity_id, nickname) VALUES ($1, $2, $3)', [M.id, S.id, 'Supplier S']));
     const own = ownerOf(M);
+    incomeClass = (await call(own, 'GET', '/api/books/events')).body.picks.income_class[0].code;
     const event = (body) => call(own, 'POST', '/api/books/events', body);
     const pay = (ref) => call(own, 'POST', '/api/books/payments', { party_id: S.id, direction: 'out', amount_minor: 4400, mode: 'bank', received_at: day, reference: ref, client_ref: ref, allocate: 'none' });
     const reverse = (answer) => call(own, 'POST', '/api/books/entries/' + answer.body.entry_id + '/reverse', { reason: 'test reversal' });
@@ -130,7 +132,7 @@ async function main() {
     const books = await withEntity(M.id, (h) => require(path.join(API, 'lib', 'books-store.js')).setting(h, M.id));
     const actions = require(path.join(API, 'lib', 'books-action.js'));
     const prepare = (ref) => actions.prepareAction(M.id, { identity_id: M.id, name: M.name, staff: true }, { kind: 'event', body: eventBody('expense', ref), client_ref: ref }, books).then((view) => ({ ok: true, view }), (e) => ({ ok: false, e }));
-    const accept = (view) => call(own, 'POST', '/api/books-actions/' + view.action_id + '/accept', { body_hash: view.body_hash, total_minor: view.total_minor, currency: view.currency });
+    const accept = (view) => call(own, 'POST', '/api/books-actions/' + view.action_id + '/accept', { store_id: M.id, body_hash: view.body_hash, total_minor: view.total_minor, currency: view.currency });
     before = await bankBalance(M);
     const held = await prepare(lineRef(7));
     ok('6 the action is prepared, nothing posted', held.ok && (await liveOf(M, lineRef(7))).length === 0, held.e && held.e.message);
@@ -179,7 +181,7 @@ async function main() {
     /* 13 — a line parked in suspense and then cleared: a clear is not a second entry of the line */
     const bankCode = await withEntity(M.id, (h) => h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' ORDER BY code LIMIT 1", [M.id])).then((r) => r.rows[0].code);
     const spentCode = codes.find((c) => Number(c.dr_minor)).code;
-    const parked = await event({ kind: 'journal', client_ref: lineRef(20), date: day, narration: 'Parked', lines: [{ code: '2900', dr_minor: 4400 }, { code: bankCode, cr_minor: 4400 }] });
+    const parked = await call(own, 'POST', '/api/books/events', { kind: 'contra', client_ref: lineRef(20), from: 'bank', to: '2900', amount_minor: 4400, date: day }); /* a park is entered from the statement line */
     const cleared = await call(own, 'POST', '/api/books/entries', { clears_suspense: (parked.body || {}).entry_no, client_ref: lineRef(20), date: day, narration: 'Cleared', lines: [{ code: spentCode, dr_minor: 4400 }, { code: '2900', cr_minor: 4400 }] });
     ok('13 parked in suspense, then cleared: both post', parked.status === 200 && cleared.status === 200 && !cleared.body.duplicate, said(parked) + said(cleared));
 
@@ -200,7 +202,7 @@ async function main() {
     const refusedSale = await withEntity(M.id, (h) => gate.judge(h, { sender_id: M.id, client_ref: 'another', business_json: { bank_line: lineRef(21) } })).then(() => null, (e) => e);
     ok('14 then a sale of that line is 409 BANK_LINE_TAKEN naming the income entry', !!refusedSale && refusedSale.code === 'BANK_LINE_TAKEN' && refusedSale.message.includes(String((freed.body || {}).entry_no)), refusedSale && refusedSale.message);
     const chit2 = await sale(lineRef(22), 'sale-22');
-    await require(path.join(API, 'lib', 'books.js')).postEntry(null, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'The sale as posted', lines: [{ code: bankCode, dr_minor: 4400 }, { code: spentCode, cr_minor: 4400 }], source_ref: 'chit:' + chit2, bank_ref: lineRef(22) });
+    await require(path.join(API, 'lib', 'books.js')).postEntry(null, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'The sale as posted', lines: [{ account: bankCode, dr: 44 }, { account: spentCode, cr: 44 }], source_ref: 'chit:' + chit2, bank_ref: lineRef(22) });
     const afterSale = await event(eventBody('other_income', lineRef(22)));
     ok('14 the sale in the books: the same line as other income is 409 naming it', afterSale.status === 409 && afterSale.body.code === 'EVENT_REF_REUSED' && !!afterSale.body.entry_no, said(afterSale));
 
