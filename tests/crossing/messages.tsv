@@ -51,7 +51,7 @@ id	group	what comes in	expected	product 25 Dec	proof case or reason	from
 50	Questions and names	a question nobody knows	CTP_UNKNOWN_QUESTION	not run	D2.row50.a-question-nobody-knows	plan 50
 51	Questions and names	search by bridge id	found	fails	N.by-id, NET-41	plan 51 · sim 39
 52	Questions and names	one bridge id on both sides, two businesses	both kept, told apart	fails	no case in the pack yet, RAIL-102	plan 52
-53	Questions and names	a dispute about a version that was replaced meanwhile	it names its version; both sides show the same one	not run	found by the generator, seed 10 (and on 25 Dec by hand)	plan 53 · sim 42
+53	Questions and names	a dispute about a version that was replaced meanwhile	it names its version; both sides show the same one	not run	M.row53	plan 53 · sim 42
 54	E · business cases	message with non-English letters	same bytes, once	passes	T.msg.ab, T.msg.ba	sim 3
 55	E · business cases	file	listed, same bytes on the other side	passes	T.file, T.file.bytes	sim 4
 56	E · business cases	buyer withdraws / asks to cancel	reaches the other side	passes	T.withdraw, T.cancel	sim 7
@@ -72,9 +72,9 @@ id	group	what comes in	expected	product 25 Dec	proof case or reason	from
 71	E · business cases	buyer cancels while the refusal is still on the way	both show refused	not run	M.row71	sim 41
 72	E · business cases	a cancel crosses the acceptance	both show accepted	not run	M.row72	sim 43
 73	E · business cases	acceptance arrives before its order	accepted once the order is there	not run	D2.row73.accepted-before-its-order	sim 44
-74	E · business cases	corrected bill after a dispute	disputed ends, bill 2 on both sides	not run	SPEC-WIRE 9	sim 45
+74	E · business cases	corrected bill after a dispute	disputed ends, bill 2 on both sides	not run	M.row74	sim 45
 75	E · business cases	one payment notice sent twice	counted once	no such message	no payment notice kind seen in MESSAGE-KINDS	sim 46
 76	E · business cases	two equal instalments	counted twice	no such message	as 46	sim 47
-77	E · business cases	two suppliers with the same bill number	two documents	not run	SPEC-WIRE, names are owner plus number	sim 48
+77	E · business cases	two suppliers with the same bill number	two documents	not run	M.row77	sim 48
 78	E · business cases	a shop's corrected summary arrives before the first one	head office shows the corrected figure	no such message	no summary kind today	sim 49
 79	E · business cases	a shop that sent no summary	shown as missing, never zero	no such message	no summary kind today	sim 50
