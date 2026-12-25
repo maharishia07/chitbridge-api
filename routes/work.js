@@ -13,7 +13,7 @@
  * sentence (`why`, `say`) — the page greys it, and the writing route still refuses.
  * ⭐ A truncated shop (more copies than one read takes) gets `truncated: true` and no counts — never a wrong one.
  * Answers are the caller's own shop (auth.entityOf, entity-scoped reads); a key is not a person and a customer is not staff: both are refused.
- * FLOW  auth → schema check (lib/orders-contract.js) → who(req) → lib/work-rows list · facts (?unbilled=1 → unbilledOf) · one → res.json; a refusal → problem(req, res, staffOnly() | chitNotFound() | failed(e, req))
+ * FLOW  auth → schema check (lib/orders-contract.js) → whoAsks(req) → lib/work-rows list · facts (?unbilled=1 → unbilledOf) · one → res.json; a refusal → problem(req, res, staffOnly() | chitNotFound() | failed(e, req))
  * CARD 02-tasks-orders-and-workflow/everyones-work
  */
 'use strict';
