@@ -28,6 +28,12 @@ test('a list of bank lines is what a firm may write, the same test as a proposal
   assert.strictEqual(proposeBodyOk(good), true);
   assert.ok(listedFor('adviser', good));
 });
+test('a server run asks the same verdict with no request: a journal in the list or a seat that cannot write never reaches the books', async () => {
+  const { firmBatchOutcome } = require('../lib/books-grant');
+  const person = { identity: { identity_id: 'p', identity_type: 'entity', parent_entity_id: null }, owner: true };
+  assert.strictEqual(await firmBatchOutcome(null, null, person, [line(1), journal]), 'not_listed');
+  assert.strictEqual(await firmBatchOutcome(null, null, { identity: { identity_id: 'q', identity_type: 'actor', parent_entity_id: 'p', hat: 'viewer' } }, [line(1)]), 'read_only');
+});
 test('the auditor has no batch door', () => {
   assert.ok(!listedFor('auditor', req({ events: [line(1)] })));
 });

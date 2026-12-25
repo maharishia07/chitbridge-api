@@ -94,7 +94,7 @@ const adviserReadsExtra = (path) => EXTRA_TESTS.some((item) => item.test.test(pa
  */
 const ADVISER_BANK_READS = new Set(['GET /api/books/bank/log', 'GET /api/books/bank/rail', 'GET /api/books/bank/answers', 'GET /api/books/bank/rules', 'GET /api/books/bank/statement-files'/* the box's list; its file download (:id) is the auditor list's own GRANT_READS pattern, which the adviser reads too */]);
 const ADVISER_BANK_WRITES = new Set(['POST /api/books/bank/marks', 'POST /api/books/bank/rules', 'POST /api/books/bank/statements', 'POST /api/books/events', 'POST /api/books/events/batch', 'POST /api/books/payments']); /* FIN-206: the batch is on this list ONLY together with its own body test in bankWriteBody */
-const { bankEventBody, bankLineBody } = require('../lib/books-bank-body'); /* BB-P1-2: the ONE bank-body test (kinds, foreign keys, the bank: ref) */
+const { bankEventBody, bankLineBody, bankBatchLines } = require('../lib/books-bank-body'); /* BB-P1-2: the ONE bank-body test (kinds, foreign keys, the bank: ref) */
 const noSlash = (path) => (path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path);
 const bankRoute = (set, req) => set.has(req.method + ' ' + noSlash(fullPathOf(req)));
 const bankRead = (req) => bankRoute(ADVISER_BANK_READS, req);
@@ -116,11 +116,10 @@ const MOVEIN_IMPORT_WORDS = "Your seat can check a client's move-in file (the dr
 const moveInImportDoor = (req) => req.method === 'POST' && noSlash(fullPathOf(req)).toLowerCase() === '/api/books/move-in/import';
 /** the adviser's request for the import: refused in words before any look (the import is the owner's until the held path, slice 3) */
 const heldImport = (req) => moveInImportDoor(req) && grants.roleOf(roleNamed(req)) === grants.ADVISER;
-const BATCH_MAX = 100;
 function proposeBodyOk(req) {
   const body = req.body || {};
   if (noSlash(fullPathOf(req)) !== '/api/books/events/batch') return bankEventBody(body);
-  return Object.keys(body).every((key) => key === 'events') && Array.isArray(body.events) && body.events.length >= 1 && body.events.length <= BATCH_MAX && body.events.every((line) => bankEventBody(line));
+  return Object.keys(body).every((key) => key === 'events') && bankBatchLines(body.events);
 }
 /** the bank page's payment body: an EXISTING party (never one to make), no cheque, no bill to settle against */
 function bankPaymentBody(body) {
