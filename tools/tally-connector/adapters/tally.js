@@ -357,7 +357,7 @@ ${taxLines}
       const res = await post(xml);
       const created = num(tag('CREATED', res)) || 0, errors = num(tag('ERRORS', res)) || 0;
       if (errors || !created) throw new Error('Tally refused the purchase: ' + (tag('LINEERROR', res) || res.slice(0, 200)));
-      return { ref: tag('VCHID', res) || tag('LASTVCHID', res) || ('created:' + created), input_tax: inputTax };
+      return { ref: tag('VCHID', res) || tag('LASTVCHID', res) || ('created:' + created), input_tax: null };   /* CON-210: Tally's import answer carries no tax figure: nothing to check ours against */
     },
     /** a payment recorded in ChitBridge → a Receipt voucher (skipped for a cash sale — the Sales voucher settled it) */
     async pushReceipt(p) {

@@ -259,7 +259,7 @@ function b2bOf(invoice, order) {
 /** CON-98: a registered buyer's invoice with no total cannot make a voucher — say so once (log + books write-back), keep no receipt so the next catch-up asks again */
 async function refuseVoucher({ cb, adapter, log, chit_id, order }) {
   const reason = 'the invoice carries no total (' + order.currency + ') — not exportable until it does';
-  if (!cb._waited || !cb._waited[chit_id + ':total']) { cb._waited = cb._waited || {}; cb._waited[chit_id + ':total'] = true; log('order ' + chit_id.slice(0, 8) + ' ' + reason); await tellBooks(cb, 'order', chit_id, { system: adapter.name, outcome: 'waiting', why: reason }); }
+  if (!cb._waited || !cb._waited[chit_id + ':total']) { cb._waited = cb._waited || {}; cb._waited[chit_id + ':total'] = true; log('order ' + chit_id.slice(0, 8) + ' ' + reason); await tellBooks(cb, 'order', chit_id, { system: adapter.name, outcome: 'failed', why: reason }); }   /* CON-210 E: the books door takes ok · failed · dry · skipped; 'waiting' was refused and the reason lost */
   return { chit_id, outcome: 'waiting', why: reason };
 }
 /** the buyer's party ledger in their books, created when missing; a failure is logged and the voucher goes on */
@@ -360,8 +360,10 @@ async function pushPurchase({ cb, adapter, receipts, log, chit_id }) {
     if (result && result.ref === 'dry-run') { receipts.add({ kind: 'purchase', ref: chit_id, hash: hashOf(purchase), outcome: 'dry' }); return { chit_id, outcome: 'dry' }; }
     const booked = result && result.input_tax != null ? Math.round(Number(result.input_tax) * 100) / 100 : null;
     if (booked != null && Math.abs(booked - purchase.itc_claim) > 0.01) log('⚠ ITC arithmetic: the voucher books ' + booked + ' of input tax, our ledger says ' + purchase.itc_claim + ' for ' + chit_id.slice(0, 8));
-    receipts.add({ kind: 'purchase', ref: chit_id, hash: hashOf(purchase), outcome: 'ok', their_ref: (result && result.ref) || null, itc: purchase.itc_claim, total: purchase.total });
-    await tellBooks(cb, 'purchase', chit_id, { system: adapter.name, ref: (result && result.ref) || null, outcome: 'ok', why: 'completed by the seller' });
+    const itcNote = booked == null ? 'input tax not checked: ' + adapter.name + ' gave no figure back' : Math.abs(booked - purchase.itc_claim) > 0.01 ? 'input tax differs: ' + adapter.name + ' says ' + booked + ', our books say ' + purchase.itc_claim : null;
+    if (booked == null) log('purchase ' + chit_id.slice(0, 8) + ' · ' + itcNote);
+    receipts.add({ kind: 'purchase', ref: chit_id, hash: hashOf(purchase), outcome: 'ok', their_ref: (result && result.ref) || null, itc: purchase.itc_claim, itc_theirs: booked, total: purchase.total });
+    await tellBooks(cb, 'purchase', chit_id, { system: adapter.name, ref: (result && result.ref) || null, outcome: 'ok', why: 'completed by the seller' + (itcNote ? ' · ' + itcNote : '') });
     log('purchase ' + chit_id.slice(0, 8) + ' → ' + adapter.name + ' ' + ((result && result.ref) || '') + ' · ' + purchase.total + ' incl. ITC ' + purchase.itc_claim);
     return { chit_id, outcome: 'ok', their_ref: result && result.ref, itc: purchase.itc_claim };
   } catch (e) { receipts.add({ kind: 'purchase', ref: chit_id, hash: hashOf(purchase), outcome: 'failed', why: e.message }); log('purchase ' + chit_id.slice(0, 8) + ' failed: ' + e.message); return { chit_id, outcome: 'failed', why: e.message }; }

@@ -92,10 +92,16 @@ module.exports = function zohoAdapter(cfg) {
       }
     }
     const same = _taxes.filter((t) => t.pct === Number(rate));
-    const hit = interstate ? (same.find((t) => t.igst) || same.find((t) => !t.group))
-                           : (same.find((t) => t.group && !t.igst) || same.find((t) => !t.igst));
-    return (hit || same[0] || {}).id || null;
+    const hit = interstate ? same.find((t) => t.igst) : (same.find((t) => t.group && !t.igst) || same.find((t) => !t.igst));
+    /* CON-210: never the other kind of tax as a fall-back. Across states wants IGST; inside a state wants CGST+SGST. The wrong one is a wrong return, so the order waits. */
+    if (!hit && Number(rate) > 0 && (interstate || same.length)) {
+      const x = new Error('Zoho has no ' + (interstate ? 'IGST ' : 'CGST + SGST group for ') + rate + '% in its tax list — add it in Zoho (Settings, Taxes); this one waits and is tried again at the next catch-up');
+      x.code = 'ZOHO_TAX_MISSING'; _taxes = null; throw x;
+    }
+    return hit ? hit.id : null;
   }
+  /* one answer for both sides (sales and purchases, CON-210): the invoice carries IGST, else the two states differ */
+  const acrossStates = (igst, from, to) => Number(igst || 0) > 0 || !!(from && to && from !== to);
   async function findContact(name) {
     try { const j = await call('GET', '/books/v3/contacts?search_text=' + encodeURIComponent(name)); return (j.contacts || []).find((c) => String(c.contact_name).toLowerCase() === String(name).toLowerCase()) || null; } catch (_) { return null; }
   }
@@ -148,7 +154,7 @@ module.exports = function zohoAdapter(cfg) {
       /* interstate is not guessed: the chit's own invoice already split the tax, and the two GSTINs say the rest */
       const pos = b2b ? (abbr(b2b.place_of_supply) || String(b2b.place_of_supply || '').toUpperCase()) : null;
       const home = b2b ? await homeState() : null;
-      const interstate = !!(b2b && (Number((b2b.taxes || {}).igst) > 0 || (pos && home && pos !== home)));
+      const interstate = !!b2b && acrossStates((b2b.taxes || {}).igst, home, pos);
       let customer_id = null;
       if (b2b) { const p = await this.ensureParty(b2b.buyer); customer_id = p.customer_id || null; }
       if (!customer_id) { if (!_walkin) await this.ensure(); customer_id = _walkin; }
@@ -185,14 +191,17 @@ module.exports = function zohoAdapter(cfg) {
       const s = await this.ensureSupplier(p.seller); const vendor_id = s.vendor_id || null;
       if (!vendor_id && !dry) throw new Error('no vendor contact for ' + p.seller.name);
       const lines = [];
-      for (const it of p.items) lines.push({ name: it.name, quantity: it.qty, rate: it.rate, unit: it.unit || undefined, ...(it.hsn ? { hsn_or_sac: it.hsn } : {}), ...(it.rate > 0 && it.ass < Math.round(it.rate * it.qty * 100) / 100 ? { discount: (Math.round((1 - it.ass / (it.rate * it.qty)) * 10000) / 100) + '%' } : {}), ...(await taxIdFor(it.gst_rate) ? { tax_id: await taxIdFor(it.gst_rate) } : {}) });
+      const interstate = acrossStates(p.taxes.igst, abbr(p.seller.state_code), abbr(p.buyer_state));
+      for (const it of p.items) { const tax_id = await taxIdFor(it.gst_rate, interstate); lines.push({ name: it.name, quantity: it.qty, rate: it.rate, unit: it.unit || undefined, ...(it.hsn ? { hsn_or_sac: it.hsn } : {}), ...(it.rate > 0 && it.ass < Math.round(it.rate * it.qty * 100) / 100 ? { discount: (Math.round((1 - it.ass / (it.rate * it.qty)) * 10000) / 100) + '%' } : {}), ...(tax_id ? { tax_id } : {}) }); }
       const inputTax = Math.round(((p.taxes.cgst || 0) + (p.taxes.sgst || 0) + (p.taxes.igst || 0) + (p.taxes.cess || 0)) * 100) / 100;
       const body = { vendor_id: vendor_id || undefined, bill_number: p.ref, date: (p.at || new Date().toISOString()).slice(0, 10), reference_number: p.ref,
         gst_treatment: p.seller.gstin ? 'business_gst' : 'business_none', gst_no: p.seller.gstin || undefined, source_of_supply: abbr(p.seller.state_code) || undefined, destination_of_supply: abbr(p.buyer_state) || undefined,
         notes: 'ChitBridge purchase ' + p.chit_id + ' from ' + p.seller.name + ' · seller invoice ' + p.ref + ' · ITC ' + inputTax, line_items: lines };
       if (dry) { log('[dry] Zoho bill for ' + p.chit_id + ':\n' + JSON.stringify(body, null, 2)); return { ref: 'dry-run', input_tax: inputTax }; }
       const j = await call('POST', '/books/v3/bills', body); const b = j.bill || {};
-      return { ref: b.bill_number || b.bill_id || 'created', their_id: b.bill_id || null, input_tax: inputTax };
+      /* CON-210: input_tax is THEIR figure, read off the bill Zoho returns; our own sum is not a check of itself. No figure back = not checked. */
+      const theirs = b.tax_total != null ? Number(b.tax_total) : Array.isArray(b.taxes) && b.taxes.length ? b.taxes.reduce((sum, t) => sum + Number(t.tax_amount || 0), 0) : null;
+      return { ref: b.bill_number || b.bill_id || 'created', their_id: b.bill_id || null, input_tax: theirs };
     },
     /** a payment recorded in ChitBridge → a Customer Payment applied to that order's invoice (needs the invoice the order push created) */
     async pushReceipt(p) {
