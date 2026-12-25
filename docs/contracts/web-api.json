@@ -1920,6 +1920,7 @@
     },
     "walkin_grain": "day",
     "last_check": null,
+    "last_posted_day": "2026-10-05",
     "engines": {
      "posting": "injected",
      "packs": "injected",

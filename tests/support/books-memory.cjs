@@ -428,7 +428,7 @@ function create() {
       .map((o) => Object.assign(o, { todo: todoOf(o), name: nameOf(o) })); },
     async waitingCount(db, e) { const out = { total: 0, accept: 0, add_supplier: 0, record: 0 };
       openRowsOf(T, e).forEach((o) => { out[todoOf(o)]++; out.total++; }); return out; },
-    async backfillTodo(db, e) { let n = 0; T.outbox.filter((o) => o.entity_id === e && !o.done_at && !(o.event && 'todo' in o.event)).forEach((o) => {
+    async lastPostedDay(db, e) { return T.entries.filter((x) => x.entity_id === e).map((x) => String(x.posting_date).slice(0, 10)).sort().pop() || null; }, async backfillTodo(db, e) { let n = 0; T.outbox.filter((o) => o.entity_id === e && !o.done_at && !(o.event && 'todo' in o.event)).forEach((o) => {
       o.event = Object.assign({}, o.event || {}, { todo: todoOf(o) }, nameOf(o) ? { name: nameOf(o) } : {}); n++; }); return n; },
     /* STD1: the one supplier-by-name resolver, over the parties table (supplier rows): exactly one by name / nickname; else ≤ 3 near */
     async supplierByName(db, e, P) {

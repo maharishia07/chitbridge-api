@@ -1094,6 +1094,24 @@
    "raised_by": []
   },
   {
+   "code": "AMEND_REASON_TOO_LONG",
+   "status": "400",
+   "title": "Reason too long",
+   "shopkeeper": "The reason for the correction is too long to keep whole, so nothing was saved.",
+   "hint": "Shorten the reason to 500 characters or fewer and save again.",
+   "owner_area": "chits",
+   "since": "2026-12-25",
+   "raised_by": [
+    "POST /api/chits/:chit_id/amend",
+    "POST /api/chits/:chit_id/proposals",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
+    "POST /api/chits/:chit_id/reprice",
+    "POST /api/ctp/deliver"
+   ]
+  },
+  {
    "code": "AMOUNT_IN_MINOR",
    "status": "400",
    "title": "Send the amount in the smallest unit",

@@ -1507,9 +1507,9 @@
  ],
  "GET /api/books/health|key-asks": [
   200,
-  "3293c8212c6788a3776eaca80fb7519e52b7fa2e2c256162d9f4b3c855dc16d8",
-  "91a117f42b0c8b8625670cfe7c4eaa6fd4aa96ac000d47e5245797b621ca308f",
-  5
+  "e3fc9178a0dbb281c974857f25213718ade548e3f1fa1fbb46259004436669cc",
+  "589ce6d692b8ef9aa9129d0de97cd18c01c829241418484c3522cd51b31b5ca3",
+  6
  ],
  "GET /api/books/health|ledger-off": [
   404,
@@ -1519,9 +1519,9 @@
  ],
  "GET /api/books/health|nothing-found": [
   200,
-  "3293c8212c6788a3776eaca80fb7519e52b7fa2e2c256162d9f4b3c855dc16d8",
-  "91a117f42b0c8b8625670cfe7c4eaa6fd4aa96ac000d47e5245797b621ca308f",
-  5
+  "e3fc9178a0dbb281c974857f25213718ade548e3f1fa1fbb46259004436669cc",
+  "589ce6d692b8ef9aa9129d0de97cd18c01c829241418484c3522cd51b31b5ca3",
+  6
  ],
  "GET /api/books/health|signed-out": [
   401,
@@ -1531,15 +1531,15 @@
  ],
  "GET /api/books/health|staff-asks": [
   200,
-  "3293c8212c6788a3776eaca80fb7519e52b7fa2e2c256162d9f4b3c855dc16d8",
-  "91a117f42b0c8b8625670cfe7c4eaa6fd4aa96ac000d47e5245797b621ca308f",
-  5
+  "e3fc9178a0dbb281c974857f25213718ade548e3f1fa1fbb46259004436669cc",
+  "589ce6d692b8ef9aa9129d0de97cd18c01c829241418484c3522cd51b31b5ca3",
+  6
  ],
  "GET /api/books/health|viewer-asks": [
   200,
-  "3293c8212c6788a3776eaca80fb7519e52b7fa2e2c256162d9f4b3c855dc16d8",
-  "91a117f42b0c8b8625670cfe7c4eaa6fd4aa96ac000d47e5245797b621ca308f",
-  5
+  "e3fc9178a0dbb281c974857f25213718ade548e3f1fa1fbb46259004436669cc",
+  "589ce6d692b8ef9aa9129d0de97cd18c01c829241418484c3522cd51b31b5ca3",
+  6
  ],
  "GET /api/books/ledger/:account|bad-id": [
   404,
