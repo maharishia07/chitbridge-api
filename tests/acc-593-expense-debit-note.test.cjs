@@ -43,15 +43,16 @@ async function india(setup) {
   const dr = (role) => T.lines.filter((l) => roleOf(l.code) === role).reduce((total, l) => total + Number(l.dr_minor) - Number(l.cr_minor), 0);
   const bill = (price, rate) => ({ supplier_gstin: '98765432122', my_gstin: '12345679016', price_includes_tax: true, lines: [{ name: 'Goods', qty: 1, unit_price: price, gst_rate: rate }] });
   const send = async (path, body) => {
-    const was = { gst: dr('gst_paid'), entries: T.entries.length };
+    const rent = () => T.lines.filter((l) => l.code === '6010').reduce((total, l) => total + Number(l.dr_minor) - Number(l.cr_minor), 0); /* the AU chart's Rent */
+    const was = { gst: dr('gst_paid'), entries: T.entries.length, cost: rent() };
     const r = await q('POST', path, body);
-    return { status: r.status, code: r.body.code || null, body: r.body, gst: dr('gst_paid') - was.gst, entries: T.entries.length - was.entries };
+    return { status: r.status, code: r.body.code || null, body: r.body, gst: dr('gst_paid') - was.gst, entries: T.entries.length - was.entries, cost: rent() - was.cost };
   };
   const expense = (ref, extra) => Object.assign({ kind: 'expense', class: 'rent', supplier: SUPP, date: '2026-10-02', amount: 110, bill: bill(110, 10), client_ref: ref }, extra);
   const note = (ref, against) => ({ kind: 'debit_note', supplier: SUPP, against_ref: against, reason: 'other', date: '2026-10-05', supplier_gstin: '98765432122', my_gstin: '12345679016', price_includes_tax: true, lines: [{ name: 'Back', qty: 1, unit_price: 33, gst_rate: 10 }], client_ref: ref });
 
   const claimed = await send('/events', expense('B-REG'));
-  eq('registered: the bill claims 10.00', [claimed.status, claimed.gst], [200, 1000]);
+  eq('registered: the bill claims 10.00, cost 100.00', [claimed.status, claimed.gst, claimed.cost], [200, 1000, 10000]);
 
   shop({});
   const unsaid = await send('/events', expense('B-UNSAID'));
@@ -70,7 +71,7 @@ async function india(setup) {
   eq('not registered today, the bill claimed: the note takes 3.00 back', [still.status, still.gst], [200, -300]);
 
   const none = await send('/events', expense('B-NONE'));
-  eq('not registered: the bill claims nothing', [none.status, none.gst], [200, 0]);
+  eq('not registered: the bill claims nothing, cost 110.00', [none.status, none.gst, none.cost], [200, 0, 11000]);
   const flat = await send('/events', note('DN-3', 'B-NONE'));
   eq('note on a bill that claimed nothing: nothing comes off the claim', [flat.status, flat.gst], [200, 0]);
   shop({ gst_registration: 'regular' });
