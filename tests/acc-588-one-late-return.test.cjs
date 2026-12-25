@@ -95,6 +95,15 @@ const ownerOf = async (answers) => {
       console.log('        ' + country + ' ' + period + ' held=' + JSON.stringify(facts.held) + ' next=' + bas.due_date + ' (no held answer: ' + practice.basOf(setting, today, []).due_date + ')');
     }
   });
+  await ok('a quarter the books hold no month row for is owed (a nil return): late after its day, as it was next before it', async () => {
+    const R = lib('return-overdue.js'), pack = B.packOf(SHOP);
+    const onlyQ2 = FY27.slice(3, 6); /* Oct, Nov, Dec: no row for Jul-Sep */
+    const owed = R.returnsOwed(pack, today, { rows: onlyQ2, start: '2026-07-01', registration: 'regular' });
+    assert.deepStrictEqual(owed.overdue.map((item) => item.end), ['2026-09-30']);
+    assert.strictEqual(R.nextOpen(pack, '2026-10-20', {}, R.returnsOwed(pack, '2026-10-20', { rows: onlyQ2, start: '2026-07-01' }).closedOf, '2026-07-01').next.due_date, '2026-10-28');
+    const before = R.returnsOwed(pack, today, { rows: FY27, start: '2026-10-01', registration: 'regular' });
+    assert.deepStrictEqual(before.overdue, [], 'months all before the books: not owed');
+  });
   await ok('the guard: one place works out late and next', async () => {
     const dir = path.join(__dirname, '..', 'lib');
     const allowed = new Set(['return-overdue.js', 'books-cashflow-return.js']);
