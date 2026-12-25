@@ -8502,6 +8502,31 @@ function offerEpoch(){
   });
   return n;
 }
+/** CAT-363: a rate saved for a later day takes over on that day by the shop's own calendar, offline too; true when one did */
+function rollRates(){
+  var day = shopDayOf(), rolled = false;
+  ((S && S.slabs) || []).forEach(function(slab){
+    var next = slab && slab.next;
+    if (!next || !day || next.effective_from > day) return;
+    slab.rate = next.rate; slab.cess = next.cess; slab.effective_from = next.effective_from; delete slab.next; rolled = true;
+  });
+  if (rolled) (S.items || []).forEach(function(item){ item._rate = undefined; });
+  return rolled;
+}
+/** CAT-363: the words for a product whose only rate starts on a later day ('' = it can be sold) */
+function laterRateWords(item){
+  if (!S || !window.CBTax || !CBTax.slab || !shopTax().charges) return '';
+  var held = null;
+  try { held = CBTax.slab.resolve({ item_data: taxInputOf(item), face: S.face || {}, slabs: S.slabs || [], categories: S.categories || [], asOf: shopDayOf() }); }
+  catch (failure) { cbQuiet('laterRateWords:1', failure); return ''; }
+  if (!held || !held.pending || held.rate === null || held.rate === undefined) return '';
+  return (item.name || 'This item') + ': its rate ' + held.rate + '% starts on ' + held.effective_from + ' and there is no rate for today. Ask the owner or a manager: Setup, Taxes.';
+}
+/** CAT-363: said when the page has its products, before any sale: which of them cannot be sold today */
+function sayLaterRates(){
+  var stopped = ((S && S.items) || []).map(laterRateWords).filter(Boolean);
+  if (stopped.length) toast(stopped.length === 1 ? stopped[0] : stopped.length + ' items cannot be sold today. ' + stopped[0]);
+}
 function offersFor(i){
   if (!S || !window.CBOffers) return [];
   /* ⚠️ THE CACHE ALSO TURNS OVER WHEN AN OFFER'S WINDOW OPENS OR CLOSES. A network offer released for midnight is priced by
@@ -17516,6 +17541,9 @@ async function addWeighed(w){
    caller here was netKey(), which delegates, so keeping a second copy would only be a copy to drift. */
 function lineKey(item_id, mods){ return CBVariant.keyOf(item_id, mods); }
 function addItem(i, qty, mods){
+  rollRates();
+  var stopWords = laterRateWords(i);
+  if (stopWords) { toast(stopWords); return; }
   var n = Number(qty); if (!(n > 0)) n = 1;
   var key = lineKey(i.item_id, mods);
   /* ⚠️ MERGED ON THE KEY, not the product: two dosas ordered differently are two lines; the same key and choices twice is one line of two. */
@@ -18407,6 +18435,7 @@ function lineOf(c, n){
 /** the last offer evaluation — read by the totals so "Saved" can be itemised from the same answer the lines used */
 var EV = null;
 function price(){
+  rollRates();
   /**
    * ⚠️⚠️ THE KEY IS THE ANSWER'S ADDRESS. The engine returns line_net and every adjustment.target keyed by the line's OWN key
    * (lib/offers-engine.js: adj(o, 'line', l.key, …)). Pass an index as the key and the reply comes back under "0" while this
