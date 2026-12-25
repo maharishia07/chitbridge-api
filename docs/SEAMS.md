@@ -83,9 +83,9 @@ of file each thing is; this says what already does the job.
 | 69 | `shell` | `know-your-business-page.js` | draws the tab strip and the area under it, and puts the keyboard focus back on the tab that had it |
 | 69 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 69 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
+| 69 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 69 | `live` | `receivables.js` | the allocations that still count: |
 | 68 | `state` | `bank-waiting.js` |  |
-| 68 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 65 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 64 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 64 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
