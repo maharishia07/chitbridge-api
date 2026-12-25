@@ -35,6 +35,7 @@ const storage = require('../lib/storage');
 const { sendBlob } = require('../lib/attachment-send'); // the one writer of a stored file's headers (images and PDFs inline, the rest a download)
 const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
 const { contract, words, faultOf, MAX_BYTES } = require('../lib/attachments-contract');
+const { hasFileName } = require('../lib/crossing-rules');
 const { declaresStatuses } = require('../lib/contract-kit'); // names the statuses the books-entry door (lib/books-evidence-attach) answers for the register // the contract (each route's operation), the words of a refusal and the 6 MB limit (one source)
 const disputeAudience = require('../lib/dispute-audience'); // RAIL-187: a file on a dispute message goes to the parties that message goes to: the one reading, not a copy of it
 const access = require('../lib/access');
@@ -129,7 +130,7 @@ router.post('/', auth, viewerGate, declaresStatuses([404, 415, 503]) /* the entr
     const entity_id = auth.entityOf(req);
     const { chit_id, message_id, name, mime, data_base64, entry_id } = req.body || {};
     if (entry_id) return onEntry(req, res, entity_id, { entry_id, name, data_base64 });
-    if (!chit_id || !data_base64 || !name) return problem(req, res, { status: 400, ...words.missingFields() });
+    if (!chit_id || !data_base64 || !hasFileName(name)) return problem(req, res, { status: 400, ...words.missingFields() });
 
     // caller must be a participant — and its own copy carries the full roster (all_recipients)
     const audience = await audienceFor(entity_id, chit_id, message_id);

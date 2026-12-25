@@ -92,6 +92,8 @@ function extras(tools) {
     up('up-needs-chit_id', 400, { name: 'receipt.png', data_base64: B64 }),
     up('up-needs-name', 400, { chit_id: CHIT, data_base64: B64 }),
     up('up-needs-the-bytes', 400, { chit_id: CHIT, name: 'receipt.png' }),
+    /* RAIL-248: the other installation refuses a name of blanks as badly shaped, so this door must not take it */
+    up('up-name-of-blanks', 400, withBody({ name: '   ' }), null),
     up('up-body-a-list', 400, []),
     up('up-chit-unknown', 403, withBody({ chit_id: UNKNOWN_CHIT })),
     up('up-chit-of-another-shop', 403, good, { headers: [headerFor(PEER_ID, ROSTER)] }),
@@ -126,7 +128,7 @@ function extras(tools) {
     up('up-mime-is-cut-at-120-and-echoed-whole', 200, withBody({ mime: 'm'.repeat(200) })),
     up('up-no-mime-is-octet-stream', 200, { chit_id: CHIT, name: 'receipt.bin', data_base64: B64 }),
     up('up-empty-mime-is-octet-stream', 200, withBody({ mime: '' })),
-    up('up-name-an-object-is-echoed-as-sent', 200, withBody({ name: { any: 'thing' } })),
+    up('up-name-an-object-is-refused', 400, withBody({ name: { any: 'thing' } }), null),
     up('up-mime-a-number-is-echoed-as-sent', 200, withBody({ mime: 7 })),
     up('up-line-index-text-2', 200, withBody({ line_index: '2' })),
     up('up-line-index-zero', 200, withBody({ line_index: 0 })),
