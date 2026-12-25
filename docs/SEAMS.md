@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 303 | `rows` | `crm-rows.js` | still in them: |
-| 281 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 282 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 270 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 247 | `words` | `variant.browser.js` |  |
 | 218 | `item` | `bank-band.js` |  |
