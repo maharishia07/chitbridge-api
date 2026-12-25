@@ -8227,9 +8227,11 @@
    "owner_area": "definitions",
    "since": "2026-11-07",
    "raised_by": [
+    "DELETE /api/definitions/:id",
     "GET /api/definitions",
     "GET /api/definitions/:id",
     "POST /api/definitions",
+    "POST /api/definitions/freeze",
     "PUT /api/definitions/:id"
    ]
   },
@@ -8242,6 +8244,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
+    "POST /api/definitions/freeze",
     "POST /api/till/offer-item"
    ]
   },
@@ -8254,6 +8257,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
+    "POST /api/definitions/freeze",
     "POST /api/till/offer-item"
    ]
   },
@@ -8266,6 +8270,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
+    "POST /api/definitions/freeze",
     "POST /api/till/offer-item"
    ]
   },
@@ -8278,9 +8283,11 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
+    "DELETE /api/definitions/:id",
     "GET /api/definitions",
     "GET /api/definitions/:id",
     "POST /api/definitions",
+    "POST /api/definitions/freeze",
     "PUT /api/definitions/:id"
    ]
   },
@@ -8293,6 +8300,7 @@
    "owner_area": "definitions",
    "since": "2026-11-12",
    "raised_by": [
+    "POST /api/definitions/freeze",
     "POST /api/till/offer-item"
    ]
   },
@@ -8305,6 +8313,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
+    "POST /api/definitions/freeze",
     "POST /api/till/offer-item"
    ]
   },
@@ -8317,6 +8326,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
+    "POST /api/definitions/freeze",
     "POST /api/till/offer-item"
    ]
   },
@@ -10444,6 +10454,7 @@
     "DELETE /api/crm/followups/:id",
     "DELETE /api/crm/groups/:name",
     "DELETE /api/crm/parties/:id",
+    "DELETE /api/definitions/:id",
     "DELETE /api/folders/:id",
     "DELETE /api/folders/rules/:rule_id",
     "DELETE /api/keys/:jti",
@@ -10868,6 +10879,7 @@
     "POST /api/ctp/deliver",
     "POST /api/ctp/query",
     "POST /api/definitions",
+    "POST /api/definitions/freeze",
     "POST /api/entities/register",
     "POST /api/entities/verify",
     "POST /api/folders",
@@ -13898,6 +13910,7 @@
     "DELETE /api/crm/followups/:id",
     "DELETE /api/crm/groups/:name",
     "DELETE /api/crm/parties/:id",
+    "DELETE /api/definitions/:id",
     "DELETE /api/folders/:id",
     "DELETE /api/folders/rules/:rule_id",
     "DELETE /api/keys/:jti",
@@ -14334,6 +14347,7 @@
     "POST /api/crm/walk-ins/add",
     "POST /api/ctp/deliver",
     "POST /api/definitions",
+    "POST /api/definitions/freeze",
     "POST /api/flags",
     "POST /api/flags/:id/messages",
     "POST /api/flags/:id/remove",
@@ -15506,6 +15520,7 @@
    "since": "2026-10-22",
    "raised_by": [
     "POST /api/definitions",
+    "POST /api/definitions/freeze",
     "POST /api/till/offer-item",
     "PUT /api/definitions/:id"
    ]
@@ -15531,6 +15546,7 @@
    "owner_area": "definitions",
    "since": "2026-10-31",
    "raised_by": [
+    "POST /api/definitions/freeze",
     "POST /api/till/offer-item"
    ]
   },
