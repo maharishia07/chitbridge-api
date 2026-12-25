@@ -130,6 +130,10 @@ const { ok, eq, done } = counter();
   }
   const dnAgain = await q('POST', '/events', { event: DN });
   ok('a second tap on the same client_ref answers the first entry, duplicate: true', dnAgain.status === 200 && dnAgain.body.duplicate === true && dnAgain.body.entry_no === (dne && dne.entry_no), JSON.stringify(dnAgain.body));
+  /* ACC-593: a note takes back tax only from a bill that claimed it, so the two taxed notes stand against a bill with its tax (e4 above was typed with none) */
+  const taxed = await q('POST', '/events', { event: { kind: 'expense', class: 'rent', supplier: SUPP, date: D, client_ref: 'e4t', bill: { supplier_gstin: '33AAAAA0000A1Z9', my_gstin: '33BBBBB0000B1Z5', lines: [{ name: 'Rent', qty: 1, unit_price: 1000, gst_rate: 5 }] } } });
+  ok('the bill the taxed notes stand against claims its own CGST ₹25 and SGST ₹25', taxed.status === 200 && JSON.stringify(linesOf(entryOf('ev:expense:e4t') || {})) === JSON.stringify([['6010', 100000, 0], ['2210', 2500, 0], ['2211', 2500, 0], ['2100', 0, 105000]]), JSON.stringify(taxed.body));
+  DN.against_ref = 'ev:expense:e4t';
   const dnTax = await q('POST', '/events', { event: Object.assign({}, DN, { client_ref: 'dn2', supplier_gstin: '33AAAAA0000A1Z9', my_gstin: '33BBBBB0000B1Z5', lines: [{ name: 'Rate difference', qty: 10, unit_price: 10, gst_rate: 5 }] }) });
   const dnt = entryOf('ev:debit_note:dn2');
   ok('with tax (5 %, same state): the input tax comes back — Dr supplier ₹105 · Cr Purchase returns ₹100 · Cr CGST ₹2.50 · Cr SGST ₹2.50', dnTax.status === 200 && dnt && JSON.stringify(linesOf(dnt)) === JSON.stringify([['2100', 10500, 0], ['5090', 0, 10000], ['2210', 0, 250], ['2211', 0, 250]]), JSON.stringify(dnt ? linesOf(dnt) : dnTax.body));

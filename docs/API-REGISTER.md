@@ -2337,7 +2337,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: A chit id and proposed changes in -> we send a proposal to the other party -> the proposal, or 409 if there is nobody to propose to.
 - errors: 0 code(s) [-] · statuses 401, 403, 404, 409, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 4; share cap-quotes.js 1/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): chit_header, chit_line · writes (derived): - · callers: cap-quotes.js · actions: -
+- reads (derived): chit_header · writes (derived): - · callers: cap-quotes.js · actions: -
 
 **POST /api/chits/:chit_id/proposals/:proposal_id/accept** · chits · cb-rail · meets standard
 - does: A proposal id and an optional note in -> we accept the other side's proposal and apply it to the chit -> the decision recorded.
@@ -2349,7 +2349,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: A proposal id and new terms in -> we answer it with a counter-proposal to the other party -> the new proposal, or 409 if there is nobody to ask.
 - errors: 0 code(s) [-] · statuses 401, 403, 404, 409, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 4; share cap-quotes.js 1/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): chit_header, chit_line · writes (derived): - · callers: cap-quotes.js · actions: -
+- reads (derived): chit_header · writes (derived): - · callers: cap-quotes.js · actions: -
 
 **POST /api/chits/:chit_id/proposals/:proposal_id/reject** · chits · cb-rail · meets standard
 - does: A proposal id and an optional note in -> we reject the other side's proposal and record why -> the decision recorded.

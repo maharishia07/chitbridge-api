@@ -20533,6 +20533,7 @@
     "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/assets",
     "POST /api/books/backfill",
     "POST /api/books/check",
     "POST /api/books/enable",

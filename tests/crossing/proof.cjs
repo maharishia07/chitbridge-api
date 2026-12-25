@@ -416,7 +416,7 @@ const PHASES = {
 };
 
 const CTX = { fs, path, crypto, OUT, state, save, check, record, jot, note, answer, short, topo, shop, existing, secretFor, text, chitPath, arrives, lineIdOf, tag, connect, order, sleep, waitFor, sha256, topology, client, provision, secretLib, flow };
-for (const part of ['trust', 'two', 'database']) Object.assign(PHASES, require('./lib/phases-' + part + '.cjs')(CTX));
+for (const part of ['trust', 'doors', 'two', 'database']) Object.assign(PHASES, require('./lib/phases-' + part + '.cjs')(CTX));
 
 async function main() {
   const [name, ...args] = process.argv.slice(2);
