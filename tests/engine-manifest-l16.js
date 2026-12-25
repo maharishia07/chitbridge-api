@@ -81,6 +81,8 @@ const INFRA = [
   'assist-parts.js',
   'books-daybook.js',
   'books-dues-rows.js',
+  'books-dues-late.js', /* split out of books-dues (25 Dec): who is late on one list, counted and banded over the engine's own follow-up buckets; no rule of its own */
+  'risk-contract.js', /* the closed keys of the Risk & Compliance answer: schema only, nothing computed (infra) */
   'books-movein.js',
   'books-store-gstclass.js',
   'books-store-packs.js',

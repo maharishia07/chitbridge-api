@@ -43,6 +43,12 @@ const boom = async () => { throw new Error('read failed'); };
     assert.strictEqual(kind(out, 'market').state, 'not_looked');
     assert.deepStrictEqual(kind(out, 'operations').checks.map((one) => one.key), ['cash_below_zero', 'bank_unexplained']);
   });
+  await ok('a privacy day is the shop\'s own day, and late is the read\'s own answer', async () => {
+    const out = await RiskView.view({ asOf: '2026-12-26', currency: 'AUD', reads: reads({ privacy: async () => ({ zone: 'Australia/Sydney', total: 1, late: 0, requests: [{ request_id: 'r2', due_at: '2026-12-26T13:30:00.000Z', late: false }] }) }), report: () => 'ref-1' });
+    const points = kind(out, 'compliance').items.concat(kind(out, 'compliance').groups).filter((one) => one.rule === 'privacy_request' && one.date);
+    for (const one of points) assert.deepStrictEqual([one.date, one.late], ['2026-12-27', false]);
+    assert.strictEqual(out.summary.next_date, '2026-12-27');
+  });
   await ok('a failed read is failed, and the summary says no next date', async () => {
     const out = await view({ returns: boom });
     assert.strictEqual(kind(out, 'compliance').state, 'failed');
@@ -162,7 +168,7 @@ const boom = async () => { throw new Error('read failed'); };
     const Cost = require(path.join(__dirname, '..', 'lib', 'cost'));
     let gate;
     const pass = (req, res, next) => next();
-    mount({ get: (...handlers) => { gate = handlers[3]; } }, { auth: pass, noKey: pass, on: pass, declaresStatuses: () => pass, checked: () => [], ctx: () => 'e', problem: (req, res, refusal) => res.refused(refusal) });
+    mount({ get: (...handlers) => { gate = handlers[4]; } }, { auth: pass, noKey: pass, ownerOrAccountant: pass, on: pass,declaresStatuses: () => pass, checked: () => [], ctx: () => 'e', problem: (req, res, refusal) => res.refused(refusal) });
     const ask = async (req, blind) => {
       const was = Cost.isCostBlind;
       Cost.isCostBlind = async () => blind;
