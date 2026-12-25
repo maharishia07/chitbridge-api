@@ -34,13 +34,14 @@ const handleOf = (rows, seen) => ({ query: async (sql, args) => { seen.push({ sq
     assert.deepStrictEqual(rows.map((r) => [r.role, r.for, r.dr_minor, r.cr_minor]), [['wages', 'pay_run', 970000, 0], ['payg_withholding_payable', 'pay_run', 0, 171000]]);
   });
   await it('ACC-607: withholding with no wages beside it is asked about, entry by entry; a payment and its reversal, and a reversal of something outside the period, are not', async () => {
-    const tax = (entry_id, entry_no, day, dr, cr, reverses) => ({ entry_id, entry_no, day, reverses_entry_id: reverses || null, role: 'payg_withholding_payable', dr_minor: String(dr), cr_minor: String(cr) });
+    const tax = (entry_id, entry_no, day, dr, cr, reverses) => ({ entry_id, entry_no, day, reverses_entry_id: reverses || null, role: 'payg_withholding_payable', dr_minor: String(dr), cr_minor: String(cr), spent: cr > 0 && !reverses && entry_id !== 'h' });
     const lines = [
       tax('a', 'MJ/000012', '2026-12-12', 0, 20000), /* wages typed on an own ledger: 200.00 withheld, asked about */
       tax('b', 'MJ/000013', '2026-12-15', 20000, 0), /* paid to the tax office: lowers what is owed, and must not hide the 200.00 */
       tax('c', 'MJ/000014', '2026-12-16', 5000, 0), tax('d', 'MJ/000015', '2026-12-17', 0, 5000, 'c'), /* a payment and its reversal */
       tax('e', 'MJ/000016', '2026-12-18', 0, 7000), tax('f', 'MJ/000017', '2026-12-19', 7000, 0, 'e'), /* typed and reversed: nil */
-      tax('g', 'MJ/000018', '2026-12-20', 0, 900, 'last-year') /* reverses an entry that is not in the period */
+      tax('g', 'MJ/000018', '2026-12-20', 0, 900, 'last-year'), /* reverses an entry that is not in the period */
+      tax('h', 'MJ/000019', '2026-12-21', 0, 13557100) /* the tax office's settlement journal: nothing spent, never asked */
     ];
     const rows = [];
     const asks = await payRunRows(handleOf(lines, []), 'e1', { pack: { returns: { payg: PAYG } }, s: { country: 'AU', functional_currency: 'AUD' } }, '2026-10-01', '2026-12-31', rows);
@@ -49,7 +50,7 @@ const handleOf = (rows, seen) => ({ query: async (sql, args) => { seen.push({ sq
     assert.ok(asks[0].startsWith('PAYG withholding of A$200.00 on 12 Dec (MJ/000012) has no wages beside it, so W1 and W2 leave it out.'), asks[0]);
   });
   await it('ACC-607: more than five are named five and the rest counted with their sum', async () => {
-    const lines = Array.from({ length: 7 }, (_, at) => ({ entry_id: 'n' + at, entry_no: 'MJ/' + at, day: '2026-11-0' + (at + 1), reverses_entry_id: null, role: 'payg_withholding_payable', dr_minor: 0, cr_minor: 1000 }));
+    const lines = Array.from({ length: 7 }, (_, at) => ({ entry_id: 'n' + at, entry_no: 'MJ/' + at, day: '2026-11-0' + (at + 1), reverses_entry_id: null, role: 'payg_withholding_payable', dr_minor: 0, cr_minor: 1000, spent: true }));
     const asks = await payRunRows(handleOf(lines, []), 'e1', { pack: { returns: { payg: PAYG } }, s: { country: 'AU', functional_currency: 'AUD' } }, '2026-10-01', '2026-12-31', []);
     assert.strictEqual(asks.length, 6);
     assert.ok(asks[5].startsWith('2 more entries') && asks[5].includes('A$20.00'), asks[5]);
