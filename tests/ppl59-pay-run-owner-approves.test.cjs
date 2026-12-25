@@ -98,7 +98,8 @@ async function through(identity, body) {
   });
   await t('the gate source carries the one predicate (removing it is red)', () => {
     const src = fs.readFileSync(path.join(HERE, 'lib', 'books-approval.js'), 'utf8');
-    assert.ok(/isPersonal\(kind, body\) && payRunApproves\(flags\)/.test(src));
+    assert.ok(/payRunApproves\(flags\) && bodies\.some\(\(body\) => isPersonal\(kind, body\)\)/.test(src)); /* FW24-W01: the one rule (heldAmong) the single door and the batch door both read */
+    assert.ok(/const heldHere = \(req, entity, kind, body\) => heldAmong\(req, entity, kind, \[body\]\);/.test(src));
     assert.ok(/await heldHere\(req, entity, kind, body\)/.test(src));
   });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
