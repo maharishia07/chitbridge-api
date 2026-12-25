@@ -65,7 +65,7 @@ Browser: see web `e2e/README.md` "Crossing" (`CB_CROSSING=1 CB_API_DIR=<this che
 | 71 | buyer cancels while the refusal is still on the way | both show refused | WRONG: both sides agree with each other, but each holds cancelled AND rejected (M.row71) |
 | 72 | a cancel crosses the acceptance | both show accepted | WRONG: both sides agree with each other, but each holds cancelled AND accepted (M.row72) |
 | 73 | acceptance arrives before its order | accepted once the order is there | half: refused CTP_EVENT_NO_CHIT; the later acceptance once the order is there was not run |
-| 74 | corrected bill after a dispute | disputed ends, bill 2 on both sides | as expected (M.row74) |
+| 74 | corrected bill after a dispute | disputed ends, bill 2 on both sides | only the resolve and a second document arrive; NOT proven that the corrected bill ends the dispute (M.row74) |
 | 75 | one payment notice sent twice | counted once | no such message in the product: no payment notice kind seen in MESSAGE-KINDS |
 | 76 | two equal instalments | counted twice | no such message in the product: as 46 |
 | 77 | two suppliers with the same bill number | two documents | as expected (M.row77) |

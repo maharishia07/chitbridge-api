@@ -31,13 +31,13 @@ module.exports = ({ crypto, state, save, check, note, answer, topo, shop, text, 
     const listed = JSON.stringify((await seller.get(chitPath(twice.id, '/proposals'))).body);
     check('M.row37', 'yes to a quotation twice applies once: the seller holds one accepted round', one.ok && (listed.match(/"status":"accepted"/g) || []).length === 1, { first: answer(one), second: answer(two), seller: listed.slice(0, 600) });
 
-    for (const [row, status, expected] of [['39', 'cancelled', null], ['71', 'rejected', 'rejected'], ['72', 'accepted', 'accepted']]) {
+    for (const [row, status, expected] of [['39', 'cancelled', 'cancelled'], ['71', 'rejected', 'rejected'], ['72', 'accepted', 'accepted']]) {
       const made = await fresh('row' + row);
       const [theirs, mine] = await Promise.all([move(made.id, status, made.mark), withdraw(made.id, made.mark)]);
       await sleep(90000);
       const held = await both(made.id);
-      const right = expected ? only(held.buyer, expected) && only(held.seller, expected) : held.buyer === held.seller;
-      check('M.row' + row, expected ? 'both copies show ' + expected : 'both copies end in the same state', right, { seller_call: answer(theirs), buyer_call: answer(mine), held });
+      const right = only(held.buyer, expected) && only(held.seller, expected); /* only() is false for an empty read: two failed reads never count as the same state */
+      check('M.row' + row, 'both copies show ' + expected, right, { seller_call: answer(theirs), buyer_call: answer(mine), held });
     }
     save();
   },

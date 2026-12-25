@@ -42,7 +42,7 @@ id	group	what comes in	expected	product 25 Dec	proof case or reason	from
 41	A change to a document	4 of 10 delivered	the buyer holds 4, 6 to come	fails	no case in the pack yet, RAIL-246	plan 41 · sim 16
 42	A change to a document	the same part delivery twice	still 4	fails	no case in the pack yet, RAIL-246	plan 42
 43	The line	two receivers, the second does not answer	nobody holds it, or the sender knows who does	fails	F5.first, RAIL-249	plan 43 · sim 37
-44	The line	stored, but the answer is lost; sent again	once	passes	D2.row44.answer-lost-sent-again	plan 44
+44	The line	stored, but the answer is lost; sent again	once	passes	D2.row44.answer-lost-sent-again (receiver's side only, same act as row 28)	plan 44
 45	The line	off for an hour	arrives once, in order	not run	not run: needs one installation off for an hour	plan 45
 46	The line	off for longer than the tries last	the sender is told, and can send again	fails	by reading: no door exists, no case	plan 46 · sim 38
 47	Questions and names	a business that is here, and one that is not	found; not found	passes	tests/api-problem-ctp.test.cjs (query-resolve-not-a-business)	plan 47
@@ -72,7 +72,7 @@ id	group	what comes in	expected	product 25 Dec	proof case or reason	from
 71	E · business cases	buyer cancels while the refusal is still on the way	both show refused	fails	M.row71	sim 41
 72	E · business cases	a cancel crosses the acceptance	both show accepted	fails	M.row72	sim 43
 73	E · business cases	acceptance arrives before its order	accepted once the order is there	not run	D2.row73.accepted-before-its-order	sim 44
-74	E · business cases	corrected bill after a dispute	disputed ends, bill 2 on both sides	passes	M.row74	sim 45
+74	E · business cases	corrected bill after a dispute	disputed ends, bill 2 on both sides	not run	M.row74	sim 45
 75	E · business cases	one payment notice sent twice	counted once	no such message	no payment notice kind seen in MESSAGE-KINDS	sim 46
 76	E · business cases	two equal instalments	counted twice	no such message	as 46	sim 47
 77	E · business cases	two suppliers with the same bill number	two documents	passes	M.row77	sim 48
