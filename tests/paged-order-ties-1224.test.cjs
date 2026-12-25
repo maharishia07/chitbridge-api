@@ -4,10 +4,11 @@
 /**
  * paged-order-ties-1224.test.cjs — a list read page by page gives every row once, although the database hands tied rows over in another order on each request (24 Dec 2026).
  *
- * OWNS      the behavioural proof for the six lists still to be paged (REQ-1133 H2): definitions, actors, combo templates, shop stock, an enquiry thread and the network store.
+ * OWNS      the behavioural proof for the six lists paged by default (REQ-1133 H2): definitions, actors, combo templates, shop stock, an enquiry thread and the network store.
  *           HAND CASE: five rows with the SAME name and time, two to a page, the rows turned round for page 2. With the id as the last sort key the pages hold 5 different rows.
  *           MIN fail-closed: the same read with the id taken out of the statement's sort MUST lose a row, so a stand-in that hides the fault cannot pass.
  *           The network store also gets its shops from the roster in another order on page 2: its own sort by shop id holds them.
+ *           NOTHING ASKED: sixty rows and no ?page= or ?limit= answer one page of 50 with the true total of 60, never every row.
  * CALLED BY scripts/guards.cjs · CI. No database, no network.
  * FLOW      the real route files over tests/lib/problem-world.cjs → GET ?page=n&limit=2 → the stand-in turns the rows, then sorts them the way the route's own statement asks → every id once
  * CARD      28-platform-and-operations/api-standard
@@ -96,6 +97,22 @@ const LISTS = [
   }
 ];
 
+const DEFAULT_PAGE = 50;
+const SIXTY = 60;
+/** sixty rows like the list's own first row, each with its own id (the network store: all in the brand's shop) */
+function sixtyOf(list, params) {
+  const [first] = list.tied(params);
+  if (!first || (list.sortId && params[0] !== SHOP)) return [];
+  return Array.from({ length: SIXTY }, (_, index) => ({ ...first, [list.sortId || list.id]: idOf(index + 1) }));
+}
+/** the answer when the caller names no page and no limit */
+async function readUnasked(lab, port, list) {
+  hand.turned = false;
+  const got = await lab.send(port, 'GET', list.url.replace(/[?&]$/, ''));
+  const body = got.json || {};
+  return { status: got.status, rows: (body[list.key] || []).length, total: body.total, page: body.page, limit: body.limit };
+}
+
 /** every page of one list, the rows turned round on every second request: { ids, statuses, different } */
 async function readByPage(lab, port, list) {
   const ids = [];
@@ -130,10 +147,14 @@ async function main() {
     hand.dropId = true;
     const mutant = await readByPage(lab, port, list);
     lab.check(list.route + ': the mutant sort without the id loses a row', mutant.ids.length === list.rows && mutant.different < list.rows, mutant.ids);
+    hand.dropId = false;
+    lab.world.sqlRows = (sql, params) => (list.reads.test(sql) ? handedOver(sql, sixtyOf(list, params), list.sortId || list.id) : shopFacts(sql, params));
+    const unasked = await readUnasked(lab, port, list);
+    lab.check(list.route + ': nothing asked = one page of 50 of the 60 rows', unasked.status === 200 && unasked.rows === DEFAULT_PAGE && unasked.total === SIXTY && unasked.page === 1 && unasked.limit === DEFAULT_PAGE, unasked);
   }
   server.close();
   console.log('\n  ' + (lab.count.passed + lab.count.failed) + ' checks, ' + lab.count.failed + ' failed');
-  process.exitCode = lab.count.failed || lab.count.passed !== LISTS.length * 3 ? 1 : 0;
+  process.exitCode = lab.count.failed || lab.count.passed !== LISTS.length * 4 ? 1 : 0;
 }
 
 main().catch((failure) => {

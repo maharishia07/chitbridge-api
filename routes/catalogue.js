@@ -27,7 +27,7 @@ const { words, aiFault, failed, schemaOptionsFor, mergePaths } = signedIn;
 const routeCheck = (route) => [schemaValidate(signedIn.catalogue.operationFor(route), schemaOptionsFor(route))];
 const auth = require('../middleware/auth');
 const customerAuth = require('../middleware/customer-auth'); // T2.4 — the storefront customer's OWN surface
-const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
+const PL = require('../lib/page-limit'); /* LIM2: the ONE pager; nothing asked = one default page (REQ-1133 H2) */
 const PAGE_DEFAULT = 50,
   PAGE_MAX = 200; /* one page of this file's whole-list reads */
 const { verifyOtp, issueShopperOtp, spendShopperOtp, spendOrderCode, decoyAttempt } = require('../lib/otp'); // per-account OTP attempt cap · SH-OTP1: the one shopper code
@@ -606,7 +606,7 @@ router.get('/network-store/:networkId', doorCheck('GET /network-store/:networkId
   try {
     const network = await networkStoreOf(req.params.networkId);
     if (!network) return refuseAs(req, res, { status: 404, code: 'NO_SUCH_NETWORK', legacy: storefront.NO_SUCH_NETWORK });
-    const q = textOf(req.query.q)
+    const searchWord = textOf(req.query.q)
       .toLowerCase();
     const text = textOf(req.query.category);
     const lens = await visibleShopsOf(network);
@@ -624,13 +624,13 @@ router.get('/network-store/:networkId', doorCheck('GET /network-store/:networkId
       };
     });
     if (text) products = products.filter((item) => item.category.toLowerCase() === text.toLowerCase());
-    if (q) products = products.filter((item) => (item.name + ' ' + item.category).toLowerCase().indexOf(q) >= 0);
+    if (searchWord) products = products.filter((item) => (item.name + ' ' + item.category).toLowerCase().indexOf(searchWord) >= 0);
     const categories = [...new Set(products.map((item) => item.category))].sort();
     res.json(
       Object.assign(
         { network_id: network.brand.bridge_id, categories, count: products.length },
         lens.truncated ? { truncated: lens.truncated } : {},
-        PL.pageOut('products', products, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))
+        PL.pageOut('products', products, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))
       )
     ); // NO node/entity attribution — the internal structure stays hidden
   } catch (err) {
@@ -2014,14 +2014,14 @@ const viewListsItem = (view, item_id) => !!view && view.available !== false && (
 // @does A product id from the signed-in shop -> we read the enquiry messages on that product that it is part of -> a page of messages, empty if none.
 router.get('/enquiry/:item_id', auth, ...routeCheck('GET /enquiry/:item_id'), async (req, res) => {
   try {
-    const me = req.identity.parent_entity_id || req.identity.identity_id;
+    const shopId = req.identity.parent_entity_id || req.identity.identity_id;
     /* ⚠️ NO VISIBILITY GATE ON THE READ, and that is correct: RLS already returns only THIS entity's own copies.
        You can only read a thread you were delivered into, so there is nothing extra to check and nothing to
        leak — asking about a product you were never part of returns an empty list, exactly like one with no
        messages. */
     const thread = !UUID.test(req.params.item_id)
       ? { rows: [] } // K-1: not a uuid names no product: the empty list a product you were never part of gets, and Postgres is not asked
-      : await withEntity(me, (db) =>
+      : await withEntity(shopId, (db) =>
           db.query(
             `SELECT * FROM chit_messages
         WHERE subject_type = 'product' AND subject_id = $1
@@ -2029,7 +2029,7 @@ router.get('/enquiry/:item_id', auth, ...routeCheck('GET /enquiry/:item_id'), as
             [req.params.item_id]
           )
         );
-    res.json(Object.assign({ count: thread.rows.length }, PL.pageOut('messages', thread.rows, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))));
+    res.json(Object.assign({ count: thread.rows.length }, PL.pageOut('messages', thread.rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
   } catch (err) {
     /* b161/b162 not applied on this deployment → an empty thread, not a broken screen. */
     if (err && (err.code === '42703' || err.code === '42883')) return res.json({ messages: [], count: 0, migrated: false, total: 0, page: 1, limit: 0 });

@@ -30,7 +30,7 @@ const { schemaValidate } = require('../middleware/validate'); // S9: the request
 const { filterFor, KIT_OPERATION, KIT_FILE_OPERATION, DOCS_OPERATION, CATALOGUE_OPERATION, DOWNLOAD_OPERATION, HEARTBEAT_OPERATION, APPROVE_OPERATION, BOOKS_OPERATION, STATUS_OPERATION, STREAMS_OPERATION, STREAMS_SET_OPERATION, SKIP_OPERATION, RECONCILE_OPERATION, ASK_OPERATION, STOCK_OPERATION, PROFILE_MAP_OPERATION, PROFILE_OPERATION, FAILED_LEGACY, NOT_FOUND_SAID, KIT_REFUSAL, BOOKS_REFUSAL, STREAM_OWNER_SAID, CHIT_SAID, PROFILE_FIELDS_SAID, SAID } = require('../lib/integrations-contract');
 const logger = require('../lib/logger');
 const express = require('express');
-const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
+const pageLimit = require('../lib/page-limit'); /* LIM2: the ONE pager; nothing asked = one default page (REQ-1133 H2) */
 const PAGE_DEFAULT = 50,
   PAGE_MAX = 200; /* one page of this file's lists */
 const fs = require('fs');
@@ -686,8 +686,8 @@ router.post('/books', auth, auth.requireScope('connector'), schemaValidate(BOOKS
 router.get('/status', auth, schemaValidate(STATUS_OPERATION), ...filterFor('/status'), async (req, res) => {
   try {
     const r = await query(KIT_ROWS + ' ORDER BY last_seen DESC NULLS LAST', [auth.entityOf(req)]);
-    const page = PL.pageOut('connectors', r.rows.map(rowOut), PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX));
-    /* every key of PL.pageOut is named here: a new key goes here AND into its shape (tools/api-allowlist.cjs --write), or the answer drops it uncounted */
+    const page = pageLimit.pageOut('connectors', r.rows.map(rowOut), pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX));
+    /* every key of pageLimit.pageOut is named here: a new key goes here AND into its shape (tools/api-allowlist.cjs --write), or the answer drops it uncounted */
     res.json({ connectors: page.connectors, total: page.total, page: page.page, limit: page.limit, capped: page.capped, cap_note: page.cap_note, outside: require('../lib/connector-state').statesOf() /* ERR-8: AI · e-mail · WhatsApp · speech, each connected / not_set_up / down with the register's code, sentence and hint */ });
   } catch (e) {
     fromError(req, res, e, FAILED_LEGACY);
@@ -966,12 +966,12 @@ router.get('/stock/:handle', schemaValidate(STOCK_OPERATION), ...filterFor('/sto
         entity_id
       ])
     );
-    const page = PL.pageOut(
+    const page = pageLimit.pageOut(
       'stock',
       stockRead.rows.map((item) => ({ item_id: item.item_id, avail: item.avail })),
-      PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX)
+      pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX)
     );
-    /* every key of PL.pageOut is named here: a new key goes here AND into its shape (tools/api-allowlist.cjs --write), or the answer drops it uncounted */
+    /* every key of pageLimit.pageOut is named here: a new key goes here AND into its shape (tools/api-allowlist.cjs --write), or the answer drops it uncounted */
     res.json({ stock: page.stock, total: page.total, page: page.page, limit: page.limit, capped: page.capped, cap_note: page.cap_note, at: new Date().toISOString() });
   } catch (e) {
     fromError(req, res, e, FAILED_LEGACY);
