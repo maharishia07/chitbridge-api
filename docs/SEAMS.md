@@ -34,7 +34,7 @@ of file each thing is; this says what already does the job.
 | 132 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 125 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 125 | `next` | `dayopen.js` | the next thing to do — |
-| 117 | `read` | `books-grant-asks.js` |  |
+| 118 | `read` | `books-grant-asks.js` |  |
 | 113 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 111 | `count` | `money-check.js` | the count /health reads |
 | 110 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
@@ -88,11 +88,11 @@ of file each thing is; this says what already does the job.
 | 69 | `live` | `receivables.js` | the allocations that still count: |
 | 65 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 65 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
-| 64 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 64 | `rate` | `convert.js` | A rate, with its evidence. |
 | 64 | `rules` | `docnumber.js` | the rule set for a country — |
 | 63 | `items` | `cap-entry-history.js` | the entry's story, oldest first; undated steps (a reversal the read names without a time) come last, in the or |
 | 63 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
+| 63 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 63 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 62 | `closeModal` | `app.html` |  |
 | 62 | `entries` | `books-store.js` |  |
@@ -154,12 +154,12 @@ of file each thing is; this says what already does the job.
 | 44 | `done` | `attach-ui.js` |  |
 | 44 | `control` | `chart-draw-control.js` | CBDraw.control(points, opts) → HTML string ('' when there is no payment) |
 | 44 | `place` | `focus-pop.js` | the buttons follow their boxes: |
-| 44 | `more` | `lab-kit.js` | idKey: |
-| 43 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 43 | `side` | `books-grant-reports.js` |  |
 | 43 | `step` | `cart.js` |  |
+| 43 | `more` | `lab-kit.js` | idKey: |
 | 43 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 42 | `figures` | `bank-demo.js` |  |
+| 42 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 42 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 42 | `plan` | `books-missed-years.js` |  |
 | 42 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
