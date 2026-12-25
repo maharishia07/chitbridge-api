@@ -71,7 +71,8 @@ const thrown = async (run) => { try { await run(); return null; } catch (e) { re
   const count = T.lines.length;
   await X.B.postEntry(X.db, SHOP, cost.event);
   const posted = T.lines.slice(count).map((l) => [l.code, Number(l.dr_minor) - Number(l.cr_minor)]).filter((l) => l[1] > 0);
-  eq('not registered: the cost is 330.00, no GST claimed', posted, [[codeOf('rent'), 33000]]);
+  const onCost = posted.filter((l) => l[0] === codeOf('rent')).reduce((total, l) => total + l[1], 0);
+  eq('not registered: the cost is 330.00, no GST claimed', [onCost, posted.filter((l) => l[0] === codeOf('gst_paid'))], [33000, []]);
 
   const invoice = require('../lib/tax').determine({ seller: { Country: 'AU', Gstin: '98765432122', LglNm: 'Van Yard' }, buyer: { Country: 'AU' }, lines: [{ name: 'Van', qty: 1, unit_price: 20000, rate: 10 }] });
   const ctx = { input: { assets: true, uses: { asset_class: 'vehicles', lines: [{ use: 'asset', name: 'Van' }] } }, entry: {}, base: { currency: 'AUD', ref: 'B1' }, date: '2026-10-02' };

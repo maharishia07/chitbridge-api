@@ -20,6 +20,7 @@ const AU = (flags) => ({ country: 'AU', currency_code: 'AUD', gstn: '12345679016
 const DOORS = {
   'books-period.js:assetPrice': 'asks (through addAsset)', 'books-period.js:addAsset': 'asks',
   'books-manual.js:expenseFromBill': 'asks (BUILD.expense: the typed expense and the supplier bill)',
+  'books-hooks.js:assetTaxedCost': 'exempt: reads the rows for the register cost, puts no tax on an event',
   'books-hooks-use.js:expenseEvent': 'asks (withBuyerCredit reads input_tax too)',
   'books-hooks-use.js:assetEvent': 'asks (withBuyerCredit), and the register takes the ledger\'s cost',
   'books-hooks-use.js:resaleEvent': 'asks (withBuyerCredit)',
