@@ -437,44 +437,22 @@ function whyNot(e) {
   return { online: false, fatal: false, say: 'offline (' + msg + ') — billing continues from the copy on disk' };
 }
 
-/** CTR-291: a server whose row gained a key is read whole, once; a failed read keeps the merged copy and its old mark, so it is asked again */
-async function wholeRead(merged, oldShape) {
-  if (!merged.row_shape || merged.row_shape === oldShape) return merged;
-  try {
-    const full = await cb.call('GET', '/api/till/snapshot');
-    if (full && full.shop && !full.delta) return full;
-  } catch (e) { log('the whole shop could not be read yet; billing continues from the copy on disk: ' + e.message); }
-  return Object.assign(merged, { row_shape: oldShape });
-}
-
-/** the held rows with what was removed taken out and what changed put in */
-function mergedRows(snap, rows) {
-  const removed = snap.removed || [], changed = snap.items || [];
-  const byId = new Map(rows.map((i) => [i.item_id, i]));
-  for (const id of removed) byId.delete(id);      /* off the shelf, off the counter */
-  for (const i of changed) byId.set(i.item_id, i);
-  snap.items = [...byId.values()];
-  const touched = changed.length + removed.length;
-  if (touched) log('the shop changed: ' + snap.items.length + ' items now (' + touched + ' touched)');
-}
-
-/** a "what changed" answer laid over the copy we hold; any other answer is already the shop */
-async function laidOver(snap, held) {
-  if (!snap.delta || !held) return snap;
-  if (Array.isArray(held.items)) mergedRows(snap, held.items);
-  return wholeRead(snap, held.row_shape);
-}
-
-/** read what changed, keep the engines and the kit current; false when the server could not be used */
 async function refresh() {
   try {
     /* ⭐ only what changed since we last looked (2026-09-08) — a 10,000-item shop must not travel every fifteen minutes */
     const since = (snapshot && snapshot.at) ? '?since=' + encodeURIComponent(snapshot.at) : '';
     /* ⭐ and which engine releases this PC bills with — the server keeps it on this counter's key (keys.claimTill) */
     const eng = engineQuery();
-    let snap = await cb.call('GET', '/api/till/snapshot' + since + (eng ? (since ? '&' : '?') + eng : ''));
+    const snap = await cb.call('GET', '/api/till/snapshot' + since + (eng ? (since ? '&' : '?') + eng : ''));
     if (snap && snap.shop) {
-      snap = await laidOver(snap, snapshot);
+      if (snap.delta && snapshot && Array.isArray(snapshot.items)) {
+        const byId = new Map(snapshot.items.map((i) => [i.item_id, i]));
+        for (const id of (snap.removed || [])) byId.delete(id);      /* off the shelf, off the counter */
+        for (const i of (snap.items || [])) byId.set(i.item_id, i);
+        const touched = (snap.items || []).length + (snap.removed || []).length;
+        snap.items = [...byId.values()];
+        if (touched) log('the shop changed: ' + (snap.items || []).length + ' items now (' + touched + ' touched)');
+      }
       const changed = !snapshot || snapshot.version !== snap.version;
       snapshot = snap; writeJSON(F.snapshot, snap);
       online = true;
