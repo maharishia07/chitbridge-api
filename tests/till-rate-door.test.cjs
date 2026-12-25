@@ -185,8 +185,29 @@ const SAID_NO = { fy_start_month: 4, tax_registration: { registered: false }, se
   ok('the OWNER chooses the reason: 200, the pack’s word, and ONE patch: 0%, the reason, no slab', () => {
     assert.strictEqual(free.status, 200, JSON.stringify(free.body)); assert.deepStrictEqual([free.body.changed, free.body.rate, free.body.slab_id, free.body.kind], [true, 0, null, 'gst_free']);
     assert.strictEqual(free.body.words, 'Apples is now GST-free.'); assert.strictEqual(world.writes.length, 1);
-    assert.deepStrictEqual(JSON.parse(world.writes[0][1][0]), { gst_rate: 0, tax_kind: 'gst_free', tax_slab: null, tax_slab_name: null });
+    assert.deepStrictEqual(JSON.parse(world.writes[0][1][0]), { gst_rate: 0, tax_kind: 'gst_free', tax_slab: null, tax_slab_name: null, cess_rate: null });
   });
+  /* a cess typed on the product is read when no slab is cited, so a 0% reason takes it off too */
+  const DRINK = { name: 'Cola', price: 100, gst_rate: 28, cess_rate: 12, tax_slab: 'x' };
+  reset({ items: [DRINK], slabs: [] });
+  const exempted = await q('POST', '/rate', { item_id: ITEM, kind: 'exempt' });
+  const patch = exempted.status === 200 && world.writes.length ? JSON.parse(world.writes[0][1][0]) : {};
+  ok('India, 28% + 12% cess set to exempt: the patch takes the cess off', () => {
+    assert.strictEqual(exempted.status, 200, JSON.stringify(exempted.body)); assert.strictEqual(patch.cess_rate, null, JSON.stringify(patch));
+  });
+  ok('by hand: that product at 100.00 bills 100.00 — tax 0.00, cess 0.00', () => {
+    const services = require(path.join(HERE, 'lib', 'services.js'));
+    const data = Object.assign({}, DRINK, patch);
+    const shelf = { shelf: { items: [{ item_id: ITEM, item_data: data }], slabs: [], categories: [], face: {}, zone: { country: 'IN' } }, productOf: () => data, idOf: () => ITEM };
+    const inv = services.computeTax({ seller: { Country: 'IN', Gstin: '33AAAAA0000A1Z5', State: '33', RegType: 'regular', LglNm: 'Demo' }, buyer: {}, lines: services.rateLines([{ key: '0', item_id: ITEM, name: 'Cola', qty: 1, unit_price: 100, listPrice: 100, discount: 0, categories: [], excluded: [] }], shelf), priceIncludesTax: false });
+    assert.deepStrictEqual([Number(inv.ValDtls.TotInvVal), Number(inv.ValDtls.CgstVal || 0), Number(inv.ValDtls.SgstVal || 0), Number(inv.ValDtls.CesVal || 0)], [100, 0, 0, 0], JSON.stringify(inv.ValDtls));
+  });
+  reset({ items: [Object.assign({}, DRINK, { gst_rate: 0, tax_kind: 'exempt', tax_slab: null, cess_rate: null })], slabs: [] });
+  const againExempt = await q('POST', '/rate', { item_id: ITEM, kind: 'exempt' });
+  ok('the same press again writes nothing', () => { assert.strictEqual(againExempt.body.changed, false, JSON.stringify(againExempt.body)); assert.strictEqual(world.writes.length, 0); });
+  reset({ items: [{ name: 'Cola', price: 100, gst_rate: 0, tax_kind: 'exempt', cess_rate: 12 }], slabs: [] });
+  const leftover = await q('POST', '/rate', { item_id: ITEM, kind: 'exempt' });
+  ok('a cess left beside the reason is not "already so": it is taken off', () => { assert.strictEqual(leftover.body.changed, true, JSON.stringify(leftover.body)); });
   reset({ items: [Object.assign({ tax_kind: 'gst_free' }, APPLES)], slabs: [], shop: AU_SHOP, gov: AU_REG });
   const same = await q('POST', '/rate', { item_id: ITEM, kind: 'gst_free' });
   ok('chosen twice: changed:false, nothing written', () => { assert.strictEqual(same.body.changed, false, JSON.stringify(same.body)); assert.strictEqual(world.writes.length, 0); });
