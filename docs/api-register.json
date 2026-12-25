@@ -5554,7 +5554,7 @@
    "owner_area": "attachments",
    "owner_agent": "cb-rail",
    "file": "routes/attachments.js",
-   "line": 174,
+   "line": 173,
    "hash": "6f5e95a7b95d3028",
    "does": "An attachment id in -> we stream the caller's own copy, rendering only images and PDFs inline -> the file bytes.",
    "errors": {
@@ -48781,8 +48781,8 @@
    "owner_area": "attachments",
    "owner_agent": "cb-rail",
    "file": "routes/attachments.js",
-   "line": 128,
-   "hash": "4ef7ed4e5a81863f",
+   "line": 127,
+   "hash": "ffb82032bd1937d2",
    "does": "A chit id, file name and base64 data in -> we store a copy for each participant of that chit -> the attachment record.",
    "errors": {
     "count": 0,
@@ -48895,7 +48895,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 S PR#2143 4225427da: diff origin/develop..HEAD of routes/attachments.js and lib/crossing-rules.js read. One condition changed: a file name of blanks, or one that is not text, now answers the frozen 400 ATTACHMENT_FIELDS_MISSING and stores nothing (was 200); no new key, code or status, entry_id path unchanged; web develop 79e9cef0 callers all send File.name; 13 machine columns true. Follow-ups, not blocking: lib/autoraise.js posts to this door without reading res.ok; lib/attachments-contract.js header still says an object name comes back an object. Conditional on CI green. | prior: cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler and helpers read old beside new: participantsOf, disputeFileAudience, payloadOf, fileOf and tellElsewhere are the moved lines; same two reads in the same order, same fail-closed audience, 400 then 413 as before, file has the same five bounded fields (line_index now read from req.body in fileOf), internal note still not sent over CTP, answer unchanged; 13 of 13 columns true on the head register",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2140 66fbb1b4b stage2: handler and helpers read old beside new: participantsOf, disputeFileAudience, payloadOf, fileOf and tellElsewhere are the moved lines; same two reads in the same order, same fail-closed audience, 400 then 413 as before, file has the same five bounded fields (line_index now read from req.body in fileOf), internal note still not sent over CTP, answer unchanged; 13 of 13 columns true on the head register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -69557,7 +69557,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/ctp.js",
    "line": 310,
-   "hash": "4d8d71ee64f944d1",
+   "hash": "f1eddc001dc426f2",
    "does": "A CTP envelope from another installation in -> we check it and deliver the chit to our local party -> acceptance or a named refusal (open door for a signed peer installation we are paired with, rate limited; a stranger installation gets nothing).",
    "errors": {
     "count": 8,
@@ -69679,7 +69679,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 S PR#2143 4225427da: diff read of routes/ctp.js, lib/ctp-contract.js, lib/ctpreturn.js, lib/ctptransport.js, lib/ctp-answers.js. The event 200 gains one optional key answer (taken, seen_before, older, refused), additive and declared; no old key or status changed; the answer of this door relays no exception or peer text; 13 machine columns true. Conditional on CI green. | prior: cb-api (coordinator, not the builder; written on Athi's word 17 Nov) 2026-11-17 next/shrink-api 31fb30ae: size split only — the handler or a helper it calls moved to a lib/ part, bodies identical, SQL text and statement order untouched, exports checked identical; behaviour proof on SIT by lane postsplit (hash 79dcc7ce2c5e9c42 -> f1eddc001dc426f2). Earlier: cb-api (independent reviewer, not the builder) 2026-11-15 batch G stage2 re-sign at bf68ab93: handler diff read: the arriving copy is built by lib/ctp-arrival arrivalCopy (R3-03: the door sets direction, role, status and first log row, and drops owned business_json keys the peer sent); the answer and statuses are unchanged; 13 columns true in the committed register",
+    "signed_off_by_date": "cb-api (coordinator, not the builder; written on Athi's word 17 Nov) 2026-11-17 next/shrink-api 31fb30ae: size split only — the handler or a helper it calls moved to a lib/ part, bodies identical, SQL text and statement order untouched, exports checked identical; behaviour proof on SIT by lane postsplit (hash 79dcc7ce2c5e9c42 -> f1eddc001dc426f2). Earlier: cb-api (independent reviewer, not the builder) 2026-11-15 batch G stage2 re-sign at bf68ab93: handler diff read: the arriving copy is built by lib/ctp-arrival arrivalCopy (R3-03: the door sets direction, role, status and first log row, and drops owned business_json keys the peer sent); the answer and statuses are unchanged; 13 columns true in the committed register",
     "lifecycle": "stable"
    },
    "status": "meets standard",
