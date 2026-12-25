@@ -1,3 +1,4 @@
+// @guard
 /**
  * acc-593-rest.test.cjs — ACC-593, the last three doors: the accountant's journal on a tax ledger, a received expense's own input_tax, and the asset register's cost.
  *
