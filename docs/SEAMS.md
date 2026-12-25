@@ -20,12 +20,12 @@ of file each thing is; this says what already does the job.
 | 179 | `withEntity` | `books-hooks.js` |  |
 | 171 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 170 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
-| 169 | `entry` | `books-store.js` |  |
+| 170 | `entry` | `books-store.js` |  |
 | 162 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 156 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 151 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
+| 148 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 148 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
-| 147 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 145 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 143 | `pack` | `books-store-packs.js` |  |
 | 139 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
@@ -41,18 +41,18 @@ of file each thing is; this says what already does the job.
 | 110 | `host` | `cap-books-where.js` | the report's own body |
 | 110 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 109 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
-| 105 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
+| 106 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 102 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 101 | `named` | `bank-rec-log.js` | W15-71: |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 100 | `items` | `books-store.js` | PERF1: |
 | 100 | `account` | `home-facts.js` | OMITTED: |
 | 97 | `lines` | `cart.js` |  |
+| 95 | `body` | `books-acting.js` | a write's body: |
 | 95 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 95 | `posted` | `books-event-guard.js` | transaction (onSeen for a live entry, onRepost for a reversed bank line), and the look-alike warning was never |
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
 | 95 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
-| 94 | `body` | `books-acting.js` | a write's body: |
 | 94 | `money` | `cart.js` |  |
 | 93 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 90 | `facts` | `bill-steps.js` | MY state_log — |
@@ -148,12 +148,12 @@ of file each thing is; this says what already does the job.
 | 46 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 46 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 45 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
+| 45 | `side` | `books-grant-reports.js` |  |
 | 45 | `account` | `cap-settings.js` |  |
 | 45 | `place` | `chart-draw-axis.js` | marks = [{ x, y, text }] along the line, box = { left, right, top, bottom, zero (its y, or null) }: |
 | 45 | `post` | `books-manual.js` | POST /events — |
 | 45 | `group` | `identity.js` | again in a different costume. |
 | 44 | `done` | `attach-ui.js` |  |
-| 44 | `side` | `books-grant-reports.js` |  |
 | 44 | `step` | `cart.js` |  |
 | 43 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 43 | `control` | `chart-draw-control.js` | CBDraw.control(points, opts) → HTML string ('' when there is no payment) |
