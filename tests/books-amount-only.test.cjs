@@ -1,3 +1,4 @@
+// @guard
 /**
  * books-amount-only.test.cjs — SPD-63: a reader that wants only a return's figures gets the SAME return with no sentences (they read the whole debtors book once per period asked).
  * The figures are the return's own; the field is LEFT OUT (never an empty list), so a reader that asks for amounts and reads a sentence fails loudly.
@@ -40,5 +41,5 @@ const SETTING = { enabled: true, walkin_grain: 'day', country: 'AE', functional_
   ok('the one amount reader (returnPeriodFigure) asks for amounts only', given.length === 1 && !!given[0] && given[0].amountOnly === true);
 
   console.log('\n   ' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((error) => { console.error(error); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((error) => { console.error(error); process.exitCode = 1; });
