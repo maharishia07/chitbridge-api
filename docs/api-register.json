@@ -57169,7 +57169,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1604,
-   "hash": "4ea486e624fd34b2",
+   "hash": "d6a896f588631182",
    "does": "A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.",
    "errors": {
     "count": 2,
@@ -57275,7 +57275,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; same composed event as /events via previewGate (no write); pays=payg, fy, period are existing body keys; same codes and statuses; no new answer key stage2",
+    "signed_off_by_date": "cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; same composed event as /events via previewGate (no write); pays=payg, fy, period are existing body keys; same codes and statuses; no new answer key stage2 | cb-api 2026-12-25 PR#2145 re-sign (hash moved, SEC-220): read routes/books.js POST /preview, lib/books-manual.js preview + blankPreview, the closed output schema and books-grant.js acting_for_grant. Input unchanged. A seat that may post (owner, Bookkeeper) is unchanged; a seat under a live grant still gets the lines with ok:false 'Only the owner may record this.'; any other seat now gets 200 with the same required keys, empty (kind/voucher/date null, lines [], totals 0, that one refusal, code null) before any read; no new key, status or code; web-api.json still holds; 13 of 13 columns true at d6a896f588631182 · S · api #2145",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -78029,7 +78029,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-07 PR#953: handler read at the hash; the answer now names its 8 keys (net.edgeView) as the closed schema lists; web netmAct and e2e read no dropped key; 13 columns pass",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-07 PR#953: handler read at the hash; the answer now names its 8 keys (net.edgeView) as the closed schema lists; web netmAct and e2e read no dropped key; 13 columns pass | cb-api 2026-12-25 NET-114 review (register hash unmoved f2723d9cbe44782d, the h() wrapper hides the handler text): read the handler, src/services/network.js disconnect, lib/books-grant-connection.js endingConnection and books-grant.js endGrant. `by` comes from the sign-in, never the body; same input, statuses and edgeView answer; the access the connection carried now ends in the same transaction (cb-network rule); an unexpected failure still goes through netFault to the generic sentence · S · api circlep2/net114-1225",
     "lifecycle": "stable"
    },
    "status": "meets standard",
