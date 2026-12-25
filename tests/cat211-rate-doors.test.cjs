@@ -37,7 +37,7 @@ const call = (port, method, p, body) => new Promise((done) => {
 
 (async () => {
   console.log('\n-- CAT-211 · a category rate and the shop default are owner or manager only --\n');
-  let WHO = OWNER, writes = 0, KIND = 'category';
+  let WHO = OWNER, writes = 0, KIND = 'category', USED = 2;
   const writeSql = /^\s*(INSERT|UPDATE)/i;
   require.cache[require.resolve(API + '/middleware/auth')] = {
     exports: Object.assign((req, res, next) => { req.identity = WHO; next(); }, { entityOf: (req) => (req.identity.parent_entity_id || req.identity.identity_id) })
@@ -49,8 +49,8 @@ const call = (port, method, p, body) => new Promise((done) => {
     if (/SELECT \* FROM definition WHERE/.test(sql)) return { rows: [{ definition_id: CAT, kind: KIND, sub_kind: null, status: 'live', current_version: 2, name: 'Veg' }] };
     if (/SELECT rules FROM definition_version/.test(sql)) return { rows: [{ rules: STORED_RULES }] };
     if (/SELECT kind, status FROM definition/.test(sql)) return { rows: [{ kind: 'tax', status: 'live' }] };
-    if (/count\(\*\)::int AS n FROM catalogue_items/.test(sql)) return { rows: [{ n: 2 }] };
-    if (/count\(\*\)::int AS n FROM definition/.test(sql)) return { rows: [{ n: 1 }] };
+    if (/count\(\*\)::int AS n FROM catalogue_items/.test(sql)) return { rows: [{ n: USED }] };
+    if (/count\(\*\)::int AS n FROM definition/.test(sql)) return { rows: [{ n: USED ? 1 : 0 }] };
     if (/UPDATE definition SET status/.test(sql)) return { rows: [] };
     if (/UPDATE definition\b/.test(sql)) return { rows: [{ definition_id: CAT, current_version: 3 }] };
     if (/INSERT INTO definition /.test(sql)) return { rows: [{ definition_id: CAT }] };
@@ -128,8 +128,12 @@ const call = (port, method, p, body) => new Promise((done) => {
     WHO = seat; writes = 0;
     const gone = await put(SLAB, { status: 'retired' });
     t(who + ' retires a USED tax rate through the edit route: the removal\'s own 409, nothing written', [gone.status, gone.body.error, writes], [409, 'cited', 0]);
+    const drafted = await put(SLAB, { status: 'draft' });
+    t(who + ' moves a USED tax rate to draft: the same 409 with the count, nothing written', [drafted.status, drafted.body.products, writes], [409, 2, 0]);
   }
-  KIND = 'category';
+  USED = 0; WHO = OWNER;
+  t('owner moves an UNUSED tax rate to draft: 200', (await put(SLAB, { status: 'draft' })).status, 200);
+  USED = 2; KIND = 'category';
   for (const [who, seat] of [['owner', OWNER], ['manager', actor('manager')]]) {
     WHO = seat; writes = 0;
     t(who + ' creates a tax rate: 201', (await call(port, 'POST', '/api/definitions', { kind: 'tax', name: 'GST 10%', rules: { rate: 10 } })).status, 201);
