@@ -13,7 +13,7 @@ const bad = (name, row, code, more) => Object.assign({ name, row, refused: true,
 
 /** the cases; `ids` carries what only the running shops know */
 function cases(ids) {
-  const file = (over) => Object.assign({ kind: 'attachment', attachment_id: ids.fileId, sha256: ids.sha, size: ids.size, name: ids.fileName, mime: 'text/plain' }, over);
+  const file = (over) => Object.assign({ kind: 'attachment', attachment_id: ids.fileId, sha256: ids.sha, size: ids.size, name: ids.fileName, mime: 'text/plain', message_id: null }, over);
   const msg = (row, name, more) => Object.assign({ name, row }, more);
   return [
     msg(16, 'sealed-1.1-control', { version: '1.1', stored: 1, status: 200 }),
