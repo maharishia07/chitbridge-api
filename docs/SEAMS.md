@@ -27,8 +27,8 @@ of file each thing is; this says what already does the job.
 | 147 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 145 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 142 | `pack` | `books-store-packs.js` |  |
-| 138 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
-| 136 | `again` | `signin-ui.js` |  |
+| 139 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 137 | `again` | `signin-ui.js` |  |
 | 135 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 133 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 132 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
@@ -92,12 +92,12 @@ of file each thing is; this says what already does the job.
 | 63 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 63 | `rules` | `docnumber.js` | the rule set for a country — |
 | 62 | `closeModal` | `app.html` |  |
+| 62 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 62 | `entries` | `books-store.js` |  |
 | 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
+| 61 | `items` | `cap-entry-history.js` | the entry's story, oldest first; undated steps (a reversal the read names without a time) come last, in the or |
 | 61 | `sentence` | `one-person.js` |  |
-| 61 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 61 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
-| 60 | `items` | `cap-entry-history.js` | the entry's story, oldest first; undated steps (a reversal the read names without a time) come last, in the or |
 | 60 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 60 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 59 | `names` | `shortcuts.js` |  |
@@ -138,16 +138,16 @@ of file each thing is; this says what already does the job.
 | 47 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 47 | `work` | `pay-calc-run.js` | the people of a run worked out, door and all: |
 | 46 | `bkDate` | `cap-books.js` |  |
+| 46 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
 | 46 | `kept` | `cb-lock.js` | a kept value, or null |
 | 46 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 46 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
+| 45 | `form` | `accounts-shell-unsaved.js` | registration.key (optional): |
 | 45 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
-| 45 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
 | 45 | `note` | `device-id.js` | note(where, problem) — |
 | 45 | `head` | `list-ctl.js` |  |
 | 45 | `post` | `books-manual.js` | POST /events — |
 | 45 | `group` | `identity.js` | again in a different costume. |
-| 44 | `form` | `accounts-shell-unsaved.js` | registration.key (optional): |
 | 44 | `done` | `attach-ui.js` |  |
 | 44 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 44 | `more` | `lab-kit.js` | idKey: |
