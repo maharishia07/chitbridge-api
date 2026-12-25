@@ -62,7 +62,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /events` | The kinds of entry a person may make, with the words and the fields | yes | yes | yes | yes | reads | - | auth > noKey > on |
 | `POST /preview` | The voucher an event would make, nothing written | yes | yes | yes | yes | door | - | auth > noKey > on |
 | `POST /events` | Record an event as a journal entry | yes | yes | - | - | door | - | auth > noKey > ownerOrAccountant > on |
-| `POST /events/batch` | Record up to 100 events at once, one result per line (owner or accountant) | yes | yes | - | - | - | - | auth > noKey > ownerOrAccountant > on |
+| `POST /events/batch` | Record up to 100 events at once, one result per line (owner, accountant, or an adviser firm for bank lines only) | yes | yes | - | - | door | - | auth > noKey > ownerOrAccountant > on |
 | `POST /entries` | Post a manual journal entry | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
 | `POST /entries/:id/reverse` | Reverse an entry with a mirror entry | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
 | `POST /write-off` | Write off what a customer owes | yes | - | - | - | - | - | auth > owner > on |
