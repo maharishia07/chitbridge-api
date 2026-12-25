@@ -51,10 +51,11 @@ const chits = require('../routes/chits');
 const line = (name, quantity, price, rate) => ({ particulars: name, quantity, unit: 'pc', price, total: Math.round(quantity * price * 100) / 100, list_price: price, gst_rate: rate });
 const copyOf = (lines) => ({ lines, live: lines.map((l) => ({ live: l, original: l })) });
 /** the note as the seller prices it: the changed lines, through the ONE calculation, then the header's money */
+const MONEY_OF = { IN: 'INR', AU: 'AUD', AE: 'AED' }; /* CUR-10: each pack's own money, never 'XXX' */
 async function noteOf(lines, edits, cur) {
   const delta = creditNote.deltaLines(copyOf(lines), edits);
-  const invoice = await sendMoney.invoiceOfLines({ lines: delta, sellerId: 's1', buyerId: 'b1', business_json: { billed_at: '2026-11-08T00:00:00Z' }, currency_code: cur || 'XXX' });
-  return { delta, invoice, money: chits.moneyOfInvoice(invoice, cur || 'XXX') };
+  const invoice = await sendMoney.invoiceOfLines({ lines: delta, sellerId: 's1', buyerId: 'b1', business_json: { billed_at: '2026-11-08T00:00:00Z' }, currency_code: cur || MONEY_OF[PACK.seller.country] });
+  return { delta, invoice, money: chits.moneyOfInvoice(invoice, cur || MONEY_OF[PACK.seller.country]) };
 }
 const edit = (line_index, replacement) => ({ line_index, line: replacement });
 
@@ -103,8 +104,8 @@ const edit = (line_index, replacement) => ({ line_index, line: replacement });
       PACK = PACKS[country];
       const lines = [line('Small part', 1, oldPrice, PACK.rate)];
       const n = await noteOf(lines, [edit(0, Object.assign({}, lines[0], { price: newPrice }))]);
-      const before = await sendMoney.invoiceOfLines({ lines, sellerId: 's1', buyerId: 'b1', business_json: {}, currency_code: 'XXX' });
-      const after = await sendMoney.invoiceOfLines({ lines: [Object.assign({}, lines[0], { price: newPrice, total: newPrice })], sellerId: 's1', buyerId: 'b1', business_json: {}, currency_code: 'XXX' });
+      const before = await sendMoney.invoiceOfLines({ lines, sellerId: 's1', buyerId: 'b1', business_json: {}, currency_code: MONEY_OF[PACK.seller.country] });
+      const after = await sendMoney.invoiceOfLines({ lines: [Object.assign({}, lines[0], { price: newPrice, total: newPrice })], sellerId: 's1', buyerId: 'b1', business_json: {}, currency_code: MONEY_OF[PACK.seller.country] });
       const taxMinor = (inv) => Math.round((inv.ValDtls.TotInvVal - inv.ValDtls.AssVal) * 100);
       assert.strictEqual(Math.round((n.money.total - n.money.taxable) * 100), noteTax, 'the note’s tax');
       assert.strictEqual(taxMinor(before) - taxMinor(after), naive, 'total − total says something else');
