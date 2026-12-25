@@ -2,7 +2,7 @@
 'use strict';
 /**
  * tests/fin208-card-takings.test.cjs — FIN-208: card takings on a bank line are never a silent sale without GST. By hand, Australia, 550.00 paid into the bank:
- * registered and told → sales 500.00, GST 50.00; registered and not told → asked, nothing posted; registered and "none" (0) → sales 550.00; not registered → sales 550.00, no GST;
+ * registered and told → sales 500.00, GST 50.00; registered and not told → asked, nothing posted; registered and "none" (tax_rate "0") → sales 550.00; the batch door asks in the same case with the same words; not registered → sales 550.00, no GST;
  * nobody said the registration → the one registration question, nothing posted, with a tax figure or without one.
  * Run: node tests/fin208-card-takings.test.cjs   (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
@@ -34,13 +34,21 @@ const { ok, eq, done } = counter();
   const silent = await send('C-2', {});
   eq('registered and not told: nothing posted', figures(silent), [400, 0, 0, 0]);
   ok('…and asked for the GST or "none"', /Say the GST inside these card takings, or say there is none/.test(silent.words), silent.words);
-  eq('registered, "there is none": sales 550.00', figures(await send('C-3', { output_tax_minor: 0 })), [200, 1, 55000, 0]);
+  eq('registered, "there is none": sales 550.00', figures(await send('C-3', { tax_rate: '0' })), [200, 1, 55000, 0]);
+  eq('a tax figure of 0 is not a word for "none": refused', figures(await send('C-3b', { output_tax_minor: 0 })).slice(1), [0, 0, 0]);
+
+  /* the batch door: the same cases, the same words as the single door */
+  const line = (ref, extra) => Object.assign({ kind: 'bank_sale', amount: 550, into: 'bank', date: '2026-10-02', client_ref: ref }, extra);
+  const batch = async (events) => (await q('POST', '/events/batch', { events })).body.results || [];
+  const both = await batch([line('B-1', {}), line('B-2', { tax_rate: '0' })]);
+  eq('batch: nothing said is refused, "none" posts', both.map((one) => [one.ok, one.code || null]), [[false, silent.code], [true, null]]);
+  eq('…in the single door\'s words', String((both[0] || {}).detail || ''), silent.words);
 
   shop({ gst_registration: 'unregistered' });
   eq('not registered: sales 550.00, no GST', figures(await send('C-4', {})), [200, 1, 55000, 0]);
 
   shop({});
-  for (const [why, ref, extra] of [['no tax figure', 'C-5', {}], ['"none"', 'C-6', { output_tax_minor: 0 }]]) {
+  for (const [why, ref, extra] of [['no tax figure', 'C-5', {}], ['"none"', 'C-6', { tax_rate: '0' }]]) {
     const asked = await send(ref, extra);
     eq('nobody said, ' + why + ': the registration question, nothing posted', [asked.code, asked.entries, asked.sales], ['TAX_REGISTRATION_UNKNOWN', 0, 0]);
   }
