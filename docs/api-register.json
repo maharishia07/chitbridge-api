@@ -6647,7 +6647,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2376,
-   "hash": "a5220958d89dd0da",
+   "hash": "86f5b660982d78ac",
    "does": "An as-at date in -> we read the fixed-asset register with depreciation and written-down value -> the assets and the net block per class (owner only).",
    "errors": {
     "count": 2,
@@ -6752,7 +6752,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2127 98a94745f + develop ee21d6658 stage2 re-sign: closed shape read against lib/books-assets rowOf and books-period: empty columns typed null, created_at listed, entity no longer required (the real row has none; no web reader); recorded shape, so an unlisted key is kept, not dropped. Handler unchanged. No error text relayed; 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -10172,7 +10172,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 357,
-   "hash": "91b3d8aba1faced5",
+   "hash": "ea09b6418fd61875",
    "does": "Nothing in -> we read the health of the books: postings still waiting to reach the ledger, the to-do counts and the year's checks -> one health summary.",
    "errors": {
     "count": 1,
@@ -10273,7 +10273,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2127 98a94745f + develop ee21d6658 stage2 re-sign: diff read: one added key last_posted_day (YYYY-MM-DD or null, FIELDS row, contract and fixture) from one more read in the same transaction; strict shape lists every key the handler answers (capped/cap_note only when more than 200 a page is asked, as on develop); nothing renamed or removed. No error text relayed; 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -36180,7 +36180,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
    "line": 654,
-   "hash": "d00acf3cc0944162",
+   "hash": "92bb0560e8033dc4",
    "does": "A supplier id from the shop's own list -> we read that supplier's catalogue columns and products for drafting an order -> the catalogue, or not-on-your-list.",
    "errors": {
     "count": 0,
@@ -36283,7 +36283,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api re-sign 2026-12-04 PR#1699: diff read line by line; the only change is the local variable sid renamed supplierEntityId (query, linked check, asOwner); SEC-91 own-list 404, answer shape, codes unchanged; 13 columns pass; no behaviour change",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2127 98a94745f + develop ee21d6658 stage2 re-sign: diff read: handler unchanged, the closed shape now lists the whole public view the route already answers; recorded shape, unlisted keys kept; no web-read key dropped. Follow-up, also on develop: supplier.currency_code and business_status are typed string but a supplier with no money stated answers currency_code null. No error text relayed; 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50451,7 +50451,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2386,
-   "hash": "3248ef8ac035d7c2",
+   "hash": "b98a2993076754e9",
    "does": "An asset's name, class, cost and date in -> we post the purchase and add it to the register -> the entry and register row (owner only).",
    "errors": {
     "count": 2,
@@ -50558,7 +50558,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2127 98a94745f + develop ee21d6658 stage2 re-sign: closed shape read against lib/books-assets rowOf and books-period: empty columns typed null, created_at listed, entity no longer required (the real row has none; no web reader); recorded shape, so an unlisted key is kept, not dropped. Handler unchanged. Follow-up, also on develop: asset.method is answered when a method is sent and is not listed (kept at runtime). No error text relayed; 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50588,7 +50588,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2396,
-   "hash": "34035361fbb42a78",
+   "hash": "8585d88cdd17075a",
    "does": "An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -50695,7 +50695,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2127 98a94745f + develop ee21d6658 stage2 re-sign: closed shape read against lib/books-assets rowOf and books-period: empty columns typed null, created_at listed, entity no longer required (the real row has none; no web reader); recorded shape, so an unlisted key is kept, not dropped. First and duplicate answers both fit. No error text relayed; 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
