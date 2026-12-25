@@ -31,11 +31,11 @@ module.exports = ({ fs, path, OUT, state, check, note, topo, text, order, sha256
       const side = (box) => {
         const row = of(box, 'chit_detail', c.chit)[0] || {};
         const lines = (row.line_items || []).map((l) => ({ quantity: Number(l.quantity), price: Number(l.price) }));
-        return { lines, net: Math.round(lines.reduce((n, l) => n + l.quantity * l.price, 0) * 100) / 100, currency: ((of(box, 'chit_header', c.chit)[0] || {}).business_json || {}).currency };
+        return { lines, net: lines.reduce((n, l) => n + l.quantity * l.price, 0), currency: ((of(box, 'chit_header', c.chit)[0] || {}).business_json || {}).currency };
       };
       const A = side(at(c.buyer));
       const B = side(at(c.seller));
-      check('DB.' + name, 'net ' + c.currency + ' ' + c.net + ' on both installations, in that currency', A.net === c.net && B.net === c.net && A.currency === c.currency && B.currency === c.currency, { buyer: A, seller: B });
+      check('DB.' + name, 'net ' + c.currency + ' ' + c.net + ' on both installations, in that currency', Math.abs(A.net - c.net) < 0.005 && Math.abs(B.net - c.net) < 0.005 && A.currency === c.currency && B.currency === c.currency, { buyer: A, seller: B });
     }
     for (const [name, o] of Object.entries(state.chits).filter(([k]) => /^order/.test(k))) {
       const from = (topo.shops[o.buyer] || {}).installation;
