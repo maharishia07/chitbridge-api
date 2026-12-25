@@ -63,6 +63,24 @@ const told = [];
 PC.addClashRows((kind, count, words) => told.push(words), { country: 'AU', ledger_marks: odd.filter((row) => !row.is_group).map((row) => Object.assign({ group_code: E.groupCode(groupOf('operating_expenses')) }, row)) });
 ok('and told to the accountant', told.length === 1 && /4990/.test(told[0]) && /4 digits/.test(told[0]) && /same name/.test(told[0]) && /no name/.test(told[0]), told);
 
+/* BAS W1 goes by role: a pay run 2,000.00 and a journal 100.00 on the standard ledger; 1,000.00 on the own 6015 changes nothing */
+const tag = pack.returns.payg.tag;
+const onStandard = [{ role: 'wages', for: tag, dr_minor: 200000, cr_minor: 0 }, { role: 'wages', for: tag, dr_minor: 10000, cr_minor: 0 }];
+const w1 = (rows) => (GR.returnFor(one.pack, '2026-Q2', rows).boxes.find((box) => box.code === 'W1') || {}).amount_minor;
+ok('W1 is 2,100.00, with or without 1,000.00 on the own ledger', w1(onStandard) === 210000 && w1(onStandard.concat({ role: null, dr_minor: 100000, cr_minor: 0 })) === 210000, [w1(onStandard)]);
+
+/* a move-in file's "Wages" finds the shop's own 6015 by name, the same ledger each run */
+const Names = lib('move-in-names');
+const mine = { account_id: 'a', code: '6015', name: 'Wages', role: null }, standard = { account_id: 'b', code: '6016', name: 'Wages (standard)', role: 'wages' };
+const index = { bySource: new Map(), byName: new Map([['wages', mine], ['wages (standard)', standard]]), byRole: new Map([['wages', standard]]) };
+ok('move-in "Wages" lands on the own ledger, once, both runs', Names.ledgerOfAccount(index, '', 'Wages') === mine && Names.ledgerOfAccount(index, '', 'Wages') === mine, Names.ledgerOfAccount(index, '', 'Wages'));
+ok('move-in "Wages and salaries" (no ledger of that name) finds the standard one by role', Names.ledgerOfAccount(index, '', 'Wages and salaries') === standard, Names.ledgerOfAccount(index, '', 'Wages and salaries'));
+
+/* a ledger whose group the pack does not have is left out of the statements, never added into another group, and it is told */
+const lost = [];
+PC.addClashRows((kind, count, words) => lost.push(words), { country: 'AU', ledger_marks: [own('7999', 'No class', { group_code: '9999' })] });
+ok('a ledger under no known group is told, not added up elsewhere', lost.length === 1 && /7999/.test(lost[0]) && /no group/.test(lost[0]) && ledger(E.packWith(pack, chartOf([Object.assign(own('7999', 'No class'), { account_id: 'z', parent_id: 'nowhere', is_group: false })])), '7999') === null, lost);
+
 /* a closed quarter: read with the old pack against today's chart, the same to the cent */
 const old = REG.packFor('AU', '1.0.17');
 const then = chartOf([inGroup('operating_expenses', '6015', 'Wages')]);
@@ -97,6 +115,6 @@ ok('no free number: that one ledger is left out and named; the rest stands', stu
 ok('an entry that needs it is refused in words', spend(stuck.pack, 10).ok === false, spend(stuck.pack, 10));
 ok('a shop with no clash reads the pack itself', PC.apply(pack, []).pack === pack && PC.apply(pack, [own('6999', 'Other')]).pack === pack, 'changed');
 
-const EXPECTED = 24;
+const EXPECTED = 28;
 console.log(ran + ' checks, ' + failed + ' failed');
 process.exit(failed || ran !== EXPECTED ? 1 : 0);
