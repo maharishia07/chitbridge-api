@@ -2,7 +2,7 @@
 /**
  * nw-l-02-tax-ledger-journal.test.cjs - NW-L-02 (the owner, 5 Dec 2026): a free journal to a GST/VAT ledger is refused in a shop that said it is NOT registered.
  * Hand figures (AUD): Dr Purchases 100.00, Dr GST paid 10.00, Cr Cash 110.00 in an unregistered shop -> refused TAX_LEDGER_UNREGISTERED, nothing posted.
- *   The same journal with registration 'unknown' (ACC-198: unknown stays unknown) or 'regular' -> passes. A line with 0.00 on the tax ledger is not judged.
+ *   The same journal with registration 'regular' -> passes; 'unknown' -> the registration question (FIN-208). A line with 0.00 on the tax ledger is not judged.
  *   The tax ledger is found by role, by the shop's chart code and by its name, in any case or padding. A journal that names no tax ledger passes whatever the registration.
  * Mutation: remove the call in lib/books-manual.js BUILD.journal or routes/books.js POST /entries and the static pins below go red.
  */
@@ -34,9 +34,11 @@ const S_AU = { enabled: true, walkin_grain: 'bill', country: 'AU', functional_cu
   const journal = (taxAccount, tax) => [{ account: '5000', dr: 100, cr: 0 }, { account: taxAccount, dr: tax, cr: 0 }, { account: '1000', dr: 0, cr: 100 + tax }];
 
   const refused = await run('unregistered', journal('2310', 10));
-  ok('unregistered shop, Dr GST paid 10.00 by code: refused with the one code and a sentence', refused && refused.code === 'TAX_LEDGER_UNREGISTERED' && refused.refused === true && /not said it is registered for tax/.test(refused.message), refused && refused.message);
+  ok('unregistered shop, Dr GST paid 10.00 by code: refused with the one code and a sentence', refused && refused.code === 'TAX_LEDGER_UNREGISTERED' && refused.refused === true && /^This shop is not registered for tax/.test(refused.message), refused && refused.message);
   for (const spelled of [taxRole, '  2310 ', 'GST PAID', taxRole.toUpperCase()]) ok('the same ledger spelled "' + spelled + '" is refused too', !!(await run('unregistered', journal(spelled, 10))));
-  eq('registration unknown: not refused (unknown stays unknown)', await run('unknown', journal('2310', 10)), null);
+  const asked = await run('unknown', journal('2310', 10));
+  ok('registration unknown: the registration question, never "not registered" (FIN-208: nothing posts until the shop says)', asked && asked.code === 'TAX_REGISTRATION_UNKNOWN' && /Nothing was posted/.test(asked.message), asked && asked.message);
+  eq('registration unknown, no tax ledger named: passes', await run('unknown', [{ account: '5000', dr: 100, cr: 0 }, { account: '1000', dr: 0, cr: 100 }]), null);
   eq('registration regular: not refused', await run('regular', journal('2310', 10)), null);
   eq('registration composition: not refused here (its own rule is elsewhere)', await run('composition', journal('2310', 10)), null);
   eq('a 0.00 line on the tax ledger is not judged', await run('unregistered', journal('2310', 0)), null);
