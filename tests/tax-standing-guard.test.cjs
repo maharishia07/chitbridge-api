@@ -23,7 +23,7 @@ const VENDORED = ['lib/posting.js', 'lib/reg-in.js', 'lib/tax.js', 'lib/tax-engi
 const OWNERS = ['lib/tax-facts.js', 'lib/country-setup.js'];
 const COMPARE = /(===|!==)\s*'(regular|composition|unregistered)'|input_credit\s*(===|!==)|answer\s*(===|!==)\s*'unknown'/;
 const MAY_ONLY_SHRINK = {
-  'lib/books-bank-return.js': 1, 'lib/books-bank-sale.js': 2, 'lib/books-bank-tax.js': 2, 'lib/books-hooks.js': 1, 'lib/books-manual-bill-tax.js': 1,
+  'lib/books-bank-sale.js': 2, 'lib/books-bank-tax.js': 2, 'lib/books-hooks.js': 1, 'lib/books-manual-bill-tax.js': 1,
   'lib/books-manual-tax-ledger.js': 1, 'lib/books-manual.js': 1, 'lib/books-period.js': 1, 'lib/books-start.js': 1, 'lib/books-todo-return-owed.js': 1,
   'lib/chits-parts.js': 1, 'lib/chits-send-bill.js': 1, 'lib/country-setup-merge.js': 1, 'lib/default-tax-rate.js': 2, 'lib/gstr-refusal.js': 1,
   'lib/return-overdue.js': 1, 'lib/services.js': 1, 'lib/tax-lines.js': 4, 'lib/tax-shelf.js': 1
