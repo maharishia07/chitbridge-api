@@ -136,6 +136,13 @@ t('a file that names no start date: compared as before, with the line saying it 
   assert.ok(/names no start date: it is read as ours \(2026-10-01 to 2026-10-31\)/.test(r.note), r.note);
 });
 
+t('RAIL-254: a REJECTED bill our books still count is ours to reverse too, said as rejected; a reversed one is not', () => {
+  const sales = line(wrongRun({ src_status: 'rejected' }), 'Sales');
+  assert.strictEqual(sales.cause, 'ours_wrong');
+  assert.ok(/on a bill that was rejected, but the books still count it/.test(sales.why), sales.why);
+  assert.notStrictEqual(line(wrongRun({ src_status: 'rejected', reversed_by_id: 'e2' }), 'Sales').cause, 'ours_wrong');
+});
+
 console.log('\nACC-507 · a ledger name that ends in brackets, and ACC-236 · words and files');
 /* HAND: our 4000 named "Sales (standard-rated)" Cr 600.00; their line arrives split as name "Sales" + code "standard-rated", Cr 600.00 -> equal */
 const bracketChart = chart.map((item) => (item.code === '4000' ? Object.assign({}, item, { name: 'Sales (standard-rated)' }) : item));
