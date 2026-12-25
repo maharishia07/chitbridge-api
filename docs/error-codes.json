@@ -13812,6 +13812,7 @@
    "since": "2026-10-22",
    "raised_by": [
     "GET /api/books/daybook",
+    "GET /api/books/overview",
     "GET /api/books/todo",
     "GET /api/integrations/catalogue",
     "GET /api/integrations/download/:id",
@@ -15981,6 +15982,22 @@
    ],
    "mark": "defence",
    "mark_test": "tests/error-defence-proofs4-1218.test.cjs"
+  },
+  {
+   "code": "PAGE_OUT_OF_DATE",
+   "status": "varies",
+   "title": "This page is out of date",
+   "shopkeeper": "This page is out of date: reload to continue.",
+   "hint": "Reload this page.",
+   "fix": {
+    "action": "refresh",
+    "label": "Reload this page"
+   },
+   "owner_area": "web",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "web",
+   "mark_test": "tests/engine-sri.test.cjs"
   },
   {
    "code": "PAGE_UNKNOWN",
@@ -18404,8 +18421,10 @@
    "raised_by": [
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
+    "GET /api/books/daybook",
     "GET /api/books/overview",
     "GET /api/books/returns",
+    "GET /api/books/todo",
     "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",

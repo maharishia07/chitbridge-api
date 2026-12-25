@@ -189,9 +189,6 @@ const SAID_NO = { fy_start_month: 4, tax_registration: { registered: false }, se
     assert.strictEqual(split.assessable, 114.28);
     assert.strictEqual(Math.round((split.assessable + split.tax) * 100), 12000);
   });
-  ok('the naive figures (taxable 114.29, GST 5.71) are NOT what the engine stamps: heads 2.86 + 2.86 do not make 5.71, and the taxable is total − tax (engines v1.43)', () => {
-    assert.notStrictEqual(split.tax, 5.71); assert.notStrictEqual(split.assessable, 114.29);
-  });
 
   server.close();
   console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');

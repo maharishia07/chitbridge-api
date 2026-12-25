@@ -2,10 +2,10 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 739,
+  "routes": 740,
   "no_does": 3,
   "not_started": 0,
-  "partial": 0,
+  "partial": 1,
   "meets": 739,
   "columns": {
    "strict_input": {
@@ -13,7 +13,7 @@
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 739,
+    "applies": 740,
     "failing": 0
    },
    "foreign_id_404": {
@@ -29,7 +29,7 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 739,
+    "applies": 740,
     "failing": 0
    }
   },
@@ -43,19 +43,19 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 739,
-    "failing": 544
+    "applies": 740,
+    "failing": 545
    },
    "role_matrix": {
-    "applies": 739,
-    "failing": 674
+    "applies": 740,
+    "failing": 675
    },
    "junk_fuzz": {
-    "applies": 739,
-    "failing": 98
+    "applies": 740,
+    "failing": 99
    },
    "resource_cap": {
-    "applies": 739,
+    "applies": 740,
     "failing": 0
    },
    "audit_logged": {
@@ -67,8 +67,8 @@
     "failing": 66
    },
    "documented_example": {
-    "applies": 739,
-    "failing": 737
+    "applies": 740,
+    "failing": 738
    },
    "paged_read": {
     "applies": 83,
@@ -33334,6 +33334,133 @@
    }
   },
   {
+   "key": "GET /api/people/payroll/calendar",
+   "method": "GET",
+   "path": "/api/people/payroll/calendar",
+   "owner_area": "people",
+   "owner_agent": "cb-people",
+   "file": "routes/people.js",
+   "line": 208,
+   "hash": "cd62185d76dcc76f",
+   "does": "GET payroll/calendar in -> the first and last day (at most 13 months) -> each pay day with its period and each person's pay, the dates that follow and the missed or late days (logged by field names) -> { available, pay_days, due, flags }.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     401,
+     403,
+     409,
+     422,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": false,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    409,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "single",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": "no rows answered"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-24 · M · api #2111 stage2 new-route sign-off at cd62185d76dcc76f: route and lib diffs read; register row (CI api-register artifact, head 3dbfacf85) 13 of 13. Read only, no table written. Entity from the token, the lines read filters entity_id under readBatch, owner and manager seat gate, no-store, suite switch; from/to at most 13 months, a bad range is 422 with errors[] naming the fields; closed output schema, money integer minor units, each person's read logged. Noted, not blocking: due[].label also carries 'provisional' for super; no paging (window-bounded, like the year to date).",
+    "lifecycle": "stable"
+   },
+   "status": "partial",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 4,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "GET /api/people/payroll/ytd",
    "method": "GET",
    "path": "/api/people/payroll/ytd",
@@ -56654,7 +56781,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 940,
-   "hash": "40819151bc097440",
+   "hash": "086a045cd60d7c07",
    "does": "A party, amount and mode in -> we work out how the payment would settle the open bills, posting nothing -> a preview with the proposed split and warnings.",
    "errors": {
     "count": 2,
@@ -56760,7 +56887,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-2015-1220) 2026-12-20 PR#2015 stage2 RE-SIGN: read the diff of routes/books.js, lib/books.js proposeFor, lib/books-money-ops.js sharedCurrency, lib/dues-view.js PAYMENT_KEEP. ONE answer key added, bills_currency (text or null: the one currency the open bills carry, null for none or a mix; name snake_case; FIELDS.md row present; the web contract example holds it and equals the generator output for this route, checked on sit-in with the engines at origin/main). Review FIND fixed on the branch: the closed output shape (docs/contracts/api-output-shapes.json) did not list it, so the output allow-list would have dropped the key (enforce mode in tests and CI, production once switched); added as optional string-or-null and held by tests/pay-preview-bills-currency.test.cjs. Cost-blind copy keeps the key (a currency is not a cost). Same inputs validated, same status codes, same problem() refusals (refusalOf untouched), no new code, no behaviour change; 13 of 13 columns true on the regenerated register. PRIOR: cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (handler body rename only; the chunk differs because paymentExtras/recordPaymentIn/billMoneySteps (lifted from POST /payments) sit after it); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register. RE-SIGN 2026-12-18 PR#1951 84d123b96: hash unchanged; each evidence row of this answer may now carry evidence.doc_held (boolean, present only when true, never false: lib/books-evidence heldMark; the entry is posted from a bill the product holds, lib/chit-document, so the chip says held, not No file). Rows are open (array items, like evidence.bank_line), so no contract entry or fixture is needed and an older reader ignores the key; optional boolean in FIELDS.md (the row names daybook only; the same evidence object is served on ledger lines and party-bill rows, so the row should say Day book / ledger / bills evidence); one extra chit_header read inside the existing transaction and only when a row has a held-event entry with no file, so no new round trip; no other key, gate, status or problem() code changed; register 725 of 725 meet.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-25 · S · api #2130 re-sign at 086a045cd60d7c07 (was a85e97ddaab4a858) on 1343eb10e: diff since the last signature read; register row generated from that head has 13 of 13 columns true. The handler now passes sheet: true to the warning rule, a literal set by routes/books.js on preview and record, never read from the request; no input, answer key, status or code change. Only these two routes ask the held-bill questions and compare with the bills not held; books-hooks callers (a chit's Mark paid) are judged as on develop. POST /api/books/payments hash unchanged. The rule itself is cb-finance's, not signed here. ; cb-api 2026-12-25 addendum: lib diff 3ea9baa51 + 46fd60a84 read (route and hash a85e97ddaab4a858 unchanged, answer keys unchanged). While a dispute holds a bill, W1/W2 now ask for an advance or a cheque too, so the earlier remark about allocate omitted no longer applies; the record door can answer 409 ALREADY_PAID there, acknowledged by the same codes as before. That rule is cb-finance's default, the owner's ruling is asked for; it is not signed as a business rule here. ; cb-api (independent reviewer, not the builder) 2026-12-25 · S · api payhold-1224 stage2 re-sign at a85e97ddaab4a858 (was 40819151bc097440): route and lib diffs read; register row generated from c2f1ee516 has 13 of 13 columns true. Additive key held { minor, bills, said, words } | null (money in integer minor units, payments out only), listed in the closed output shape; no status, code or input change. A cost-blind reader gets held: null and no warning words (lib/dues-view keeps only listed keys), so no amount leaks. All bills held: a 200 preview with warning nothing_owed; the record door refuses the unacknowledged amount 409 ALREADY_PAID in problem shape, as before. Noted, not blocking: that code's register sentence speaks only of a payment already recorded; with allocate omitted and every bill held no question is asked, per the W1 rule. ; cb-api (independent reviewer, not the builder; lane api-sign-2015-1220) 2026-12-20 PR#2015 stage2 RE-SIGN: read the diff of routes/books.js, lib/books.js proposeFor, lib/books-money-ops.js sharedCurrency, lib/dues-view.js PAYMENT_KEEP. ONE answer key added, bills_currency (text or null: the one currency the open bills carry, null for none or a mix; name snake_case; FIELDS.md row present; the web contract example holds it and equals the generator output for this route, checked on sit-in with the engines at origin/main). Review FIND fixed on the branch: the closed output shape (docs/contracts/api-output-shapes.json) did not list it, so the output allow-list would have dropped the key (enforce mode in tests and CI, production once switched); added as optional string-or-null and held by tests/pay-preview-bills-currency.test.cjs. Cost-blind copy keeps the key (a currency is not a cost). Same inputs validated, same status codes, same problem() refusals (refusalOf untouched), no new code, no behaviour change; 13 of 13 columns true on the regenerated register. PRIOR: cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (handler body rename only; the chunk differs because paymentExtras/recordPaymentIn/billMoneySteps (lifted from POST /payments) sit after it); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register. RE-SIGN 2026-12-18 PR#1951 84d123b96: hash unchanged; each evidence row of this answer may now carry evidence.doc_held (boolean, present only when true, never false: lib/books-evidence heldMark; the entry is posted from a bill the product holds, lib/chit-document, so the chip says held, not No file). Rows are open (array items, like evidence.bank_line), so no contract entry or fixture is needed and an older reader ignores the key; optional boolean in FIELDS.md (the row names daybook only; the same evidence object is served on ledger lines and party-bill rows, so the row should say Day book / ledger / bills evidence); one extra chit_header read inside the existing transaction and only when a row has a held-event entry with no file, so no new round trip; no other key, gate, status or problem() code changed; register 725 of 725 meet.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
