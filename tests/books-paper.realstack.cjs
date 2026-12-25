@@ -37,7 +37,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const schema = require(path.join(API, 'lib', 'schema'));
-const EXPECTED = 17;
+const EXPECTED = 18;
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + JSON.stringify(info).slice(0, 700) : '')); } };
 const RUN = 'bp' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -69,6 +69,7 @@ async function main() {
   const app = express();
   app.use(express.json({ limit: '2mb' }));
   app.use('/api/books', require(path.join(API, 'routes', 'books-paper.js')));
+  app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js')));
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
@@ -134,6 +135,12 @@ async function main() {
     realQuery.store = store;
     schema.hasTable = real;
     ok('when the paper cannot be written, nothing is posted', broken.status >= 400 && (await countOf(M, 'journal_entry')) === rows, [broken.status, broken.body]);
+
+    const had = await countOf(M, 'books_document');
+    const events = [invoice(RUN + '-b1', [line('Tea', 1, 10)]), invoice(RUN + '-b2', many(501)), invoice(RUN + '-b3', [line('Tea', 1, 10)])];
+    const batch = await call(ownerOf(M), 'POST', '/api/books/events/batch', { events });
+    const rowsBack = batch.body.results || [];
+    ok('a batch: the line whose paper cannot be kept is refused by its index, the others post with their papers', batch.body.posted === 2 && batch.body.failed === 1 && rowsBack[1] && rowsBack[1].ok === false && (await countOf(M, 'books_document')) === had + 2, batch.body);
 
     const reversal = await call(ownerOf(M), 'POST', '/api/books/entries/' + first.body.entry_id + '/reverse', { reason: 'test' });
     const gone = (await paperOf(first.body.entry_id)).body;
