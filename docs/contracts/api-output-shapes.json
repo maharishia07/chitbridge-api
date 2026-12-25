@@ -6426,6 +6426,12 @@
           "staggers": {
             "type": "object"
           },
+          "stage": {
+            "type": "object"
+          },
+          "closed_state": {
+            "type": "object"
+          },
           "period_choices": {
             "type": "array"
           },

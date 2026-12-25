@@ -327,6 +327,10 @@
      "due": "2026-10-28",
      "ended": true
     },
+    "stage": {
+     "code": "prepared",
+     "words": "Prepared, not lodged"
+    },
     "boxes": [
      {
       "code": "G1",
