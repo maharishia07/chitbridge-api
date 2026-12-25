@@ -46,7 +46,7 @@ const day = (back) => shopDayAt(-back, 'Australia/Sydney');
     const times = [];
     let answer;
     for (let n = 0; n < 5; n++) { const from = Date.now(); answer = await j(url, { token: shop.token }); times.push(Date.now() - from); }
-    console.log('TIME ' + url + ' median ' + times.sort((a, b) => a - b)[2] + ' ms, status ' + answer.s);
+    console.log('TIME ' + url + ' median ' + times.sort((a, b) => a - b)[2] + ' ms, status ' + answer.status);
     return answer;
   };
   const base = '/api/books/dues?side=customer&finance=1';
@@ -66,7 +66,7 @@ const day = (back) => shopDayAt(-back, 'Australia/Sydney');
   });
   await kase('LF-3', '?late= without the finance view is refused', async () => {
     const got = await j('/api/books/dues?late=any', { token: shop.token });
-    expect(got.s === 400, 'status ' + got.s);
+    expect(got.status === 400, 'status ' + got.status);
   });
   await kase('LF-4', 'the risk answer: the same figures as groups; 251 late', async () => {
     const got = (await timed('/api/books/risk')).b;
