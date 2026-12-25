@@ -1,7 +1,8 @@
 'use strict';
 /**
  * books-risk.test.cjs - REQ-RISK-COMPLIANCE step 1: GET /api/books/risk gathers existing reads, decides a state per CHECK, never reads a failed or unrun check
- * as "nothing late", carries a stable key per item, and answers the owner only. Pure: the reads are stubs; no server, no database.
+ * as "nothing late", carries a stable key per item, and answers the owner and the in-house accountant only. Pure: the reads are stubs; no server, no database.
+ * // @guard
  */
 const assert = require('assert');
 const path = require('path');
@@ -28,9 +29,9 @@ const credit = async (rows) => kind(await view({ dues: async () => ({ rows, noTa
 const boom = async () => { throw new Error('read failed'); };
 
 (async () => {
-  await ok('late counts people and duties: A (three bills) 1, B 1, supplier C 1, BAS 1, privacy 1 = 5', async () => {
+  await ok('the summary carries the next date and the shortfall, and no count added up across lists', async () => {
     const out = await view();
-    assert.strictEqual(out.summary.late, 5);
+    assert.strictEqual(out.summary.late, undefined);
     assert.deepStrictEqual(out.summary.short, { minor: 170000, date: '2027-01-02', window_days: 30 });
     assert.strictEqual(out.summary.next_date, '2027-02-28');
     assert.strictEqual(out.summary.complete, true);
@@ -42,10 +43,10 @@ const boom = async () => { throw new Error('read failed'); };
     assert.strictEqual(kind(out, 'market').state, 'not_looked');
     assert.deepStrictEqual(kind(out, 'operations').checks.map((one) => one.key), ['cash_below_zero', 'bank_unexplained']);
   });
-  await ok('a failed read is failed, and the summary says no late number', async () => {
+  await ok('a failed read is failed, and the summary says no next date', async () => {
     const out = await view({ returns: boom });
     assert.strictEqual(kind(out, 'compliance').state, 'failed');
-    assert.strictEqual(out.summary.late, null);
+    assert.strictEqual(out.summary.next_date, null);
     assert.strictEqual(out.summary.complete, false);
   });
   await ok('a failed cash read is failed, not "never short"', async () => {
@@ -125,12 +126,12 @@ const boom = async () => { throw new Error('read failed'); };
     assert.strictEqual(RiskView.mayRead({ acting_for_grant: {} }), false, 'an outside firm');
   });
   await ok('GUARD: the risk files gather only: no money or day arithmetic, no database call of their own', () => {
-    const banned = [/\.query\(/, /sumMinor|books-money-ops|\bMath\./, /getTime\(|86400|\bnew Date\(/, /_(minor|late)\b\s*[+\-*/]=?[^/*]/, /[+\-*/]\s*\w+(\.\w+)*_minor\b/];
+    const banned = [/\.query\(/, /sumMinor|addMinor|diffMinor|\.reduce\(|\bMath\./, /getTime\(|86400|\bnew Date\(/, /_(minor|late)\b\s*[+\-*/]=?[^/*]/, /[+\-*/]\s*\w+(\.\w+)*_minor\b/];
     for (const file of ['../lib/risk-view.js', '../lib/books-risk-route.js']) {
       const code = require('fs').readFileSync(require('path').join(__dirname, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       for (const rule of banned) assert.ok(!rule.test(code), file + ' does its own work: ' + rule + ' at ' + (code.split('\n').find((line) => rule.test(line)) || '').trim());
     }
   });
   console.log('books-risk: ' + passed + ' passed, ' + failed + ' failed');
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
 })();

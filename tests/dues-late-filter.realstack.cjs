@@ -68,13 +68,13 @@ const day = (back) => shopDayAt(-back, 'Australia/Sydney');
     const got = await j('/api/books/dues?late=any', { token: shop.token });
     expect(got.status === 400, 'status ' + got.status);
   });
-  await kase('LF-4', 'the risk answer: the same figures as groups; 251 late', async () => {
+  await kase('LF-4', 'the risk answer: the same figures as groups', async () => {
     const got = (await timed('/api/books/risk')).b;
     const credit = got.kinds.find((one) => one.key === 'credit');
     const groups = credit.groups.filter((one) => ['over_60', '31_60', 'up_to_30'].includes(one.rule)).map((one) => [one.rule, one.count, one.amount_minor]);
     expect(credit.amount_minor === 265000, 'credit ' + credit.amount_minor);
     expect(JSON.stringify(groups) === JSON.stringify([['over_60', 1, 15000], ['31_60', 250, 250000]]), JSON.stringify(groups));
-    expect(got.summary.late === 251, 'late ' + got.summary.late + ', checks ' + JSON.stringify(got.kinds.map((one) => one.checks)));
+    expect(got.summary.complete === true, 'checks ' + JSON.stringify(got.kinds.map((one) => one.checks)));
   });
   await kase('LF-5', 'every late figure of the risk answer is the Dues list\'s own for the same filter', async () => {
     const credit = (await j('/api/books/risk', { token: shop.token })).b.kinds.find((one) => one.key === 'credit');
