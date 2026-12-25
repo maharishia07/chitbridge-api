@@ -79,15 +79,15 @@ const ownerOf = async (answers) => {
     const shaped = (refs) => practice.shape(Object.assign(firmRow(answers), { close_refs: refs }), GRANT, null, today, null).bas.overdue;
     assert.strictEqual(shaped(['gstclose:BAS:' + july]).n, 4);
     assert.strictEqual(shaped(['gstclose:GSTR3B:' + july]).n, 5);
-    assert.strictEqual(BS.returnFactsOf({ setting: null }), null);
-    assert.strictEqual(BS.returnFactsOf(null), null);
+    assert.strictEqual(practice.returnFactsOf({ setting: null }), null);
+    assert.strictEqual(practice.returnFactsOf(null), null);
   });
   await ok('NZ and AE: the firm\'s next date is the pack\'s period table with the held answer, never the answer for no period', async () => {
     const R = lib('return-overdue.js');
     for (const [country, period] of [['NZ', '2-monthly-A'], ['NZ', '6-monthly'], ['AE', 'quarterly-B']]) {
       const setting = { country, fy_start_month: 4, enabled: true };
       const pack = B.packOf(setting);
-      const facts = BS.returnFactsOf({ setting, identity: { country }, gov: { tax_registration: { registered: true, asked: { period } } }, books_start: null, close_refs: [] });
+      const facts = practice.returnFactsOf({ setting, identity: { country }, gov: { tax_registration: { registered: true, asked: { period } } }, books_start: null, close_refs: [] });
       const bas = practice.basOf(setting, today, [], facts);
       const own = R.nextOpen(pack, today, facts.held, () => false, facts.start).next;
       assert.strictEqual(bas.due_date, own.due_date, country + ' ' + period);

@@ -51,10 +51,9 @@ const GRANT = { grantor_name: 'Client', preset: 'accountant', grant_id: 'g1', gr
     const monthly = await shop('m', { registered: true, asked: { period: 'monthly' } });
     const open = await basOf(monthly);
     assert.strictEqual(open.overdue.n, 5, JSON.stringify(open));
-    const BooksStart = require('../lib/books-start');
     const pack = require('../lib/books').packOf({ country: 'AU' });
-    const [july, august] = require('../lib/return-overdue').returnsOwed(pack, TODAY, { rows: [{ fiscal_year: '2026-27', period: 1, end_date: '2026-07-31', status: 'open' }], start: '2026-07-01', held: { frequency: 'monthly' } }).overdue.map((item) => item.period);
-    assert.ok(BooksStart.returnFactsOf && july && august, 'the two period codes: ' + july + ' ' + august);
+    const [july, august] = require('../lib/return-overdue').returnsOwed(pack, TODAY, { rows: ['07-31', '08-31', '09-30', '10-31', '11-30', '12-31'].map((end, at) => ({ fiscal_year: '2026-27', period: at + 1, end_date: '2026-' + end, status: 'open' })), start: '2026-07-01', held: { frequency: 'monthly' } }).overdue.map((item) => item.period);
+    assert.ok(july && august, 'the two period codes: ' + july + ' ' + august);
     await entry(monthly, 'manual', 'gstclose:BAS:' + july);
     await client.query("INSERT INTO books_change_log (entity_id, table_name, row_id, field) VALUES ($1, 'tax_close', $2, 'closed_nil')", [monthly, 'gstclose:BAS:' + august]);
     const closed = await basOf(monthly);
