@@ -18,9 +18,9 @@ of file each thing is; this says what already does the job.
 | 188 | `money` | `bill-privacy.js` | the api's line money: |
 | 183 | `list` | `cap-flag.js` |  |
 | 179 | `withEntity` | `books-hooks.js` |  |
-| 170 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 171 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 169 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
-| 168 | `entry` | `books-store.js` |  |
+| 169 | `entry` | `books-store.js` |  |
 | 162 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 155 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 151 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
@@ -100,7 +100,7 @@ of file each thing is; this says what already does the job.
 | 61 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 61 | `sentence` | `one-person.js` |  |
 | 61 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
-| 59 | `names` | `shortcuts.js` |  |
+| 60 | `names` | `shortcuts.js` |  |
 | 59 | `status` | `books-backfill.js` | read: |
 | 59 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 59 | `hold` | `orders.js` |  |
@@ -166,10 +166,10 @@ of file each thing is; this says what already does the job.
 | 42 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 42 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 42 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
+| 42 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 41 | `tabs` | `books-actions-view.js` |  |
 | 41 | `inline` | `ui.js` | LEVEL 2: |
 | 41 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
-| 41 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 40 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 40 | `currency` | `cap-pay-details.js` | the shops currency (the pack of the country); empty when it cannot be told yet |
 | 40 | `frame` | `cap-settings.js` |  |
@@ -178,12 +178,12 @@ of file each thing is; this says what already does the job.
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 40 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 40 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
+| 40 | `chart` | `fx-rates.js` |  |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `value` | `books-doc.js` |  |
 | 39 | `table` | `state-pick.js` | the one state table, {} while the page has not loaded it |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
-| 39 | `chart` | `fx-rates.js` |  |
 | 39 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 38 | `pick` | `assign-bar.js` | open the person popover (ui.dialog, the library popup) → done({ id·null, note }) on a press; nothing when it i |
 | 38 | `chip` | `screen-id.js` | var S = { app: |
