@@ -75,6 +75,35 @@ const refused = (status, code) => ({ accepted: false, status, why: 'refused', fa
     const drop = writes.find((w) => /event->>\$4 = \$5/.test(w.sql));
     assert.ok(drop && drop.p[2].join() === 'attachment' && drop.p[3] === 'message_id' && drop.p[4] === MSG, JSON.stringify(writes.map((w) => w.sql)));
   });
+  const { hasFileName } = require(root('lib/crossing-rules'));
+  const answers = require(root('lib/ctp-answers'));
+  const unit = (name, check) => {
+    try {
+      check();
+      pass++;
+      console.log('   ok   ' + name);
+    } catch (e) {
+      fail++;
+      console.log('   FAIL ' + name + '\n          ' + e.message);
+    }
+  };
+  unit('a file name that is blank or not text is refused; a named file is taken', () => {
+    for (const bad of ['', '   ', null, undefined, 7, {}]) assert.strictEqual(hasFileName(bad), false, JSON.stringify(bad));
+    assert.strictEqual(hasFileName('bill.pdf'), true);
+  });
+  unit('the far body is read as short texts, and anything else is refused as null', () => {
+    assert.deepStrictEqual(answers.readFar(null), { far_answer: null, far_why: null, far_code: null });
+    assert.deepStrictEqual(answers.readFar({ answer: 1, why: {}, code: [] }), { far_answer: null, far_why: null, far_code: null });
+    assert.strictEqual(answers.readFar({ why: 'x'.repeat(999) }).far_why.length, 300);
+  });
+  unit('a far side that is down is never taken: the row stays pending, and is closed only after the last try', () => {
+    const down = { accepted: false, status: null, why: 'could not reach' };
+    assert.strictEqual(answers.stateAfter(down, 1, false, 40), 'pending');
+    assert.strictEqual(answers.stateAfter(down, 40, false, 40), 'failed');
+  });
+  unit('a 503 that carries a final code is not refused for good: the store failed, not the event', () => {
+    assert.strictEqual(answers.refusedForGood({ kind: 'message' }, { accepted: false, status: 503, far_code: 'CTP_EVENT_CHANGE_NOT_APPLIED' }), false);
+  });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();

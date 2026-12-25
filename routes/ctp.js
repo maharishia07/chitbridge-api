@@ -111,8 +111,8 @@ async function manifestRead() {
   try {
     /* ⚠️ only `live` by default. Publishing every sandbox code would tell the world what we are testing and
        invite a stranger to guess a pairing. */
-    const p = await query(`SELECT code FROM ops.population WHERE is_live`);
-    pops = p.rows.map((x) => x.code);
+    const livePopulations = await query(`SELECT code FROM ops.population WHERE is_live`);
+    pops = livePopulations.rows.map((x) => x.code);
   } catch (e) {
     log.fellBack('ctp manifest: the read failed — answered with none', e);
     pops = [];

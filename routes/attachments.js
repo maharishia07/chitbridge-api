@@ -145,9 +145,9 @@ router.get('/:id', auth, ...contract.checked('GET /:id'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
     // PER-ENTITY: getBlob is entity-scoped (RLS) — it returns ONLY the caller's own copy, else nothing. No shared read.
-    const a = await storage.getBlob(req.params.id, entity_id);
-    if (!a) return problem(req, res, { status: 404, ...words.notHeld() });
-    sendBlob(res, a); /* S2: lib/attachment-send, the one writer of a stored file's headers */
+    const blob = await storage.getBlob(req.params.id, entity_id);
+    if (!blob) return problem(req, res, { status: 404, ...words.notHeld() });
+    sendBlob(res, blob); /* S2: lib/attachment-send, the one writer of a stored file's headers */
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Fetch failed')); /* the cause is logged with the request id; the caller gets the one generic sentence */
   }
