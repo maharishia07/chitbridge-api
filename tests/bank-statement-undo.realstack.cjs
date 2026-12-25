@@ -60,10 +60,18 @@ async function adminRun(sqls) {
   try { for (const sql of sqls) await client.query(sql); } finally { await client.end(); }
 }
 async function setSchema() {
-  /* b942 rewrites the event check without 'counted', so it is only safe to run again when b963 follows it */
-  const chain = ['b942_bank_statement_undo.sql', 'b963_bank_statement_open_lines.sql'].map((name) => fs.readFileSync(path.join(API, 'migrations', name), 'utf8'));
-  if (MODE === 'after') return adminRun(chain);
-  await adminRun([...chain, 'ALTER TABLE journal_entry DROP COLUMN IF EXISTS file_id']); /* the chain first (the column must be droppable), then removed: the world before b942 */
+  const drop = 'ALTER TABLE journal_entry DROP COLUMN IF EXISTS file_id';
+  if (MODE === 'before') return adminRun([drop]); /* the world before b942, as the door sees it: no column */
+  /* b942 rewrites the event check WITHOUT 'counted': run on a database that already holds counted rows it is refused. So it runs only where its column is missing (dropped by the -before twin, or never applied); b963 is safe to repeat */
+  const { Client } = require('pg');
+  const client = new Client({ connectionString: ADMIN });
+  await client.connect();
+  const sql = (name) => fs.readFileSync(path.join(API, 'migrations', name), 'utf8');
+  try {
+    const has = await client.query("SELECT 1 FROM information_schema.columns WHERE table_name = 'journal_entry' AND column_name = 'file_id'");
+    if (!has.rows.length) await client.query(sql('b942_bank_statement_undo.sql').replace("'downloaded', 'undone')", "'downloaded', 'undone', 'counted')"));
+    await client.query(sql('b963_bank_statement_open_lines.sql'));
+  } finally { await client.end(); }
 }
 async function business(tag) {
   const bridgeId = 'CB' + RUN + tag;
