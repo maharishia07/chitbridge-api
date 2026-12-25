@@ -5,7 +5,7 @@
  */
 module.exports = ({ crypto, state, save, check, note, answer, topo, shop, text, tag, connect, sleep, order, chitPath, arrives }) => ({
   /** a change refused for good with one behind it, made by two ordinary calls at once: the seller prices again while the buyer accepts the round before */
-  async crossed([buyerKey = 'chennai', sellerKey = 'sydney', tries = '6']) {
+  async crossed([buyerKey = 'chennai', sellerKey = 'sydney', tries = '20']) {
     const seller = await shop(sellerKey);
     const buyer = await shop(buyerKey);
     let hit = 0;
@@ -34,7 +34,7 @@ module.exports = ({ crypto, state, save, check, note, answer, topo, shop, text, 
         save();
       }
     }
-    note('Q.hit', 'the try on which the two calls crossed (0 = never, so the case did not run)', hit);
+    note('Q.hit', hit ? 'hit on try ' + hit + ' of ' + tries : 'not hit in ' + tries + ', so the case did not run', hit);
   },
 
   /** F5, with everything up: one sender adds two receivers on two other installations */
