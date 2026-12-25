@@ -8525,14 +8525,14 @@ function laterRateWords(item){
 /** CAT-363: said when the page has its products, before any sale: which of them cannot be sold today */
 function sayLaterRates(){
   var stopped = ((S && S.items) || []).map(laterRateWords).filter(Boolean);
-  if (stopped.length) toast(stopped.length === 1 ? stopped[0] : stopped.length + ' items cannot be sold today. ' + stopped[0]);
+  if (stopped.length) say(stopped.length === 1 ? stopped[0] : stopped.length + ' items cannot be sold today. ' + stopped[0], 'Tax rate missing');
 }
 function offersFor(i){
   if (!S || !window.CBOffers) return [];
   /* ⚠️ THE CACHE ALSO TURNS OVER WHEN AN OFFER'S WINDOW OPENS OR CLOSES. A network offer released for midnight is priced by
      the engine from midnight — but a shelf chip cached at 23:50 would have gone on saying there was none until the next read. */
-  var stamp = (S.version || S.at) + '|' + offerEpoch();
-  if (OFFER_STAMP !== stamp) { OFFER_STAMP = stamp; (S.items || []).forEach(function(x){ x._off = null; x._rate = undefined; }); }
+  var stamp = (S.version || S.at) + '|' + offerEpoch() + '|' + shopDayOf();
+  if (OFFER_STAMP !== stamp) { OFFER_STAMP = stamp; (S.items || []).forEach(function(x){ x._off = null; x._rate = undefined; }); rollRates(); setTimeout(sayLaterRates, 0); }
   if (i._off) return i._off;
   /* ⚠️ THE SAME DESCRIPTION THE BILL USES (lineOf). Built separately, these two drifted — the row promised an offer the cart
      could not apply, because only one of them carried the category. */
@@ -17543,7 +17543,7 @@ function lineKey(item_id, mods){ return CBVariant.keyOf(item_id, mods); }
 function addItem(i, qty, mods){
   rollRates();
   var stopWords = laterRateWords(i);
-  if (stopWords) { toast(stopWords); return; }
+  if (stopWords) { say(stopWords, 'Tax rate missing'); return; }
   var n = Number(qty); if (!(n > 0)) n = 1;
   var key = lineKey(i.item_id, mods);
   /* ⚠️ MERGED ON THE KEY, not the product: two dosas ordered differently are two lines; the same key and choices twice is one line of two. */
