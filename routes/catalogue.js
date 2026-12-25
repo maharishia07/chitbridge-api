@@ -142,8 +142,7 @@ function checkOrderLines(rawItems) {
   if (!Array.isArray(rawItems) || !rawItems.length) throw _422('Order is empty');
   if (rawItems.length > 200) throw _422('Too many line items — max 200 per order'); // F6: bound the line count
   if (rawItems.some((line) => line === null || typeof line !== 'object' || Array.isArray(line))) throw _422('Each line must be an item to order');
-}
-/** a customer's order lines, priced and taxed again from the shop's own catalogue for the shop: what the customer sent as a price or a rate is not taken */
+} /** a customer's order lines, priced and taxed again from the shop's own catalogue for the shop: what the customer sent as a price or a rate is not taken */
 async function repriceAgainstCatalogue(entity_id, rawItems, oi) {
   checkOrderLines(rawItems);
   // B1 RLS: prices come from the shop's PUBLIC catalogue (public order flow) -> withEntity(null) = no tenant
