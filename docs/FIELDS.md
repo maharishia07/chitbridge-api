@@ -2205,4 +2205,4 @@ Additive: every old key and the default first page stay. One pager (lib/page-lim
 
 ## CUR-10 (2026-12-26) · no new response key
 
-`XXX` (ISO 4217 "no currency") is not a new value anywhere: the books cash figures read it as no currency, as before.
+No new key. `XXX` (ISO 4217 "no currency") is refused in words by the major/minor conversion (MONEY_CURRENCY_UNKNOWN).
