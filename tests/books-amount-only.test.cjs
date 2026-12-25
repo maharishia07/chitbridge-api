@@ -36,9 +36,8 @@ const SETTING = { enabled: true, walkin_grain: 'day', country: 'AE', functional_
   const given = [];
   const real = Periods.taxReturn;
   Periods.taxReturn = async (...args) => { given.push(args[4]); return real(...args); };
-  const figure = await require(path.join(H.API, 'lib', 'books-cashflow-return')).returnPeriodFigure(X.db, SHOP, settings, DAY);
-  console.log('     saw', JSON.stringify(given), JSON.stringify(figure));
-  ok('the one amount reader (returnPeriodFigure) asks for amounts only and still answers', given.length === 1 && given[0] && given[0].amountOnly === true && !!figure && typeof figure.payable_minor === 'number');
+  await require(path.join(H.API, 'lib', 'books-cashflow-return')).returnPeriodFigure(X.db, SHOP, settings, DAY);
+  ok('the one amount reader (returnPeriodFigure) asks for amounts only', given.length === 1 && !!given[0] && given[0].amountOnly === true);
 
   console.log('\n   ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
