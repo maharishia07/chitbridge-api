@@ -32,6 +32,15 @@ Output: a pass/fail table, a JSON file (default `%TEMP%/crossing-<run id>.json`)
 Status words: PASS · FAIL · KNOWN (all hard checks pass and a documented open finding such as W19/W24 still fails — it says so loudly when it starts to pass) · SKIP (not in this mode / needs a flag / a prerequisite did not pass).
 Browser: see web `e2e/README.md` "Crossing" (`CB_CROSSING=1 CB_API_DIR=<this checkout> npx playwright test --project=crossing [--headed]`). One Playwright invocation at a time.
 
+## The four release cases, expected by hand before the run (25 Dec 2026)
+
+| case | what is done | expected | read from |
+|---|---|---|---|
+| F4.sender | a new sender sends an older change to a new receiver that holds a later state | the receiver answers accepted, applied false, `older`, and changes nothing; the sender's queue row ends `failed` at the first try with "not applied on the other side: older than what is held there"; the chit carries `ctp_unconfirmed` failed | `trust-check`; the queue row and the mark by hand from the sender's database |
+| T.closed | the buyer accepts a quotation already replaced on the buyer's own copy | the buyer's own door answers 409 `PROPOSAL_CLOSED`; nothing is queued, the seller's copy is unchanged | `there`; the queue by hand |
+| refused for good, one behind | `crossed`: the seller quotes again while the buyer accepts the round before; a message follows | the receiver refuses 409 `CTP_EVENT_CHANGE_NOT_APPLIED`; that row ends `failed` after one try; the message arrives within 200 s; the buyer is told it failed; neither side shows the replaced round accepted. Only overlapping tries count ("met n of 20"); none met leaves the row open | `crossed`; the queue row by hand |
+| new sender, old receiver | `trust-job ... old` and the order flow | the older change is answered accepted with no `answer` word; the sender reads it as taken (row `accepted`, no mark), so note what the sender's person sees; every step of the order flow arrives | `trust-check`, `there` |
+
 ## Offline self-test
 `node tests/ctp-crossing-pack.test.cjs` (enrolled in `scripts/guards.cjs`): topology parse, every scenario bound, the staging-only guard (including a sign-in that must make NO request), the tester-code expansion checked against the api's own
 `testerCodeOk`, the Secret never printing, the read-only SQL guard, the dry-run plan reaching for nothing (fetch and spawn are tripwires), selection and prerequisites, md5/digest/minor-unit/poll helpers, pass/fail/KNOWN/exit rules, no tester code in any file.

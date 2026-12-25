@@ -81,8 +81,12 @@ module.exports = ({ crypto, state, save, check, note, answer, topo, shop, text, 
       const read = (await buyer.get(chitPath(id))).body;
       const told = read.ctp_unconfirmed || (read.chit || {}).ctp_unconfirmed || null;
       const held = { buyer: await rounds(buyer, id), seller: await rounds(seller, id) };
-      /* a try counts only when the two calls truly overlapped: each side took its own person's act, so neither had seen the other's yet */
-      const overlapped = !!(yes.ok && again.ok);
+      /* a try counts only when the two calls truly overlapped: each side took its own person's act, and on the seller's own clock the acceptance was not already in before the
+         second quotation was made (two calls that merely both succeed, one after the other, are not a meeting). An acceptance applied AFTER the new round stays counted: that is the fault looked for. */
+      const newRound = held.seller.find((r) => r.proposal_id === (again.body || {}).proposal_id);
+      const oldRound = held.seller.find((r) => r.proposal_id === first.body.proposal_id);
+      const inBefore = !!(oldRound && newRound && oldRound.status === 'accepted' && oldRound.decided_at && oldRound.decided_at <= newRound.created_at);
+      const overlapped = !!(yes.ok && again.ok && newRound && oldRound && !inBefore);
       note('Q.try' + n, overlapped ? 'the two calls overlapped' : 'no overlap: not counted', { calls: clock, again: answer(again), yes: answer(yes), told, held });
       check('Q.behind.' + n, 'a message sent right behind arrives', got, 'not there after 200 s');
       if (overlapped) {
