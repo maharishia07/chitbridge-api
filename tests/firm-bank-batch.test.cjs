@@ -34,6 +34,9 @@ test('a server run asks the same verdict with no request: a journal in the list 
   assert.strictEqual(await firmBatchOutcome(null, null, person, [line(1), journal]), 'not_listed');
   assert.strictEqual(await firmBatchOutcome(null, null, { identity: { identity_id: 'q', identity_type: 'actor', parent_entity_id: 'p', hat: 'viewer' } }, [line(1)]), 'read_only');
 });
+test('a reference that only looks like a bank line in another case is not one (the one-line-one-entry rule reads bank:)', () => {
+  assert.strictEqual(bankWriteBody(req({ events: [line(1, { client_ref: 'Bank:' + 'a'.repeat(24) + '-1' })] })), false);
+});
 test('the auditor has no batch door', () => {
   assert.ok(!listedFor('auditor', req({ events: [line(1)] })));
 });
