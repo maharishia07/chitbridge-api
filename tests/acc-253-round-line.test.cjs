@@ -45,4 +45,4 @@ for (const [name, issued, override, currency, expected] of cases) {
   if (!process.env.PIN_ONLY) ok(!('total' in line), name + ': the line carries no total of its own (' + line.total + ')');
 }
 console.log('\n  ' + n + ' checks, all green');
-process.exit(0); /* routes/chits holds timers */
+process.exitCode = 0; /* routes/chits holds timers */
