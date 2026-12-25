@@ -489,6 +489,8 @@
     'To give back': 'लौटाना है',
     'Give back {total}': '{total} लौटाएँ',
     'Nothing chosen': 'कुछ चुना नहीं गया',
+    '{tender} can take back {left}, not {total}: that is what it paid. Choose another way, or return fewer items.': '{tender} अधिकतम {left} वापस ले सकता है, {total} नहीं: इससे इतना ही भुगतान हुआ था। कोई और तरीका चुनें, या कम सामान लौटाएँ।',
+    'This counter does not hold what was paid for {name}, so it cannot be returned here.': 'इस काउंटर के पास {name} के लिए चुकाई गई रकम नहीं है, इसलिए इसे यहाँ वापस नहीं किया जा सकता।',
     'Reduce what they owe': 'उनका बकाया घटाएँ',
     'Give back {total} in {tender} against {no}?': '{no} के विरुद्ध {tender} में {total} लौटाएँ?',
     'Take {take} off what {who} owes and keep the other {kept} as credit on the account, against {no}?': '{no} के विरुद्ध {who} के बकाये में से {take} घटाएँ और बाकी {kept} खाते में क्रेडिट के रूप में रखें?',
