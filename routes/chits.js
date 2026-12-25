@@ -4824,7 +4824,7 @@ router.post('/:chit_id/deliver-lines', auth, ...checked('POST /:chit_id/deliver-
        folder's level — never replicated into, or announced to, the other shop */
     const _bill = !!(_mineCopy && billPrivacy.isBill(_mineCopy, entity_id));
     /* { billed: <bill no> }: the counter says it billed this order, and the server works out what that adds to "delivered" */
-    const rows = req.body.billed ? await require('../lib/order-billing').owedRows(entity_id, chit_id, String(req.body.billed)) : req.body.rows || req.body;
+    const rows = req.body.billed ? await require('../lib/order-billing').owedRows(entity_id, chit_id, textOf(req.body.billed, { field: 'billed' })) : req.body.rows || req.body;
     const out = await deliverline.record(entity_id, chit_id, rows, {
       actor_id: req.identity.identity_id,
       actor_name: req.identity.display_name,
