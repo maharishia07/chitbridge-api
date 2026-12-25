@@ -39,5 +39,7 @@ for (const folder of ['lib', 'routes', 'middleware']) {
     if (count) found[file] = count;
   }
 }
+const places = Object.values(found).reduce((total, count) => total + count, 0); /* each compare it holds against the helper is one check */
+assert.ok(places > 0, 'the guard looked at no place: its pattern or its folders are wrong');
 assert.deepStrictEqual(found, MAY_ONLY_SHRINK, 'compare the registration through tax-facts.taxStandingOn; if one was removed, lower its number here');
-console.log('tax-standing-guard: ok');
+console.log('tax-standing-guard: ' + places + ' checks');
