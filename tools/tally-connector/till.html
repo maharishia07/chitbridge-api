@@ -5369,6 +5369,15 @@ var AgentHost = {
  */
 /** ⭐ TILL-FIX2 (H5): the server's code for "no such bill here YET" (routes/till.js /reward · lib/reward-store) — the one 4xx tillPost queues */
 var WAITS_FOR_BILL = 'BILL_NOT_RECORDED';
+/** the whole list again when the merged count does not add up, or once when the server's rows gained a key (row_shape, CTR-291); only a FULL read says the copy is healed */
+async function wholeWhenDue(snap, have){
+  var reshaped = !!snap.row_shape && have.row_shape !== snap.row_shape;
+  if (!reshaped && (snap.total == null || snap.items.length === snap.total)) return snap;
+  var full = await fetchBy(this.api + '/api/till/snapshot', { headers: this.auth() }, SLOW).catch(function(e){ cbQuiet('refresh:reshape', e); return { ok: false }; });
+  if (full.ok) { var whole = await snapParts.call(this, await full.json()); whole.rebuilt = true; return whole; }
+  if (reshaped) snap.row_shape = have.row_shape;
+  return snap;
+}
 var CloudHost = {
   /** ⭐ idem3 (7 Nov): the points writes take ONE Idempotency-Key per attempt (routes/till.js pointsOnce). The key is a pure function of the write, so the first try, the queue's replay
    *  and a second press of the same sale all carry the SAME key and the server answers the first: a reward is keyed by its bill (the ref the server already dedupes on), a claim by its holders. */
@@ -5549,13 +5558,7 @@ var CloudHost = {
        * work out why: we take the whole shop again. It costs one big read on a day somebody made a bulk change, and it is the only
        * check that heals a cause nobody predicted.
        */
-      /* CTR-291: a server whose row gained a key (row_shape) is read whole, once; a kept row would never get it */
-      var reshaped = !!snap.row_shape && have.row_shape !== snap.row_shape, rebuilt = false;
-      if (reshaped || (snap.total != null && snap.items.length !== snap.total)) {
-        var full = await fetchBy(this.api + '/api/till/snapshot', { headers: this.auth() }, SLOW).catch(function(e){ cbQuiet('refresh:reshape', e); return { ok: false }; });
-        if (full.ok) { snap = await snapParts.call(this, await full.json()); snap.rebuilt = rebuilt = true; }
-      }
-      if (reshaped && !rebuilt) snap.row_shape = have.row_shape;   /* only a FULL read says the copy is healed */
+      snap = await wholeWhenDue.call(this, snap, have);
     }
     /* ⚠️ THE WHOLE ENTITY ID, not a fingerprint. It never crosses the wire — it is written as the rows are stored — so there is
        nothing to save by shortening the one value the audit is about, and a prefix can collide. */
@@ -19048,6 +19051,7 @@ function noZeroReasonWords(names){
   return 'Say why ' + names.join(', ') + ' is ' + schemeWord() + ' 0% (' + reasons + ')' + (zeroReasonMay().ok ? ' — pick the reason' : '');
 }
 /** who may say why: rateMay, with the sentence a cashier reads (the bill waits, nothing is lost) */
+function zeroStopWords(names){ var may = zeroReasonMay(); return noZeroReasonWords(names) + (may.ok ? '' : ' — ' + may.why); }   /* what Bill says while a reason is missing */
 function zeroReasonMay(){ var may = rateMay(); return may.ok ? may : { ok: false, why: 'Ask the owner to set why this is 0%' }; }
 /** the warning rows above the total: day not open, lines with no tax answer or no zero reason, state clash, address, buyer, and the money stop */
 function billWarnHTML(m){
@@ -22623,7 +22627,7 @@ async function finish(){
   var moneyOver = await moneyStopAsk(m.stop); if (moneyOver === false) return { ok: false };   /* ACC-206 H: a bill the engine says does not add up stops unless the owner lets it through */
   var notInvoice = notInvoiceWhy(m);
   var noTax = typeof unratedNames === 'function' ? unratedNames() : []; if (noTax.length) { var noTaxSay = noTaxAnswerWords(noTax); say(noTaxSay); saleStopNote(noTaxSay); return { ok: false }; }   /* 1129: never a 0-tax line */
-  var noWhy = typeof zeroNoReasonNames === 'function' ? zeroNoReasonNames() : []; if (noWhy.length) { var noWhySay = noZeroReasonWords(noWhy) + (zeroReasonMay().ok ? '' : ' — ' + zeroReasonMay().why); say(noWhySay); saleStopNote(noWhySay); return { ok: false }; }   /* 1129 ZERO-REASON: the api refuses a 0% line with no reason, so the till asks before tender */
+  var noWhy = typeof zeroNoReasonNames === 'function' ? zeroNoReasonNames() : []; if (noWhy.length) { var noWhySay = zeroStopWords(noWhy); say(noWhySay); saleStopNote(noWhySay); return { ok: false }; }   /* 1129 ZERO-REASON: the api refuses a 0% line with no reason, so the till asks before tender */
   var tendered = Number(document.getElementById('tendered').value) || 0;
   /* parts if any were taken; otherwise the one mode and what was handed over — the ordinary case stays one keystroke */
   /* ⭐ BOOKS v2 — a known customer rides the bill BY ID; On credit is what is left after any parts already taken */
@@ -24863,12 +24867,11 @@ async function checkAbsorbed(force){
        sale, and never re-sent (client_ref would answer with the other counter's chit): it is marked, and the
        close says so, for a person to resolve */
     if (v.verdict === 'absorbed' && !isSaleRow(b)) { try { await DB.edit('bills', b.no, function(kept){ delete kept._sent; kept._absorbed = v.recorded_as || true; }); } catch (e) { cbQuiet('checkAbsorbed:2', e); } continue; }
-    try { b = (await DB.edit('bills', b.no, function(kept){ delete kept._sent; })) || b; } catch (e) { cbQuiet('checkAbsorbed:3', e); continue; }
     if (v.verdict === 'absorbed') {
       var m = await renumberBill(b, 'ChitBridge had recorded another counter\'s sale under ' + b.no);
       if (m) { renumbered.push(m); fixed++; continue; }
     }
-    try { await DB.put('queue', b); fixed++; } catch (e) { cbQuiet('checkAbsorbed:3', e); }
+    try { await DB.edit('bills', b.no, function(kept){ delete kept._sent; b = kept; }); await DB.put('queue', b); fixed++; } catch (e) { cbQuiet('checkAbsorbed:3', e); }
   }
   if (fixed) {
     try { await queueTally(); paintStatus(); } catch (e) { cbQuiet('checkAbsorbed:4', e); }
