@@ -70,4 +70,4 @@ eq('what already went back to the card counts: 40.00 is left on it', [till.retCa
 const sale = { total: 220, payments: [{ how: 'Cash', amount: 220 }] };
 eq('a sale of 220.00 fully returned leaves 0.00 in the day (200.00 given left 20.00)', [till.dayFigures([sale, Object.assign({ kind: 'credit_note' }, noteOf(onTop))]).total,
   till.dayFigures([sale, { kind: 'credit_note', total: -200, refunds: [{ how: 'Cash', amount: 200 }] }]).total], [0, 20]);
-process.exit(failures ? 1 : 0);
+process.exitCode = failures ? 1 : 0;
