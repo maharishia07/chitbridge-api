@@ -125,6 +125,7 @@
   "GET /api/network/entities/:id/connections",
   "GET /api/network/entities/:id/subtree",
   "GET /api/people/attendance/week",
+  "GET /api/people/payroll/calendar",
   "GET /api/people/payroll/ytd",
   "GET /api/privacy/me",
   "GET /api/products/:id/versions",
@@ -3078,6 +3079,19 @@
    },
    "grows": false,
    "exercised": true
+  },
+  "GET /api/people/payroll/calendar": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": false
   },
   "GET /api/people/payroll/ytd": {
    "0": {

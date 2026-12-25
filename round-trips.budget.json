@@ -6153,6 +6153,15 @@
       "basis": "measured on sit-x3 2026-12-23 (throwaway Postgres, real api, CB_TRIPS=1, X-DB-Trips) on the first post of a run in a fresh shop: the reads of the preview, the books gate and the one event writer",
       "shape": "constant in the people sent: the same people read as the preview (one trip), then one event write"
     },
+    "GET /api/people/payroll/calendar": {
+      "file": "people.js",
+      "trips": 4,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "measured on sit-au 2026-12-24 (throwaway Postgres, real api, shop trace on, X-DB-Trips, owner token), tests/payroll-ytd.realstack.cjs PC-03: cold 4, warm 4 on a shop with posted pay runs"
+    },
     "GET /api/people/payroll/ytd": {
       "file": "people.js",
       "trips": 3,
