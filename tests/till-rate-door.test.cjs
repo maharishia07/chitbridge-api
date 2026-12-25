@@ -176,7 +176,7 @@ const SAID_NO = { fy_start_month: 4, tax_registration: { registered: false }, se
   ok('a product not in the catalogue: 404 in words', () => { assert.strictEqual(gone.status, 404); assert.strictEqual(gone.body.message, 'That product is not in this shop’s catalogue.'); });
 
   /* CTR-291: a 0% reason of the country's pack, chosen on the counter, is written on the product */
-  const AU_SHOP = { gstn: '51824753556', country: 'AU', policy_flags: { gst_registration: 'regular' } };
+  const AU_SHOP = { gstn: '12345679016', country: 'AU', policy_flags: { gst_registration: 'regular' } };
   const APPLES = { name: 'Apples', price: 4, gst_rate: 0 };
   reset({ items: [APPLES], slabs: [], shop: AU_SHOP });
   const free = await q('POST', '/rate', { item_id: ITEM, kind: 'gst_free' });
