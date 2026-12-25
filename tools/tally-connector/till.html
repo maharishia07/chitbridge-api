@@ -5372,9 +5372,10 @@ var WAITS_FOR_BILL = 'BILL_NOT_RECORDED';
 /** the whole list again when the merged count does not add up, or once when the server's rows gained a key (row_shape, CTR-291); only a FULL read says the copy is healed */
 async function wholeWhenDue(snap, have){
   var reshaped = !!snap.row_shape && have.row_shape !== snap.row_shape;
-  if (!reshaped && (snap.total == null || snap.items.length === snap.total)) return snap;
-  var full = await fetchBy(this.api + '/api/till/snapshot', { headers: this.auth() }, SLOW).catch(function(e){ cbQuiet('refresh:reshape', e); return { ok: false }; });
-  if (full.ok) { var whole = await snapParts.call(this, await full.json()); whole.rebuilt = true; return whole; }
+  var wrong = snap.total != null && snap.items.length !== snap.total;   /* the merge does not add up */
+  if (!reshaped && !wrong) return snap;
+  var full = await fetchBy(this.api + '/api/till/snapshot', { headers: this.auth() }, SLOW).catch(function(e){ if (!reshaped) throw e; cbQuiet('refresh:reshape', e); return { ok: false }; });
+  if (full.ok) { snap = await snapParts.call(this, await full.json()); snap.rebuilt = true; return snap; }
   if (reshaped) snap.row_shape = have.row_shape;
   return snap;
 }

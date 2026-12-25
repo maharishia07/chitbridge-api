@@ -70,6 +70,7 @@ function counter(o) {
   const DB = {
     all: async (store) => { if (world.frozen) { const e = new Error('frozen'); e.code = 'DB_FROZEN'; throw e; } return Array.from(world.stores[store].values()).map(clone); },
     put: async (store, row) => { if (world.frozen) { const e = new Error('frozen'); e.code = 'DB_FROZEN'; throw e; } world.stores[store].set(String(row.no), clone(row)); },
+    edit: async (store, key, change) => { if (world.frozen) { const e = new Error('frozen'); e.code = 'DB_FROZEN'; throw e; } const held = world.stores[store].get(String(key)); if (!held) return null; const row = clone(held); if (change(row) === false) return null; world.stores[store].set(String(key), clone(row)); return row; },
     del: async (store, key) => { world.stores[store].delete(String(key)); }
   };
   const ctx = {

@@ -14,6 +14,7 @@ function counter(crashAfterWrites) {
   const stores = { bills: {}, queue: {} }; let writes = 0, issued = 0;
   const DB = {
     put: async (st, row) => { if (crashAfterWrites != null && writes >= crashAfterWrites) throw new Error('reload'); writes++; stores[st][row.no] = JSON.parse(JSON.stringify(row)); },
+    edit: async (st, key, change) => { const row = stores[st][key] && JSON.parse(JSON.stringify(stores[st][key])); if (!row || change(row) === false) return null; await DB.put(st, row); return row; }, /* the page's one-row read-and-write */
     del: async (st, key) => { delete stores[st][key]; },
     all: async (st) => Object.keys(stores[st]).map((k) => stores[st][k]), /* rekeyCompanions (TILL-FIX2 H5) reads the queue */
   };

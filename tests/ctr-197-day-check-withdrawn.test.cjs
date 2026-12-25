@@ -33,7 +33,8 @@ function scene(local, serverAnswer) {
   const store = local.map((b) => Object.assign({}, b));
   const ctx = {
     window: {}, shopPack: () => null, Intl, Date, Object, Array, String, Number, isNaN, Promise,
-    DB: { all: async () => store, put: async (name, row) => { const at = store.findIndex((b) => b.no === row.no); if (at >= 0) store[at] = row; } },
+    DB: { all: async () => store, put: async (name, row) => { const at = store.findIndex((b) => b.no === row.no); if (at >= 0) store[at] = row; },
+      edit: async (name, no, change) => { const row = store.find((b) => b.no === no); return !row || change(row) === false ? null : row; } },   /* the page's one-row read-and-write: change() false leaves the row */
     HOST: { history: async () => serverAnswer, cred: () => true },
     dayClose: () => { ctx.reopened = (ctx.reopened || 0) + 1; },
     tillId: () => 'C1', cbQuiet: (where, e) => { throw e; },
