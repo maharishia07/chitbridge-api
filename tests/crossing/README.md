@@ -41,6 +41,37 @@ Browser: see web `e2e/README.md` "Crossing" (`CB_CROSSING=1 CB_API_DIR=<this che
 | refused for good, one behind | `crossed`: the seller quotes again while the buyer accepts the round before; a message follows | the receiver refuses 409 `CTP_EVENT_CHANGE_NOT_APPLIED`; that row ends `failed` after one try; the message arrives within 200 s; the buyer is told it failed; neither side shows the replaced round accepted. Only overlapping tries count ("met n of 20"); none met leaves the row open | `crossed`; the queue row by hand |
 | new sender, old receiver | `trust-job ... old` and the order flow | the older change is answered accepted with no `answer` word; the sender reads it as taken (row `accepted`, no mark), so note what the sender's person sees; every step of the order flow arrives | `trust-check`, `there` |
 
+## Rows 54 to 79 of `messages.tsv`, what was expected and what was got (25 Dec 2026)
+
+| row | what comes in | expected | got |
+|---|---|---|---|
+| 54 | message with non-English letters | same bytes, once | as expected (T.msg.ab, T.msg.ba) |
+| 55 | file | listed, same bytes on the other side | as expected (T.file, T.file.bytes) |
+| 56 | buyer withdraws / asks to cancel | reaches the other side | as expected (T.withdraw, T.cancel) |
+| 57 | cancel confirmed | reaches the sender | as expected (cancel_confirm, both directions) |
+| 58 | dispute raised | same dispute id both sides | as expected (T.disp.raise) |
+| 59 | message inside a dispute | arrives | as expected (T.disp.msg) |
+| 60 | dispute resolved | note travels | as expected (T.disp.res) |
+| 61 | quotation | same figures both sides (10 x 12 = 120) | as expected (T.quote) |
+| 62 | counter offer, new quotation | counter carries no money; 138 both sides | as expected (T.counter, T.requote) |
+| 63 | quotation accepted | invoice identical both sides | as expected (T.accept) |
+| 64 | internal note | never leaves the seller | as expected (T.internal) |
+| 65 | price list asked from outside | no cost, no supplier note | as expected (P.wire.cost, P.wire.note) |
+| 66 | send pressed twice | one document | as expected (D.double) |
+| 67 | document dated long ago | taken, once | as expected (D2.version-1) |
+| 68 | sent to the wrong recipient | refused, nothing stored | as expected (D2.wrong-recipient) |
+| 69 | renewal, after a message was waiting | the waiting message arrives once | not run: needs certificate renewal (RAIL-243) |
+| 70 | a kind the receiver does not know | refused, not silently dropped | as expected (D2.row70.a-kind-nobody-knows) |
+| 71 | buyer cancels while the refusal is still on the way | both show refused | WRONG: both sides agree with each other, but each holds cancelled AND rejected (M.row71) |
+| 72 | a cancel crosses the acceptance | both show accepted | WRONG: both sides agree with each other, but each holds cancelled AND accepted (M.row72) |
+| 73 | acceptance arrives before its order | accepted once the order is there | half: refused CTP_EVENT_NO_CHIT; the later acceptance once the order is there was not run |
+| 74 | corrected bill after a dispute | disputed ends, bill 2 on both sides | as expected (M.row74) |
+| 75 | one payment notice sent twice | counted once | no such message in the product: no payment notice kind seen in MESSAGE-KINDS |
+| 76 | two equal instalments | counted twice | no such message in the product: as 46 |
+| 77 | two suppliers with the same bill number | two documents | as expected (M.row77) |
+| 78 | a shop's corrected summary arrives before the first one | head office shows the corrected figure | no such message in the product: no summary kind today |
+| 79 | a shop that sent no summary | shown as missing, never zero | no such message in the product: no summary kind today |
+
 ## Offline self-test
 `node tests/ctp-crossing-pack.test.cjs` (enrolled in `scripts/guards.cjs`): topology parse, every scenario bound, the staging-only guard (including a sign-in that must make NO request), the tester-code expansion checked against the api's own
 `testerCodeOk`, the Secret never printing, the read-only SQL guard, the dry-run plan reaching for nothing (fetch and spawn are tripwires), selection and prerequisites, md5/digest/minor-unit/poll helpers, pass/fail/KNOWN/exit rules, no tester code in any file.
