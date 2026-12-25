@@ -41,7 +41,7 @@ of file each thing is; this says what already does the job.
 | 110 | `host` | `cap-books-where.js` | the report's own body |
 | 110 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 109 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
-| 107 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
+| 108 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 102 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 101 | `named` | `bank-rec-log.js` | W15-71: |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
@@ -93,9 +93,9 @@ of file each thing is; this says what already does the job.
 | 63 | `items` | `cap-entry-history.js` | the entry's story, oldest first; undated steps (a reversal the read names without a time) come last, in the or |
 | 63 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 63 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
+| 63 | `entries` | `books-store.js` |  |
 | 62 | `closeModal` | `app.html` |  |
 | 62 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
-| 62 | `entries` | `books-store.js` |  |
 | 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 61 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 61 | `sentence` | `one-person.js` |  |
@@ -159,11 +159,11 @@ of file each thing is; this says what already does the job.
 | 43 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 43 | `control` | `chart-draw-control.js` | CBDraw.control(points, opts) → HTML string ('' when there is no payment) |
 | 43 | `more` | `lab-kit.js` | idKey: |
+| 43 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 43 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 43 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 42 | `figures` | `bank-demo.js` |  |
 | 42 | `plan` | `books-missed-years.js` |  |
-| 42 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 42 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 42 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 42 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
