@@ -299,7 +299,6 @@ const get = (port, p) => new Promise((ok) => {
   OO.list = []; r = await g('orders');
   t('orders: none open says so in words', [r.json.lines[0].text, r.json.lines[0].value], ['No open orders', 0]);
   t('orders: no trip of its own (the helper carries them)', r.trips <= 1, true);
-
   /* accounts */
   const TDR = require(API + '/lib/books-todo'); TDR.todo = async () => [{ kind: 'bills_to_accept', count: 120 }, { kind: 'months_not_locked', count: 2 }, { kind: 'closing_stock_missing', count: 1 }, { kind: 'gst_due', count: 1 }]; /* hand: 4 rows whatever each count */
   r = await g('accounts');
@@ -319,7 +318,6 @@ const get = (port, p) => new Promise((ok) => {
   F.booksOn = false; r = await g('accounts');
   t('accounts: ledger off -> no lines, and it says why', [r.status, r.json.lines, typeof r.json.unavailable], [200, [], 'string']);
   F.booksOn = true;
-
   /* finance (T3-P1-MONEY): the cheques to deposit — the engine's pdcReminders over the SAME rows GET /books/cheques reads; money worded by the page */
   r = await g('finance');
   t('finance: 200', r.status, 200);
@@ -328,8 +326,7 @@ const get = (port, p) => new Promise((ok) => {
   t('finance: the figures count what the card says (to_deposit · late · in hand = received + deposited, IN only)', [r.json.figures.to_deposit, r.json.figures.late, r.json.figures.in_hand, r.json.figures.remind_on], [1, 1, 3, true]);
   t('finance: the cheques read is books-store\'s own (mode = cheque, the held ones), one transaction', [/p\.mode = 'cheque'/.test(F.chqSql || ''), r.trips <= 2], [true, true]);
   t('finance: as_of is the shop\'s day', /^\d{4}-\d{2}-\d{2}$/.test(String(r.json.figures.as_of)), true);
-  const sheetOf = (assets, liabilities) => async () => ({ assets: [{ accounts: assets }], liabilities: [{ accounts: liabilities }] }); /* controlTotals reads the balance sheet's lines (ACC-577) */
-  const realSheet = require('../lib/books').balanceSheet; /* put back after each stand-in, or the next case reads its figures */
+  const sheetOf = (assets, liabilities) => async () => ({ assets: [{ accounts: assets }], liabilities: [{ accounts: liabilities }] }), realSheet = require('../lib/books').balanceSheet; /* controlTotals reads the sheet's lines (ACC-577); the real one is put back after each stand-in */
   { const wasAccounts = BS.accounts, wasNet = BS.accountNet; BS.accounts = async () => [{ account_id: 'd1', role: 'debtors' }]; BS.accountNet = async () => 357500;
     require('../lib/books').balanceSheet = sheetOf([{ role: 'debtors', amount_minor: 357500 }], []);
     F.cheques = 'none'; r = await g('finance');
@@ -351,7 +348,6 @@ const get = (port, p) => new Promise((ok) => {
   F.cheques = null; F.booksOn = false; r = await g('finance');
   t('finance: ledger off -> no lines, and it says why', [r.status, r.json.lines, typeof r.json.unavailable], [200, [], 'string']);
   F.booksOn = true;
-
   /* product-lab */
   r = await g('product-lab');
   t('product-lab: owner gets items + no-cost COUNT', r.json.lines, [{ text: '10 items', value: 10 }, { text: '4 items with no cost', value: 4, tone: 'dn' }]);
