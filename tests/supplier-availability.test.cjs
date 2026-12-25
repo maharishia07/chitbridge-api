@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+// @guard
  * supplier-availability.test.cjs — NET-80 / OPS-55, the reader itself: one row per supplier.
  * UNIT 11/relationships-routes
  * RULES  has · miss · nocat · err; a shop that is closed to us (not showing) is "cannot tell", never "miss"; an unreadable or unavailable read is refused as "err", the cause never leaks (fail closed).
@@ -25,4 +26,4 @@ const items = [{ item_id: '1', item_data: { name: 'Black tea', unit: 'kg', price
     assert.ok(broken.state === 'err' && !/secret/.test(JSON.stringify(broken)), 'an unavailable read is err and the cause never leaks');
     console.log('supplier-availability.test: ok');
   } finally { view.buildPublicView = kept; }
-})().catch((failure) => { console.error(failure); process.exit(1); });
+})().catch((failure) => { console.error(failure); process.exitCode = 1; });
