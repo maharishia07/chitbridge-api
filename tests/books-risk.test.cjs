@@ -1,8 +1,8 @@
 'use strict';
+// @guard
 /**
  * books-risk.test.cjs - REQ-RISK-COMPLIANCE step 1: GET /api/books/risk gathers existing reads, decides a state per CHECK, never reads a failed or unrun check
  * as "nothing late", carries a stable key per item, and answers the owner and the in-house accountant only. Pure: the reads are stubs; no server, no database.
- * // @guard
  */
 const assert = require('assert');
 const path = require('path');
