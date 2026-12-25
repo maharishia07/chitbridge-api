@@ -1,3 +1,4 @@
+// @guard
 /* ACC-604: a newer pack takes a ledger number or name the shop already uses. The book never stops; the shop's ledger keeps number, name and figures; the pack's gives way.
  * CALLED BY the test library (api T1). Run: node tests/pack-clash-1225.test.cjs
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
@@ -76,6 +77,18 @@ const index = { bySource: new Map(), byName: new Map([['wages', mine], ['wages (
 ok('move-in "Wages" lands on the own ledger, once, both runs', Names.ledgerOfAccount(index, '', 'Wages') === mine && Names.ledgerOfAccount(index, '', 'Wages') === mine, Names.ledgerOfAccount(index, '', 'Wages'));
 ok('move-in "Wages and salaries" (no ledger of that name) finds the standard one by role', Names.ledgerOfAccount(index, '', 'Wages and salaries') === standard, Names.ledgerOfAccount(index, '', 'Wages and salaries'));
 
+/* the other door, the accounts file: it takes the ROLE first, so "Wages" goes to the standard ledger; with the standard one not in the chart yet, to the own 6015 */
+const MoveIn = lib('move-in');
+const fileTarget = (chart) => {
+  const ctx = { index: MoveIn.chartIndex({ chart, pack }), map: { roleFor: () => null }, source: 'xero', srcWord: 'Xero', claimed: new Map() };
+  const answer = MoveIn.accountTarget(ctx, { line: 2 }, { name: 'Wages', type: '', code: '', what: 'account Wages', nature: 'expense' });
+  return answer && answer.account_id;
+};
+const ownRow = Object.assign({ nature: 'expense' }, mine), standardRow = Object.assign({ nature: 'expense' }, standard);
+ok('accounts file, standard present: the standard wages ledger', fileTarget([ownRow, standardRow]) === 'b', fileTarget([ownRow, standardRow]));
+ok('accounts file, standard absent: the own 6015', fileTarget([ownRow]) === 'a', fileTarget([ownRow]));
+ok('journals or trial balance, standard absent: the own 6015', Names.ledgerOfAccount({ bySource: new Map(), byName: new Map([['wages', mine]]), byRole: new Map() }, '', 'Wages') === mine, null);
+
 /* a ledger whose group the pack does not have is left out of the statements, never added into another group, and it is told */
 const lost = [];
 PC.addClashRows((kind, count, words) => lost.push(words), { country: 'AU', ledger_marks: [own('7999', 'No class', { group_code: '9999' })] });
@@ -115,6 +128,6 @@ ok('no free number: that one ledger is left out and named; the rest stands', stu
 ok('an entry that needs it is refused in words', spend(stuck.pack, 10).ok === false, spend(stuck.pack, 10));
 ok('a shop with no clash reads the pack itself', PC.apply(pack, []).pack === pack && PC.apply(pack, [own('6999', 'Other')]).pack === pack, 'changed');
 
-const EXPECTED = 28;
+const EXPECTED = 31;
 console.log(ran + ' checks, ' + failed + ' failed');
-process.exit(failed || ran !== EXPECTED ? 1 : 0);
+process.exitCode = failed || ran !== EXPECTED ? 1 : 0;
