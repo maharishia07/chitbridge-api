@@ -105,6 +105,16 @@ const ownerOf = async (answers) => {
     const before = R.returnsOwed(pack, today, { rows: FY27, start: '2026-10-01', registration: 'regular' });
     assert.deepStrictEqual(before.overdue, [], 'months all before the books: not owed');
   });
+  await ok('no month rows: late only when the books start is known; the next return is offered either way', async () => {
+    const R = lib('return-overdue.js'), pack = B.packOf(SHOP);
+    const owedFor = (rows, start) => R.returnsOwed(pack, today, { rows, start, registration: 'regular' });
+    const unknown = owedFor([], undefined);
+    assert.deepStrictEqual(unknown.overdue, [], 'no rows, no start: nothing says a period was owed');
+    assert.strictEqual(R.nextOpen(pack, today, {}, unknown.closedOf).next.due_date, '2027-02-28');
+    const known = owedFor([], '2026-07-01').overdue;
+    assert.deepStrictEqual([known.length, known[0].start, known[0].end, known[0].days_late], [1, '2026-07-01', '2026-09-30', 58]);
+    assert.deepStrictEqual(owedFor(FY27.slice(3, 6), undefined).overdue, [], 'rows, no start: a quarter without a row is not late');
+  });
   await ok('the guard: one place works out late and next', async () => {
     const dir = path.join(__dirname, '..', 'lib');
     const allowed = new Set(['return-overdue.js', 'books-cashflow-return.js']);
