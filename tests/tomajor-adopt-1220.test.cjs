@@ -44,7 +44,8 @@ check('lowercase and spaced currency read as before', () => assert.strictEqual(f
 check('zero stays zero', () => assert.strictEqual(fromMinor(-0, 'AUD'), 0));
 check('TOLERANT branch kept: no currency reads 2 decimals; null minor reads 0; a non-whole minor is rounded, all as before', () => {
   for (const [minor, currency] of [[1234, null], [1234, undefined], [1234, ''], [1234, 'XXX'], [1234.5, 'AUD'], [-1234.5, 'AUD'], [null, 'AUD'], [1234.4, 'JPY']]) {
-    assert.ok(sameFigure(fromMinor(minor, currency), oldFromMinor(minor, currency)), String(minor) + ' ' + String(currency));
+    const before = currency === 'XXX' ? null : currency; /* CUR-10: the next engine refuses decimals('XXX'); the old reading was 'no currency' */
+    assert.ok(sameFigure(fromMinor(minor, currency), oldFromMinor(minor, before)), String(minor) + ' ' + String(currency));
   }
   assert.ok(Number.isNaN(fromMinor(undefined, 'AUD')) && Number.isNaN(oldFromMinor(undefined, 'AUD')));
 });
