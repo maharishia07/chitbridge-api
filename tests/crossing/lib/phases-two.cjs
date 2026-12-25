@@ -3,7 +3,40 @@
  * tests/crossing/lib/phases-two.cjs — phases of proof.cjs: two receivers with one down, and the name search.
  * proof.cjs passes its own helpers in; nothing here keeps state of its own.
  */
-module.exports = ({ crypto, state, save, check, note, answer, topo, shop, text, tag, connect, sleep }) => ({
+module.exports = ({ crypto, state, save, check, note, answer, topo, shop, text, tag, connect, sleep, order, chitPath, arrives }) => ({
+  /** a change refused for good with one behind it, made by two ordinary calls at once: the seller prices again while the buyer accepts the round before */
+  async crossed([buyerKey = 'chennai', sellerKey = 'sydney', tries = '6']) {
+    const seller = await shop(sellerKey);
+    const buyer = await shop(buyerKey);
+    let hit = 0;
+    for (let n = 1; n <= Number(tries) && !hit; n++) {
+      const mark = 'CROSS' + n + '-' + Date.now().toString(36);
+      const made = await order(buyerKey, sellerKey, 10, mark);
+      const id = made.sent.body.chit_id;
+      await arrives(seller, chitPath(id), mark);
+      const price = (value, label) => seller.post(chitPath(id, '/proposals'), { lines: [{ line_index: 0, price: value, quantity: 10 }], note: tag(mark + ' ' + label) });
+      const first = await price(12, 'first');
+      await arrives(buyer, chitPath(id, '/proposals'), mark + ' first');
+      const [again, yes] = await Promise.all([price(11, 'again'), buyer.post(chitPath(id, '/proposals/' + first.body.proposal_id + '/accept'), { note: tag(mark + ' yes') })]);
+      const behind = mark + ' behind';
+      await buyer.post(chitPath(id, '/messages'), { message_text: behind, thread_type: 'external' });
+      const got = await arrives(seller, chitPath(id, '/messages'), behind, 200000);
+      await sleep(10000);
+      const read = (await buyer.get(chitPath(id))).body;
+      const told = read.ctp_unconfirmed || (read.chit || {}).ctp_unconfirmed || null;
+      const rounds = async (who) => JSON.stringify((await who.get(chitPath(id, '/proposals'))).body).slice(0, 900);
+      note('Q.try' + n, 'both calls and what each side holds', { again: answer(again), yes: answer(yes), ctp: yes.body.ctp, told, buyer: await rounds(buyer), seller: await rounds(seller) });
+      check('Q.behind.' + n, 'a message sent right behind arrives', got, 'not there after 200 s');
+      if (yes.ok && again.ok && told && told.failed) {
+        hit = n;
+        check('Q.told', 'the acceptance that could not be applied is told to the buyer as failed', true, told);
+        state.chits.crossed = { chit: id, buyer: buyerKey, seller: sellerKey };
+        save();
+      }
+    }
+    note('Q.hit', 'the try on which the two calls crossed (0 = never, so the case did not run)', hit);
+  },
+
   /** F5, with everything up: one sender adds two receivers on two other installations */
   async 'two-ready'([senderKey = 'sydney', firstKey = 'root-shop', secondKey = 'grund-trader']) {
     for (const [n, key] of [['first', firstKey], ['second', secondKey]]) {
