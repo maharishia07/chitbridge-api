@@ -128,7 +128,7 @@ function extras(tools) {
     up('up-mime-is-cut-at-120-and-echoed-whole', 200, withBody({ mime: 'm'.repeat(200) })),
     up('up-no-mime-is-octet-stream', 200, { chit_id: CHIT, name: 'receipt.bin', data_base64: B64 }),
     up('up-empty-mime-is-octet-stream', 200, withBody({ mime: '' })),
-    up('up-name-an-object-is-echoed-as-sent', 200, withBody({ name: { any: 'thing' } })),
+    up('up-name-an-object-is-refused', 400, withBody({ name: { any: 'thing' } }), null),
     up('up-mime-a-number-is-echoed-as-sent', 200, withBody({ mime: 7 })),
     up('up-line-index-text-2', 200, withBody({ line_index: '2' })),
     up('up-line-index-zero', 200, withBody({ line_index: 0 })),
