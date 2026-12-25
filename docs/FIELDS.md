@@ -2203,6 +2203,7 @@ Additive: every old key and the default first page stay. One pager (lib/page-lim
 | table `fiscal_period` | `lodged_on` | `date`, NULL = not said · the day the OWNER says the return covering this month was lodged; never inferred from a tax close ("Prepared, not lodged") or `locked_at` · read by lib/books-lodged-mark.js `markOf` (a period is `said` only when every covered month is; `on` only when all agree) · no writer yet (owner screen + route, signed by cb-api, a later slice) |
 | move-in `general_ledger` field | `posted` | the file column "Posted Date" / "Date posted" / "Posted at" · carried by the plan as `posted_at` ('YYYY-MM-DD' or 'YYYY-MM-DD HH:MM', null when blank or not a day) · never part of the journal's key or source_ref, so a re-import stays a duplicate |
 | `sales.begins` on GET /api/books/overview (FW4-09) | date `YYYY-MM-DD` or null | The first day the books hold a sale (`books-store.soldFrom`), sent ONLY when it is after the period start (the same test as `sales.partial`); null otherwise. The Overview says "Sold this year so far · <begins> – <to>" from it, through the web helper `bkPeriodFrom`, so a client whose books begin 1 Oct is not told the year began 1 Jul. |
+| GET /api/relationships/suppliers/:supplier_entity_id/catalogue `remote` | `answered` | boolean, only beside `ok:false`: true = the other installation answered and there is nothing to show · false = silent, refused or unreachable (the page half of NET-80 keeps its last list only then; not built yet) |
 
 ## CUR-10 (2026-12-26) · no new response key
 

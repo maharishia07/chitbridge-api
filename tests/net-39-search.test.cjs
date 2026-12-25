@@ -100,7 +100,7 @@ const FAR_VIEW = async () => ({ available: true, items: [{ item_data: { name: 'T
 /* the far side = the SAME find over its own world; sit-za never answers */
 const askStub = async (target, want, deps) => {
   SEARCHES.push({ domain: target.domain, want, timeout: deps && deps.timeout });
-  if (target.domain === 'za.example.com') return { ok: false, why: 'could not reach https://za.example.com/api/ctp/query: timed out' };
+  if (target.domain === 'za.example.com') return { ok: false, timed_out: true, why: 'the far installation did not answer in time' };
   const found = await bs.find({ q: want.q, kind: want.kind, limit: want.limit }, { viewFor: FAR_VIEW, abroad: true });
   return Object.assign({ ok: true, found: found.results.length > 0 }, found);
 };
