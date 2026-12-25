@@ -568,6 +568,41 @@ router.get('/suppliers/availability', auth, ...checked('GET /suppliers/availabil
     /* NET-39: ONE product matcher, shared with the cross-installation search (lib/business-search) */
     const matches = (p) => require('../lib/business-search').productMatches(p, text);
 
+    /* one shape for a catalogue read here or answered from another installation */
+    const rowFrom = (base, s, view) => {
+      const hits = (view.items || []).filter(matches);
+      return Object.assign(base, {
+        state: hits.length ? 'has' : 'miss',
+        /* ⚠️ `currency_code`, not `currency` — that is the key buildPublicView emits (catalogue-view.js:288).
+           Reading `.currency` would have silently fallen through to the identities column, which is usually
+           the same value, so the mistake would have been invisible until a shop overrode it. */
+        currency: (view.shop && view.shop.currency_code) || s.currency_code || null,
+        total_items: (view.items || []).length,
+        hits: hits.slice(0, AVAIL_HITS_PER_SUPPLIER).map((item) => {
+          const d = (item && item.item_data) || item || {};
+          return {
+            item_id: item.item_id || null,
+            name: d.name || d.product || 'item',
+            unit: d.unit || 'unit',
+            price: d.price == null ? null : d.price,
+            code: d.code || d.sku || d.hsn || null
+          };
+        }),
+        more: Math.max(0, hits.length - AVAIL_HITS_PER_SUPPLIER)
+      });
+    };
+    const askElsewhere = require('../lib/remote-catalogue').forPage();
+    const noCatalogueHere = async (base, s) => {
+      try {
+        const far = await askElsewhere({ identity_id: s.supplier_entity_id, bridge_id: s.bridge_id, display_name: s.display_name, currency_code: s.currency_code });
+        if (far.view) return rowFrom(base, s, far.view);
+        if (far.unasked) return Object.assign(base, { state: 'err', hits: [], error: far.unasked });
+        return Object.assign(base, { state: 'nocat', hits: [] });
+      } catch (e) {
+        return Object.assign(base, { state: 'err', hits: [], error: safeErr(e) });
+      }
+    };
+
     const one = async (s) => {
       const base = {
         supplier_list_id: s.supplier_list_id,
@@ -578,7 +613,7 @@ router.get('/suppliers/availability', auth, ...checked('GET /suppliers/availabil
         preferred: s.preferred,
         currency: s.currency_code || null
       };
-      if (!s.has_catalogue) return Object.assign(base, { state: 'nocat', hits: [] });
+      if (!s.has_catalogue) return noCatalogueHere(base, s); /* NET-80: the row of a seller elsewhere is empty here, so ask where it lives */
       try {
         const view = await catalogueView.buildPublicView(
           Object.assign(
@@ -597,26 +632,7 @@ router.get('/suppliers/availability', auth, ...checked('GET /suppliers/availabil
         /* ⚠️ `available:false` is NOT `miss`. The schema exists but the shop is not showing — that is the same
            "cannot tell" as having published nothing, and reporting it as "does not stock it" would be a guess. */
         if (!view.available) return Object.assign(base, { state: 'nocat', hits: [] });
-        const hits = (view.items || []).filter(matches);
-        return Object.assign(base, {
-          state: hits.length ? 'has' : 'miss',
-          /* ⚠️ `currency_code`, not `currency` — that is the key buildPublicView emits (catalogue-view.js:288).
-             Reading `.currency` would have silently fallen through to the identities column, which is usually
-             the same value, so the mistake would have been invisible until a shop overrode it. */
-          currency: (view.shop && view.shop.currency_code) || s.currency_code || null,
-          total_items: (view.items || []).length,
-          hits: hits.slice(0, AVAIL_HITS_PER_SUPPLIER).map((item) => {
-            const d = (item && item.item_data) || item || {};
-            return {
-              item_id: item.item_id || null,
-              name: d.name || d.product || 'item',
-              unit: d.unit || 'unit',
-              price: d.price == null ? null : d.price,
-              code: d.code || d.sku || d.hsn || null
-            };
-          }),
-          more: Math.max(0, hits.length - AVAIL_HITS_PER_SUPPLIER)
-        });
+        return rowFrom(base, s, view);
       } catch (e) {
         /* ⚠️ One unreadable supplier must not fail the whole answer — the other forty are still worth having. */
         return Object.assign(base, { state: 'err', hits: [], error: safeErr(e) });
