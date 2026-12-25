@@ -6210,7 +6210,7 @@ router.post(
         category,
         reason,
         status: 'open',
-        warning: closedWarning, // C2: set when disputeView on an already-closed chit
+        warning: closedWarning, // C2: set when raised on an already-closed chit
         scope,
         mode: disputeView.mode,
         answerable: disputeView.answerable,
@@ -6218,7 +6218,7 @@ router.post(
         target_display_name: disputeView.target_display_name,
         raised_by_display_name: entityName,
         alert: disputeAlert.said(disputeView, widened),
-        message: 'Dispute disputeView',
+        message: 'Dispute raised',
         ...ctpReturn.answerOf(crossed)
       });
     } catch (err) {
