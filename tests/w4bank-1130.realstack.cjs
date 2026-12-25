@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/w4bank-1130.realstack.cjs — W4-02 (walk 4, 26 Nov 2026) on a REAL Postgres as cb_app (RLS on): the practice read's bank state reads what the Bank page reads.
- * (a fixture with no journal activity on the account has no 'first entry', so the run rule counts a lone Oct sign-off as a run: the no-run branch itself is covered by tests/w4bank-1130.test.cjs; here the real SQL, RLS and the carried figure)
+ * (each signed client has a bank ledger whose first entry is in October, so the run rule counts a lone Oct sign-off as a run: the no-run branch itself is covered by tests/w4bank-1130.test.cjs; here the real SQL, RLS and the carried figure)
  * HAND-COMPUTED  firm P, 3 clients each with books on and a live auditor grant:
  *   M1 signed ONE month (Oct, 2026-10-01..2026-10-31) with difference 35432 minor (A$354.32): practice row bank.state 'unexplained', unexplained_minor 35432, currency AUD, in_run false (no unbroken run from the first entry), never 'none'
  *   M2 signed nothing: bank.state 'none'  ·  M3 signed Oct with difference 0: bank.state 'no_run'
@@ -75,8 +75,19 @@ async function call(who, method, route, opts) {
 const giveGrant = (G, firm, preset) => call(ownerOf(G), 'POST', '/api/books-grants', { body: { grantee: firm.id, purpose: 'audit of the books', consent: true, preset, posting: preset === 'adviser' ? 'owner_approves' : undefined } });
 const idsOf = (r) => ((r.body && r.body.clients) || []).map((c) => String(c.entity_id)).sort();
 
+/** a bank ledger that holds A$1,000.00 on 15 Oct 2026 (the balance the sign-off names): a sign-off on an account in no ledger reads "could not be compared", which is another case (ACC-457 c) */
+async function bankLedger(M) {
+  const bank = newId(), capital = newId(), entry = newId();
+  await withEntity(M.id, async (h) => {
+    for (const [id, code, name, nature, role] of [[bank, '1100', 'Business bank', 'asset', 'bank'], [capital, '3000', 'Capital', 'equity', 'capital']]) await h.query('INSERT INTO ledger_account (account_id, entity_id, code, name, nature, role) VALUES ($1, $2, $3, $4, $5, $6)', [id, M.id, code, name, nature, role]);
+    await h.query("INSERT INTO journal_entry (entry_id, entity_id, entry_no, posting_date, fiscal_year, period, event_type, currency, total_minor) VALUES ($1, $2, $3, '2026-10-15', 'FY2026-27', 4, 'manual', 'AUD', 100000)", [entry, M.id, RUN + M.tag]);
+    for (const [line, account, dr, cr] of [[1, bank, 100000, 0], [2, capital, 0, 100000]]) await h.query("INSERT INTO journal_line (entry_id, entity_id, line_no, account_id, dr_minor, cr_minor, currency) VALUES ($1, $2, $3, $4, $5, $6, 'AUD')", [entry, M.id, line, account, dr, cr]);
+  });
+  return bank;
+}
 async function sign(M, diff) {
-  await withEntity(M.id, (h) => h.query("INSERT INTO bank_rec_log (entity_id, account_id, kind, period_from, period_to, opening_minor, closing_bank_minor, closing_books_minor, difference_minor, currency, tied) VALUES ($1, $2, 'statement', '2026-10-01', '2026-10-31', 0, 100000, 100000, $3, 'AUD', $4)", [M.id, newId(), diff, diff === 0]));
+  const account = await bankLedger(M);
+  await withEntity(M.id, (h) => h.query("INSERT INTO bank_rec_log (entity_id, account_id, kind, period_from, period_to, opening_minor, closing_bank_minor, closing_books_minor, difference_minor, currency, tied) VALUES ($1, $2, 'statement', '2026-10-01', '2026-10-31', 0, 100000, 100000, $3, 'AUD', $4)", [M.id, account, diff, diff === 0]));
 }
 async function main() {
   const P = await business('p'); const M1 = await business('1'); const M2 = await business('2'); const M3 = await business('3');

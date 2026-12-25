@@ -23,7 +23,7 @@ const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')
 const FLIPPED = [
   ['routes/assist.js', "PL.pageOut('data', r.rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))", '/api/assist/questions'],
   ['routes/identity-docs.js', "PL.pageOut('documents', documents, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))", '/api/identity/documents'],
-  ['routes/integrations.js', "PL.pageOut('connectors', r.rows.map(rowOut), PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))", '/api/integrations/status'],
+  ['routes/integrations.js', "pageLimit.pageOut('connectors', r.rows.map(rowOut), pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))", '/api/integrations/status'],
   ['routes/people.js', "pager.pageOut('people', view.people, pager.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))", '/api/people'],
   ['routes/till.js', "pageLimit.pageOut('orders', orders, pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))", '/api/till/match'],
   ['routes/testing.js', "pageOut('changes', list, firstPageOf(req.query, PAGE.findings, PAGE.findings))", '/api/testing/changes'],

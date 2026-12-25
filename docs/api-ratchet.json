@@ -2,7 +2,7 @@
  "version": 1,
  "stage": "2b",
  "updated": "2026-12-25",
- "total": 739,
+ "total": 740,
  "not_meeting": 0,
  "codes_total": 974,
  "codes_pending": 0,
@@ -20,14 +20,14 @@
  "reported_failing": {
   "bfla_role_check": 0,
   "parameterised_query": 1,
-  "rate_limited": 544,
-  "role_matrix": 674,
-  "junk_fuzz": 98,
+  "rate_limited": 545,
+  "role_matrix": 675,
+  "junk_fuzz": 99,
   "resource_cap": 0,
   "audit_logged": 374,
   "stale_write_refused": 66,
-  "documented_example": 737,
-  "paged_read": 7
+  "documented_example": 738,
+  "paged_read": 1
  },
  "debt": []
 }

@@ -3492,6 +3492,7 @@
     "GET /api/entities/routing/preview",
     "GET /api/folders",
     "GET /api/folders/:id/chits",
+    "GET /api/people/payroll/calendar",
     "GET /api/people/payroll/ytd",
     "GET /api/relationships/customers",
     "GET /api/relationships/suppliers",
@@ -4444,6 +4445,7 @@
     "GET /api/crm/parties/:id",
     "GET /api/crm/parties/:id/timeline",
     "GET /api/crm/segments",
+    "GET /api/people/payroll/calendar",
     "GET /api/people/payroll/ytd",
     "GET /api/relationships/customers",
     "GET /api/relationships/suppliers",
@@ -4612,6 +4614,7 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
+    "GET /api/people/payroll/calendar",
     "GET /api/tax/gstr",
     "GET /api/tax/ledger",
     "GET /api/work/:chit_id",
@@ -10627,6 +10630,7 @@
     "GET /api/people/:id/pay",
     "GET /api/people/attendance/week",
     "GET /api/people/pay-items",
+    "GET /api/people/payroll/calendar",
     "GET /api/people/payroll/ytd",
     "GET /api/pricing/kinds",
     "GET /api/privacy/me",
@@ -12815,6 +12819,7 @@
     "GET /api/entities/routing/preview",
     "GET /api/folders",
     "GET /api/folders/:id/chits",
+    "GET /api/people/payroll/calendar",
     "GET /api/people/payroll/ytd",
     "GET /api/relationships/customers",
     "GET /api/relationships/suppliers",
@@ -14066,6 +14071,7 @@
     "GET /api/people/:id/pay",
     "GET /api/people/attendance/week",
     "GET /api/people/pay-items",
+    "GET /api/people/payroll/calendar",
     "GET /api/people/payroll/ytd",
     "GET /api/pricing/kinds",
     "GET /api/privacy/me",
@@ -16196,6 +16202,7 @@
    "owner_area": "people",
    "since": "2026-12-23",
    "raised_by": [
+    "GET /api/people/payroll/calendar",
     "GET /api/people/payroll/ytd",
     "POST /api/people/pay-run"
    ]
@@ -16306,6 +16313,7 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
+    "GET /api/people/payroll/calendar",
     "GET /api/people/payroll/ytd",
     "POST /api/people/pay-calc",
     "POST /api/people/pay-run"
@@ -16362,6 +16370,7 @@
    "owner_area": "people",
    "since": "2026-12-22",
    "raised_by": [
+    "GET /api/people/payroll/calendar",
     "GET /api/people/payroll/ytd",
     "POST /api/people/pay-calc",
     "POST /api/people/pay-run"
@@ -16436,6 +16445,7 @@
    "raised_by": [
     "GET /api/people/:id/pay",
     "GET /api/people/pay-items",
+    "GET /api/people/payroll/calendar",
     "GET /api/people/payroll/ytd",
     "POST /api/people/pay-calc",
     "POST /api/people/pay-run",
@@ -18482,6 +18492,7 @@
     "GET /api/books/returns",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
+    "GET /api/people/payroll/calendar",
     "GET /api/work/:chit_id",
     "GET /api/work/list",
     "PATCH /api/books/recurring/:id",
@@ -18529,6 +18540,7 @@
     "GET /api/books/returns",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
+    "GET /api/people/payroll/calendar",
     "GET /api/work/:chit_id",
     "GET /api/work/list",
     "PATCH /api/books/recurring/:id",
@@ -21548,6 +21560,7 @@
     "GET /api/integrations/stock/:handle",
     "GET /api/marketing/came-back",
     "GET /api/network-design/availability",
+    "GET /api/people/payroll/calendar",
     "GET /api/relationships/scorecard",
     "GET /api/relationships/scorecard/:entity_id",
     "GET /api/work/:chit_id",
