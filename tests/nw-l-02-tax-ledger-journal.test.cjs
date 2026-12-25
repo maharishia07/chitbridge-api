@@ -34,7 +34,7 @@ const S_AU = { enabled: true, walkin_grain: 'bill', country: 'AU', functional_cu
   const journal = (taxAccount, tax) => [{ account: '5000', dr: 100, cr: 0 }, { account: taxAccount, dr: tax, cr: 0 }, { account: '1000', dr: 0, cr: 100 + tax }];
 
   const refused = await run('unregistered', journal('2310', 10));
-  ok('unregistered shop, Dr GST paid 10.00 by code: refused with the one code and a sentence', refused && refused.code === 'TAX_LEDGER_UNREGISTERED' && refused.refused === true && /not said it is registered for tax/.test(refused.message), refused && refused.message);
+  ok('unregistered shop, Dr GST paid 10.00 by code: refused with the one code and a sentence', refused && refused.code === 'TAX_LEDGER_UNREGISTERED' && refused.refused === true && /^This shop is not registered for tax/.test(refused.message), refused && refused.message);
   for (const spelled of [taxRole, '  2310 ', 'GST PAID', taxRole.toUpperCase()]) ok('the same ledger spelled "' + spelled + '" is refused too', !!(await run('unregistered', journal(spelled, 10))));
   const asked = await run('unknown', journal('2310', 10));
   ok('registration unknown: the registration question, never "not registered" (FIN-208: nothing posts until the shop says)', asked && asked.code === 'TAX_REGISTRATION_UNKNOWN' && /Nothing was posted/.test(asked.message), asked && asked.message);
