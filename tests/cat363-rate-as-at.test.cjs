@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 // CAT-363: which saved version of a shop's tax rate holds on a day; hand figures on 100.00 before tax. Pure: no database, no network.
 const fs = require('fs');
 const path = require('path');
