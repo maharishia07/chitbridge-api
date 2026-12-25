@@ -15,7 +15,7 @@ function verdict(c, posts) {
 
 module.exports = ({ fs, path, OUT, state, save, check, answer, topo, shop, chitPath, arrives, tag, order, sleep }) => ({
   /** prints the job for lib/trust-inside.cjs, run inside sit-in's api container (the sender) against sit-au's door */
-  async 'trust-job'([buyerKey = 'chennai', sellerKey = 'sydney', other = 'customer']) {
+  async 'trust-job'([buyerKey = 'chennai', sellerKey = 'sydney', other = 'customer', receiver = 'same']) {
     await shop(buyerKey);
     const c = await shop(other);
     const s = state.shops;
@@ -43,7 +43,7 @@ module.exports = ({ fs, path, OUT, state, save, check, answer, topo, shop, chitP
       { name: 'after-a-badly-shaped-one', stored: 1, status: 200 }
     ];
     const job = { tag: tag('D2'), chit_id: id, from_entity_id: s[buyerKey].entity_id, to_bridge: s[sellerKey].bridge_id, door: topo.base(s[sellerKey].box) + '/api/ctp/deliver', seq_from: 100, cases };
-    state.chits.trust = { chit: id, cases, seller: sellerKey };
+    state.chits.trust = { chit: id, cases, seller: sellerKey, oldReceiver: receiver === 'old' };
     save();
     fs.writeFileSync(path.join(OUT, 'trust-job.b64'), Buffer.from(JSON.stringify(job)).toString('base64'));
   },
@@ -71,6 +71,12 @@ module.exports = ({ fs, path, OUT, state, save, check, answer, topo, shop, chitP
         continue;
       }
       const said = got.posts.map((p) => p.status + (p.code ? ' ' + p.code : '') + (p.duplicate ? ' repeat' : '') + ' ' + p.why).join(' / ');
+      if (c.stale && state.chits.trust.oldReceiver) {
+        /* a new sender and a receiver from before the answer set: it says only "accepted", and the sender must read that as taken, never as not applied */
+        check('F4.old-receiver', 'the older change is accepted and the answer carries no `answer` word', got.posts.every((p) => p.accepted && !p.answer), said);
+        check('F4.old-receiver.sender', 'the sending code reads it as taken', !!got.sender && got.sender.notApplied === false && !got.sender.far_answer, got.sender || 'no sender reading');
+        continue;
+      }
       if (c.stale) {
         check('F4.stale', 'an older change is taken in but not used, and the answer says "older"', got.posts.every((p) => p.accepted && p.applied === false && p.answer === 'older'), said + ' answer=' + got.posts.map((p) => p.answer + ' applied=' + p.applied).join(','));
         /* the sender's own reading of that real answer; the row's words are held offline by tests/ctp-answers.test.cjs */
