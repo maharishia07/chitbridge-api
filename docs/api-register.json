@@ -92111,7 +92111,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
    "line": 2211,
-   "hash": "8150ea58b444a534",
+   "hash": "7c41683994f4f50c",
    "does": "Product ids from the cart in, a counter key or a shop sign-in, up to 200 -> we read the catalogue's current row for each, saying not found for a deleted one -> the current rows, never any money worked out.",
    "errors": {
     "count": 0,
@@ -92217,7 +92217,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-13 CTR-243 (PR#1218-1221 RC): answer gains the optional changed_at key (null when unknown, additive, old counters ignore it), 42703 fallback keeps old databases answering, status codes and refusals unchanged; diff against origin/main read, 13 columns pass",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-25 PR#2151 stage2: route and diff read (routes/till.js, lib/till-row.js, lib/till-contract.js); each item gains tax_kind, why a 0% line is 0% (null = nobody said, additive, in the closed key list RECHECK_ITEM_KEYS), a reason left beside a non-zero rate is not told; request, status codes and refusals unchanged; 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
