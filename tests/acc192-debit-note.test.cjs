@@ -58,10 +58,11 @@ const line = (name, quantity, price, rate) => ({ particulars: name, quantity, un
 const copyOf = (lines) => ({ lines, live: lines.map((l) => ({ live: l, original: l })) });
 const edit = (line_index, replacement) => ({ line_index, line: replacement });
 /** the note as the seller prices it: the changed lines, through the ONE calculation, then the header's money (at the original invoice's date, as chit-proposal.priceMoney asks) */
+const MONEY_OF = { IN: 'INR', AU: 'AUD', AE: 'AED' }; /* CUR-10: each pack's own money, never 'XXX' */
 async function noteOf(lines, edits, at, cur) {
   const delta = priceNote.deltaOf(copyOf(lines), edits);
-  const invoice = await sendMoney.invoiceOfLines({ lines: delta.lines, sellerId: 's1', buyerId: 'b1', business_json: { billed_at: at || '2025-06-01T00:00:00Z' }, currency_code: cur || 'XXX' });
-  return { direction: delta.direction, delta: delta.lines, invoice, money: chits.moneyOfInvoice(invoice, cur || 'XXX') };
+  const invoice = await sendMoney.invoiceOfLines({ lines: delta.lines, sellerId: 's1', buyerId: 'b1', business_json: { billed_at: at || '2025-06-01T00:00:00Z' }, currency_code: cur || MONEY_OF[PACK.seller.country] });
+  return { direction: delta.direction, delta: delta.lines, invoice, money: chits.moneyOfInvoice(invoice, cur || MONEY_OF[PACK.seller.country]) };
 }
 const minor = (x) => Math.round(x * 100);
 const heads = (n) => [n.invoice.ValDtls.CgstVal || 0, n.invoice.ValDtls.SgstVal || 0, n.invoice.ValDtls.IgstVal || 0];
@@ -100,7 +101,7 @@ const heads = (n) => [n.invoice.ValDtls.CgstVal || 0, n.invoice.ValDtls.SgstVal 
     PACK = PACKS.INTER;
     const lines = [line('Small part', 1, 100.02, 18)];
     const n = await noteOf(lines, [edit(0, Object.assign({}, lines[0], { price: 100.04 }))]);
-    const taxOf = async (price) => (await sendMoney.invoiceOfLines({ lines: [line('Small part', 1, price, 18)], sellerId: 's1', buyerId: 'b1', business_json: {}, currency_code: 'XXX' })).ValDtls.IgstVal;
+    const taxOf = async (price) => (await sendMoney.invoiceOfLines({ lines: [line('Small part', 1, price, 18)], sellerId: 's1', buyerId: 'b1', business_json: {}, currency_code: MONEY_OF[PACK.seller.country] })).ValDtls.IgstVal;
     assert.deepStrictEqual([n.money.taxable, minor(heads(n)[2])], [0.02, 0]);
     assert.strictEqual(minor((await taxOf(100.04)) - (await taxOf(100.02))), 1, 'total − total says 0.01');
   });

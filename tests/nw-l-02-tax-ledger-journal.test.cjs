@@ -41,6 +41,15 @@ const S_AU = { enabled: true, walkin_grain: 'bill', country: 'AU', functional_cu
   eq('registration unknown, no tax ledger named: passes', await run('unknown', [{ account: '5000', dr: 100, cr: 0 }, { account: '1000', dr: 0, cr: 100 }]), null);
   eq('registration regular: not refused', await run('regular', journal('2310', 10)), null);
   eq('registration composition: not refused here (its own rule is elsewhere)', await run('composition', journal('2310', 10)), null);
+  /* ACC-614: a composition shop claims no input tax, so a journal may not DEBIT a tax input ledger (INR: Dr Input CGST 900.00); taking a claim back (a credit) and the tax it owes itself still pass */
+  const inPack = books.packOf({ country: 'IN' }), head = inPack.taxHeads[0], ledgers = require(path.join(H.API, 'lib', 'books-remit-heads')).taxLedgersOf(inPack)[head];
+  books.chartOf = async () => ({ byRole: new Map() });
+  const composition = async (role, dr, cr) => { countrySetup.registrationOfShop = async () => 'composition'; return guard.refuseUnregisteredTaxLines(SHOP, { country: 'IN' }, [{ account: role, dr, cr }, { account: '1000', dr: cr, cr: dr }]); };
+  const claim = await composition(ledgers.input, 900, 0);
+  ok('composition shop, Dr input tax 900.00: refused with its own code, in words for this shop', claim && claim.code === 'TAX_INPUT_COMPOSITION' && /composition/.test(claim.message), JSON.stringify(claim && claim.message));
+  eq('composition shop, Cr input tax (a claim taken back): passes', await composition(ledgers.input, 0, 900), null);
+  eq('composition shop, the reverse-charge ledger: passes', await composition(ledgers.rcm, 900, 0), null);
+  books.chartOf = async () => ({ byRole: new Map([[taxRole, account]]) });
   eq('a 0.00 line on the tax ledger is not judged', await run('unregistered', journal('2310', 0)), null);
   const thrown = await guard.checkedLines(SHOP, S_AU, journal('2310', 10)).catch((e) => e);
   ok('checkedLines throws the refusal in an unregistered shop... and hands the lines back otherwise', (countrySetup.registrationOfShop = async () => 'unregistered') && thrown && thrown.code === 'TAX_LEDGER_UNREGISTERED' && (await (async () => { countrySetup.registrationOfShop = async () => 'regular'; return (await guard.checkedLines(SHOP, S_AU, journal('2310', 10))).length; })()) === 3);
