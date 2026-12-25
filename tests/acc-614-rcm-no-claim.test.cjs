@@ -84,13 +84,13 @@ async function india() {
   };
   await bought('b-claimed', 'regular', [van(10000, 18)], undefined);
   const claimed = await back('b-claimed', 'composition', [van(10000, 18)], 'r-claimed');
-  eq('a bill that claimed, returned after the shop went to composition: the claim comes back off', [input(claimed), claimed.purchases], [-1800, -10000]);
+  eq('a bill that claimed, returned after the shop went to composition: the claim comes back off', [input(claimed), claimed.purchase_returns], [-1800, -10000]);
   await bought('b-none', 'composition', [van(10000, 18)], undefined);
   const none = await back('b-none', 'regular', [van(10000, 18)], 'r-none');
-  eq('a bill that claimed nothing, returned after registering: 11,800.00 off the cost, no claim', [input(none), none.purchases], [0, -11800]);
+  eq('a bill that claimed nothing, returned after registering: 11,800.00 off the cost, no claim', [input(none), none.purchase_returns], [0, -11800]);
   await bought('b-part', 'regular', [van(10000, 18), van(4000, 5, 'Crates')], undefined);
   const part = await back('b-part', 'regular', [van(4000, 5, 'Crates')], 'r-part');
-  eq('a partly claimed bill, the 5% line returned: 4,200.00 off the cost, the claim stays', [input(part), part.purchases], [0, -4200]);
+  eq('a partly claimed bill, the 5% line returned: 4,200.00 off the cost, the claim stays', [input(part), part.purchase_returns], [0, -4200]);
   S.R.close();
   return true;
 }
