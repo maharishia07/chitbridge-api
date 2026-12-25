@@ -2202,3 +2202,14 @@ Additive: every old key and the default first page stay. One pager (lib/page-lim
 | table `fiscal_period` | `lodged_on` | `date`, NULL = not said · the day the OWNER says the return covering this month was lodged; never inferred from a tax close ("Prepared, not lodged") or `locked_at` · read by lib/books-lodged-mark.js `markOf` (a period is `said` only when every covered month is; `on` only when all agree) · no writer yet (owner screen + route, signed by cb-api, a later slice) |
 | move-in `general_ledger` field | `posted` | the file column "Posted Date" / "Date posted" / "Posted at" · carried by the plan as `posted_at` ('YYYY-MM-DD' or 'YYYY-MM-DD HH:MM', null when blank or not a day) · never part of the journal's key or source_ref, so a re-import stays a duplicate |
 | `sales.begins` on GET /api/books/overview (FW4-09) | date `YYYY-MM-DD` or null | The first day the books hold a sale (`books-store.soldFrom`), sent ONLY when it is after the period start (the same test as `sales.partial`); null otherwise. The Overview says "Sold this year so far · <begins> – <to>" from it, through the web helper `bkPeriodFrom`, so a client whose books begin 1 Oct is not told the year began 1 Jul. |
+
+## Late filter and Risk & Compliance (REQ-RISK-COMPLIANCE, 25 Dec 2026)
+
+| Route | Key | Meaning |
+|---|---|---|
+| `GET /api/books/dues?late=` | `late_count` | number, or null where `total_minor` is hidden: customers late among everyone matched (filter and search), before the page is cut |
+| `GET /api/books/dues?late=` | `late_total_minor` | minor units, or null as above: everything late of those customers; a party who is also a supplier counts the customer half only |
+| `GET /api/books/dues` (`parties[].sides.customer` and `.supplier`) | `needs` | that list's own late bills and late money, before the two halves are added |
+| `GET /api/books/risk` | `summary` | `late` (people and duties late; null = a check could not be read), `next_date`, `short` `{minor,date,window_days}`, `below_zero_now`, `not_counted`, `complete`, `accepted` (null until reasons are kept) |
+| `GET /api/books/risk` | `kinds[]` | `key`, `label`, `state` (check states `looked`, `not_looked`, `failed`), `checks[]`, `groups[]`, `items[]`, `amount_minor`, `not_counted` |
+| `GET /api/books/risk` | `kinds[].groups[]` and `items[]` | `key` (stable for the same facts), `rule` (which check or band found it), `words`, `who`, `count`, `amount_minor`, `date`, `screen` |
