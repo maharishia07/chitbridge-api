@@ -20,11 +20,12 @@ const AU = (flags) => ({ country: 'AU', currency_code: 'AUD', gstn: '12345679016
 const DOORS = {
   'books-period.js:assetPrice': 'asks (through addAsset)', 'books-period.js:addAsset': 'asks',
   'books-manual.js:expenseFromBill': 'asks (BUILD.expense: the typed expense and the supplier bill)',
-  'books-hooks-use.js:assetTaxedCost':'exempt: reads the rows for the register cost, puts no tax on an event',
+  'books-hooks-use.js:assetTaxedCosts':'exempt: reads the rows for the register cost, puts no tax on an event',
+  'books-hooks-use.js:costOfRows': 'exempt: adds the rows up for the register cost, puts no tax on an event', 'books-hooks-use.js:withoutCredit': 'asks (called by withBuyerCredit and the return reader)', 'books-hooks-use.js:rcmOnEvents': 'asks (withBuyerCredit, after it)',
   'books-hooks-use.js:expenseEvent': 'asks (withBuyerCredit reads input_tax too)',
   'books-hooks-use.js:assetEvent': 'asks (withBuyerCredit), and the register takes the ledger\'s cost',
   'books-hooks-use.js:resaleEvent': 'asks (withBuyerCredit)',
-  'books-hooks.js:withRcm': 'asks (withBuyerCredit)', 'books-hooks.js:receiptPostEvent': 'asks (withBuyerCredit)', 'books-hooks.js:expenseVerdict': 'asks (withBuyerCredit)',
+  'books-hooks.js:receiptPostEvent': 'asks (withBuyerCredit)', 'books-hooks.js:expenseVerdict': 'asks (withBuyerCredit)',
   'books-hooks.js:supplierNoteVerdict': 'asks (withBuyerCredit)', 'books-hooks.js:boughtCounterBillVerdict': 'asks (withBuyerCredit)',
   'books-hooks.js:returnEventOf': 'exempt: till and sales have their own rule', 'books-hooks.js:debitNoteVerdict': 'exempt: till and sales have their own rule',
   'books-hooks.js:walkinVerdict': 'exempt: till and sales have their own rule', 'books-hooks.js:ownCounterBillVerdict': 'exempt: till and sales have their own rule',
@@ -89,7 +90,8 @@ async function india(setup) {
   const klass = require('../lib/reg-in').depreciation.assetClasses[0].class;
   const asset = (inc, ref) => R.q('POST', '/assets', { name: ref, class: klass, date: '2026-10-05', how: 'bank', bill: bill(inc), client_ref: ref });
   const expense = (inc, ref) => R.q('POST', '/events', { kind: 'expense', class: 'rent', paid_from: 'bank', date: '2026-10-05', amount: 20000, bill: bill(inc), client_ref: ref });
-  for (const [word, send] of [['asset', asset], ['expense', expense]]) {
+  const supplierBill = (inc, ref) => R.q('POST', '/events', Object.assign({ kind: 'supplier_bill', supplier: '33333333-3333-4333-8333-333333333333', class: 'rent', date: '2026-10-05', client_ref: ref }, bill(inc)));
+  for (const [word, send] of [['asset', asset], ['expense', expense], ['supplier bill', supplierBill]]) {
     const was = T.entries.length;
     const r = await send(false, 'net-' + word);
     eq('India, price without tax, no supplier number: ' + word + ' asked, nothing posted', [r.status, T.entries.length - was], [400, 0]);
