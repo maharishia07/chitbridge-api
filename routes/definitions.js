@@ -51,7 +51,7 @@ const { UUID } = require('../lib/namedentity'); // the one uuid shape (CAT-333: 
 const slabCites = require('../lib/slab-cites');
 const rateDoor = require('../lib/rate-door'); /* CAT-211: a category's rate (rules.default_slab) is owner or manager only, like every rate door */
 const offerClash = require('../lib/offer-clash'); /* T2-LABS: a live offer that overlaps another live one is refused, in words (CBOffers.clashes) */
-const { rateRefused, currentRulesOf, editRefusal, lockDefinition, answerEditRefusal, bornWithoutRate, bornLiveWithoutYes } = require('../lib/definitions-guards'); // the edit gates
+const { rateRefused, currentRulesOf, editRefusal, lockDefinition, answerEditRefusal, bornWithoutRate, bornLiveWithoutYes, ratesNotTheirs } = require('../lib/definitions-guards'); // the edit gates
 
 const ctx = (req) => auth.entityOf(req);
 
@@ -447,12 +447,6 @@ async function liveSlabById(db, entity_id, id) {
   );
   return r.rows.length ? slabCites.S.slabOf(r.rows[0]) : null;
 }
-/** CAT-211: would this retire hand the slab's citers (products and categories) to another slab? A takeover that moves nothing sets no rate, so it is not refused. */
-const editorTakesOver = async (req, db, slabId) => {
-  if (rateDoor.setsRate(req) || !req.query.takeover) return false;
-  const citers = await slabCites.cites(db, slabId);
-  return citers.products + citers.categories > 0;
-};
 // @does A definition id in -> we retire it, never delete, and for a tax slab refuse while products cite it unless a takeover slab is named -> retired, and what moved.
 router.delete('/:id', auth, ...checked('DELETE /:id'), async (req, res) => {
   try {
@@ -466,7 +460,7 @@ router.delete('/:id', auth, ...checked('DELETE /:id'), async (req, res) => {
       if (cur.rows[0].kind === 'tax') {
         /* ⭐ A SLAB DOES NOT GO DARK UNDER ITS PRODUCTS. Refused with the counts; accepted with ?takeover=<slab id>,
            which re-points every citer first — all inside this one transaction (Athi, 2026-09-05). */
-        if (await editorTakesOver(req, db, req.params.id)) return { rateRefused: true }; /* CAT-211: a takeover re-points categories' rates */
+        if (ratesNotTheirs(req, 'tax')) return { rateRefused: true }; /* retiring a rate, with or without a takeover */
         const g = await slabCites.guard(db, req.params.id, req.query.takeover, (id) => liveSlabById(db, entity_id, id));
         if (g && g.status) return { refused: g };
         moved = g ? g.moved : null;

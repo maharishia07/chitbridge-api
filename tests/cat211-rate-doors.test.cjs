@@ -2,7 +2,7 @@
  * tests/cat211-rate-doors.test.cjs — CAT-211: a category's rate and the shop default are owner or manager only (the other two rate doors).
  *
  * Ruling 24 Oct 2026: a rate is a money promise, on EVERY door. CAT-210 gated the products doors; this gates PUT /definitions/:id
- * (rules.default_slab), POST /definitions (a category born with a rate), DELETE /definitions/:id?takeover= (re-points categories) and
+ * (rules.default_slab), POST /definitions (a category born with a rate, or a tax definition), PUT and DELETE of a tax definition, DELETE /definitions/:id?takeover= and
  * PUT /catalogue-face (face.tax.default_slab). The rule, the code and the sentence are lib/rate-door.js's, once. The WHOLE request is refused
  * (nothing written); a value echoed back unchanged is not a change.
  * Also proves the writer list is complete: nothing else in routes/ or lib/ writes either field (the scan at the end).
@@ -37,7 +37,7 @@ const call = (port, method, p, body) => new Promise((done) => {
 
 (async () => {
   console.log('\n-- CAT-211 · a category rate and the shop default are owner or manager only --\n');
-  let WHO = OWNER, writes = 0;
+  let WHO = OWNER, writes = 0, KIND = 'category';
   const writeSql = /^\s*(INSERT|UPDATE)/i;
   require.cache[require.resolve(API + '/middleware/auth')] = {
     exports: Object.assign((req, res, next) => { req.identity = WHO; next(); }, { entityOf: (req) => (req.identity.parent_entity_id || req.identity.identity_id) })
@@ -46,7 +46,7 @@ const call = (port, method, p, body) => new Promise((done) => {
     if (writeSql.test(sql)) writes++;
     if (/SELECT face FROM catalogue_face/.test(sql)) return { rows: [{ face: STORED_FACE }] };
     if (/INSERT INTO catalogue_face/.test(sql)) return { rows: [{ updated_at: '2026-10-24T00:00:00Z' }] };
-    if (/SELECT \* FROM definition WHERE/.test(sql)) return { rows: [{ definition_id: CAT, kind: 'category', sub_kind: null, status: 'live', current_version: 2, name: 'Veg' }] };
+    if (/SELECT \* FROM definition WHERE/.test(sql)) return { rows: [{ definition_id: CAT, kind: KIND, sub_kind: null, status: 'live', current_version: 2, name: 'Veg' }] };
     if (/SELECT rules FROM definition_version/.test(sql)) return { rows: [{ rules: STORED_RULES }] };
     if (/SELECT kind, status FROM definition/.test(sql)) return { rows: [{ kind: 'tax', status: 'live' }] };
     if (/count\(\*\)::int AS n FROM catalogue_items/.test(sql)) return { rows: [{ n: 2 }] };
@@ -108,7 +108,25 @@ const call = (port, method, p, body) => new Promise((done) => {
   const del = await call(port, 'DELETE', '/api/definitions/' + SLAB + '?takeover=' + SLAB, {});
   t('editor retires a cited slab WITH a takeover (it would re-point rates): 403, nothing written', [refused(del), writes], [REFUSED, 0]);
   const plain = await call(port, 'DELETE', '/api/definitions/' + SLAB, {});
-  t('editor retires a cited slab with no takeover: the old 409 cited, nothing re-pointed', [plain.status, plain.body.error, writes], [409, 'cited', 0]);
+  t('editor retires a slab with no takeover: 403 too, nothing written', [refused(plain), writes], [REFUSED, 0]);
+  WHO = actor('manager'); writes = 0;
+  const cited = await call(port, 'DELETE', '/api/definitions/' + SLAB, {});
+  t('manager retires a cited slab with no takeover: the 409 cited, nothing re-pointed', [cited.status, cited.body.error, writes], [409, 'cited', 0]);
+
+  console.log('\n   a tax definition itself: create, edit, retire');
+  for (const hat of ['editor', 'cashier']) {
+    WHO = actor(hat); writes = 0;
+    const made = await call(port, 'POST', '/api/definitions', { kind: 'tax', name: 'GST 10%', rules: { rate: 10 }, status: 'live' });
+    t(hat + ' creates a tax rate: 403, nothing written', [refused(made), writes], [REFUSED, 0]);
+    KIND = 'tax';
+    t(hat + ' edits a tax rate: 403, nothing written', [refused(await put(SLAB, { rules: { rate: 0 } })), writes], [REFUSED, 0]);
+    t(hat + ' makes a tax rate live or draft: 403, nothing written', [refused(await put(SLAB, { status: 'draft' })), writes], [REFUSED, 0]);
+    KIND = 'category';
+  }
+  for (const [who, seat] of [['owner', OWNER], ['manager', actor('manager')]]) {
+    WHO = seat; writes = 0;
+    t(who + ' creates a tax rate: 201', (await call(port, 'POST', '/api/definitions', { kind: 'tax', name: 'GST 10%', rules: { rate: 10 } })).status, 201);
+  }
 
   console.log('\n   PUT /catalogue-face (the shop default)');
   for (const hat of ['editor', 'cashier']) {
