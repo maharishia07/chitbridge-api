@@ -49,7 +49,7 @@ check('TOLERANT branch kept: no currency reads 2 decimals; null minor reads 0; a
   assert.ok(Number.isNaN(fromMinor(undefined, 'AUD')) && Number.isNaN(oldFromMinor(undefined, 'AUD')));
 });
 check('XXX (no currency) is refused in words by both functions, on today\'s engine and the next (CUR-10)', () => {
-  const refused = (e) => e.code === 'MONEY_CURRENCY_UNKNOWN' && /XXX/.test(e.message) && /currency/.test(e.message);
+  const refused = (e) => e.code === 'MONEY_CURRENCY_UNKNOWN' && e.status === 422 && /XXX/.test(e.message) && /currency/.test(e.message);
   for (const code of ['XXX', ' xxx ']) {
     assert.throws(() => fromMinor(1234, code), refused);
     assert.throws(() => fromMinor(1234.5, code), refused);
