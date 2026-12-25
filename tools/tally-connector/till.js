@@ -431,12 +431,12 @@ function whyNot(e) {
   return { online: false, fatal: false, say: 'offline (' + msg + ') — billing continues from the copy on disk' };
 }
 
+const overHeld = (full, rows) => (full.more ? Object.assign(full, { items: [...new Map((rows || []).concat(full.items || []).map((i) => [i.item_id, i])).values()] }) : full);   /* a capped whole read (20,000 rows) goes over the held list */
 /** CTR-291: a server whose rows gained a key is read whole, once; a failed read keeps the old mark, so it is asked again */
 async function healed(snap, held) {
   if (!held || !snap.delta || !snap.row_shape || snap.row_shape === held.row_shape) return snap;
   const full = await cb.call('GET', '/api/till/snapshot').catch((e) => log('the whole shop could not be read yet: ' + e.message));
-  if (full && full.more) full.items = [...new Map((snap.items || []).concat(full.items || []).map((i) => [i.item_id, i])).values()];   /* a capped whole read (20,000 rows) goes over the held list, never in its place */
-  return full && full.shop && !full.delta ? full : Object.assign(snap, { row_shape: held.row_shape });
+  return full && full.shop && !full.delta ? overHeld(full, snap.items) : Object.assign(snap, { row_shape: held.row_shape });
 }
 
 /** read what changed, keep the engines and the kit current; false when the server could not be used */

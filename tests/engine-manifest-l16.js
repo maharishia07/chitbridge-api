@@ -214,5 +214,6 @@ PENDING.push('books-suspense.js'); /* suspense lane: park and clear rules (a cle
 INFRA.push('bank-rec-marks.js'); /* BNK-new-4: the repeat-mark check (a read; the INSERT stays in bank-rec-log.js), split out of bank-rec-log.js (size limit); no rule, no figure */
 INFRA.push('books-grant-looks.js'); /* ACC-176: one page of who looked at the books, split out of books-grant.js (size limit); no rule, no figure */
 const L1129 = require('./engine-manifest-1129'); INFRA.push(...L1129.INFRA); PENDING.push(...L1129.PENDING); /* batch 1129's lib files */
-ENGINE.push('reg-au-v1022.js'); /* engines v1.177.0: AU pack 1.0.22 (the BAS reads W1 / W2 from pay runs for periods from 2026-07-01), adopted */
+INFRA.push('till-rate.js'); /* CTR-291: what POST /api/till/rate writes on one product (a slab or a 0% reason the pack names), split out of routes/till.js; it asks the engines and the pack, no rule of its own */
+ENGINE.push('reg-au-v1022.js');/* engines v1.177.0: AU pack 1.0.22 (the BAS reads W1 / W2 from pay runs for periods from 2026-07-01), adopted */
 module.exports = { INFRA, PENDING, ENGINE };
