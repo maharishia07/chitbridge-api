@@ -32,7 +32,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 52; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 54; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 500);
@@ -207,6 +207,12 @@ async function main() {
     await require(path.join(API, 'lib', 'books.js')).postEntry(null, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'The sale as posted', lines: [{ account: bankCode, dr: 44 }, { account: spentCode, cr: 44 }], source_ref: 'chit:' + chit2, bank_ref: lineRef(22) });
     const afterSale = await event(eventBody('other_income', lineRef(22)));
     ok('14 the sale in the books: the same line as other income is 409 naming it', afterSale.status === 409 && afterSale.body.code === 'EVENT_REF_REUSED' && !!afterSale.body.entry_no, said(afterSale));
+
+    /* 16 — a bill not yet in the books holds its line against a refund; only a kind that takes money out skips the bills (a sale is money in) */
+    await sale(lineRef(23), lineRef(23));
+    const readFor = (kind) => withEntity(M.id, (h) => require(path.join(API, 'lib', 'bank-source-ref.js')).liveEntryOfBankLine(h, M.id, lineRef(23), { source_ref: 'ev:' + kind + ':' + lineRef(23) }));
+    ok('16 a sales refund reads the bills as before', (await readFor('bank_sales_return')) !== null);
+    ok('16 an expense, money out, does not read them', (await readFor('expense')) === null);
 
     /* 17 — two tabs (bankp2, 25 Dec): Accept in one, "+ Entry" for the same bank line in the other, one after the other and at the same moment */
     const plusEntry = (ref) => ({ event: 'expense', client_ref: ref, class: 'rent', amount_minor: 4400, date: day, paid_from: 'bank' });
