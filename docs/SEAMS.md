@@ -16,13 +16,13 @@ of file each thing is; this says what already does the job.
 | 220 | `item` | `bank-band.js` |  |
 | 213 | `answer` | `availability.js` | from March; then nearest. |
 | 188 | `money` | `bill-privacy.js` | the api's line money: |
-| 183 | `list` | `cap-flag.js` |  |
+| 184 | `list` | `cap-flag.js` |  |
 | 179 | `withEntity` | `books-hooks.js` |  |
 | 171 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 170 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 170 | `entry` | `books-store.js` |  |
 | 162 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 156 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
+| 157 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 151 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 148 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 148 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
@@ -198,12 +198,12 @@ of file each thing is; this says what already does the job.
 | 37 | `settings` | `chart-draw-calendar.js` | the options with every default filled in |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 37 | `shows` | `edition.js` |  |
+| 37 | `count` | `home2-doors.js` | the big digit |
 | 37 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 37 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 37 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 36 | `typed` | `books-ledger-window.js` | the typed amount in minor units; null when the box is empty or is not an amount |
 | 36 | `cell` | `cap-payroll-summary.js` | var HEADS = ['Person', 'Gross', 'Tax withheld', 'Super', 'Take home']; |
-| 36 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
 | 36 | `governance` | `home-facts.js` | governance — |
 | 36 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 36 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
