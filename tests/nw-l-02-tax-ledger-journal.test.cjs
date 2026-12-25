@@ -46,7 +46,7 @@ const S_AU = { enabled: true, walkin_grain: 'bill', country: 'AU', functional_cu
   books.chartOf = async () => ({ byRole: new Map() });
   const composition = async (role, dr, cr) => { countrySetup.registrationOfShop = async () => 'composition'; return guard.refuseUnregisteredTaxLines(SHOP, { country: 'IN' }, [{ account: role, dr, cr }, { account: '1000', dr: cr, cr: dr }]); };
   const claim = await composition(ledgers.input, 900, 0);
-  ok('composition shop, Dr input tax 900.00: refused with the one code, in words for this shop', claim && claim.code === 'TAX_LEDGER_UNREGISTERED' && /composition/.test(claim.message), JSON.stringify(claim && claim.message));
+  ok('composition shop, Dr input tax 900.00: refused with its own code, in words for this shop', claim && claim.code === 'TAX_INPUT_COMPOSITION' && /composition/.test(claim.message), JSON.stringify(claim && claim.message));
   eq('composition shop, Cr input tax (a claim taken back): passes', await composition(ledgers.input, 0, 900), null);
   eq('composition shop, the reverse-charge ledger: passes', await composition(ledgers.rcm, 900, 0), null);
   books.chartOf = async () => ({ byRole: new Map([[taxRole, account]]) });
