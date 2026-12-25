@@ -57,6 +57,7 @@ const ownerOf = async (answers) => {
     assert.strictEqual(firm.overdue && firm.overdue.n, 5, JSON.stringify(firm.overdue));
     assert.strictEqual(firm.overdue.label, owner[0].label);
     assert.strictEqual(firm.overdue.days_late, 126);
+    assert.strictEqual(firm.last_due_date_passed, '2026-12-21', 'November was due 21 Dec');
   });
   await ok('not registered: neither says late, the firm shows no next date and says why', async () => {
     const answers = { registration: 'unregistered' };
