@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 304 | `rows` | `crm-rows.js` | still in them: |
-| 282 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 283 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 272 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 249 | `words` | `variant.browser.js` |  |
 | 220 | `item` | `bank-band.js` |  |
@@ -30,7 +30,7 @@ of file each thing is; this says what already does the job.
 | 142 | `pack` | `books-store-packs.js` |  |
 | 139 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 138 | `again` | `signin-ui.js` |  |
-| 136 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
+| 137 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 132 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 125 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 125 | `next` | `dayopen.js` | the next thing to do — |
@@ -63,8 +63,8 @@ of file each thing is; this says what already does the job.
 | 87 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 85 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 85 | `name` | `role-names.js` | the one word for the role |
+| 85 | `record` | `access-events.js` | write one access-event row for a change (before/after per field), inside a savepoint when the caller hands in  |
 | 84 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
-| 84 | `record` | `access-events.js` | write one access-event row for a change (before/after per field), inside a savepoint when the caller hands in  |
 | 83 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 83 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 82 | `sheet` | `books-ledger-window.js` | the one dialog of the window, made on the first press |
@@ -80,14 +80,14 @@ of file each thing is; this says what already does the job.
 | 74 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 73 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 72 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
-| 70 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
+| 71 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 69 | `state` | `bank-waiting.js` |  |
 | 69 | `shell` | `know-your-business-page.js` | draws the tab strip and the area under it, and puts the keyboard focus back on the tab that had it |
 | 69 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 69 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 69 | `live` | `receivables.js` | the allocations that still count: |
+| 65 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 65 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
-| 64 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 64 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 64 | `rate` | `convert.js` | A rate, with its evidence. |
 | 64 | `rules` | `docnumber.js` | the rule set for a country — |
@@ -100,10 +100,10 @@ of file each thing is; this says what already does the job.
 | 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 61 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 61 | `sentence` | `one-person.js` |  |
+| 60 | `mine` | `crm.js` | `opt.removedOk`: |
 | 59 | `names` | `shortcuts.js` |  |
 | 59 | `status` | `books-backfill.js` | read: |
 | 59 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
-| 59 | `mine` | `crm.js` | `opt.removedOk`: |
 | 58 | `card` | `accounts-page-states.js` | A CLASSIC SCRIPT, NOT A MODULE: |
 | 58 | `shown` | `country-compare.js` | one side's value for the line: |
 | 58 | `shop` | `page-live.js` |  |
@@ -143,10 +143,10 @@ of file each thing is; this says what already does the job.
 | 47 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
 | 47 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 47 | `work` | `pay-calc-run.js` | the people of a run worked out, door and all: |
+| 47 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 46 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
 | 46 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 46 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
-| 46 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 45 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 45 | `account` | `cap-settings.js` |  |
 | 45 | `post` | `books-manual.js` | POST /events — |
@@ -159,13 +159,13 @@ of file each thing is; this says what already does the job.
 | 43 | `side` | `books-grant-reports.js` |  |
 | 43 | `step` | `cart.js` |  |
 | 43 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
+| 42 | `figures` | `bank-demo.js` |  |
 | 42 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 42 | `plan` | `books-missed-years.js` |  |
 | 42 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 42 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 42 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 42 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
-| 41 | `figures` | `bank-demo.js` |  |
 | 41 | `tabs` | `books-actions-view.js` |  |
 | 41 | `inline` | `ui.js` | LEVEL 2: |
 | 41 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
@@ -202,10 +202,10 @@ of file each thing is; this says what already does the job.
 | 37 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 37 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 36 | `typed` | `books-ledger-window.js` | the typed amount in minor units; null when the box is empty or is not an amount |
+| 36 | `cell` | `cap-payroll-summary.js` | var HEADS = ['Person', 'Gross', 'Tax withheld', 'Super', 'Take home']; |
 | 36 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
 | 36 | `governance` | `home-facts.js` | governance — |
 | 36 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 36 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 36 | `heads` | `tax-lines.js` | The heads, summed. |
 | 36 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
-| 35 | `show` | `accounts-page-views.js` |  |
