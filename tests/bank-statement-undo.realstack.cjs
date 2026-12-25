@@ -46,7 +46,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = MODE === 'before' ? 4 : 47; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = MODE === 'before' ? 4 : 51; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bu' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -117,6 +117,7 @@ async function main() {
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js'))); /* the batch door is its own router in server.js */
+  app.use('/api/books', require(path.join(API, 'routes', 'books-statement-count.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
@@ -207,6 +208,17 @@ async function main() {
     const batchIds = (await withEntity(M.id, (h) => h.query('SELECT entry_id::text AS entry_id FROM journal_entry WHERE entity_id = $1 AND file_id = $2', [M.id, BT]))).rows.map((row) => row.entry_id);
     const batchUndo = await undo(M, BT, batchIds);
     ok('6 undo takes both back: 200, two reversals, books 50000', batchUndo.status === 200 && batchUndo.body.reversed.length === 2 && (await bankNow(M)) === 50000, JSON.stringify(batchUndo.body) + ' ' + (await bankNow(M)));
+
+    /* 7 - FIN-218: counted 0, then undone: not counted again, in the To do and in the Bank list alike */
+    const Z = await shopOf('z'), ZF = await fileOf(Z, 'z.csv', today, today);
+    const Z1 = await post(Z, 'Z1', 600, 0, ZF);
+    const kept = await call(ownerOf(Z), 'POST', '/api/books/bank/statement-files/' + ZF + '/count', { open_lines: 0 });
+    const toAnswer = () => withEntity(Z.id, (h) => require(path.join(API, 'lib', 'books-todo-bank-lines')).lineCounts(h, Z.id));
+    const listed = async () => ((await call(ownerOf(Z), 'GET', '/api/books/bank/statement-files')).body.files || []).find((x) => x.id === ZF) || {};
+    ok('7 all answered: the count 0 is kept, nothing to do', kept.status === 200 && (await toAnswer()).uncounted === 0 && (await listed()).open_lines === 0, JSON.stringify(kept.body));
+    const zUndo = await undo(Z, ZF, [Z1.entry_id]), zCounts = await toAnswer();
+    ok('7 after Undo this statement: one statement not counted, the To do has its row', zUndo.status === 200 && zCounts.open === 0 && zCounts.uncounted === 1, JSON.stringify([zUndo.body, zCounts]));
+    ok('7 and the Bank list says the same: open_lines null, not 0', (await listed()).open_lines === null, JSON.stringify(await listed()));
 
     /* a file of another shop is never linked */
     const foreign = await fileOf(N, 'n.csv', today, today);

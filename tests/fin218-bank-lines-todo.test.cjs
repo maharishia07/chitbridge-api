@@ -32,6 +32,11 @@ console.log('ok  a file never counted is said, never 0; nothing open and all cou
   assert.deepStrictEqual([got.open, asked.length, asked[0][1]], [2, 1, ['e-1']]);
   assert.ok(/f\.entity_id = \$1/.test(asked[0][0]) && /b\.entity_id = \$1/.test(asked[0][0]), 'both reads are of this shop only');
   console.log('ok  one read, both halves bound to the shop');
+  const File = require('../lib/bank-statement-file'), listTerm = await File.openLinesTerm();
+  assert.ok(File.NEWEST_OPEN_LINES.includes("event IN ('counted', 'undone')"), 'an undo ends the count before it');
+  assert.ok(listTerm.includes(File.NEWEST_OPEN_LINES) && asked[0][0].includes(File.NEWEST_OPEN_LINES), 'the Bank list and the To do read the count by the one piece of SQL');
+  assert.ok(/ORDER BY f\.period_from DESC, f\.seq DESC LIMIT 500/.test(asked[0][0]), 'over 500 files the newest are kept');
+  console.log('ok  counted 0 then undone reads as not counted, in the To do and in the Bank list alike');
   await assert.rejects(lineCounts({ query: async () => { throw new Error('no read'); } }, 'e-1'), /no read/);
   console.log('ok  fail-closed: a read that fails is an error, never a count of 0');
   assert.ok(require('../lib/books-todo').KINDS.includes('bank_lines'));
