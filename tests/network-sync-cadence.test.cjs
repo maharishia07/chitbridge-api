@@ -14,7 +14,7 @@ assert.ok(/\$SYNC_SPEC cd \$SIT/.test(src), 'the cron line uses the spec');
 /* PLT-115: without this job a change that failed once is never sent again (seen on sit-au, 25 Dec) */
 const retry = src.split('\n').find((l) => l.startsWith('RETRY_LINE='));
 assert.ok(retry && retry.includes('tools/ctp-return.cjs') && retry.includes('flock -n'), 'the retry job line is written, one run at a time');
-assert.ok(/grep -v -e 'network-sync\.cjs' -e 'ctp-return\.cjs'/.test(src), 'a re-run replaces both lines and never doubles them');
+assert.ok(src.includes("grep -v -e 'network-sync\\.cjs' -e 'ctp-return\\.cjs'"), 'a re-run replaces both lines and never doubles them');
 assert.ok(/echo "\$LINE"; echo "\$RETRY_LINE"/.test(src), 'both lines go into the crontab');
 console.log('network-sync-cadence: ok');
 console.log('6 passed, 0 failed');
