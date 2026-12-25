@@ -14,7 +14,7 @@ async function ok(name, run) {
 }
 
 const Dues = require(path.join(__dirname, '..', 'lib', 'books-dues'));
-const late = (id, minor, worst, side = 'customer') => ({ party_id: id, name: id, side, balance_minor: minor, needs: { overdue_minor: minor }, follow_up: side === 'customer' ? { worst } : undefined });
+const late = (id, minor, worst, side = 'customer') => ({ party_id: id, name: id, side, balance_minor: minor, oldest_due: '2026-11-01', needs: { overdue_minor: minor }, follow_up: side === 'customer' ? { worst } : undefined });
 const reads = (over = {}) => Object.assign({
   /* the hand case: customer A with three late bills (one row), customer B with one, supplier C with two late bills of ours, one BAS, one privacy request = 5 */
   dues: async () => ({ rows: [late('A', 440000, 'd31_60'), late('B', 120000, 'd0_30'), late('C', 90000, null, 'supplier')], noTaxInvoice: 8 }),
@@ -72,7 +72,18 @@ const boom = async () => { throw new Error('read failed'); };
     assert.ok(one && !Object.keys(one).some((key) => /_minor$/.test(key)));
   });
   await ok('a key says the rule, the subject and the facts: it changes when the amount changes', async () => {
-    assert.strictEqual(kind(await view(), 'credit').items[0].key, 'credit|late|A|440000');
+    assert.strictEqual(kind(await view(), 'credit').items[0].key, 'credit|late|A|440000|2026-11-01');
+  });
+  await ok('paid, then late again with the same amount: a new key, for a customer and for a supplier', async () => {
+    const keys = async (oldest_due) => {
+      const rows = [late('A', 10000, 'd0_30'), late('C', 10000, null, 'supplier')].map((row) => Object.assign(row, { oldest_due }));
+      const out = await view({ dues: async () => ({ rows, noTaxInvoice: 0 }) });
+      return ['credit', 'cash'].map((name) => kind(out, name).items.find((one) => /late/.test(one.rule)).key);
+    };
+    const first = await keys('2026-10-01'), again = await keys('2026-12-01');
+    assert.deepStrictEqual(first, ['credit|late|A|10000|2026-10-01', 'cash|supplier_late|C|10000|2026-10-01']);
+    assert.notStrictEqual(again[0], first[0]);
+    assert.notStrictEqual(again[1], first[1]);
   });
   await ok('a big shop travels as groups, no names; each group equals the Dues list filtered the same way', async () => {
     const rows = [['d90_plus', 18], ['d31_60', 37], ['d0_30', 57]].flatMap(([worst, n]) => Array.from({ length: n }, (_, i) => late(worst + i, 1000 + i, worst)));
