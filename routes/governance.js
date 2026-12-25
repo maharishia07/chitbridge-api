@@ -286,10 +286,10 @@ router.get('/readiness', auth, ...checked('GET /readiness'), async (req, res) =>
       ? await R.resolveForDestination(entity_id, String(req.query.destination), req.query.vertical, req.query.origin)
       : await R.resolveReadiness(entity_id);
     /* G8: what this login may do here — the server answers, the screen greys a refused button WITH the sentence */
-    const m = require('../lib/access').mayWrite(req);
+    const mayHere = require('../lib/access').mayWrite(req);
     /* S34: every key either branch (the entity's own standards, or a destination) can carry is named; a key the branch does not carry is undefined, and JSON leaves it out */
     // prettier-ignore
-    res.json({ origin: out.origin, vertical: out.vertical, destination: out.destination, dest_name: out.dest_name, domestic: out.domestic, asked: out.asked, code: out.code, why: out.why, standards: out.standards, clearances: out.clearances, summary: out.summary, may: { gather: m, verify: m } });
+    res.json({ origin: out.origin, vertical: out.vertical, destination: out.destination, dest_name: out.dest_name, domestic: out.domestic, asked: out.asked, code: out.code, why: out.why, standards: out.standards, clearances: out.clearances, summary: out.summary, may: { gather: mayHere, verify: mayHere } });
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Readiness failed'));
   }
