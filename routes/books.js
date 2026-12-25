@@ -348,7 +348,7 @@ router.post('/terms', auth, owner, on, ...checked('POST /terms'), async (req, re
 const HEALTH_PAGE = 50,
   HEALTH_PAGE_MAX = 200; /* the Waiting list's page: a screen that needs every row follows ?page= until `waiting` is shorter than `limit` */
 /**
- * GET /health → { enabled, currency, country, walkin_grain, last_check, engines, year: { fiscal_year, from, start_month }, waiting: [{ id, chit_id, ref, reason, tries, since, job, todo, name, candidates }],
+ * GET /health → { enabled, currency, country, walkin_grain, last_check, last_posted_day, engines, year: { fiscal_year, from, start_month }, waiting: [{ id, chit_id, ref, reason, tries, since, job, todo, name, candidates }],
  *               total, page, limit, capped?, cap_note?, todo: { accept, add_supplier, record } }
  * — the web's probe (404 = off) and the to-do list: `waiting` is ONE PAGE (?page=&limit=, default 50, at most 200) of the posts that failed or were parked, least-tried first,
  * each with the `reason` it could not post (lib/books-hooks waitingRow; POST /outbox/retry tries them again).
@@ -360,7 +360,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
     /* STD1: the waiting list is a PAGE (50, least-tried first) with its total; `todo` is the ONE count by what each row asks (books-store
        waitingCount, GROUP BY over every open row) — Home, the Accounts card and Books' To do say the same numbers. Same transaction. */
     const paging = pageLimit.firstPageOf(req.query, HEALTH_PAGE, HEALTH_PAGE_MAX); /* PG-2: ?page=&limit= follow the list; nothing asked = the first 50 (lib/page-limit, the till's pager) */
-    const [waiting, counts] = await withEntity(e, async (handle) => [await Store.waiting(handle, e, paging.limit, paging.offset), await Store.waitingCount(handle, e)]);
+    const [waiting, counts, lastPostedDay] = await withEntity(e, async (handle) => [await Store.waiting(handle, e, paging.limit, paging.offset), await Store.waitingCount(handle, e), await Store.lastPostedDay(handle, e)]);
     /* ⭐ WX-R2R + CX2 (2026-10-13): ONE health shape for the shop's year and country (INT5b) — `year` = the shop's YEAR, as the reads below default
        it (fyStart — the pack's year on the setting's fy_start_month; the screens paint it instead of assuming April), and `country` = the CS1 status
        the gate just read (accounts.html sets SESSION.country from it — CX0's reader). CX2's top-level fy_start_month is year.start_month. 0 new trips. */
@@ -372,7 +372,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
       currency: curOf(req),
       country: req.booksCountry || null,
       walkin_grain: req.books.walkin_grain,
-      last_check: req.books.last_check || null,
+      last_check: req.books.last_check || null, last_posted_day: lastPostedDay, /* ACC-107 */
       engines: booksEngines.status(),
       year: { fiscal_year: fiscalYear, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
       ...pageLimit.pageOut('waiting', waiting.map(require('../lib/books-hooks').waitingRow), paging, counts.total),
@@ -932,7 +932,7 @@ function alreadyPaid(res, err) {
 /**
  * POST /payments/preview { party_id, direction, amount_minor, currency, allocate?: 'oldest_first'|'none' } — NO WRITE (M26, SPEC-payments §4.1)
  * → { currency, party: { party_id, name }, open_minor, proposal: [{ against_ref, bill_no, due_date, open_minor, due_minor, apply_minor, disputed }],
- *     apply_minor, on_account_minor, skipped, warnings: [{ code, words, entry_no? }], words }
+ *     apply_minor, on_account_minor, held: null | { minor, bills, said, words }, skipped, warnings: [{ code, words, entry_no? }], words }
  * The proposal is B.proposeFor (the one function /propose and the one-call record use); the warnings are the duplicate rule
  * (PAY D5: W1–W4, 24 h). The web paints them; it composes none of the words.
  */
@@ -951,7 +951,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
       const warnings = await BooksLib.duplicateWarnings(
         handle,
         e,
-        { party: question.party, direction: question.direction, amount_minor: question.amount_minor, allocate: question.allocate, allocations: question.allocations, country: question.country },
+        { party: question.party, direction: question.direction, amount_minor: question.amount_minor, allocate: question.allocate, allocations: question.allocations, country: question.country, sheet: true },
         prop,
         name
       );
@@ -962,7 +962,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
         open_minor: prop.open_minor,
         proposal: prop.proposal,
         apply_minor: prop.apply_minor,
-        on_account_minor: prop.on_account_minor,
+        on_account_minor: prop.on_account_minor, held: prop.held /* payhold-1224: the part an open dispute holds, with its bill numbers and the sentence (null when none) */,
         skipped: prop.skipped,
         why: prop.why,
         warnings,
@@ -972,7 +972,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
         checks: marking ? true : undefined /* says the rows below carry the bill checks, so a caller never mistakes an older answer for "every bill paid" */
       };
     });
-    res.json(await forPayer(req, e, 'preview', question.direction, { currency: out.currency, bills_currency: out.bills_currency, party: out.party, open_minor: out.open_minor, proposal: out.proposal, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why, warnings: out.warnings, words: out.words, ...(out.checks ? { mark_actions: out.mark_actions, checks: true } : {}) }, out.side));
+    res.json(await forPayer(req, e, 'preview', question.direction, { currency: out.currency, bills_currency: out.bills_currency, party: out.party, open_minor: out.open_minor, proposal: out.proposal, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, held: out.held, skipped: out.skipped, why: out.why, warnings: out.warnings, words: out.words, ...(out.checks ? { mark_actions: out.mark_actions, checks: true } : {}) }, out.side));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1027,7 +1027,7 @@ async function recordPaymentIn(handle, e, req, body, question, extras) {
     strict_date: body.if_locked !== 'next_open', /* l16 banklock: the owner's own press on a bank line in a locked month; its date stays received_at */
     allocations,
     allocate,
-    warn: { acknowledge: acknowledged, country: question.country, name }
+    warn: { acknowledge: acknowledged, country: question.country, name, sheet: true } /* payhold-1224: the Pay sheet's own request; under a hold its advance or cheque is asked too */
   });
   if (!rec.payment.duplicate) rec.outcome = await outcomeFor(handle, e, question, rec, name);
   rec.advice = await adviceOf(req, handle, e, { question: question, rec, payer: partyRow, date, reference: body.reference });

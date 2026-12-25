@@ -201,6 +201,9 @@ const none = (list, why) => assert.deepStrictEqual(list, [], why + '\n      at: 
     assert.deepStrictEqual(L.phoneOf(''), { phone: null });
     assert.deepStrictEqual(L.phoneOf('98400 12345'), { phone: '9840012345' });
     assert.deepStrictEqual(L.phoneOf('+61 412 345 678'), { phone: '+61412345678' });
+    assert.deepStrictEqual(L.phoneOf('+123456789012345'), { phone: '+123456789012345' }); /* CRM-225: 15 digits is the longest number there is */
+    assert.deepStrictEqual(L.phoneOf('00123456789012345'), { phone: '00123456789012345' });
+    assert.deepStrictEqual(L.phoneOf('1234567890123456'), { bad: true }); assert.deepStrictEqual(L.phoneOf('9'.repeat(10000)), { bad: true });
     assert.deepStrictEqual(L.phoneOf('12345'), { bad: true });
   });
   await it('addCustomer: refused mint → refused · already listed → exists, no contact written · new → contact into EMPTY slots + a number', async () => {

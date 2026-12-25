@@ -87,6 +87,11 @@
    "test": "tests/bank-second-account-1220.test.cjs",
    "why": "raised by the web bank screen (chitbridge-web PR 1359, second-account stop-gap) before any api door is called, when a statement line sits on an account with no cash, bank, upi or card role and the line is not a transfer or a returned-cheque reversal; painted with data-cb-error-code. No api route raises it and no api status is answered, so no request_id exists to log; the `web` kind says so, and its stored test (in the web repo) proves the refusal and the card that carries the code"
   },
+  "PAGE_OUT_OF_DATE": {
+   "mark": "web",
+   "test": "tests/engine-sri.test.cjs",
+   "why": "raised by the web client alone (public/app/core.js apiOnce, public/app/engine-integrity.js; web branch engine-integrity-1223) when a page engine script failed to load as built because the browser refused its integrity hash: a write is refused before any api door is called, so no route raises it, no api status is answered (the status cell reads varies, nothing goes on the wire) and no request_id exists; the stored test in the web repo proves the refusal and the card that carries the code"
+  },
   "BOOKS_FOR_NOT_HERE": {
    "mark": "middleware",
    "why": "raised in middleware/books-grant.js for any route outside the three books mounts that carries X-Books-For"
@@ -401,9 +406,9 @@
    "test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   "RETURN_PERIOD_UNKNOWN": {
-   "mark": "defence",
-   "why": "lib/books-period.js:1616: only a country pack with period choices raises it; AU and NZ answer 200 for any query",
-   "test": "tests/nz-return-period-w48.test.cjs"
+   "mark": "tested",
+   "why": "lib/books-return-notes.js namedPeriod: a period named that the business's table does not list, on any country pack (GET /api/books/returns, booksfix2-1224); a pack with period choices raises it too (lib/books-period.js ownPeriods)",
+   "test": "tests/books-returns.test.cjs"
   },
   "RETURN_PERIOD_NEEDS_BALANCE_MONTH": {
    "mark": "defence",
@@ -709,5 +714,5 @@
    "test": "tests/books-statement-count.test.cjs"
   }
  },
- "why_lint_max": 13
+ "why_lint_max": 1
 }

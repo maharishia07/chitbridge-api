@@ -2168,6 +2168,12 @@
     "why": "not reached: answered 409"
    }
   },
+  "GET /api/people/payroll/calendar": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 409"
+   }
+  },
   "POST /api/connectors": {
    "strict_input": {
     "pass": true

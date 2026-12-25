@@ -22,7 +22,7 @@ function create() {
         const who = h.created_by ? T.identities.find((x) => x.identity_id === h.created_by) : null;
         return Object.assign({}, l, { entry_no: h.entry_no, posting_date: h.posting_date, doc_date: h.doc_date, period: h.period, event_type: h.event_type, narration: h.narration, source_chit_id: h.source_chit_id,
           reverses_entry_id: h.reverses_entry_id, code: a.code, account_name: a.name, source_ref: h.source_ref || null,
-          reversed_by: (rvOf(e, h) || {}).entry_no || null, reversed_by_id: (rvOf(e, h) || {}).entry_id || null, account_role: a.role,
+          reversed_by: (rvOf(e, h) || {}).entry_no || null, reversed_by_id: (rvOf(e, h) || {}).entry_id || null, reversed_on: (rvOf(e, h) || {}).posting_date || null, account_role: a.role,
           covers: Array.isArray(h.source_chit_ids) ? h.source_chit_ids.length : null, src_chit_id: c ? c.chit_id : null, src_purpose: c ? c.purpose || null : null,
           src_ref: c ? (bj.printed_as || bj.bill_no || (bj.payment_received && bj.payment_received.no) || null) : null,
           src_till: c ? ((bj.till && bj.till.id) || (bj.summary && bj.summary.till && bj.summary.till.id) || null) : null,
@@ -428,7 +428,7 @@ function create() {
       .map((o) => Object.assign(o, { todo: todoOf(o), name: nameOf(o) })); },
     async waitingCount(db, e) { const out = { total: 0, accept: 0, add_supplier: 0, record: 0 };
       openRowsOf(T, e).forEach((o) => { out[todoOf(o)]++; out.total++; }); return out; },
-    async backfillTodo(db, e) { let n = 0; T.outbox.filter((o) => o.entity_id === e && !o.done_at && !(o.event && 'todo' in o.event)).forEach((o) => {
+    async lastPostedDay(db, e) { return T.entries.filter((x) => x.entity_id === e).map((x) => String(x.posting_date).slice(0, 10)).sort().pop() || null; }, async backfillTodo(db, e) { let n = 0; T.outbox.filter((o) => o.entity_id === e && !o.done_at && !(o.event && 'todo' in o.event)).forEach((o) => {
       o.event = Object.assign({}, o.event || {}, { todo: todoOf(o) }, nameOf(o) ? { name: nameOf(o) } : {}); n++; }); return n; },
     /* STD1: the one supplier-by-name resolver, over the parties table (supplier rows): exactly one by name / nickname; else ≤ 3 near */
     async supplierByName(db, e, P) {
@@ -551,7 +551,7 @@ const fakeDb = {
   answerSetup: (country) => require('./answered-setup.cjs')(fakeDb, country), /* W-28: the shop has answered the pack's setup (tests/support/answered-setup.cjs) */
   countryRow: { country: 'IN', currency_code: 'INR', gstn: '33AAAAA0000A1Z5', timezone: 'Asia/Kolkata', policy_flags: { gst_registration: 'regular' } },
   query: async (text, v) => {
-    const t = String(text), freeLock = require('./lock-answer.cjs').lockAnswer(t); if (freeLock) return freeLock; /* the shop's try-lock (lib/xact-lock): free in a one-process world */
+    const t = String(text), freeLock = require('./lock-answer.cjs').lockAnswer(t) || require('./books-memory-disputes.cjs').disputesAnswer(fakeDb, t, v); if (freeLock) return freeLock; /* the shop's try-lock (lib/xact-lock): free in a one-process world */
     if (t.includes('country-setup') && t.includes('FROM identities')) return { rows: fakeDb.countryRow ? [fakeDb.countryRow] : [] };
     if (fakeDb.govRow && t.includes('country-setup') && t.includes('FROM entity_governance')) return { rows: [fakeDb.govRow] }; /* W-28: a shop's answered setup (fakeDb.govRow); the return's own held-answer read (below) still sees none */
     if ((t.includes('country-setup') || /^SELECT tax_registration FROM entity_governance/.test(t.trim())) && t.includes('FROM entity_governance')) return { rows: [] }; /* AE-F-03 heldAnswersInto reads tax_registration too: in memory none is held, so a value sent is the only one */
@@ -564,7 +564,7 @@ const fakeDb = {
     /* FIN-R1 terms, R1-03 live bill and AZ-F-03 entry numbers: tests/support/books-memory-reads.cjs */
     const T = fakeDb.T || { parties: [] };
     { const reads = require('./books-memory-reads.cjs').answer(T, t, v); if (reads) return reads; }
-    if (/^SELECT h\.chit_id, COALESCE\(h\.business_json/.test(t.trim()) || /tax_registration->>'registered_on'/.test(t) || /^SELECT (pg_advisory_xact_lock\(|entry_no FROM journal_entry WHERE entity_id = \$1 AND entry_id = \$2|x\.entry_id AS entry_id FROM journal_entry x)/.test(t.trim())) return { rows: [] }; /* + SET-87 registrationDayOf: no registration day held in memory, none guessed · + SUSPENSE (lib/books-suspense reverseGuard · parksWithClears): the lock and the park reads have no memory shape (no suspense postings are modelled; proved on Postgres) */
+    if (/^SELECT h\.chit_id, COALESCE\(h\.business_json/.test(t.trim()) || /tax_registration->>'registered_on'/.test(t) || /^SELECT (pg_advisory_xact_lock\(|entry_no FROM journal_entry WHERE entity_id = \$1 AND entry_id = \$2|x\.entry_id AS entry_id FROM journal_entry x)|^WITH parks AS MATERIALIZED/.test(t.trim())) return { rows: [] }; /* + SET-87 registrationDayOf: no registration day held in memory, none guessed · + SUSPENSE (lib/books-suspense reverseGuard · parksWithClears): the lock and the park reads have no memory shape (no suspense postings are modelled; proved on Postgres) */
     /* F3 (year close asks the asset register): no register is migrated in the memory store — the same answer Postgres gives before b280 (42P01), which books-assets.exists reads as "no assets" */
     if (/FROM fixed_asset WHERE entity_id = \$1 LIMIT 1/.test(t)) throw Object.assign(new Error('relation "fixed_asset" does not exist'), { code: '42P01' });
     { const off = require('./books-offrail-memory.cjs').answer(fakeDb.T, t, v); if (off) return off; } /* V-F-07: lib/offrail-itc's read */ { const sup = require('./books-supplier-memory.cjs').answer(T, t, v); if (sup) return sup; } /* ACC-412: the supplier terms read */

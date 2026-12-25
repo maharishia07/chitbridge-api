@@ -599,6 +599,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/hc-journal-5000-lines.realstack.cjs
+      - name: BATCH PARITY (24 Dec) · bank lines posted one by one and in a batch make the same books - entry numbers with no gap, journal lines, balances, GST boxes, row counts per table; a reused or reversed reference is refused the same on both doors; the batch reads the settings once - real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-events-batch-parity.realstack.cjs
       - name: DRIFT card clearing (#1468) · GET /api/books/bank/statement-files card_unsettled (per-day net of the card ledgers, first in first out) on real Postgres as cb_app, RLS on - hand case, the seeded shop against an owner-role read, shop B gets nothing of shop A, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000
@@ -1119,8 +1126,12 @@ jobs:
         run: node tests/rls-fresh-db.test.cjs
       - name: b916 · the bank sign-off evidence columns (nullable, insert-only log intact) on the fresh database
         run: node tests/bank-evidence-fresh-db.test.cjs
+      - name: the Day book read of parks with a clear - a page with no park never searches the shop (25 Dec, past the 15 s statement timeout)
+        run: node tests/suspense-parks-fresh-db.test.cjs
       - name: b935 · pay_run_line on the fresh database - the purge deletes past retention and keeps the rest; update, direct delete, a hand-set flag and cb_app are refused; a mutant guard is caught (PPL-52)
         run: node tests/pay-run-line-fresh-db.test.cjs
+      - name: b966 - a database that ran the first text of b935/b957 converges to the current columns and CHECKs; an old line without a currency stops the file and is never guessed; a no-stop mutant is caught
+        run: node tests/payroll-columns-converge-fresh-db.test.cjs
       - name: b964 · attendance_week_paid on the fresh database - a week is paid in one run, a reversed run frees it, a reopened week is refused, update and delete are refused, a no-reversal-join mutant is caught (payroll S02)
         run: node tests/attendance-paid-fresh-db.test.cjs
       - name: b936 · the held pay run's body on the fresh database - redacted when the action closes, purged past retention, update and delete refused, a no-flag and a widened-stub mutant caught (PPL-68)

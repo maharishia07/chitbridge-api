@@ -12,7 +12,7 @@ const { shopCountrySql } = require('../lib/country-setup'); /* GOV-AU1 #164 · S
 const logger = require('../lib/logger');
 const { tolerate: tolerateSecret } = require('../lib/identity-secret'); /* b874-tolerant: the credential view is read only once it exists */
 const express = require('express');
-const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
+const PL = require('../lib/page-limit'); /* LIM2: the ONE pager; nothing asked = one default page (REQ-1133 H2) */
 const PAGE_DEFAULT = 50,
   PAGE_MAX = 200; /* one page of this file's lists */
 /** the break_status each ?status= of the people list keeps (the same four filters the list always had) */
@@ -99,8 +99,8 @@ async function emailRefusal(entity_id, email) {
 async function loginIdFor(actor_key, req) {
   let handle = null;
   try {
-    const r = await boundRead(db, req.identity.identity_id, 'SELECT user_id FROM identities WHERE identity_id = $1', [req.identity.identity_id]);
-    handle = r.rows[0] && r.rows[0].user_id;
+    const seatRow = await boundRead(db, req.identity.identity_id, 'SELECT user_id FROM identities WHERE identity_id = $1', [req.identity.identity_id]);
+    handle = seatRow.rows[0] && seatRow.rows[0].user_id;
   } catch (e) {
     logger.fellBack(
       'actors loginIdFor: the read failed — carried on without it',
@@ -863,13 +863,13 @@ async function breakStatusCounts(entityId, queryInShop = db) {
 async function readActorList(req, entity_id, status, actor_type) {
   let where = `parent_entity_id = $1 AND identity_type = 'actor'`;
   const params = [entity_id];
-  let p = 1;
+  let paramCount = 1;
   where += STATUS_FILTER.get(status) || ''; // the ?status= filter: none for 'all' or an unknown word
 
   // Filter by type
   if (actor_type) {
-    p++;
-    where += ` AND actor_type = $${p}`;
+    paramCount++;
+    where += ` AND actor_type = $${paramCount}`;
     params.push(actor_type);
   }
 
@@ -901,7 +901,7 @@ async function readActorList(req, entity_id, status, actor_type) {
            WHEN 'deactivated' THEN 4
            WHEN 'removed' THEN 5
          END,
-         display_name ASC`),
+         display_name ASC, identity_id`),
     params
   );
 
@@ -912,11 +912,11 @@ async function readActorList(req, entity_id, status, actor_type) {
 return { result, summary, assignFacts };
 }
 /* GET /: the page answer; a colleague's phone and a connector's config are masked unless owner or manager (S11). */
-async function actorListAnswer(req, result, summary, assignFacts, pg) {
+async function actorListAnswer(req, result, summary, assignFacts, paging) {
   /* S11: a colleague's phone and a connector's config are for the owner and a manager; anyone else sees only their own row's phone */
   const ownerOrManager = require('../lib/owner').isOwner(req) || require('../lib/owner').isManager(req);
   const maskedFor = (row) => (ownerOrManager || (req.identity && row.identity_id === req.identity.identity_id) ? row : Object.assign({}, row, { phone: null, connector_config: null }));
-  const answer = PL.pageOut('actors', result.rows.map((row) => assignPeople.withFacts(contract.listedActor(maskedFor(row)), assignFacts, req.identity && req.identity.identity_id)), pg);
+  const answer = PL.pageOut('actors', result.rows.map((row) => assignPeople.withFacts(contract.listedActor(maskedFor(row)), assignFacts, req.identity && req.identity.identity_id)), paging);
   /* S34: the pager's keys named (capped and cap_note only when it cut the list); each person stays the row the statement above selects, since connector_config is the connector's own object */
   return ({
     actors: answer.actors,
@@ -943,10 +943,10 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
     const entity_id = auth.entityOf(req);
     const status = req.query.status || 'active';
     const actor_type = req.query.type || null;
-    const pg = PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX);
+    const paging = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
 
     const { result, summary, assignFacts } = await readActorList(req, entity_id, status, actor_type);
-    res.json(await actorListAnswer(req, result, summary, assignFacts, pg));
+    res.json(await actorListAnswer(req, result, summary, assignFacts, paging));
   } catch (err) {
     console.error('List actors error:', err.message);
     problem(req, res, failed(err, req, 'Failed to list actors'));

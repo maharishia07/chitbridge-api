@@ -80,7 +80,7 @@ assert.throws(() => action.journalEvent(AU, { date: '2026-10-02', lines: [{ acco
   const trail = [];
   const guardDb = { query: async (sql, params) => { trail.push(sql.slice(0, 30)); return /SELECT entry_no/.test(sql) ? { rows: [{ entry_no: 'MJ/1' }] } : /pg_advisory/.test(sql) ? { rows: [] } : { rows: [{ entry_id: params[1][0] }] }; } };
   await assert.rejects(S.reverseGuard('e', '11111111-1111-4111-8111-111111111111')(guardDb), (err) => err.code === 'SUSPENSE_HAS_CLEARS' && /Clear or reverse the clearing first/.test(err.message));
-  assert.ok(trail.some((sql) => /pg_advisory/.test(sql)) && trail.findIndex((sql) => /pg_advisory/.test(sql)) < trail.findIndex((sql) => /SELECT x.entry_id/.test(sql)), 'the lock is taken before the question: ' + trail.join(' | '));
+  assert.ok(trail.some((sql) => /pg_advisory/.test(sql)) && trail.findIndex((sql) => /pg_advisory/.test(sql)) < trail.findIndex((sql) => /^WITH parks/.test(sql)), 'the lock is taken before the question: ' + trail.join(' | '));
   /* no custom suspense ledger can exist: the group takes no other ledger (so the one enforcer names every ledger it guards) */
   const plan = [{ account_id: 'g1', code: '2900', is_group: true, role: null }, { account_id: 'u1', code: '2900', is_group: false, role: 'suspense', parent_id: 'g1' }];
   await assert.rejects(require('../lib/books').addAccount({ query: async () => ({ rows: [] }) }, 'e', { name: 'Mystery', parent_id: 'g1' }, { chart: plan }), /Suspense keeps its one ledger/);

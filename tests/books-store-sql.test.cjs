@@ -79,6 +79,8 @@ const CALLS = {
   yearLastEvent: [E, '2026'],
   /* YE-F-06 · who closed the year and when, from the change log */
   yearCloseEvent: [E, '2026'],
+  /* ACC-107 · the journal's latest posting day, for GET /health */
+  lastPostedDay: [E],
   /* late switch-on (P-F-02) · the ledger's start moment moved earlier */
   lowerStart: [E, '2026-04-01T00:00:00Z'],
 };

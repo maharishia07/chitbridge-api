@@ -887,6 +887,7 @@
     },
     "gst": {
      "payable_minor": 9000,
+     "owed_total_minor": 9000,
      "due_date": "2027-05-20",
      "counted": false,
      "estimated": true,
@@ -1293,7 +1294,8 @@
        "flag": "no_tax_invoice",
        "flag_why": "GST is claimed on this purchase and no tax invoice is confirmed on it.",
        "cite": "CGST Act 2017 s.31(1)-(3), s.32(1); CGST Rules 2017 r.46(d) (name, address and GSTIN of a registered recipient), r.46(e) (name, address and State of an unregistered recipient where the taxable value is Rs 50,000 or more), r.46A (invoice-cum-bill of supply), r.47 (services: 30 days), r.49 (bill of supply: name, address and GSTIN of the recipient when registered), r.5(1)(f) (the composition words); letters corrected 12 Nov 2026 (were r.46(e) and r.46(f))",
-       "cite_status": null
+       "cite_status": null,
+       "reversal": true
       },
       "why": null,
       "may_reverse": true,
@@ -1338,7 +1340,8 @@
     "entries[].evidence.cite",
     "entries[].evidence.cite_status",
     "entries[].evidence.flag_why",
-    "entries[].source_chit_id"
+    "entries[].source_chit_id",
+    "entries[].evidence.reversal"
    ],
    "free": [
     "sales_by_day",
@@ -1917,6 +1920,7 @@
     },
     "walkin_grain": "day",
     "last_check": null,
+    "last_posted_day": "2026-10-05",
     "engines": {
      "posting": "injected",
      "packs": "injected",
@@ -2018,7 +2022,8 @@
        "flag": null,
        "flag_why": "No tax invoice on file",
        "cite": "ato.gov.au",
-       "cite_status": "checked"
+       "cite_status": "checked",
+       "reversal": true
       }
      }
     ],
@@ -2045,7 +2050,8 @@
     "lines[].evidence.cite",
     "lines[].evidence.cite_status",
     "lines[].evidence.flag_why",
-    "lines[].source_chit_id"
+    "lines[].source_chit_id",
+    "lines[].evidence.reversal"
    ],
    "also_optional": [
     "lines[].evidence.cite",
@@ -2187,6 +2193,7 @@
      "headline_minor": 0,
      "gst": {
       "payable_minor": 9000,
+      "owed_total_minor": 9000,
       "due_date": "2027-05-20",
       "counted": false,
       "estimated": true,
@@ -6245,12 +6252,18 @@
     ],
     "apply_minor": 20000,
     "on_account_minor": 0,
+    "held": null,
     "skipped": [],
     "why": null,
     "warnings": [],
     "words": "₹200 settles 1 bill"
    },
-   "optional": []
+   "optional": [
+    "held"
+   ],
+   "also_optional": [
+    "held"
+   ]
   },
   "POST /api/books/periods/:fy/:p/lock": {
    "status": 200,

@@ -10,7 +10,7 @@
 // before Apply. This route's only job is CRUD, scoped to the caller's own entity.
 'use strict';
 const express = require('express');
-const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
+const pageLimit = require('../lib/page-limit'); /* LIM2: the ONE pager; nothing asked = one default page (REQ-1133 H2) */
 const PAGE_DEFAULT = 50,
   PAGE_MAX = 200; /* one page of this file's lists */
 const router = express.Router();
@@ -40,9 +40,9 @@ function badName(name) {
  *  of plausible groups at all", so a malformed body cannot wedge a row nothing can ever read back. */
 function badDefinition(def) {
   if (!Array.isArray(def) || !def.length) return 'A combo needs at least one group to be worth saving.';
-  for (const g of def) {
-    if (!g || typeof g !== 'object' || !String(g.name || '').trim()) return 'Every group needs a name before it can be saved.';
-    if (!Array.isArray(g.options) || !g.options.length) return `"${g.name}" has no options yet — add one before saving.`;
+  for (const group of def) {
+    if (!group || typeof group !== 'object' || !String(group.name || '').trim()) return 'Every group needs a name before it can be saved.';
+    if (!Array.isArray(group.options) || !group.options.length) return `"${group.name}" has no options yet — add one before saving.`;
   }
   return null;
 }
@@ -69,11 +69,11 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
     const saved = await withEntity(entity_id, (db) =>
       db.query(
         `SELECT ${COLS} FROM combo_templates
-       WHERE entity_id=$1 ORDER BY created_at DESC LIMIT 200`,
+       WHERE entity_id=$1 ORDER BY created_at DESC, id LIMIT 200`,
         [entity_id]
       )
     );
-    res.json(PL.pageOut('templates', saved.rows, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX)));
+    res.json(pageLimit.pageOut('templates', saved.rows, pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX)));
   } catch (e) {
     problem(req, res, faultOf(e, req, 'Could not read your saved combos'));
   }
@@ -265,10 +265,10 @@ router.post('/:id/push', auth, ...checked('POST /:id/push'), async (req, res) =>
 router.delete('/:id', auth, ...checked('DELETE /:id'), async (req, res) => {
   try {
     const entity_id = ctx(req);
-    const r = await withEntity(entity_id, (db) =>
+    const deleted = await withEntity(entity_id, (db) =>
       db.query(`DELETE FROM combo_templates WHERE id=$1 AND entity_id=$2 RETURNING id`, [req.params.id, entity_id])
     );
-    if (!r.rows.length) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
+    if (!deleted.rows.length) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
     res.json({ message: 'Deleted' });
   } catch (e) {
     problem(req, res, faultOf(e, req, 'Could not delete this combo'));

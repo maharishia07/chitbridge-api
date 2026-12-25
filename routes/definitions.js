@@ -33,7 +33,7 @@
  */
 'use strict';
 const express = require('express');
-const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
+const pageLimit = require('../lib/page-limit'); /* LIM2: the ONE pager; nothing asked = one default page (REQ-1133 H2) */
 const PAGE_DEFAULT = 50,
   PAGE_MAX = 200; /* one page of this file's lists */
 const logger = require('../lib/logger');
@@ -142,7 +142,7 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
          LEFT JOIN definition_version v
            ON v.definition_id = d.definition_id AND v.version = d.current_version
         WHERE ${where}
-        ORDER BY d.kind, d.name`;
+        ORDER BY d.kind, d.name, d.definition_id`;
     /* ⚠ among the kinds asked for, not equal to the whole parameter — `kind=tax,category` wants them too */
     const wantsTax = !kinds.length || kinds.indexOf('tax') >= 0;
     const wantsLive = !req.query.status || String(req.query.status) === 'live';
@@ -191,7 +191,7 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
       logger.fellBack('definitions GET /: the read failed — answered with nothing', e);
       rows = null;
     }
-    const r = rows === null ? await withEntity(entity_id, (db) => db.query(listSql, params)) : null;
+    const plainRead = rows === null ? await withEntity(entity_id, (db) => db.query(listSql, params)) : null;
     /**
      * ⭐⭐ THE JURISDICTION'S SLABS RIDE ALONG WITH THE ENTITY'S OWN. Athi, 2026-09-04: *"why each entity should
      * create one for them … it has to come from governance layer and across the country."* India's GST slabs live
@@ -202,7 +202,7 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
      */
     let governedWhy = null;
     if (rows === null) {
-      rows = r.rows;
+      rows = plainRead.rows;
       if (wantsTax && wantsLive) {
         const governed = await governedNote(entity_id);
         rows = rows.concat(governed.rows);
@@ -213,7 +213,7 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
       Object.assign(
         { count: rows.length },
         governedWhy ? { governed_why: governedWhy } : {},
-        PL.pageOut('definitions', rows, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))
+        pageLimit.pageOut('definitions', rows, pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))
       )
     );
   } catch (e) {

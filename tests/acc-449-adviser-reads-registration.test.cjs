@@ -125,6 +125,16 @@ for (const basis of [undefined, null, '', 'weekly']) assert.strictEqual('basis' 
 assert.deepStrictEqual(view.registrationCut({}), { country: {}, tax: {}, asked: {} }, 'an empty profile answers empty objects, never a throw');
 assert.deepStrictEqual(view.registrationCut(null), { country: {}, tax: {}, asked: {} }, 'no profile at all');
 
+/* 7b FIN-205: tax.input_credit goes to an ADVISER grant only, exactly true or false; unsaid stays absent, any other value is cut; an auditor grant (or none) reads what it read before */
+const creditFor = (value, preset) => view.registrationCut(Object.assign({}, base, { tax: { registered: true, input_credit: value } }), preset).tax;
+for (const value of [true, false]) assert.strictEqual(creditFor(value, 'adviser').input_credit, value, 'input_credit ' + value + ' is read by an adviser grant');
+for (const value of [undefined, null, '', 'true', 1, 0, 'LEAK_ic']) assert.strictEqual('input_credit' in creditFor(value, 'adviser'), false, 'input_credit ' + String(value) + ' is absent');
+for (const preset of ['auditor', undefined, 'ADVISER']) assert.strictEqual('input_credit' in creditFor(true, preset), false, 'preset ' + String(preset) + ' reads no input_credit');
+const composition = view.registrationCut(Object.assign({}, base, { tax: { registered: true, scheme: 'composition', input_credit: false } }), 'adviser').tax;
+assert.deepStrictEqual(composition, { registered: true, input_credit: false }, 'a composition client: registered, may not claim; the scheme stays cut');
+assert.ok(!JSON.stringify(view.registrationCut(hostile, 'adviser')).includes('LEAK'), 'hostile text is still cut for an adviser');
+assert.ok(/registrationCut\(setup, req\.identity\.acting_preset\)/.test(source), 'the route passes the live grant preset');
+
 /* 8 the Reports seat is refused by seatRefuses, not by a seat table: the path is not a report pattern, and the three report patterns are the only ones */
 assert.strictEqual(grant.listedPattern(REG), null, 'the registration is not a listed books pattern, so a Reports seat (reports only) is refused');
 const grantSource = fs.readFileSync(path.join(ROOT, 'middleware', 'books-grant.js'), 'utf8');
@@ -149,6 +159,7 @@ assert.ok(/isReadOnly\(\) \? 'BEGIN READ ONLY; SET LOCAL '/.test(dbSource), 'a r
 /* 10 the contract and the view say the same thing */
 const contractSource = fs.readFileSync(path.join(ROOT, 'lib', 'governance-contract.js'), 'utf8');
 assert.ok(/'GET \/country-setup': \{ summary: '[^']*firm seat under a books grant reads only country, tax\.registered, tax\.number and asked\.basis/.test(contractSource), 'the contract row names the grant read');
+assert.ok(/an adviser grant also tax\.input_credit/.test(contractSource), 'and that only an adviser grant reads input_credit');
 assert.ok(/BOOKS_GRANT_NONE \| BOOKS_GRANT_ENDED/.test(contractSource), 'and its refusals');
 
 console.log('acc-449-adviser-reads-registration: ' + checks + ' checks ok');

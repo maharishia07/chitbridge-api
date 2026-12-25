@@ -56,15 +56,16 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | ALREADY_REVERSED | 409 | Already reversed | This entry was already reversed. | Open the reversal to see it. | action:open-blocker ~ Open the reversal to see it | books | 2026-10-22 |
 | AMBIGUOUS_NAME | 409 | Ambiguous name | More than one business has that name. | Ask your admin for the exact login. | - | signin | 2026-10-22 |
 | AMEND_LINE_INDEX | 400 | Bad line number | The correction does not say which line it corrects. | Send the line number (line_index) or the line id. | - | chits | 2026-10-25 |
-| AMEND_LINE_NEEDS_ITEM | 400 | Replacement line has no item | A replacement line needs an item. To remove the line, send line: null. | Name the item on the line, or remove the line. | - | chits | 2026-10-25 |
+| AMEND_LINE_NEEDS_ITEM | 400 | Replacement line has no item | A replacement line needs an item. Name the item, or remove the line. | Name the item on the line, or remove the line. | - | chits | 2026-10-25 |
 | AMEND_NOTHING | 400 | Nothing to amend | The correction names no line. | Send at least one line to correct. | - | chits | 2026-10-25 |
 | AMEND_NOT_A_NUMBER | 400 | Quantity or price not a number | A quantity or a price on the correction is not a number. | Type a plain number and try again. | - | chits | 2026-10-25 |
-| AMOUNT_IN_MINOR | 400 | Send the amount in the smallest unit | Send the amount as a whole number in the smallest unit (50050 for 500.50), once. | Use amount_minor; a decimal amount is not read. | - | chits | 2026-11-21 |
+| AMEND_REASON_TOO_LONG | 400 | Reason too long | The reason for the correction is too long to keep whole, so nothing was saved. | Shorten the reason to 500 characters or fewer and save again. | - | chits | 2026-12-25 |
+| AMOUNT_IN_MINOR | 400 | Send the amount in the smallest unit | The amount was not sent in the form the books read, so nothing was saved. | Use amount_minor; a decimal amount is not read. | - | chits | 2026-11-21 |
 | ANSWERED | 409 | Already answered | Not found, or already answered: an answer is given once. | Refresh the list. | - | crm | 2026-10-23 |
 | ASK_COOLING_OFF | 429 | Refused a short while ago | That business refused your request a short while ago. | Try again a little later. | - | network | 2026-11-28 |
 | ASK_LIMIT | 429 | Too many requests to connect | You or that business have had a lot of requests to connect lately. | Wait for answers, or try again later. | - | network | 2026-11-28 |
 | ASSIGNEE_VIEW_ONLY | 400 | Cannot take a follow-up | That person has view-only access, so they cannot take a follow-up. | Pick someone who can edit. | action:fix-field ~ Pick someone who can edit | crm | 2026-11-18 |
-| ASSIGN_AT_CAPACITY | 409 | Retired: not raised | RETIRED 3 Dec 2026 — a hand-assign is never refused on the task limit (DECISIONS-SLICE1 line 151: the limit steers auto-assign only), so the bulk door now warns instead and the auto door does not raise it. | Nothing to do: the answer says who went over the limit. | - | actors | 2026-11-17 |
+| ASSIGN_AT_CAPACITY | 409 | Retired: not raised | Retired: giving work by hand is no longer refused at the task limit. | Nothing to do: the answer says who went over the limit. | - | actors | 2026-11-17 |
 | ASSIGN_HELD_BY_OTHER | 403 | Held by someone else | Someone else already holds one of these clients. Only the partner or a manager can move it. | Ask the partner or a manager. | - | actors | 2026-11-19 |
 | ASSIGN_PICKUP_OFF | 403 | Picking up is off | Your practice has turned off picking up clients. | Ask the partner or a manager to assign. | - | actors | 2026-11-19 |
 | ASSIST_BAD_REQUEST | 422 | Question not usable | That question could not be used. | Read the sentence shown, fix it and try again. | - | assist | 2026-10-23 |
@@ -82,7 +83,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | ATTACHMENT_ENTRY_NOT_FOUND | 404 | No such entry | There is no such entry in these books. | Open the entry from the Day book and try again. | action:refresh ~ Open the Day book again | attachments | 2026-11-20 |
 | ATTACHMENT_ENTRY_NOT_READY | 503 | Receipts not switched on | Receipts on entries are not switched on yet. Nothing was attached. | Try again after the update has been applied. | none ~ Tell support the code | attachments | 2026-11-20 |
 | ATTACHMENT_FIELDS_MISSING | 400 | File details missing | The chit, the file's name or the file itself was left out. | Choose the chit and the file again, then send. | action:fix-field ~ Choose the chit and file again | attachments | 2026-10-23 |
-| ATTACHMENT_NOT_A_PARTICIPANT | 403 | Not on this chit | You are not on this chit, so you cannot put a file on it. | Open a chit you are part of and try again. | none | attachments | 2026-10-23 |
+| ATTACHMENT_NOT_A_PARTICIPANT | 403 | Not on this chit | You are not on this chit, so you cannot put a file on it. | Open a chit you are part of and try again. | none ~ Nothing to press here | attachments | 2026-10-23 |
 | ATTACHMENT_NOT_ENTRY_SEAT | 403 | Cannot attach a receipt | Only the owner or someone who can edit may attach a receipt to an entry. | Ask the owner, or leave a Query on the entry. | action:ask-owner:owner ~ Ask the owner for access | attachments | 2026-11-20 |
 | ATTACHMENT_TYPE_NOT_ALLOWED | 415 | File type not accepted | Only a JPEG, PNG or PDF can be attached. | Save the photo as JPEG or PNG, or use a PDF, and try again. | action:fix-field ~ Use a JPEG, PNG or PDF | attachments | 2026-11-20 |
 | AUTO_TOKEN | varies | Auto token | This sign-in is no longer valid. | Sign in again. | - | auth | 2026-10-22 |
@@ -106,10 +107,10 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BAD_OUTCOME | 400 | Bad outcome | Pick what happened on the call. | Tap one of the outcome buttons. | action:fix-field ~ Tap an outcome button | crm | 2026-10-23 |
 | BAD_PERIOD | 400 | Bad period | Ask for a week, a month, a quarter or a year. | Pick one of those and try again. | - | till-summary | 2026-10-22 |
 | BAD_PHONE | 400 | Bad phone | Type the mobile number with its country code, 10 to 15 digits. | Check the number and try again. | action:fix-field ~ Check the number and try again | counters | 2026-10-22 |
-| BAD_PRICE | 400 | Price below zero or not a number | A line, on a quote, on a chit being sent, on the pricing service (also a pricing structure amount, minimum, maximum or tier price) or on the offers service (also a missing price), has a price below 0, a price or discount that is not a number, or a discount (with any offers) larger than the line. | Send a price of 0 or more, as a number, and a discount no larger than the line. | - | tax | 2026-10-23 |
+| BAD_PRICE | 400 | Price below zero or not a number | A price or discount on this line cannot be used. Check it is 0 or more. | Send a price of 0 or more, as a number, and a discount no larger than the line. | - | tax | 2026-10-23 |
 | BAD_PURPOSE | 400 | Bad purpose | Pick service or marketing. | Pick one of those. | action:fix-field ~ Pick one of those | crm | 2026-10-23 |
 | BAD_QTY | 400 | Quantity not above zero or not a number | A line, on a quote, on a chit being sent, on the pricing service or on the offers service, needs a quantity above 0, as a number. | Send a quantity above 0 on every line, as a number. | - | tax | 2026-10-23 |
-| BAD_RATE | 400 | Tax rate out of range or not a number | A line has a tax rate outside 0 to 100 percent, a cess below 0, or a rate that is not a number (on a chit being sent, a blank rate the shelf cannot fill too). | Send a rate from 0 to 100 (cess 0 or more), as a number. | - | tax | 2026-10-23 |
+| BAD_RATE | 400 | Tax rate out of range or not a number | A tax rate on this line is not between 0 and 100. Check the rate. | Send a rate from 0 to 100 (cess 0 or more), as a number. | - | tax | 2026-10-23 |
 | BAD_STATE | 409 | Not in that state | This connection is not in a state where that can be done. | Refresh the list and look at where it stands. | - | network | 2026-10-23 |
 | BAD_TYPE | 400 | Unknown connection type | A connection is either governance or commercial. | Send one of those two words. | - | network | 2026-10-23 |
 | BANK_ACCOUNT_CHECK_UNAVAILABLE | 503 | Bank account check unavailable | We could not check this statement against the book's bank account. Nothing was saved. Try again shortly. | Try again in a moment. | none ~ Try again | books | 2026-12-17 |
@@ -130,7 +131,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BANK_SIGNOFF_PAST_STATEMENT | 409 | Sign-off runs past the statement | This sign-off runs to a day after the statement itself ends, so it was not saved. | Sign off only as far as the statement goes, or load the rest of the statement first. | link:/accounts.html#bank ~ Open the Bank page | finance | 2026-11-28 |
 | BANK_SIGNOFF_SUSPENSE | 409 | Lines parked in Suspense | Some lines of this month are parked in Suspense, so the month was not signed off. | Say what each parked line is under Needs you on the Bank page, then sign off. | action:fix-field ~ Settle the parked lines | finance | 2026-12-17 |
 | BEFORE_BOOKS_START | 422 | Before your books start | This period is before the day your books start, so there is nothing here to close. | If you lodged it outside ChitBridge, leave it. To have its figures here, bring them in as opening balances. | link:/accounts.html#opening ~ Open the opening balances | accounting | 2026-12-02 |
-| BILL_NOT_RECORDED | varies | Bill not recorded | That bill has not reached ChitBridge yet. | It is tried again once the bill arrives. | none | till | 2026-10-22 |
+| BILL_NOT_RECORDED | varies | Bill not recorded | That bill has not reached ChitBridge yet. | It is tried again once the bill arrives. | none ~ Record the bill first | till | 2026-10-22 |
 | BILL_NO_BAD | 422 | Bill number refused | The bill number is empty, too long or has a character the country does not allow, so the bill was not taken. | Number the bill again within the limit and send it. | - | chits | 2026-11-21 |
 | BILL_NUMBER_TAKEN | 409 | Bill number already used | That bill number is already on another bill of this shop, so this bill was not taken. | Number the bill again and send it. | - | chits | 2026-11-21 |
 | BILL_WITHDRAWN | 409 | Bill already withdrawn | That bill was cancelled or rejected, so a credit note cannot be raised against it. | It was already reversed whole. Nothing more to do. | - | chits | 2026-11-13 |
@@ -173,7 +174,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BOOKS_OWNER_APPROVES_OFF | 409 | Approval is not switched on | The owner has not asked to approve entries. Record it in the Day book and it posts. | Record the entry in the Day book, or ask the owner to switch approval on. | action:ask-owner:owner ~ Ask the owner for access | books-actions | 2026-11-20 |
 | BOOKS_PACK_BACKWARD | 422 | Rules version not newer | This shop already reads the rules at that version or a newer one, so it cannot move back. | Pick a rules version newer than the one in use. | action:fix-field ~ Pick a newer rules version | books | 2026-11-28 |
 | BOOKS_PACK_FROM | 422 | Start day not valid | The new rules can only start on the first day of a tax period. | Pick the first day of a tax period and try again. | action:fix-field ~ Pick the first day of a tax period | books | 2026-11-28 |
-| BOOKS_PACK_NOT_MIGRATED | 422 | Rules history pending | Changing the rules version arrives after the next update. Nothing was changed. | Try again after the next update. | none | books | 2026-11-28 |
+| BOOKS_PACK_NOT_MIGRATED | 422 | Rules history pending | Changing the rules version arrives after the next update. Nothing was changed. | Try again after the next update. | none ~ Try after the next update | books | 2026-11-28 |
 | BOOKS_PACK_VERSION_MISMATCH | 422 | Closed under older rules | This period was closed under earlier rules. Its closed figures stay as they are. | No action needed; the closed figures are not recalculated. | none | books | 2026-11-28 |
 | BOOKS_PACK_VERSION_UNKNOWN | 422 | Rules version not held | That rules version is not available, so nothing was read or changed. | Pick a rules version from the list, or ask support. | action:fix-field ~ Pick a rules version from the list | books | 2026-11-28 |
 | BOOKS_PAYMENT_OVER | 422 | Payment above what is owed | That is more than this period owes. | Pay what is owed, or correct the amount. | action:fix-field ~ Correct the amount | books | 2026-12-15 |
@@ -183,14 +184,14 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BOOKS_RULE_MISSING | 422 | No rule for that day | No rule says what to do on that day, so nothing was done. | Ask support to add the rule for that date. | none ~ Tell support the code | books | 2026-12-15 |
 | BOOKS_SIGNOFF_SELF_PREPARED | 403 | You prepared this | You prepared entries since your last check, so you cannot sign them off. Ask a colleague to check them. | Ask a colleague who did not prepare them to mark the client as checked. | action:ask-owner:firm ~ Ask a colleague to check them | network | 2026-11-19 |
 | BOOKS_SINCE_FIRM_ONLY | 400 | Since my last check needs a client | 'Since my last check' is for a firm reading a client's books. Open a client first. | Open a client from your list first. | action:fix-field ~ Open a client from your list | network | 2026-11-17 |
-| BOOKS_START_CHITS | 422 | Bills in those years | Moving your start back would post bills you already have a second time. | Move the older years in from the opening balances instead. | none | books | 2026-12-16 |
-| BOOKS_START_CLOSED | 422 | A month is closed | A month or a return period is already closed, so the start cannot move back past it. | Open it again first, then move your earlier years in. | none | books | 2026-12-16 |
-| BOOKS_START_ENTRIES | 422 | Entries in those years | Your books already hold entries in the years you want to move in. | Move in only the years your books do not hold. | none | books | 2026-12-16 |
-| BOOKS_START_NOT_MIGRATED | 422 | Start change pending | Moving the start back arrives after the next update. Nothing was changed. | Try again after the next update. | none | books | 2026-12-16 |
-| BOOKS_START_OPENING | 422 | Opening balance held | Your books already hold an opening balance. | Reverse the opening first, then move your earlier years in. | none | books | 2026-12-16 |
-| BOOKS_START_SIGNED | 422 | Bank statement signed off | A bank statement is already signed off before that day. | Move in only the years your books do not hold. | none | books | 2026-12-16 |
-| BOOKS_START_TOO_EARLY | 422 | Too many years back | Your books can start at most 3 financial years before the year you opened in. | Anything older goes in as an opening balance. | none | books | 2026-12-16 |
-| BOOKS_START_UNCONFIRMED | 422 | Confirm the new start | This moves your books' first day back and cannot be raised later. | Confirm it to go on. | none | books | 2026-12-16 |
+| BOOKS_START_CHITS | 422 | Bills in those years | Moving your start back would post bills you already have a second time. | Move the older years in from the opening balances instead. | none ~ Use opening balances for older years | books | 2026-12-16 |
+| BOOKS_START_CLOSED | 422 | A month is closed | A month or a return period is already closed, so the start cannot move back past it. | Open it again first, then move your earlier years in. | none ~ Those years stay closed | books | 2026-12-16 |
+| BOOKS_START_ENTRIES | 422 | Entries in those years | Your books already hold entries in the years you want to move in. | Move in only the years your books do not hold. | none ~ Pick years your books do not hold | books | 2026-12-16 |
+| BOOKS_START_NOT_MIGRATED | 422 | Start change pending | Moving the start back arrives after the next update. Nothing was changed. | Try again after the next update. | none ~ Try after the next update | books | 2026-12-16 |
+| BOOKS_START_OPENING | 422 | Opening balance held | Your books already hold an opening balance. | Reverse the opening first, then move your earlier years in. | none ~ Reverse the opening first | books | 2026-12-16 |
+| BOOKS_START_SIGNED | 422 | Bank statement signed off | A bank statement is already signed off before that day. | Move in only the years your books do not hold. | none ~ Pick years your books do not hold | books | 2026-12-16 |
+| BOOKS_START_TOO_EARLY | 422 | Too many years back | Your books can start at most 3 financial years before the year you opened in. | Anything older goes in as an opening balance. | none ~ Put older amounts in the opening balance | books | 2026-12-16 |
+| BOOKS_START_UNCONFIRMED | 422 | Confirm the new start | This moves your books' first day back and cannot be raised later. | Confirm it to go on. | none ~ Confirm to go on | books | 2026-12-16 |
 | BOTH_ROLES_ONE_FIRM | varies | Both kinds of access | This business already holds the other kind of access to your books. It will both review your books and prepare entries in them. Make sure that is what you want. | Check who holds which access before you go on. | - | network | 2026-11-15 |
 | BRIDGE_MISSING | 409 | The tax check figures are missing | This bill arrived without its tax check figures, so it was not saved. | Reload the counter and make the bill again; we have been told and no override exists. | - | chits | 2026-11-13 |
 | BUSINESS_STATUS_UNREAD | 503 | Could not verify your session | Could not verify your session. This is our fault, not your login. | Try again in a moment. If it stays, tell us. | - | auth | 2026-11-21 |
@@ -248,7 +249,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CONNECTION_BAD_REQUEST | 400 | Cannot connect to yourself | You cannot connect to your own business. | Choose another business. | - | network | 2026-10-23 |
 | CONNECTION_EXISTS | 400 | Already connected | A connection with this business already exists. | Open your connections to see where it stands. | - | network | 2026-10-23 |
 | CONNECTOR_DEVICE_OFF | 409 | Connection switched off | This device connection is switched off. | Switch it on in the connector’s list. | - | connectors | 2026-10-23 |
-| CONNECTOR_DOWN | 503 | Service not answering | An outside service this needs (e-mail, WhatsApp, AI or speech) is not answering right now, so this was not sent. Nothing is lost: it is kept and shown as not sent. | Try again in a few minutes. | - | connectors | 2026-11-20 |
+| CONNECTOR_DOWN | 503 | Service not answering | An outside service is not answering, so this was not sent. It is kept. | Try again in a few minutes. | - | connectors | 2026-11-20 |
 | CONNECTOR_FOLDER_NOT_FILED | 200 | Reading kept, folder not filed | The reading was kept, but it could not be put in its folder. | It is in your tasks; move it to the folder by hand. | - | connectors | 2026-11-12 |
 | CONNECTOR_HAS_DEVICES | 409 | Connector has devices | This connector still has devices attached. | Remove its devices first, then delete it. | - | connectors | 2026-10-23 |
 | CONNECTOR_HAS_NO_KEY | 400 | Connector has no key | This connector was set up without a key, so there is nothing to approve. | Download the kit again while signed in as the owner. | - | integrations | 2026-10-23 |
@@ -261,7 +262,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CONNECTOR_PROOF_NOT_KEPT | 200 | Reading kept, picture not kept | The reading was kept, but its picture could not be saved. | The device may send the picture again. | - | connectors | 2026-11-12 |
 | CONNECTOR_WRONG_TYPE | 409 | Wrong kind of connector | This door is only for ERP connectors. | Devices send their readings to the device door. | - | connectors | 2026-10-23 |
 | CONSENT_UNREADABLE | varies | Consent unreadable | We could not read their consent, so nothing was sent. | Try again in a moment. | action:retry ~ Try again in a moment | whatsapp-out | 2026-10-22 |
-| CONSENT_WITHDRAWN | 403 | Consent withdrawn | They took back their consent. | Do not message them on this channel. | none | crm | 2026-10-23 |
+| CONSENT_WITHDRAWN | 403 | Consent withdrawn | They took back their consent. | Do not message them on this channel. | none ~ Do not message them here | crm | 2026-10-23 |
 | CONTACT_INVALID | 422 | Phone or email not usable | Enter one phone number or one email — not both, and in a form we can send to. | Check the number or the address and try again. | - | catalogue | 2026-10-23 |
 | CONTAINER_STORE_MISSING | 503 | Product containers not ready | The container model arrives after the next update. Nothing was saved. | Try again after the next update. | - | assist | 2026-11-07 |
 | COST_BLIND | varies | Cost blind | Your access does not include cost or price. | Ask the owner to give you Sees costs, or change availability only. | action:ask-owner:owner ~ Ask the owner for access | cost | 2026-10-22 |
@@ -300,7 +301,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CTP_ENVELOPE_REFUSED | 409 | Envelope refused | The chit did not open here: its signature or its contents were refused. | Check the sending installation signs with the key it publishes. | - | ctp | 2026-10-23 |
 | CTP_EVENT_ATTACHMENT_UNREADABLE | 502 | File not taken | The file announced for this chit could not be fetched or did not arrive as announced, so it was not stored. | The sending installation tries again; check it is reachable. | - | ctp | 2026-10-25 |
 | CTP_EVENT_BAD | 400 | Change not readable | The change sent for this chit could not be read. | The sending installation must send a status or a message with its sequence. | - | ctp | 2026-10-25 |
-| CTP_EVENT_CHANGE_NOT_APPLIED | 409 | Change not applied here | This installation could not apply the agreed version to its own copy, or the decision or round that arrived was not the sender’s to make or came after a newer round (it is refused back, never acknowledged). | Check the lines on this side; the sender can propose again. | - | ctp | 2026-10-25 |
+| CTP_EVENT_CHANGE_NOT_APPLIED | 409 | Change not applied here | The other side’s change could not be applied here. They can propose it again. | Check the lines on this side; the sender can propose again. | - | ctp | 2026-10-25 |
 | CTP_EVENT_NOT_YET | 404 | Not here yet | What this change refers to has not arrived on this installation yet, so it was not applied. | The sender tries again in order. | - | ctp | 2026-10-25 |
 | CTP_EVENT_NO_CHIT | 404 | Chit not held here | This business holds no copy of that chit, so the change was not applied. | Check the chit was delivered here first. | - | ctp | 2026-10-25 |
 | CTP_EVENT_NO_DISPUTE | 404 | Dispute not held here | This installation holds no such dispute for that business, so the change was not applied. | The dispute must reach this side first; the sender tries again. | - | ctp | 2026-10-25 |
@@ -315,7 +316,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CTP_NO_RECIPIENT | 400 | No recipient named | The chit does not say which business it is for. | Name the recipient by its bridge id. | - | ctp | 2026-10-23 |
 | CTP_NO_SENDER | 400 | No sender named | The chit does not say which business sent it. | The sending installation must name its sender. | - | ctp | 2026-10-23 |
 | CTP_PEER_HOSTED_HERE | 409 | Installation is hosted here | That installation lives on this server, so its chits must not come over the internet. | Deliver it locally. | - | ctp | 2026-10-23 |
-| CTP_PEER_INACTIVE | 409 | Not sent | That business's system is switched off, so nothing was sent or saved. | Ask the operator if it is coming back. | none | ctp | 2026-10-25 |
+| CTP_PEER_INACTIVE | 409 | Not sent | That business's system is switched off, so nothing was sent or saved. | Ask the operator if it is coming back. | none ~ Ask the operator | ctp | 2026-10-25 |
 | CTP_PEER_KEY_UNREADABLE | 403 | Peer's key cannot be read | We could not read the other installation's public key, so we cannot trust the message. | Check the other installation's manifest is reachable. | - | ctp | 2026-10-23 |
 | CTP_PEER_REFUSED | 403 | Installation not known | We do not deal with that installation. | The owners of both installations must agree to connect first. | - | ctp | 2026-10-23 |
 | CTP_QUERY_FAILED | 500 | Question failed | This installation could not answer just now. | Try again later. | - | ctp | 2026-10-23 |
@@ -404,7 +405,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | FLAG_ID_INVALID | 422 | Record not valid | That record is not valid. | Open the screen again. | - | accounting | 2026-11-17 |
 | FLAG_KIND_INVALID | 422 | Bookmark or note | A flag is a bookmark or a note. | Choose Bookmark or Note. | - | accounting | 2026-11-17 |
 | FLAG_LABEL_INVALID | 422 | Label not valid | The label must be plain text, 1 to 80 characters, with no < or >. | Open the screen again. | - | accounting | 2026-11-17 |
-| FLAG_NOTE_REQUIRED | 422 | Write the note | Write the note. | Type the note. | - | accounting | 2026-11-17 |
+| FLAG_NOTE_REQUIRED | 422 | Write the note | Write the note before you save it. | Type the note. | - | accounting | 2026-11-17 |
 | FLAG_NOTE_TOO_LONG | 422 | Note too long | A note can be at most 1000 characters. | Shorten the note. | - | accounting | 2026-11-17 |
 | FLAG_NOT_A_NOTE | 409 | Not a note | Only a note can be resolved. Remove a bookmark when you are done. | Remove the bookmark. | - | accounting | 2026-11-17 |
 | FLAG_NOT_FOUND | 404 | Not found | We could not find that. | Open the list again. | - | accounting | 2026-11-17 |
@@ -415,7 +416,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | FLAG_REPLIES_NOT_MIGRATED | 503 | Replies not switched on | Replies on notes are not switched on yet. | Try again later. | - | accounting | 2026-11-17 |
 | FLAG_REPLY_INVALID | 422 | Reply not valid | A reply is plain text: no < or >. | Remove the markup. | - | accounting | 2026-11-17 |
 | FLAG_REPLY_REFUSED | 409 | No reply now | This note cannot take a reply now. | Open the note again, or share it with your firm first. | - | accounting | 2026-11-17 |
-| FLAG_REPLY_REQUIRED | 422 | Write your reply | Write your reply. | Type the reply. | - | accounting | 2026-11-17 |
+| FLAG_REPLY_REQUIRED | 422 | Write your reply | Write your reply before you send it. | Type the reply. | - | accounting | 2026-11-17 |
 | FLAG_REPLY_TOO_LONG | 422 | Reply too long | A note can be at most 1000 characters. | Shorten the reply. | - | accounting | 2026-11-17 |
 | FLAG_SUBJECT_UNKNOWN | 422 | Cannot be flagged | That kind of record cannot be flagged. | Open the screen again. | - | accounting | 2026-11-17 |
 | FLAG_VISIBILITY_INVALID | 422 | Who sees it | Choose who sees it: your organisation, or only you. | Choose who sees it. | - | accounting | 2026-11-17 |
@@ -441,7 +442,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | GOV_REFUSED | 422 | Could not be done as sent | That could not be done as it was sent. | Check what was sent and try again. | - | governance | 2026-10-23 |
 | GRANT_READ_ONLY | 403 | Read only | An auditor can read these books, never change them. | Ask the owner of the books to make the change. | - | network | 2026-11-14 |
 | GRANT_ROUTE_NOT_LISTED | 403 | Not open to this access | This is not part of this access. | Use one of the reports the consent screen lists. | - | network | 2026-11-14 |
-| GROUPS_NOT_MIGRATED | 409 | Groups not set up | Named groups arrive after the next update. Groups cannot be named or listed yet. | Try again after the next update. | none | crm | 2026-11-07 |
+| GROUPS_NOT_MIGRATED | 409 | Groups not set up | Named groups arrive after the next update. Groups cannot be named or listed yet. | Try again after the next update. | none ~ Try after the next update | crm | 2026-11-07 |
 | GSTR_REFUSED | 422 | Return cannot be built | The GST return could not be built. The reason is shown. | Check the shop's GSTIN in Country setup, then try again. | link:/settings.html#/country ~ Finish the setup | tax | 2026-11-05 |
 | HANDOFF_STORE_MISSING | 503 | ERP handoffs not ready | The ERP handoff arrives after the next update. Nothing was sent. | Try again after the next update. | - | assist | 2026-11-07 |
 | HASH_MISMATCH | 422 | File arrived changed | The file arrived changed, so it was not kept. | Pick the file again. | action:fix-field ~ Pick the file again | books | 2026-11-17 |
@@ -489,7 +490,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | INVOICE_NUMBER_NONE_FREE | 422 | No free invoice number | The next numbers of your invoice series are already on invoices you typed, so no number was given and nothing was posted. | Save it again, or type the invoice number yourself. | action:retry ~ Save it again | accounting | 2026-12-24 |
 | IN_FLIGHT | 409 | Open chit on the connection | A chit is still open on this connection. | Settle it first, or disconnect and settle together. | - | network | 2026-10-23 |
 | IN_USE | 409 | In use | Products still hold a value in this column. | Clear it on those products first, or keep the column. | - | schemas | 2026-10-22 |
-| IS_CUSTOMER | 409 | Already a customer | They are a customer now, so there is no lead stage to move. | Nothing to do. | none | crm | 2026-10-23 |
+| IS_CUSTOMER | 409 | Already a customer | They are a customer now, so there is no lead stage to move. | Nothing to do. | none ~ Nothing to do | crm | 2026-10-23 |
 | ITEM_NOT_FOUND | 422 | Item not on the shelf | A line names an item this shop does not sell. | Check the item id or code. | - | tax | 2026-10-23 |
 | JOB_CLIENT_NOT_YOURS | 403 | Not your client | This business is not one of your clients, or the link between you has ended. | Check the client on your practice list. | - | chits | 2026-11-17 |
 | JOB_CLIENT_UNREACHABLE | 409 | Client not reachable | This client cannot be reached on ChitBridge right now, so the job was not opened. | Try again later. | - | chits | 2026-11-17 |
@@ -564,7 +565,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | MONEY_AMOUNT_INVALID | 422 | Not a whole amount | An amount is not a valid number, so it was not read as zero and nothing was added. | Check the figure and send it again. | action:fix-field ~ Check the figure | accounting | 2026-11-21 |
 | MONEY_CURRENCY_MISMATCH | 409 | Two different moneys | These amounts are in different moneys, so nothing was added together or saved. | Use one money for them, or total each money on its own; an amount is never converted. | action:fix-field ~ Use one money for them | money | 2026-11-13 |
 | MONEY_CURRENCY_UNKNOWN | 422 | That money cannot be used | That currency cannot be used for a new bill, price or order. | If the currency was replaced, use the new one named in the message; old records stay readable. | action:fix-field ~ Use the new currency named | money | 2026-11-13 |
-| MONEY_INPUT_UNREADABLE | 422 | Retired: a line could not be read | Retired 2026-11-07 (ACC-271): a chit line with a figure that is not a number is now answered BAD_QTY, BAD_PRICE or BAD_RATE (400). | Fix that line and send again. | - | chits | 2026-10-30 |
+| MONEY_INPUT_UNREADABLE | 422 | Retired: a line could not be read | Retired: a figure that is not a number is now named on its own line. | Fix that line and send again. | - | chits | 2026-10-30 |
 | MONEY_NOT_A_NUMBER | 422 | Not an amount | An amount in the books is not a number, so nothing was posted. | Type the amount as digits, for example 1250.50, and try again. | action:fix-field ~ Type the amount as digits | books | 2026-11-21 |
 | MONEY_NOT_COMPUTED | 503 | The money could not be worked out | The money could not be worked out. | Try again; if it repeats, tell us. | - | chits | 2026-10-30 |
 | MONEY_UNBALANCED | 409 | The money does not add up | The bill does not add up, so it was not sent. | If the bill total, taxable amount or round-off does not agree with the invoice, the bill was refused and cannot be let through; we have been told, so make the bill again and tell us if it repeats. If a step of the bill does not add up, check the bill, or the owner can let it through and say why. | - | chits | 2026-10-30 |
@@ -621,7 +622,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | NO_ACCOUNT | varies | No account | No account matched. You are only told that sign-in failed. | Check the login and try again. | - | signin | 2026-10-22 |
 | NO_ACTOR | 401 | Not signed in as a business | Sign in as a business to use the network. | Sign in as the business itself. | - | network | 2026-10-23 |
 | NO_BUYERS | varies | No buyers | Nobody who got an offer has bought yet. | Look again in a few days. | - | marketing-results | 2026-10-22 |
-| NO_CONSENT | varies | No consent | They have not agreed to offers from you. | Ask for their consent first. | none | marketing-results | 2026-10-22 |
+| NO_CONSENT | varies | No consent | They have not agreed to offers from you. | Ask for their consent first. | none ~ Ask for their consent first | marketing-results | 2026-10-22 |
 | NO_CONSTITUTION | 503 | No rules in force | This installation has no active rules to govern a shop yet. | Tell the platform team. | - | governance | 2026-10-23 |
 | NO_COUNTRY | 422 | No country set | This shop has no country set. | Set the country in Country setup. | link:/settings.html#/country ~ Finish the setup | assist | 2026-10-22 |
 | NO_COUNTRY_PACK | 422 | Country not supported yet | We do not have the rules for this shop's country yet. | Tell us the country. We add countries one at a time. | action:fix-field ~ Tell us the country | country-setup | 2026-10-22 |
@@ -655,7 +656,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | OK | varies | Ok | Not an error. It means this is allowed. | Nothing to do. | none | crm-groups | 2026-10-22 |
 | OPENING_NOT_BALANCED | 422 | Opening balances out | The opening balances do not add up. Nothing was changed. | Add the owner equity or fix a line, then try again. | action:fix-field ~ Add owner equity or fix a line | books | 2026-11-17 |
 | OPENING_YEAR_CARRIED | 422 | Opening carried forward | This year opens from the earlier year close, so its balances cannot be typed. | Change the earlier year, or enter them in the first year. | action:fix-field ~ Change the earlier year | books | 2026-11-17 |
-| OPTED_OUT | 403 | Opted out | They asked not to be messaged on this channel. | Use another way, or leave them. | none | crm | 2026-10-23 |
+| OPTED_OUT | 403 | Opted out | They asked not to be messaged on this channel. | Use another way, or leave them. | none ~ Use another way | crm | 2026-10-23 |
 | ORDER_EMPTY | 400 | Order is empty | The order has nothing in it. | Add something to the cart and send it again. | - | catalogue | 2026-10-23 |
 | ORDER_REJECTED | 409/422 | Order not accepted | The shop could not take this order as it is — the reason says which item. | Change that item and send the order again. | - | catalogue | 2026-10-23 |
 | ORIGIN_NOT_ALLOWED | 403 | Origin not allowed | This address is not allowed to call the service. | Use the shop app, or ask us to allow your address. | - | platform | 2026-10-22 |
@@ -697,15 +698,15 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PAIR_CODE_UNKNOWN | 404 | Pairing code not known | That code is wrong or has expired. | Ask ChitBridge for a new code. | - | till | 2026-10-23 |
 | PAIR_TOO_MANY_TRIES | 429 | Too many wrong codes | Too many wrong codes were tried. | Wait a minute, then ask for a new code. | - | till | 2026-10-23 |
 | PARENT_NOT_FOUND | 404 | Network not found | We could not find that network. | Check its handle and try again. | - | network | 2026-10-23 |
-| PARTY_CONTACT_NOT_YOURS | 403 | Their contact, not yours | That is their own ChitBridge business, so their phone and e-mail are theirs to change. | Ask them to change it on their side. | none | relationships | 2026-10-25 |
+| PARTY_CONTACT_NOT_YOURS | 403 | Their contact, not yours | That is their own ChitBridge business, so their phone and e-mail are theirs to change. | Ask them to change it on their side. | none ~ Ask them to change it | relationships | 2026-10-25 |
 | PARTY_ON_RAIL | 422 | Send it instead | This customer is connected to you on ChitBridge, so the invoice is sent to them, not typed in. | Send the invoice to them, so they get it as a bill and both books agree. | action:fix-field ~ Send the invoice to them | books | 2026-12-05 |
 | PARTY_STATE_MISSING | 422 | Choose the state | We do not know this customer's state, so we cannot tell whether the tax is CGST and SGST or IGST. | Choose the customer's state and save the invoice again; it is kept on the customer, so you are asked once. | action:fix-field ~ Choose the customer's state | books | 2026-12-11 |
-| PAYMENT_ABOVE_QUOTE | 422 | DEPRECATED 2026-10-29 (FIN-53): Above the quoted amount | No longer answered: money above what a bill owes is the books' one question (409 ALREADY_PAID, "More than is owed"), confirmed once as an advance. | Nothing to do; an old client reading this code should ask the 409's warnings instead. | - | chits | 2026-10-23 |
+| PAYMENT_ABOVE_QUOTE | 422 | DEPRECATED 2026-10-29 (FIN-53): Above the quoted amount | Retired: money above what a bill owes is now asked as an advance. | Nothing to do; an old client reading this code should ask the 409's warnings instead. | - | chits | 2026-10-23 |
 | PAYMENT_TENDER_ON_BILL | 422 | The tender is on the bill | This bill carries its own payment, so it cannot be marked paid here. | Record money received later at the counter, against the bill. | - | chits | 2026-10-23 |
 | PENETRATION_STORE_MISSING | 503 | Reach figures not ready | Penetration figures arrive after the next update. No penetration figures are shown meanwhile. | Try again after the next update. | - | assist | 2026-11-07 |
 | PERIOD_LOCKED | 409 | Month locked | That month is locked. | Use a date in an open month, or ask the owner to unlock it. | action:ask-owner:owner ~ Ask the owner for access | books | 2026-10-22 |
 | PERIOD_NEEDED | 400 | Statement dates needed | Say which days the statement starts and ends, as YYYY-MM-DD. | Fill both dates, the end not before the start. | action:fix-field ~ Fill both dates | books | 2026-11-17 |
-| PERIOD_NOT_ENDED | 422 | Period not ended | That period has not ended yet, so it cannot be closed. | Close it once its last day has passed. | none | books | 2026-11-17 |
+| PERIOD_NOT_ENDED | 422 | Period not ended | That period has not ended yet, so it cannot be closed. | Close it once its last day has passed. | none ~ Close after the last day | books | 2026-11-17 |
 | PERIOD_RETURN_OPEN | 422 | Tax period not closed | A tax period of that year has not been closed yet. | Close each period named under Tax close, then close the year. | link:/accounts.html#gstclose ~ Open the tax close | books | 2026-10-30 |
 | PERIOD_UNKNOWN | 400 | Period not known | Pick week, month so far, quarter or year to date. | Choose one of those four. | action:fix-field ~ Choose one of those four | books | 2026-11-17 |
 | COMPARE_UNKNOWN | 400 | Comparison not known | Pick nothing, month before, same time last year, 12-month trend, 12 months side by side or 4 quarters side by side. | Choose one of those six. | action:fix-field ~ Choose one of those six | books | 2026-12-07 |
@@ -743,7 +744,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PROPOSAL_DOMESTIC | 409 | Not an RFQ | Quotation rounds are for deals with a business on another installation, or a chit made as a request for a quote. | Change this chit directly, or ask for a quote when you compose it. | - | rail | 2026-10-25 |
 | PROPOSAL_NOT_FOUND | 404 | No such proposal | There is no such proposal on this chit. | Open the chit again and pick one of its rounds. | - | rail | 2026-10-25 |
 | PROPOSAL_NOT_SETUP | 503 | Proposals not set up | Proposals are not set up on this installation yet. | Ask the operator to apply the update. | - | rail | 2026-10-25 |
-| PROPOSAL_NOT_YOURS | 403 | Your own proposal | You made this proposal, or it is put to another party (a CC or For party is only told of a round), so you cannot decide it. Over CTP (409) it also refuses a round a peer was not entitled to put forward or to decide. | Wait for the other side. | - | rail | 2026-10-25 |
+| PROPOSAL_NOT_YOURS | 403 | Your own proposal | You cannot decide this proposal. Wait for the other side. | Wait for the other side. | - | rail | 2026-10-25 |
 | PROPOSAL_NO_COUNTERPARTY | 409 | Nobody to propose to | This chit has no other party, so there is nothing to propose. | Change it directly. | - | rail | 2026-10-25 |
 | PROPOSAL_STALE | 409 | Proposal out of date | A newer round has replaced this one, or the lines or the invoice changed since it was proposed, so it cannot be accepted as it stands. | Look at the newest round, or ask for a new one. | - | rail | 2026-10-25 |
 | PROVIDER_OFF | 404 | Provider sign-in is off | Signing in with an outside account is not switched on here. | Use your code or PIN. | - | auth | 2026-11-17 |
@@ -801,14 +802,14 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | RETENTION_TOO_LONG | 400 | Kept too long | A chit cannot be kept for more than a hundred years. | Choose an earlier expiry date. | - | chits | 2026-11-12 |
 | RETURN_FROM_RAIL | 422 | Return comes from bills | Your return is made from your bills, not from these books. | Use the GST page. | action:fix-field ~ Use the GST page | books | 2026-10-23 |
 | RETURN_PERIOD_NEEDS_BALANCE_MONTH | 422 | Balance month needed | A six-monthly return ends in your balance-date month, and that month is not stored yet. Nothing was closed. | Choose monthly or two-monthly under Country setup, or wait for the balance month to be asked. | link:/settings.html#/country ~ Finish the setup | books | 2026-12-03 |
-| RETURN_PERIOD_UNKNOWN | 422 | Return period not offered | That return period is not one this country offers. Nothing was changed. | Pick the return period again under Country setup. | link:/settings.html#/country ~ Finish the setup | books | 2026-12-03 |
+| RETURN_PERIOD_UNKNOWN | 422 | Return period not offered | That is not one of your return periods, so nothing was read for it. | Pick a period from the list. | none ~ Pick a period from the list | books | 2026-12-03 |
 | ROLLUP_PENDING | varies | Being prepared | This client's figures are being prepared and will show soon. | Check again in a few minutes. | - | books-grants | 2026-12-03 |
 | ROLLUP_REFRESHING | varies | Figures are old | These figures are from an earlier day and are being refreshed. | Wait for the refresh, or check the date shown. | - | books-grants | 2026-12-03 |
 | ROLLUP_STALE | varies | Figures are from earlier | These figures are from earlier today or yesterday; the date is shown. | Nothing to do; they refresh by themselves. | - | books-grants | 2026-12-03 |
 | ROOT_HANDLE_NEEDED | varies | Network name needed | Set your User ID, or choose a network name, before building. | Set it in your profile, or send a network name. | - | network-build-run | 2026-10-22 |
 | ROOT_HANDLE_TAKEN | varies | Network name taken | That network name is already taken. | Choose another network name. | - | network-build-run | 2026-10-22 |
 | ROOT_HANDLE_UNUSABLE | varies | Network name unusable | Your User ID cannot be a network name. | Change your User ID in Settings first. | - | network-build-run | 2026-10-22 |
-| SAID_NO | 403 | Said no | They said no to this. | Leave them be, unless they say yes later. | none | crm | 2026-10-23 |
+| SAID_NO | 403 | Said no | They said no to this. | Leave them be, unless they say yes later. | none ~ Leave them be | crm | 2026-10-23 |
 | SCHEMA_COLUMN_NOT_NAMED | 400 | Column not named | Name the column you want to remove. | Pick a column from the list and try again. | - | schemas | 2026-10-23 |
 | SCHEMA_NOTHING_TO_ORDER | 400 | Nothing to order | None of those columns are in your catalogue. | Reload the page and try again. | - | schemas | 2026-10-23 |
 | SCHEMA_UNKNOWN_CHANNEL | 400 | Unknown channel | The channel must be ERP, IoT or AI. | Pick one of those. | - | schemas | 2026-10-23 |
@@ -984,4 +985,5 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | ATT_NOTE_NEEDED | 400 | A note is needed | Say why, in a few words. | Add a short note and send again. | action:fix-field ~ Add a note | people | 2026-12-22 |
 | PAY_CALC_HOURS_NOT_APPROVED | 200 | Hours not approved | A week named for this person is not approved, so their pay was not worked out. | Approve the week in Hours, then work the pay out again. | none ~ Approve the week | people | 2026-12-22 |
 | PAY_CALC_HOURS_CONFLICT | 200 | Hours sent two ways | Hours were sent in two ways for this person, so their pay was not worked out. | Send approved weeks, or typed hours and overtime, not both. | none ~ Send one way | people | 2026-12-22 |
+| PAGE_OUT_OF_DATE | varies | This page is out of date | This page is out of date: reload to continue. | Reload this page. | action:refresh ~ Reload this page | web | 2026-12-23 |
 <!-- codes:end -->

@@ -26,6 +26,10 @@ ok('the owner (the record\'s own business) replied: waits on the raiser', Mark.w
 ok('the raiser\'s own follow-up is not an answer: waits on the owner', Mark.waitingOnOf({ class: 'open', entity_id: SHOP, last_reply_entity_id: FIRM }) === 'owner');
 
 ok('an item that is not open has no turn', Mark.waitingOnOf({ class: 'clear', entity_id: SHOP, last_reply_entity_id: SHOP }) === null);
+/* ACC-467b: the line under an entry says what was asked LAST */
+const asked = { class: 'open', entity_id: SHOP, last_reply_entity_id: FIRM, last_reply_text: 'And the receipt?' };
+ok('the raiser asked again: that message is the latest', Mark.latestMessageOf(asked) === 'And the receipt?');
+ok('the owner spoke last, or nobody has: no latest message (the note is the question)', Mark.latestMessageOf({ class: 'open', entity_id: SHOP, last_reply_entity_id: SHOP, last_reply_text: 'Here' }) === null && Mark.latestMessageOf({ class: 'open', entity_id: SHOP, last_reply_entity_id: null }) === null);
 
 /* the seat rule: an open Query is asked of the owner until answered, then of the checker */
 const open = (waiting) => ({ class: 'open', waiting_on: waiting });

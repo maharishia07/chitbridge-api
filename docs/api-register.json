@@ -2,18 +2,18 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 739,
+  "routes": 740,
   "no_does": 3,
   "not_started": 0,
   "partial": 0,
-  "meets": 739,
+  "meets": 740,
   "columns": {
    "strict_input": {
     "applies": 384,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 739,
+    "applies": 740,
     "failing": 0
    },
    "foreign_id_404": {
@@ -29,7 +29,7 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 739,
+    "applies": 740,
     "failing": 0
    }
   },
@@ -43,19 +43,19 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 739,
-    "failing": 544
+    "applies": 740,
+    "failing": 545
    },
    "role_matrix": {
-    "applies": 739,
-    "failing": 674
+    "applies": 740,
+    "failing": 675
    },
    "junk_fuzz": {
-    "applies": 739,
-    "failing": 98
+    "applies": 740,
+    "failing": 99
    },
    "resource_cap": {
-    "applies": 739,
+    "applies": 740,
     "failing": 0
    },
    "audit_logged": {
@@ -67,12 +67,12 @@
     "failing": 66
    },
    "documented_example": {
-    "applies": 739,
-    "failing": 737
+    "applies": 740,
+    "failing": 738
    },
    "paged_read": {
     "applies": 83,
-    "failing": 7
+    "failing": 1
    }
   },
   "resource_cap_causes": {},
@@ -658,7 +658,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6588,
+   "line": 6587,
    "hash": "8b6269af3af81427",
    "does": "A chit id in -> we move your own copy to Trash if the rail allows it (never with a dispute open) and log it -> a confirmation, or the reason it is refused.",
    "errors": {
@@ -797,7 +797,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5493,
+   "line": 5494,
    "hash": "46e5ba719f495dec",
    "does": "A chit id in -> we clear the Mark-paid on your bill, close any payment still waiting for the books and name the books entry to reverse -> the cleared chit, or 404.",
    "errors": {
@@ -934,7 +934,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6857,
+   "line": 6856,
    "hash": "aed01235e1ea4bf9",
    "does": "A draft id in -> we permanently delete your own un-sent draft with its messages and attachments, never a real chit -> a confirmation, or the reason it is refused.",
    "errors": {
@@ -1082,7 +1082,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/combo-templates.js",
    "line": 265,
-   "hash": "86df410a8511ad98",
+   "hash": "50969d37d6d7ffb4",
    "does": "A template id in -> we delete that saved combo, leaving any pushed product alone -> deleted, or not-found.",
    "errors": {
     "count": 1,
@@ -1187,7 +1187,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-08 PR#1012 stage2: handler read, closed key list compared with the real answer (scenes re-run, shape pruned against handler literals), 13 columns pass, answers unchanged",
+    "signed_off_by_date": "cb-api (laptop2 review, 24 Dec) 2026-12-24 PR#2116: diff read at 830b94bb2 (review on the PR); keys, statuses, codes and schemas unchanged, only sort order and local names, 13/13 at base; hash from tools/api-ratchet.cjs, entered by laptop1 (the builder) at cb-api's request",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -3390,7 +3390,7 @@
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
    "line": 940,
-   "hash": "01f1958215ba9ecb",
+   "hash": "57e0283ccbd7e633",
    "does": "Optional status, type and page in -> we list your co-assists with their role, load and access level, for you or a colleague -> a page of co-assists.",
    "errors": {
     "count": 0,
@@ -3454,7 +3454,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -3470,9 +3470,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -3483,15 +3481,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: handler split into readActorList/actorListAnswer, same keys; a colleague phone and connector_config now masked for non-owner/manager (null in the same keys); shape unchanged.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read; nothing asked is now one default page (firstPageOf, 50, max 200, true total; REQ-1133 H2); same keys, statuses, codes. Readers on web develop df6b26b86 read every page (apiEveryPage in cap-admin, cap-chit2, cap-workforce, cap-worklist; assign-bar CBList.every with for=, suggested person found across pages); Employees reads /api/people; the till and connectors do not read it. Release order holds: web main does not page yet, so the web goes live before this api. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -6470,10 +6468,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
+     "default": 200,
      "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "unasked": "bounded",
+     "via": "proven behind a lib: practice cuts the firm client list to one page: firstPage (PAGE_MAX, bounds.LIMIT_MAX 200) when nothing is asked, 200 at most; total and has_more ride on the answer, and the band stays the whole set's"
     }
    },
    "human": {
@@ -6649,7 +6647,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2376,
-   "hash": "a5220958d89dd0da",
+   "hash": "86f5b660982d78ac",
    "does": "An as-at date in -> we read the fixed-asset register with depreciation and written-down value -> the assets and the net block per class (owner only).",
    "errors": {
     "count": 2,
@@ -6754,7 +6752,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2127 98a94745f + develop ee21d6658 stage2 re-sign: closed shape read against lib/books-assets rowOf and books-period: empty columns typed null, created_at listed, entity no longer required (the real row has none; no web reader); recorded shape, so an unlisted key is kept, not dropped. Handler unchanged. No error text relayed; 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -10174,7 +10172,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 357,
-   "hash": "91b3d8aba1faced5",
+   "hash": "ea09b6418fd61875",
    "does": "Nothing in -> we read the health of the books: postings still waiting to reach the ledger, the to-do counts and the year's checks -> one health summary.",
    "errors": {
     "count": 1,
@@ -10275,7 +10273,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2127 98a94745f + develop ee21d6658 stage2 re-sign: diff read: one added key last_posted_day (YYYY-MM-DD or null, FIELDS row, contract and fixture) from one more read in the same transaction; strict shape lists every key the handler answers (capped/cap_note only when more than 200 a page is asked, as on develop); nothing renamed or removed. No error text relayed; 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -12562,7 +12560,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (api-signoff-1994) 2026-12-19 PR#1994 re-sign by hand (code changed, tool cannot prove): read the diff of lib/books-movedin-tax.js. Additive answer only: moved_in.settlement_gst {count, tax_minor} (tax_minor integer minor units, currency is moved_in.currency beside it, same shape as by_hand/asset_unread) and one sentence in moved_in.words, the tax word from the pack (wordsFor taxName). Declared in the closed output schema (api-output-shapes.json, additionalProperties false) and in the FIELDS.md moved_in row. No input, status, code or route-file change; no figure moves (settled entries stay out of the boxes). 13 of 13 columns true on the regenerated register (hash d74bbccc4808d7f9). ; RE-SIGN 2026-12-23 PR#2067 head b7b28bde7 (cb-api lane api-sign-2067, independent, not the builder; PLAN-ONCE-1222): diff read. ONE additive OPTIONAL key links_waiting (true only, omitted otherwise) on a cash-basis return when the newest general-ledger move-in file was sent assumed_links later and no later file has come (lib/books-return-waiting.flagLinksWaiting through move-in-proof.linksWaitingKeys, one read of move_in_import, schema-guarded for a shop before b765); the sentence \"Waiting for the last move-in file: sales not yet linked to payments...\" goes FIRST in notes (the existing notes array, no figure moves, no box changes); key added to the answer allow-list keys list and to the closed output shape (optional boolean), FIELDS row. No new status, code or input. Contract capture: books-answers.json carries links_waiting only in the move-in proof (always present there as a boolean, false by default), and the GET /returns recording omits it as the route does when nothing waits; the guard that fits every recorded answer to the closed shape passed on CI run 51169235903, so the hand-edited capture matches the code; no box rebuild needed. Hash from that register; 13 machine columns 0 failing; the red was the stale hashes. Backward compatible ; RE-SIGN 2026-12-23 api/basis-key-1223 (cb-api lane cbapi-basis-1223, author of the fix, so the re-read is of the register row and the diff, to be confirmed independently on review): hash moved 015d076bc414661e to 0c545770583aaaaa because the closed output shape (docs/contracts/api-output-shapes.json) gained two optional keys: tax_basis (string, accrual|cash) and cash_waiting ({count, amount_minor}, numbers). Cause of the defect: lib/books-return-tax-basis.addBasisKeys DID set tax_basis, but the shape was closed without it, so OUTPUT_ALLOWLIST=enforce dropped it on sit-au. Handler, chain, statuses, codes and problem() shape unchanged; additive, an older reader ignores the keys; money in cash_waiting is integer minor units; existing FIELDS rows cover tax_basis. Stored test: tests/books-cash-basis.test.cjs (answer through the enforced filter keeps tax_basis cash and accrual; fails on the old shape). 13 machine columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (api-signoff-1994) 2026-12-19 PR#1994 re-sign by hand (code changed, tool cannot prove): read the diff of lib/books-movedin-tax.js. Additive answer only: moved_in.settlement_gst {count, tax_minor} (tax_minor integer minor units, currency is moved_in.currency beside it, same shape as by_hand/asset_unread) and one sentence in moved_in.words, the tax word from the pack (wordsFor taxName). Declared in the closed output schema (api-output-shapes.json, additionalProperties false) and in the FIELDS.md moved_in row. No input, status, code or route-file change; no figure moves (settled entries stay out of the boxes). 13 of 13 columns true on the regenerated register (hash d74bbccc4808d7f9). ; RE-SIGN 2026-12-23 PR#2067 head b7b28bde7 (cb-api lane api-sign-2067, independent, not the builder; PLAN-ONCE-1222): diff read. ONE additive OPTIONAL key links_waiting (true only, omitted otherwise) on a cash-basis return when the newest general-ledger move-in file was sent assumed_links later and no later file has come (lib/books-return-waiting.flagLinksWaiting through move-in-proof.linksWaitingKeys, one read of move_in_import, schema-guarded for a shop before b765); the sentence \"Waiting for the last move-in file: sales not yet linked to payments...\" goes FIRST in notes (the existing notes array, no figure moves, no box changes); key added to the answer allow-list keys list and to the closed output shape (optional boolean), FIELDS row. No new status, code or input. Contract capture: books-answers.json carries links_waiting only in the move-in proof (always present there as a boolean, false by default), and the GET /returns recording omits it as the route does when nothing waits; the guard that fits every recorded answer to the closed shape passed on CI run 51169235903, so the hand-edited capture matches the code; no box rebuild needed. Hash from that register; 13 machine columns 0 failing; the red was the stale hashes. Backward compatible ; RE-SIGN 2026-12-23 api/basis-key-1223 (cb-api lane cbapi-basis-1223, author of the fix, so the re-read is of the register row and the diff, to be confirmed independently on review): hash moved 015d076bc414661e to 0c545770583aaaaa because the closed output shape (docs/contracts/api-output-shapes.json) gained two optional keys: tax_basis (string, accrual|cash) and cash_waiting ({count, amount_minor}, numbers). Cause of the defect: lib/books-return-tax-basis.addBasisKeys DID set tax_basis, but the shape was closed without it, so OUTPUT_ALLOWLIST=enforce dropped it on sit-au. Handler, chain, statuses, codes and problem() shape unchanged; additive, an older reader ignores the keys; money in cash_waiting is integer minor units; existing FIELDS rows cover tax_basis. Stored test: tests/books-cash-basis.test.cjs (answer through the enforced filter keeps tax_basis cash and accrual; fails on the old shape). 13 machine columns true on the regenerated register. ; RE-SIGN 2026-12-24 · S · api #2114 (cb-api, not the builder): hash unchanged 0c545770583aaaaa (lib-only). Read the lib diff: a period NAMED that the table does not list is now 422 RETURN_PERIOD_UNKNOWN (was 200 with the default period); none named answers as before. 422 was already declared and tested; the id is echoed only when it is a plain period word; periodDue catches the refusal for stored ids. Register row on the regenerated register (sit-x5): 13 of 13. ERROR-CODES row and mark widened (FW24-14).",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -14790,7 +14788,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/catalogue.js",
    "line": 2015,
-   "hash": "6aa1a26163f26d86",
+   "hash": "7585bab4d59674a6",
    "does": "A product id from the signed-in shop -> we read the enquiry messages on that product that it is part of -> a page of messages, empty if none.",
    "errors": {
     "count": 0,
@@ -14857,7 +14855,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -14873,9 +14871,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -14886,15 +14882,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as registered, no web caller broken, 13 columns pass",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read; nothing asked is now one default page (firstPageOf, 50, max 200, true total; REQ-1133 H2); same keys, statuses, codes. Only reader found: app.html apiEveryPage('enquiryRead'), every page; thread is oldest first, so a caller that never pages gets the oldest 50. Release order holds: web main does not page yet, so the web goes live before this api. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -14924,7 +14920,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/catalogue.js",
    "line": 605,
-   "hash": "c97a664d47b1eb0d",
+   "hash": "db593a9baf9ee78d",
    "does": "A network id from anyone, no sign-in -> we read the products the network's visible shops show, filtered by search word or category -> the products, categories and count.",
    "errors": {
     "count": 2,
@@ -14992,7 +14988,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -15008,9 +15004,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -15021,15 +15015,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-18 batch 1118v2: handler and diff vs main and vs cfea8a18f read; a text query/body value is now read through the one textOf (FUZZ-8): an object, list or number is refused 400 INVALID_INPUT in the one error shape (accepted by Athi, DECISIONS 18 Nov evening), strings answer as before, no key, status or code removed; additive refusal only; 13 columns true",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read; nothing asked is now one default page (firstPageOf, 50, max 200, true total; REQ-1133 H2); same keys, statuses, codes. Only reader found: store.html readAllByPage limit=200, refuses a cut read; search and category filter run before paging. Public door: an outside reader that never pages gets 50 and the total. Release order holds: web main does not page yet, so the web goes live before this api. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -15443,8 +15437,8 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4008,
-   "hash": "b68317f49b08156b",
+   "line": 4009,
+   "hash": "6e2aca806b436bbd",
    "does": "A chit id in -> we read your own copy with its lines, status, history and who holds it, and mark it read for you -> the full chit, with cost hidden from actors who may not see costs.",
    "errors": {
     "count": 0,
@@ -15458,12 +15452,14 @@
    },
    "reads": [
     "chit_detail",
+    "chit_disputes",
     "chit_header",
     "chit_line",
     "chit_line_amendment",
     "chit_line_assignment",
-    "chit_line_delivery",
     "chit_status",
+    "ctp_event_out",
+    "customer_list",
     "identities",
     "state_log"
    ],
@@ -15557,7 +15553,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-14 ACC-323 RE-SIGN at b68317f49b08156b (head f845bd7cb; hash moved from the one I signed at f4150051b; register 13/13): diff f4150051b..f845bd7cb read. The door's cost-blind verdict now rides bundle.reprice_cost, set in the handler where `blind` is known (costWrite.repriceVerdict(blind, header, entity_id, bundle.party)), and chitActionsOf reads it as a fact of the bundle: same value as before, no extra read, chitActionsOf lost its blind parameter. cost-view ACTIONS_KEEP keeps `code` for every action (say stays withheld). PRIVACY: the only producers of a `code` on an action are two constants, reprice COST_BLIND (lib/cost-write.js repriceVerdict) and INVOICE_MONEY_LOCKED (lib/invoice-issued.js withReprice); the books' wait verdict (acceptForBooks) carries why, say and todo, no code; forWithdrawn and the rail's level verdicts carry none. Each code repeats the why the reader already gets (cost_blind, invoice_issued), no figure, no name, no state the read hides. The `*` key is broader than the need: a later action that sets a dynamic code would pass it, so keep the rule that an action's code is a registered constant (narrow to reprice if one ever is not). Other lib changes in the range (bill-use, bill-privacy, books-money-ops) came with the develop merge and are not this route's. No business change. | prior: cb-api 2026-12-14 ACC-323 RE-SIGN at 3ca30e83e9dd7373 (head dd99eca16; hash moved from the one I signed at 29be4bdd0445e19b; register 13/13): diff 465f8c4ae..dd99eca16 read (lib/cost-write.js, lib/invoice-issued.js, routes/chits.js). actions.reprice now follows the door's order: amend level, then the cost-blind step (costWrite.repriceVerdict over repriceRefusal, the one rule), then issued. The door repriceOpts is unchanged in behaviour: same 403 COST_BLIND with the same blocked list and words, same early return for a reader who is not blind, same side read. For a blind reader the read says { ok:false, why:'cost_blind', code:'COST_BLIND', say } only when costSideOf over the counterparty role the read already computed is not 'sell'; that side already decides what the blind answer hides, no new query, no figure said. A non-blind reader short-circuits to null. The answer shape actions.reprice allows ok, why, code, say (strings, closed), so cost_blind and the say pass the allowlist; no new key, no shape edit. The route change passes blind into chitActionsOf. The reprice door's own hash did not move (its change is lib only). No business change. | prior: cb-api 2026-12-14 ACC-323 RE-REVIEW at 29be4bdd0445e19b (head 96577906f; hash unmoved from my 7f31bea90 sign, register 13/13 true): git diff 18aff3dae..63e995c6c read. withReprice now asks the rail's amend verdict first (a seat that may not amend, or holds no copy, gets the rail's own refusal object as reprice, exactly the order the door asks: holdsCopy, then railActions.can amend, then the issued reader), and reprice is built BEFORE forWithdrawn so it sits inside it (a chit the sender withdrew greys it with the sender-withdrew words, why withdrawn_by_sender; accept and complete as before). No key, status or code added beyond the already-signed actions.reprice; the answer's other keys unchanged. Pins re-pointed: rail-actions (exact key list now ACTIONS plus reprice, and a new section E asks every seat for an order, an order with engine figures and an issued invoice and compares the verdict with the door: stronger), rail-new-1 (the route pin now follows chitActionsOf and the forWithdrawn(withReprice(...)) composition, and unit rows cover withdrawn, withdrawn and issued, and not withdrawn: as strong), rw127-1130 (the credit-gate pin moved into creditedOnRequest: the gate must be the function's first statement before any query and the handler may ask only through it: as strong). Opinion, no change: the button is stricter than the door for a withdrawn chit (the door refuses only on level, copy and issued), which is acceptable because the door is not weaker than before, but verdict and door then disagree on that one case, so a follow-up should give the door the same withdrawn refusal (or drop the greying). stage2 | prior: cb-api 2026-12-14 ACC-323 RE-SIGN at 29be4bdd0445e19b (hash moved from bbce663f41116e0b, register on head 0c68da5d3: 13/13 true; my reprice sign ed87e3a18 is in the line): diff ed87e3a18..HEAD read for routes/chits.js, lib/invoice-issued.js, api-output-shapes.json, FIELDS.md. The answer's `actions` gains reprice: { ok:true } or { ok:false, why:'invoice_issued', code:'INVOICE_MONEY_LOCKED', say } (declared in the output shape; no other key added, removed or retyped). It is said from invoice-issued.withReprice over the facts of THIS caller's copy, read as one scalar sub-select in the existing ONE_SHOT statement (FACTS_SCALAR: no round trip), through isIssuedRow(facts, true): the same rule and the same orderIsNoInvoice flag the reprice door refuses with, so a received copy carrying an invoice, or a posted or frozen one, is ok:false and a sent order that is no invoice is ok:true, matching POST /reprice; no facts (the scalar absent) means no claim and the actions are as before. $2 is sound: in ONE_SHOT it is used against uuid columns (chit_id = $2 in amendments, lines, assignments, status, outbox) and as ::uuid / ($2::uuid)::text in the scalar, one type (uuid), and billedOfChitSql's $2::text is a cast of a uuid parameter, as before (the ACC-281 text-versus-uuid clash does not arise); entity scoping is $1 on every table. The verdict speaks only for the invoice lock, not the caller's seat (a viewer is still refused by the door's level check). Lifted helpers chitActionsOf (same arguments, same forBill then forWithdrawn composition, the new reprice added last) and creditedOnRequest (same ?with=credit gate and the same fallback) leave the rest of the answer unchanged; the comment block and header-read rewrite change no query. stage2 | prior: cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved reviewed (identifier renames only (_T to stageMs, _t0 to stageStart, g to oneShotRow, amd to amendmentBundle, _h to billHeader, dl to deliveryRows), checked token by token; status, codes, schema unchanged); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-24 · S · api #2113 stage2 re-sign at 6e2aca806b436bbd: route and lib diffs read; register row (CI api-register artifact, head 9d027e5da) 13 of 13. Additive key open_disputes: the count of OPEN disputes on the caller's own copy (lib/dispute-may openCountSql, entity_id named; $1 = entity, $2 = chit as ONE_SHOT binds them), no extra statement on the one-shot path; the fallback path reads dispute-may.openOn, null when unreadable, never 0. No status, code or input change. ; cb-api 2026-12-14 ACC-323 RE-SIGN at b68317f49b08156b (head f845bd7cb; hash moved from the one I signed at f4150051b; register 13/13): diff f4150051b..f845bd7cb read. The door's cost-blind verdict now rides bundle.reprice_cost, set in the handler where `blind` is known (costWrite.repriceVerdict(blind, header, entity_id, bundle.party)), and chitActionsOf reads it as a fact of the bundle: same value as before, no extra read, chitActionsOf lost its blind parameter. cost-view ACTIONS_KEEP keeps `code` for every action (say stays withheld). PRIVACY: the only producers of a `code` on an action are two constants, reprice COST_BLIND (lib/cost-write.js repriceVerdict) and INVOICE_MONEY_LOCKED (lib/invoice-issued.js withReprice); the books' wait verdict (acceptForBooks) carries why, say and todo, no code; forWithdrawn and the rail's level verdicts carry none. Each code repeats the why the reader already gets (cost_blind, invoice_issued), no figure, no name, no state the read hides. The `*` key is broader than the need: a later action that sets a dynamic code would pass it, so keep the rule that an action's code is a registered constant (narrow to reprice if one ever is not). Other lib changes in the range (bill-use, bill-privacy, books-money-ops) came with the develop merge and are not this route's. No business change. | prior: cb-api 2026-12-14 ACC-323 RE-SIGN at 3ca30e83e9dd7373 (head dd99eca16; hash moved from the one I signed at 29be4bdd0445e19b; register 13/13): diff 465f8c4ae..dd99eca16 read (lib/cost-write.js, lib/invoice-issued.js, routes/chits.js). actions.reprice now follows the door's order: amend level, then the cost-blind step (costWrite.repriceVerdict over repriceRefusal, the one rule), then issued. The door repriceOpts is unchanged in behaviour: same 403 COST_BLIND with the same blocked list and words, same early return for a reader who is not blind, same side read. For a blind reader the read says { ok:false, why:'cost_blind', code:'COST_BLIND', say } only when costSideOf over the counterparty role the read already computed is not 'sell'; that side already decides what the blind answer hides, no new query, no figure said. A non-blind reader short-circuits to null. The answer shape actions.reprice allows ok, why, code, say (strings, closed), so cost_blind and the say pass the allowlist; no new key, no shape edit. The route change passes blind into chitActionsOf. The reprice door's own hash did not move (its change is lib only). No business change. | prior: cb-api 2026-12-14 ACC-323 RE-REVIEW at 29be4bdd0445e19b (head 96577906f; hash unmoved from my 7f31bea90 sign, register 13/13 true): git diff 18aff3dae..63e995c6c read. withReprice now asks the rail's amend verdict first (a seat that may not amend, or holds no copy, gets the rail's own refusal object as reprice, exactly the order the door asks: holdsCopy, then railActions.can amend, then the issued reader), and reprice is built BEFORE forWithdrawn so it sits inside it (a chit the sender withdrew greys it with the sender-withdrew words, why withdrawn_by_sender; accept and complete as before). No key, status or code added beyond the already-signed actions.reprice; the answer's other keys unchanged. Pins re-pointed: rail-actions (exact key list now ACTIONS plus reprice, and a new section E asks every seat for an order, an order with engine figures and an issued invoice and compares the verdict with the door: stronger), rail-new-1 (the route pin now follows chitActionsOf and the forWithdrawn(withReprice(...)) composition, and unit rows cover withdrawn, withdrawn and issued, and not withdrawn: as strong), rw127-1130 (the credit-gate pin moved into creditedOnRequest: the gate must be the function's first statement before any query and the handler may ask only through it: as strong). Opinion, no change: the button is stricter than the door for a withdrawn chit (the door refuses only on level, copy and issued), which is acceptable because the door is not weaker than before, but verdict and door then disagree on that one case, so a follow-up should give the door the same withdrawn refusal (or drop the greying). stage2 | prior: cb-api 2026-12-14 ACC-323 RE-SIGN at 29be4bdd0445e19b (hash moved from bbce663f41116e0b, register on head 0c68da5d3: 13/13 true; my reprice sign ed87e3a18 is in the line): diff ed87e3a18..HEAD read for routes/chits.js, lib/invoice-issued.js, api-output-shapes.json, FIELDS.md. The answer's `actions` gains reprice: { ok:true } or { ok:false, why:'invoice_issued', code:'INVOICE_MONEY_LOCKED', say } (declared in the output shape; no other key added, removed or retyped). It is said from invoice-issued.withReprice over the facts of THIS caller's copy, read as one scalar sub-select in the existing ONE_SHOT statement (FACTS_SCALAR: no round trip), through isIssuedRow(facts, true): the same rule and the same orderIsNoInvoice flag the reprice door refuses with, so a received copy carrying an invoice, or a posted or frozen one, is ok:false and a sent order that is no invoice is ok:true, matching POST /reprice; no facts (the scalar absent) means no claim and the actions are as before. $2 is sound: in ONE_SHOT it is used against uuid columns (chit_id = $2 in amendments, lines, assignments, status, outbox) and as ::uuid / ($2::uuid)::text in the scalar, one type (uuid), and billedOfChitSql's $2::text is a cast of a uuid parameter, as before (the ACC-281 text-versus-uuid clash does not arise); entity scoping is $1 on every table. The verdict speaks only for the invoice lock, not the caller's seat (a viewer is still refused by the door's level check). Lifted helpers chitActionsOf (same arguments, same forBill then forWithdrawn composition, the new reprice added last) and creditedOnRequest (same ?with=credit gate and the same fallback) leave the rest of the answer unchanged; the comment block and header-read rewrite change no query. stage2 | prior: cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved reviewed (identifier renames only (_T to stageMs, _t0 to stageStart, g to oneShotRow, amd to amendmentBundle, _h to billHeader, dl to deliveryRows), checked token by token; status, codes, schema unchanged); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -15624,7 +15620,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5227,
+   "line": 5228,
    "hash": "25e06fed09f85649",
    "does": "A chit id and search words in -> we read your catalogue so an amend can pick an item and its price with currency -> the items and best match, or has_catalogue false.",
    "errors": {
@@ -15757,7 +15753,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4428,
+   "line": 4429,
    "hash": "f308778e43b196af",
    "does": "A chit id in -> we read the costs recorded on it, with totals only if you may see costs, otherwise just your own rows -> the cost rows and totals by kind and currency.",
    "errors": {
@@ -15888,7 +15884,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6325,
+   "line": 6326,
    "hash": "497e1dbc6145e218",
    "does": "A chit id in -> we read your copy's disputes and line items and say what is wrong, who it concerns and how it is handled -> one diagnosis per dispute, or 404.",
    "errors": {
@@ -16018,7 +16014,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6278,
+   "line": 6279,
    "hash": "7624b8be2d5edb4c",
    "does": "A chit id in -> we read your copies of its disputes and work out who a new dispute may name -> the disputes and those parties, or 404.",
    "errors": {
@@ -16159,7 +16155,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5854,
+   "line": 5855,
    "hash": "d1c7cdc23a9ffa27",
    "does": "A chit id and thread filter in -> we read your copies of its messages, internal, external or dispute -> the message thread, or 404 if you are not on the chit.",
    "errors": {
@@ -16439,7 +16435,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4648,
+   "line": 4649,
    "hash": "fb9018a1e7dd429d",
    "does": "A chit id and optional line in -> we read the register entries on it, that line plus the order-level ones -> the entries, open and closed counts.",
    "errors": {
@@ -16570,7 +16566,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4763,
+   "line": 4764,
    "hash": "4b347999f4feb70c",
    "does": "A chit id in -> we read what each line of a bill you received is for, resale, use or asset, and whether it can still change -> the bill, lines and uses, or 409 if it is not a received bill.",
    "errors": {
@@ -16961,8 +16957,8 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6488,
-   "hash": "fe95dec23741a856",
+   "line": 6489,
+   "hash": "130ec3b7e37eeef2",
    "does": "Status, side, search words and paging in -> we list the disputes on your own copies across all chits, open ones by default -> a page of disputes.",
    "errors": {
     "count": 1,
@@ -17067,7 +17063,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-19 PR#1365 paramq-api a800b5b99: diff origin/main..HEAD of routes/chits.js read for this route. PURE: SQL fragments wrapped in frag() (String(text), identical text to the bare ${}), no input schema, output shape, error code, status code or behaviour change. 13 machine columns still true.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-24 · S · api #2113 stage2 re-sign at 130ec3b7e37eeef2: route and lib diffs read; register row (CI api-register artifact, head 9d027e5da) 13 of 13. Rows add bill_no, bill_total, currency_code from the caller's own copy (entity_id = $1); the stored copy is stripped before the answer; bill_total is null for a cost-blind seat and a withheld oversight copy; q also matches the bill number; no status, code or input change. Noted: bill_total is the chit's stored total in major units with currency_code, as other chit reads carry it, not the S11 { amount_minor, currency } shape. ; cb-api (independent re-sign, not the builder) 2026-11-19 PR#1365 paramq-api a800b5b99: diff origin/main..HEAD of routes/chits.js read for this route. PURE: SQL fragments wrapped in frag() (String(text), identical text to the bare ${}), no input schema, output shape, error code, status code or behaviour change. 13 machine columns still true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -17098,7 +17094,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3492,
+   "line": 3493,
    "hash": "9ae811388092bb7b",
    "does": "A view of drafts, trash or archive with search and paging in -> we list that mailbox folder of yours, drafts only your own -> a page of chits.",
    "errors": {
@@ -17362,7 +17358,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3690,
+   "line": 3691,
    "hash": "26ec3de20b535fef",
    "does": "Status, search, filters and paging in -> we list the chits you received that are not trashed or archived -> a page of chits.",
    "errors": {
@@ -17632,7 +17628,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3878,
+   "line": 3879,
    "hash": "10f28c9ee7686015",
    "does": "Nothing in -> we read when your chits, their statuses and logs last changed -> a short marker the screen polls to know whether to refresh.",
    "errors": {
@@ -17760,7 +17756,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4629,
+   "line": 4630,
    "hash": "b51207cab328c7db",
    "does": "Optional register and standard in -> we read every register entry you hold across all chits -> the entries counted by kind and disposition.",
    "errors": {
@@ -17889,7 +17885,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4458,
+   "line": 4459,
    "hash": "6c723ef8908ee772",
    "does": "Nothing in -> we list the kinds of thing a register can be attached to -> the attachable types.",
    "errors": {
@@ -18016,7 +18012,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4469,
+   "line": 4470,
    "hash": "211750c4fabb452d",
    "does": "Optional type and open-only flag in -> we list the registers you hold -> the registers with their open counts.",
    "errors": {
@@ -18145,7 +18141,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4514,
+   "line": 4515,
    "hash": "077c4a340f489f7d",
    "does": "Nothing in -> we read the library of reusable register wordings with how often each was raised and closed -> the templates.",
    "errors": {
@@ -18271,7 +18267,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4583,
+   "line": 4584,
    "hash": "ac296de840414378",
    "does": "A starting entry, direction and depth in -> we follow what it breaks, or backwards what broke it -> the hops reached and whether the walk was cut.",
    "errors": {
@@ -18402,7 +18398,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3588,
+   "line": 3589,
    "hash": "3a9c9bdf33a42011",
    "does": "Group by counterparty or state, direction and assignment in -> we count and total your live chits -> the grouped summary.",
    "errors": {
@@ -18535,7 +18531,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3424,
+   "line": 3425,
    "hash": "0a85fe5483bf2518",
    "does": "Search words, filters and paging in -> we list the chits you sent that are not drafts, trashed or archived -> a page of chits.",
    "errors": {
@@ -19083,7 +19079,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3906,
+   "line": 3907,
    "hash": "d8f1b677afb98da6",
    "does": "Nothing in -> we list the chits you have not read since they last changed, for actors only -> the unread chit ids.",
    "errors": {
@@ -19219,7 +19215,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/combo-templates.js",
    "line": 66,
-   "hash": "642bb7fdbf6cd959",
+   "hash": "40849122ff5890bb",
    "does": "Optional page in -> we read the shop's saved combos, newest first -> a page of combo templates.",
    "errors": {
     "count": 0,
@@ -19283,7 +19279,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -19299,9 +19295,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -19312,15 +19306,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-19 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read; nothing asked is now one default page (firstPageOf, 50, max 200, true total; REQ-1133 H2); same keys, statuses, codes. Only reader found: lab/combo-mode.js labEveryPage limit=200; the till does not read it; the statement still stops at 200 combos, as before. Release order holds: web main does not page yet, so the web goes live before this api. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -21222,7 +21216,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/definitions.js",
    "line": 84,
-   "hash": "48582059120182f1",
+   "hash": "2bdb2cf252a8670b",
    "does": "Optional filters in -> we list the shop's own rules (offers, tax slabs, terms) with their current version, plus the region's tax slabs -> the definitions.",
    "errors": {
     "count": 0,
@@ -21290,7 +21284,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -21306,9 +21300,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -21319,15 +21311,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-06 PR#765 k13 round 2",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read; nothing asked is now one default page (firstPageOf, 50, max 200, true total; REQ-1133 H2); same keys, statuses, codes. Readers on web develop read every page (apiEveryPage defList; offer-lab-next labEveryPage and category pages); the till does not read it; scripts/category-cite.js (hand-run one-off, not a product reader) still reads one page. Release order holds: web main does not page yet, so the web goes live before this api. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -26800,7 +26792,7 @@
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
    "line": 486,
-   "hash": "ee7b56682202e6e6",
+   "hash": "27d25dec1d03a9a2",
    "does": "Nothing in -> we read your shop's country, currency, financial year start and whether setup is done -> the country profile.",
    "errors": {
     "count": 0,
@@ -26895,7 +26887,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apisign-2099-1224) 2026-12-24 PR#2099 RE-SIGN at hash ee7b56682202e6e6 (head 11ba42934; route diff and lib/country-setup.js, lib/entity-basis.js, reg-in, reg-nz diffs read; 13 of 13 columns true): answer gains entity_basis (string or null) and takes_drawings (boolean or null), both declared in the closed shape; derived in memory from asked.form and the pack (lib/entity-basis.js, no extra read); the grant cut registrationCut is unchanged so a grant sees no new key; no new input, status or code; IN and NZ packs now list legalForms so asks[] carries the optional legal-form question (no required flag, books switch-on unchanged). PRIOR: cb-api 2026-12-23 NZ-BASIS-ASK RE-SIGN (route hash unmoved, answer gains asks[].options[].notBuilt) at hash d1f1d6ae045980db (head cd87326a5; register regenerated in a temp tree with tools/api-register.cjs: 13 machine columns true on both country-setup rows; ratchet 0 of 736 before). Diff origin/develop...HEAD read: lib/country-asks.js (basisAsk/basisOptions: options of the basis ask may carry notBuilt:true; applyAnswer refuses a coming option with code COUNTRY_BASIS_NOT_BUILT, still 400 in the same words), lib/governance-contract.js (the refusal listed in SETUP_WRITE_REFUSALS), docs/error-codes.json + ERROR-CODES.md (code registered with a shopkeeper sentence and hint), FIELDS.md row for asks[].options[].notBuilt. asks[] items are an open object in docs/contracts/api-output-shapes.json so notBuilt passes the allow-list; no new top-level key. AU, IN, AE answers identical (a pack with no tax.timing.offered is asked exactly as before). The only new status/code pair on the PUT is 400 COUNTRY_BASIS_NOT_BUILT (already a 400 path: COUNTRY_SETUP_BAD). Owner-only door, statuses otherwise unchanged. Not reviewed here: which basis the law offers and whether the books can return it (cb-country / cb-accounting own it). Proof from the lane on sit-grund 23 Dec: NZ GET basis invoice takeable, payments/hybrid coming+notBuilt; PUT payments/hybrid 400 COUNTRY_BASIS_NOT_BUILT; PUT invoice 200; AU PUT accrual 200. PR#2079. stage2 | prior: cb-api 2026-12-14 SWITCH-ON-SILENT-1 RE-SIGN at d1f1d6ae045980db (head f42ccf4ce, hash moved from 47bb95aeec8a7f83; register computed by the lane with tools/api-register.cjs on sit-ae2; 13 machine columns true): diff develop...HEAD of routes/governance.js read. The only change to the GET handler is one key in the answer, missing: missingOf(setup), the SAME function lib/country-setup-missing POST /enable refuses with: [{ field, label }] ([] when nothing is open). `done` keeps its meaning (the sign-up stamp); every other key, its order, the grant branch (registrationCut, answered before the new key), the gates, statuses and codes are the same lines. The key is in docs/contracts/api-output-shapes.json and docs/FIELDS.md. A profile that cannot be read gives the existing 500 with no missing key, never an empty list. No business change beyond the new key. | prior: cb-api 2026-12-14 ACC-449 RE-SIGN at 47bb95aeec8a7f83 (hash moved from the develop sign, register on head 4ec3eed84: 13/13 true; only this route moved, the books-grant middleware change reaches no other route's hash): diff origin/develop...HEAD read for routes/governance.js, lib/registration-grant-view.js, lib/delegation.js, middleware/books-grant.js, lib/governance-contract.js, FIELDS.md. Owner's own answer unchanged: grantFront returns next() at once when there is no x-books-for header (middleware/books-grant.js:411), and the handler's only new line is `if (req.acting_for_grant) return res.json(registrationCut(setup))`; the profile read is the same. Under a grant the answer is { country:{code,name}, tax:{registered?,number?}, asked:{basis?} } built by picking named keys into new objects (keepNamed, taxKept, a basis only when cash or accrual): nothing nested is copied whole, so scheme, registered_on, input_credit, the pack, state and currency cannot leak, and a key the profile gains later is born cut; registered is present only when a real boolean (null or unsaid is absent, never false) and an empty value is absent. The read runs BEGIN READ ONLY (runStamped) and the profile only SELECTs. Refusals: a write on the registration path is 403 BOOKS_FOR_READ_ONLY (FIRM_READ_AREAS, same door as the party reads), adding a customer for a client (/api/crm/walk-ins/add) is 403 BOOKS_FOR_NOT_HERE; both codes are registered (ERROR-CODES.md:138-139); the per-place sentence is the established pattern (the same codes already carry PARTIES_READ_ONLY and the books-grant BOOKS_FOR_NOT_HERE detail while the register holds the generic title/hint), and both new sentences end with Nothing was done like the register's; the missing, ended or wrong-shop grant is the existing BOOKS_GRANT_NONE | BOOKS_GRANT_ENDED listed as a refusal (the joined-code form the contracts already use). Output shape: the grant answer is a key-subset of the owner's closed answer, so the allow-list filter passes it; the second shape is documented in FIELDS.md and the route summary but has no separate response schema in the contract (not required: same closed object). stage2 | prior: cb-api 2026-12-14 FIN-116 T8 RE-SIGN #2 at 32a4ff44b04b26e4 (head d2cbb95f3; route hash unmoved, register regenerated over the head: 13/13 true): diff d786d9507..HEAD read. The read answer is unchanged: tax.input_credit (true | false | null) is the same value, now through inputCreditOf moved unchanged from lib/country-setup.js to lib/tax-facts.js (country-setup.js still exports it, books-hooks.withBuyerCredit reads it from there), so GET and purchase posting still read one function. No new key, no new status. stage2 | prior: cb-api 2026-12-13 FIN-116 T8 RE-SIGN at 32a4ff44b04b26e4 (head d786d9507; route hash unmoved: routes/governance.js untouched, the change is lib-only): 13/13 unchanged; additive tax.input_credit (true | false | null) in the open tax object; PUT answer carries it too; one helper inputCreditOf shared with purchase posting (withBuyerCredit). Business rule is cb-accounting's. stage2 | prior: cb-api 2026-12-10 PR#1783 RE-SIGN at 32a4ff44b04b26e4 (head 3fdae372b; route hash unmoved: register regenerates byte-identical, ratchet --require-signed reads 0 touched, 710 of 710 meet; routes/governance.js untouched, the change is in lib/country-asks.js, lib/country-setup.js and the new lib/books-cash-ground.js): diff origin/develop...HEAD read. The read answer is unchanged in shape: asks may now list a basis_ground question (a held cash basis on pack 1.0.9) as an ordinary ask item; GET does NOT carry the warnings (only PUT does), so the setup screen must read them from the PUT answer. 13 machine columns re-read true. Not reviewed here: the eligibility rule and limits (cb-accounting / cb-country own them), who may call (unchanged: owner only on PUT). cb-api 2026-12-07 PR#1755 RE-SIGN #3 at 32a4ff44b04b26e4 (head 4657b9799; route hash unmoved: register --check reads 710 of 710 meet; the change is in the libs the route calls): diff 84ce920e8..4657b9799 of lib/country-setup.js, lib/books-fy-month.js, lib/books.js read. The save now writes setup_source through stampedSource: fy_country only when the month differs from the country pack's own (a chosen year), so a stored month equal to the pack's saves without the stamp; same single UPDATE and the same INSERT fallback with the same value, same transaction; fy_country is still internal (setupSourceOf_ strips it, the only reader that puts setup_source in an answer), so the `source` object, every key, status and error code of the route are unchanged. enablePackOf: pack0 now carries the month this country's books hold, else the registration month stamped for this country, else the pack's (no pinned line moves), then the caller's month, else pack0's; answer keys (ok, accounts_added, fiscal_year, parties_numbered) and the 422 in words when no year or money is stated are unchanged. Pinned by tests/acc468-fy-start-one-helper.test.cjs and acc468-fy-start-guard.test.cjs. 13 machine columns re-read true. Business rule (which month a year starts in) is cb-accounting's, not judged here. stage2 | prior: cb-api 2026-12-07 PR#1755 RE-SIGN #2 at 32a4ff44b04b26e4 (head 6ab36cb07; route hash unmoved: register --check reads ok, 710 of 710; the change is in the libs the route calls): diff dd7ed43b7..6ab36cb07 of lib/country-setup.js, lib/books-fy-month.js, lib/books.js, lib/books-practice.js read. writeGovernance_ still stamps setup_source.fy_country (internal jsonb key, no input or column); setupSourceOf_ is now one line (Object.fromEntries minus fy_country) with the same result, and is still the only reader that puts setup_source in an answer, so the `source` object is unchanged; unused yearStartOf removed (no caller left); profile() now sets fyAnswered with Object.defineProperty, non-enumerable like heldFlag, so no new key reaches the answer, the contract or JSON; enable() lays only a month stamped for this shop's country (stampedMonthOf), otherwise the pack's, which is the CS2 behaviour before the stamp, and the answer keys (ok, accounts_added, fiscal_year, parties_numbered) and the 422 in words when no year is stated are unchanged. Statuses and codes unchanged, the save is the same transaction and statements. Pinned by tests/acc468-fy-start-one-helper.test.cjs. 13 machine columns re-read true. Business rule (which month a year starts in) is cb-accounting's, not judged here. stage2 | prior: cb-api 2026-12-04 PR#1713 stage2 RE-SIGN at 32a4ff44b04b26e4 (route file untouched; head bcf46b003): diff origin/develop...HEAD read (lib/country-asks.js asksForShop + withoutMarker, lib/country-setup.js identityFields). asks[] drops the period and basis asks of a shop that said not registered (registered===false only; unknown keeps all); the internal afterRegistration marker is stripped before the wire (test: the internal marker afterRegistration never reaches the wire), so the answer shape is unchanged. 13 columns read true on the register (--check: 709 of 709). Rule change approved by cb-country (AU/IN/AE) and cb-accounting. ; RE-SIGN 2026-12-24 PR#2095 head 8b066def0 (cb-api lane apisign-2095c-1224, independent, not the builder; biztype): hash moved because lib/country-setup identityFields now spreads lib/entity-basis.statusOf: the answer carries entity_basis (string or null) and takes_drawings (boolean or null), derived from the answers it already holds (no extra read, no trip), null while no legal form is said. Both closed output shapes list the two keys as optional (checked: prune of an answer carrying them drops nothing), FIELDS.md row present, takes_drawings reads the pack's own presentation.ownerCapitalBases (null when unknown, fail-closed), the AE form map applies only to forms the pack offers. Handler, chain, statuses, codes and problem() shape unchanged; additive, an older reader ignores the keys. 13 machine columns true on the regenerated register. Not judged: which business types take drawings (cb-accounting/country packs).",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225, also read as cb-security) 2026-12-25 PR#2139 249e921db stage2 re-sign: diff read; the only answer change is tax.input_credit for an adviser grant (preset from the live grant row, never a header), kept only when exactly true or false; an auditor grant and the owner read what they read before; same statuses, codes and refusals; contract summary and FIELDS row say it; no error text relayed; 13 of 13 columns true on the regenerated register. PRIOR notes: this line's history at hash ee7b56682202e6e6.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -27812,7 +27804,7 @@
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
    "line": 281,
-   "hash": "bf302810e657e9d2",
+   "hash": "58d92bb8a83d1328",
    "does": "Optional destination, vertical and origin in -> we check your trade standards, for that destination if given, with guidance per gap -> your readiness and what you may do.",
    "errors": {
     "count": 0,
@@ -27911,7 +27903,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-10-29 PR#565 stage2 (B6 batch 2)",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2139 adb436638 stage2 re-sign: route diff read; GET /readiness changed only by a local rename (m to mayHere, the touch rule, the file being touched); same calls, same answer keys and may.gather / may.verify values, no input, status, code or refusal changed; the FIN-205 grant change (tax.input_credit) does not reach this route (registrationCut is called by GET /country-setup only); 13 of 13 columns true on the regenerated register. PRIOR: cb-api 2026-10-29 PR#565 stage2 (B6 batch 2)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -29605,7 +29597,7 @@
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
    "line": 686,
-   "hash": "97e040406e295ebc",
+   "hash": "d93d1cd23fe2f876",
    "does": "Signed-in shop with an optional page -> we read its connectors and when each was last seen -> a page of connector status.",
    "errors": {
     "count": 0,
@@ -29702,7 +29694,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339 c7c214417) re-sign, diff read, 13 machine columns true, paged_read true: unasked now answers ONE default page (firstPageOf, 50, max 200); same connectors[]+total+page+limit+outside shape, same 401/422/500; readers cap-admin and cap-settings readRun read every page via apiEveryPage keeping outside, helpers outsideLoad reads outside only. Not the builder.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read: only the local name PL became pageLimit; already one default page since 2026-12-19; same keys, statuses, codes. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -29734,7 +29726,7 @@
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
    "line": 960,
-   "hash": "af4a542c64bc4085",
+   "hash": "7a58952b7348d675",
    "does": "A shop handle in the address (public) -> we read the stock figures that shop shows publicly, if it is not private -> the available quantities, or not found.",
    "errors": {
     "count": 1,
@@ -29800,7 +29792,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -29816,9 +29808,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -29829,15 +29819,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-06 PR#837: whole handler and contract re-read after its hash moved (response schema closed from recordings, no behaviour change); caller-scoped, shapes and sentences as registered, 13 columns pass",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read; nothing asked is now one default page (firstPageOf, 50, max 200, true total; REQ-1133 H2); same keys, statuses, codes. Only reader found: shop.html readAllByPage limit=200; no connector in this repo reads it. Public door: an outside reader that never pages gets 50 and the total. Release order holds: web main does not page yet, so the web goes live before this api. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -33332,6 +33322,133 @@
    }
   },
   {
+   "key": "GET /api/people/payroll/calendar",
+   "method": "GET",
+   "path": "/api/people/payroll/calendar",
+   "owner_area": "people",
+   "owner_agent": "cb-people",
+   "file": "routes/people.js",
+   "line": 208,
+   "hash": "cd62185d76dcc76f",
+   "does": "GET payroll/calendar in -> the first and last day (at most 13 months) -> each pay day with its period and each person's pay, the dates that follow and the missed or late days (logged by field names) -> { available, pay_days, due, flags }.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     401,
+     403,
+     409,
+     422,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    409,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "single",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": "no rows answered"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-24 · M · api #2111 stage2 new-route sign-off at cd62185d76dcc76f: route and lib diffs read; register row (CI api-register artifact, head 3dbfacf85) 13 of 13. Read only, no table written. Entity from the token, the lines read filters entity_id under readBatch, owner and manager seat gate, no-store, suite switch; from/to at most 13 months, a bad range is 422 with errors[] naming the fields; closed output schema, money integer minor units, each person's read logged. Noted, not blocking: due[].label also carries 'provisional' for super; no paging (window-bounded, like the year to date).",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 4,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "GET /api/people/payroll/ytd",
    "method": "GET",
    "path": "/api/people/payroll/ytd",
@@ -36063,7 +36180,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
    "line": 654,
-   "hash": "d00acf3cc0944162",
+   "hash": "92bb0560e8033dc4",
    "does": "A supplier id from the shop's own list -> we read that supplier's catalogue columns and products for drafting an order -> the catalogue, or not-on-your-list.",
    "errors": {
     "count": 0,
@@ -36166,7 +36283,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api re-sign 2026-12-04 PR#1699: diff read line by line; the only change is the local variable sid renamed supplierEntityId (query, linked check, asOwner); SEC-91 own-list 404, answer shape, codes unchanged; 13 columns pass; no behaviour change",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2127 98a94745f + develop ee21d6658 stage2 re-sign: diff read: handler unchanged, the closed shape now lists the whole public view the route already answers; recorded shape, unlisted keys kept; no web-read key dropped. Follow-up, also on develop: supplier.currency_code and business_status are typed string but a supplier with no money stated answers currency_code null. No error text relayed; 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50334,7 +50451,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2386,
-   "hash": "3248ef8ac035d7c2",
+   "hash": "b98a2993076754e9",
    "does": "An asset's name, class, cost and date in -> we post the purchase and add it to the register -> the entry and register row (owner only).",
    "errors": {
     "count": 2,
@@ -50441,7 +50558,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2127 98a94745f + develop ee21d6658 stage2 re-sign: closed shape read against lib/books-assets rowOf and books-period: empty columns typed null, created_at listed, entity no longer required (the real row has none; no web reader); recorded shape, so an unlisted key is kept, not dropped. Handler unchanged. Follow-up, also on develop: asset.method is answered when a method is sent and is not listed (kept at runtime). No error text relayed; 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50471,7 +50588,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2396,
-   "hash": "34035361fbb42a78",
+   "hash": "8585d88cdd17075a",
    "does": "An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -50578,7 +50695,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2127 98a94745f + develop ee21d6658 stage2 re-sign: closed shape read against lib/books-assets rowOf and books-period: empty columns typed null, created_at listed, entity no longer required (the real row has none; no web reader); recorded shape, so an unlisted key is kept, not dropped. First and duplicate answers both fit. No error text relayed; 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -53502,7 +53619,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-events-batch.js",
    "line": 25,
-   "hash": "b9a01c67a69671f6",
+   "hash": "3f873094a6ffd90e",
    "does": "A list of up to 100 events in -> we post each one through the one event writer -> one result per line (owner or accountant).",
    "errors": {
     "count": 1,
@@ -53608,7 +53725,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-24 · M · api #2118 stage2 re-sign at 3f873094a6ffd90e: route and lib diffs read after merging develop (#2101, #2117; no conflict, route and books contract untouched by it). The hold now asks books-approval.batchHeld over the rows: 409 BOOKS_BATCH_HELD (already declared, whole batch, nothing posted) also when pay approval is on and any row is a pay run, by every spelling the writer takes; keys, statuses and schema unchanged, only the detail words moved. Register row (CI api-register artifact at fbfe29b65): 13 of 13. ; cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -56652,7 +56769,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 940,
-   "hash": "40819151bc097440",
+   "hash": "086a045cd60d7c07",
    "does": "A party, amount and mode in -> we work out how the payment would settle the open bills, posting nothing -> a preview with the proposed split and warnings.",
    "errors": {
     "count": 2,
@@ -56758,7 +56875,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-2015-1220) 2026-12-20 PR#2015 stage2 RE-SIGN: read the diff of routes/books.js, lib/books.js proposeFor, lib/books-money-ops.js sharedCurrency, lib/dues-view.js PAYMENT_KEEP. ONE answer key added, bills_currency (text or null: the one currency the open bills carry, null for none or a mix; name snake_case; FIELDS.md row present; the web contract example holds it and equals the generator output for this route, checked on sit-in with the engines at origin/main). Review FIND fixed on the branch: the closed output shape (docs/contracts/api-output-shapes.json) did not list it, so the output allow-list would have dropped the key (enforce mode in tests and CI, production once switched); added as optional string-or-null and held by tests/pay-preview-bills-currency.test.cjs. Cost-blind copy keeps the key (a currency is not a cost). Same inputs validated, same status codes, same problem() refusals (refusalOf untouched), no new code, no behaviour change; 13 of 13 columns true on the regenerated register. PRIOR: cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (handler body rename only; the chunk differs because paymentExtras/recordPaymentIn/billMoneySteps (lifted from POST /payments) sit after it); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register. RE-SIGN 2026-12-18 PR#1951 84d123b96: hash unchanged; each evidence row of this answer may now carry evidence.doc_held (boolean, present only when true, never false: lib/books-evidence heldMark; the entry is posted from a bill the product holds, lib/chit-document, so the chip says held, not No file). Rows are open (array items, like evidence.bank_line), so no contract entry or fixture is needed and an older reader ignores the key; optional boolean in FIELDS.md (the row names daybook only; the same evidence object is served on ledger lines and party-bill rows, so the row should say Day book / ledger / bills evidence); one extra chit_header read inside the existing transaction and only when a row has a held-event entry with no file, so no new round trip; no other key, gate, status or problem() code changed; register 725 of 725 meet.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-25 · S · api #2130 re-sign at 086a045cd60d7c07 (was a85e97ddaab4a858) on 1343eb10e: diff since the last signature read; register row generated from that head has 13 of 13 columns true. The handler now passes sheet: true to the warning rule, a literal set by routes/books.js on preview and record, never read from the request; no input, answer key, status or code change. Only these two routes ask the held-bill questions and compare with the bills not held; books-hooks callers (a chit's Mark paid) are judged as on develop. POST /api/books/payments hash unchanged. The rule itself is cb-finance's, not signed here. ; cb-api 2026-12-25 addendum: lib diff 3ea9baa51 + 46fd60a84 read (route and hash a85e97ddaab4a858 unchanged, answer keys unchanged). While a dispute holds a bill, W1/W2 now ask for an advance or a cheque too, so the earlier remark about allocate omitted no longer applies; the record door can answer 409 ALREADY_PAID there, acknowledged by the same codes as before. That rule is cb-finance's default, the owner's ruling is asked for; it is not signed as a business rule here. ; cb-api (independent reviewer, not the builder) 2026-12-25 · S · api payhold-1224 stage2 re-sign at a85e97ddaab4a858 (was 40819151bc097440): route and lib diffs read; register row generated from c2f1ee516 has 13 of 13 columns true. Additive key held { minor, bills, said, words } | null (money in integer minor units, payments out only), listed in the closed output shape; no status, code or input change. A cost-blind reader gets held: null and no warning words (lib/dues-view keeps only listed keys), so no amount leaks. All bills held: a 200 preview with warning nothing_owed; the record door refuses the unacknowledged amount 409 ALREADY_PAID in problem shape, as before. Noted, not blocking: that code's register sentence speaks only of a payment already recorded; with allocate omitted and every bill held no question is asked, per the W1 rule. ; cb-api (independent reviewer, not the builder; lane api-sign-2015-1220) 2026-12-20 PR#2015 stage2 RE-SIGN: read the diff of routes/books.js, lib/books.js proposeFor, lib/books-money-ops.js sharedCurrency, lib/dues-view.js PAYMENT_KEEP. ONE answer key added, bills_currency (text or null: the one currency the open bills carry, null for none or a mix; name snake_case; FIELDS.md row present; the web contract example holds it and equals the generator output for this route, checked on sit-in with the engines at origin/main). Review FIND fixed on the branch: the closed output shape (docs/contracts/api-output-shapes.json) did not list it, so the output allow-list would have dropped the key (enforce mode in tests and CI, production once switched); added as optional string-or-null and held by tests/pay-preview-bills-currency.test.cjs. Cost-blind copy keeps the key (a currency is not a cost). Same inputs validated, same status codes, same problem() refusals (refusalOf untouched), no new code, no behaviour change; 13 of 13 columns true on the regenerated register. PRIOR: cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (handler body rename only; the chunk differs because paymentExtras/recordPaymentIn/billMoneySteps (lifted from POST /payments) sit after it); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register. RE-SIGN 2026-12-18 PR#1951 84d123b96: hash unchanged; each evidence row of this answer may now carry evidence.doc_held (boolean, present only when true, never false: lib/books-evidence heldMark; the entry is posted from a bill the product holds, lib/chit-document, so the chip says held, not No file). Rows are open (array items, like evidence.bank_line), so no contract entry or fixture is needed and an older reader ignores the key; optional boolean in FIELDS.md (the row names daybook only; the same evidence object is served on ledger lines and party-bill rows, so the row should say Day book / ledger / bills evidence); one extra chit_header read inside the existing transaction and only when a row has a held-event entry with no file, so no new round trip; no other key, gate, status or problem() code changed; register 725 of 725 meet.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -61471,7 +61588,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5140,
+   "line": 5141,
    "hash": "673f533181fb5c0c",
    "does": "A chit id and line corrections in -> we record them as amendments on your held copy, never changing an issued invoice's money -> the recorded amendment, or the reason it is refused.",
    "errors": {
@@ -61612,7 +61729,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6744,
+   "line": 6743,
    "hash": "d20837aa4859ec4f",
    "does": "A chit id in -> we hide your copy from inbox and sent, refused while a dispute is open -> a confirmation, or 404.",
    "errors": {
@@ -61751,7 +61868,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4990,
+   "line": 4991,
    "hash": "f2ab6e0f20e8f672",
    "does": "A chit id and per-line assignees in -> we record who does which line, private to you, and log it -> the assignments.",
    "errors": {
@@ -61888,7 +62005,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5542,
+   "line": 5543,
    "hash": "bb3cdd74b0866f6c",
    "does": "A chit id in -> we mark the chit as sent to your books and signal the books screen, for a signed-in person only -> ok and the request time.",
    "errors": {
@@ -62025,7 +62142,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4409,
+   "line": 4410,
    "hash": "be0f4bc09d39ec60",
    "does": "A chit id and cost rows in -> we record the costs against the chit or a line, any shop holding a copy of the chit may enter -> the cost rows.",
    "errors": {
@@ -62152,7 +62269,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4799,
+   "line": 4800,
    "hash": "2de9f852dfe0f2bb",
    "does": "A chit id and delivered quantities per line in -> we record the delivery on every party's copy, a negative quantity correcting an earlier one -> the delivery record.",
    "errors": {
@@ -62294,7 +62411,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6098,
+   "line": 6099,
    "hash": "a800065603a45195",
    "does": "A chit id, category and reason in -> we raise a dispute on a chit you hold, warning if it is already closed -> the new dispute.",
    "errors": {
@@ -62446,8 +62563,8 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5723,
-   "hash": "a0de6a8fec11b923",
+   "line": 5724,
+   "hash": "11153dfb623d1d96",
    "does": "A chit id and message text in -> we post it to the chit thread, internal or external, read-only people may write internal only -> the posted message.",
    "errors": {
     "count": 1,
@@ -62556,7 +62673,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "signed_off_by_date": "cb-api 2026-12-24 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -62585,7 +62702,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5460,
+   "line": 5461,
    "hash": "5e63a32afb42df92",
    "does": "A chit id with a payment reference in -> we mark your bill paid and post it to the books once per press -> the paid chit, or 409 if the bill was withdrawn.",
    "errors": {
@@ -63265,7 +63382,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4663,
+   "line": 4664,
    "hash": "4a379baf5d566d9d",
    "does": "A chit id and an entry in -> we record a risk, issue or other register entry on your chit or one of its lines -> the new entry.",
    "errors": {
@@ -63396,7 +63513,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4720,
+   "line": 4721,
    "hash": "f8826c1afe34fa9d",
    "does": "A chit id, an entry id and a disposition in -> we end that register entry, saying where a carried-forward one goes -> the closing record.",
    "errors": {
@@ -63527,7 +63644,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4741,
+   "line": 4742,
    "hash": "63475840b2c31f40",
    "does": "A chit id, an entry id and a dispute id in -> we link the register entry to a dispute raised the normal way -> the link.",
    "errors": {
@@ -63654,7 +63771,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4369,
+   "line": 4370,
    "hash": "8ed38300cd4d1e45",
    "does": "A chit id, optional lines and a preview flag in -> we price lines from your catalogue as amendments, or only show what would be priced -> the plan, or how many were applied.",
    "errors": {
@@ -63787,7 +63904,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6827,
+   "line": 6826,
    "hash": "8be18f42ce05cad0",
    "does": "A chit id in -> we bring your copy back from Trash and log it -> a confirmation, or 404.",
    "errors": {
@@ -63923,7 +64040,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6805,
+   "line": 6804,
    "hash": "ed5cf54ae4bb1bf2",
    "does": "A chit id in -> we put your archived copy back in inbox or sent -> a confirmation, or 404.",
    "errors": {
@@ -64058,7 +64175,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6786,
+   "line": 6785,
    "hash": "2fdd369694e6e116",
    "does": "A chit id in -> we mark your copy unread -> a confirmation, or 404.",
    "errors": {
@@ -64193,7 +64310,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 7022,
+   "line": 7021,
    "hash": "d19b76e595f35a71",
    "does": "Up to 200 chit ids and an actor in -> we assign them all to that person, honouring your assignment setting and their capacity, all or nothing -> the assigned counts.",
    "errors": {
@@ -64587,7 +64704,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4606,
+   "line": 4607,
    "hash": "494f01b18eb0122a",
    "does": "An entry id, authority level, rationale and review date in -> we record the signed acceptance of a residual risk -> the acceptance id and entry severity.",
    "errors": {
@@ -64714,7 +64831,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4572,
+   "line": 4573,
    "hash": "c9ebbbced3031efb",
    "does": "A register entry id and disposition in -> we end that entry wherever it lives -> the closing record.",
    "errors": {
@@ -64845,7 +64962,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4595,
+   "line": 4596,
    "hash": "4c193cc48b45d88b",
    "does": "A register entry id and new wording in -> we append a revision and keep what it said before -> the revision and what changed.",
    "errors": {
@@ -64976,7 +65093,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4484,
+   "line": 4485,
    "hash": "577d6bca39073155",
    "does": "A type, reference and name in -> we open the register for that thing, or reuse the one already open -> the register id.",
    "errors": {
@@ -65108,7 +65225,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4503,
+   "line": 4504,
    "hash": "780f291c1e88e385",
    "does": "A register id in -> we close it unless entries are still undispositioned, and name them if so -> the closing time, or a 409 listing what is outstanding.",
    "errors": {
@@ -65239,7 +65356,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4548,
+   "line": 4549,
    "hash": "c06b0ad1f8a30490",
    "does": "A register id and an entry in -> we record the entry on a standalone register that belongs to no order -> the new entry.",
    "errors": {
@@ -65370,7 +65487,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4526,
+   "line": 4527,
    "hash": "9c17cb7f0b8f6261",
    "does": "A risk or issue wording in -> we save it in the reusable library -> the template id.",
    "errors": {
@@ -65495,7 +65612,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 251,
+   "line": 252,
    "hash": "f36cfa31f7389903",
    "does": "A chit with its receivers in -> we check, seal, store and deliver it to each party, treating a lost duplicate race as a duplicate -> the sent chit, or the reason it was refused.",
    "errors": {
@@ -94827,7 +94944,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6405,
+   "line": 6406,
    "hash": "ef34edb286eb53e7",
    "does": "A dispute id and resolution note in -> we let the shop that raised it resolve it, for one party or all, and post the note in its name -> the resolved dispute.",
    "errors": {
@@ -94969,7 +95086,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6634,
+   "line": 6633,
    "hash": "318b6e1fa44ca187",
    "does": "A chit id, a priority and a reason (urgent needs one) in -> we set your private queue priority, never shown to the other side -> the new priority.",
    "errors": {
@@ -95103,7 +95220,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6691,
+   "line": 6690,
    "hash": "2a4fe9a39ad56e94",
    "does": "A chit id and a priority flag in -> we set the customer priority once on every party's copy and lock it -> the flag, or 409 if already set.",
    "errors": {
@@ -95239,7 +95356,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6768,
+   "line": 6767,
    "hash": "e98258687776f959",
    "does": "A chit id in -> we toggle the star on your copy -> the new star state.",
    "errors": {
@@ -95373,7 +95490,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5587,
+   "line": 5588,
    "hash": "23e5cabc8b8d5f3f",
    "does": "A chit id, a new status and a note in -> we move your copy to that status if the rail allows and log it -> the updated status, or the reason it is refused.",
    "errors": {
@@ -95606,7 +95723,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4787,
+   "line": 4788,
    "hash": "d08645d5cd4ce1f1",
    "does": "A chit id and a use choice in -> we record what a received bill's goods are for on your copy, refused once accepted -> the saved use and what each line will post as.",
    "errors": {
@@ -95737,7 +95854,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6976,
+   "line": 6975,
    "hash": "ab40107dce95cc7e",
    "does": "A chit id and a reason in -> we withdraw your own copy as cancelled and ask each recipient to cancel, sender only -> a confirmation.",
    "errors": {
