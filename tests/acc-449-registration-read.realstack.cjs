@@ -120,7 +120,7 @@ async function main() {
     ok('1 asked is empty: the basis is unset and stays unset', JSON.stringify(r.body.asked) === '{}', text(r.body.asked));
 
     /* 2 nothing else, and the owner's own answer is unchanged */
-    ok('2 no currency, year start, pack, zones, source, scheme, zone or country list in the answer', !/currency|fy_start_month|"pack"|zones|"source"|scheme|timezone|countries|registered_on|input_credit|"asks"|notice|constituted/.test(text(r)), text(r));
+    ok('2 no currency, year start, pack, zones, source, scheme, zone or country list in the answer', !/currency|fy_start_month|"pack"|zones|"source"|scheme|timezone|countries|registered_on|input_credit|"asks"|notice|constituted/.test(text(r)), text(r)); /* M1 said nothing about tax, so no input_credit either */
     const own = await call(ownerOf(M1), 'GET', REG);
     ok("2 M1's own answer (no header) is the FULL profile: currency, pack, countries, asks, source present", own.status === 200 && ['currency', 'pack', 'countries', 'asks', 'source', 'fy_start_month', 'tax_checked'].every((key) => key in own.body), Object.keys(own.body || {}).join(','));
     ok("2 and it holds the same tax number the firm read", own.body.tax && own.body.tax.number === NUMBER);
@@ -170,6 +170,18 @@ async function main() {
     ok('8 a Reports-only seat is refused 403', r.status === 403 && code(r) === 'BOOKS_GRANT_NOT_FOR_YOU', text(r));
     r = await via(staffOf(P, REPORTS), M1, 'GET', REG);
     ok('8 and with no role header too', r.status === 403, text(r));
+
+    /* 9 FIN-205: a shop that said it: the adviser grant reads input_credit as the owner does, true for a registered shop, false for one that is not */
+    const M6 = await business('6');
+    await join(P, M6);
+    const made6 = await call(ownerOf(M6), 'POST', '/api/books-grants', { body: { grantee: P.id, preset: 'adviser', posting: 'owner_approves', purpose: 'prepare the returns', consent: true } });
+    for (const registered of [true, false]) {
+      const said = await call(ownerOf(M6), 'PUT', REG, { body: { country: 'AU', tax: { registered, number: NUMBER }, confirm_deregister: true } });
+      ok('9 the owner says registered ' + registered + ' (200)', made6.status === 201 && said.status === 200, text(made6) + text(said));
+      r = await via(accountant, M6, 'GET', REG, { role: 'adviser' });
+      const own6 = await call(ownerOf(M6), 'GET', REG);
+      ok('9 the adviser grant reads input_credit ' + registered + ', the same as the owner', r.status === 200 && r.body.tax.input_credit === registered && own6.body.tax.input_credit === registered, text(r) + text(own6.body && own6.body.tax));
+    }
 
     /* 7 the sweep changed nothing */
     ok('7 the identity row of M1 (country, tax number, currency) is exactly as it was', (await identityRow(M1)) === before, before + ' VS ' + (await identityRow(M1)));

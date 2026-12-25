@@ -488,7 +488,7 @@ router.get('/country-setup', grantFront, auth, ...checked('GET /country-setup'),
     const entity_id = auth.entityOf(req);
     const countrySetup = require('../lib/country-setup');
     const setup = await withEntity(entity_id, (handle) => countrySetup.profile(handle, entity_id)); /* a grant GET runs READ ONLY (books-grant runStamped: reqctx.runReadOnly, so withEntity opens BEGIN READ ONLY); CS.profile only SELECTs (no opt.lock) */
-    if (req.acting_for_grant) return res.json(registrationView.registrationCut(setup)); /* ACC-449: the named keys only: country · tax.registered · tax.number · asked.basis */
+    if (req.acting_for_grant) return res.json(registrationView.registrationCut(setup, req.identity.acting_preset)); /* ACC-449: the named keys only: country · tax.registered · tax.number · asked.basis (FIN-205: and tax.input_credit for an adviser grant) */
     /* S34: the profile's keys, all named (lib/country-setup.js profile) */
     // prettier-ignore
     res.json({ migrated: setup.migrated, done: setup.done, missing: require('../lib/country-setup-missing').missingOf(setup), set_at: setup.set_at, required: setup.required, country: setup.country, currency: setup.currency, fy_start_month: setup.fy_start_month, tax: setup.tax, asks: setup.asks, asked: setup.asked, entity_basis: setup.entity_basis, takes_drawings: setup.takes_drawings, timezone: setup.timezone, zones: setup.zones, constituted: setup.constituted, constituted_by: setup.constituted_by, countries: setup.countries, source: setup.source, pack: setup.pack, tax_checked: setup.tax_checked, notice: setup.notice });
