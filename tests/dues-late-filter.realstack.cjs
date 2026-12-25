@@ -76,5 +76,15 @@ const day = (back) => shopDayAt(-back, 'Australia/Sydney');
     expect(JSON.stringify(groups) === JSON.stringify([['over_60', 1, 15000], ['31_60', 250, 250000]]), JSON.stringify(groups));
     expect(got.summary.late === 251, 'late ' + got.summary.late + ', checks ' + JSON.stringify(got.kinds.map((one) => one.checks)));
   });
+  await kase('LF-5', 'every late figure of the risk answer is the Dues list\'s own for the same filter', async () => {
+    const credit = (await j('/api/books/risk', { token: shop.token })).b.kinds.find((one) => one.key === 'credit');
+    const dues = async (band) => (await j(base + '&late=' + band, { token: shop.token })).b;
+    for (const one of credit.groups.filter((group) => ['over_60', '31_60', 'up_to_30'].includes(group.rule))) {
+      const list = await dues(one.rule);
+      expect(one.count === list.late_count && one.amount_minor === list.late_total_minor, one.rule + ': risk ' + one.count + ' / ' + one.amount_minor + ', dues ' + list.late_count + ' / ' + list.late_total_minor);
+    }
+    const all = await dues('any');
+    expect(credit.amount_minor === all.late_total_minor, 'credit ' + credit.amount_minor + ', dues ' + all.late_total_minor);
+  });
   finish('dues-late-filter', process.env.OS_JSON);
 })().catch((e) => { console.error('FAIL ' + (e && e.stack || e)); process.exit(1); });

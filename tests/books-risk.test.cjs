@@ -124,6 +124,13 @@ const boom = async () => { throw new Error('read failed'); };
     assert.strictEqual(RiskView.mayRead({ api_key: {} }), false);
     assert.strictEqual(RiskView.mayRead({ acting_for_grant: {} }), false, 'an outside firm');
   });
+  await ok('GUARD: the risk files gather only: no money or day arithmetic, no database call of their own', () => {
+    const banned = [/\.query\(/, /sumMinor|books-money-ops|\bMath\./, /getTime\(|86400|\bnew Date\(/, /_(minor|late)\b\s*[+\-*/]=?[^/*]/, /[+\-*/]\s*\w+(\.\w+)*_minor\b/];
+    for (const file of ['../lib/risk-view.js', '../lib/books-risk-route.js']) {
+      const code = require('fs').readFileSync(require('path').join(__dirname, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+      for (const rule of banned) assert.ok(!rule.test(code), file + ' does its own work: ' + rule + ' at ' + (code.split('\n').find((line) => rule.test(line)) || '').trim());
+    }
+  });
   console.log('books-risk: ' + passed + ' passed, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);
 })();
