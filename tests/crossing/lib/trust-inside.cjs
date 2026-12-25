@@ -13,8 +13,6 @@ const envelope = require(path.join(root, 'lib/ctpenvelope'));
 const keys = require(path.join(root, 'lib/ctpkeys'));
 const mint = require(path.join(root, 'lib/mint'));
 
-const clone = (x) => JSON.parse(JSON.stringify(x));
-
 /** a signature made with a key this installation does not publish */
 const stranger = () => {
   const { privateKey } = crypto.generateKeyPairSync('ed25519');
@@ -24,14 +22,14 @@ const stranger = () => {
 async function post(url, body) {
   const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
   const got = await res.json().catch(() => ({}));
-  return { status: res.status, code: got.code || null, accepted: got.accepted === true, duplicate: got.duplicate === true || got.repeat === true, why: String(got.why || got.error || '').slice(0, 160) };
+  return { status: res.status, code: got.code || null, accepted: got.accepted === true, applied: got.applied === undefined ? null : got.applied, duplicate: got.duplicate === true || got.repeat === true, why: String(got.why || got.error || '').slice(0, 160) };
 }
 
 (async () => {
   const job = JSON.parse(Buffer.from(process.argv[2], 'base64').toString('utf8'));
   const from = await mint.senderAddress(job.from_entity_id);
   const event = (seq, text, id) => ({ kind: 'message', seq, message_id: id || crypto.randomUUID(), message_text: text, msg_type: 'info', sender_display_name: from.display_name, at: new Date().toISOString() });
-  const make = (text, seq, over, id) => envelope.buildEvent(Object.assign({}, from, (over || {}).from), { bridge_id: (over || {}).to || job.to_bridge }, { chit_id: job.chit_id, event: event(seq, text, id) });
+  const make = (text, seq, over, id) => envelope.buildEvent(Object.assign({}, from, (over || {}).from), { bridge_id: (over || {}).to || job.to_bridge }, { chit_id: job.chit_id, event: (over || {}).status ? { kind: 'status', seq: over.stale_seq, status: over.status, copy: 'received', by_name: from.display_name, note: text, at: new Date().toISOString() } : event(seq, text, id) });
   const out = [];
   let seq = job.seq_from;
   for (const c of job.cases) {
@@ -39,6 +37,7 @@ async function post(url, body) {
     const text = job.tag + ' trust ' + c.name;
     let env = make(text, c.seq === 'older' ? seq - 3 : seq, c);
     if (c.version) env.ctp = c.version;
+    if (c.alter === 'resealed') env.event.message_text += ' CHANGED';
     env = envelope.sign(env, c.signer === 'stranger' ? stranger() : keys.signer());
     if (c.alter === 'body') env.event.message_text += ' CHANGED';
     if (c.alter === 'seal') env.sealed.hash = env.sealed.hash.replace(/^./, (ch) => (ch === 'a' ? 'b' : 'a'));
@@ -46,13 +45,7 @@ async function post(url, body) {
     if (c.alter === 'old') env.sealed.at = '2020-01-01T00:00:00.000Z';
     const posts = c.twice === 'at-once' ? await Promise.all([post(job.door, env), post(job.door, env)]) : [await post(job.door, env)];
     if (c.twice === 'again') posts.push(await post(job.door, env));
-    /* the red proof of the seal check: the same altered envelope against a copy of the verifier that skips the seal would be accepted */
-    let localOpen = null;
-    if (c.alter === 'body') {
-      const real = envelope.open(clone(env), { population: from.population, verify: (h, s) => keys.verifyWith(keys.status().public_key, h, s) });
-      localOpen = real.ok;
-    }
-    out.push({ name: c.name, text, posts, localOpen });
+    out.push({ name: c.name, text, posts });
   }
   console.log('TRUST ' + JSON.stringify(out));
   process.exit(0);

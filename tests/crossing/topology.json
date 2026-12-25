@@ -210,6 +210,98 @@
    "timezone": "Australia/Sydney",
    "make": true,
    "bridge_id": null
+  },
+  "in-cafe": {
+   "user_id": "ctpx-tamarind-{seats}",
+   "name": "Tamarind Corner Cafe",
+   "installation": "sit-in",
+   "country": "IN",
+   "currency": "INR",
+   "timezone": "Asia/Kolkata",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Filter coffee powder 500 g",
+     "price": 312.5,
+     "gst_rate": 5,
+     "unit": "pack"
+    }
+   ],
+   "fixture": {
+    "item_match": "coffee"
+   }
+  },
+  "in-workshop": {
+   "user_id": "ctpx-neem-{seats}",
+   "name": "Neem Street Motor Workshop",
+   "installation": "sit-in",
+   "country": "IN",
+   "currency": "INR",
+   "timezone": "Asia/Kolkata",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Brake shoe set",
+     "price": 845.25,
+     "gst_rate": 18,
+     "unit": "set"
+    }
+   ],
+   "fixture": {
+    "item_match": "brake"
+   }
+  },
+  "au-workshop": {
+   "user_id": "ctpx-ironbark-{seats}",
+   "name": "Ironbark Auto Repairs",
+   "installation": "sit-au",
+   "country": "AU",
+   "currency": "AUD",
+   "timezone": "Australia/Sydney",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Wheel alignment",
+     "price": 95,
+     "gst_rate": 10,
+     "unit": "job"
+    }
+   ],
+   "fixture": {
+    "item_match": "alignment"
+   }
+  },
+  "au-service": {
+   "user_id": "ctpx-saltbush-{seats}",
+   "name": "Saltbush Design Service",
+   "installation": "sit-au",
+   "country": "AU",
+   "currency": "AUD",
+   "timezone": "Australia/Sydney",
+   "make": true,
+   "bridge_id": null,
+   "exporter": true,
+   "public": true,
+   "products": [
+    {
+     "name": "Design hour",
+     "price": 160,
+     "gst_rate": 10,
+     "unit": "hour"
+    }
+   ],
+   "fixture": {
+    "item_match": "design"
+   }
   }
  },
  "pairs": {
