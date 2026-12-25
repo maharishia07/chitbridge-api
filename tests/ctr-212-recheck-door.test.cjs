@@ -124,6 +124,16 @@ const byId = (answer, id) => ((answer.body && answer.body.items) || []).find((x)
     assert.deepStrictEqual(world.reads[0].params[1].slice().sort(), [A, B, C, D, GONE].sort());
   });
 
+  /* CTR-291: the re-check runs just before Bill; a 0% product must keep the reason the snapshot gave it */
+  const kinds = ['gst_free', 'input_taxed', 'zero_rated', 'exempt', 'nil'];
+  const ids = kinds.map((kind, at) => '7777777' + at + '-7777-4777-8777-777777777777');
+  reset(kinds.map((kind, at) => rowOf(SHOP, ids[at], { name: 'Food ' + kind, price: 4, gst_rate: 0, tax_kind: kind })).concat(rowOf(SHOP, A, { name: 'Pen', price: 100, gst_rate: 0 })));
+  const zero = await q('/recheck', { item_ids: ids.concat(A) });
+  ok('a 0% product comes back with its reason (' + kinds.join(', ') + '); one nobody explained comes back null', () => {
+    assert.deepStrictEqual(ids.map((id) => byId(zero, id).tax_kind), kinds);
+    assert.strictEqual(byId(zero, A).tax_kind, null);
+  });
+
   /* a soft-removed product: the row is there, active:false - a delta never lists it, this door reads the row */
   ok('a SOFT-removed product (is_active false) is found:true, active:false - the counter treats it as removed (Remove or Cancel only)', () => { assert.strictEqual(byId(all, D).found, true); assert.strictEqual(byId(all, D).active, false); });
 

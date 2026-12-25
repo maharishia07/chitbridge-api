@@ -25,6 +25,32 @@ async function post(url, body) {
   return { status: res.status, code: got.code || null, accepted: got.accepted === true, applied: got.applied === undefined ? null : got.applied, answer: got.answer || null, duplicate: got.duplicate === true || got.repeat === true, why: String(got.why || got.error || '').slice(0, 160) };
 }
 
+/** one signed question to the far installation's question door, sent once or again byte for byte → what each answer said */
+async function ask(job, from, c) {
+  const query = require(path.join(root, 'lib/ctpquery'));
+  const door = job.door.replace(/deliver$/, 'query');
+  const out = [];
+  for (const asked of c.query) {
+    const q = query.build({ installation_key: from.installation_key, population: from.population, bridge_id: from.bridge_id }, { domain: new URL(door).hostname }, { want: 'catalogue', bridge_id: asked.bridge_id || 'CB00000000' });
+    if (asked.want) q.ask = { want: asked.want };
+    const signed = query.sign(q, keys.signer());
+    for (let n = 0; n < (c.replay ? 2 : 1); n++) {
+      const res = await fetch(door, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(signed), signal: AbortSignal.timeout(20000) });
+      const got = await res.json().catch(() => ({}));
+      out.push({ status: res.status, code: got.code || null, accepted: got.ok === true, found: got.found === undefined ? null : got.found, why: String(got.why || '').split(asked.bridge_id || 'CB00000000').join('<id>').slice(0, 160) });
+    }
+  }
+  return out;
+}
+
+/** a 1.1 envelope sealed at a chosen time, or without its time or its number used once (sign() always writes now) */
+function sealAt(env, signer, c) {
+  const facts = { alg: signer.alg, at: new Date(Date.now() + (c.ageMs || 0)).toISOString(), nonce: crypto.randomBytes(16).toString('hex') };
+  if (c.drop) delete facts[c.drop];
+  const hash = envelope.digest(Object.assign({}, env, { sealed: facts }));
+  return Object.assign({}, env, { sealed: Object.assign(facts, { hash, sig: signer.sign(hash) }) });
+}
+
 /** what the product's own sending code makes of the far door's real answer to the same change */
 async function senderReading(door, env) {
   const answers = require(path.join(root, 'lib/ctp-answers'));
@@ -36,17 +62,23 @@ async function senderReading(door, env) {
   const job = JSON.parse(Buffer.from(process.argv[2], 'base64').toString('utf8'));
   const from = await mint.senderAddress(job.from_entity_id);
   const event = (seq, text, id) => ({ kind: 'message', seq, message_id: id || crypto.randomUUID(), message_text: text, msg_type: 'info', sender_display_name: from.display_name, at: new Date().toISOString() });
-  const make = (text, seq, over, id) => envelope.buildEvent(Object.assign({}, from, (over || {}).from), { bridge_id: (over || {}).to || job.to_bridge }, { chit_id: job.chit_id, event: (over || {}).move ? { kind: 'status', seq: over.stale_seq, status: over.move, copy: 'received', by_name: from.display_name, note: text, at: new Date().toISOString() } : event(seq, text, id) });
+  const given = (seq, c) => Object.assign({ seq, message_id: crypto.randomUUID(), sender_display_name: from.display_name, at: new Date().toISOString() }, c.event);
+  const make = (text, seq, over, id) => envelope.buildEvent(Object.assign({}, from, (over || {}).from), { bridge_id: (over || {}).to || job.to_bridge }, { chit_id: (over || {}).chit_id || job.chit_id, event: (over || {}).event ? given(seq, over) : (over || {}).move ? { kind: 'status', seq: over.stale_seq, status: over.move, copy: 'received', by_name: from.display_name, note: text, at: new Date().toISOString() } : event(seq, text, id) });
   const out = [];
   let seq = job.seq_from;
   for (const c of job.cases) {
     seq += 2;
     const text = job.tag + ' trust ' + c.name;
-    let env = make(text, c.seq === 'older' ? seq - 3 : seq, c);
+    if (c.query) {
+      out.push({ name: c.name, text, posts: await ask(job, from, c) });
+      continue;
+    }
+    let env = c.copy ? envelope.build(Object.assign({}, from, c.from), { bridge_id: job.to_bridge }, { chit_id: job.chit_id, copy: c.copy }) : make(text, c.seq === 'older' ? seq - 3 : seq, c);
     if (c.version) env.ctp = c.version;
     if (c.alter === 'empty') env.event.message_text = '';
     if (c.alter === 'resealed') env.event.message_text += ' CHANGED';
-    env = envelope.sign(env, c.signer === 'stranger' ? stranger() : keys.signer());
+    env = c.version === '1.1' ? sealAt(env, keys.signer(), c) : envelope.sign(env, c.signer === 'stranger' ? stranger() : keys.signer());
+    if (c.extra) env[c.extra] = 1;
     if (c.alter === 'body') env.event.message_text += ' CHANGED';
     if (c.alter === 'seal') env.sealed.hash = env.sealed.hash.replace(/^./, (ch) => (ch === 'a' ? 'b' : 'a'));
     if (c.alter === 'unsigned') env.sealed.sig = null;

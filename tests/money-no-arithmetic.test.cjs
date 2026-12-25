@@ -28,9 +28,7 @@ const ok = (name, cond, detail) => {
 const sendSteps = (text) => [...text.matchAll(/^(?:async )?function (send\w*)\(/gm)].map((match) => [match[1], bodyOf(text, match[0])]);
 
 /** the known lines, each a backlog item that moves it into the engine (ACCOUNTING-BACKLOG, P2) */
-const EXCEPTIONS = [
-  { file: 'lib/chit-proposal.js', where: 'priceOneLine', line: 'Number(amounts.price) * Number(amounts.quantity)', backlog: 'ACC-253', why: 'the line total of a seller-priced round (price x quantity) before the engine prices the round' }
-];
+const EXCEPTIONS = [];
 
 /** the suspect hits in a body, minus the named exceptions above */
 const hitsIn = (file, body) => scanBody(file, body, EXCEPTIONS);
@@ -68,10 +66,13 @@ for (const ex of EXCEPTIONS) {
 const BASELINE = JSON.parse(fs.readFileSync(path.join(__dirname, 'money-scan-baseline.json'), 'utf8'));
 const KNOWN_LINES = [
   { file: 'lib/offers-live.js', line: 'parts.reduce((amount, entry) => amount + (Number(entry.off) || 0), 0)', backlog: 'CAT-255', why: 'sums the offer parts of a line itself' },
-  { file: 'lib/books-hooks.js', line: 'rows.reduce((sum, item) => sum + item.taxable + item.cgst', backlog: 'ACC-351', why: 'by-rate total re-adds the bill heads' },
   { file: 'routes/catalogue.js', line: 'items.reduce((s, item) => s + item.total, 0)', backlog: 'CAT-243', why: 'network order total summed in the route' },
   { file: 'routes/catalogue.js', line: 'items.reduce((sum, item) => sum + item.price * item.qty, 0)', backlog: 'CAT-243', why: 'network order total (price x qty) in the route' },
   { file: 'routes/catalogue.js', line: 'sitems.reduce((sum, item) => sum + item.price * item.qty, 0)', backlog: 'CAT-243', why: 'fragment total (price x qty) in the route' }
+];
+/** lines that add up and stay (ACC-351, 25 Dec 2026): not a second calculation of a bill's money, so never "to be repaired" */
+const STAYS = [
+  { file: 'lib/books-hooks.js', line: 'rows.reduce((sum, item) => sum + item.taxable + item.cgst', backlog: 'ACC-351', why: 'the control sum of the posting rows: the carried bill total is checked against it so the journal balances' }
 ];
 const overBaseline = (counts) => Object.keys(counts).filter((file) => counts[file] > (BASELINE[file] || 0)).map((file) => file + ' has ' + counts[file] + ' (baseline ' + (BASELINE[file] || 0) + ')');
 
@@ -80,6 +81,9 @@ const over = overBaseline(treeCounts);
 ok('lib/ and routes/ (' + Object.keys(treeCounts).length + ' files with hits): no file gains a money-arithmetic hit, no new file holds one', over.length === 0, over.join('\n          '));
 for (const known of KNOWN_LINES) {
   ok('known line ' + known.backlog + ' (' + known.file + ') is still where it was — when it moves into the engine, delete its row here and lower the baseline', code(known.file).includes(known.line), known.why);
+}
+for (const kept of STAYS) {
+  ok('permanent line ' + kept.backlog + ' (' + kept.file + ') is still there: ' + kept.why, code(kept.file).includes(kept.line), kept.why);
 }
 {
   const planted = { 'lib/zz-new-file.js': 'const owed = total + tax;\n' };

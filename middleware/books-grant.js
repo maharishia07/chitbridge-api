@@ -256,7 +256,7 @@ function syntheticOf(real, grant) {
     hat: adviser ? 'act' : 'audit',
     access_level: adviser ? 'editor' : 'commenter',
     whole_entity: true,
-    can_see_costs: grant.can_see_costs === true && (!real.parent_entity_id || real.can_see_costs === true), /* the seat narrows the costs too: a Reports seat reads no prices or margin */
+    can_see_costs: grant.can_see_costs === true && require('../lib/owner').personSeesCosts(real), /* the seat narrows the costs too: a Reports seat reads no prices or margin */
     acting_for_grant: grant.grant_id,
     acting_preset: grant.preset /* from the live grant row only: never a header, a query or a body */
   };

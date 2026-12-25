@@ -908,7 +908,7 @@ function itemTaxAndCategory(data, catNames) {
     gst_rate: taxFacts.gst_rate,
     tax_slab_name: taxFacts.tax_slab_name,
     cess_rate: taxFacts.cess_rate,
-    categories: taxFacts.categories,
+    categories: taxFacts.categories, tax_kind: taxFacts.tax_kind,
     category: categories.nameOf(data, catNames),
     category_id: (Array.isArray(data.categories) && data.categories[0]) || null,
     image: data.image || null

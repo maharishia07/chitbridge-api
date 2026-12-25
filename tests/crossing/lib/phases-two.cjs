@@ -3,7 +3,156 @@
  * tests/crossing/lib/phases-two.cjs — phases of proof.cjs: two receivers with one down, and the name search.
  * proof.cjs passes its own helpers in; nothing here keeps state of its own.
  */
-module.exports = ({ crypto, state, save, check, note, answer, topo, shop, text, tag, connect, sleep }) => ({
+module.exports = ({ crypto, state, save, check, note, answer, topo, shop, text, tag, connect, sleep, order, chitPath, arrives }) => ({
+  /** rows 37, 39, 71 and 72: two acts that meet. Each is one order and two ordinary calls; the expected state is messages.tsv's, written before the run */
+  async meet([buyerKey = 'chennai', sellerKey = 'sydney']) {
+    const seller = await shop(sellerKey);
+    const buyer = await shop(buyerKey);
+    const fresh = async (label) => {
+      const mark = label + '-' + Date.now().toString(36);
+      const id = (await order(buyerKey, sellerKey, 10, mark)).sent.body.chit_id;
+      await arrives(seller, chitPath(id), mark);
+      return { id, mark };
+    };
+    const states = async (who, id) => (JSON.stringify((await who.get(chitPath(id))).body).match(/"current_status":"[a-z_]+"/g) || []).join(' ');
+    const both = async (id) => ({ buyer: await states(buyer, id), seller: await states(seller, id) });
+    const only = (text_, word) => !!text_ && text_.split(' ').every((one) => one === '"current_status":"' + word + '"');
+    const move = (id, status, mark) => seller.put(chitPath(id, '/status'), { status, note: tag(mark + ' ' + status) });
+    const withdraw = (id, mark) => buyer.put(chitPath(id, '/void'), { reason: tag(mark + ' withdrawn') });
+
+    const twice = await fresh('row37');
+    const quote = await seller.post(chitPath(twice.id, '/proposals'), { lines: [{ line_index: 0, price: 12, quantity: 10 }], note: tag(twice.mark + ' quote') });
+    await arrives(buyer, chitPath(twice.id, '/proposals'), twice.mark + ' quote');
+    const yes = () => buyer.post(chitPath(twice.id, '/proposals/' + quote.body.proposal_id + '/accept'), { note: tag(twice.mark + ' yes') });
+    const one = await yes();
+    await sleep(15000);
+    const two = await yes();
+    await sleep(15000);
+    const listed = JSON.stringify((await seller.get(chitPath(twice.id, '/proposals'))).body);
+    check('M.row37', 'yes to a quotation twice applies once: the seller holds one accepted round', one.ok && (listed.match(/"status":"accepted"/g) || []).length === 1, { first: answer(one), second: answer(two), seller: listed.slice(0, 600) });
+
+    for (const [row, status, expected] of [['39', 'cancelled', 'cancelled'], ['71', 'rejected', 'rejected'], ['72', 'accepted', 'accepted']]) {
+      const made = await fresh('row' + row);
+      const [theirs, mine] = await Promise.all([move(made.id, status, made.mark), withdraw(made.id, made.mark)]);
+      await sleep(90000);
+      const held = await both(made.id);
+      const right = only(held.buyer, expected) && only(held.seller, expected); /* only() is false for an empty read: two failed reads never count as the same state */
+      check('M.row' + row, 'both copies show ' + expected, right, { seller_call: answer(theirs), buyer_call: answer(mine), held });
+    }
+    save();
+  },
+
+  /**
+   * rows 53, 74 and 77: a dispute when the round moved on, a second bill after a dispute, and two suppliers with one bill number. A bill here is a document that carries its
+   * number (business_json.invoice.number), sent by the ordinary send; the expected answer of each is messages.tsv's, written before the run.
+   */
+  async bills([buyerKey = 'chennai', sellerKey = 'grund-trader', otherSellerKey = 'root-shop']) {
+    const buyer = await shop(buyerKey);
+    const seller = await shop(sellerKey);
+    const run = 'BILL-' + Date.now().toString(36);
+    const send = async (fromKey, subject, number) => {
+      const from = await shop(fromKey);
+      const stub = (await connect(fromKey, buyerKey)).stub;
+      return from.send({
+        recipients: [{ name: stub.display_name, display_name: stub.display_name, entity_id: stub.supplier_entity_id, bridge_id: buyer.bridge_id, kind: 'to', role: 'to', self: false }],
+        purpose: 'general', subject: tag(subject), manual_subject: tag(subject), client_ref: subject, business_json: { note: subject, invoice: { number } }
+      });
+    };
+    const disputes = async (who, id) => {
+      const body = (await who.get(chitPath(id, '/disputes'))).body;
+      return [].concat(body.disputes || body || []);
+    };
+
+    const made = await order(buyerKey, sellerKey, 10, run + ' order');
+    const id = made.sent.body.chit_id;
+    await arrives(seller, chitPath(id), run + ' order');
+    const price = (value, label) => seller.post(chitPath(id, '/proposals'), { lines: [{ line_index: 0, price: value, quantity: 10 }], note: tag(run + ' ' + label) });
+    await price(12, 'first');
+    await arrives(buyer, chitPath(id, '/proposals'), run + ' first');
+    const raised = await buyer.post(chitPath(id, '/disputes'), { category: 'docs', reason: tag(run + ' dispute on the first price'), target_entity_id: made.stub.supplier_entity_id });
+    await arrives(seller, chitPath(id, '/disputes'), raised.body.dispute_id);
+    await price(11, 'again');
+    await arrives(buyer, chitPath(id, '/proposals'), run + ' again');
+    const named = async (who) => (JSON.stringify(await disputes(who, id)).match(/"(version|round|proposal_round|disputed_version)":[^,}]+/g) || []).sort().join(' ');
+    const theirs = { buyer: await named(buyer), seller: await named(seller) };
+    check('M.row53', 'the dispute names the version it was raised on, and both sides show the same one', theirs.buyer !== '' && theirs.buyer === theirs.seller, { raised: answer(raised), named: theirs });
+
+    const second = await send(sellerKey, run + ' bill 2', run + '-2');
+    const done = await buyer.put(chitPath(id, '/disputes/' + raised.body.dispute_id + '/resolve'), { resolution_note: tag(run + ' corrected bill received') });
+    await sleep(60000);
+    const state74 = async (who) => ({ dispute: (JSON.stringify(await disputes(who, id)).match(/"status":"[a-z_]+"/g) || []).join(' '), bill2: second.ok ? (await who.get(chitPath(second.body.chit_id))).status : 'not sent' });
+    const held = { buyer: await state74(buyer), seller: await state74(seller) };
+    const ended = (one) => one.dispute.includes('resolved') && !one.dispute.includes('"status":"open"') && one.bill2 === 200;
+    check('M.row74', 'after the second bill the dispute is ended and bill 2 is on both sides', ended(held.buyer) && ended(held.seller), { bill: answer(second), resolve: answer(done), held });
+
+    const number = run + '-SAME';
+    const first = await send(sellerKey, run + ' supplier one', number);
+    const other = await send(otherSellerKey, run + ' supplier two', number);
+    await sleep(45000);
+    const got = [first, other].map((x) => (x.ok ? x.body.chit_id : null));
+    const at = await Promise.all(got.map(async (chit) => (chit ? (await buyer.get(chitPath(chit))).status : 'not sent')));
+    check('M.row77', 'two suppliers with one bill number are two documents at the buyer', !!got[0] && !!got[1] && got[0] !== got[1] && at.every((code) => code === 200), { first: answer(first), other: answer(other), at });
+    save();
+  },
+
+  /** a change refused for good with one behind it, made by two ordinary calls at once: the seller prices again while the buyer accepts the round before */
+  async crossed([buyerKey = 'chennai', sellerKey = 'sydney', tries = '20']) {
+    const seller = await shop(sellerKey);
+    const buyer = await shop(buyerKey);
+    let met = 0;
+    /* every round a side holds, with the server's own times */
+    const rounds = async (who, id) => {
+      const out = [];
+      const walk = (x) => {
+        if (!x || typeof x !== 'object') return;
+        if (x.proposal_id && x.created_at) out.push({ proposal_id: x.proposal_id, round: x.round, status: x.status, created_at: x.created_at, decided_at: x.decided_at || null });
+        else Object.values(x).forEach(walk);
+      };
+      walk((await who.get(chitPath(id, '/proposals'))).body);
+      return out;
+    };
+    for (let n = 1; n <= Number(tries) && !met; n++) {
+      const mark = 'CROSS' + n + '-' + Date.now().toString(36);
+      const made = await order(buyerKey, sellerKey, 10, mark);
+      const id = made.sent.body.chit_id;
+      await arrives(seller, chitPath(id), mark);
+      const price = (value, label) => seller.post(chitPath(id, '/proposals'), { lines: [{ line_index: 0, price: value, quantity: 10 }], note: tag(mark + ' ' + label) });
+      const first = await price(12, 'first');
+      await arrives(buyer, chitPath(id, '/proposals'), mark + ' first');
+      const clock = {};
+      const timed = async (name, call) => {
+        clock[name + '_sent'] = new Date().toISOString();
+        const got = await call();
+        clock[name + '_back'] = new Date().toISOString();
+        return got;
+      };
+      const [again, yes] = await Promise.all([timed('again', () => price(11, 'again')), timed('yes', () => buyer.post(chitPath(id, '/proposals/' + first.body.proposal_id + '/accept'), { note: tag(mark + ' yes') }))]);
+      const behind = mark + ' behind';
+      await buyer.post(chitPath(id, '/messages'), { message_text: behind, thread_type: 'external' });
+      const got = await arrives(seller, chitPath(id, '/messages'), behind, 200000);
+      await sleep(10000);
+      const read = (await buyer.get(chitPath(id))).body;
+      const told = read.ctp_unconfirmed || (read.chit || {}).ctp_unconfirmed || null;
+      const held = { buyer: await rounds(buyer, id), seller: await rounds(seller, id) };
+      /* a try counts only when the two calls truly overlapped: each side took its own person's act, and on the seller's own clock the acceptance was not already in before the
+         second quotation was made (two calls that merely both succeed, one after the other, are not a meeting). An acceptance applied AFTER the new round stays counted: that is the fault looked for. */
+      const newRound = held.seller.find((r) => r.proposal_id === (again.body || {}).proposal_id);
+      const oldRound = held.seller.find((r) => r.proposal_id === first.body.proposal_id);
+      const inBefore = !!(oldRound && newRound && oldRound.status === 'accepted' && oldRound.decided_at && oldRound.decided_at <= newRound.created_at);
+      const overlapped = !!(yes.ok && again.ok && newRound && oldRound && !inBefore);
+      note('Q.try' + n, overlapped ? 'the two calls overlapped' : 'no overlap: not counted', { calls: clock, again: answer(again), yes: answer(yes), told, held });
+      check('Q.behind.' + n, 'a message sent right behind arrives', got, 'not there after 200 s');
+      if (overlapped) {
+        met++;
+        check('Q.told', 'the acceptance that could not be applied is told to the buyer as failed', !!(told && told.failed), told);
+        check('Q.old-round', 'neither side shows the replaced round as accepted', ![...held.buyer, ...held.seller].some((r) => r.proposal_id === first.body.proposal_id && r.status === 'accepted'), held);
+        state.chits.crossed = { chit: id, buyer: buyerKey, seller: sellerKey };
+        save();
+      }
+    }
+    note('Q.met', 'met ' + met + ' of ' + Number(tries) + (met ? '' : ', so the case did not run'), met);
+  },
+
   /** F5, with everything up: one sender adds two receivers on two other installations */
   async 'two-ready'([senderKey = 'sydney', firstKey = 'root-shop', secondKey = 'grund-trader']) {
     for (const [n, key] of [['first', firstKey], ['second', secondKey]]) {
