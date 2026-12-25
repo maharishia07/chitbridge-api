@@ -161,6 +161,13 @@ t('ACC-236: ours is more and no entry of ours is in the period: it never says "o
   const why = line(r, 'Sales').why;
   assert.ok(/No entry of ours is dated in this period/.test(why) && !/open our 0/.test(why), why);
 });
+/* HAND: their Net profit 1,000.00, ours 1,220.00, with a sale in the period: ours is 220.00 more, and no entry is ever posted on the profit line */
+t('ACC-236: a balance sheet whose Net profit differs points at the profit and loss, never "the balance came in before it"', () => {
+  const bs = { assets: [], liabilities: [{ accounts: [{ role: 'profit_to_date', name: 'Net profit', amount_minor: 122000 }] }] };
+  const r = run({ part: 'bs', source: 'xero', period_to: '2026-10-31', rows: [their('Net profit', 100000)] }, bs, [{ code: '4000', entry_id: 'e1', entry_no: 1, date: '2026-10-05', dr_minor: 0, cr_minor: 22000 }]);
+  const found = r.parts.bs.lines.find((x) => x.name === 'Net profit' && !x.total);
+  assert.deepStrictEqual([found.diff_minor, found.why], [22000, 'This is the profit of the year: compare the profit and loss to find it.']);
+});
 t('ACC-236: a P&L whose one amount column is headed "Oct 2026" is offered as the amount, still to be confirmed; two periods are left to the person', () => {
   const one = PR.preflight({ csv: 'Account,Oct 2026\nSales,600.00\n' }, 'pl', 'AUD');
   assert.deepStrictEqual([one.missing, one.ready, one.guess.find((g) => g.incoming === 'Oct 2026').field], [[], false, 'amount']);
