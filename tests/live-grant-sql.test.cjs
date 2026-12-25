@@ -17,13 +17,15 @@ const fs = require('fs');
 const path = require('path');
 const { liveGrantSql } = require('../lib/books-grant');
 
-assert.strictEqual(liveGrantSql(), 'revoked_at IS NULL AND expires_at > now()', 'no alias');
-assert.strictEqual(liveGrantSql('g'), 'g.revoked_at IS NULL AND g.expires_at > now()', 'alias on both columns');
+/* NET-114: the third clause (the connection was not ended) is a subquery, proven on a real Postgres by net114-ended-connection.realstack.cjs */
+const { cutAtSql } = require('../lib/books-grant-connection');
+assert.strictEqual(liveGrantSql(), 'revoked_at IS NULL AND expires_at > now() AND ' + cutAtSql('books_access_grant') + ' IS NULL', 'no alias');
+assert.strictEqual(liveGrantSql('g'), 'g.revoked_at IS NULL AND g.expires_at > now() AND ' + cutAtSql('g') + ' IS NULL', 'alias on both columns');
 
-/* read the fragment's two clauses against a row: the database clock is `now` */
+/* read the fragment's two row clauses against a row: the database clock is `now` */
 const now = Date.parse('2026-11-18T00:00:00Z');
 const isLive = (row) => {
-  const js = liveGrantSql('r').replace('r.revoked_at IS NULL', '(r.revoked_at == null)').replace('r.expires_at > now()', '(r.expires_at > now)');
+  const js = liveGrantSql('r').replace(' AND ' + cutAtSql('r') + ' IS NULL', '').replace('r.revoked_at IS NULL', '(r.revoked_at == null)').replace('r.expires_at > now()', '(r.expires_at > now)');
   return new Function('r', 'now', 'return ' + js.replace(' AND ', ' && '))(row, now);
 };
 assert.strictEqual(isLive({ revoked_at: null, expires_at: now + 1000 }), true, 'open and not past its end: live');

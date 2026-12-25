@@ -11,7 +11,7 @@
  *   2 M1 grants: P reads M1's 2 markers, equal to M1's own answer; M2 (no grant) 403; ?entity=M2 and a body entity are ignored.   3 M1, M2, M1 in a row: each answer is its own markers only.
  *   4 five write shapes with a grant: all 403 GRANT_READ_ONLY, M1's rows still 2.   5 a listed GET runs transaction_read_only = on; a planted listed GET that INSERTs is refused by Postgres (25006), rows still 2.
  *   7 a GET that is not listed is refused 403 GRANT_ROUTE_NOT_LISTED and its handler never runs.
- *   8 revoke: next request 403 BOOKS_GRANT_ENDED; suspend: 403 BOOKS_GRANT_NOT_LIVE, resume: 200 again; disconnect: 403 NOT_LIVE; expired: 403 BOOKS_GRANT_ENDED.
+ *   8 revoke: next request 403 BOOKS_GRANT_ENDED; suspend: 403 BOOKS_GRANT_NOT_LIVE, resume: 200 again; disconnect: 403 BOOKS_GRANT_ENDED (NET-114); expired: 403 BOOKS_GRANT_ENDED.
  *   9 a co-assist of M4 cannot grant or revoke (403 OWNER_ONLY); the parent and a stranger cannot revoke M4's grant (404); a grant to a business that is not the network parent is 422.
  *   10 a parent person without the auditor preset is refused (403); with it, allowed.   11 grant, change and revoke each leave an access_events row; the log has one row per request; a log insert that fails answers 503, no data.
  *   12 the member lists only its own looks.
@@ -201,9 +201,9 @@ async function main() {
     await net.resume(edge['2'], P.node);
     r = await viaP(P, M2, 'GET', '/daybook');
     ok('8 resumed: the same grant reads again (nothing was copied or rewritten)', r.status === 200 && r.body.entity === M2.id, JSON.stringify(r));
-    await net.disconnect({ edgeId: edge['2'] }, P.node);
+    await net.disconnect({ edgeId: edge['2'], by: P.id }, P.node);
     r = await viaP(P, M2, 'GET', '/daybook');
-    ok('8 a disconnected edge ends access at once: 403 BOOKS_GRANT_NOT_LIVE', r.status === 403 && code(r) === 'BOOKS_GRANT_NOT_LIVE', JSON.stringify(r));
+    ok('8 a disconnected edge ends access at once and for good (NET-114): 403 BOOKS_GRANT_ENDED', r.status === 403 && code(r) === 'BOOKS_GRANT_ENDED', JSON.stringify(r));
     await withEntity(M3.id, (h) => h.query(`INSERT INTO books_access_grant (grantor_entity, grantee_entity, purpose, granted_by, granted_at, expires_at) VALUES ($1, $2, 'audit', $1, now() - interval '2 days', now() - interval '1 day')`, [M3.id, P.id]));
     r = await viaP(P, M3, 'GET', '/daybook');
     ok('8 an expired grant refuses: 403 BOOKS_GRANT_ENDED', r.status === 403 && code(r) === 'BOOKS_GRANT_ENDED', JSON.stringify(r));
@@ -253,7 +253,7 @@ async function main() {
     const mixed = await withEntity(M2.id, (h) => h.query('SELECT count(*)::int AS n FROM books_access_log WHERE grantor_entity <> $1 AND grantee_entity <> $1', [M2.id]));
     ok('12 row security: M2 cannot see a log row that is neither about its books nor made by it', mixed.rows[0].n === 0, JSON.stringify(mixed.rows));
     const received = await call(ownerOf(P), 'GET', '/api/books-grants');
-    ok('the parent lists the access it holds, each with its state', received.status === 200 && received.body.received.length === 4 && ['revoked', 'expired', 'edge_off'].every((word) => received.body.received.some((g) => g.state === word)), JSON.stringify(received.body.received && received.body.received.map((g) => g.state)));
+    ok('the parent lists the access it holds, each with its state', received.status === 200 && received.body.received.length === 4 && ['revoked', 'expired'].every((word) => received.body.received.some((g) => g.state === word)), JSON.stringify(received.body.received && received.body.received.map((g) => g.state)));
     const noUpdate = await withEntity(P.id, (h) => h.query('UPDATE books_access_log SET status = 0')).then(() => 'updated', (e) => e.code);
     ok('the log is insert-only: no UPDATE privilege (42501)', noUpdate === '42501', noUpdate);
     await realBooks(P, S);
