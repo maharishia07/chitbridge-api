@@ -246,10 +246,10 @@ async function repriceAgainstCatalogue(entity_id, rawItems, oi) {
   const finishMap = new Map(); // STONE 3: keyed 'source|name' so same-named finishes from DIFFERENT brands don't collide
   const finishByName = new Map(); // name -> { count, rec } — for name-only lines (reject if ambiguous across brands)
   try {
-    const adoptions = await withEntity(entity_id, (db) =>
+    const ado = await withEntity(entity_id, (db) =>
       db.query(`SELECT source_key, commercials FROM catalogue_adoption WHERE entity_id = $1 AND visible = true`, [entity_id])
     );
-    for (const row of adoptions.rows) {
+    for (const row of ado.rows) {
       const resolved = await catalogueBuild.resolve(row.source_key, row.commercials || {}, { entity_id });
       if (!resolved) continue;
       // STONE 2: the SOURCE's governance resolves HERE — an item runs under its source's rules, not the host's.
@@ -740,7 +740,7 @@ router.post('/network-store/:networkId/order', doorCheck('POST /network-store/:n
     if (!cart.length) return refuseAs(req, res, { status: 400, code: 'ORDER_EMPTY', legacy: oldBody('Bad request', 'items required') });
     const network = await networkStoreOf(req.params.networkId);
     if (!network) return refuseAs(req, res, { status: 404, code: 'NO_SUCH_NETWORK', legacy: storefront.NO_SUCH_NETWORK });
-    if (!network.members.includes(String(c.shop_entity_id || '')))
+    if (!network.members.includes(String(shopper.shop_entity_id || '')))
       return refuseAs(req, res, { status: 403, code: 'NOT_THIS_NETWORK', legacy: storefront.NOT_THIS_NETWORK });
     const nid = network.brand.bridge_id;
     const ids = cart.map((item) => item.product_id).filter(Boolean);
@@ -749,14 +749,14 @@ router.post('/network-store/:networkId/order', doorCheck('POST /network-store/:n
       return refuseAs(req, res, { status: 404, code: 'NO_MATCHING_PRODUCTS', legacy: oldBody('Not found', 'No matching products in this network') });
     const operatorId = String(network.brand.identity_id);
     /* one read for every party: the operator, the stores, and the customer the token names (by id — never by e-mail) */
-    const idset = [...new Set([operatorId, String(c.identity_id), ...rows.map((item) => String(item.entity_id))])];
+    const idset = [...new Set([operatorId, String(shopper.identity_id), ...rows.map((item) => String(item.entity_id))])];
     const idents = {};
     (await query(`SELECT identity_id, bridge_id, display_name FROM identities WHERE identity_id = ANY($1::uuid[])`, [idset])).rows.forEach((item) => {
       idents[item.identity_id] = { id: item.identity_id, bridge_id: item.bridge_id, display_name: item.display_name };
     });
     const operator = idents[operatorId];
     if (!operator) return refuseAs(req, res, { status: 409, code: 'NO_OPERATOR', legacy: oldBody('No operator', 'Operator not found') });
-    const crow = idents[String(c.identity_id)] || { id: c.identity_id, bridge_id: c.bridge_id, display_name: c.display_name };
+    const crow = idents[String(shopper.identity_id)] || { id: shopper.identity_id, bridge_id: shopper.bridge_id, display_name: shopper.display_name };
     if (!crow.bridge_id) return refuseAs(req, res, { status: 401, code: 'SIGN_IN_FIRST', legacy: storefront.SIGN_IN_FIRST });
     const customer = { id: crow.id, bridge_id: crow.bridge_id, display_name: crow.display_name || 'Customer' };
     const items = rows.map((item) => {
@@ -931,7 +931,7 @@ async function ownerOf(req, entity) {
  */
 function customerOf(req, entity) {
   const shopper = customerAuth.soft(req);
-  return !!(c && String(c.shop_entity_id || '') === String(entity.identity_id));
+  return !!(shopper && String(shopper.shop_entity_id || '') === String(entity.identity_id));
 }
 /**
  * ⭐⭐ SEC4 · A SIGN-IN-FIRST SHOP ANSWERS A STRANGER WITH ITS CARD ONLY. Before SEC4 `storefront_access: 'login'` was only SENT, and
@@ -1333,13 +1333,13 @@ router.post(
       const entity = await shopFor(req);
       if (!entity) return refuseAs(req, res, { status: 404, code: 'NOT_FOUND', legacy: storefront.NO_SHOP });
       if (entity.business_status === 'closed') return refuseAs(req, res, { status: 403, code: 'SHOP_CLOSED', legacy: storefront.SHOP_CLOSED });
-      const contact = resolveContact(req.body);
-      if (contact.error) return refuseAs(req, res, { status: 422, code: 'CONTACT_INVALID', legacy: oldBody('Verify failed', contact.error) });
-      const handle = crHandle(contact.channel, contact.raw, entity);
+      const c0 = resolveContact(req.body);
+      if (c0.error) return refuseAs(req, res, { status: 422, code: 'CONTACT_INVALID', legacy: oldBody('Verify failed', c0.error) });
+      const handle = crHandle(c0.channel, c0.raw, entity);
 
-      const shopperFound = await shopperRow(handle);
-      const c = shopperFound.rows[0];
-      if (!(await codeHolds(shopper, req.body.otp, [contact.raw, handle])))
+      const cr = await shopperRow(handle);
+      const c = cr.rows[0];
+      if (!(await codeHolds(c, req.body.otp, [c0.raw, handle])))
         return refuseAs(req, res, { status: 400, code: 'SIGNIN_REFUSED', legacy: storefront.VERIFY_REFUSED });
       // build the guaranteed chit: customer = sender, shop = receiver
       // PRICE INTEGRITY (CJ-07): re-price every line against the shop's catalogue; reject anything that can't be
@@ -1603,7 +1603,7 @@ router.post(
       ];
       try {
         await withEntity(c.identity_id, async (client) => {
-          await spendOrderCode((t, p) => client.query(t, p), shopper, req.body.otp); /* SH-OTP1 · ORD-FIX O7: spent once, on the chit's own transaction */
+          await spendOrderCode((t, p) => client.query(t, p), c, req.body.otp); /* SH-OTP1 · ORD-FIX O7: spent once, on the chit's own transaction */
           /* ⚠️ THE OPEN CLIENT IS PASSED IN, not a new connection — the OTP consume above and the documents below
              must commit with the chit or not at all. mint.deliver honours opts.client for exactly this. */
           await mint.deliver(c.identity_id, chit_id, orderCopies, { client });
@@ -1637,7 +1637,7 @@ router.post(
         if (!(e && (e.code === '42883' || /chit_deliver/.test(e.message || '')))) throw e;
         // pre-b50 fallback: the legacy inline OTP consume + dual-copy fan-out (unchanged).
         await withTransaction(async (client) => {
-          await spendOrderCode((t, p) => client.query(t, p), shopper, req.body.otp); /* SH-OTP1 · ORD-FIX O7: spent once, on the chit's own transaction */
+          await spendOrderCode((t, p) => client.query(t, p), c, req.body.otp); /* SH-OTP1 · ORD-FIX O7: spent once, on the chit's own transaction */
 
           // sender (customer) record
           await client.query(

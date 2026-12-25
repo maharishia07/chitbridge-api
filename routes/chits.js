@@ -510,10 +510,10 @@ async function sendSender(sendState, req, res) {
   let sender_display_name = req.identity.display_name;
   const staleClaim = !sender_bridge_id || !sender_display_name;
   if (staleClaim || (req.identity.identity_type === 'actor' && req.identity.parent_entity_id)) {
-    const senderRow = await boundRead(query, sender_id, `SELECT bridge_id, display_name FROM identities WHERE identity_id = $1`, [sender_id]);
-    if (senderRow.rows[0]) {
-      sender_bridge_id = senderRow.rows[0].bridge_id;
-      sender_display_name = senderRow.rows[0].display_name;
+    const _ent = await boundRead(query, sender_id, `SELECT bridge_id, display_name FROM identities WHERE identity_id = $1`, [sender_id]);
+    if (_ent.rows[0]) {
+      sender_bridge_id = _ent.rows[0].bridge_id;
+      sender_display_name = _ent.rows[0].display_name;
     }
   }
   if (!sender_bridge_id) {
@@ -1272,14 +1272,14 @@ async function sendRecipients(sendState, req, res) {
     if (require('../lib/handle').isMinted(typedAny)) {
       return mintedRecipientRefused(req, res, typedAny);
     }
-    const lookedUp = await sendLookupRecipient(wanted);
-    if (!lookedUp || lookedUp.rows.length === 0) {
+    const rec = await sendLookupRecipient(wanted);
+    if (!rec || rec.rows.length === 0) {
       if (!is_draft) return recipientNotFound(req, res, wanted);
       // a draft is WIP — keep the entered recipient name (unresolved); resolution is enforced only on send
       receiverDetails.push(recipientRow(null, null, draftRecipientName(wanted), wanted, ROLE_MAP));
       continue;
     }
-    const recipientId = lookedUp.rows[0].identity_id;
+    const recipientId = rec.rows[0].identity_id;
     // Resolved to self (you typed your own name): same as "+ Self" — create the received copy.
     if (recipientId === sender_id) {
       addSelfOnce(wanted.kind);
@@ -1287,7 +1287,7 @@ async function sendRecipients(sendState, req, res) {
     }
     if (seen.has(recipientId)) continue; // de-dupe external recipients
     seen.add(recipientId);
-    receiverDetails.push(recipientRow(recipientId, lookedUp.rows[0].bridge_id, lookedUp.rows[0].display_name, wanted, ROLE_MAP));
+    receiverDetails.push(recipientRow(recipientId, rec.rows[0].bridge_id, rec.rows[0].display_name, wanted, ROLE_MAP));
   }
   Object.assign(sendState, { hasSelf, receiverDetails });
 }
@@ -1516,11 +1516,11 @@ async function sendSeller(sendState, req, res) {
     );
     if (shelf) {
       const taxShelfOf = { items: shelf.items, slabs: shelf.slabs, categories: shelf.categories, face: shelf.face, zone: shelf.zone, day: shelf.day /* AE2-F-01: the shop's country, so a line's scheme is its pack's */ }; /* the Map, as the storefront passes it — see slabOf */
-      line_items = await require('../lib/default-tax-rate').stampTypedLines(sellerId, taxLines.decorate(await require('../lib/rate-as-at').noteLines(line_items, { purpose, business_json, entity: sellerId, queryAs }), taxShelfOf), blankRated.at, (text, params) => queryAs(sellerId, text, params)); /* TAXLINE-1132: a TYPED line (Compose: no catalogue item) takes the seller country's standard rate, like a new product */
+      line_items = await require('../lib/rate-as-at').noteLines(line_items, { purpose, business_json, entity: sellerId, queryAs, today: (given) => require('../lib/default-tax-rate').stampTypedLines(sellerId, taxLines.decorate(given, taxShelfOf), blankRated.at, (text, params) => queryAs(sellerId, text, params)) }); /* TAXLINE-1132: a TYPED line (Compose: no catalogue item) takes the seller country's standard rate, like a new product */
       if (counterBill) ({ lines: line_items, changes: sendState.kindChanges } = counterKinds.stamp(line_items, taxShelfOf, { note: purpose === 'credit_note' })); /* AG-F-01: the catalogue's tax kind, not the till's */
     }
   } catch (e) {
-    if (e && e.refused) throw e; /* CAT-363: a rate not yet in force, a credit note whose bill rate is unread */ /* TAX-01 r1: the shop's tax details unread = refused (503, TAX_SHELF_UNREADABLE), never a bill with no tax; the send door answers it through knownerr */
+    if (e && (e.refused || e.code === taxShelf.UNREADABLE)) throw e; /* CAT-363: a rate not yet in force, a note whose bill rate is unread */ /* TAX-01 r1: the shop's tax details unread = refused (503, TAX_SHELF_UNREADABLE), never a bill with no tax; the send door answers it through knownerr */
     cbLog.fellBack('chits: the read failed — carried on without it', e); /* rate-less lines are what every chit carried until tonight */
   }
   const unratedBlank = blankRated.at.filter((at) => line_items[at] && line_items[at].gst_rate == null && line_items[at].rate == null);
@@ -6198,7 +6198,7 @@ router.post(
       await ringDisputeRaised(entity_id, chit_id, partyIds, display_name);
       /* RAIL-106: told to the roster's parties on other installations, who record it on their own copy (the decision above is not re-run there) */
       const crossed = await ctpReturn.onDisputeRaised(entity_id, chit_id, { dispute_id, category, reason, scope, mode: parity.mode, answerable: parity.answerable, parity_state: parity.parity_state, via, evidence, actor_name: display_name, raiser_id: entity_id, target_id: target.id, target_name: target.name, roster, partyIds, reason_message_id: raised.reason_message_id });
-      const disputeView = {
+      const d = {
         dispute_id,
         mode: parity.mode,
         answerable: parity.answerable,
@@ -6206,18 +6206,18 @@ router.post(
         target_display_name: scope === 'targeted' ? parity.target_display_name : null
       };
       res.json({
-        dispute_id: disputeView.dispute_id,
+        dispute_id: d.dispute_id,
         category,
         reason,
         status: 'open',
         warning: closedWarning, // C2: set when raised on an already-closed chit
         scope,
-        mode: disputeView.mode,
-        answerable: disputeView.answerable,
-        parity_state: disputeView.parity_state,
-        target_display_name: disputeView.target_display_name,
+        mode: d.mode,
+        answerable: d.answerable,
+        parity_state: d.parity_state,
+        target_display_name: d.target_display_name,
         raised_by_display_name: entityName,
-        alert: disputeAlert.said(disputeView, widened),
+        alert: disputeAlert.said(d, widened),
         message: 'Dispute raised',
         ...ctpReturn.answerOf(crossed)
       });
@@ -6354,7 +6354,7 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
     }
 
     // same audience rule as GET disputes — never leak someone else's dispute
-    const ownDisputes = await withEntity(entity_id, (db) =>
+    const d = await withEntity(entity_id, (db) =>
       db.query(
         // per-copy: RLS returns MY OWN dispute copies
         `SELECT dispute_id, category, reason, status, created_at,
@@ -6367,7 +6367,7 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
       )
     );
 
-    const diagnoses = ownDisputes.rows.map((x) => ({
+    const diagnoses = d.rows.map((x) => ({
       dispute_id: x.dispute_id,
       category: x.category,
       reason: x.reason,
@@ -6430,11 +6430,11 @@ router.put(
       );
       if (dispute.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Dispute not found' }, 'NOT_FOUND') });
 
-      const found = dispute.rows[0];
+      const d = dispute.rows[0];
       /* T3-DISPUTES-ASSIST: the SAME verdict GET answers as actions.resolve (lib/dispute-may) — the status codes and words unchanged, `why` added */
       const mayRaise = disputeMay.resolve(railActions.can({ held: true }, railActions.meOf(req), 'dispute'), {
-        open: found.status === 'open',
-        raisedByMe: found.raised_by_entity_id === entity_id
+        open: d.status === 'open',
+        raisedByMe: d.raised_by_entity_id === entity_id
       });
       if (!mayRaise.ok && mayRaise.why === 'already_resolved') return problem(req, res, { status: 400, ...said({ error: 'Dispute already resolved', why: mayRaise.why }, 'DISPUTE_ALREADY_RESOLVED') });
       if (!mayRaise.ok && mayRaise.why === 'not_raiser') {
@@ -6452,11 +6452,11 @@ router.put(
       }
 
       const out = await withEntity(entity_id, (client) =>
-        recordResolve(client, { dispute_id, chit_id, resolver_id: entity_id, resolver_name: entityName, actor_name: display_name, targetParty, resolution_note, category: found.category })
+        recordResolve(client, { dispute_id, chit_id, resolver_id: entity_id, resolver_name: entityName, actor_name: display_name, targetParty, resolution_note, category: d.category })
       );
       releaseAfterResolve(out, chit_id, [entity_id]);
       if (await require('../lib/chit-proposal').usesRfq(entity_id, chit_id)) require('../lib/events').emit(out.resolvedPartyIds || [], { kind: 'dispute', id: chit_id, what: 'resolved', who: display_name }); /* RAIL-106: an international or proposal deal only: the cleared parties are rung */
-      const crossed = await ctpReturn.onDisputeResolved(entity_id, chit_id, { dispute_id, scope: found.scope, target_id: targetParty, resolution_note, category: found.category, actor_name: display_name, resolver_name: entityName, resolve_message_id: out.resolve_message_id });
+      const crossed = await ctpReturn.onDisputeResolved(entity_id, chit_id, { dispute_id, scope: d.scope, target_id: targetParty, resolution_note, category: d.category, actor_name: display_name, resolver_name: entityName, resolve_message_id: out.resolve_message_id });
 
       res.json({
         dispute_id,
