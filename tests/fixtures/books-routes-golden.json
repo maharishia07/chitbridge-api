@@ -1507,9 +1507,9 @@
  ],
  "GET /api/books/health|key-asks": [
   200,
-  "3293c8212c6788a3776eaca80fb7519e52b7fa2e2c256162d9f4b3c855dc16d8",
-  "91a117f42b0c8b8625670cfe7c4eaa6fd4aa96ac000d47e5245797b621ca308f",
-  5
+  "e3fc9178a0dbb281c974857f25213718ade548e3f1fa1fbb46259004436669cc",
+  "589ce6d692b8ef9aa9129d0de97cd18c01c829241418484c3522cd51b31b5ca3",
+  6
  ],
  "GET /api/books/health|ledger-off": [
   404,
@@ -1519,9 +1519,9 @@
  ],
  "GET /api/books/health|nothing-found": [
   200,
-  "3293c8212c6788a3776eaca80fb7519e52b7fa2e2c256162d9f4b3c855dc16d8",
-  "91a117f42b0c8b8625670cfe7c4eaa6fd4aa96ac000d47e5245797b621ca308f",
-  5
+  "e3fc9178a0dbb281c974857f25213718ade548e3f1fa1fbb46259004436669cc",
+  "589ce6d692b8ef9aa9129d0de97cd18c01c829241418484c3522cd51b31b5ca3",
+  6
  ],
  "GET /api/books/health|signed-out": [
   401,
@@ -1531,15 +1531,15 @@
  ],
  "GET /api/books/health|staff-asks": [
   200,
-  "3293c8212c6788a3776eaca80fb7519e52b7fa2e2c256162d9f4b3c855dc16d8",
-  "91a117f42b0c8b8625670cfe7c4eaa6fd4aa96ac000d47e5245797b621ca308f",
-  5
+  "e3fc9178a0dbb281c974857f25213718ade548e3f1fa1fbb46259004436669cc",
+  "589ce6d692b8ef9aa9129d0de97cd18c01c829241418484c3522cd51b31b5ca3",
+  6
  ],
  "GET /api/books/health|viewer-asks": [
   200,
-  "3293c8212c6788a3776eaca80fb7519e52b7fa2e2c256162d9f4b3c855dc16d8",
-  "91a117f42b0c8b8625670cfe7c4eaa6fd4aa96ac000d47e5245797b621ca308f",
-  5
+  "e3fc9178a0dbb281c974857f25213718ade548e3f1fa1fbb46259004436669cc",
+  "589ce6d692b8ef9aa9129d0de97cd18c01c829241418484c3522cd51b31b5ca3",
+  6
  ],
  "GET /api/books/ledger/:account|bad-id": [
   404,
@@ -4670,19 +4670,19 @@
  "POST /api/books/entries/:id/reverse|entry-already-reversed": [
   409,
   "d3b68d61f03ffd4762b1b322643bd34c9e894b41c5a97ed44200505940dffc67",
-  "f57642fe2d8d8fd242db1ae4b4965dad13180a2dc2a7426902fd4cfc68fd4b03",
+  "69f070b05ebbfdf0ab87ac9d0c7ad0128ba0ef87b2ec4ae7840113a97d21ff07",
   6
  ],
  "POST /api/books/entries/:id/reverse|entry-reversed": [
   200,
   "d8ef6eb850301eca0cd8aa5c3bef96fb3b22303d81e2bdfcce5d2d0a3b629e88",
-  "f57642fe2d8d8fd242db1ae4b4965dad13180a2dc2a7426902fd4cfc68fd4b03",
+  "69f070b05ebbfdf0ab87ac9d0c7ad0128ba0ef87b2ec4ae7840113a97d21ff07",
   6
  ],
  "POST /api/books/entries/:id/reverse|entry-reversed-reopens": [
   200,
   "5e6de9bae23c97449ce857c17419a30cb1fd374cf223fb2dd7ef0fff56bd023f",
-  "f57642fe2d8d8fd242db1ae4b4965dad13180a2dc2a7426902fd4cfc68fd4b03",
+  "69f070b05ebbfdf0ab87ac9d0c7ad0128ba0ef87b2ec4ae7840113a97d21ff07",
   6
  ],
  "POST /api/books/entries/:id/reverse|key-asks": [
@@ -4700,7 +4700,7 @@
  "POST /api/books/entries/:id/reverse|nothing-found": [
   422,
   "f2ba84d2870e4999bdb7dafe42894ea456e015c85d7e2fc0941f97b54f78a350",
-  "f57642fe2d8d8fd242db1ae4b4965dad13180a2dc2a7426902fd4cfc68fd4b03",
+  "69f070b05ebbfdf0ab87ac9d0c7ad0128ba0ef87b2ec4ae7840113a97d21ff07",
   6
  ],
  "POST /api/books/entries/:id/reverse|signed-out": [

@@ -428,7 +428,7 @@ function create() {
       .map((o) => Object.assign(o, { todo: todoOf(o), name: nameOf(o) })); },
     async waitingCount(db, e) { const out = { total: 0, accept: 0, add_supplier: 0, record: 0 };
       openRowsOf(T, e).forEach((o) => { out[todoOf(o)]++; out.total++; }); return out; },
-    async backfillTodo(db, e) { let n = 0; T.outbox.filter((o) => o.entity_id === e && !o.done_at && !(o.event && 'todo' in o.event)).forEach((o) => {
+    async lastPostedDay(db, e) { return T.entries.filter((x) => x.entity_id === e).map((x) => String(x.posting_date).slice(0, 10)).sort().pop() || null; }, async backfillTodo(db, e) { let n = 0; T.outbox.filter((o) => o.entity_id === e && !o.done_at && !(o.event && 'todo' in o.event)).forEach((o) => {
       o.event = Object.assign({}, o.event || {}, { todo: todoOf(o) }, nameOf(o) ? { name: nameOf(o) } : {}); n++; }); return n; },
     /* STD1: the one supplier-by-name resolver, over the parties table (supplier rows): exactly one by name / nickname; else ≤ 3 near */
     async supplierByName(db, e, P) {
@@ -564,7 +564,7 @@ const fakeDb = {
     /* FIN-R1 terms, R1-03 live bill and AZ-F-03 entry numbers: tests/support/books-memory-reads.cjs */
     const T = fakeDb.T || { parties: [] };
     { const reads = require('./books-memory-reads.cjs').answer(T, t, v); if (reads) return reads; }
-    if (/^SELECT h\.chit_id, COALESCE\(h\.business_json/.test(t.trim()) || /tax_registration->>'registered_on'/.test(t) || /^SELECT (pg_advisory_xact_lock\(|entry_no FROM journal_entry WHERE entity_id = \$1 AND entry_id = \$2|x\.entry_id AS entry_id FROM journal_entry x)/.test(t.trim())) return { rows: [] }; /* + SET-87 registrationDayOf: no registration day held in memory, none guessed · + SUSPENSE (lib/books-suspense reverseGuard · parksWithClears): the lock and the park reads have no memory shape (no suspense postings are modelled; proved on Postgres) */
+    if (/^SELECT h\.chit_id, COALESCE\(h\.business_json/.test(t.trim()) || /tax_registration->>'registered_on'/.test(t) || /^SELECT (pg_advisory_xact_lock\(|entry_no FROM journal_entry WHERE entity_id = \$1 AND entry_id = \$2|x\.entry_id AS entry_id FROM journal_entry x)|^WITH parks AS MATERIALIZED/.test(t.trim())) return { rows: [] }; /* + SET-87 registrationDayOf: no registration day held in memory, none guessed · + SUSPENSE (lib/books-suspense reverseGuard · parksWithClears): the lock and the park reads have no memory shape (no suspense postings are modelled; proved on Postgres) */
     /* F3 (year close asks the asset register): no register is migrated in the memory store — the same answer Postgres gives before b280 (42P01), which books-assets.exists reads as "no assets" */
     if (/FROM fixed_asset WHERE entity_id = \$1 LIMIT 1/.test(t)) throw Object.assign(new Error('relation "fixed_asset" does not exist'), { code: '42P01' });
     { const off = require('./books-offrail-memory.cjs').answer(fakeDb.T, t, v); if (off) return off; } /* V-F-07: lib/offrail-itc's read */ { const sup = require('./books-supplier-memory.cjs').answer(T, t, v); if (sup) return sup; } /* ACC-412: the supplier terms read */

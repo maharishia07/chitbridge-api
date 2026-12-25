@@ -286,10 +286,10 @@ router.get('/readiness', auth, ...checked('GET /readiness'), async (req, res) =>
       ? await R.resolveForDestination(entity_id, String(req.query.destination), req.query.vertical, req.query.origin)
       : await R.resolveReadiness(entity_id);
     /* G8: what this login may do here — the server answers, the screen greys a refused button WITH the sentence */
-    const m = require('../lib/access').mayWrite(req);
+    const mayHere = require('../lib/access').mayWrite(req);
     /* S34: every key either branch (the entity's own standards, or a destination) can carry is named; a key the branch does not carry is undefined, and JSON leaves it out */
     // prettier-ignore
-    res.json({ origin: out.origin, vertical: out.vertical, destination: out.destination, dest_name: out.dest_name, domestic: out.domestic, asked: out.asked, code: out.code, why: out.why, standards: out.standards, clearances: out.clearances, summary: out.summary, may: { gather: m, verify: m } });
+    res.json({ origin: out.origin, vertical: out.vertical, destination: out.destination, dest_name: out.dest_name, domestic: out.domestic, asked: out.asked, code: out.code, why: out.why, standards: out.standards, clearances: out.clearances, summary: out.summary, may: { gather: mayHere, verify: mayHere } });
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Readiness failed'));
   }
@@ -488,7 +488,7 @@ router.get('/country-setup', grantFront, auth, ...checked('GET /country-setup'),
     const entity_id = auth.entityOf(req);
     const countrySetup = require('../lib/country-setup');
     const setup = await withEntity(entity_id, (handle) => countrySetup.profile(handle, entity_id)); /* a grant GET runs READ ONLY (books-grant runStamped: reqctx.runReadOnly, so withEntity opens BEGIN READ ONLY); CS.profile only SELECTs (no opt.lock) */
-    if (req.acting_for_grant) return res.json(registrationView.registrationCut(setup)); /* ACC-449: the named keys only: country · tax.registered · tax.number · asked.basis */
+    if (req.acting_for_grant) return res.json(registrationView.registrationCut(setup, req.identity.acting_preset)); /* ACC-449: the named keys only: country · tax.registered · tax.number · asked.basis (FIN-205: and tax.input_credit for an adviser grant) */
     /* S34: the profile's keys, all named (lib/country-setup.js profile) */
     // prettier-ignore
     res.json({ migrated: setup.migrated, done: setup.done, missing: require('../lib/country-setup-missing').missingOf(setup), set_at: setup.set_at, required: setup.required, country: setup.country, currency: setup.currency, fy_start_month: setup.fy_start_month, tax: setup.tax, asks: setup.asks, asked: setup.asked, entity_basis: setup.entity_basis, takes_drawings: setup.takes_drawings, timezone: setup.timezone, zones: setup.zones, constituted: setup.constituted, constituted_by: setup.constituted_by, countries: setup.countries, source: setup.source, pack: setup.pack, tax_checked: setup.tax_checked, notice: setup.notice });

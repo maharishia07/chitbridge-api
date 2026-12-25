@@ -9,6 +9,8 @@
  * FLOW      world (copies · roles · flag) → real route → body → whole-text scan → counts and the sale untouched
  * CARD      01-rail-core-the-chit/measure
  * CARD  12-suppliers-and-procurement/scorecard
+ * CARD  26-reporting-mis-and-bi/mis
+ * CARD  26-reporting-mis-and-bi/folder-metrics-and-scorecards
  *
  * Run: node tests/rail146k-blind-measure.test.cjs · MIN unit-per-rule · refusal-path · fail-closed
  */
@@ -142,6 +144,16 @@ const pick = (m) => COUNT_KEYS.map((k) => m[k]);
   world(); as(OWNER); D.statements.length = 0;
   const misOwner = (await call('/api/folders/mis')).body;
   t('mis | the owner: all three priced, no marker', [totals(misOwner.all.money).length > 0, ['all', 'received', 'sent'].some((k) => 'cost_hidden' in misOwner[k])], [true, false]);
+  /* ── the figures themselves, hand computed from world(): received 7777.77 + 1200.5 + 300.25 + 2468.13 = 11746.65 · sent 4646.5 + 99.5 = 4746 · all 16492.65 ── */
+  const paise = (m) => m.by_currency.map((c) => [c.currency, Math.round(c.total * 100)]);
+  const shape = (m) => [m.count, m.open, m.closed, m.overdue, paise(m.money)];
+  t('mis figures | all, received and sent: count, open, closed, overdue and the money', ['all', 'received', 'sent'].map((k) => shape(misOwner[k])), [[6, 6, 0, 0, [['INR', 1649265]]], [4, 4, 0, 0, [['INR', 1174665]]], [2, 2, 0, 0, [['INR', 474600]]]]);
+  world(); as(OWNER); D.copies.find((c) => c.chit_id === U(2)).created_at = new Date(Date.now() - 10 * 864e5).toISOString();
+  const late = (await call('/api/folders/mis')).body;
+  t('mis figures | a chit 10 days old against overdue_days 3 is the one overdue, received side, oldest 10 days', [late.overdue_days, late.all.overdue, late.received.overdue, late.sent.overdue, Math.floor(late.all.clock.oldest_age_days)], [3, 1, 1, 0, 10]);
+  world(); as(OWNER);
+  const fa = (await call('/api/folders/' + FA + '/metrics')).body, fb = (await call('/api/folders/' + FB + '/metrics')).body;
+  t('folder figures | Buying holds the one bill, Selling the two orders, each with its own money', [shape(fa), shape(fb)], [[1, 1, 0, 0, [['INR', 777777]]], [2, 2, 0, 0, [['INR', 150075]]]]);
   blindRead(BLIND);
   const mis = (await call('/api/folders/mis')).body;
   noLeak('mis | blind', mis);

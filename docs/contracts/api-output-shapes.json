@@ -2829,7 +2829,6 @@
             "items": {
               "type": "object",
               "required": [
-                "entity",
                 "asset_id",
                 "name",
                 "asset_class",
@@ -2868,13 +2867,19 @@
                   "type": "number"
                 },
                 "currency": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "put_to_use": {
                   "type": "string"
                 },
                 "source_entry_id": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "source_chit_id": {},
                 "accumulated_minor": {
@@ -2896,16 +2901,34 @@
                 "disposal_entry_id": {},
                 "proceeds_minor": {},
                 "created_by": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "method": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "life_years": {
-                  "type": "number"
+                  "type": [
+                    "number",
+                    "null"
+                  ]
                 },
                 "rate_pct": {
-                  "type": "number"
+                  "type": [
+                    "number",
+                    "null"
+                  ]
                 },
                 "wdv_minor": {
                   "type": "number"
@@ -5462,6 +5485,7 @@
           "country",
           "walkin_grain",
           "last_check",
+          "last_posted_day",
           "engines",
           "year",
           "waiting",
@@ -5484,6 +5508,12 @@
             "type": "string"
           },
           "last_check": {},
+          "last_posted_day": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "engines": {
             "type": "object"
           },
@@ -11613,10 +11643,13 @@
               "object",
               "null"
             ],
-            "required": [
-              "fields"
-            ],
             "properties": {
+              "schema_id": {
+                "type": "string"
+              },
+              "schema_name": {
+                "type": "string"
+              },
               "fields": {}
             },
             "additionalProperties": false,
@@ -11633,7 +11666,10 @@
               "properties": {
                 "item_id": {
                   "type": "string"
-                }
+                },
+                "item_data": {},
+                "created_at": {},
+                "tax": {}
               },
               "additionalProperties": false,
               "x-closed-by": "recordings"
@@ -11645,7 +11681,16 @@
             "type": "boolean"
           },
           "offers": {},
-          "categories": {}
+          "categories": {},
+          "visibility": {},
+          "shop": {},
+          "lines": {},
+          "unpriced_hidden": {},
+          "unavailable_hidden": {},
+          "qty_zero_hidden": {},
+          "catalogue_summary": {},
+          "remote": {},
+          "_oi": {}
         },
         "additionalProperties": false,
         "x-closed-by": "recordings"
@@ -24661,7 +24706,6 @@
           "asset": {
             "type": "object",
             "required": [
-              "entity",
               "asset_id",
               "name",
               "asset_class",
@@ -24697,19 +24741,30 @@
                 "type": "number"
               },
               "currency": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "put_to_use": {
                 "type": "string"
               },
               "source_entry_id": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "source_chit_id": {},
               "accumulated_minor": {
                 "type": "number"
               },
-              "last_dep_fy": {},
+              "last_dep_fy": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "fy_charged_minor": {
                 "type": "number"
               },
@@ -24720,7 +24775,16 @@
               "disposal_entry_id": {},
               "proceeds_minor": {},
               "created_by": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "created_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "wdv_minor": {
                 "type": "number"
@@ -24782,7 +24846,6 @@
           "asset": {
             "type": "object",
             "required": [
-              "entity",
               "asset_id",
               "name",
               "asset_class",
@@ -24815,13 +24878,19 @@
                 "type": "number"
               },
               "currency": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "put_to_use": {
                 "type": "string"
               },
               "source_entry_id": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "source_chit_id": {
                 "type": [
@@ -24833,7 +24902,10 @@
                 "type": "number"
               },
               "last_dep_fy": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "fy_charged_minor": {
                 "type": "number"
@@ -24851,7 +24923,16 @@
                 "type": "number"
               },
               "created_by": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "created_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "wdv_minor": {
                 "type": "number"

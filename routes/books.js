@@ -348,7 +348,7 @@ router.post('/terms', auth, owner, on, ...checked('POST /terms'), async (req, re
 const HEALTH_PAGE = 50,
   HEALTH_PAGE_MAX = 200; /* the Waiting list's page: a screen that needs every row follows ?page= until `waiting` is shorter than `limit` */
 /**
- * GET /health → { enabled, currency, country, walkin_grain, last_check, engines, year: { fiscal_year, from, start_month }, waiting: [{ id, chit_id, ref, reason, tries, since, job, todo, name, candidates }],
+ * GET /health → { enabled, currency, country, walkin_grain, last_check, last_posted_day, engines, year: { fiscal_year, from, start_month }, waiting: [{ id, chit_id, ref, reason, tries, since, job, todo, name, candidates }],
  *               total, page, limit, capped?, cap_note?, todo: { accept, add_supplier, record } }
  * — the web's probe (404 = off) and the to-do list: `waiting` is ONE PAGE (?page=&limit=, default 50, at most 200) of the posts that failed or were parked, least-tried first,
  * each with the `reason` it could not post (lib/books-hooks waitingRow; POST /outbox/retry tries them again).
@@ -360,7 +360,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
     /* STD1: the waiting list is a PAGE (50, least-tried first) with its total; `todo` is the ONE count by what each row asks (books-store
        waitingCount, GROUP BY over every open row) — Home, the Accounts card and Books' To do say the same numbers. Same transaction. */
     const paging = pageLimit.firstPageOf(req.query, HEALTH_PAGE, HEALTH_PAGE_MAX); /* PG-2: ?page=&limit= follow the list; nothing asked = the first 50 (lib/page-limit, the till's pager) */
-    const [waiting, counts] = await withEntity(e, async (handle) => [await Store.waiting(handle, e, paging.limit, paging.offset), await Store.waitingCount(handle, e)]);
+    const [waiting, counts, lastPostedDay] = await withEntity(e, async (handle) => [await Store.waiting(handle, e, paging.limit, paging.offset), await Store.waitingCount(handle, e), await Store.lastPostedDay(handle, e)]);
     /* ⭐ WX-R2R + CX2 (2026-10-13): ONE health shape for the shop's year and country (INT5b) — `year` = the shop's YEAR, as the reads below default
        it (fyStart — the pack's year on the setting's fy_start_month; the screens paint it instead of assuming April), and `country` = the CS1 status
        the gate just read (accounts.html sets SESSION.country from it — CX0's reader). CX2's top-level fy_start_month is year.start_month. 0 new trips. */
@@ -372,7 +372,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
       currency: curOf(req),
       country: req.booksCountry || null,
       walkin_grain: req.books.walkin_grain,
-      last_check: req.books.last_check || null,
+      last_check: req.books.last_check || null, last_posted_day: lastPostedDay, /* ACC-107 */
       engines: booksEngines.status(),
       year: { fiscal_year: fiscalYear, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
       ...pageLimit.pageOut('waiting', waiting.map(require('../lib/books-hooks').waitingRow), paging, counts.total),

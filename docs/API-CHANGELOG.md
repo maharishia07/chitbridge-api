@@ -4,6 +4,7 @@ One line per deprecation (API-STANDARD S13, S28): date, route, replacement, suns
 
 | Date | Route | Change | Replacement | Sunset |
 | --- | --- | --- | --- | --- |
+| 2026-12-25 | GET /api/marks · GET /api/books/daybook · GET /api/books/ledger/:account · POST /api/marks · POST /api/marks/:thread_id/messages | additive: `latest_message` (the other side's newest reply on an open item still waiting for the record's own business, or null) on each mark | none | n/a |
 | 2026-11-20 | GET /api/books-grants/practice | answer key `band.bas_due_30` deprecated, still sent with the same value (marked `deprecated` in the output shape) | `band.return_due_30` | 2027-02-18 (90 days) |
 | 2026-11-27 | GET /api/crm/parties | page default and ceiling 5000 → 500 rows, answer adds `next` (next page number, null on the last); callers that read the whole list must follow `next` | `?page=` and `next` | n/a (limit clamps, never 422) |
 | 2026-11-29 | GET /api/books/cashflow · the `cash` block of GET /api/books/overview | `opening_minor`, `drawer_minor`, `bank_minor` now mean cash + bank only: card and UPI settlement balances moved out into new `in_transit[]` (with `in_transit_minor`, `headline_includes`, `headline_minor`); key names and types unchanged, nothing deprecated | `in_transit`, `headline_minor` | n/a |
