@@ -28,21 +28,29 @@ const supplier = (id) => ({ identity_id: id, bridge_id: 'CBFAR00001', display_na
 const COMPARES = /(timed.?out|did not answer in time)[^\n]{0,40}?\/[a-z]*\.(test|exec)\(|\.(includes|match|indexOf|startsWith|endsWith)\(\s*['"\/][^'"\n]{0,40}?(timed out|did not answer in time)|[=!]==\s*['"][^'"\n]{0,40}?(timed out|did not answer in time)/i;
 
 (async () => {
+  let checks = 0;
   const page = remote.forPage();
   const first = await page(supplier('a'));
   const second = await page(supplier('b'));
   assert.ok(/Sydney did not answer in 5 seconds/.test(first.unasked), 'the first says the seller did not answer: ' + JSON.stringify(first));
+  checks += 1;
   assert.ok(/was not asked/.test(second.unasked), 'the second is not asked: ' + JSON.stringify(second));
+  checks += 1;
   assert.strictEqual(sent, 1, 'one question sent to a silent installation');
+  checks += 1;
 
   sent = 0;
   const unread = await remote.forPage()(supplier('unread'));
   assert.ok(!unread.local && /could not be asked/.test(unread.unasked), 'a place that cannot be read is refused, never a local shop: ' + JSON.stringify(unread));
+  checks += 1;
   const single = await remote.forSupplier(supplier('unread'));
   assert.ok(single && single.remote.ok === false && single.remote.answered === false && /could not be asked/.test(single.remote.why), 'one supplier: the same, no empty local catalogue: ' + JSON.stringify(single));
+  checks += 1;
   assert.strictEqual(sent, 0, 'nothing sent');
+  checks += 1;
 
   assert.ok(COMPARES.test("if (/timed out/i.test(reason)) return x;") && COMPARES.test("why.includes('did not answer in time')") && !COMPARES.test("why: 'the far installation did not answer in time'"), 'the guard sees a comparison');
+  checks += 1;
   const offenders = [];
   for (const folder of ['lib', 'routes']) {
     for (const file of fs.readdirSync(path.join(ROOT, folder)).filter((name) => name.endsWith('.js'))) {
@@ -50,5 +58,6 @@ const COMPARES = /(timed.?out|did not answer in time)[^\n]{0,40}?\/[a-z]*\.(test
     }
   }
   assert.deepStrictEqual(offenders, [], 'ask for reply.timed_out, not for the words');
-  console.log('ctp-timeout-fact.test: ok');
+  checks += 1;
+  console.log('ctp-timeout-fact.test: ' + checks + ' checks');
 })().catch((failure) => { console.error(failure); process.exitCode = 1; });
