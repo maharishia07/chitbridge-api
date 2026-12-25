@@ -142,7 +142,7 @@ async function main() {
     ok('10 a proposing firm: 202, nothing posted, no adds-lines record', prop.status === 202 && (await live(M4)) === 0 && (await notices(M4)) === 0, said(prop) + (await notices(M4)));
 
     const M5 = await shop('5', 'adviser_posts');
-    const held = await send(M5, range(1, 3).map((line) => Object.assign(line, { tax_invoice: 'held' })));
+    const held = await send(M5, range(1, 3).map((line) => Object.assign(line, { tax_invoice: 'held', input_tax_minor: 91 })));
     ok('11 three lines saying "I hold a tax invoice": posted, the answer says it was not kept, for 3', held.status === 200 && held.body.posted === 3 && /not kept/.test(String(held.body.note || '')) && /: 3\./.test(String(held.body.note || '')), said(held));
     await call(ownerOf(M5), 'POST', '/api/books-grants', { grantee: P.id, purpose: 'audit', consent: true, preset: 'auditor' });
     const aud = await call(U, 'POST', '/api/books/events/batch', { events: range(4, 5) }, M5.id, 'auditor');
