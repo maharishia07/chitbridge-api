@@ -25,6 +25,7 @@ function lift(name) {
 const round = (value) => Math.round(Number(value) * 100) / 100;
 const till = { rmoney: round, r2: round, window: {}, RET_FOR: null, RET_QTY: null, RET_PRIOR: null, retKindOf: () => undefined, money: (value) => Number(value).toFixed(2),
   tx: (words) => words, txf: (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => values[key]) };
+till.shopMinor = (value) => Math.round(Number(value) * 100);
 vm.createContext(till);
 vm.runInContext(['firstStated', 'retLineOf', 'retPaidFor', 'retRateOf', 'retPriorOf', 'retLeft', 'retBack', 'retMoney', 'retCardShort', 'retStopWords', 'creditNoteSplit', 'dayFigures'].map((name) => (name === 'firstStated' ? '' : lift(name))).join(''), till);
 
@@ -73,6 +74,13 @@ Object.assign(till, { RET_PRIOR: {} });
 const rounded = Object.assign(bill([line(1, 10.02, 9.11, 0.91)], 0.91, [{ how: 'Card', amount: 10.01 }]), { round_off: -0.01 });
 eq('lines 10.02 charged 10.01 by card: everything back goes through; 10.03 does not', [till.retCardShort(rounded, 'Card', 10.02), till.retCardShort(rounded, 'Card', 10.03) !== ''], ['', true]);
 eq('payments not held on this counter: not known, so no card stop', till.retCardShort(bill([line(1, 200, 200, 20)], 20), 'Card', 220), '');
+/** a bill read back from ChitBridge with no frozen invoice: the line says only its net */
+const bare = (lines, tax, total, roundOff) => Object.assign(bill(lines, tax), { total, round_off: roundOff });
+const pens = bare([{ name: 'Pen', qty: 2, net: 236, gst_rate: 18 }], 36, 236);
+eq('no invoice, tax inside (2 x 118 = 236): everything back 236.00, one back 118.00', [giveBack(pens, [2]).total, giveBack(pens, [1]).total], [236, 118]);
+eq('no invoice, lines 100 + 100, tax 20, total 220: refused, no guess', [giveBack(bare([{ name: 'A', qty: 1, net: 100 }, { name: 'B', qty: 1, net: 100 }], 20, 220), [1, 1]).total, Boolean(giveBack(bare([{ name: 'A', qty: 1, net: 100 }, { name: 'B', qty: 1, net: 100 }], 20, 220), [1, 1]).unknown)], [0, true]);
+eq('the same with the invoice figures on the lines: 220.00', giveBack(bare([line(1, 100, 100, 10), line(1, 100, 100, 10)], 20, 220), [1, 1]).total, 220);
+eq('lines 10.02 with round_off -0.01 make 10.01: the net is given', giveBack(bare([{ name: 'C', qty: 1, net: 10.02 }], 0.91, 10.01, -0.01), [1]).total, 10.02);
 const sale = { total: 220, payments: [{ how: 'Cash', amount: 220 }] };
 eq('a sale of 220.00 fully returned leaves 0.00 in the day (200.00 given left 20.00)', [till.dayFigures([sale, Object.assign({ kind: 'credit_note' }, noteOf(onTop))]).total,
   till.dayFigures([sale, { kind: 'credit_note', total: -200, refunds: [{ how: 'Cash', amount: 200 }] }]).total], [0, 20]);
