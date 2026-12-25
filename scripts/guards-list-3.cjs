@@ -495,5 +495,6 @@ const GUARDS_PART = [
   'w4acc-bas-wages-boxes.test.cjs', // wave7 1130: enrolled (every-test-is-enrolled)
   'cat353-offer-scope-save.test.cjs', // CAT-353: an offer with an unreadable scope is refused at save
   'home-facts-network.test.cjs', // firm-connect-1138: the Home network card, owner only
+  'tax-standing-guard.test.cjs', // FIN-208: one answer to collects / claims; files comparing the registration themselves may only shrink
 ];
 module.exports = { GUARDS_PART };
