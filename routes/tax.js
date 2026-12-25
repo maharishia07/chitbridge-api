@@ -269,7 +269,7 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
     const seller = services.party(body.seller, shop.party);
     const regulationStatus = regulation.status(seller.Country);
     if (/^NO_COUNTRY/.test(regulationStatus.code)) return refuse(req, res, 422, regulationStatus.code, countryWords(regulationStatus.code, regulationStatus.why, regulationStatus.country)); /* CTRY-94: a country with no pack is refused in the engine's words, not taxed as India */
-    const needShelf = lines.some((item) => item.gst_rate == null || item.listPrice == null);
+    const needShelf = lines.some((item) => item.gst_rate == null || Number(item.gst_rate) === 0 || item.listPrice == null); /* CTR-291: a 0% line reads its reason */
     const shelf = needShelf ? await services.shelfOf(entity_id) : null;
     const pricing = priceLines(lines, shelf);
     if (pricing.refusal) return refuse(req, res, ...pricing.refusal);

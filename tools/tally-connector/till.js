@@ -437,14 +437,24 @@ function whyNot(e) {
   return { online: false, fatal: false, say: 'offline (' + msg + ') — billing continues from the copy on disk' };
 }
 
+/** CTR-291: a server whose row gained a key is read whole, once; a failed read keeps the merged copy and its old mark, so it is asked again */
+async function wholeRead(merged, oldShape) {
+  try {
+    const full = await cb.call('GET', '/api/till/snapshot');
+    if (full && full.shop && !full.delta) return full;
+  } catch (e) { log('the whole shop could not be read yet; billing continues from the copy on disk: ' + e.message); }
+  return Object.assign(merged, { row_shape: oldShape });
+}
+
 async function refresh() {
   try {
     /* ⭐ only what changed since we last looked (2026-09-08) — a 10,000-item shop must not travel every fifteen minutes */
     const since = (snapshot && snapshot.at) ? '?since=' + encodeURIComponent(snapshot.at) : '';
     /* ⭐ and which engine releases this PC bills with — the server keeps it on this counter's key (keys.claimTill) */
     const eng = engineQuery();
-    const snap = await cb.call('GET', '/api/till/snapshot' + since + (eng ? (since ? '&' : '?') + eng : ''));
+    let snap = await cb.call('GET', '/api/till/snapshot' + since + (eng ? (since ? '&' : '?') + eng : ''));
     if (snap && snap.shop) {
+      const reshaped = !!(snap.delta && snapshot && snap.row_shape && snapshot.row_shape !== snap.row_shape);
       if (snap.delta && snapshot && Array.isArray(snapshot.items)) {
         const byId = new Map(snapshot.items.map((i) => [i.item_id, i]));
         for (const id of (snap.removed || [])) byId.delete(id);      /* off the shelf, off the counter */
@@ -453,6 +463,7 @@ async function refresh() {
         snap.items = [...byId.values()];
         if (touched) log('the shop changed: ' + (snap.items || []).length + ' items now (' + touched + ' touched)');
       }
+      if (reshaped) snap = await wholeRead(snap, snapshot.row_shape);
       const changed = !snapshot || snapshot.version !== snap.version;
       snapshot = snap; writeJSON(F.snapshot, snap);
       online = true;

@@ -49,7 +49,7 @@ const { priceRefusal, isUsablePrice } = require('../lib/price-refusal');
 const catwrite = require('../lib/catalogue-write'); /* ⭐ CAT-W1: the one product writer (patchItems) */
 const catalogueView = require('../lib/catalogue-view');
 const taxShelf = require('../lib/tax-shelf');
-const { rateBodyOf, kindRefused, setRateOnce, rateAnswer } = require('../lib/till-rate'); /* POST /rate's words and its one transaction */
+const { reasonHasNoSlab, rateBodyOf, kindRefused, setRateOnce, rateAnswer } = require('../lib/till-rate'); /* POST /rate's words and its one transaction */
 /** what tax-shelf.readShelf needs from this router — the db, the region layer, the catalogue face — in ONE place for its two callers (the snapshot, the rate door) */
 const shelfDeps = () => ({ withEntity, query, regionLayer: regional.regionLayer, getFace: (shopId) => catalogueView.getFace({ entity_id: shopId, withEntity }) });
 /* CTR-244: rateOf · taxFactsOf · soldPriceOf live in lib/till-row (the recheck's drift check at send reads the same projection); the row is still built here */
@@ -2416,7 +2416,7 @@ router.post('/invoice-lease/close', auth, auth.requireScope('till'), ...checked(
   }
 });
 // @does A product and a tax slab in, the owner only (a key or cashier is refused) -> we set that product's tax rate -> the product with its new rate.
-router.post('/rate', auth, ...checked('POST /rate'), async (req, res) => {
+router.post('/rate', auth, reasonHasNoSlab, ...checked('POST /rate'), async (req, res) => {
   try {
     /* the door, before any lookup (cb-api round 1, rule 2): a key or a cashier is refused with the same sentence, and nothing is read */
     if (!setsRate(req)) return problem(req, res, { status: 403, ...said(RATE_OWNER_ONLY, 'Forbidden', RATE_ASK_OWNER, { may: false, why: RATE_ASK_OWNER }) });

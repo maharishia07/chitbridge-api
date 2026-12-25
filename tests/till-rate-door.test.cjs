@@ -177,24 +177,25 @@ const SAID_NO = { fy_start_month: 4, tax_registration: { registered: false }, se
 
   /* CTR-291: a 0% reason of the country's pack, chosen on the counter, is written on the product */
   const AU_SHOP = { gstn: '12345679016', country: 'AU', policy_flags: { gst_registration: 'regular' } };
+  const AU_REG = { fy_start_month: 7, tax_registration: { registered: true }, setup_source: {}, country_setup_at: '2026-11-01' };
   const APPLES = { name: 'Apples', price: 4, gst_rate: 0 };
-  reset({ items: [APPLES], slabs: [], shop: AU_SHOP });
-  const free = await q('POST', '/rate', { item_id: ITEM, kind: 'gst_free' });
+  reset({ items: [APPLES], slabs: [], shop: AU_SHOP, gov: AU_REG });
+  const free = await q('POST', '/rate', { item_id: ITEM, kind: 'GST-Free' });
   ok('the OWNER chooses the reason: 200, the pack’s word, and ONE patch: 0%, the reason, no slab', () => {
     assert.strictEqual(free.status, 200, JSON.stringify(free.body)); assert.deepStrictEqual([free.body.changed, free.body.rate, free.body.slab_id, free.body.kind], [true, 0, null, 'gst_free']);
     assert.strictEqual(free.body.words, 'Apples is now GST-free.'); assert.strictEqual(world.writes.length, 1);
     assert.deepStrictEqual(JSON.parse(world.writes[0][1][0]), { gst_rate: 0, tax_kind: 'gst_free', tax_slab: null, tax_slab_name: null });
   });
-  reset({ items: [Object.assign({ tax_kind: 'gst_free' }, APPLES)], slabs: [], shop: AU_SHOP });
+  reset({ items: [Object.assign({ tax_kind: 'gst_free' }, APPLES)], slabs: [], shop: AU_SHOP, gov: AU_REG });
   const same = await q('POST', '/rate', { item_id: ITEM, kind: 'gst_free' });
   ok('chosen twice: changed:false, nothing written', () => { assert.strictEqual(same.body.changed, false, JSON.stringify(same.body)); assert.strictEqual(world.writes.length, 0); });
-  reset({ items: [APPLES], slabs: [], shop: AU_SHOP });
+  reset({ items: [APPLES], slabs: [], shop: AU_SHOP, gov: AU_REG });
   const foreign = await q('POST', '/rate', { item_id: ITEM, kind: 'zero_rated' });
   const rated = await q('POST', '/rate', { item_id: ITEM, kind: 'taxable' });
   ok('a reason of another country, or one that carries tax, is refused 400 and nothing is written', () => {
     assert.deepStrictEqual([foreign.status, rated.status, world.writes.length], [400, 400, 0], JSON.stringify([foreign.body, rated.body]));
   });
-  reset({ who: CASHIER, items: [APPLES], slabs: [], shop: AU_SHOP });
+  reset({ who: CASHIER, items: [APPLES], slabs: [], shop: AU_SHOP, gov: AU_REG });
   const cashierKind = await q('POST', '/rate', { item_id: ITEM, kind: 'gst_free' });
   ok('a cashier is refused 403 and nothing is written', () => { assert.strictEqual(cashierKind.status, 403); assert.strictEqual(world.writes.length, 0); });
 

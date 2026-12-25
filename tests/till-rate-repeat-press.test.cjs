@@ -2,7 +2,7 @@
 /* TP-10 (price-gorilla-truth, S41 CI): the same rate pressed again changes nothing. catalogue-write's nullStaleKind stores tax_kind: null beside a non-zero rate;
    slabPatchOf must read that stored null as "no kind" and not patch it again (changed:true forever). The function is read from the route's source (the route needs a database). */
 const assert = require('assert');
-const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'routes', 'till.js'), 'utf8');
+const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'till-rate.js'), 'utf8');
 const at = src.indexOf('function slabPatchOf(');
 const body = src.slice(at, src.indexOf('\n}\n', at) + 3);
 const taxSlab = require('../lib/tax-slab');
