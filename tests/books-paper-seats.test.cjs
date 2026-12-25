@@ -3,6 +3,7 @@
  * HAND: the buyer's name, tax number and address stay (the invoice is the evidence); the buyer's phone and e-mail do not come with it; the door is a read
  * only (no route sends a paper); it is asked through the money reader's gate and is on the grant's READ list, so a seat with no live grant or no sight of money reads none.
  * Run: node tests/books-paper-seats.test.cjs
+ * @guard
  */
 'use strict';
 const fs = require('fs'), path = require('path'), assert = require('assert');

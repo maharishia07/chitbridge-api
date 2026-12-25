@@ -3,6 +3,7 @@
  * tests/bill-paper-missing.test.cjs — ACC-598: what a tax invoice lacks (lib/bill-paper `missing`) and what the Accounts paper then calls itself (lib/books-paper.judge).
  * No database. HAND cases per country; `held`, which writes a counter bill's title for good, answers as it did before `missing` existed.
  * CARD      15-tax-and-country-packs/invoice-front-door
+ * @guard
  */
 const assert = require('assert');
 const { paperOf, missingOf, PARTICULARS } = require('../lib/bill-paper');
