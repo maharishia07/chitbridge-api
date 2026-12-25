@@ -4823,11 +4823,14 @@ router.post('/:chit_id/deliver-lines', auth, ...checked('POST /:chit_id/deliver-
     /* ⭐⭐ ON A BILL, GOODS-IN IS MY OWN STEP (lib/bill-privacy): recorded on my copy only, and its line is written at my bill
        folder's level — never replicated into, or announced to, the other shop */
     const _bill = !!(_mineCopy && billPrivacy.isBill(_mineCopy, entity_id));
-    const out = await deliverline.record(entity_id, chit_id, req.body.rows || req.body, {
+    /* { billed: <bill no> }: the counter says it billed this order, and the server works out what that adds to "delivered" */
+    const rows = req.body.billed ? require('../lib/order-billing').owedRows(entity_id, chit_id, String(req.body.billed)) : req.body.rows || req.body;
+    const out = await deliverline.record(entity_id, chit_id, rows, {
       actor_id: req.identity.identity_id,
       actor_name: req.identity.display_name,
       private: _bill
     });
+    if (!out.delivered.length) return res.json({ ok: true, delivered: [] }); /* billed, and nothing more had to leave */
     /* H6 — a replay of rows already recorded is answered with the first result and does not announce, advance or accept again */
     if (out.delivered.length && out.delivered.every((row) => row.replayed)) return res.json({ ok: out.ok, delivered: out.delivered, replayed: true });
     await deliverAnnounce(req, entity_id, chit_id, out, _mineCopy, _bill);
