@@ -167,6 +167,9 @@ function send(port, method, urlPath, body) {
     as(COUNTER);
     const other = await send(port, 'POST', '/api/books/preview', body);
     assert.ok(other.json && JSON.stringify(other.json.refusals || []).includes('Only the owner may record this.'), JSON.stringify(other.json).slice(0, 300));
+    assert.ok((other.json.lines || []).length === 0 && other.json.totals.dr_minor === 0 && other.json.owed_minor === undefined, 'SEC-220: nothing read or composed for a seat that may not post ' + JSON.stringify(other.json).slice(0, 300));
+    const pay = await send(port, 'POST', '/api/books/preview', { event: { kind: 'staff_payment', pays: 'net_wages', amount_minor: 1, paid_from: 'bank' } });
+    assert.ok(pay.json && pay.json.owed_minor === undefined && !pay.json.needs, 'SEC-220: what is owed to staff is not answered ' + JSON.stringify(pay.json).slice(0, 300));
   });
   await t('POST /events and /entries are not refused at the gate for a Bookkeeper; a Counter staff seat is OWNER_ONLY', async () => {
     as(BOOKKEEPER);
