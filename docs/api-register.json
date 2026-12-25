@@ -72,7 +72,7 @@
    },
    "paged_read": {
     "applies": 83,
-    "failing": 7
+    "failing": 1
    }
   },
   "resource_cap_causes": {},
@@ -3390,7 +3390,7 @@
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
    "line": 940,
-   "hash": "01f1958215ba9ecb",
+   "hash": "57e0283ccbd7e633",
    "does": "Optional status, type and page in -> we list your co-assists with their role, load and access level, for you or a colleague -> a page of co-assists.",
    "errors": {
     "count": 0,
@@ -3454,7 +3454,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -3470,9 +3470,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -3483,15 +3481,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: handler split into readActorList/actorListAnswer, same keys; a colleague phone and connector_config now masked for non-owner/manager (null in the same keys); shape unchanged.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read; nothing asked is now one default page (firstPageOf, 50, max 200, true total; REQ-1133 H2); same keys, statuses, codes. Readers on web develop df6b26b86 read every page (apiEveryPage in cap-admin, cap-chit2, cap-workforce, cap-worklist; assign-bar CBList.every with for=, suggested person found across pages); Employees reads /api/people; the till and connectors do not read it. Release order holds: web main does not page yet, so the web goes live before this api. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -14790,7 +14788,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/catalogue.js",
    "line": 2015,
-   "hash": "4cf7a1d6c1b703bd",
+   "hash": "7585bab4d59674a6",
    "does": "A product id from the signed-in shop -> we read the enquiry messages on that product that it is part of -> a page of messages, empty if none.",
    "errors": {
     "count": 0,
@@ -14857,7 +14855,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -14873,9 +14871,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -14886,15 +14882,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (laptop2 review, 24 Dec) 2026-12-24 PR#2116: diff read at 830b94bb2 (review on the PR); keys, statuses, codes and schemas unchanged, only sort order and local names, 13/13 at base; hash from tools/api-ratchet.cjs, entered by laptop1 (the builder) at cb-api's request",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read; nothing asked is now one default page (firstPageOf, 50, max 200, true total; REQ-1133 H2); same keys, statuses, codes. Only reader found: app.html apiEveryPage('enquiryRead'), every page; thread is oldest first, so a caller that never pages gets the oldest 50. Release order holds: web main does not page yet, so the web goes live before this api. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -14924,7 +14920,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/catalogue.js",
    "line": 605,
-   "hash": "c97a664d47b1eb0d",
+   "hash": "db593a9baf9ee78d",
    "does": "A network id from anyone, no sign-in -> we read the products the network's visible shops show, filtered by search word or category -> the products, categories and count.",
    "errors": {
     "count": 2,
@@ -14992,7 +14988,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -15008,9 +15004,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -15021,15 +15015,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-18 batch 1118v2: handler and diff vs main and vs cfea8a18f read; a text query/body value is now read through the one textOf (FUZZ-8): an object, list or number is refused 400 INVALID_INPUT in the one error shape (accepted by Athi, DECISIONS 18 Nov evening), strings answer as before, no key, status or code removed; additive refusal only; 13 columns true",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read; nothing asked is now one default page (firstPageOf, 50, max 200, true total; REQ-1133 H2); same keys, statuses, codes. Only reader found: store.html readAllByPage limit=200, refuses a cut read; search and category filter run before paging. Public door: an outside reader that never pages gets 50 and the total. Release order holds: web main does not page yet, so the web goes live before this api. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -19221,7 +19215,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/combo-templates.js",
    "line": 66,
-   "hash": "bd87f6bed808bd4f",
+   "hash": "40849122ff5890bb",
    "does": "Optional page in -> we read the shop's saved combos, newest first -> a page of combo templates.",
    "errors": {
     "count": 0,
@@ -19285,7 +19279,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -19301,9 +19295,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -19314,15 +19306,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (laptop2 review, 24 Dec) 2026-12-24 PR#2116: diff read at 830b94bb2 (review on the PR); keys, statuses, codes and schemas unchanged, only sort order and local names, 13/13 at base; hash from tools/api-ratchet.cjs, entered by laptop1 (the builder) at cb-api's request",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read; nothing asked is now one default page (firstPageOf, 50, max 200, true total; REQ-1133 H2); same keys, statuses, codes. Only reader found: lab/combo-mode.js labEveryPage limit=200; the till does not read it; the statement still stops at 200 combos, as before. Release order holds: web main does not page yet, so the web goes live before this api. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -21224,7 +21216,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/definitions.js",
    "line": 84,
-   "hash": "6bcec8bcdeb25601",
+   "hash": "2bdb2cf252a8670b",
    "does": "Optional filters in -> we list the shop's own rules (offers, tax slabs, terms) with their current version, plus the region's tax slabs -> the definitions.",
    "errors": {
     "count": 0,
@@ -21292,7 +21284,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -21308,9 +21300,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -21321,15 +21311,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (laptop2 review, 24 Dec) 2026-12-24 PR#2116: diff read at 830b94bb2 (review on the PR); keys, statuses, codes and schemas unchanged, only sort order and local names, 13/13 at base; hash from tools/api-ratchet.cjs, entered by laptop1 (the builder) at cb-api's request",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read; nothing asked is now one default page (firstPageOf, 50, max 200, true total; REQ-1133 H2); same keys, statuses, codes. Readers on web develop read every page (apiEveryPage defList; offer-lab-next labEveryPage and category pages); the till does not read it; scripts/category-cite.js (hand-run one-off, not a product reader) still reads one page. Release order holds: web main does not page yet, so the web goes live before this api. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -29607,7 +29597,7 @@
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
    "line": 686,
-   "hash": "97e040406e295ebc",
+   "hash": "d93d1cd23fe2f876",
    "does": "Signed-in shop with an optional page -> we read its connectors and when each was last seen -> a page of connector status.",
    "errors": {
     "count": 0,
@@ -29704,7 +29694,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339 c7c214417) re-sign, diff read, 13 machine columns true, paged_read true: unasked now answers ONE default page (firstPageOf, 50, max 200); same connectors[]+total+page+limit+outside shape, same 401/422/500; readers cap-admin and cap-settings readRun read every page via apiEveryPage keeping outside, helpers outsideLoad reads outside only. Not the builder.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read: only the local name PL became pageLimit; already one default page since 2026-12-19; same keys, statuses, codes. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -29736,7 +29726,7 @@
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
    "line": 960,
-   "hash": "cf419b25cb911ddd",
+   "hash": "7a58952b7348d675",
    "does": "A shop handle in the address (public) -> we read the stock figures that shop shows publicly, if it is not private -> the available quantities, or not found.",
    "errors": {
     "count": 1,
@@ -29802,7 +29792,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -29818,9 +29808,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -29831,15 +29819,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (laptop2 review, 24 Dec) 2026-12-24 PR#2116: diff read at 830b94bb2 (review on the PR); keys, statuses, codes and schemas unchanged, only sort order and local names, 13/13 at base; hash from tools/api-ratchet.cjs, entered by laptop1 (the builder) at cb-api's request",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2121 de4ff2f4e + develop 0adb97dc0 stage2 re-sign: diff read; nothing asked is now one default page (firstPageOf, 50, max 200, true total; REQ-1133 H2); same keys, statuses, codes. Only reader found: shop.html readAllByPage limit=200; no connector in this repo reads it. Public door: an outside reader that never pages gets 50 and the total. Release order holds: web main does not page yet, so the web goes live before this api. 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
