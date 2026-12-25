@@ -108,6 +108,10 @@ const actor = (level) => ({ identity: { identity_id: 'a1', identity_type: 'actor
   const quiet = [{ item: { entry_id: ENTRY }, chit_id: null }];
   await Evidence.attach(handle, quiet, { flag: false });
   check('a genuinely different receipt (another hash) is silent', quiet[0].item.evidence.count === 1 && !quiet[0].item.evidence.duplicate);
+  handle.query = async (sql) => ({ rows: /books_change_log/.test(sql) ? [{ new: JSON.stringify({ file_id: 'f9', by_name: 'Meera', by_firm: 'Harbour Accounts' }) }] : [] });
+  const stamped = [{ item: { entry_id: ENTRY }, chit_id: null }];
+  await Evidence.attach(handle, stamped, { flag: false });
+  check('a file a firm added says who and which firm', JSON.stringify(stamped[0].item.evidence.files[0].added_by) === JSON.stringify({ name: 'Meera', firm: 'Harbour Accounts' }), stamped[0].item.evidence.files[0]);
 
   const seen = [];
   const spy = { query: async (sql) => { seen.push(sql); return { rows: [{ total: 0, nodoc: 0, none: 0 }] }; } };
