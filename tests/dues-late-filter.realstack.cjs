@@ -86,6 +86,8 @@ const day = (back) => shopDayAt(-back, 'Australia/Sydney');
     const all = await dues('any');
     expect(credit.amount_minor === all.late_total_minor, 'credit ' + credit.amount_minor + ', dues ' + all.late_total_minor);
   });
+  const asked = await j('/api/testing/trace', { method: 'POST', token: shop.token, body: { minutes: 5 } });
+  console.log('TRIPS switch status ' + asked.status);
   const counted = await H.raw('/api/books/risk', shop.token);
   console.log('TRIPS /api/books/risk status ' + counted.status + ' ' + JSON.stringify(Object.fromEntries([...counted.headers].filter(([name]) => name.startsWith('x-db')))));
   finish('dues-late-filter', process.env.OS_JSON);
