@@ -12,7 +12,7 @@
  *   C1    books + name        200 (depth 3)               yes           yes          404
  *   D E C2 D1 Z   nothing     403 BOOKS_GRANT_NONE        no            no           404
  *   a stranger shop and a random uuid: the same 403 as D (no oracle), the same 404 on the subtree route.
- *   C revokes its grant: C 403 BOOKS_GRANT_ENDED at once, B and C1 still 200, client list {B, C1}. C gives again: 200. C ends the connection: C 403 BOOKS_GRANT_NOT_LIVE, store list loses C, B and C1 still 200.
+ *   C revokes its grant: C 403 BOOKS_GRANT_ENDED at once, B and C1 still 200, client list {B, C1}. C gives again: 200. C ends the connection: C 403 BOOKS_GRANT_ENDED, store list loses C, B and C1 still 200.
  *   Control: C (a member) lists the whole network {B, C, D, E, C1, C2, D1, Z} and not A; B lists its members and not A.
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/net-tree-firm-sight.realstack.cjs   (a SIT box's throwaway database only, via toolset/sit-realstack.sh; the guard below refuses anything else)
  * CARD      04-network/connections-and-invitations
@@ -157,7 +157,7 @@ async function consentEnds(A, S) {
   const ended = await call(ownerOf(S.c), 'POST', '/api/network/connections/' + S.c.edge + '/disconnect', { body: {} });
   ok('9 C ends the connection to the firm', ended.status === 200, JSON.stringify(ended).slice(0, 300));
   const cEdge = await readBooks(A, S.c);
-  ok('9 at once: A reading C is 403 BOOKS_GRANT_NOT_LIVE (the live grant does not outlive the edge)', cEdge.status === 403 && code(cEdge) === 'BOOKS_GRANT_NOT_LIVE', JSON.stringify(cEdge).slice(0, 300));
+  ok('9 at once: A reading C is 403 BOOKS_GRANT_ENDED (NET-114: the access ends with the connection)', cEdge.status === 403 && code(cEdge) === 'BOOKS_GRANT_ENDED', JSON.stringify(cEdge).slice(0, 300));
   const list = await listOf(A);
   ok('9 the store list drops C, keeps B and C1; B and C1 still read', !list.includes(S.c.id) && list.includes(S.b.id) && list.includes(S.c1.id) && (await readBooks(A, S.b)).status === 200 && (await readBooks(A, S.c1)).status === 200, list.join(','));
   const bOff = await call(ownerOf(S.b), 'POST', '/api/books-grants/' + S.b.grant + '/revoke');
