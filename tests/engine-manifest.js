@@ -246,8 +246,7 @@ const INFRA_LIBS = [
   /* API-1 output allow-list (S34): the filter that keeps a success answer to the keys its closed schema lists — HTTP plumbing, not a rule of the platform. (2026-10-23) */
   'output-allowlist.js',
   'books-contract.js', 'books-narration.js', 'books-statement-line.js' /* one party-statement line, moved out of routes/books.js: shapes a row, decides no money */, /* AU R8: a narration said in words, one reader over the store's bill numbers; infra, no platform rule */
-  'books-grant.js', 'right-store.js', /* the stale-page test of every firm write: a header against the client the grant names; no rule of the platform */ 'books-grants-contract.js', 'books-may.js', 'books-may-contract.js', /* REQ-ACTION-GRANT: what a seat may do on four screens (gate predicates and the read's contract); no money, tax or rule */ 'books-action.js', 'books-actions-contract.js', /* ACC-176b: the adviser's maker-checker steps (a store-side record of who prepared, reviewed and accepted) and its contract: infra around the one posting writer, no rule of the platform */
-  'tax-contract.js',
+  'books-grant.js', 'books-grant-connection.js', /* NET-114: what an ended connection does to the access it carried, beside books-grant: who may see whose books; no money, tax or rule of the platform */ 'right-store.js', /* the stale-page test of every firm write: a header against the client the grant names; no rule of the platform */ 'books-grants-contract.js', 'books-may.js', 'books-may-contract.js', /* REQ-ACTION-GRANT: what a seat may do on four screens (gate predicates and the read's contract); no money, tax or rule */ 'books-action.js', 'books-actions-contract.js', /* ACC-176b: the adviser's maker-checker steps (a store-side record of who prepared, reviewed and accepted) and its contract: infra around the one posting writer, no rule of the platform */ 'tax-contract.js',
   /* API-4 sweep, marketing: the contracts of the Marketing, offer-service, network-offers and combo-templates routes (their OpenAPI operations and the words of their refusals) — the contract of a door, not a rule of the platform. (2026-10-23) */
   'marketing-contract.js', 'offers-contract.js', 'combo-templates-contract.js',
   /* API-4 sweep: the contract of the governance routes (their OpenAPI operations and the words of their refusals) — the contract of a door, not a rule of the platform. (2026-10-23) */
@@ -813,6 +812,8 @@ const ENGINE_OTHER = [
   /* sit/run6 (RAIL-106, 2026-10-25): the rail's own decisions across installations: the return path (a status, message, dispute or proposal told to the far side and
      applied there through the same writers) and the ONE proposal mechanism (rounds, counters, change orders). CB's rules, not plumbing. */
   'ctpreturn.js', 'chit-proposal.js',
+  /* RAIL-247/248 (25 Dec): what the other side's answer does to a queued event, and the one rule both ends of a crossing hold a file name to. CB's rules, part of the return path. */
+  'ctp-answers.js', 'crossing-rules.js',
   'invoice-issued.js',   /* ACC-192: what "issued" means for an invoice, and the one refusal of a money change on it */
   'invoice-lease.js', /* CTR-213 (ACC-192 S2): the block of invoice numbers a counter leases from the issuer's one counter, and the day close of what became of each number */
   'price-note.js',    /* ACC-192 1b + 2: the credit or debit note an accepted price change on an issued invoice issues (changed lines only, one direction, idempotent, through the one send path) */

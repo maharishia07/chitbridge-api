@@ -84,6 +84,7 @@ function offerNote(order) {
   if (!seen.size) return '';
   return ' · offers: ' + [...seen.entries()].map(([k, v]) => k + (v ? ' −' + Math.round(v * 100) / 100 : '')).join(', ');
 }
+/* one order as a Tally Sales voucher, with the tax split when the buyer is registered */
 function voucherXML(order, opt) {
   const b2b = order.b2b || null;
   const party = b2b ? partyLedgerName(b2b.buyer) : (opt.partyLedger || 'Cash'), sales = opt.salesLedger || 'Sales', vtype = opt.voucherType || 'Sales';
@@ -173,6 +174,7 @@ function mastersEnvelope(masters, opt) {
 /* ⭐ the pure builders, without an adapter instance (no Tally, no network) — lib/books-tally.js and the tests */
 const BUILDERS = { voucherXML, receiptXML, partyLedgerXML, ledgerMasterXML, accountingVoucherBody, vouchersEnvelope, mastersEnvelope, partyLedgerName, stateName };
 
+/* the Tally adapter: reads and writes one company over Tally's XML port */
 module.exports = function tallyAdapter(cfg) {
   const url = (cfg.tally && cfg.tally.url) || 'http://localhost:9000';
   const opt = Object.assign({ company: null, partyLedger: 'Cash', salesLedger: 'Sales', voucherType: 'Sales' }, cfg.tally || {});
@@ -357,7 +359,7 @@ ${taxLines}
       const res = await post(xml);
       const created = num(tag('CREATED', res)) || 0, errors = num(tag('ERRORS', res)) || 0;
       if (errors || !created) throw new Error('Tally refused the purchase: ' + (tag('LINEERROR', res) || res.slice(0, 200)));
-      return { ref: tag('VCHID', res) || tag('LASTVCHID', res) || ('created:' + created), input_tax: inputTax };
+      return { ref: tag('VCHID', res) || tag('LASTVCHID', res) || ('created:' + created), input_tax: null };   /* CON-210: Tally's import answer carries no tax figure: nothing to check ours against */
     },
     /** a payment recorded in ChitBridge → a Receipt voucher (skipped for a cash sale — the Sales voucher settled it) */
     async pushReceipt(p) {

@@ -279,6 +279,7 @@ async function joinTree(dbClient, edge) {
     [parent.path, child.path]
   );
 }
+/** the other side's yes: the connection goes live, and a tree edge moves the child's branch under its parent */
 async function approve({ edgeId }, actor) {
   return withTx(async (c) => {
     const {
@@ -341,7 +342,7 @@ async function resume(edgeId, actor) {
   return _move(edgeId, 'suspended', 'active');
 }
 // ---- UNLINK ----
-async function disconnect({ edgeId, settle = false }, actor) {
+async function disconnect({ edgeId, settle = false, by = null }, actor) {
   return withTx(async (c) => {
     const {
       rows: [edge]
@@ -364,19 +365,20 @@ async function disconnect({ edgeId, settle = false }, actor) {
       if (await chit.edgeHasOpenChit(edge.id, c)) throw err(409, 'a chit on this edge was already accepted — finish or cancel it first; settle only withdraws chits not yet taken up', 'IN_FLIGHT');
       await c.query(`update cb_edge set in_flight=false where id=$1`, [edgeId]);
     }
-    if (edge.type === TREE) {
+    return require('../../lib/books-grant-connection').endingConnection(c, edge, by, async () => { /* NET-114: the access it carried ends with it, in this transaction */
+      if (edge.type === TREE) {
+        const {
+          rows: [child]
+        } = await c.query(`select * from cb_entity where id=$1 for update`, [edge.child_id]);
+        // detach: re-root the child subtree to its own root
+        await reRootGuard(c, child.path);
+        await c.query(`update cb_entity set path = subpath(path, nlevel($1::ltree)-1) where path <@ ($1::ltree)`, [child.path]);
+      }
       const {
-        rows: [child]
-      } = await c.query(`select * from cb_entity where id=$1 for update`, [edge.child_id]);
-      // detach: re-root the child subtree to its own root
-      await reRootGuard(c, child.path);
-      await c.query(`update cb_entity set path = subpath(path, nlevel($1::ltree)-1) where path <@ ($1::ltree)`, [child.path]);
-    }
-    const {
-      rows: [updated]
-    } = await c.query(`update cb_edge set state='disconnected', archived_at=now() where id=$1 returning *`, [edgeId]);
-    // TODO: cascade-revoke grants that flowed through this edge (cb_grant) when grants land
-    return updated;
+        rows: [updated]
+      } = await c.query(`update cb_edge set state='disconnected', archived_at=now() where id=$1 returning *`, [edgeId]);
+      return updated;
+    });
   });
 }
 // ---- reads ----
