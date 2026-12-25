@@ -390,6 +390,7 @@ jobs:
       CB_FRESH_DB_URL: postgres://postgres:postgres@localhost:5432/cb_s41
       PGSSLMODE: disable
       PGPASSWORD: postgres
+      HAS_ENGINES_TOKEN: ${{ secrets.ENGINES_READ_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -1005,6 +1006,41 @@ jobs:
           RUNS: "20"
           NODE_ENV: test
         run: node tests/books-mis.realstack.cjs
+      # BANK-PEOPLE (QA-RS1 R8): the two bank files read the recon engine's own src, so the private engines repo is checked out here, the same way the guards job does it (skipped on a run without the token)
+      - name: Twin engines branch for the bank files?
+        id: engtwin
+        if: ${{ env.HAS_ENGINES_TOKEN == 'true' }}
+        env:
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          BASE_REF: ${{ github.base_ref }}
+          TWIN_TOKEN: ${{ secrets.ENGINES_READ_TOKEN }}
+        run: bash tools/twin-ref.sh chitbridge-engines batch/api- batch/engines-
+      - name: chitbridge-engines for the bank files (private, only when the token is set)
+        if: ${{ env.HAS_ENGINES_TOKEN == 'true' }}
+        uses: actions/checkout@v4
+        with:
+          repository: maharishia07/chitbridge-engines
+          token: ${{ secrets.ENGINES_READ_TOKEN }}
+          path: chitbridge-engines
+          ref: ${{ steps.engtwin.outputs.ref }}
+      - name: MNY-BANK · the business bank scenarios against the recon engine, hand figures, real Postgres as cb_app
+        if: ${{ env.HAS_ENGINES_TOKEN == 'true' }}
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          CB_ENGINES_DIR: ${{ github.workspace }}/chitbridge-engines
+          NODE_ENV: test
+        run: node tests/biz-bank.realstack.cjs
+      - name: BB-P1-1 · a returned cheque and an opening-balance loan, the bank reconciliation at 0.00, real Postgres as cb_app
+        if: ${{ env.HAS_ENGINES_TOKEN == 'true' }}
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          CB_ENGINES_DIR: ${{ github.workspace }}/chitbridge-engines
+          NODE_ENV: test
+        run: node tests/bb-p1-1.realstack.cjs
       - name: T2 · every area truth test (tests/*-truth.realstack.cjs) against the same seeded api, one file at a time (Q17, API-STANDARD R2-10)
         env:
           API_BASE: http://127.0.0.1:3000
