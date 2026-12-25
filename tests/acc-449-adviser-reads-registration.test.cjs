@@ -130,6 +130,8 @@ const creditFor = (value, preset) => view.registrationCut(Object.assign({}, base
 for (const value of [true, false]) assert.strictEqual(creditFor(value, 'adviser').input_credit, value, 'input_credit ' + value + ' is read by an adviser grant');
 for (const value of [undefined, null, '', 'true', 1, 0, 'LEAK_ic']) assert.strictEqual('input_credit' in creditFor(value, 'adviser'), false, 'input_credit ' + String(value) + ' is absent');
 for (const preset of ['auditor', undefined, 'ADVISER']) assert.strictEqual('input_credit' in creditFor(true, preset), false, 'preset ' + String(preset) + ' reads no input_credit');
+const composition = view.registrationCut(Object.assign({}, base, { tax: { registered: true, scheme: 'composition', input_credit: false } }), 'adviser').tax;
+assert.deepStrictEqual(composition, { registered: true, input_credit: false }, 'a composition client: registered, may not claim; the scheme stays cut');
 assert.ok(!JSON.stringify(view.registrationCut(hostile, 'adviser')).includes('LEAK'), 'hostile text is still cut for an adviser');
 assert.ok(/registrationCut\(setup, req\.identity\.acting_preset\)/.test(source), 'the route passes the live grant preset');
 
