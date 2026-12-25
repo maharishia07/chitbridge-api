@@ -62856,8 +62856,7 @@
     "codes": []
    },
    "reads": [
-    "chit_header",
-    "chit_line"
+    "chit_header"
    ],
    "writes": [],
    "money": false,
@@ -63127,8 +63126,7 @@
     "codes": []
    },
    "reads": [
-    "chit_header",
-    "chit_line"
+    "chit_header"
    ],
    "writes": [],
    "money": false,
