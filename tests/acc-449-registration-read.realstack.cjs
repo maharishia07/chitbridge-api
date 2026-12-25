@@ -176,7 +176,7 @@ async function main() {
     await join(P, M6);
     const made6 = await call(ownerOf(M6), 'POST', '/api/books-grants', { body: { grantee: P.id, preset: 'adviser', posting: 'owner_approves', purpose: 'prepare the returns', consent: true } });
     for (const registered of [true, false]) {
-      const said = await call(ownerOf(M6), 'PUT', REG, { body: { country: 'AU', currency: 'AUD', timezone: 'Australia/Sydney', tax: { registered, number: NUMBER }, confirm_deregister: true } });
+      const said = await call(ownerOf(M6), 'PUT', REG, { body: { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered, number: NUMBER }, confirm_deregister: true } });
       ok('9 the owner says registered ' + registered + ' (200)', made6.status === 201 && said.status === 200, 'grant ' + made6.status + ', save ' + said.status + ' ' + text(said));
       r = await via(accountant, M6, 'GET', REG, { role: 'adviser' });
       const own6 = await call(ownerOf(M6), 'GET', REG);
