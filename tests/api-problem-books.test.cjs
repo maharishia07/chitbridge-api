@@ -406,12 +406,13 @@ const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
 
 /* FIN-63: every call is its own attempt (a fresh Idempotency-Key: the money doors require one); `noKey` leaves it off to see the refusal */
 let attempts = 0;
-/* a read added after the golden replay was recorded takes no attempt number: the number is written into the statements of every write after it, so it would move their recordings */
-const UNNUMBERED = [MOUNT + '/risk'];
+/* a route added after the golden replay was recorded is played LAST: each call's number is written into the statements of the writes after it, so playing it in its sorted place would move their recordings */
+const PLAYED_LAST = ['GET ' + MOUNT + '/risk'];
+const lastOnes = (list) => list.filter((one) => !PLAYED_LAST.includes(one.route)).concat(list.filter((one) => PLAYED_LAST.includes(one.route)));
 function send(port, method, urlPath, body, noKey, extraHeaders) {
   return new Promise((resolve) => {
     const data = body === undefined ? null : JSON.stringify(body);
-    const once = noKey ? {} : { 'idempotency-key': UNNUMBERED.includes(urlPath) ? 'attempt-read' : 'attempt-' + ++attempts };
+    const once = noKey ? {} : { 'idempotency-key': 'attempt-' + ++attempts };
     const options = { port, path: urlPath, method, headers: Object.assign(once, extraHeaders || {}, data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {}) };
     const request = http.request(options, (response) => {
       let text = '';
@@ -448,7 +449,7 @@ function scenariosOf(routes) {
     if (BODY_METHODS.includes(method) && route.includes(' ' + MOUNT + '/')) generic.push({ id: 'stale-page', route, url: urlOf(routes[route], false), body: {}, setup: {}, headers: { 'x-books-for': '88888888-8888-4888-8888-888888888888', 'x-books-store': '99999999-9999-4999-8999-999999999999' }, expect: 409 }); /* the stale-page world: a firm write whose page says client A while X-Books-For names B is 409 STORE_MISMATCH on every books write door */
   });
   const extras = EXTRAS.map((one) => Object.assign({}, one, { url: one.url || urlOf(routes[one.route] || '', false), extra: true }));
-  return generic.concat(extras.filter((one) => routes[one.route]));
+  return lastOnes(generic.concat(extras.filter((one) => routes[one.route])));
 }
 
 /** a scenario that needs a row the stand-in db cannot make swaps one library function for its answer, then puts the real one back */
