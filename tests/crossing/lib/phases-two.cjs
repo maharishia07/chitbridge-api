@@ -42,7 +42,60 @@ module.exports = ({ crypto, state, save, check, note, answer, topo, shop, text, 
     save();
   },
 
-, made by two ordinary calls at once: the seller prices again while the buyer accepts the round before */
+  /**
+   * rows 53, 74 and 77: a dispute when the round moved on, a second bill after a dispute, and two suppliers with one bill number. A bill here is a document that carries its
+   * number (business_json.invoice.number), sent by the ordinary send; the expected answer of each is messages.tsv's, written before the run.
+   */
+  async bills([buyerKey = 'chennai', sellerKey = 'grund-trader', otherSellerKey = 'root-shop']) {
+    const buyer = await shop(buyerKey);
+    const seller = await shop(sellerKey);
+    const run = 'BILL-' + Date.now().toString(36);
+    const send = async (fromKey, subject, number) => {
+      const from = await shop(fromKey);
+      const stub = (await connect(fromKey, buyerKey)).stub;
+      return from.send({
+        recipients: [{ name: stub.display_name, display_name: stub.display_name, entity_id: stub.supplier_entity_id, bridge_id: buyer.bridge_id, kind: 'to', role: 'to', self: false }],
+        purpose: 'general', subject: tag(subject), manual_subject: tag(subject), client_ref: subject, business_json: { note: subject, invoice: { number } }
+      });
+    };
+    const disputes = async (who, id) => {
+      const body = (await who.get(chitPath(id, '/disputes'))).body;
+      return [].concat(body.disputes || body || []);
+    };
+
+    const made = await order(buyerKey, sellerKey, 10, run + ' order');
+    const id = made.sent.body.chit_id;
+    await arrives(seller, chitPath(id), run + ' order');
+    const price = (value, label) => seller.post(chitPath(id, '/proposals'), { lines: [{ line_index: 0, price: value, quantity: 10 }], note: tag(run + ' ' + label) });
+    await price(12, 'first');
+    await arrives(buyer, chitPath(id, '/proposals'), run + ' first');
+    const raised = await buyer.post(chitPath(id, '/disputes'), { category: 'docs', reason: tag(run + ' dispute on the first price'), target_entity_id: made.stub.supplier_entity_id });
+    await arrives(seller, chitPath(id, '/disputes'), raised.body.dispute_id);
+    await price(11, 'again');
+    await arrives(buyer, chitPath(id, '/proposals'), run + ' again');
+    const named = async (who) => (JSON.stringify(await disputes(who, id)).match(/"(version|round|proposal_round|disputed_version)":[^,}]+/g) || []).sort().join(' ');
+    const theirs = { buyer: await named(buyer), seller: await named(seller) };
+    check('M.row53', 'the dispute names the version it was raised on, and both sides show the same one', theirs.buyer !== '' && theirs.buyer === theirs.seller, { raised: answer(raised), named: theirs });
+
+    const second = await send(sellerKey, run + ' bill 2', run + '-2');
+    const done = await buyer.put(chitPath(id, '/disputes/' + raised.body.dispute_id + '/resolve'), { resolution_note: tag(run + ' corrected bill received') });
+    await sleep(60000);
+    const state74 = async (who) => ({ dispute: (JSON.stringify(await disputes(who, id)).match(/"status":"[a-z_]+"/g) || []).join(' '), bill2: second.ok ? (await who.get(chitPath(second.body.chit_id))).status : 'not sent' });
+    const held = { buyer: await state74(buyer), seller: await state74(seller) };
+    const ended = (one) => one.dispute.includes('resolved') && !one.dispute.includes('"status":"open"') && one.bill2 === 200;
+    check('M.row74', 'after the second bill the dispute is ended and bill 2 is on both sides', ended(held.buyer) && ended(held.seller), { bill: answer(second), resolve: answer(done), held });
+
+    const number = run + '-SAME';
+    const first = await send(sellerKey, run + ' supplier one', number);
+    const other = await send(otherSellerKey, run + ' supplier two', number);
+    await sleep(45000);
+    const got = [first, other].map((x) => (x.ok ? x.body.chit_id : null));
+    const at = await Promise.all(got.map(async (chit) => (chit ? (await buyer.get(chitPath(chit))).status : 'not sent')));
+    check('M.row77', 'two suppliers with one bill number are two documents at the buyer', !!got[0] && !!got[1] && got[0] !== got[1] && at.every((code) => code === 200), { first: answer(first), other: answer(other), at });
+    save();
+  },
+
+  /** a change refused for good with one behind it, made by two ordinary calls at once: the seller prices again while the buyer accepts the round before */
   async crossed([buyerKey = 'chennai', sellerKey = 'sydney', tries = '20']) {
     const seller = await shop(sellerKey);
     const buyer = await shop(buyerKey);
