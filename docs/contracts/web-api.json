@@ -2718,6 +2718,10 @@
      "closed": false,
      "part_to": "2026-11-28"
     },
+    "stage": {
+      "code": "prepared",
+      "words": "Prepared, not lodged"
+    },
     "boxes": [
      {
       "code": "G1",
