@@ -6,6 +6,7 @@
  * Offline: no network, no ssh, no database. fetch and child_process.spawn are replaced with tripwires that fail the test if anything reaches for them.
  * Run: node tests/ctp-crossing-pack.test.cjs
  * @type: unit
+ * @guard
  */
 'use strict';
 const fs = require('fs');
