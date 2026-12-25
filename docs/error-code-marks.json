@@ -87,6 +87,11 @@
    "test": "tests/bank-second-account-1220.test.cjs",
    "why": "raised by the web bank screen (chitbridge-web PR 1359, second-account stop-gap) before any api door is called, when a statement line sits on an account with no cash, bank, upi or card role and the line is not a transfer or a returned-cheque reversal; painted with data-cb-error-code. No api route raises it and no api status is answered, so no request_id exists to log; the `web` kind says so, and its stored test (in the web repo) proves the refusal and the card that carries the code"
   },
+  "PAGE_OUT_OF_DATE": {
+   "mark": "web",
+   "test": "tests/engine-sri.test.cjs",
+   "why": "raised by the web client alone (public/app/core.js apiOnce, public/app/engine-integrity.js; web branch engine-integrity-1223) when a page engine script failed to load as built because the browser refused its integrity hash: a write is refused before any api door is called, so no route raises it, no api status is answered (the status cell reads varies, nothing goes on the wire) and no request_id exists; the stored test in the web repo proves the refusal and the card that carries the code"
+  },
   "BOOKS_FOR_NOT_HERE": {
    "mark": "middleware",
    "why": "raised in middleware/books-grant.js for any route outside the three books mounts that carries X-Books-For"

@@ -26,6 +26,9 @@ console.log('\n══ sim-load: local only, one plan, one clock ══\n');
 
 /* 1 · the rule, called */
 const L = require(path.join(ROOT, 'tools', 'sim-load.cjs'));
+/* 25 Dec: `die` was renamed and this one caller was missed; requiring the file returns before that line, so only a real run crashed */
+const stopper = (read('tools/sim-load.cjs').match(/stopWith: (\w+)/) || [])[1];
+ok('the function handed to the api starter as stopWith is defined in the file', !!stopper && read('tools/sim-load.cjs').includes('const ' + stopper + ' = ('));
 ok('exports localOnly and CHAIN_SKIP when required (not run)', typeof L.localOnly === 'function' && L.CHAIN_SKIP instanceof RegExp);
 const yes = ['postgres://postgres:pw@127.0.0.1:5432/cb_sim', 'postgresql://postgres:pw@localhost/cb', 'postgres://u:p@[::1]:5432/x', 'postgres://u:p@db:5432/cb', 'postgres://u:p@postgres/cb', 'postgres://u:p@cb-db_1/cb'];
 const no = ['postgres://postgres:pw@db.example-host.supabase.co:5432/postgres', 'postgres://postgres.ref:pw@aws-0-ap-south-1.pooler.supabase.com:6543/postgres',
