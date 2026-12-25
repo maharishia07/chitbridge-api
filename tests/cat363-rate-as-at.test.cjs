@@ -43,7 +43,7 @@ t('the pending later rate edited, its start kept', total([saved(1, 10, D1), save
 
 /* the shelf: today's rules and a name that says today's figure */
 const row = { definition_id: 's1', kind: 'tax', name: 'GST 15%', rules: { rate: 15, effective_from: '2027-01-01' }, history: [saved(1, 10, D1), saved(2, 15, D26, '2027-01-01')] };
-const shelf = (day, rows) => taxShelf.shelfFromRows({ defs: { rows: rows || [row] }, items: { rows: [{ item_id: 'p1', item_data: { name: 'Cake', tax_slab: 's1' } }] }, gstn: 'X', zone, face: {}, gov: [], day });
+const shelf = (day, rows) => taxShelf.shelfFromRows({ defs: { rows: rows || [row] }, items: { rows: [{ item_id: 'p1', item_data: { name: 'Cake', tax_slab: 's1' } }] }, gstn: 'X', zone, face: {}, gov: [], billDay: day });
 const today = taxLines.decorate([{ item_id: 'p1', qty: 2, unit_price: 100 }], shelf('2026-12-26'))[0];
 t('a door today: 10%, never named "GST 15%"', [today.gst_rate, today.tax_slab_name], [10, 'GST 10%']);
 t('a door on 1 Jan: 15%', taxLines.decorate([{ item_id: 'p1' }], shelf('2027-01-01'))[0].gst_rate, 15);

@@ -510,10 +510,10 @@ async function sendSender(sendState, req, res) {
   let sender_display_name = req.identity.display_name;
   const staleClaim = !sender_bridge_id || !sender_display_name;
   if (staleClaim || (req.identity.identity_type === 'actor' && req.identity.parent_entity_id)) {
-    const _ent = await boundRead(query, sender_id, `SELECT bridge_id, display_name FROM identities WHERE identity_id = $1`, [sender_id]);
-    if (_ent.rows[0]) {
-      sender_bridge_id = _ent.rows[0].bridge_id;
-      sender_display_name = _ent.rows[0].display_name;
+    const senderRow = await boundRead(query, sender_id, `SELECT bridge_id, display_name FROM identities WHERE identity_id = $1`, [sender_id]);
+    if (senderRow.rows[0]) {
+      sender_bridge_id = senderRow.rows[0].bridge_id;
+      sender_display_name = senderRow.rows[0].display_name;
     }
   }
   if (!sender_bridge_id) {
@@ -1272,14 +1272,14 @@ async function sendRecipients(sendState, req, res) {
     if (require('../lib/handle').isMinted(typedAny)) {
       return mintedRecipientRefused(req, res, typedAny);
     }
-    const rec = await sendLookupRecipient(wanted);
-    if (!rec || rec.rows.length === 0) {
+    const lookedUp = await sendLookupRecipient(wanted);
+    if (!lookedUp || lookedUp.rows.length === 0) {
       if (!is_draft) return recipientNotFound(req, res, wanted);
       // a draft is WIP — keep the entered recipient name (unresolved); resolution is enforced only on send
       receiverDetails.push(recipientRow(null, null, draftRecipientName(wanted), wanted, ROLE_MAP));
       continue;
     }
-    const recipientId = rec.rows[0].identity_id;
+    const recipientId = lookedUp.rows[0].identity_id;
     // Resolved to self (you typed your own name): same as "+ Self" — create the received copy.
     if (recipientId === sender_id) {
       addSelfOnce(wanted.kind);
@@ -1287,7 +1287,7 @@ async function sendRecipients(sendState, req, res) {
     }
     if (seen.has(recipientId)) continue; // de-dupe external recipients
     seen.add(recipientId);
-    receiverDetails.push(recipientRow(recipientId, rec.rows[0].bridge_id, rec.rows[0].display_name, wanted, ROLE_MAP));
+    receiverDetails.push(recipientRow(recipientId, lookedUp.rows[0].bridge_id, lookedUp.rows[0].display_name, wanted, ROLE_MAP));
   }
   Object.assign(sendState, { hasSelf, receiverDetails });
 }
