@@ -15984,6 +15984,22 @@
    "mark_test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   {
+   "code": "PAGE_OUT_OF_DATE",
+   "status": "varies",
+   "title": "This page is out of date",
+   "shopkeeper": "This page is out of date: reload to continue.",
+   "hint": "Reload this page.",
+   "fix": {
+    "action": "refresh",
+    "label": "Reload this page"
+   },
+   "owner_area": "web",
+   "since": "2026-12-23",
+   "raised_by": [],
+   "mark": "web",
+   "mark_test": "tests/engine-sri.test.cjs"
+  },
+  {
    "code": "PAGE_UNKNOWN",
    "status": "400",
    "title": "Unknown chit page",
