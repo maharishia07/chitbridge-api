@@ -9,7 +9,7 @@
  *   FY27 Q2 (Oct-Dec), open, holds today: GST 616.00 + PAYG withheld 1,000.00 = 1,616.00, due 28 Feb 2027
  *   the ledgers owe for tax in all (books-period gstPayableAt): 3,946.00. Two CARRIED totals must agree: 2,330.00 (the list) + 1,616.00 (the return page) = 3,946.00 (the ledger).
  *   After the Q1 payment (830.00 + 1,500.00 naming 2026-Q1): Q1 owes 0, the ledger 1,616.00: the total drops by exactly 2,330.00.
- * Stand-ins replace the readers of the books (the period table, the closed set, the close's carried figure, the form against its named payments) so the test pins the RULE, not the SQL.
+ * Stand-ins replace the readers of the books (the period table, the closed set, each period's figure, the close's carried figure for the closed card) so the test pins the RULE, not the SQL.
  * OWNS      the offline guard of lib/books-still-owed.js (returnsStillToPay · closedStillOf · boundByLedger), the tax line's owed_total_minor, the closed state's still_total_minor, the To do row of a BAS-type pack
  * OWNER     cb-accounting   CALLED BY scripts/guards.cjs (discovered)   CARD 16-finance/books-todo
  */
@@ -22,7 +22,6 @@ const Still = require('../lib/books-still-owed');
 const Cash = require('../lib/books-cashflow');
 const CashReturn = require('../lib/books-cashflow-return');
 const Periods = require('../lib/books-period');
-const Remit = require('../lib/books-remit-heads');
 const Start = require('../lib/books-start');
 const Closed = require('../lib/books-closed-state');
 const Todo = require('../lib/books-todo-return-owed');
@@ -37,12 +36,14 @@ const books = { carriedTax: 83000, paygOwed: 150000, ownClose: true, ledger: 394
 CashReturn.heldQuery = async () => ({});
 CashReturn.returnPeriodsAround = () => ({ ok: true, periods: [Q1, Q2] });
 CashReturn.closedReturnsOf = async () => new Set(books.closedSet);
-CashReturn.returnPeriodFigure = async () => ({ payable_minor: 161600, start: Q2.start });
+/* ACC-626: each period's own figure (the return less the payments naming it): Q1 what is left of its GST and withholding, any later day Q2 */
+const ownFigure = async (db, entity, settings, asOf) =>
+  asOf === Q1.start ? { payable_minor: books.carriedTax + books.paygOwed, still: { gst_minor: books.carriedTax, payg_minor: books.paygOwed }, start: Q1.start } : { payable_minor: 161600, start: Q2.start };
+CashReturn.returnPeriodFigure = ownFigure;
 Start.owedFromOf = async () => ({ day: '2026-07-01' });
 Periods.closeSpan = (shop, body) => ({ key: 'BAS:' + body.period });
 Periods.gstStillOwed = async () => ({ still_minor: books.carriedTax, closed: books.ownClose });
 Periods.gstPayableAt = async () => ({ payable_minor: books.ledger, why: null });
-Remit.periodDue = async () => ({ ok: true, still_gst_minor: books.carriedTax, still_payg_minor: books.paygOwed });
 
 let pass = 0;
 const it = async (name, run) => { await run(); pass++; console.log('  ok   ' + name); };
@@ -104,18 +105,21 @@ const todoRow = async (pack, shop) => { const rows = []; Todo.addReturnOwed((kin
   await it('never more than the ledger owes: a closed period paid by a payment that names NO period is not shown as owing (the To do row is gone, the Cash line cuts it)', async () => {
     Object.assign(books, { carriedTax: 83000, paygOwed: 150000, ledger: 0 });
     assert.strictEqual(await todoRow(AU, SHOP), null);
-    assert.deepStrictEqual(Still.boundByLedger([{ period: 'a', payable_minor: 500 }, { period: 'b', payable_minor: 700 }], 800, 'AUD'), { rows: [{ period: 'a', payable_minor: 500 }, { period: 'b', payable_minor: 300 }], left: 0 });
+    assert.deepStrictEqual(Still.boundByLedger([{ period: 'a', payable_minor: 500 }, { period: 'b', payable_minor: 700 }], 800, 'AUD'), { rows: [{ period: 'a', payable_minor: 100 }, { period: 'b', payable_minor: 700 }], left: 0 }); /* ACC-626: the oldest is paid first */
   });
-  await it('a period closed only by its locked months or its year (no close of its own carried a figure) is not named: the ledger total still holds it', async () => {
-    Object.assign(books, { carriedTax: 83000, paygOwed: 150000, ledger: 394600, ownClose: false });
-    assert.deepStrictEqual(await CashReturn.earlierReturns({}, 'e1', SHOP, AU, TODAY, Q2.start), []);
-    books.ownClose = true;
+  await it('a closed period is its own return figure, never the close carried running balance (ACC-626)', async () => {
+    Object.assign(books, { carriedTax: 83000, paygOwed: 150000, ledger: 394600 });
+    const carried = Periods.gstStillOwed;
+    Periods.gstStillOwed = async () => ({ still_minor: 999999, closed: true });
+    assert.strictEqual((await CashReturn.earlierReturns({}, 'e1', SHOP, AU, TODAY, Q2.start))[0].payable_minor, 233000);
+    Periods.gstStillOwed = carried;
   });
   await it('an OPEN finished period reads the return page figure, as before (no change to what an unclosed return shows)', async () => {
     books.closedSet = [];
     CashReturn.returnPeriodFigure = async () => ({ payable_minor: 90000, start: Q1.start });
     assert.deepStrictEqual(await CashReturn.earlierReturns({}, 'e1', SHOP, AU, TODAY, Q2.start), [{ period: '2026-Q1', label: Q1.label, due_date: '2026-10-28', overdue: true, closed: false, payable_minor: 90000 }]);
     books.closedSet = ['2026-Q1'];
+    CashReturn.returnPeriodFigure = ownFigure;
   });
   await it('another country, same list: a UAE VAT period closed and not paid is named with its own figure and no withholding (the pack has none)', async () => {
     const AE = { id: 'AE', currency: 'AED', payHeads: ['vat'], taxLedgers: { vat: { output: 'vat_output' } }, returns: { id: 'VAT201', short: 'VAT return' } };
