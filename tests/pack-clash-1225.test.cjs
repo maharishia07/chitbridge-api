@@ -82,7 +82,7 @@ const MoveIn = lib('move-in');
 const fileTarget = (chart) => {
   const ctx = { index: MoveIn.chartIndex({ chart, pack }), map: { roleFor: () => null, groupFor: () => null }, source: 'xero', srcWord: 'Xero', claimed: new Map() };
   const answer = MoveIn.accountTarget(ctx, { line: 2 }, { name: 'Wages', type: '', code: '', what: 'account Wages', nature: 'expense' });
-  return answer && answer.account_id;
+  return answer && answer.data && answer.data.account_id;
 };
 const ownRow = Object.assign({ nature: 'expense' }, mine), standardRow = Object.assign({ nature: 'expense' }, standard);
 ok('accounts file, standard present: the standard wages ledger', fileTarget([ownRow, standardRow]) === 'b', fileTarget([ownRow, standardRow]));
@@ -114,7 +114,7 @@ const laid = ChartRows.chartRowsWithParentCode(PC.apply(pack, [own('6015', 'Wage
 ok('re-seed: nothing is laid on the own 6015', !laid.some((row) => row.code === '6015'), laid.filter((row) => row.code === '6015'));
 
 /* the setting's reader, the To do row, a full group */
-const setting = { country: 'AU', functional_currency: 'AUD', fy_start_month: 7, ledger_marks: [own('6015', 'Wages'), own(free, 'Staff deductions payable')] };
+const setting = { country: 'AU', functional_currency: 'AUD', fy_start_month: 7, ledger_marks: [own('6015', 'Wages', { group_code: E.groupCode(groupOf('operating_expenses')) }), own(free, 'Staff deductions payable', { group_code: E.groupCode(groupOf('operating_expenses')) })] };
 ok('packOf(setting) is the joined pack', ledger(Books.packOf(setting), 'wages').code === '6016', ledger(Books.packOf(setting), 'wages'));
 const rows = [];
 PC.addClashRows((kind, count, words) => rows.push({ kind, count, words }), setting);
