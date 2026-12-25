@@ -192,7 +192,11 @@ const PHASES = {
 
     const bytes = Buffer.from('terms ' + state.run + ' ₹\n', 'utf8');
     const up = await buyer.post('/api/attachments', { chit_id: id, name: 'terms-' + state.run + '.txt', mime: 'text/plain', data_base64: bytes.toString('base64') });
-    check('T.file', 'a file crosses (by reference) and is listed on the other side', up.ok && (await arrives(seller, '/api/attachments?chit_id=' + id, 'terms-' + state.run)), answer(up));
+    check('T.file', 'a file crosses (by reference) and is listed on the other side', up.ok && (await arrives(seller, chitPath(id), 'terms-' + state.run)), answer(up));
+    const held = (await seller.get(chitPath(id))).body;
+    const theirs = [].concat(held.attachments || (held.chit || {}).attachments || []).find((x) => String(x.name).includes(state.run));
+    const fetched = theirs ? await seller.get('/api/attachments/' + (theirs.id || theirs.attachment_id)) : null;
+    check('T.file.bytes', 'the file on the other side is byte-identical (sha256)', !!fetched && sha256(fetched.raw) === sha256(bytes), theirs ? { http: fetched.status } : 'not listed');
     state.chits.order.fileSha = sha256(bytes);
 
     const d = await buyer.post(chitPath(id, '/disputes'), { category: 'docs', reason: tag('T5 dispute'), target_entity_id: o.stub.supplier_entity_id });
