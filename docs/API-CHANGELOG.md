@@ -4,6 +4,8 @@ One line per deprecation (API-STANDARD S13, S28): date, route, replacement, suns
 
 | Date | Route | Change | Replacement | Sunset |
 | --- | --- | --- | --- | --- |
+| 2026-12-25 | GET /api/books/dues · GET /api/books/dues/ids | additive: optional query `late` (`any` · `over_60` · `31_60` · `up_to_30`; finance view only, refused without `finance=1`): the customers late, each once, in the band of the oldest late bill, filtered BEFORE the page is cut; the answer adds `late_count` and `late_total_minor` (everything late of everyone matched, the search included; both null where `total_minor` is hidden). `total_minor` keeps its meaning. A both-sides row's `sides.customer` and `sides.supplier` gain `needs`. | none | n/a |
+| 2026-12-25 | GET /api/books/risk (new) | owner only: `{ as_of, currency, summary { late, next_date, short, below_zero_now, not_counted, complete, accepted }, kinds[5] { key, label, state, checks[], groups[] { key, rule, words, count, amount_minor? }, items[] } }` | none | n/a |
 | 2026-12-25 | GET /api/marks · GET /api/books/daybook · GET /api/books/ledger/:account · POST /api/marks · POST /api/marks/:thread_id/messages | additive: `latest_message` (the other side's newest reply on an open item still waiting for the record's own business, or null) on each mark | none | n/a |
 | 2026-11-20 | GET /api/books-grants/practice | answer key `band.bas_due_30` deprecated, still sent with the same value (marked `deprecated` in the output shape) | `band.return_due_30` | 2027-02-18 (90 days) |
 | 2026-11-27 | GET /api/crm/parties | page default and ceiling 5000 → 500 rows, answer adds `next` (next page number, null on the last); callers that read the whole list must follow `next` | `?page=` and `next` | n/a (limit clamps, never 422) |

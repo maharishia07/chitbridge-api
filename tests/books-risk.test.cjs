@@ -90,6 +90,27 @@ const boom = async () => { throw new Error('read failed'); };
     assert.deepStrictEqual(Dues.listOf(rows, { late: 'up_to_30' }), []);
     assert.deepStrictEqual((await credit(rows)).groups.map((one) => [one.rule, one.count, one.amount_minor]), [['over_60', 1, 15000]]);
   });
+  await ok('all bands together = everything late in Dues', async () => {
+    const rows = [late('a', 15000, 'd90_plus'), late('b', 500, 'd0_30'), late('c', 700, 'd31_60')];
+    const bands = (await credit(rows)).groups.filter((one) => ['over_60', '31_60', 'up_to_30'].includes(one.rule));
+    assert.strictEqual(bands.reduce((sum, one) => sum + one.amount_minor, 0), Dues.needsBySide(rows.map((row) => Object.assign({}, row, { needs: Object.assign({ bills: 1 }, row.needs) })), ['debtors']).customer.overdue_minor);
+  });
+  await ok('a customer who is also a supplier: only the customer half is his late money', async () => {
+    const both = { party_id: 'B', side: 'both', needs: { overdue_minor: 900 }, follow_up: { worst: 'd31_60' }, sides: { customer: { needs: { overdue_minor: 500 }, follow_up: { worst: 'd31_60' } }, supplier: { needs: { overdue_minor: 400 } } } };
+    const out = await view({ dues: async () => ({ rows: [both], noTaxInvoice: 0 }) });
+    assert.strictEqual(kind(out, 'credit').amount_minor, 500);
+    assert.strictEqual(kind(out, 'cash').groups.find((one) => one.rule === 'suppliers_late').amount_minor, 400);
+    assert.strictEqual(Dues.lateHead(Dues.listOf([both], { late: 'any' }), { late: 'any' }, 'AUD').late_total_minor, 500);
+  });
+  await ok('a seat without costs: the late total is hidden wherever total_minor is', () => {
+    assert.deepStrictEqual(Dues.lateHead([late('a', 1, 'd0_30')], { late: 'any' }, 'AUD', true), { late_count: null, late_total_minor: null });
+  });
+  await ok('cash below zero today is the Operations row only; the forecast makes no second point', async () => {
+    const out = await view({ cash: async () => ({ days: 30, opening_minor: -100, shortfall: { date: '2026-12-25', short_minor: 100 } }) });
+    assert.strictEqual(kind(out, 'cash').groups.some((one) => one.rule === 'short'), false);
+    assert.strictEqual(out.summary.short, null);
+    assert.strictEqual(out.summary.below_zero_now, true);
+  });
   await ok('2,000 late parties are grouped within 300 ms (this module only; the reads are not in it)', async () => {
     const rows = Array.from({ length: 2000 }, (_, i) => late('p' + i, 100 + i, 'd31_60'));
     const started = Date.now();
