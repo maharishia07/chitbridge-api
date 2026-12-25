@@ -740,7 +740,7 @@ router.post('/network-store/:networkId/order', doorCheck('POST /network-store/:n
     if (!cart.length) return refuseAs(req, res, { status: 400, code: 'ORDER_EMPTY', legacy: oldBody('Bad request', 'items required') });
     const network = await networkStoreOf(req.params.networkId);
     if (!network) return refuseAs(req, res, { status: 404, code: 'NO_SUCH_NETWORK', legacy: storefront.NO_SUCH_NETWORK });
-    if (!network.members.includes(String(shopper.shop_entity_id || '')))
+    if (!network.members.includes(String(c.shop_entity_id || '')))
       return refuseAs(req, res, { status: 403, code: 'NOT_THIS_NETWORK', legacy: storefront.NOT_THIS_NETWORK });
     const nid = network.brand.bridge_id;
     const ids = cart.map((item) => item.product_id).filter(Boolean);
@@ -749,14 +749,14 @@ router.post('/network-store/:networkId/order', doorCheck('POST /network-store/:n
       return refuseAs(req, res, { status: 404, code: 'NO_MATCHING_PRODUCTS', legacy: oldBody('Not found', 'No matching products in this network') });
     const operatorId = String(network.brand.identity_id);
     /* one read for every party: the operator, the stores, and the customer the token names (by id — never by e-mail) */
-    const idset = [...new Set([operatorId, String(shopper.identity_id), ...rows.map((item) => String(item.entity_id))])];
+    const idset = [...new Set([operatorId, String(c.identity_id), ...rows.map((item) => String(item.entity_id))])];
     const idents = {};
     (await query(`SELECT identity_id, bridge_id, display_name FROM identities WHERE identity_id = ANY($1::uuid[])`, [idset])).rows.forEach((item) => {
       idents[item.identity_id] = { id: item.identity_id, bridge_id: item.bridge_id, display_name: item.display_name };
     });
     const operator = idents[operatorId];
     if (!operator) return refuseAs(req, res, { status: 409, code: 'NO_OPERATOR', legacy: oldBody('No operator', 'Operator not found') });
-    const crow = idents[String(shopper.identity_id)] || { id: shopper.identity_id, bridge_id: shopper.bridge_id, display_name: shopper.display_name };
+    const crow = idents[String(c.identity_id)] || { id: c.identity_id, bridge_id: c.bridge_id, display_name: c.display_name };
     if (!crow.bridge_id) return refuseAs(req, res, { status: 401, code: 'SIGN_IN_FIRST', legacy: storefront.SIGN_IN_FIRST });
     const customer = { id: crow.id, bridge_id: crow.bridge_id, display_name: crow.display_name || 'Customer' };
     const items = rows.map((item) => {
@@ -931,7 +931,7 @@ async function ownerOf(req, entity) {
  */
 function customerOf(req, entity) {
   const shopper = customerAuth.soft(req);
-  return !!(shopper && String(shopper.shop_entity_id || '') === String(entity.identity_id));
+  return !!(c && String(c.shop_entity_id || '') === String(entity.identity_id));
 }
 /**
  * ⭐⭐ SEC4 · A SIGN-IN-FIRST SHOP ANSWERS A STRANGER WITH ITS CARD ONLY. Before SEC4 `storefront_access: 'login'` was only SENT, and
@@ -1338,7 +1338,7 @@ router.post(
       const handle = crHandle(contact.channel, contact.raw, entity);
 
       const shopperFound = await shopperRow(handle);
-      const shopper = shopperFound.rows[0];
+      const c = shopperFound.rows[0];
       if (!(await codeHolds(shopper, req.body.otp, [contact.raw, handle])))
         return refuseAs(req, res, { status: 400, code: 'SIGNIN_REFUSED', legacy: storefront.VERIFY_REFUSED });
       // build the guaranteed chit: customer = sender, shop = receiver
@@ -1408,7 +1408,7 @@ router.post(
       } else {
         try {
           ({ items: line_items, total } = await repriceAgainstCatalogue(entity.identity_id, req.body.line_items, oi));
-          ({ items: line_items, total, applied: offersApplied } = await applyLiveOffers(entity, line_items, total, shopper && shopper.identity_id));
+          ({ items: line_items, total, applied: offersApplied } = await applyLiveOffers(entity, line_items, total, c && c.identity_id));
         } catch (ve) {
           /* a refusal the pricing makes on purpose (a status: 422 not sold here, no price, out of stock · 409 mixed currencies) keeps its words; anything else is ours */
           if (!(ve && ve.status >= 400 && ve.status < 500)) return fromError(req, res, ve, storefront.FAILED.REPRICE);
@@ -1533,9 +1533,9 @@ router.post(
       } catch (e) {
         logger.fellBack('catalogue: the helper failed — carried on without it', e); /* advisory is best-effort */
       }
-      const auto_subject = `Order from ${shopper.display_name} — ` + (await shopDatePhrase(entity.identity_id)); /* N3: the shop's zone and locale, not India's */
+      const auto_subject = `Order from ${c.display_name} — ` + (await shopDatePhrase(entity.identity_id)); /* N3: the shop's zone and locale, not India's */
       const all_recipients = [
-        { entity_id: shopper.identity_id, bridge_id: shopper.bridge_id, display_name: shopper.display_name, role: 'sender' },
+        { entity_id: c.identity_id, bridge_id: c.bridge_id, display_name: c.display_name, role: 'sender' },
         { entity_id: entity.identity_id, bridge_id: entity.bridge_id, display_name: entity.display_name, role: 'receiver' }
       ];
       const li = JSON.stringify(line_items);
@@ -1558,9 +1558,9 @@ router.post(
          null, which is what the INSERT stored anyway; the difference was that three paths said so and this one
          left the reader to work it out. */
       const orderHeader = mint.header({
-        sender_entity_id: shopper.identity_id,
-        sender_entity_bridge_id: shopper.bridge_id,
-        sender_entity_display_name: shopper.display_name,
+        sender_entity_id: c.identity_id,
+        sender_entity_bridge_id: c.bridge_id,
+        sender_entity_display_name: c.display_name,
         all_recipients,
         purpose,
         auto_subject,
@@ -1572,7 +1572,7 @@ router.post(
       });
       const orderCopies = [
         mint.party(orderHeader, {
-          entity_id: shopper.identity_id,
+          entity_id: c.identity_id,
           direction: 'sent',
           role: 'Act',
           current_status: 'delivered',
@@ -1580,8 +1580,8 @@ router.post(
           line_items,
           log: {
             action: 'created',
-            action_by_identity_id: shopper.identity_id,
-            action_by_display_name: shopper.display_name,
+            action_by_identity_id: c.identity_id,
+            action_by_display_name: c.display_name,
             new_status: 'delivered',
             detail: `Order placed to ${entity.display_name}`
           }
@@ -1594,26 +1594,26 @@ router.post(
           line_items,
           log: {
             action: 'delivered',
-            action_by_identity_id: shopper.identity_id,
-            action_by_display_name: shopper.display_name,
+            action_by_identity_id: c.identity_id,
+            action_by_display_name: c.display_name,
             new_status: 'pending',
-            detail: `Order received from ${shopper.display_name}`
+            detail: `Order received from ${c.display_name}`
           }
         })
       ];
       try {
-        await withEntity(shopper.identity_id, async (client) => {
+        await withEntity(c.identity_id, async (client) => {
           await spendOrderCode((t, p) => client.query(t, p), shopper, req.body.otp); /* SH-OTP1 · ORD-FIX O7: spent once, on the chit's own transaction */
           /* ⚠️ THE OPEN CLIENT IS PASSED IN, not a new connection — the OTP consume above and the documents below
              must commit with the chit or not at all. mint.deliver honours opts.client for exactly this. */
-          await mint.deliver(shopper.identity_id, chit_id, orderCopies, { client });
+          await mint.deliver(c.identity_id, chit_id, orderCopies, { client });
           // T2.2 / T3.10 · the documents commit WITH the chit. Writing them afterwards forced an impossible choice:
           // 200 with documents_stored:false (a chit asserting evidence nobody holds, and — until the customer surface
           // existed — no way to ever supply it), or 500 on a submission that had already committed. Inside the
           // transaction there is no partial state to reconcile: either the form and its proof both land, or neither.
           if (pendingDocs.length) {
             const storage = require('../lib/storage');
-            const participants = [shopper.identity_id, entity.identity_id];
+            const participants = [c.identity_id, entity.identity_id];
             for (const d of pendingDocs) {
               await storage.putForParticipantsInTx(client, {
                 chit_id,
@@ -1623,14 +1623,14 @@ router.post(
                 mime: d.mime,
                 size: d.size,
                 buffer: d.buffer,
-                uploaded_by: shopper.identity_id,
+                uploaded_by: c.identity_id,
                 participants,
-                forEntity: shopper.identity_id
+                forEntity: c.identity_id
               });
             }
             // restore the customer's context — set_config above is transaction-local, and anything after this
             // (now or later) must not inherit the shop's.
-            await client.query(`SELECT set_config('app.current_entity', $1, true)`, [String(shopper.identity_id)]);
+            await client.query(`SELECT set_config('app.current_entity', $1, true)`, [String(c.identity_id)]);
           }
         });
       } catch (e) {
@@ -1644,21 +1644,21 @@ router.post(
             `INSERT INTO chit_header (chit_id, entity_id, sender_entity_id, sender_entity_bridge_id, sender_entity_display_name,
              all_recipients, purpose, auto_subject, summary_json, schema_version, schema_id, sent_at, created_at)
            VALUES ($1,$2,$3,$4,$5,$6,$11,$7,$8,$9,$10,NOW(),NOW())`,
-            [chit_id, shopper.identity_id, shopper.identity_id, shopper.bridge_id, shopper.display_name, ar, auto_subject, sj, frozen_schema_version, frozen_schema_id, purpose]
+            [chit_id, c.identity_id, c.identity_id, c.bridge_id, c.display_name, ar, auto_subject, sj, frozen_schema_version, frozen_schema_id, purpose]
           );
           await client.query(
             `INSERT INTO chit_detail (chit_id, entity_id, detail_type, line_item_count, total_value, currency_code, line_items, payload_delivered_at)
            VALUES ($1,$2,$7,$3,$4,$5,$6,NOW())`,
-            [chit_id, shopper.identity_id, summary_json.line_item_count, summary_json.total_value, summary_json.currency_code, li, purpose]
+            [chit_id, c.identity_id, summary_json.line_item_count, summary_json.total_value, summary_json.currency_code, li, purpose]
           );
-          await client.query(`INSERT INTO chit_status (chit_id, entity_id, current_status) VALUES ($1,$2,'delivered')`, [chit_id, shopper.identity_id]);
+          await client.query(`INSERT INTO chit_status (chit_id, entity_id, current_status) VALUES ($1,$2,'delivered')`, [chit_id, c.identity_id]);
 
           // receiver (shop) record
           await client.query(
             `INSERT INTO chit_header (chit_id, entity_id, sender_entity_id, sender_entity_bridge_id, sender_entity_display_name,
              all_recipients, purpose, auto_subject, summary_json, schema_version, schema_id, sent_at, created_at)
            VALUES ($1,$2,$3,$4,$5,$6,$11,$7,$8,$9,$10,NOW(),NOW())`,
-            [chit_id, entity.identity_id, shopper.identity_id, shopper.bridge_id, shopper.display_name, ar, auto_subject, sj, frozen_schema_version, frozen_schema_id, purpose]
+            [chit_id, entity.identity_id, c.identity_id, c.bridge_id, c.display_name, ar, auto_subject, sj, frozen_schema_version, frozen_schema_id, purpose]
           );
           await client.query(
             `INSERT INTO chit_detail (chit_id, entity_id, detail_type, line_item_count, total_value, currency_code, line_items)
@@ -1673,19 +1673,19 @@ router.post(
            VALUES ($1,$2,'created',$3,$4,'delivered',$5),($1,$6,'delivered',$3,$4,'pending',$7)`,
             [
               chit_id,
-              shopper.identity_id,
-              shopper.identity_id,
-              shopper.display_name,
+              c.identity_id,
+              c.identity_id,
+              c.display_name,
               `Order placed to ${entity.display_name}`,
               entity.identity_id,
-              `Order received from ${shopper.display_name}`
+              `Order received from ${c.display_name}`
             ]
           );
 
           // T2.2 · documents commit with the chit on THIS path too, or the fallback would silently lose them.
           if (pendingDocs.length) {
             const storage = require('../lib/storage');
-            const participants = [shopper.identity_id, entity.identity_id];
+            const participants = [c.identity_id, entity.identity_id];
             for (const d of pendingDocs) {
               await storage.putForParticipantsInTx(client, {
                 chit_id,
@@ -1695,9 +1695,9 @@ router.post(
                 mime: d.mime,
                 size: d.size,
                 buffer: d.buffer,
-                uploaded_by: shopper.identity_id,
+                uploaded_by: c.identity_id,
                 participants,
-                forEntity: shopper.identity_id
+                forEntity: c.identity_id
               });
             }
           }
@@ -1713,7 +1713,7 @@ router.post(
            VALUES ($1,$2,'end_customer','catalogue',1,NOW())
            ON CONFLICT (owner_entity_id, customer_identity_id)
            DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()`,
-            [entity.identity_id, shopper.identity_id]
+            [entity.identity_id, c.identity_id]
           )
         );
       } catch (e) {
@@ -1756,9 +1756,9 @@ router.post(
       // ⭐ [capability: sign-in] issueToken() — the one place a sign-in becomes a JWT, entity, coassist or
       // customer alike (customer token, for future order tracking — CJ-F1).
       const token = await require('../lib/identity-auth').issueToken(query, {
-        identity_id: shopper.identity_id,
-        bridge_id: shopper.bridge_id,
-        display_name: shopper.display_name,
+        identity_id: c.identity_id,
+        bridge_id: c.bridge_id,
+        display_name: c.display_name,
         email: handle,
         identity_type: 'customer',
         parent_entity_id: entity.identity_id
@@ -1773,7 +1773,7 @@ router.post(
         require('../lib/events').emit([entity.identity_id], {
           kind: 'chit',
           id: chit_id,
-          who: shopper.display_name || null,
+          who: c.display_name || null,
           note: purpose === 'offer' ? 'offer' : 'order'
         });
       } catch (e) {
