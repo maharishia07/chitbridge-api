@@ -2,7 +2,7 @@
 /**
  * tests/bank-statement-undo.realstack.cjs - "Undo this statement" (lane bank-undo-1216) on REAL Postgres as cb_app (RLS on), through the real routes.
  * OWNS      the proof that POST /api/books/bank/statements/:file_id/undo reverses exactly the entries one kept file posted, in one transaction, and refuses the rest in words.
- * USES      lib/bank-statement-undo.js · lib/bank-statement-undo-route.js · migrations/b942_bank_statement_undo.sql (applied through ADMIN_DATABASE_URL, or already there)
+ * USES      lib/bank-statement-undo.js · lib/bank-statement-undo-route.js · migrations/b942_bank_statement_undo.sql + b963 (applied through ADMIN_DATABASE_URL, or already there)
  * FAILS WHEN  the live set is read without the file filter (a neighbour's entries go), a signed month is undone, a list that is not the file's is accepted, the 'undone' event is not written, a file of another shop is linked,
  *             or the api answers anything but 503 before b942.
  * HAND FIGURES (AUD minor units, the bank ledger is debit-positive; every entry dated today in the shop's zone):
@@ -60,8 +60,10 @@ async function adminRun(sqls) {
   try { for (const sql of sqls) await client.query(sql); } finally { await client.end(); }
 }
 async function setSchema() {
-  if (MODE === 'after') return adminRun([fs.readFileSync(path.join(API, 'migrations', 'b942_bank_statement_undo.sql'), 'utf8')]); /* safe to repeat */
-  await adminRun([fs.readFileSync(path.join(API, 'migrations', 'b942_bank_statement_undo.sql'), 'utf8'), 'ALTER TABLE journal_entry DROP COLUMN IF EXISTS file_id']); /* the chain first (the column must be droppable), then removed: the world before b942 */
+  /* b942 rewrites the event check without 'counted', so it is only safe to run again when b963 follows it */
+  const chain = ['b942_bank_statement_undo.sql', 'b963_bank_statement_open_lines.sql'].map((name) => fs.readFileSync(path.join(API, 'migrations', name), 'utf8'));
+  if (MODE === 'after') return adminRun(chain);
+  await adminRun([...chain, 'ALTER TABLE journal_entry DROP COLUMN IF EXISTS file_id']); /* the chain first (the column must be droppable), then removed: the world before b942 */
 }
 async function business(tag) {
   const bridgeId = 'CB' + RUN + tag;
