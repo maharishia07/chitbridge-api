@@ -70,7 +70,7 @@ const refused = (status, code) => ({ accepted: false, status, why: 'refused', fa
   for (const [code, http] of [['CTP_EVENT_BAD', 400], ['CTP_EVENT_TOO_LARGE', 413], ['CTP_EVENT_PARTY_MISMATCH', 409]])
     await t(code + ' can never pass: final at the first try', ROW('attachment', {}), refused(http, code), (state) => assert.strictEqual(state, 'failed'));
   for (const [code, http] of [['CTP_MEMBERSHIP_LAPSED', 403], ['CTP_EVENT_NO_CHIT', 404], ['CTP_EVENT_NOT_YET', 404], ['CTP_EVENT_CHANGE_NOT_APPLIED', 503]])
-    await t(code + ' (' + http + ') can pass later: tried again', ROW('message', {}), refused(http, code), (state) => assert.strictEqual(state, 'pending'));
+    await t(code + ' (' + http + ') can pass later: tried again', ROW('message', {}), refused(http, code), (state) => assert.strictEqual(state, 'still'));
   await t('a refused message takes its file with it', ROW('message', { message_id: MSG }), refused(400, 'CTP_EVENT_BAD'), () => {
     const drop = writes.find((w) => /event->>\$4 = \$5/.test(w.sql));
     assert.ok(drop && drop.p[2].join() === 'attachment' && drop.p[3] === 'message_id' && drop.p[4] === MSG, JSON.stringify(writes.map((w) => w.sql)));
