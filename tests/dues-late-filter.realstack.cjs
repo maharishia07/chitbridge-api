@@ -86,5 +86,7 @@ const day = (back) => shopDayAt(-back, 'Australia/Sydney');
     const all = await dues('any');
     expect(credit.amount_minor === all.late_total_minor, 'credit ' + credit.amount_minor + ', dues ' + all.late_total_minor);
   });
+  const counted = await fetch(process.env.API_BASE + '/api/books/risk', { headers: { authorization: 'Bearer ' + shop.token } });
+  console.log('TRIPS /api/books/risk status ' + counted.status + ' ' + JSON.stringify(Object.fromEntries([...counted.headers].filter(([name]) => name.startsWith('x-db')))));
   finish('dues-late-filter', process.env.OS_JSON);
 })().catch((e) => { console.error('FAIL ' + (e && e.stack || e)); process.exit(1); });
