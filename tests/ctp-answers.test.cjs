@@ -61,9 +61,9 @@ const refused = (status, code) => ({ accepted: false, status, why: 'refused', fa
 
 (async () => {
   const status = () => ROW('status', { status: 'accepted' });
-  await t('older: not applied, with the reason', status(), taken({ far_answer: 'older', far_why: 'older than what is held' }), (state, w) => {
+  await t('older: not applied, with the reason', status(), taken({ far_answer: 'older', far_why: 'PEER WORDS' }), (state, w) => {
     assert.strictEqual(state, 'failed');
-    assert.ok(/not applied/.test(w.p[3]) && /older than/.test(w.p[3]), String(w.p[3]));
+    assert.ok(/not applied/.test(w.p[3]) && /older than/.test(w.p[3]) && !/PEER WORDS/.test(w.p[3]), String(w.p[3]));
   });
   await t('seen before: accepted', status(), taken({ far_answer: 'seen_before' }), (state) => assert.strictEqual(state, 'accepted'));
   await t('a receiver that gives no answer word is taken at its "accepted"', status(), taken(), (state) => assert.strictEqual(state, 'accepted'));
