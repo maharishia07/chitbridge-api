@@ -20,7 +20,11 @@
  *   E (CN on A) -10,000   -900.00  -900.00  NOT in November's return; NAMED (credit note, net -900.00 per head)
  *   F           1,000.00    90.00    90.00  typed with NO number (customer with GSTIN, 15 Oct, gross 1,180.00): NUMBERED 26-27/0001 by the post, B2B under that number   3.1(a) +1,000 / 90 / 90
  *   G             500.00    45.00    45.00  typed with NO number (customer with no GSTIN, 16 Oct, gross 590.00): NUMBERED 26-27/0002 by the post, B2CS; Table 13 gains the one series 0001 to 0002   3.1(a) +500 / 45 / 45
- * F AND G ARE COUNTED (the owner, 24 Dec 2026,PM/ATHI-DECISIONS.md "IN typed sale with no number", docs 9fdd92bfa): an India sale typed in with no number IS given an invoice number and IS reported in GSTR-1 / 3.1(a),
+ *   H           4,000.00   360.00   360.00  typed WITH the number 26-27/0003, the series' next one (customer with GSTIN, 17 Oct, gross 4,720.00): takes no number; B2B under 26-27/0003                    (after the month checks)
+ *   I           6,000.00   540.00   540.00  typed with NO number (customer with GSTIN, 18 Oct, gross 7,080.00): NUMBERED 26-27/0004, never 0003 again; B2B under 26-27/0004; every inum of GSTR-1 B2B is there ONCE   (after the month checks)
+ * H AND I (CNFOLLOW-1224, the India limit named in api #2087): an assigned number never equals one the shop typed earlier. They are posted AFTER the October and November checks below, so every hand total above stands as written;
+ *   each is measured by its own before/after. The proof compares two CARRIED values: the number on the customer's bill (party_item.ref) and the inum of the GSTR-1 B2B row. Before the fix I was given 26-27/0003: one inum twice.
+ * F AND G ARE COUNTED (the owner, 24 Dec 2026, PM/ATHI-DECISIONS.md "IN typed sale with no number", docs 9fdd92bfa): an India sale typed in with no number IS given an invoice number and IS reported in GSTR-1 / 3.1(a),
  *   as every taxable outward supply needs an invoice and a GSTR-1 row (CGST Act s31, s37, cited as the decision cites them). Until api #2087 this file expected them NAMED and left out; the expectation was corrected to the decision, the code was not bent to the test.
  *   The number is the seller's ONE invoice series (lib/books-invoice-number.js beforePost over lib/price-note.nextSequence + numberOf, the series the rail's invoices use), in the financial year of the invoice's own day (India FY 2026-27: 26-27/NNNN).
  *   The return reads it through its one reader (lib/typed-sales.numberOf: the entry's doc_ref). The proof compares two CARRIED values: the number on the customer's bill (party_item.ref) and the inum of the GSTR-1 B2B row.
@@ -227,6 +231,26 @@ async function main() {
       const left = cb && cb.typed_not_in_return ? cb.typed_not_in_return.entries : 0; /* nothing left out: the notice is absent or null, as on the ledger */
       ok(form + ' _cb carries the same typed_in_return (4 invoices) and typed_not_in_return (' + wantEntries + ' left out) as the ledger', cb && cb.typed_in_return && cb.typed_in_return.entries === 4 && left === wantEntries, JSON.stringify([cb && cb.typed_in_return, cb && cb.typed_not_in_return]));
     });
+
+    /* H and I (CNFOLLOW-1224, the India limit of api #2087): the shop TYPES the series' next number, 26-27/0003, on an invoice (F and G took 0001 and 0002); the next invoice with NO number must be given 0004, never 0003 again.
+       After the month checks above, so their hand figures stand; each is measured by its own before/after. */
+    const TYPED_NEXT = '26-27/0003', HAND_AFTER = '26-27/0004';
+    const H = await measure('H typed invoice numbered ' + TYPED_NEXT + ' by the shop (customer with GSTIN, 17 Oct)', OCT, () => own('POST', '/api/books/events', Object.assign(invoice(idOf(withGstin), 'TYP-H', '2026-10-17', 4720), { doc_no: TYPED_NEXT })));
+    ok('setup: H posts (200)', H.said.status === 200, JSON.stringify([H.said.status, H.said.body]));
+    counted(H, 4000, 360);
+    const I = await measure('I typed invoice with NO number, after ' + TYPED_NEXT + ' was typed (customer with GSTIN, 18 Oct)', OCT, () => own('POST', '/api/books/events', noNumberBody(idOf(withGstin), 'NONUM-I', '2026-10-18', 7080)));
+    ok('setup: I posts (200)', I.said.status === 200, JSON.stringify([I.said.status, I.said.body]));
+    counted(I, 6000, 540);
+    const afterHI = await snap(OCT);
+    const numberH = await billNumberOf('TYP-H'), numberI = await billNumberOf('NONUM-I');
+    ok('H keeps the number the shop typed (' + TYPED_NEXT + ') and I is given the one after it (' + HAND_AFTER + '), never ' + TYPED_NEXT + ' again', numberH.length === 1 && numberH[0] === TYPED_NEXT && numberI.length === 1 && numberI[0] === HAND_AFTER, JSON.stringify([numberH, numberI]));
+    const everyInum = ((afterHI.one.body && afterHI.one.body.b2b) || []).reduce((all, group) => all.concat((group.inv || []).map((row) => row.inum)), []);
+    console.log('  GSTR-1 B2B inum ' + JSON.stringify(everyInum));
+    ok('GSTR-1 B2B: every inum is there ONCE (no invoice number is reported twice)', everyInum.length > 0 && new Set(everyInum).size === everyInum.length, JSON.stringify(everyInum));
+    const rowsHI = (((afterHI.one.body && afterHI.one.body.b2b) || []).find((group) => group.ctin === BUYER_GSTIN) || {}).inv || [];
+    const rowH = rowsHI.filter((row) => row.inum === numberH[0]), rowI = rowsHI.filter((row) => row.inum === numberI[0]);
+    ok('H: one B2B row under the SAME number as its bill, dated 17-10-2026, invoice value 4,720.00', numberH.length === 1 && rowH.length === 1 && rowH[0].idt === '17-10-2026' && near(rowH[0].val, 4720), JSON.stringify([numberH, rowH]));
+    ok('I: one B2B row under the SAME number as its bill, dated 18-10-2026, invoice value 7,080.00', numberI.length === 1 && rowI.length === 1 && rowI[0].idt === '18-10-2026' && near(rowI[0].val, 7080), JSON.stringify([numberI, rowI]));
   } finally { server.close(); }
   R.finish();
 }

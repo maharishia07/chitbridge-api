@@ -9,6 +9,10 @@
  *   N-4  a typed number wins and takes none (the ref is the typed text, next_no still 5).
  *   N-5  the AU shop: no number is made up (no party item ref looks like a series number); the bill shows its entry number (MJ/...), never the client key ("web-...").
  *   N-6  TODAY, a typed number used twice is NOT refused (two invoices, one number): printed as PROBE; the check is a proposal in the PR, not built.
+ *   N-7  CNFOLLOW-1224 (the India limit of api #2087): the shop TYPES the series' next number (sequence 5) on an invoice, taking none (next_no still 5); the next invoice with no number is given 6, never 5 again
+ *        (next_no 7); number 5 is on ONE bill and number 6 on ONE bill. Before the fix the assigned number was 5: two bills under one number, one inum twice in GSTR-1.
+ *   N-8  five typed numbers in a row (7, 8, 9, 10, 11) hold every next number: the save with no number is refused in words (422 INVOICE_NUMBER_NONE_FREE) after price-note.ASSIGN_TRIES = 5 takes, no entry is written,
+ *        next_no 12 (the five passed over are on documents, none goes back); the same save again is given 12 (next_no 13).
  * Run: API_BASE=http://127.0.0.1:<port> TRUTH_DB=<owner url> node tests/au-invoice-number.realstack.cjs   (a named SIT box the lane booked; the harness refuses anything else)
  * CARD 14-accounting/ledger-accounts-day-book-entries-reverse
  */
@@ -91,6 +95,30 @@ const said = (r) => JSON.stringify([r.status, r.b]).slice(0, 400);
       console.log('  PROBE duplicate typed number: first ' + said(a) + ' | second ' + said(b));
       expect(a.status === 200 && b.status === 200, 'answers ' + said(a) + ' | ' + said(b));
       return 'second answered ' + b.status + ' (the check is a proposal)';
+    });
+    const numbered = (n) => first.replace(/\d+$/, (digits) => String(n).padStart(digits.length, '0')); /* the series' number n, written as the first one was */
+    const holdersOf = async (number) => Number((await pg.query(`SELECT COUNT(DISTINCT entry_id) AS n FROM party_item WHERE entity_id = $1 AND ref_kind = 'bill' AND ref = $2`, [shop.entity, number])).rows[0].n);
+    await kase('N-7', 'CNFOLLOW-1224: the shop TYPED the series\' next number (5) on an earlier invoice; the next invoice with no number passes over it and takes 6 (next_no 7); number 5 is on ONE bill', async () => {
+      expect(await nextNo(shop) === 5, 'before: next_no ' + (await nextNo(shop)) + ', hand 5');
+      ok(await keyed(shop, buyer, RUN + ':typed5', { doc_no: numbered(5) }), 'the invoice typed as ' + numbered(5));
+      expect(await nextNo(shop) === 5, 'a typed number took one from the series: next_no ' + (await nextNo(shop)));
+      ok(await keyed(shop, buyer, RUN + ':after5'), 'the next invoice, no number typed');
+      const refs = await refOf(shop, RUN + ':after5');
+      expect(refs.length === 1 && refs[0] === numbered(6), 'assigned ' + JSON.stringify(refs) + ', hand ' + numbered(6) + ' (red before the fix: ' + numbered(5) + ' again)');
+      expect(await holdersOf(numbered(5)) === 1 && await holdersOf(numbered(6)) === 1, 'bills under ' + numbered(5) + ': ' + (await holdersOf(numbered(5))) + ', under ' + numbered(6) + ': ' + (await holdersOf(numbered(6))) + ', hand 1 and 1');
+      expect(await nextNo(shop) === 7, 'next_no ' + (await nextNo(shop)) + ', hand 7');
+      return 'typed ' + numbered(5) + ', assigned ' + refs[0];
+    });
+    await kase('N-8', 'CNFOLLOW-1224: five typed numbers in a row (7 to 11) hold every next number: the save is refused in words (422 INVOICE_NUMBER_NONE_FREE), nothing is posted, next_no 12; saving again takes 12 (next_no 13)', async () => {
+      for (const n of [7, 8, 9, 10, 11]) ok(await keyed(shop, buyer, RUN + ':typed' + n, { doc_no: numbered(n) }), 'the invoice typed as ' + numbered(n));
+      const refusedSave = await keyed(shop, buyer, RUN + ':after11');
+      expect(refusedSave.status === 422 && /INVOICE_NUMBER_NONE_FREE/.test(JSON.stringify(refusedSave.b)), 'answered ' + said(refusedSave) + ', hand 422 INVOICE_NUMBER_NONE_FREE');
+      const entries = Number((await pg.query(`SELECT COUNT(*) AS n FROM journal_entry WHERE entity_id = $1 AND source_ref = $2`, [shop.entity, 'ev:sale_invoice:' + RUN + ':after11'])).rows[0].n);
+      expect(entries === 0 && await nextNo(shop) === 12, 'entries ' + entries + ' next_no ' + (await nextNo(shop)) + ', hand 0 / 12 (the five passed over are on documents: none went back)');
+      ok(await keyed(shop, buyer, RUN + ':after11'), 'the same save again');
+      const refs = await refOf(shop, RUN + ':after11');
+      expect(refs.length === 1 && refs[0] === numbered(12) && await nextNo(shop) === 13, 'assigned ' + JSON.stringify(refs) + ' next_no ' + (await nextNo(shop)) + ', hand ' + numbered(12) + ' / 13');
+      return 'refused once, then ' + refs[0];
     });
   } finally {
     await pg.end();

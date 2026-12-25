@@ -254,14 +254,14 @@ const apply = (event, over) => ret.apply(Object.assign({ chit_id: CHIT, event, f
   });
   await t('the same event again is acknowledged and ignored (idempotent): no second timeline row', async () => {
     const r = await apply(statusEv(1, 'accepted'));
-    assert.ok(r.ok && r.applied === false, JSON.stringify(r));
+    assert.ok(r.ok && r.applied === false && r.answer === 'seen_before', JSON.stringify(r));
     assert.strictEqual(W.log.length, 1);
   });
   await t('a newer event moves the shadow; an OLDER one that arrives late is ignored and does not move it back', async () => {
     assert.ok((await apply(statusEv(3, 'completed'))).applied);
     assert.strictEqual(W.status.find((x) => x.entity_id === STUB).current_status, 'completed');
     const late = await apply(statusEv(2, 'in_progress'));
-    assert.ok(late.ok && late.applied === false);
+    assert.ok(late.ok && late.applied === false && late.answer === 'older');
     assert.strictEqual(W.status.find((x) => x.entity_id === STUB).current_status, 'completed');
     assert.strictEqual(W.inw[0].last_seq, 3);
   });

@@ -111,8 +111,8 @@ async function manifestRead() {
   try {
     /* ⚠️ only `live` by default. Publishing every sandbox code would tell the world what we are testing and
        invite a stranger to guess a pairing. */
-    const p = await query(`SELECT code FROM ops.population WHERE is_live`);
-    pops = p.rows.map((x) => x.code);
+    const livePopulations = await query(`SELECT code FROM ops.population WHERE is_live`);
+    pops = livePopulations.rows.map((x) => x.code);
   } catch (e) {
     log.fellBack('ctp manifest: the read failed — answered with none', e);
     pops = [];
@@ -185,7 +185,7 @@ async function answerSearch(question, refuse, res) {
 async function answerEvent(res, refuse, ctx) {
   const done = await returnPath.apply({ chit_id: ctx.opened.chit_id, event: ctx.opened.event, from: ctx.from, to: { identity_id: ctx.to.identity_id } });
   if (!done.ok) return refuse({ status: done.status, code: done.code, why: done.why });
-  return res.json({ accepted: true, applied: done.applied, why: done.why, chit_id: ctx.opened.chit_id, to: ctx.toBridge });
+  return res.json({ accepted: true, applied: done.applied, answer: done.answer || (done.applied ? 'taken' : 'seen_before'), why: done.why, chit_id: ctx.opened.chit_id, to: ctx.toBridge });
 }
 
 /**
