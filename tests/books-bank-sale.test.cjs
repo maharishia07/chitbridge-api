@@ -4,7 +4,7 @@
  * (422 UNKNOWN_FIELD on modes / by_rate, and the Add sheet said "Not added from a bank line yet").
  * HAND FIGURES (AU, 10% GST inclusive, AUD): bank figure 550.00 = net 500.00 (amount) + tax 50.00 (output_tax_minor 5000): Dr 1500 Bank 550.00 · Cr 4000 Sales 500.00 · Cr 2200 GST collected 50.00;
  * a shop with no tax to collect posts Dr 1500 550.00 · Cr 4000 550.00.
- * Proves, both directions: the kind posts exactly those lines and a Sales voucher · a replay of the client_ref answers duplicate:true and posts nothing more · the same kind with no tax key is all sales ·
+ * Proves, both directions: the kind posts exactly those lines and a Sales voucher · a replay of the client_ref answers duplicate:true and posts nothing more · with tax_rate "0" and no figure it is all sales, with neither a registered shop is asked ·
  * every refusal in words with no entry (tax above net, zero, fraction, an unregistered / composition shop's tax, input_tax_minor on it) · the entry is the one the till's own rule makes (RULES.walkin_day).
  * Run: node tests/books-bank-sale.test.cjs   (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
@@ -55,9 +55,11 @@ const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', t
   ok('the same client_ref answers duplicate:true with the first entry', again.status === 200 && again.body.duplicate === true && again.body.entry_id === first.body.entry_id, JSON.stringify(again.body));
   eq('…and posted nothing more', before(), count);
 
-  /* ── no tax key: a shop with no tax to collect, the whole figure is sales ── */
-  const flat = await q('POST', '/events', sale({ client_ref: 'bs-flat', amount: 550, output_tax_minor: undefined, tax_rate: undefined }));
-  ok('with no output_tax_minor it posts (200)', flat.status === 200 && flat.body.ok, JSON.stringify(flat.body));
+  /* ── no tax key: a REGISTERED shop is asked (FIN-208: never a silent sale without GST); it says "none" with tax_rate "0" ── */
+  const unsaidTax = before(), silent = await q('POST', '/events', sale({ client_ref: 'bs-silent', amount: 550, output_tax_minor: undefined, tax_rate: undefined }));
+  ok('a registered shop with no output_tax_minor is asked, nothing posted', silent.status === 400 && before() === unsaidTax && /or say there is none/.test(JSON.stringify(silent.body)), JSON.stringify(silent.body));
+  const flat = await q('POST', '/events', sale({ client_ref: 'bs-flat', amount: 550, output_tax_minor: undefined, tax_rate: '0' }));
+  ok('with tax_rate "0" and no tax figure ("there is none") it posts (200)', flat.status === 200 && flat.body.ok, JSON.stringify(flat.body));
   eq('…Dr 1500 550.00 · Cr 4000 550.00, no tax line', linesOf(entryOf('ev:bank_sale:bs-flat')), [['1500', 55000, 0], ['4000', 0, 55000]]);
 
   /* ── refusals: in words, nothing posted ── */

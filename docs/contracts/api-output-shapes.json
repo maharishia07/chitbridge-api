@@ -5150,6 +5150,189 @@
       "open": [],
       "closed_by": "recordings"
     },
+    "GET /api/books/risk": {
+     "status": "200",
+     "schema": {
+      "type": "object",
+      "required": [
+       "as_of",
+       "currency",
+       "summary",
+       "kinds"
+      ],
+      "properties": {
+       "as_of": {
+        "type": "string"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "summary": {
+        "type": "object",
+        "required": [
+         "next_date",
+         "next",
+         "short",
+         "below_zero_now",
+         "not_counted",
+         "complete",
+         "accepted"
+        ],
+        "properties": {
+         "next_date": {},
+         "next": {
+          "type": [
+           "object",
+           "null"
+          ],
+          "properties": {
+           "date": {},
+           "what": {},
+           "form": {},
+           "label": {},
+           "days_left": {}
+          },
+          "additionalProperties": false
+         },
+         "short": {
+          "type": [
+           "object",
+           "null"
+          ],
+          "properties": {
+           "minor": {},
+           "date": {},
+           "window_days": {}
+          },
+          "additionalProperties": false
+         },
+         "below_zero_now": {
+          "type": "boolean"
+         },
+         "not_counted": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "complete": {
+          "type": "boolean"
+         },
+         "accepted": {}
+        },
+        "additionalProperties": false
+       },
+       "kinds": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "key",
+          "label",
+          "state",
+          "checks",
+          "groups",
+          "items"
+         ],
+         "properties": {
+          "key": {
+           "type": "string"
+          },
+          "label": {
+           "type": "string"
+          },
+          "state": {
+           "type": "string"
+          },
+          "checks": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "key",
+             "state"
+            ],
+            "properties": {
+             "key": {
+              "type": "string"
+             },
+             "state": {
+              "type": "string"
+             }
+            },
+            "additionalProperties": false
+           }
+          },
+          "groups": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "key",
+             "rule"
+            ],
+            "properties": {
+             "key": {},
+             "rule": {},
+             "words": {},
+             "who": {},
+             "count": {},
+             "amount_minor": {},
+             "date": {},
+             "screen": {},
+             "form": {},
+             "label": {},
+             "days_late": {},
+             "late": {}
+            },
+            "additionalProperties": false
+           }
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "key",
+             "rule"
+            ],
+            "properties": {
+             "key": {},
+             "rule": {},
+             "words": {},
+             "who": {},
+             "count": {},
+             "amount_minor": {},
+             "date": {},
+             "screen": {},
+             "form": {},
+             "label": {},
+             "days_late": {},
+             "late": {}
+            },
+            "additionalProperties": false
+           }
+          },
+          "amount_minor": {},
+          "not_counted": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "observed": 1,
+     "open": [],
+     "example": {
+      "url": "/api/books/risk"
+     }
+    },
     "GET /api/books/dues": {
       "status": "200",
       "schema": {
@@ -5168,6 +5351,8 @@
             "type": "string"
           },
           "parties": {},
+          "late_count": {"type": ["number", "null"]},
+          "late_total_minor": {"type": ["number", "null"]},
           "total_minor": {
             "type": "number"
           },
@@ -22886,6 +23071,14 @@
           "limit"
         ],
         "properties": {
+          "state": {
+            "type": "string"
+          },
+          "bills": {
+            "type": "array",
+            "items": {}
+          },
+          "closed": {},
           "kind": {
             "type": "string"
           },
