@@ -163,7 +163,7 @@ const it = async (name, run) => {
     const pay = async (item, amount, running) => {
       const span = { key: item.period, start: item.start };
       const capped = await Closed.capToPeriod(deps, { handle: {}, entity: 'e1', shop: SHOP, span }, { heads: { gst_minor: running } }, refuse);
-      Overpay.checkAgainstOwed('refuse', capped.owed, { minor: { gst_minor: amount }, rcmMinor: {} }, 'AUD', capped.refuse);
+      Overpay.checkAgainstOwed('refuse', capped.owed, { minor: { gst: amount }, rcmMinor: {} }, 'AUD', capped.refuse); /* paid is keyed by head, owed by head_minor, as gstPay passes them */
     };
     fresh({ named: { nov: { gst: 150000 } }, ledger: 100000 });
     await assert.rejects(pay(NOV, 100000, 100000), /You owe A\$0\.00.*That is what this period still owes/);
@@ -174,6 +174,14 @@ const it = async (name, run) => {
     await assert.rejects(pay(OCT, 100000, 100000), { code: 'BOOKS_PAYMENT_OVER' });
     await pay(NOV, 150000, 250000);
     await assert.rejects(pay(NOV, 150001, 250000), { code: 'BOOKS_PAYMENT_OVER' });
+    /* ACC-638: part payment, 400.00 on Nov leaves 1,100.00 and no more */
+    fresh({ named: { nov: { gst: 40000 } }, ledger: 210000 });
+    await pay(NOV, 110000, 210000);
+    await assert.rejects(pay(NOV, 110001, 210000), { code: 'BOOKS_PAYMENT_OVER' });
+    /* Oct closed first: each month takes its own, as before */
+    fresh({ closed: ['oct'], ledger: 250000 });
+    await pay(OCT, 100000, 100000);
+    await pay(NOV, 150000, 250000);
     /* a pack that does not refuse never reaches the cap; a pack with several tax heads keeps the close's figures */
     assert.strictEqual(Overpay.overpayOf(Books.packOf({ country: 'AE', functional_currency: 'AED' }), TODAY, refuse), 'allow');
     const several = { heads: { cgst_minor: 5, sgst_minor: 5 } };
