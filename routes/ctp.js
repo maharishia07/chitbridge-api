@@ -553,28 +553,28 @@ router.post('/query', ctpLimiter, schemaValidate(QUERY_OPERATION, QUERY_REFUSAL)
     const q = req.body; /* a CTP/1 query: the schema refused anything else, in the old words */
     const ctpquery = require('../lib/ctpquery');
 
-    const ik = String((q.from || {}).installation_key || '');
-    if (!ik) return refuse({ status: 400, code: 'CTP_NO_INSTALLATION', why: 'the question does not say which installation is asking' });
+    const askerKey = String((q.from || {}).installation_key || '');
+    if (!askerKey) return refuse({ status: 400, code: 'CTP_NO_INSTALLATION', why: 'the question does not say which installation is asking' });
     /* the same door-keeping as deliver — the ONE peer lookup (lib/ctpaddress peerByKey) */
-    const member = await addressBook.peerByKey(ik, 'ask locally');
+    const member = await addressBook.peerByKey(askerKey, 'ask locally');
     if (!member.peer && member.status === 409) return refuse({ status: 409, code: 'CTP_PEER_HOSTED_HERE', why: member.why });
     if (!member.peer) return refuse({ status: 403, code: 'CTP_PEER_REFUSED', why: member.why });
     const peer = member.peer;
 
-    const key = await askerKeyFor(q, ik, peer);
+    const key = await askerKeyFor(q, askerKey, peer);
     if (key.refusal) return refuse(key.refusal);
-    const pk = key.pk;
+    const askerPublic = key.pk;
     const opened = ctpquery.open(q, {
-      verify: (hash, sig, who) => who === ik && keys.verifyWith(pk.public_key, hash, sig)
+      verify: (hash, sig, who) => who === askerKey && keys.verifyWith(askerPublic.public_key, hash, sig)
     });
     if (!opened.ok) return refuse({ status: 403, code: 'CTP_QUERY_REFUSED', why: opened.why });
     const ask = opened.ask;
-    const networkRefused = await networkRefusal(q, ask, ik, peer, pk);
+    const networkRefused = await networkRefusal(q, ask, askerKey, peer, askerPublic);
     if (networkRefused) return refuse(networkRefused);
-    if (ctpquery.NETWORK_WANTS.includes(ask.want)) return res.json(await netmember.answer(ask, ik));
+    if (ctpquery.NETWORK_WANTS.includes(ask.want)) return res.json(await netmember.answer(ask, askerKey, askerPublic.public_key));
     if (ask.want === 'resolve') return res.json(await answerResolve(ask));
     /* RAIL-106: a file on a chit, to a party of that chit only (lib/ctpreturn attachmentFor decides who is a party) */
-    if (ask.want === 'attachment') return res.json(await returnPath.attachmentFor(ik, ask));
+    if (ask.want === 'attachment') return res.json(await returnPath.attachmentFor(askerKey, ask));
     if (ask.want === 'catalogue') return res.json(await answerCatalogue(ask));
     if (ask.want === 'search') return await answerSearch(ask, refuse, res);
     return refuse({ status: 400, code: 'CTP_UNKNOWN_QUESTION', why: 'not a question this installation answers' });
