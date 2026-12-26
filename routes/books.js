@@ -47,7 +47,7 @@ const { clientRef } = require('../lib/books-input'); /* the one client_ref reade
 const BooksLib = require('../lib/books'), statementNotes = require('../lib/books-statement-notes'), statementLine = require('../lib/books-statement-line');
 const { flat, taggedFlat, sched3, bsTagged } = require('../lib/books-bs-shape'); /* the P&L and balance sheet shapes */
 const booksEngines = require('../lib/books-engines'); const moneyOps = require('../lib/books-money-ops');
-const Store = require('../lib/books-store'), LiveBill = require('../lib/books-live-bill'), LedgerMonths = require('../lib/ledger-months');
+const MonthsRead = require('../lib/books-periods-read'), Store = require('../lib/books-store'), LiveBill = require('../lib/books-live-bill'), LedgerMonths = require('../lib/ledger-months');
 const Evidence = require('../lib/books-evidence'); /* the source document and the files held on it, per row (one read per page) */
 const Needs = require('../lib/books-needs');
 const Dues = require('../lib/books-dues'); /* the ONE dues read: GET /dues and the owner's overview call it (REQ-MIS-SHOWCASE A2) */ /* who needs you, and why: the one list of reasons (W15-114) */
@@ -1190,6 +1190,8 @@ require('../lib/bank-rules-route')(router, { auth, noKey, on, declaresStatuses, 
 require('../lib/bank-rules-save-route')(router, { auth, noKey, editor, bankWriter, on, declaresStatuses, checked, ctx, byOf, actingOf, withEntity, refusalOf, problem }); /* router.post('/bank/rules') is mounted here from its own file */
 // @does Nothing in -> we gather what is late, short or to look at from each figure's own read -> five kinds, each saying whether it was looked at (owner or the shop's accountant).
 require('../lib/books-risk-route')(router, { auth, noKey, ownerOrAccountant, on, declaresStatuses, checked, ctx, withEntity, curOf, partyNames, refusalOf, problem, costBlindSay: REPORT_COST_BLIND_SAY }); /* router.get('/risk') is mounted here from its own file (this one may not grow); the register reads the card from this line */
+// @does A year (or none) in -> we read each month's entries, bank, things to clear up, return and lock from their own readers -> one line a month with its open steps (no amounts).
+require('../lib/books-period-end-route')(router, { auth, periodsReader, on, declaresStatuses, checked, ctx, withEntity, isOwner, curOf, ownerOnly: SAID.ownerOnly, refusalOf, problem }); /* router.get('/period-end') is mounted here */
 /** GET /bank/log?account&from&to[&marks_limit=0..5000&marks_before=<seq>] → (marks: the newest marks_limit, oldest first, marks_next = the cursor of the next older page or null) { currency, account: { account_id, code, name }, marks (oldest first), statements (newest first), posted: [{ ref, entry_no, posting_date, made_at, made_by }] (the bank lines already posted, both ref forms), exceptions: [{ code: POSTED_NOT_ACCEPTED, entry_no, amount_minor, currency, … }] } — any login with the Ledger on. One transaction. */
 // @does A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.
 router.get('/bank/log', auth, noKey, on, ...checked('GET /bank/log'), async (req, res) => {
@@ -2112,28 +2114,19 @@ router.get('/periods', auth, periodsReader, on, ...checked('GET /periods'), asyn
   try {
     const e = ctx(req);
     const yearAsked = req.query.fy ? String(req.query.fy) : null;
-    const { rows, figures, setting, taxStates, trail, marks } = await withEntity(e, async (handle) => {
-      const all = await Store.periods(handle, e, null),
-        books = await BooksLib.settingOf(handle, e);
-      const figures = await Store.periodFigures(handle, e, null); /* every year: the books start and the lock line are read across years, whatever year the page asks */
+    const { parts, marks } = await withEntity(e, async (handle) => {
+      const parts = await MonthsRead.read(handle, e, yearAsked), all = parts.rows, figures = parts.figures;
       /* REP-69 A: the months are chosen by entries, not by an SV sum: a bank-fed client has income and no SV entry. ONE-FIGURE: a month's "sales" is the profit and loss's income for that month (its total_income_minor: the sales ledgers, before tax) — the entry totals the store sums carry the tax in them, so they only count the entries */
       const byMonth = new Map(all.map((item) => [item.fiscal_year + '|' + Number(item.period), item]));
       const withSales = !req.reads_money ? [] : figures.filter((x) => x.entries > 0 && byMonth.get(x.fiscal_year + '|' + x.period) && Number(x.period) >= 1);
       const monthlyPl = await BooksLib.profitAndLossMonths(handle, e, withSales.map((x) => { const month = byMonth.get(x.fiscal_year + '|' + x.period); return { from: booksEngines.ymd(month.start_date), to: booksEngines.ymd(month.end_date) }; })); /* ONE read of the lines for every month, the P&L engine once per month */
       withSales.forEach((item, n) => { item.sales_minor = Number(monthlyPl[n].total_income_minor || 0); item.profit_minor = Number(monthlyPl[n].profit_minor || 0); /* C-F-01: income less expenses, before tax, from the same P&L read: a month of rent and fees is a loss, not "no income" */ });
       const marks = req.query.marks ? await require('../db').trySavepoint(handle, () => require('../lib/books-period-choices').checkedByMonth(handle, e, all, figures), null) : null; /* a read that fails inside the transaction is rolled back to its savepoint: the picker then names no count. ?marks=1: each month's checked n of m (review-mark's rule, one read) */
-      return { rows: all, figures, setting: books, taxStates: await Period().returnStatesFor(handle, e, books, all), trail: await Store.lockTrail(handle, e, yearAsked), marks };
+      return { parts, marks };
     });
-    /* the dates as dates ('YYYY-MM-DD'), never a Date through JSON — that is the day before, east of UTC */
-    const dated = rows.map((item) => Object.assign({}, item, { start_date: booksEngines.ymd(item.start_date), end_date: booksEngines.ymd(item.end_date) }));
-    /* ACC-204: the tax periods of every year the rows hold, each with its form, so a month's lock advice names the period it ends in */
-    const taxPeriods = [].concat(...Array.from(taxStates.values()).map((state) => state.periods.map((item) => Object.assign({ form: state.form }, item))));
-    /* M157: entries + sales per month, and what each month may do (the server's one rule — B.periodAdvice) */
-    const shopDay = require('../lib/books-hooks').dayOf(CLOCK.now(), setting),
+    const figures = parts.figures, setting = parts.setting,
       periodChoices = require('../lib/books-period-choices'),
-      lockLine = BooksLib.booksLockLine(dated, figures),
-      beginDay = require('../lib/books-start').floorOf(require('../lib/books-start').startDay(setting, lockLine.books_start), setting), /* MOVEIN-PAST-YEAR-1: the live floor; PATTERN-A: the ONE books' start (lib/books-start) marks the months before it */
-      advised = require('../lib/books-month-advice').seatAnswer(BooksLib.periodAdvice(dated, figures, shopDay, taxPeriods, trail, beginDay), { owner: isOwner(req), why: require('../lib/access').canEdit(req.identity) ? SAID.ownerOnly : 'View-only: you can read the books, not change them.' }); /* GREY-AU: Lock / Open again are the owner's: any other seat is told so, in its words */
+      { dated, shopDay, lockLine, beginDay, advised } = MonthsRead.advise(parts, { owner: isOwner(req), why: require('../lib/access').canEdit(req.identity) ? SAID.ownerOnly : 'View-only: you can read the books, not change them.' });
     /* the year under review ({ fy, from, to }) is the server's, from the months as stored: every view of a firm opens on it (W15 / W17) */
     const shown = stripFigures(req, req.query.marks ? periodChoices.withChecked(advised, marks) : advised); /* STAFF-BOOKS: the months without their figures for a seat that may not read them */
     res.json(Object.assign({ return_name: require('../lib/pack-words').wordsFor(BooksLib.packOf(setting)).returnShort /* RW3-16: the client's own return word (BAS · VAT return), so a page with no pack registry names its tab; null = no word */, under_review: periodChoices.underReview(BooksLib.markBeforeBooks(dated, beginDay), shopDay), years: periodChoices.yearsOf(shown, shopDay), months_to_lock: BooksLib.monthsNotLocked(BooksLib.markBeforeBooks(shown, beginDay), shopDay) /* W4-13: the ONE count of months to lock (the practice read's own function), so Months and Month lock say what the year box says */, periods: shown.filter((item) => !yearAsked || item.fiscal_year === yearAsked) }, lockLine)); /* W22: books_start · lock_date · gaps, the one lock line */

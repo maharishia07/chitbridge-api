@@ -69,6 +69,7 @@ const CALLS = {
   zeroRateSales: [E, '2026-07-01', '2026-09-30', 'sales', 'AUD'],
   /* SUPPLY KIND: the catalogue's 0% slabs and items with no kind, one trip */
   zeroRateKindless: [E],
+  zeroRateSalesByMonth: [E, '2026-07-01', '2027-06-30', 'sales', 'AUD'],
   /* walk 16 Dec · the codes of the Sales ledgers by the group rule (the P&L gross profit asks it) */
   ledgerClassCodes: [E],
   /* ACC-206 B · the sales let through unbalanced, unresolved */
