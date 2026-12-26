@@ -150,7 +150,7 @@ async function emirates() {
     { enabled: true, walkin_grain: 'day', country: 'AE', functional_currency: 'AED' });
   if (!S) return false;
   const from = S.mark();
-  await S.bill('a-full', [carriage(10000, 5)], AE_SELLER, AE_BUYER);
+  await S.bill('a-full', [{ particulars: 'Imported goods', quantity: 1, price: 10000, gst_rate: 5, rcm_category: 'import_goods' }], AE_SELLER, AE_BUYER);
   const out = await S.note('a-full', [line(10000, 5)]);
   const books = S.moved(from);
   console.log('   said: ' + JSON.stringify(out).slice(0, 300) + ' · lines: ' + JSON.stringify(S.X.T.lines.slice(from).map((row) => [row.code, Number(row.dr_minor) - Number(row.cr_minor)])));
