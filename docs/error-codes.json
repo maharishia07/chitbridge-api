@@ -8566,6 +8566,42 @@
    ]
   },
   {
+   "code": "DELIVERY_BILL_OTHER_ORDER",
+   "status": "200",
+   "title": "Bill of another order",
+   "shopkeeper": "That bill is for another order, so nothing is marked delivered here.",
+   "hint": "Nothing to do; the line leaves the queue.",
+   "owner_area": "rail",
+   "since": "2026-12-26",
+   "raised_by": [
+    "POST /api/chits/:chit_id/deliver-lines"
+   ]
+  },
+  {
+   "code": "DELIVERY_BILL_WITHDRAWN",
+   "status": "200",
+   "title": "Bill withdrawn",
+   "shopkeeper": "The bill was withdrawn, so nothing is marked delivered for it.",
+   "hint": "Nothing to do; the line leaves the queue.",
+   "owner_area": "rail",
+   "since": "2026-12-26",
+   "raised_by": [
+    "POST /api/chits/:chit_id/deliver-lines"
+   ]
+  },
+  {
+   "code": "DELIVERY_ORDER_CANCELLED",
+   "status": "200",
+   "title": "Order closed",
+   "shopkeeper": "The order was cancelled or turned down, so nothing more is marked delivered.",
+   "hint": "Nothing to do; the line leaves the queue.",
+   "owner_area": "rail",
+   "since": "2026-12-26",
+   "raised_by": [
+    "POST /api/chits/:chit_id/deliver-lines"
+   ]
+  },
+  {
    "code": "DEP_METHOD_POSTED",
    "status": "422",
    "title": "Depreciation method already used",
@@ -16299,7 +16335,7 @@
   {
    "code": "ORDER_WITHDRAWN",
    "status": "409",
-   "title": "Order cancelled",
+   "title": "Order closed",
    "shopkeeper": "The order was cancelled or turned down, so it cannot be changed or agreed.",
    "hint": "Send a new order.",
    "owner_area": "rail",

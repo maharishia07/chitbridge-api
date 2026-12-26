@@ -3916,7 +3916,7 @@ const TASKS_PAGE = 40,
 router.get('/tasks', auth, ...checked('GET /tasks'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    if (req.query.id !== undefined) return res.json(await require('../lib/order-billing').answerFor(req, entity_id));
+    if (req.query.id !== undefined || req.query.kind === 'to_bill') return res.json(await require('../lib/order-billing').answerFor(req, entity_id));
     const kind = String(req.query.kind || 'despatch') === 'receive' ? 'receive' : 'despatch';
     const limit = pageLimit.limitOf(req.query.limit, TASKS_PAGE, TASKS_MAX); /* the one clamp */
     const blind = await cost.isCostBlind(req, entity_id), ignored = costView.moneyParams(req, blind); /* RAIL-146c: ONE can_see_costs read; a blind reader's tasks lose the purchase money (lib/cost-view) */
