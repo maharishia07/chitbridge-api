@@ -33,7 +33,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 12; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 14; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 700))); } };
 const RUN = 'pe' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -89,6 +89,15 @@ async function main() {
     const shut = monthOf(after, '2026-10');
     ok('October is done: locked, closed without a bank statement, by name', shut.state === 'done' && shut.lock.state === 'locked' && !!shut.lock.closed_without_statement && !!shut.lock.by && /^Closed without a bank statement, \d\d \w{3} \d\d$/.test((shut.note || {}).words || ''), shut);
     ok('November waits', monthOf(after, '2026-11').state === 'waiting', monthOf(after, '2026-11'));
+    /* closing a monthly BAS locks its month: the lock step then answers done, without the Lock button having been pressed */
+    const Books = require(path.join(API, 'lib', 'books'));
+    const setting = await withEntity(M.id, (h) => Books.settingOf(h, M.id));
+    const november = require(path.join(API, 'lib', 'books-period')).periodsOfYear(Books.packOf(setting), '2026-27', 'monthly').periods.find((item) => item.start === '2026-11-01');
+    const closed = await call(own, 'POST', '/api/books/gst/close', { fy: '2026-27', period: november.period });
+    ok('November\'s BAS closes', closed.status === 200, [november.period, closed]);
+    const nov = monthOf(await read(), '2026-11');
+    const lockStep = (nov.steps || []).find((item) => item.key === 'lock');
+    ok('after the close November is locked: done, or its lock step says done', nov.lock.state === 'locked' && (nov.state === 'done' || (lockStep && lockStep.state === 'done')) && nov.tax.state === 'closed', nov);
     const wrong = await call(own, 'GET', '/api/books/period-end?fy=2019-20');
     ok('a year the books do not hold: no months, no error', wrong.status === 200 && wrong.body.months.length === 0, wrong);
   } finally {
