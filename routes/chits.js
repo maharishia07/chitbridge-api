@@ -19,7 +19,7 @@ const { safeErr } = require('../lib/respond');
 const seatAbilities = require('../lib/seat-abilities'); const railActions = require('../lib/rail-actions'); // DRIFT 9b: assignOn = the one rule of who may follow a paper up // ⭐ R01 — the rail engine: GET's `actions` and every rail route's refusal, one rule
 const disputeAudience = require('../lib/dispute-audience'); // RAIL-187 — who receives a dispute message (the roster, or the chit when wide); the file route uses the same
 const disputeMay = require('../lib/dispute-may'); // T3-DISPUTES-ASSIST — may I raise / resolve: the answer GET returns and the resolve route refuses with
-const { moveStatus, ringStatus } = require('../lib/chit-move'); // the ONE status writer and the bell of a move (lifted out of this route, LEAN-PLAN §8 #3): PUT /:chit_id/status and goods-in call it
+const { moveStatus, ringStatus, closeOwnCancel } = require('../lib/chit-move'); // the ONE status writer and the bell of a move (lifted out of this route, LEAN-PLAN §8 #3): PUT /:chit_id/status and goods-in call it
 const { flagCancelRequested } = require('../lib/chits-cancel-flag'); // the flag on each recipient's copy that a cancel was requested (PUT /:chit_id/void)
 const { definersReady, crossing, crossingIn, postMessageCopies } = require('../lib/chit-crossing');
 const { postMessage } = require('../lib/message-post'); // the one message writer (chit thread and mark thread) // how a chit write reaches the other copies (lifted with moveStatus)
@@ -5053,6 +5053,7 @@ router.post('/:chit_id/assign-lines', auth, ...checked('POST /:chit_id/assign-li
 async function proposeAmendment(entity_id, chit_id, edits, req) {
   if (!(await schema.hasTable('chit_proposal'))) return null; /* b796 not run: an amendment is direct, as it always was */
   if (!(await require('../lib/chit-proposal').usesRfq(entity_id, chit_id))) return null; /* a domestic chit that was not made a proposal deal is amended directly, exactly as before 25 Oct (DECISIONS 14:10) */
+  await costWrite.refuseBlindRound(req, entity_id, chit_id, edits); /* the cost right first: a change that becomes a round is judged before the round is made */
   const lines = edits.map((item) => ({ line_index: item.line_index, line_id: item.line_id, line: currencyCells.withoutCurrency(item.line), price: item.line && item.line.price, quantity: item.line && item.line.quantity, requested_price: item.line && item.line.price, remove: item.line === null, note: item.reason || null }));
   return require('../lib/chit-proposal').propose(entity_id, chit_id, { lines, note: null, currency_code: await currencyCells.currencyOfChit(entity_id, chit_id) /* CUR-1: a correction keeps the order's currency, never the seller's own */ }, { id: req.identity.identity_id, name: req.identity.display_name });
 }
@@ -5066,11 +5067,11 @@ async function answeredAsProposal(req, res, { entity_id, chit_id, edits }) {
     proposed = await proposeAmendment(entity_id, chit_id, edits, req);
   } catch (err) {
     if (!(err && err.refused)) throw err;
-    problem(req, res, { status: err.status, ...said({ error: 'Not done', message: err.message, code: err.code }, err.code) });
+    problem(req, res, { status: err.status, ...said(err.body || { error: 'Not done', message: err.message, code: err.code }, err.code) });
     return true;
   }
   if (!proposed) return false;
-  res.json({ proposed: true, proposal: proposed, amendments: [], message: proposed.kind === 'request' ? 'Counter-proposal asked' : 'Change proposed' });
+  res.json({ proposed: true, proposal: await costWrite.blindAnswer(req, entity_id, chit_id, proposed), amendments: [], message: proposed.kind === 'request' ? 'Counter-proposal asked' : 'Change proposed' });
   return true;
 }
 
@@ -6966,6 +6967,7 @@ async function withdrawOwnCopies(db, req, entity_id, chit_id, actor, reason) {
        VALUES ($1, $2, 'voided', $3, $4, 'cancelled', $5)`,
     [chit_id, entity_id, req.identity.identity_id, req.identity.display_name, `Withdrawn: ${reason}`]
   ); // own timeline only
+  await closeOwnCancel(db, entity_id, chit_id, { id: req.identity.identity_id, name: req.identity.display_name, reason }); /* ORD-107: the cancel's time, and my open round closed */
   return { refused: null, moved, books: await require('../lib/books-hooks').chitWithdrawn(db, entity_id, chit_id, reason, req.identity.identity_id) }; // H3
 }
 // PUT /chits/:chit_id/void — recorded withdrawal by the SENDER; works after acceptance.

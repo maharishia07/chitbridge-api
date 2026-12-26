@@ -6341,6 +6341,9 @@
     "GET /api/chits/:chit_id",
     "PATCH /api/products/:id",
     "POST /api/chits/:chit_id/amend",
+    "POST /api/chits/:chit_id/proposals",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/reprice",
     "POST /api/chits/send",
     "POST /api/combo-templates/:id/push",
@@ -18165,6 +18168,22 @@
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
     "POST /api/ctp/deliver"
    ]
+  },
+  {
+    "code": "PROPOSAL_SEVERAL_SUPPLIERS",
+    "status": "409",
+    "title": "Several suppliers",
+    "shopkeeper": "This order went to several suppliers. A price or a change is agreed with one supplier.",
+    "hint": "Send that supplier an order of its own.",
+    "owner_area": "rail",
+    "since": "2026-12-26",
+    "raised_by": [
+      "POST /api/chits/:chit_id/amend",
+      "POST /api/chits/:chit_id/proposals",
+      "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
+      "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
+      "POST /api/ctp/deliver"
+    ]
   },
   {
    "code": "PROPOSAL_NOT_SETUP",
