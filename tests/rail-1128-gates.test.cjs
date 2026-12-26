@@ -199,11 +199,16 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
   agreedWorld([RICE, DAL], allGone, undefined, 900);
   WORLD.invoice.business_json = { bill_no: 'INV-8', order: { from: 'another order' } };
   t('e5 every line removed and nothing billed: not in the match', (await matchNow()) === undefined);
+  agreedWorld([RICE, DAL], allGone, undefined, 900);
+  WORLD.invoice.summary_json = { stamps: { engine: 1 }, money: { total: 850 }, total_value: 900 };
+  now = await matchNow();
+  t('e7 every line removed, the bill\'s copies disagree: it stays in the match and says so', !!now && now.verdict === 'differs' && now.invoiced_total === null && /different totals/.test(now.invoiced_from), seen(now));
 
   const packet = (id, name, quantity) => sentLine(id, name, quantity, 50, 'piece');
   FLAGS = { tol_count_units: 1 };
   agreedWorld([packet('L1', 'Soap', 8), packet('L2', 'Brush', 1)], { L1: live(8, 8, 50, { unit: 'piece' }), L2: Object.assign({}, gone, { ordered: 1, unit: 'piece' }) }, [billLine('Soap', 8, 'piece'), billLine('Brush', 1, 'piece')]);
-  stop = await heldNow();
+  stop = await heldNow(); now = await matchNow();
+  t('e6 the page keeps the Brush line: ordered 0, billed 1', now.lines.length === 2 && now.lines[1].ordered === 0 && now.lines[1].billed === 1, seen(now));
   t('e6 a trade that absorbs 1 piece: a removed Brush billed 1 is still HELD', !!stop && /Brush: billed 1 piece, received 0/.test(stop.lines[0]), JSON.stringify(stop && stop.lines));
   FLAGS = {};
 
@@ -260,6 +265,9 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
   t('f  the order says tax inside, the bill says before tax: the ORDER decides, 80 more: HELD', !!(await heldNow()));
   taxedWorld(100, 8, false, 880);
   t('g  a bill with a total only: compared by its total, HELD as before', !!(await heldNow()));
+  taxedWorld(100, 8, false, 880, 0, false);
+  now = await matchNow(); stop = await heldNow();
+  t('g2 a bill that says 0 before tax (a missing figure): compared by its total, HELD, 80', !!stop && stop.money.gap === 80 && !('invoiced_before_tax' in now), JSON.stringify(stop && stop.money));
   taxedWorld(100, 8, false, 800, 800, false);
   t('h  a supplier not registered for tax: 800 and no tax: not held', (await heldNow()) === null);
   taxedWorld(98, 8, false, 880, 800, false);
