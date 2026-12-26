@@ -209,6 +209,13 @@ const boom = async () => { throw new Error('read failed'); };
     for (const key of Object.keys(out.summary)) assert.ok(key in RISK_SUMMARY.properties, 'summary key ' + key);
     assert.ok(typeof prune === 'function');
   });
+  await ok('the overview\'s may_read_risk reaches the page: the output allow-list of GET /overview keeps it', () => {
+    const { prune } = require(path.join(__dirname, '..', 'lib', 'output-allowlist'));
+    const { schema } = require(path.join(__dirname, '..', 'docs', 'contracts', 'api-output-shapes.json')).routes['GET /api/books/overview'];
+    assert.strictEqual(schema.additionalProperties, false, 'the list is closed, so an unnamed key would be dropped');
+    const out = prune(schema, { may_read_risk: true });
+    assert.deepStrictEqual([out.dropped.join(), out.value.may_read_risk], ['', true]);
+  });
   await ok('GUARD: the risk files gather only: no money or day arithmetic, no database call of their own', () => {
     const banned = [/\.query\(/, /sumMinor|addMinor|\.reduce\(|\bMath\./, /getTime\(|86400|\bnew Date\(/, /_(minor|late)\b\s*[+\-*/]=?[^/*]/, /[+\-*/]\s*\w+(\.\w+)*_minor\b/];
     for (const file of ['../lib/risk-view.js', '../lib/books-risk-route.js']) {
