@@ -40,6 +40,7 @@ const ENTRIES = answering(/FROM journal_entry/, [
   { source_ref: 'manual:bank:abc:1' }, { source_ref: 'pay:9', pay_ref: 'bank:abc:2' }, { source_ref: 'manual:bank:abc:1' },
   { source_ref: 'chit:5', chit_ref: 'bank:abc:3' }, { source_ref: 'manual:bank:abc:9' }
 ]);
+const linesOf = (n) => Array.from({ length: n }, (_, at) => 'bank:n:' + at);
 const ASKED = { refs: ['bank:abc:1', 'bank:abc:2', 'bank:abc:3', 'bank:abc:4'] };
 /* every scene is `after: true`: these routes are new, nothing was frozen for them */
 const WORLDS = [
@@ -54,6 +55,9 @@ const EXTRAS = [
   scene(DOOR, 'test-server-real-shop', 404, { sqlRows: REAL_SHOP }),
   scene(DOOR, 'live-posture-test-shop', 404, { sqlRows: TEST_SHOP, live: true }),
   scene(COUNT, 'counted', 200, { sqlRows: firstOf(TEST_SHOP, ENTRIES) }, ASKED),
+  scene(COUNT, 'test-server-real-shop', 404, { sqlRows: REAL_SHOP }, ASKED),
+  scene(COUNT, 'as-many-as-allowed', 200, { sqlRows: firstOf(TEST_SHOP, ENTRIES) }, { refs: linesOf(5000) }),
+  scene(COUNT, 'one-more-than-allowed', 422, { sqlRows: TEST_SHOP }, { refs: linesOf(5001) }),
   scene(COUNT, 'live-posture-test-shop', 404, { sqlRows: TEST_SHOP, live: true }, ASKED),
   scene(COUNT, 'live-posture-empty-body', 404, { sqlRows: TEST_SHOP, live: true }, {}),
   scene(COUNT, 'no-refs', 422, { sqlRows: TEST_SHOP }, {}),
@@ -73,12 +77,26 @@ const EXTRAS = [
   const recording = {};
   const scenarios = lab.scenariosOf(lab.routesOf(router, MOUNT), WORLDS, EXTRAS).map((one) => Object.assign({ after: true }, one));
   const tested = await lab.checkRoutes(server.address().port, scenarios, recording, contract.allowedStatuses(), () => ({}));
+  /* the budget: with one a minute the next count of the same business is refused (the sweep has spent more than one) */
+  process.env.TEST_TROUBLE_PER_MIN = '1';
+  const often = lab.scenariosOf(lab.routesOf(router, MOUNT), [], [scene(COUNT, 'too-often', 429, { sqlRows: TEST_SHOP }, ASKED)]).filter((one) => one.id === 'too-often');
+  const again = await lab.checkRoutes(server.address().port, often.map((one) => Object.assign({ after: true }, one)), recording, contract.allowedStatuses(), () => ({}));
+  Object.keys(again).forEach((route) => again[route].forEach((status) => (tested[route] = tested[route] || new Set()).add(status)));
+  delete process.env.TEST_TROUBLE_PER_MIN;
   server.close();
 
   const counted = recording[COUNT + '|counted'];
   check('three of the four asked are in the books, one of them twice; a line not asked is not counted', sameValue(counted.body, { books: 3, twice: 1 }), counted.body);
   check('the live posture reads nothing from the database', recording[DOOR + '|live-posture-test-shop'].statements === 0 && recording[COUNT + '|live-posture-test-shop'].statements === 0);
 
+  [DOOR, COUNT].forEach((route) => {
+    const notTestShop = recording[route + '|test-server-real-shop'];
+    const notTestServer = recording[route + '|live-posture-test-shop'];
+    /* the request's own trace id differs between two requests; everything a caller can read besides it is compared */
+    const said = (one) => [one.status, one.type, Object.keys(one.body || {}), Object.entries(one.body || {}).filter(([key]) => !/trace|request|instance/i.test(key))];
+    check(route + ': "not a test shop" and "not a test server" are the very same 404 (status, code, words, keys)', sameValue(said(notTestShop), said(notTestServer)), [notTestShop.body, notTestServer.body]);
+    check(route + ': for a real shop one statement is run, its own test mark; no entry is read or counted', notTestShop.statements === 1, notTestShop.statements);
+  });
   const allowHeld = ALLOW.checkAllowList(recording, contract.OPERATIONS, check);
   const coverage = lab.coverageOf(tested);
   const onDisk = JSON.parse(fs.readFileSync(TESTED_FILE, 'utf8'));

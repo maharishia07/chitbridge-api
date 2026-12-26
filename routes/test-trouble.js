@@ -2,7 +2,7 @@
  * routes/test-trouble.js — the server's lock on the trouble maker (web app/trouble-maker.js): the page loads it only when this answers 200.
  * OWNER     cb-security
  * RISK      security
- * OWNS      POST /api/test/trouble/count { refs } → { books, twice } (read from the books; changes nothing) · GET /api/test/trouble → { ok: true } when lib/fault-switch postureIsTest() AND the signed-in shop is marked is_test (b246); else 404, the words of a door that is not there
+ * OWNS      POST /api/test/trouble/count { refs, at most 5000 } → { books, twice } (read from the books; changes nothing; 30 a minute a business) · GET /api/test/trouble → { ok: true } when lib/fault-switch postureIsTest() AND the signed-in shop is marked is_test (b246); else 404, the words of a door that is not there
  * CALLED BY server.js (app.use('/api/test')) · web app/trouble-door.js
  * FLOW      auth → live posture: 404 before any read → the shop's is_test → 200 | 404. It changes nothing and reads nothing else.
  * CARD      28-platform-and-operations/api-standard
@@ -13,10 +13,13 @@ const auth = require('../middleware/auth');
 const { query, withEntity } = require('../db');
 const { bankRefIn } = require('../lib/bank-source-ref');
 const { problem } = require('../lib/problem');
+const { namedLimiter } = require('../lib/rate-limit');
 const { postureIsTest } = require('../lib/fault-switch');
 const { TEST_TROUBLE: contract } = require('../lib/test-trouble-contract');
 
 const router = express.Router();
+const MAX_REFS = 5000; /* one count takes at most as many lines as the books give marks for in one ask (lib/bank-rec-log MAX_LOG) */
+const countLimiter = namedLimiter({ name: 'test-trouble-count', perMin: 30, env: 'TEST_TROUBLE_PER_MIN', by: 'business', message: 'Count again in a minute.' });
 const notThere = (req, res) => problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found.', legacy: { error: 'Not found' } });
 
 /** true only on a test server, for a shop marked for tests; the live posture reads nothing */
@@ -59,9 +62,11 @@ function countRefs(rows, refs) {
 
 async function troubleCount(req, res, next) {
   try {
+    const refs = req.body && req.body.refs;
+    if (Array.isArray(refs) && refs.length > MAX_REFS) return problem(req, res, { status: 422, code: 'INVALID_INPUT', detail: 'At most ' + MAX_REFS + ' bank lines can be counted at once. Count a smaller run.' });
     const entity = auth.entityOf(req);
     const found = await withEntity(entity, (db) => db.query(FROM_BANK, [entity]));
-    return res.json(countRefs(found.rows, req.body && req.body.refs));
+    return res.json(countRefs(found.rows, refs));
   } catch (failure) {
     return next(failure);
   }
@@ -70,7 +75,7 @@ async function troubleCount(req, res, next) {
 // @does Nothing in -> only on a test server, for a shop marked for tests -> ok true, else 404.
 router.get('/trouble', auth, lock, ...contract.checked('GET /trouble'), troubleDoor);
 // @does A list of bank line refs in -> the same lock -> how many of them are in the books and how many twice.
-router.post('/trouble/count', auth, lock, ...contract.checked('POST /trouble/count'), troubleCount);
+router.post('/trouble/count', auth, lock, ...contract.checked('POST /trouble/count'), countLimiter, troubleCount);
 
 router.openapi = { paths: contract.pathsOf(), schemas: {} };
 module.exports = router;
