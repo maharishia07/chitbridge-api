@@ -13991,7 +13991,7 @@
    "owner_area": "crm",
    "since": "2026-12-26",
    "raised_by": [
-    "POST /api/crm/calls/:party_id/outcome"
+    "POST /api/crm/parties/:id/outcome"
    ]
   },
   {
