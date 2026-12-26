@@ -2911,6 +2911,11 @@
     {
      "kind": "customers_late",
      "count": 1,
+     "amount_minor": 118000,
+     "currency": "INR",
+     "group": "late",
+     "by": "2026-09-15",
+     "days": -51,
      "words": "Ravi is 51 days late with ₹1,180.00 of the ₹1,180.00 owed. Ask for it.",
      "action": {
       "label": "Receivables",
@@ -2943,6 +2948,11 @@
     }
    ],
    "optional": [
+    "[].amount_minor",
+    "[].by",
+    "[].currency",
+    "[].days",
+    "[].group",
     "[].items[].auto",
     "[].items[].balance_minor",
     "[].items[].chit_id",

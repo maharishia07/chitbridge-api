@@ -1,3 +1,4 @@
+// @guard
 /**
  * dues-list-read.test.cjs — the customers-who-owe page: late amount and band per customer, the four tiles, the next step. Pure; hand figures.
  * Run: node tests/dues-list-read.test.cjs
