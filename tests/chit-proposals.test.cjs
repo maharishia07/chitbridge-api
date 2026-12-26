@@ -84,8 +84,13 @@ function rowsFor(sql, p) {
   }
   /* R3-02: an acceptance that waits for the proposer's confirmation is marked on the decider's own row */
   if (/^UPDATE chit_proposal SET decided_at = now\(\), decided_by = \$3 WHERE entity_id = \$1 AND proposal_id = \$2 AND status = 'proposed'/.test(s)) {
-    w.props.filter((r) => r.entity_id === p[0] && r.proposal_id === p[1] && r.status === 'proposed').forEach((r) => Object.assign(r, { decided_at: new Date().toISOString(), decided_by: p[2] }));
-    return [];
+    const open = w.props.filter((r) => r.entity_id === p[0] && r.proposal_id === p[1] && r.status === 'proposed' && !(/AND decided_at IS NULL$/.test(s) && r.decided_at));
+    open.forEach((r) => Object.assign(r, { decided_at: new Date().toISOString(), decided_by: p[2] }));
+    return clone(open); /* ORD-107: the write says how many rows it took */
+  }
+  /* RAIL-269: a decision claims the round first; whoever takes no row is refused */
+  if (/^UPDATE chit_proposal SET decided_at = now\(\) WHERE entity_id = \$1 AND proposal_id = \$2 AND status = 'proposed'/.test(s)) {
+    return clone(w.props.filter((r) => r.entity_id === p[0] && r.proposal_id === p[1] && r.status === 'proposed' && !(/AND decided_at IS NULL$/.test(s) && r.decided_at)));
   }
   /* the acceptance taken back or released: the round is open again on the decider's row */
   if (/^UPDATE chit_proposal SET decided_at = NULL, decided_by = NULL WHERE entity_id = \$1 AND proposal_id = \$2 AND status = 'proposed'/.test(s)) {
