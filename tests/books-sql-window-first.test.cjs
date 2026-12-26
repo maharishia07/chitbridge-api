@@ -37,7 +37,7 @@ const db = { query: async (text) => { texts[text.slice(0, 60)] = text; return { 
   Object.keys(texts).forEach((k) => delete texts[k]);
   await S.entryLines(db, E, '2026-10-01', '2026-12-31', null, null);
   const whole = Object.values(texts)[0] || '';
-  ok('entryLines (whole window): its lines by one array read, the entry joined by its key', /l\.entry_id = ANY\(ARRAY\(SELECT entry_id FROM win\)\)/.test(whole) && /ln l JOIN journal_entry h ON h\.entry_id = l\.entry_id/.test(whole));
+  ok('entryLines (whole window): its lines by one array read, joined to the entries of the window', /l\.entry_id = ANY\(ARRAY\(SELECT entry_id FROM win\)\)/.test(whole) && /ln l JOIN win h ON h\.entry_id = l\.entry_id/.test(whole));
   ok('entryLines (whole window): no date test on the joined entry (it would restart the plan at the entry date index)', !/AND h\.posting_date >= \$2::date/.test(whole.slice(whole.indexOf('FROM ln l'))));
   Object.keys(texts).forEach((k) => delete texts[k]);
   await S.entryLines(db, E, '2026-10-01', '2026-12-31', null, null, { limit: 10 });
