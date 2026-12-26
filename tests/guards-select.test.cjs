@@ -23,6 +23,13 @@ check('a module missing from the map runs the full list', pick({ listed, changed
 check('a file outside the source folders runs the full list', pick({ listed, changed: ['public/x.js'], trace }).files === listed);
 check('no changed file found runs the full list', pick({ listed, changed: [], trace }).files === listed);
 check('a mix with one core file is full', pick({ listed, changed: ['routes/x.js', 'lib/ledger.js'], trace }).files === listed);
+// QA-249 (26 Dec 2026): data that lives under docs/ is not prose; #2186 changed the register's words and the recorded books answers were not run
+const isFull = (changed) => pick({ listed, changed, trace }).files === listed;
+check('the error register runs the full list, as json and as its table', isFull(['docs/error-codes.json']) && isFull(['docs/ERROR-CODES.md']));
+check('a recorded contract runs the full list', isFull(['docs/contracts/api-legacy.json']) && isFull(['docs/contracts/web-api.json']));
+check('recorded answers under tests/fixtures run the full list', isFull(['tests/fixtures/books-routes-golden.json']));
+check('the register beside a mapped route is full, whichever comes first', isFull(['routes/x.js', 'docs/error-codes.json']) && isFull(['docs/error-codes.json', 'routes/x.js']));
+check('other pages under docs stay prose', !isFull(['docs/API-CHANGELOG.md', 'docs/error-codes-history.md', 'docs/SEAMS.md']));
 // 1 Dec 2026 (platform): scan and ratchet guards run on EVERY PR. Real list, real tests/, prose-only change (the narrowest selection there is).
 const prose = pick({ listed: GUARDS, changed: ['README.md'], trace }).files;
 const shared = sharedGuards(GUARDS);
