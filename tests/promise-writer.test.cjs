@@ -21,6 +21,10 @@ const handle = {
 };
 const body = { party_id: 'p1', what: 'Check the payment', due_at: '2027-01-04', source: 'interaction' };
 
+/* a merge must not bring back the old reading (every open follow-up counted as a promise): the cash view and the practice list read promises through the ONE reader only */
+const source = (name) => require('fs').readFileSync(path.join(__dirname, '..', 'lib', name), 'utf8');
+ok('the cash view and the practice list read no follow-up themselves', ['books-cashflow.js', 'books-practice.js'].every((name) => source(name).includes("require('./books-cashflow-promises')") && !/FROM party_followup/.test(source(name))));
+
 (async () => {
   await F.create(handle, 'shop', body, null, { minor: 30000, currency: 'INR', day: '2027-01-01' });
   const closed = said.findIndex((item) => /^UPDATE party_followup SET done_at/.test(item.sql)), written = said.findIndex((item) => /^INSERT INTO party_followup/.test(item.sql));
