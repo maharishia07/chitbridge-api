@@ -4670,9 +4670,9 @@ router.post('/:chit_id/raida', auth, requireRegister('Failed to record it'), ...
     const out = await withEntity(entity_id, async (db) => {
       const mine = await db.query(`SELECT 1 FROM chit_header WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id]);
       if (!mine.rows.length) {
-        const e = new Error('Chit not found or you do not have access');
-        e.status = 404;
-        throw e;
+        const missing = new Error('Chit not found or you do not have access');
+        missing.status = 404;
+        throw missing;
       }
       /**
        * ⚠️⚠️ THE WHOLE ENTRY, NOT FOUR FIELDS. This forwarded kind · body · line_id · visibility and nothing
@@ -4787,10 +4787,10 @@ router.get('/:chit_id/use', auth, ...checked('GET /:chit_id/use'), async (req, r
 // @does A chit id and a use choice in -> we record what a received bill's goods are for on your copy, refused once accepted -> the saved use and what each line will post as.
 router.put('/:chit_id/use', auth, ...checked('PUT /:chit_id/use'), async (req, res) => {
   try {
-    const r = await require('../lib/bill-use').set(entityId(req), req.params.chit_id, req.body || {}, { name: req.identity && req.identity.display_name });
-    if (!r.ok) return problem(req, res, { status: r.status || 400, ...said({ error: 'Not saved', message: r.message }, codeOfStatus(r.status || 400)) });
+    const saved = await require('../lib/bill-use').set(entityId(req), req.params.chit_id, req.body || {}, { name: req.identity && req.identity.display_name });
+    if (!saved.ok) return problem(req, res, { status: saved.status || 400, ...said({ error: 'Not saved', message: saved.message }, codeOfStatus(saved.status || 400)) });
     /* S34: lib/bill-use set() answers ok · use · effective, and party when a supplier was named */
-    res.json({ ok: r.ok, use: r.use, effective: r.effective, party: r.party });
+    res.json({ ok: saved.ok, use: saved.use, effective: saved.effective, party: saved.party });
   } catch (err) {
     problem(req, res, failed(err, req, 'Failed'));
   }
@@ -4825,13 +4825,13 @@ router.post('/:chit_id/deliver-lines', auth, ...checked('POST /:chit_id/deliver-
        folder's level — never replicated into, or announced to, the other shop */
     const _bill = !!(_mineCopy && billPrivacy.isBill(_mineCopy, entity_id));
     /* { billed: <bill no> }: the counter says it billed this order, and the server works out what that adds to "delivered" */
-    const rows = billed ? await require('../lib/order-billing').owedRows(entity_id, chit_id, billed) : req.body.rows || req.body;
+    const rows = await require('../lib/order-billing').rowsToRecord(entity_id, chit_id, req.body, billed);
     const out = await deliverline.record(entity_id, chit_id, rows, {
       actor_id: req.identity.identity_id,
       actor_name: req.identity.display_name,
       private: _bill
     });
-    if (!out.delivered.length) return res.json({ ok: true, delivered: [] }); /* billed, and nothing more had to leave */
+    if (!out.delivered.length) return res.json(Object.assign({ ok: true, delivered: [] }, out.warnings && { warnings: out.warnings }, out.replayed && { replayed: true })); /* billed, and nothing more had to leave; a warning says why none ever will (ORD-109) */
     /* H6 — a replay of rows already recorded is answered with the first result and does not announce, advance or accept again */
     if (out.delivered.length && out.delivered.every((row) => row.replayed)) return res.json({ ok: out.ok, delivered: out.delivered, replayed: true });
     await deliverAnnounce(req, entity_id, chit_id, out, _mineCopy, _bill);
@@ -6426,10 +6426,10 @@ router.put(
     // B3: the resolution message posts in the ENTITY name (the acting actor stays as provenance in the timeline).
     let entityName = display_name;
     if (req.identity.parent_entity_id) {
-      const _e = await boundRead(query, entity_id, 'SELECT display_name FROM identities WHERE identity_id = $1', [entity_id]).catch(
+      const asEntity = await boundRead(query, entity_id, 'SELECT display_name FROM identities WHERE identity_id = $1', [entity_id]).catch(
         cbLog.orElse('chits PUT /:chit_id/disputes/:dispute_id/resolve: the read failed — answered with none', { rows: [] })
       );
-      if (_e.rows[0] && _e.rows[0].display_name) entityName = _e.rows[0].display_name;
+      if (asEntity.rows[0] && asEntity.rows[0].display_name) entityName = asEntity.rows[0].display_name;
     }
 
     try {
