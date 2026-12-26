@@ -24,9 +24,12 @@ const van = (price, rate, name) => ({ particulars: name || 'Van', quantity: 1, p
 async function shopOf(shopRow, setting) {
   const R = await rig(shopRow);
   if (!R) return null;
-  const { X } = R, K = require('../lib/books-hooks');
+  const { X } = R, K = require('../lib/books-hooks'), taxCopy = require('../lib/tax-copy');
   let said = 'regular';
   require('../lib/country-setup').registrationOfShop = async () => said;
+  const copies = new Map(); /* a real bill always has its chit copy: the note's side reads the bill from it (ACC-628) */
+  taxCopy.copyOn = async (handle, id) => (copies.has(String(id)) ? { chit_id: String(id) } : null);
+  taxCopy.entryFor = async (header) => ({ invoice: copies.get(header.chit_id) });
   const roleOf = (code) => (X.T.accounts.find((account) => account.entity_id === SHOP && account.code === code) || {}).role;
   const moved = (from) => {
     const sums = {};
@@ -44,7 +47,11 @@ async function shopOf(shopRow, setting) {
     }
     return moved(from);
   };
-  const invoice = (lines, seller, buyer, currency, id) => require('../lib/tax-lines').invoiceFor({ lines, seller, buyer, currency, chit_id: id }).invoice;
+  const invoice = (lines, seller, buyer, currency, id) => {
+    const made = require('../lib/tax-lines').invoiceFor({ lines, seller, buyer, currency, chit_id: id }).invoice;
+    copies.set(id, made);
+    return made;
+  };
   const verdict = (id, made, uses, currency) =>
     K.classify({ chit: { chit_id: id, created_at: '2026-10-02T05:00:00Z', purpose: 'invoice', business_json: {}, currency_code: currency }, entry: { sells: false, seller: { entity_id: SUPP }, invoice: made },
       setting, status: 'accepted', uses, assets: true });
