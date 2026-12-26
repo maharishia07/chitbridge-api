@@ -16,7 +16,19 @@ const INVARIANTS = ['every-test-is-enrolled', 'filesize-ratchet', 'readability-g
 /** a change to any of these can break anything: the whole list runs (books*, the ledger, the server, middleware, the db layer, the guards themselves, the dependency and engine pins) */
 const CORE = /^(lib\/books[^/]*\.js|lib\/ledger[^/]*\.js|server\.js|middleware\/|db\/|migrations\/|governance\/|scripts\/guards|tests\/(helpers|lib|fixtures?)\/|package(-lock)?\.json|engines\.lock\.json|\.github\/|data\/)/;
 
-/** a change that no test can see: prose only */
+/**
+ * QA-249: files under docs/ that are DATA, not prose: the error register every refusal takes its words from, and the recorded contracts. The trace map follows code, so it cannot
+ * name the tests behind them: #2186 changed one hint in the register, ran 348 of 1956 guards green, and three recorded books answers went red on develop. A change here runs the full list.
+ */
+const DOCS_DATA = /^docs\/(error-codes\.json$|ERROR-CODES\.md$|contracts\/)/;
+
+/** what kind of file makes the whole list run ('core file' · 'recorded words or contracts'), or null */
+function fullListFor(file) {
+  if (CORE.test(file)) return 'core file';
+  return DOCS_DATA.test(file) ? 'recorded words or contracts' : null;
+}
+
+/** a change that no test can see: prose only (fullListFor is asked first) */
 const PROSE = /^(docs\/|[^/]+\.md$)/;
 
 /**
@@ -52,7 +64,8 @@ function pick({ listed, changed, trace, shared }) {
   if (!changed.length) return { files: listed, why: 'no changed file found: full list' };
   const wanted = new Set(INVARIANTS.concat(shared || sharedGuards(listed)));
   for (const file of changed) {
-    if (CORE.test(file)) return { files: listed, why: 'core file changed (' + file + '): full list' };
+    const everything = fullListFor(file);
+    if (everything) return { files: listed, why: everything + ' changed (' + file + '): full list' };
     if (PROSE.test(file)) continue;
     if (/^tests\/[^/]+\.test\.(js|cjs)$/.test(file)) { wanted.add(file.replace(/^tests\//, '')); continue; }
     if (!sourceDirs.test(file)) return { files: listed, why: 'unmapped file changed (' + file + '): full list' };
