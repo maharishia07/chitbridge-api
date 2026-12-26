@@ -38,8 +38,7 @@ async function copies(pg, entity, count) {
   );
   await pg.query(
     `INSERT INTO journal_line SELECT (jsonb_populate_record(NULL::journal_line, to_jsonb(l) || jsonb_build_object('entry_id', b.id, 'party_id', CASE WHEN b.n % 5 = 0 THEN $1::uuid ELSE NULL END,
-          'account_id', CASE WHEN b.n > $2::int - 3 AND l.dr_minor > 0 THEN $3::uuid ELSE l.account_id END)
-        || CASE WHEN to_jsonb(l) ? 'line_id' THEN jsonb_build_object('line_id', gen_random_uuid()) ELSE '{}'::jsonb END)).*
+          'account_id', CASE WHEN b.n > $2::int - 3 AND l.dr_minor > 0 THEN $3::uuid ELSE l.account_id END, 'line_id', nextval('public.journal_line_line_id_seq')))).*
        FROM journal_line l JOIN (SELECT entry_id FROM journal_entry WHERE entity_id = $1 ORDER BY created_at LIMIT 1) one ON one.entry_id = l.entry_id CROSS JOIN bulk_ids b WHERE l.entity_id = $1`,
     [entity, count, bank]
   );
