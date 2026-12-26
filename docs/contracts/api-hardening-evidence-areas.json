@@ -3164,6 +3164,12 @@
   },
   "GET /api/books/risk": {
    "output_allowlist": true
+  },
+  "GET /api/test/trouble": {
+   "output_allowlist": true
+  },
+  "POST /api/test/trouble/count": {
+   "output_allowlist": true
   }
  },
  "junk_fuzz": {

@@ -4788,5 +4788,16 @@
   401,
   403,
   500
+ ],
+ "GET /api/test/trouble": [
+  401,
+  404,
+  500
+ ],
+ "POST /api/test/trouble/count": [
+  401,
+  404,
+  422,
+  500
  ]
 }
