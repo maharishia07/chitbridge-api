@@ -4173,8 +4173,8 @@
     },
     "POST /api/governance/compliance/restore": {
       "file": "governance.js",
-      "trips": 0,
-      "wire": 0,
+      "trips": 2,
+      "wire": 5,
       "fired": true,
       "status": 409,
       "extra": true
