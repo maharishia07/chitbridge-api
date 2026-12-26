@@ -15,7 +15,7 @@ const { DB, j, ok, pause, kase, expect, order, freshShop, finish } = H;
 const RUN = 'o107' + (Date.now() % 1e9).toString(36).padStart(6, '0');
 const RICE = { name: 'Rice ' + RUN, unit: 'kg', price: 100 };
 
-let pg, buyer, seller, seatName, serial = 0;
+let pg, buyer, seller, seatToken, serial = 0;
 
 const idOf = (r) => r.b.chit_id || (r.b.chit && r.b.chit.chit_id);
 const values = async (chit) => (await pg.query('SELECT total_value::numeric AS v FROM chit_detail WHERE chit_id = $1', [chit])).rows.map((r) => Number(r.v));
@@ -207,8 +207,7 @@ const lines = async (chit, action) => (await pg.query('SELECT count(*)::int AS n
     const tag = 'seat1';
     const person = ok(await j('/api/actors', { method: 'POST', token: buyer.token, body: { display_name: 'Seat', actor_key: tag, email: RUN + tag + '@test.chitbridge', access_level: 'editor', whole_entity: true, can_see_costs: false } }), 'add the seat').b;
     ok(await j('/api/actors/' + person.actor.identity_id, { method: 'PATCH', token: buyer.token, body: { access_level: 'editor', can_see_costs: false } }), 'the owner takes the cost right away');
-    seatName = person.actor.login_format;
-    const seat = ok(await j('/api/actors/login', { method: 'POST', body: { username: seatName, otp: H.ENTITY_OTP } }), 'first sign-in').b.token;
+    const seat = seatToken = ok(await j('/api/actors/login', { method: 'POST', body: { username: person.actor.login_format, otp: H.ENTITY_OTP } }), 'first sign-in').b.token;
     const q = await quoted();
     const read = await j('/api/chits/' + q.chit + '/proposals', { token: seat });
     expect(read.status === 200 && !/"(price|total|net|gross)":\s*\d/.test(JSON.stringify(read.b)) && !/(^|\D)(90|720)(\D|$)/.test(JSON.stringify(read.b.proposals.map((round) => [round.money, round.edits]))), 'the seat read ' + JSON.stringify(read.b).slice(0, 300));
@@ -221,7 +220,7 @@ const lines = async (chit, action) => (await pg.query('SELECT count(*)::int AS n
     expect(agreed.status === 200, 'agreeing a quantity: ' + said(agreed));
   });
   /* the next cases ask the same seat of S1's pair of shops at the other doors */
-  const seatIn = async () => ok(await j('/api/actors/login', { method: 'POST', body: { username: seatName, otp: H.ENTITY_OTP } }), 'the seat signs in').b.token;
+  const seatIn = async () => seatToken; /* S1 signed the seat in: its first code is used once */
   const kept = async (chit) => (await rounds(chit)).length;
   const ruled = (r) => expect(r.status === 403 && r.b.code === 'COST_BLIND', 'wanted 403 COST_BLIND, got ' + said(r));
   await kase('S2', 'the cost rule holds for a price asked in words, on a new round and on a counter', async () => {

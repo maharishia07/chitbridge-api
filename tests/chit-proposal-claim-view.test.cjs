@@ -137,7 +137,7 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
     require('../lib/invoice-issued').isIssued = async () => true;
     require('../lib/rail-status').refuseClosed = async () => undefined;
     const sale = { sender_entity_id: ONE, purpose: 'order', business_json: {}, summary_json: {}, all_recipients: [{ entity_id: ONE, role: 'sender' }, { entity_id: ME, role: 'receiver' }] };
-    const round = { proposal_id: PID, chit_id: CHIT, entity_id: ME, round: 2, kind: 'change', status: 'proposed', from_entity_id: ME, edits: [{ line_index: 0, line: { price: 90 } }], invoice: { total: 90 }, summary: { total_value: 90, money: { total: 90 } } };
+    const round = { proposal_id: PID, chit_id: CHIT, entity_id: ME, round: 2, kind: 'change', status: 'proposed', from_entity_id: ME, edits: [{ line_index: 0, line: { particulars: 'Rice', quantity: 8, unit: 'kg', price: 90 }, reason_code: 'other', reason: 'agreed' }], invoice: { total: 90 }, summary: { total_value: 90, money: { total: 90 } } };
     db.query = async (sql, params) => {
       if (/FROM chit_header WHERE chit_id = \$1 AND entity_id = \$2/.test(sql)) return { rows: [sale], rowCount: 1 };
       if (/FROM chit_detail WHERE chit_id = \$1 AND entity_id = \$2/.test(sql)) return { rows: [{ line_items: [] }], rowCount: 1 };
