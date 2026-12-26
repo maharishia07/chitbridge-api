@@ -123,8 +123,9 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
   });
   await check('the cost rule reads a round with no edit: another currency or a moved total is refused, the same money passes', async () => {
     const rule = require('../lib/cost-write');
-    const held = { query: async (sql) => (/FROM chit_detail/.test(sql) ? { rows: [{ total_value: '800.00', currency_code: 'INR' }], rowCount: 1 } : { rows: [], rowCount: 0 }) };
-    const judge = (round) => rule.refuseRoundPrices(held, ME, CHIT, [], round);
+    let stored = null; /* the round's own summary row */
+    const held = { query: async (sql) => (/FROM chit_detail/.test(sql) ? { rows: [{ total_value: '800.00', currency_code: 'INR' }], rowCount: 1 } : /FROM chit_proposal/.test(sql) ? { rows: [{ summary: stored }], rowCount: 1 } : { rows: [], rowCount: 0 }) };
+    const judge = (round) => { stored = round && { total_value: round.money.total, money: round.money }; return rule.refuseRoundPrices(held, ME, CHIT, [], round); };
     await assert.rejects(judge({ currency_code: 'USD', money: { total: 800 } }), (e) => e.status === 403 && e.body.code === 'COST_BLIND');
     await assert.rejects(judge({ currency_code: 'INR', money: { total: 700 } }), (e) => e.status === 403);
     await judge({ currency_code: 'INR', money: { total: 800 } });
@@ -154,9 +155,10 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
     const real = { readCopy: proposals.readCopy, priceLines: proposals.priceLines, priceMoney: proposals.priceMoney, partiesOf: proposals.partiesOf };
     Object.assign(proposals, { readCopy: async () => ({ header: {} }), priceLines: () => ({ edits: [], lines: [] }), priceMoney: async () => ({ block: { total: 600 } }), partiesOf: () => ({}) });
     require('../lib/invoice-issued').isIssued = async () => false;
-    const held = { query: async (sql) => (/FROM chit_detail/.test(sql) ? { rows: [{ total_value: '800.00', currency_code: 'INR', line_items: [] }], rowCount: 1 } : { rows: [], rowCount: 0 }) };
+    let stored = null;
+    const held = { query: async (sql) => (/FROM chit_detail/.test(sql) ? { rows: [{ total_value: '800.00', currency_code: 'INR', line_items: [] }], rowCount: 1 } : /FROM chit_proposal/.test(sql) ? { rows: [{ summary: stored }], rowCount: 1 } : { rows: [], rowCount: 0 }) };
     const edits = [{ line_index: 0, line: { quantity: 6, price: null } }];
-    const judge = (total) => rule.refuseRoundPrices(held, ME, CHIT, edits, { currency_code: 'INR', money: { total } });
+    const judge = (total) => { stored = { total_value: total, money: { total } }; return rule.refuseRoundPrices(held, ME, CHIT, edits, { currency_code: 'INR', money: { total } }); };
     await judge(600);
     await assert.rejects(judge(5), (e) => e.status === 403);
     Object.assign(proposals, real);
@@ -187,6 +189,16 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
     assert.deepStrictEqual(seen.params.slice(4), [CHIT, ONE, false]);
     await assert.rejects(proposals.receive(ME, { identity_id: TWO }, CHIT, { proposal_id: PID, version: 'request', round: 4 }), (e) => e.code === 'PROPOSAL_NOT_YOURS');
     db.query = answers;
+  });
+  await check('a round whose stored total differs from the total it shows is not agreed by the rule', async () => {
+    const rule = require('../lib/cost-write');
+    const held = { query: async (sql) => (/FROM chit_detail/.test(sql) ? { rows: [{ total_value: '800.00', currency_code: 'INR' }], rowCount: 1 } : /FROM chit_proposal/.test(sql) ? { rows: [{ summary: { total_value: 5, money: { total: 800 } } }], rowCount: 1 } : { rows: [], rowCount: 0 }) };
+    await assert.rejects(rule.refuseRoundPrices(held, ME, CHIT, [], { proposal_id: PID, currency_code: 'INR', money: { total: 800 } }), (e) => e.status === 403);
+  });
+  await check('a price beside an empty line is still a price sent', async () => {
+    const rule = require('../lib/cost-write');
+    const none = { query: async () => ({ rows: [], rowCount: 0 }) };
+    await assert.rejects(rule.refuseRoundPrices(none, ME, CHIT, [{ line_index: 0, line: {}, price: 90 }]), (e) => e.status === 403);
   });
   console.log('\n   ' + passed + ' checks passed, ' + failed + ' failed');
   process.exitCode = failed ? 1 : 0;

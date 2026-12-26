@@ -59,7 +59,7 @@ const ALLOWED = [
   { file: 'lib/mint.js', has: 'x.summary_json && x.summary_json.total_value', why: 'writer: mint copies the sender summary into the receiver detail row' },
   { file: 'routes/catalogue.js', has: 'summary_json.total_value', why: 'writer: the order edge stores the figure it just built (CAT-243 / ORD-70 own the order writers)' },
   { file: 'routes/chits.js', has: 'summary.total_value', why: 'writer: the send builds summary.total_value from the engine money block (routes/chits.js summary step, ACC-206 A)' },
-  { file: 'lib/cost-write.js', has: 'round.money.total', why: 'ORD-107, a refusal gate: compares an open round\'s own total with the stored one so a seat that may not see cost cannot agree a change of money; nothing is shown, summed or stored' }
+  { file: 'lib/cost-write.js', has: 'summary.money.total', why: 'ORD-107, a refusal gate: compares an open round\'s own total with the stored one so a seat that may not see cost cannot agree a change of money; nothing is shown, summed or stored' }
 ];
 
 /** a file's code with its comments taken out (a comment may name the field; only code is judged) */
