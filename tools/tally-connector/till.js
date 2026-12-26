@@ -484,7 +484,7 @@ async function refresh() {
     /* ⭐ and the kit itself: the page is written now (nothing is running it), the program waits for the next start */
     try {
       /* live: files only SERVED, written at once — the page and the sign-in window it mounts (a byte copy of the web's); cb-words.js and strings-hi/ar.js are the web-mastered string door and packs (tillLocale 1128: the page asks with onerror, so a kit without them speaks English) */
-      const up = await core.kitUpdate({ cb, dir: __dirname, log, live: ['till.html', 'signin-more-ways.js', 'signin-session.js', 'signin-ui.js', 'their-bill.js', 'counter-bill.js', 'tax-slab-ui.js', 'till-dayrep.js', 'till-slip.js', 'cb-words.js', 'strings-hi.js', 'strings-ar.js'], staged: STAGED });
+      const up = await core.kitUpdate({ cb, dir: __dirname, log, live: ['till.html', 'signin-more-ways.js', 'signin-session.js', 'signin-ui.js', 'their-bill.js', 'counter-bill.js', 'tax-slab-ui.js', 'till-dayrep.js', 'till-slip.js', 'till-send.js', 'cb-words.js', 'strings-hi.js', 'strings-ar.js'], staged: STAGED });
       if (up) {
         UPDATE.version = up.version;
         if (up.updated.length) { UPDATE.page_at = new Date().toISOString(); log('the counter screen was updated — reload the page in the browser (F5) when you are between customers'); }
@@ -669,12 +669,12 @@ async function drain() {
          * has not is the exact failure this rollup exists to make visible. [[feedback-check-after-the-wire]]
          */
         if (bill.summary) {
-          const rs = await sendChit(rollup.chitOf(bill.summary));
+          const summaryAnswer = await sendChit(rollup.chitOf(bill.summary));
           const cur = readSummary(bill.summary.period, bill.summary.key) || bill.summary;
           cur.synced_at = new Date().toISOString();
-          cur.chit_ref = (rs && (rs.chit_id || (rs.chit && rs.chit.chit_id))) || cur.chit_ref || null;
+          cur.chit_ref = (summaryAnswer && (summaryAnswer.chit_id || (summaryAnswer.chit && summaryAnswer.chit.chit_id))) || cur.chit_ref || null;
           writeSummary(cur);
-          log('summary ' + bill.no + ' → ' + (rs && rs.duplicate ? 'already recorded' : 'recorded'));
+          log('summary ' + bill.no + ' → ' + (summaryAnswer && summaryAnswer.duplicate ? 'already recorded' : 'recorded'));
           online = true;
           continue;
         }
@@ -1199,7 +1199,7 @@ const KIT_SERVED = {
   '/app/signin-more-ways.js': ['signin-more-ways.js', 'the provider sign-in'], '/app/signin-session.js': ['signin-session.js', 'the sign-in session'],
   '/app/signin-ui.js': ['signin-ui.js', 'the sign-in window'],
   '/app/their-bill.js': ['their-bill.js', 'the bill check'],
-  '/app/tax-slab-ui.js': ['tax-slab-ui.js', 'the rate menu'], '/app/till-dayrep.js': ['till-dayrep.js', 'the day report'], '/app/till-slip.js': ['till-slip.js', 'the bill slip'], '/app/cb-words.js': ['cb-words.js', 'the string door'], '/app/strings-hi.js': ['strings-hi.js', 'the Hindi pack'], '/app/strings-ar.js': ['strings-ar.js', 'the Arabic pack']
+  '/app/tax-slab-ui.js': ['tax-slab-ui.js', 'the rate menu'], '/app/till-dayrep.js': ['till-dayrep.js', 'the day report'], '/app/till-send.js': ['till-send.js', 'the sending of bills'], '/app/till-slip.js': ['till-slip.js', 'the bill slip'], '/app/cb-words.js': ['cb-words.js', 'the string door'], '/app/strings-hi.js': ['strings-hi.js', 'the Hindi pack'], '/app/strings-ar.js': ['strings-ar.js', 'the Arabic pack']
 };
 function serveKitFile(res, served) {
   const file = path.join(__dirname, served[0]);

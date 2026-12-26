@@ -4007,6 +4007,7 @@
 <!-- ⭐ the screen library — colour schemes, key tiles, presets (lib/screen-kit.js). Without it the counter draws as before. -->
 <script src="/engine/screen.js" onerror="engineMissed('screen')"></script>
 <script src="/app/till-slip.js" onerror="engineMissed('till-slip')"></script>   <!-- the slip's builders (a part of this page, kit-served like the other /app/ files) — missing, and a slip cannot be drawn -->
+<script src="/app/till-send.js"></script>   <!-- how a bill or note is sent with the counter's clock (a part of this page) — missing, and it is sent as before -->
 <script src="/app/till-dayrep.js" onerror="engineMissed('till-dayrep')"></script>   <!-- the day report's table builders (a part of this page, kit-served like the other /app/ files) — missing, and the day report says so -->
 <script>
 /* ⭐ tillLocale 1128: the string door's stand-ins, the page's fixed words and the pack's repaint hook (the door itself is /app/cb-words.js, loaded above) */
@@ -5388,22 +5389,6 @@ var CloudHost = {
     else if (this.key) h['X-Api-Key'] = this.key;
     return h;
   },
-  /** ⭐ ORD-107: a bill or note goes with the counter's clock (X-Counter-Now), so the server can tell when it was made. An older server refuses that header before
-   *  anything leaves this browser (the preflight), so a send that THREW, never one that was answered, is made once more without it; the same body, and its client_ref
-   *  makes a second arrival the first one's answer. Only when the second is answered is the clock left off, for half an hour. A send with no client_ref goes as before. */
-  clockOffUntil: 0,
-  sendWithClock: async function(url, init, payload){
-    if (url !== this.api + '/api/chits/send' || !payload.client_ref || Date.now() < this.clockOffUntil) return fetchBy(url, init);
-    var timed = Object.assign({}, init, { headers: Object.assign({ 'X-Counter-Now': new Date().toISOString() }, init.headers) });
-    try { return await fetchBy(url, timed); }
-    catch (e) {
-      cbQuiet('sendWithClock:1', e);
-      var plain = await fetchBy(url, init);
-      this.clockOffUntil = Date.now() + 30 * 60 * 1000;
-      return plain;
-    }
-  },
-  /**
    * ⚠️ A BROWSER COUNTER HAS NO SUMMARY FOLDER, so it asks the shop — and gets something BETTER: the server's
    * fold is across every counter, which is the one thing no single till can compute. The two answers differ in
    * scope and the screen says which it is showing rather than pretending they are the same.
@@ -5980,8 +5965,7 @@ var CloudHost = {
           continue;
         }
         try {
-          /* three kinds ride this queue now: a bill, a shift, and a receipt or despatch note — plus the movement rows that belong
-             to an order, which go somewhere else entirely. Each row says which it is; nothing here guesses. */
+          /* a bill, a shift, a receipt or despatch note, or the movement rows of an order (sent elsewhere): each row says which it is, nothing here guesses */
           var url = this.api + '/api/chits/send', payload;
           if (bill.tillPost) { url = this.api + bill.tillPost.path; payload = bill.tillPost.body; }
           else if (bill.deliver) { url = this.api + '/api/chits/' + bill.deliver.chit_id + '/deliver-lines'; payload = { rows: stampDeliveryRefs(bill.no, bill.deliver.rows) }; }
@@ -5990,8 +5974,8 @@ var CloudHost = {
           /* ⭐⭐ PROGRESS, NOT START — see the note on the watchdog above. Without this line a long queue looks
              identical to a hung one, and the cure for a hung one is a second drain over the top of this one. */
           this._busyAt = Date.now();
-          var r = await this.sendWithClock(url, { method:'POST',
-            headers: this.auth(this.idemHeaders(url.slice(this.api.length), payload, { 'Content-Type':'application/json' })), body: JSON.stringify(payload) }, payload);
+          var clocked = typeof cbSendWithClock === 'function' ? cbSendWithClock : fetchBy, r = await clocked(url, { method:'POST',
+            headers: this.auth(this.idemHeaders(url.slice(this.api.length), payload, { 'Content-Type':'application/json' })), body: JSON.stringify(payload) }, clocked === fetchBy ? 0 : payload);
           if (r.ok) {
             await drainRecordSent(r, bill);   /* the receipt, the number check, the one-sided word: see drainRecordSent */
             await DB.del('queue', bill.no); sent++;

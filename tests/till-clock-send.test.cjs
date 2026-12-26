@@ -5,15 +5,15 @@
 /**
  * till-clock-send.test.cjs - ORD-107: the counter sends its clock, and a server that cannot take the header never stops a sale.
  *
- * OWNS      the proof over the counter's OWN send (CloudHost.sendWithClock lifted out of tools/tally-connector/till.html)
+ * OWNS      the proof over the counter's OWN send (cbSendWithClock, tools/tally-connector/till-send.js, a part of the till page) and over its wiring, so a counter opened offline has it
  * CALLED BY CI. No database, no network, no browser.
  * CARD      09-counter/offline-queue-and-replay
  * Run: node tests/till-clock-send.test.cjs
  */
 const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
-const PAGE = fs.readFileSync(path.join(__dirname, '..', 'tools', 'tally-connector', 'till.html'), 'utf8').replace(/\r\n/g, '\n');
-const at = PAGE.indexOf('\nvar CloudHost = {');
-const HOST_SOURCE = PAGE.slice(at, PAGE.indexOf('\n};\n', at) + 4);
+const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n');
+const PAGE = read('tools/tally-connector/till.html');
+const PART = read('tools/tally-connector/till-send.js');
 const API = 'https://api.example';
 
 /** a server: `takesClock` false = the browser's preflight refuses the header; down = no answer; loseAnswer = it arrives and the answer is lost, once */
@@ -30,12 +30,10 @@ function counter() {
   };
   const context = { fetchBy, cbQuiet: () => {}, Date: class extends Date { static now() { return now; } }, Object, JSON };
   vm.createContext(context);
-  vm.runInContext(HOST_SOURCE, context);
-  const host = vm.runInContext('CloudHost', context);
-  host.api = API;
+  vm.runInContext(PART, context);
   const send = (ref, route = '/api/chits/send') => {
     server.tries.length = 0;
-    return host.sendWithClock(API + route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'bill ' + ref }, ref ? { client_ref: ref } : {});
+    return context.cbSendWithClock(API + route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'bill ' + ref }, ref ? { client_ref: ref } : {});
   };
   return { server, send, later: (minutes) => { now += minutes * 60 * 1000; } };
 }
@@ -99,6 +97,15 @@ const check = async (name, run) => { try { await run(); passed++; console.log(' 
     assert.deepStrictEqual(c.server.tries, [false]);
     await c.send('A1', '/api/chits/x/deliver-lines');
     assert.deepStrictEqual(c.server.tries, [false]);
+  });
+  await check('a counter opened offline still has it: on the shelf, served and refreshed by the shop PC, in the kit, loaded before the page runs', async () => {
+    const vendor = read('scripts/vendor-till.cjs'), program = read('tools/tally-connector/till.js');
+    assert.ok(/const KEEP = \[[^\]]*'\/app\/till-send\.js'/.test(vendor), 'not on the offline shelf');
+    assert.ok(/'till-send\.js'\), path\.join\(WEB, 'app', 'till-send\.js'\)/.test(vendor), 'not copied to the web');
+    assert.ok(/'\/app\/till-send\.js': \['till-send\.js'/.test(program) && /live: \[[^\]]*'till-send\.js'/.test(program), 'the shop PC does not serve or refresh it');
+    assert.ok(/'till-send\.js'/.test((read('routes/integrations.js').match(/const KIT_NAMES = \[([^\]]*)\]/) || [])[1] || ''), 'not in the kit');
+    assert.ok(PAGE.indexOf('<script src="/app/till-send.js">') > 0 && PAGE.indexOf('<script src="/app/till-send.js">') < PAGE.indexOf('var CloudHost = {'), 'loaded late or not at all');
+    assert.ok(/typeof cbSendWithClock === 'function' \? cbSendWithClock : fetchBy/.test(PAGE), 'without the part the page must send as before');
   });
   console.log('\ntill-clock-send: ' + passed + ' pass · ' + failed + ' fail');
   process.exitCode = failed ? 1 : 0;
