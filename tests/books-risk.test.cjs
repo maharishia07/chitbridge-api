@@ -224,6 +224,28 @@ const boom = async () => { throw new Error('read failed'); };
       assert.deepStrictEqual(zones, [books, books, books]);
     } finally { RiskView.view = was.view; Clock.today = was.today; }
   });
+  await ok('a country whose return the books do not follow: returns are not looked at, never "nothing late"', async () => {
+    const out = await view({ returns: async () => null });
+    const compliance = kind(out, 'compliance');
+    assert.strictEqual(compliance.checks.find((one) => one.key === 'returns').state, 'not_looked');
+    assert.ok(!compliance.groups.some((one) => one.rule === 'return_overdue'));
+    assert.deepStrictEqual([out.summary.complete, out.summary.next, out.summary.next_date], [false, null, null]);
+    assert.deepStrictEqual(out.summary.short, { minor: 170000, date: '2027-01-02', window_days: 30 }, 'the shortfall still stands');
+  });
+  await ok('the door asks the returns read in Australia only; the Emirates and India answer "not looked at" without a read', async () => {
+    const mount = require(path.join(__dirname, '..', 'lib', 'books-risk-route'));
+    const was = RiskView.view, pass = (req, res, next) => next(), read = Symbol('read');
+    let answer;
+    mount({ get: (...handlers) => { answer = handlers[handlers.length - 1]; } }, { auth: pass, noKey: pass, ownerOrAccountant: pass, on: pass, declaresStatuses: () => pass, checked: () => [], ctx: () => 'e', curOf: () => 'AUD', withEntity: async () => read, refusalOf: (err) => ({ detail: err.message }), problem: (req, res, refusal) => res.json({ refused: refusal.detail }) });
+    RiskView.view = (asked) => asked.reads.returns();
+    try {
+      for (const [country, expected] of [['AU', read], ['AE', null], ['IN', null]]) {
+        let sent;
+        await answer({ query: {}, books: { country } }, { json: (body) => { sent = body; } });
+        assert.strictEqual(sent, expected, country);
+      }
+    } finally { RiskView.view = was; }
+  });
   await ok('the answer carries no key the contract does not name', async () => {
     const { prune } = require(path.join(__dirname, '..', 'lib', 'output-allowlist'));
     const { RISK_SUMMARY, RISK_KIND } = require(path.join(__dirname, '..', 'lib', 'risk-contract'));
