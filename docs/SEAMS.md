@@ -80,8 +80,8 @@ of file each thing is; this says what already does the job.
 | 76 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 74 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 74 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
+| 73 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 73 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
-| 72 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 71 | `shell` | `know-your-business-page.js` | draws the tab strip and the area under it, and puts the keyboard focus back on the tab that had it |
 | 71 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 70 | `live` | `receivables.js` | the allocations that still count: |

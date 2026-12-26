@@ -3,7 +3,7 @@
  * ID        SCR045
  * RISK      plain
  * OWNER     cb-ux-locale
- * OWNS      cbDialogValues · cbQuiet · cbQuietLog (the ONE STD-CATCH logger, moved from till.html 30 Nov 2026: every page that loads this has it) · cbStampRefusal (the one stamp of data-cb-error-code, ERR-14) · cbRefusalSaid (a screen's friendlier sentence keeps the code) · cbRefusalFresh · cbLang · CBSTR · tx · txf · txn · bidiWrap · cbIsRawId · rewordPlain · friendlyErr · failWords · bodyWords · cbApiParam · toast · toastHost · toastLevel · CBConfirm
+ * OWNS      cbDialogValues · cbQuiet · cbQuietLog (the ONE STD-CATCH logger, moved from till.html 30 Nov 2026: every page that loads this has it) · cbStampRefusal (the one stamp of data-cb-error-code, ERR-14) · cbRefusalSaid (a screen's friendlier sentence keeps the code) · cbRefusalFresh · cbLang · CBSTR · tx · txf · txn · bidiWrap · cbIsRawId · cbIsChitId · rewordPlain · friendlyErr · failWords · bodyWords · cbApiParam · toast · toastHost · toastLevel · CBConfirm
  * CALLED BY every page that speaks through tx() or toast(): the back-office pages (before app/accounts-shell.js) and the customer pages
  *           (shop · store · network-shop · embed), which load THIS and never accounts-shell.js (CUSTOMER-DELINK, 21 Nov 2026: a customer page loads no back-office code)
  * FLOW      loaded after helpers.js (esc) → the page's own script calls tx / toast / CBConfirm
@@ -70,20 +70,20 @@ var CBSTR = { en: {}, fr: {}, ta: {}, hi: {}, ar: {} };
  * is what a translator is handed.
  */
 function tx(english, context) {
-  var m = CBSTR[cbLang()];
-  if (!m) return english;
+  var pack = CBSTR[cbLang()];
+  if (!pack) return english;
   /* a stable key (tx(english, { key: 'CMP001.label' })): the pack's entry for the KEY wins, English stays the default and the fallback, so
      rewording English never breaks a translation. hasOwnProperty, because the pseudo-locale answers every name (it has no keys, only English). */
   if (context && typeof context === 'object') {
-    var named = context.key && Object.prototype.hasOwnProperty.call(m, context.key) ? m[context.key] : '';
+    var named = context.key && Object.prototype.hasOwnProperty.call(pack, context.key) ? pack[context.key] : '';
     if (named) return named;
     context = context.context;
   }
   if (context) {
-    var c = m[context + '\u0004' + english];
-    if (c) return c;
+    var found = pack[context + '\u0004' + english];
+    if (found) return found;
   }
-  return m[english] || english;
+  return pack[english] || english;
 }
 
 /**
@@ -131,6 +131,10 @@ function cbIsRawId(text) {
   var word = String(text || '');
   return CB_RAW_ID_SHAPES.some(function (shape) { return shape.test(word); });
 }
+/** is this reference a chit's own id? A bill has a message thread only then: a bill sent on the rail is held under its chit's id; a typed or moved-in one under its own number */
+function cbIsChitId(text) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(text || ''));
+}
 
 /**
  * ⭐⭐ txn(one, other, n, vars) — a sentence whose wording depends on a COUNT.
@@ -150,15 +154,15 @@ function cbIsRawId(text) {
  */
 function txn(one, other, total, vars) {
   var count = Number(total) || 0;
-  var cat = 'other';
+  var category = 'other';
   try {
-    cat = new Intl.PluralRules((globalThis.CBLocale ? globalThis.CBLocale.locale() : undefined)).select(count);
+    category = new Intl.PluralRules((globalThis.CBLocale ? globalThis.CBLocale.locale() : undefined)).select(count);
   } catch (_) {
-    cat = count === 1 ? 'one' : 'other';
+    category = count === 1 ? 'one' : 'other';
   }
   var pack = CBSTR[cbLang()] || {};
   /* the exact category, then the catch-all, then English — never a key on screen */
-  var text = pack[one + '\u0005' + cat] || pack[one + '\u0005other'] || (count === 1 ? one : other);
+  var text = pack[one + '\u0005' + category] || pack[one + '\u0005other'] || (count === 1 ? one : other);
   var all = { count: globalThis.CBLocale ? globalThis.CBLocale.number(count) : String(count) };
   for (var k in vars || {}) if (Object.prototype.hasOwnProperty.call(vars, k)) all[k] = vars[k];
   return text.replace(/\{(\w+)\}/g, function (whole, key) {
