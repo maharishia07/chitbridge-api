@@ -37061,6 +37061,9 @@
             },
             "additionalProperties": false,
             "x-closed-by": "recordings"
+          },
+          "message": {
+            "type": "string"
           }
         },
         "additionalProperties": false,

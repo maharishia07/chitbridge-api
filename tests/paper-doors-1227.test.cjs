@@ -126,6 +126,15 @@ async function it(name, work) { reset(); await work(); ran++; console.log('ok  '
     assert.ok(/does not hold it/.test(require('../lib/clearance-gather').savedWords(saved, UUID)));
     held = false;
   });
+  await it('a paper added through Know your business says the dropped reference too, and its failed read keeps its code and words', async () => {
+    const { addCredential } = require('../lib/kyb');
+    const got = await addCredential('a', { title: 'Village NOC', evidence_ref: UUID });
+    assert.ok(/Please attach it again/.test(got.message) && got.added.title === 'Village NOC', JSON.stringify(got));
+    assert.strictEqual((await addCredential('a', { title: 'Village NOC', evidence_ref: 'AB-12' })).message, undefined);
+    const fault = require('../lib/kyb-contract').credentialFault(history.notRead(new Error('down')), {});
+    assert.deepStrictEqual([fault.status, fault.code], [503, 'PAPER_NOT_READ']);
+    assert.ok(/Try again/.test(fault.detail), fault.detail);
+  });
   await it('To do: an expired paper gets a row for the owner; another seat gets none; a read that is down adds none', async () => {
     const rows = [];
     const add = (kind, count, words) => rows.push([kind, words]);
