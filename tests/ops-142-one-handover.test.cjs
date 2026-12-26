@@ -20,10 +20,11 @@ const ITEM = 'item-rice';
 const line = (qty, unit) => ({ line_id: 'l' + qty, particulars: 'Rice', quantity: qty, unit: unit || 'kg', item_data: { item_id: ITEM } });
 const bill = (no, qty, over) => Object.assign({ chit_id: no, purpose: 'order', business_json: { bill_no: no, order: { from: ORDER } }, line_items: [line(qty)], live: true }, over || {});
 const note = (no, qty, against) => ({ chit_id: no, purpose: 'delivery_note', business_json: { doc: 'despatch', doc_no: no, against: { chit_id: against || ORDER } }, line_items: [line(qty)], live: true });
-const returned = (qty) => qty;
+/* a real return: a credit note against a bill, read by the post's own reader as goods coming back */
+const returned = (no, qty) => ({ chit_id: no, purpose: 'credit_note', business_json: { doc: 'credit_note', doc_no: no, against: { chit_id: 'B1' } }, line_items: [line(qty)], live: true });
 
 function shop() {
-  const world = { papers: [{ chit_id: ORDER, purpose: 'order', business_json: {}, line_items: [Object.assign(line(8), { line_id: 'o1' })], live: true }], rows: [], moves: [] };
+  const world = { papers: [{ chit_id: ORDER, purpose: 'order', business_json: {}, line_items: [Object.assign(line(8), { line_id: 'o1' })], live: true }], rows: [], moves: [], locks: [] };
   world.db = {
     query: async (sql, params) => {
       if (/^SELECT COALESCE\(NULLIF\(business_json/.test(sql)) {
@@ -32,14 +33,15 @@ function shop() {
       }
       if (/AS live/.test(sql)) return { rows: world.papers };
       if (/FROM chit_line_delivery/.test(sql)) return { rows: world.rows };
-      if (/FROM stock_movement/.test(sql)) return { rows: world.moves.filter((move) => params[1].includes(move.ref)).map((move) => ({ item_id: move.item_id, unit: move.unit, qty: move.qty })) };
+      if (/FROM stock_movement/.test(sql)) return { rows: world.moves.filter((move) => move.reason === 'sale' && params[1].includes(move.ref)).map((move) => ({ ref: move.ref, item_id: move.item_id, unit: move.unit, qty: move.qty })) };
+      if (/pg_advisory_xact_lock/.test(sql)) world.locks.push(params[0]);
       return { rows: [] };
     }
   };
   world.post = async (wanted) => {
     const out = await handover.netMoves(world.db, 'me', wanted);
     for (const move of out.filter((one) => !one.skip)) {
-      if (!world.moves.some((kept) => kept.ref === move.ref && kept.line_ref === move.line_ref)) world.moves.push({ ref: move.ref, line_ref: move.line_ref, item_id: move.item_id, unit: move.unit, qty: move.qty });
+      if (!world.moves.some((kept) => kept.ref === move.ref && kept.line_ref === move.line_ref)) world.moves.push({ ref: move.ref, line_ref: move.line_ref, item_id: move.item_id, unit: move.unit, qty: move.qty, reason: move.reason });
     }
     return out;
   };
@@ -52,14 +54,14 @@ function shop() {
     world.rows.push({ delivery_id: 'd' + world.rows.length, line_id: 'o1', quantity: qty, unit: 'kg', client_ref: 'billed:' + no });
     return world.post(handover.rowMovements(ORDER, world.rows, world.papers[0]));
   };
-  world.left = (back) => 20 - world.moves.reduce((sum, move) => sum + move.qty, 0) + returned(back || 0);
+  world.left = () => 20 - world.moves.reduce((sum, move) => sum + (move.reason === 'sale_return' ? -move.qty : move.qty), 0);
   return world;
 }
 
-async function left(steps, back) {
+async function left(steps) {
   const world = shop();
   for (const step of steps) await step(world);
-  return world.left(back);
+  return world.left();
 }
 const send = (paper) => (world) => world.send(paper);
 const rows = (no, qty) => (world) => world.rowsFor(no, qty);
@@ -75,12 +77,25 @@ const rows = (no, qty) => (world) => world.rowsFor(no, qty);
     ['the rows of Bill it arrive after a later note', 12, [send(bill('B1', 4)), send(note('n1', 4)), rows('B1', 4)]],
     ['one bill replayed by two tills', 16, [send(bill('B1', 4)), send(bill('B1', 4))]],
     ['the sweep posts one paper of the family again', 16, [send(note('n1', 4)), send(bill('B1', 4)), send(note('n1', 4))]],
-    ['a bill withdrawn and issued again is one exit', 16, [send(bill('B1', 4)), async (world) => { world.papers[1].live = false; }, send(bill('B2', 4))]]
+    ['a bill withdrawn and issued again is one exit', 16, [send(bill('B1', 4)), async (world) => { world.papers[1].live = false; }, send(bill('B2', 4))]],
+    ['note 4, then Bill it twice, 4 each: the second row still posts', 8, [send(note('n1', 4)), send(bill('B1', 4)), rows('B1', 4), send(bill('B2', 4)), rows('B2', 4)]],
+    ['note 4, bill 4, return 4', 20, [send(note('n1', 4)), send(bill('B1', 4)), send(returned('R1', 4))]],
+    ['note 4, return 4, note 4: the return does not enter what has left', 16, [send(note('n1', 4)), send(returned('R1', 4)), send(note('n2', 4))]],
+    ['note 3, then a bill of two lines, 3 and 1: only 1 more leaves', 16, [send(note('n1', 3)), send(bill('B1', 3, { line_items: [line(3), line(1)] }))]],
+    ['a note against a bill adds nothing to it', 16, [send(bill('B1', 4)), send(note('n1', 4, 'B1'))]],
+    ['a bill number used again in a later year: the old sale under it is not this order\'s', 12, [
+      async (world) => { world.moves.push({ ref: 'C1', line_ref: 'old', item_id: ITEM, unit: 'kg', qty: 4, reason: 'sale' }); },
+      send(bill('B9', 4, { business_json: { bill_no: 'C1', client_ref: 'till-9', order: { from: ORDER } } }))
+    ]]
   ];
   for (const [words, expected, steps] of cases) {
     const found = await left(steps);
     ok(words + ': ' + expected, found === expected, 'left ' + found);
   }
+  const locked = shop();
+  await locked.send(bill('B1', 4));
+  await locked.send(note('n1', 4, 'B1'));
+  ok('a note against a bill takes the lock of the bill\'s order, as the bill does', new Set(locked.locks).size === 1 && locked.locks[0] === 'me:' + ORDER, locked.locks.join(' · '));
   const world = shop();
   await world.send(note('n1', 4));
   const other = await world.send(Object.assign(bill('B1', 2), { line_items: [line(2, 'bag')] }));
