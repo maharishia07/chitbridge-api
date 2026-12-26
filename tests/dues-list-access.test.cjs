@@ -74,7 +74,7 @@ async function badPages(shop) {
   }
 }
 
-/** a customer with 500.00 of bills (200.00 late, 300.00 not due) who has 400.00 paid ahead: the late and not-due figures are the open bills' own, the advance is in the balance only */
+/** a customer with 500.00 of bills (200.00 late, 300.00 not due) who has 400.00 paid ahead: the books set the advance against the oldest bills first */
 async function paidAhead(shop) {
   const MEENA = '99999999-9999-4999-8999-999999999999';
   shop.books.T.parties.push({ owner: SHOP, party_id: MEENA, party_no: 'P-00009', name: 'Meena', customer: true, credit_days: 15, credit_limit_minor: null });
@@ -85,7 +85,8 @@ async function paidAhead(shop) {
   const row = (list.body.parties || []).find((party) => party.party_id === MEENA) || {};
   const said = JSON.stringify([paid.status, row.balance_minor, row.late_minor, row.not_due_minor, row.follow_up]);
   console.log('  note  paid ahead row [payment, balance, late, not due, follow_up]: ' + said + ' ' + JSON.stringify(paid.body));
-  ok('paid ahead: balance 100.00, late 200.00, not due 300.00 (open bills less late, never below zero)', paid.status < 300 && row.balance_minor === 10000 && row.late_minor === 20000 && row.not_due_minor === 30000, said);
+  /* the books set money paid ahead against the oldest open bills first, so the 200.00 late bill is covered and 100.00 of the later one is still owed */
+  ok('paid ahead: balance 100.00, nothing late, 100.00 not due, never below zero', paid.status < 300 && row.balance_minor === 10000 && row.late_minor === 0 && row.not_due_minor === 10000, said);
 }
 
 /** a seat without the right to see money is refused on both pages, with nothing of the list in the answer */
