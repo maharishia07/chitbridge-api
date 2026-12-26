@@ -1895,7 +1895,7 @@ The shop's OWN list of holidays, closed, busy and special days (REQ-SHOP-HOLIDAY
 | `shop_calendar_day.added_by` | uuid | person who added it |
 | `shop_calendar_day.added_at` | timestamp with time zone NOT NULL | server clock |
 
-Answers of /api/shop-days, all true or false: `kept` (false while the list cannot be stored), `added` (false when the same day, kind and name already stood), `removed`, `entries[].every_year`. Who added and who removed a day is kept in `books_change_log` (table_name `shop_calendar_day`, row_id the day's id, field `added` or `removed`, the day itself in new or old), written in the same transaction.
+Answers of /api/shop-days, all true or false: `kept` (false while the list cannot be stored), `added` (false when the same day, kind and name already stood), `removed`, `entries[].every_year`. Who added and who removed a day is kept in `books_change_log` (table_name `shop_calendar_day`, row_id the day's id, field `added` or `removed`, the day itself in new or old), written in the same transaction. These rows are left out of the accountant's pack (change_log.csv).
 
 ### `books_review_baseline` · b875 · owner area: Auditor / Books (cb-accounting)
 
