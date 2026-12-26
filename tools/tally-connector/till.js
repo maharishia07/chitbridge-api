@@ -309,7 +309,7 @@ function removeSentFromQueue(sentRaw) {
   return kept.filter((e) => e.row).length;
 }
 /* the shop's day, the day files and the day summaries live in printer.js, a file every older counter already fetches (CTR-303) */
-const { shopDay, today, dayShifted, rowsOfDay, appendRow, rowsByDay, summariesHolding, unsummed, daysOnDisk, summaryKeys, billsAnswer, filesDue } =
+const { shopDay, today, dayShifted, rowsOfDay, appendRow, rowsByDay, summariesHolding, unsummed, daysOnDisk, summaryKeys, billsAnswer, filesDue, namesToRoll } =
   (printer.dayFiles || utcDayFiles)({ DIR, paths: F, log, rollup, readLines, appendLine, readSummary, queuedDays, todayTotals, currentSnapshot: () => snapshot });
 
 /** printer.js did not arrive with this update: the counter goes on billing on the old UTC day, and says so, until a later start brings it */
@@ -319,7 +319,8 @@ function utcDayFiles({ paths }) {
   const names = () => fs.readdirSync(DIR).map((name) => (/^bills-(\d{4}-\d{2}-\d{2})\.jsonl$/.exec(name) || [])[1]).filter(Boolean).sort();
   const rowsByDay = (fileOf, days) => new Map(days.map((day) => [day, readLines(fileOf(day))]));
   const billsAnswer = () => ({ day: today(), bills: readLines(paths.bills(today())).reverse(), totals: todayTotals() });
-  return { shopDay, today, billsAnswer, rowsByDay, daysOnDisk: names, summaryKeys: () => [], unsummed: (day, rows) => rows, filesDue: (plan) => plan.due,
+  const dayShifted = (day, by) => new Date(Date.parse(day + 'T00:00:00Z') + by * 86400000).toISOString().slice(0, 10);
+  return { shopDay, today, dayShifted, billsAnswer, rowsByDay, daysOnDisk: names, namesToRoll: names, summaryKeys: () => [], unsummed: (day, rows) => rows, filesDue: (plan) => plan.due,
     rowsOfDay: (fileOf, day) => readLines(fileOf(day)), appendRow: (fileOf, row) => appendLine(fileOf(shopDay(row.at) || today()), row) };
 }
 
@@ -943,7 +944,7 @@ function summariseDays(byDay, here, till, made) {
 function rollUp(now) {
   const made = [];
   const till = { id: tillCfg.id, name: tillCfg.name, host: os.hostname() };
-  const byDay = rowsByDay(F.bills, daysOnDisk()), here = shopDay(now);
+  const byDay = rowsByDay(F.bills, namesToRoll()), here = shopDay(now);
 
   summariseDays(byDay, here, till, made);
   /* a day whose every bill already sits in a neighbour's summary has none of its own, and no week or month waits for it */
@@ -1056,7 +1057,9 @@ function queuedDays() {
 
 /** ⭐ the DRY RUN — what would go, and for everything else, why not. Deletes nothing. */
 function purgePlan(now) {
-  const byDay = rowsByDay(F.bills, daysOnDisk());
+  /* only files older than the floor are opened; a newer name is kept by the floor without being read */
+  const names = daysOnDisk(), edge = dayShifted(shopDay(now || Date.now()), -tillCfg.keepDays);
+  const byDay = rowsByDay(F.bills, names.filter((name) => name < edge));
   /* a day with no summary of its own, all of whose bills sit in a neighbour's, is as safe as that summary (an unsent one first) */
   const summaryOf = (period, key) => {
     const own = readSummary(period, key);
@@ -1065,7 +1068,7 @@ function purgePlan(now) {
     return holders.find((sum) => !sum.synced_at) || holders[0] || null;
   };
   return rollup.planPurge({
-    days: [...byDay.keys()],
+    days: [...new Set([...byDay.keys(), ...names.filter((name) => name >= edge)])],
     summaryOf,
     queuedDays: queuedDays(),
     floorDays: tillCfg.keepDays,

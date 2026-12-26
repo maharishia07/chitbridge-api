@@ -64,8 +64,27 @@ const startsWith = (label, leftBehind) => test(label, async (t) => {
   assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(day.day), 'the day is answered');
   assert.deepStrictEqual(day.bills, []);
   assert.deepStrictEqual(fs.readdirSync(folder).filter((name) => name.endsWith('.new')), [], 'every staged file was swapped in');
+
+  await filesPaymentWithDocuments('http://127.0.0.1:' + port, path.join(folder, 'till-data'), day.day);
+  /* the tick's two readers run too: an older printer.js hands till.js other functions */
+  const summed = await (await fetch('http://127.0.0.1:' + port + '/api/summarise', { method: 'POST' })).json();
+  assert.strictEqual(summed.ok, true, summed.why || 'the roll-up failed');
+  assert.ok(Array.isArray((await (await fetch('http://127.0.0.1:' + port + '/api/purge')).json()).would_remove), 'the purge plan answers');
 });
 
-startsWith('a counter that fetched its old list of files only starts the new program and answers the day', null);
-/* the old updater fetches file by file: the new till.js with the old printer.js must still bill, on the old day */
-startsWith('printer.js did not arrive: the new program still starts and answers the day', 'printer.js');
+/** record one payment received: MONEY RECEIVED IS NOT A SALE, so the day's documents file gets the row and the bills file none */
+async function filesPaymentWithDocuments(base, shops, day) {
+  const post = async (url, body) => (await fetch(base + url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json();
+  const issued = await post('/api/number', { kind: 'R' });
+  const kept = await post('/api/record', { doc: { kind: 'payment', no: issued.no, amount: 40, mode: 'cash' }, chitBody: { client_ref: issued.no } });
+  assert.strictEqual(kept.ok, true, kept.message || 'the payment was not kept');
+  const server = path.join(shops, fs.readdirSync(shops)[0]), data = path.join(server, fs.readdirSync(server)[0]);
+  const rows = (name) => (fs.existsSync(path.join(data, name)) ? fs.readFileSync(path.join(data, name), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : []);
+  assert.deepStrictEqual(rows('bills-' + day + '.jsonl'), [], 'a payment may not land in the bills file');
+  assert.deepStrictEqual(rows('docs-' + day + '.jsonl').map((row) => row.no), [issued.no], 'the documents file holds it');
+}
+
+startsWith('a counter that fetched its old list of files only starts the new program; a payment goes to the documents', null);
+/* the old updater fetches file by file, and of the staged files only till.js and printer.js changed: with till.js alone arrived,
+   the new program meets the old printer.js and must still bill, on the old day */
+startsWith('only till.js arrives, printer.js stays old: it still starts, and a payment goes to the documents', 'printer.js');

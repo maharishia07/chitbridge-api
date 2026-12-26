@@ -244,7 +244,7 @@ let DIR, dayPaths, log, rollup, readLines, appendLine, readSummary, queuedDays, 
 /** → the day functions below, working on till.js's own files */
 function dayFiles(given) {
   ({ DIR, paths: dayPaths, log, rollup, readLines, appendLine, readSummary, queuedDays, todayTotals, currentSnapshot } = given);
-  return { shopDay, today, dayShifted, rowsOfDay, appendRow, rowsByDay, summariesHolding, unsummed, daysOnDisk, summaryKeys, billsAnswer, filesDue };
+  return { shopDay, today, dayShifted, rowsOfDay, appendRow, rowsByDay, summariesHolding, unsummed, daysOnDisk, summaryKeys, billsAnswer, filesDue, namesToRoll };
 }
 
 /** the YYYY-MM-DD of a moment in an IANA zone (none named = this PC's), the twin of the page's dayInZone (till.html); '' for no moment or a zone Intl refuses */
@@ -281,10 +281,12 @@ function shopZone() {
 }
 /** the pack's zone when the country has one only, read from the tax engine this PC cached — a browser file, so it is given a window */
 const PACK_ZONES = new Map();
+let taxEngineAskedAt = 0;
 function packZone(country) {
   if (!PACK_ZONES.has(country)) {
-    /* no tax engine cached yet: this PC's zone, and asked again next time */
-    if (!fs.existsSync(dayPaths.engine('tax'))) return undefined;
+    /* no tax engine cached yet: this PC's zone, and asked again a minute later - not once a bill */
+    if (Date.now() - taxEngineAskedAt < 60000) return undefined;
+    if (!fs.existsSync(dayPaths.engine('tax'))) { taxEngineAskedAt = Date.now(); return undefined; }
     PACK_ZONES.set(country, readPackZone(country));
   }
   return PACK_ZONES.get(country);
@@ -374,6 +376,23 @@ function summaryKeys(period) {
       .map((n) => (re.exec(n) || [])[1]).filter(Boolean).sort();
   } catch (e) { log('the summaries could not be listed: ' + e.message); return []; }
 }
+/** the shop day of the last bill in a file, from its last bytes only */
+function lastDayOfFile(name) {
+  const file = dayPaths.bills(name), size = fs.statSync(file).size, tail = Buffer.alloc(Math.min(size, 65536));
+  const handle = fs.openSync(file, 'r');
+  try { fs.readSync(handle, tail, 0, tail.length, size - tail.length); } finally { fs.closeSync(handle); }
+  const last = tail.toString('utf8').trimEnd().split('\n').pop();
+  try { return shopDay(JSON.parse(last).at) || name; } catch (e) { log('the last bill of ' + name + ' could not be read: ' + e.message); return dayShifted(name, 1); }
+}
+/**
+ * The files the roll-up must read: a day without its summary, or a file (named by the old UTC day) whose last bill belongs to a
+ * next day without one - each with its neighbours. A summed day's file is not opened again, as before CTR-303.
+ */
+function namesToRoll() {
+  const names = daysOnDisk(), onDisk = new Set(names);
+  const open = names.filter((name) => !readSummary('day', name) || (!readSummary('day', dayShifted(name, 1)) && lastDayOfFile(name) > name));
+  return [...new Set(open.flatMap((name) => [-1, 0, 1].map((by) => dayShifted(name, by))))].filter((name) => onDisk.has(name)).sort();
+}
 /** GET /api/bills: every row of today with its totals, or of the last `days` shop days; newest first */
 function billsAnswer(days) {
   const newest = (rows) => rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
@@ -384,7 +403,7 @@ function billsAnswer(days) {
 }
 /** the file names (bills or documents) old enough to go: every row in BOTH files of the name belongs to a day that is due */
 function filesDue(plan) {
-  const bills = rowsByDay(dayPaths.bills, daysOnDisk()), queued = queuedDays(), due = new Set(plan.due);
+  const bills = rowsByDay(dayPaths.bills, daysOnDisk().filter((name) => name < plan.cutoff)), queued = queuedDays(), due = new Set(plan.due);
   const free = (day) => due.has(day) || (!bills.has(day) && day < plan.cutoff && !queued.has(day));
   return daysOnDisk().filter((name) => name < plan.cutoff
     && readLines(dayPaths.bills(name)).concat(readLines(dayPaths.docs(name))).every((row) => free(shopDay(row.at) || name)));
