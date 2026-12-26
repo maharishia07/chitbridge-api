@@ -1076,3 +1076,4 @@ const L16 = require('./engine-manifest-l16'); INFRA_LIBS.push(...L16.INFRA); PEN
 module.exports = { TIER_A, TIER_B, ALLOWED_FOR_ENGINE, ADOPTION_LIBS, INFRA_LIBS, ENGINE_OTHER, PENDING_LIBS,
   TILL_SHIPPABLE, TILL_CANDIDATES };
 INFRA_LIBS.push('entity-basis.js' /* biztype-1223: reads the declared legal form and says which basis it is and whether it takes drawings; a pack member decides, no rule here */);
+INFRA_LIBS.push('days-left.js', 'compliance-register.js', 'paper-history.js', 'books-todo-papers.js', 'readiness-gather.js', 'governance-doors.js'); /* the Compliance list (26 Dec): rows and counts over figures already decided, a paper's history, two moved blocks; no tax or money rule */
