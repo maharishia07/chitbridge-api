@@ -2,7 +2,7 @@
 /**
  * SPD-67: right after a large add the database's counts are old (it was last counted when the shop was small), and the ledger-lines question joined the account before the line: it threw away
  * millions of joined rows and the trial balance ran past the 15 s limit. Real Postgres as cb_app (RLS on), throwaway database only.
- *  - the counts are taken at 100 lines and then held (autovacuum off), 2,000 lines are added, then 11,000: every books screen read answers 200 inside its limit;
+ *  - the counts are taken while OTHER shops have lines and this shop has none, then held (autovacuum off); this new shop takes 2,000 lines, then 11,000: every books screen read answers 200 inside its limit;
  *  - ledgerLines answers exactly what the old statement answered, row for row;
  *  - the plan's thrown-away rows are printed.
  * Fails on the statement with `JOIN ledger_account`.
@@ -48,8 +48,8 @@ async function main() {
   const bridgeId = 'CB' + RUN;
   const { rows: [who] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, 'Plan', 'entity', 'AU', 'AUD', $2) RETURNING identity_id, display_name", [bridgeId, bridgeId]);
   const entity = who.identity_id;
-  await withEntity(entity, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, entity, { country: 'AU', particulars: { period: 'quarterly', basis: 'cash' }, tax: { registered: false }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney' }));
-  const seat = { identity_id: entity, bridge_id: bridgeId, identity_type: 'entity', parent_entity_id: null, display_name: who.display_name };
+  const setUp = (id) => withEntity(id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, id, { country: 'AU', particulars: { period: 'quarterly', basis: 'cash' }, tax: { registered: false }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney' }));
+  let seat = { identity_id: entity, bridge_id: bridgeId, identity_type: 'entity', parent_entity_id: null, display_name: who.display_name };
   const app = express();
   app.use(express.json({ limit: '8mb' }));
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
@@ -61,12 +61,22 @@ async function main() {
     const text = await res.text();
     return { status: res.status, text, ms: Date.now() - t0 };
   };
-  assert.ok((await call('POST', '/enable')).status < 300, 'books enabled');
-  const setting = await withEntity(entity, (h) => books.settingOf(h, entity));
-  let lines = 0;
-  const addTo = async (target) => { for (; lines < target; lines += 50) await postEventsBatch({ entity, books: setting, by: entity, request_id: null, isHeld: async () => false, said: (e) => ({ status: e.status, code: e.code, detail: e.message }) }, eventsOf(50)); };
-  await addTo(100);
+  const enable = async (id) => {
+    await setUp(id);
+    assert.ok((await call('POST', '/enable')).status < 300, 'books enabled');
+    const setting = await withEntity(id, (h) => books.settingOf(h, id));
+    let lines = 0;
+    return async (target) => { for (; lines < target; lines += 50) await postEventsBatch({ entity: id, books: setting, by: id, request_id: null, isHeld: async () => false, said: (e) => ({ status: e.status, code: e.code, detail: e.message }) }, eventsOf(50)); };
+  };
+  const mine = seat;
+  for (let i = 1; i <= 4; i++) { /* the shops already on the server */
+    const { rows: [other] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, 'Other', 'entity', 'AU', 'AUD', $2) RETURNING identity_id", [bridgeId + i, bridgeId + i]);
+    seat = { identity_id: other.identity_id, bridge_id: bridgeId + i, identity_type: 'entity', parent_entity_id: null, display_name: 'Other' };
+    await (await enable(other.identity_id))(1000);
+  }
   for (const t of ['journal_entry', 'journal_line', 'ledger_account', 'account_balance']) await owner.query('ANALYZE ' + t);
+  seat = mine;
+  const addTo = await enable(entity);
   const bank = (await owner.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' ORDER BY code LIMIT 1", [entity])).rows[0].code;
   const reads = ['/trial-balance', '/bs', '/pl', '/daybook', '/ledger/' + bank, '/overview', '/cashflow', '/todo', '/attention', '/dues', '/risk', '/returns'];
 
@@ -75,7 +85,7 @@ async function main() {
     for (const route of reads) {
       const answer = await call('GET', route);
       console.log('MEASURE lines ' + size + ' ' + route.replace(bank, ':bank') + ': ' + answer.status + ' in ' + answer.ms + ' ms' + (answer.status >= 300 ? ' ' + answer.text.slice(0, 160) : ''));
-      await check(size + ' lines, counts from 100: ' + route.replace(bank, ':bank') + ' answers inside ' + LIMIT_MS[size] + ' ms', () => { assert.ok(answer.status < 500, 'status ' + answer.status); assert.ok(answer.ms < LIMIT_MS[size], answer.ms + ' ms'); });
+      await check(size + ' lines, counted before this shop had any: ' + route.replace(bank, ':bank') + ' answers inside ' + LIMIT_MS[size] + ' ms', () => { assert.ok(answer.status < 500, 'status ' + answer.status); assert.ok(answer.ms < LIMIT_MS[size], answer.ms + ' ms'); });
     }
   }
 
