@@ -242,12 +242,12 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
   const RATED = { particulars: 'Rice', quantity: 8, unit: 'kg', price: 100, gst_rate: 10 };
   const party = (id, more) => Object.assign({ identity_id: id, display_name: 'Shop', country: 'AU', gstn: '51824753556', policy_flags: {} }, more);
   const PARTIES = [party(SELLER), party(BUYER)];
-  let parties = PARTIES, partyReads = 0;
+  let readable = PARTIES, partyReads = 0;
   const shopRow = dbModule.query;
   dbModule.query = async (text, params) => {
     if (!/FROM identities WHERE identity_id = ANY/.test(text)) return shopRow(text, params);
     partyReads++;
-    return { rows: parties.filter((row) => params[0].includes(row.identity_id)), rowCount: parties.length };
+    return { rows: readable.filter((row) => params[0].includes(row.identity_id)), rowCount: readable.length };
   };
   const taxedWorld = (rate, came, orderInside, total, taxable, billInside, billed) => {
     agreedWorld([sentLine('L1', 'Rice', 8, rate)], { L1: live(came, 8, rate) }, [billed || RATED], total);
@@ -280,10 +280,10 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
   taxedWorld(100, 8, false, 880, 0, false);
   now = await matchNow(); stop = await heldNow();
   t('g2 a bill that says 0 before tax (a missing figure): compared by its total, HELD, 80', !!stop && stop.money.gap === 80 && !('invoiced_before_tax' in now), JSON.stringify(stop && stop.money));
-  parties = [party(SELLER, { gstn: null, registration: 'unregistered' }), party(BUYER)];
+  readable = [party(SELLER, { gstn: null, registration: 'unregistered' }), party(BUYER)];
   taxedWorld(100, 8, false, 800, 800, false);
   t('h  a supplier not registered for tax: 800 and no tax: not held', (await heldNow()) === null);
-  parties = PARTIES;
+  readable = PARTIES;
   taxedWorld(98, 8, false, 880, 800, false);
   t('i  before tax: 784 received, 16 of 800 is exactly 2 %: not held', (await heldNow()) === null);
   taxedWorld(97.99, 8, false, 880, 800, false);
@@ -301,9 +301,9 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
   taxedWorld(100, 8, false, 880, 700, false);
   await byTotal('c  the bill says 700 before tax, its lines come to 800', 80);
   taxedWorld(100, 8, false, 880, 800, false);
-  parties = [party(BUYER)];
+  readable = [party(BUYER)];
   await byTotal('d  the supplier cannot be read', 80);
-  parties = PARTIES;
+  readable = PARTIES;
   partyReads = 0;
   now = await matchNow();
   t('e  800 + 80 at 10 % passes, with ONE read of the parties', now.goods_gap === 0 && now.invoiced_before_tax === 800 && partyReads === 1, seen(now) + ' reads ' + partyReads);
