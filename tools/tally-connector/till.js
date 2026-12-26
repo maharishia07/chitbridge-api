@@ -318,9 +318,10 @@ function utcDayFiles({ paths }) {
   const shopDay = (at) => (isNaN(new Date(at)) ? '' : new Date(at).toISOString().slice(0, 10)), today = () => shopDay(Date.now());
   const names = () => fs.readdirSync(DIR).map((name) => (/^bills-(\d{4}-\d{2}-\d{2})\.jsonl$/.exec(name) || [])[1]).filter(Boolean).sort();
   const rowsByDay = (fileOf, days) => new Map(days.map((day) => [day, readLines(fileOf(day))]));
-  const billsAnswer = () => ({ day: today(), bills: readLines(paths.bills(today())).reverse(), totals: todayTotals() });
   const dayShifted = (day, by) => new Date(Date.parse(day + 'T00:00:00Z') + by * 86400000).toISOString().slice(0, 10);
-  return { shopDay, today, dayShifted, billsAnswer, rowsByDay, daysOnDisk: names, namesToRoll: names, summaryKeys: () => [], unsummed: (day, rows) => rows, filesDue: (plan) => plan.due,
+  const newest = (day) => readLines(paths.bills(day)).reverse(), since = (days) => names().filter((day) => day >= dayShifted(today(), -days)).reverse();
+  const billsAnswer = (days) => (days <= 1 ? { day: today(), bills: newest(today()), totals: todayTotals() } : { days, bills: since(days).flatMap(newest) });
+  return { shopDay, today, dayShifted, billsAnswer, rowsByDay, daysOnDisk: names, namesToRoll: names, summaryKeys: () => [], summariesHolding: () => [], unsummed: (day, rows) => rows, filesDue: (plan) => plan.due,
     rowsOfDay: (fileOf, day) => readLines(fileOf(day)), appendRow: (fileOf, row) => appendLine(fileOf(shopDay(row.at) || today()), row) };
 }
 

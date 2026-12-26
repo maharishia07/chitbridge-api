@@ -84,6 +84,19 @@ async function filesPaymentWithDocuments(base, shops, day) {
   assert.deepStrictEqual(rows('docs-' + day + '.jsonl').map((row) => row.no), [issued.no], 'the documents file holds it');
 }
 
+/* a name till.js takes that the fallback lacks fails only when it is first called: every name taken is looked for in both objects */
+test('printer.js and the fallback both give every name till.js takes', () => {
+  const read = (name) => fs.readFileSync(path.join(KIT, name), 'utf8');
+  const [till, printer] = [read('till.js'), read('printer.js')];
+  const taken = /const \{([^}]*)\} =\s*\(printer\.dayFiles/.exec(till)[1].split(',').map((name) => name.trim()).filter(Boolean);
+  const given = /return \{ (shopDay, [^}]*)\};/.exec(printer)[1];
+  const fallback = till.slice(till.indexOf('function utcDayFiles'));
+  const object = fallback.slice(fallback.indexOf('return { shopDay'), fallback.search(/\r?\n\}\r?\n/));
+  const missing = (text) => taken.filter((name) => !new RegExp('[{,]\\s*' + name + '\\s*(?=[,:}]|$)').test(text));
+  assert.deepStrictEqual(missing('{' + given), [], 'printer.js gives all of them');
+  assert.deepStrictEqual(missing(object), [], 'the fallback gives all of them');
+});
+
 startsWith('a counter that fetched its old list of files only starts the new program; a payment goes to the documents', null);
 /* the old updater fetches file by file, and of the staged files only till.js and printer.js changed: with till.js alone arrived,
    the new program meets the old printer.js and must still bill, on the old day */

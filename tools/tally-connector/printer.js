@@ -299,12 +299,21 @@ function readPackZone(country) {
     return pack && pack.timeZones && pack.timeZones.length === 1 ? pack.timeZones[0] : undefined;
   } catch (e) { log('the pack zone of ' + country + ' could not be read, so this PC\'s zone is used: ' + e.message); return undefined; }
 }
+/** one answer a quarter hour and zone: every zone's midnight falls on a quarter hour, and formatting each bill's time was the slow part */
+const QUARTER_DAYS = new Map();
 /** the shop's day of a moment, '' for no moment */
 function shopDay(at) {
-  const zoned = dayInZone(at, shopZone()) || dayInZone(at);
+  const zone = shopZone(), moment = new Date(at);
+  if (isNaN(moment)) return '';
+  const key = zone + '|' + Math.floor(moment.getTime() / 900000);
+  if (!QUARTER_DAYS.has(key)) QUARTER_DAYS.set(key, dayOfMoment(moment, zone));
+  return QUARTER_DAYS.get(key);
+}
+function dayOfMoment(moment, zone) {
+  const zoned = dayInZone(moment, zone) || dayInZone(moment);
   if (zoned) return zoned;
-  const local = new Date(at), pad = (n) => String(n).padStart(2, '0');
-  return isNaN(local) ? '' : local.getFullYear() + '-' + pad(local.getMonth() + 1) + '-' + pad(local.getDate());
+  const pad = (n) => String(n).padStart(2, '0');
+  return moment.getFullYear() + '-' + pad(moment.getMonth() + 1) + '-' + pad(moment.getDate());
 }
 const today = () => shopDay(Date.now());
 const dayShifted = (day, by) => new Date(Date.parse(day + 'T00:00:00Z') + by * 86400000).toISOString().slice(0, 10);
@@ -314,17 +323,30 @@ const dayShifted = (day, by) => new Date(Date.parse(day + 'T00:00:00Z') + by * 8
  */
 function rowsOfDay(file, day) {
   return [-1, 0, 1].flatMap((by) => {
-    const name = dayShifted(day, by);
-    return readLines(file(name)).filter((row) => (shopDay(row.at) || name) === day);
+    const name = dayShifted(day, by), path = file(name);
+    if (holdsNone(path, day)) return [];
+    return dayRows(path, name).filter(([held]) => held === day).map(([, row]) => row);
   });
+}
+/* the shop days each file held when it was last parsed: a file without the day asked for is not parsed again until it changes */
+const HELD = new Map();
+const stampOf = (path) => { const state = fs.statSync(path, { throwIfNoEntry: false }); return (state ? state.size + '/' + state.mtimeMs : 'none') + '/' + shopZone(); };
+function holdsNone(path, day) {
+  const held = HELD.get(path);
+  return !!held && !held.days.has(day) && held.stamp === stampOf(path);
+}
+/** every row of a file with its shop day (the file's name for a row without a time) → [[day, row]] */
+function dayRows(path, name) {
+  const stamp = stampOf(path), rows = readLines(path).map((row) => [shopDay(row.at) || name, row]);
+  HELD.set(path, { stamp, days: new Set(rows.map(([day]) => day)) });
+  return rows;
 }
 /** a row is filed under the shop day of its own time */
 function appendRow(file, row) { appendLine(file(shopDay(row.at) || today()), row); }
 /** every row of these files under its shop day → Map(day → rows) */
 function rowsByDay(file, names) {
   const out = new Map();
-  names.forEach((name) => readLines(file(name)).forEach((row) => {
-    const day = shopDay(row.at) || name;
+  names.forEach((name) => dayRows(file(name), name).forEach(([day, row]) => {
     if (!out.has(day)) out.set(day, []);
     out.get(day).push(row);
   }));
@@ -390,7 +412,9 @@ function lastDayOfFile(name) {
  */
 function namesToRoll() {
   const names = daysOnDisk(), onDisk = new Set(names);
-  const open = names.filter((name) => !readSummary('day', name) || (!readSummary('day', dayShifted(name, 1)) && lastDayOfFile(name) > name));
+  /* a file named today or later holds no day that is closed and not also reachable tomorrow, when its name is past: not opened for itself */
+  const before = today(), summed = new Set(summaryKeys('day'));   /* the next day is asked by name only: one summary read a day, as before */
+  const open = names.filter((name) => name < before && (!readSummary('day', name) || (!summed.has(dayShifted(name, 1)) && lastDayOfFile(name) > name)));
   return [...new Set(open.flatMap((name) => [-1, 0, 1].map((by) => dayShifted(name, by))))].filter((name) => onDisk.has(name)).sort();
 }
 /** GET /api/bills: every row of today with its totals, or of the last `days` shop days; newest first */
@@ -403,10 +427,11 @@ function billsAnswer(days) {
 }
 /** the file names (bills or documents) old enough to go: every row in BOTH files of the name belongs to a day that is due */
 function filesDue(plan) {
-  const bills = rowsByDay(dayPaths.bills, daysOnDisk().filter((name) => name < plan.cutoff)), queued = queuedDays(), due = new Set(plan.due);
+  const old = daysOnDisk().filter((name) => name < plan.cutoff);
+  if (!old.length) return [];   /* nothing past the floor: neither the bills nor the queue is read */
+  const bills = rowsByDay(dayPaths.bills, old), queued = queuedDays(), due = new Set(plan.due);
   const free = (day) => due.has(day) || (!bills.has(day) && day < plan.cutoff && !queued.has(day));
-  return daysOnDisk().filter((name) => name < plan.cutoff
-    && readLines(dayPaths.bills(name)).concat(readLines(dayPaths.docs(name))).every((row) => free(shopDay(row.at) || name)));
+  return old.filter((name) => readLines(dayPaths.bills(name)).concat(readLines(dayPaths.docs(name))).every((row) => free(shopDay(row.at) || name)));
 }
 
 module.exports = { dayFiles, list, print, testPage, slipBytes, sendRaw, widthOf, pair, wrap };
