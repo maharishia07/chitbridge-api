@@ -110,7 +110,15 @@ const call = (port, method, p, body) => new Promise((done) => {
   DAY = '2027-07-10';
   const locked = await q('POST', '/periods/' + FY + '/1/lock', { reason: 'Shelf count done', hard: true });
   ok('AU2: July hard locked by hand', locked.status === 200, JSON.stringify(locked.body));
+  const nil = await q('POST', '/gst/close', { period: CODES[0], client_ref: 'au2-q1' });
+  const after = returnOpen((await q('GET', '/year/' + FY + '/status')).body);
+  ok('AU2: a close with nothing to set off closes the quarter although July stays locked by hand (its own marker)', nil.status === 200 && after && after.periods.length === 3 && after.period_codes.indexOf(CODES[0]) < 0, JSON.stringify([nil.body, after]));
+  const marks = async () => (await X.store.markedRows(X.db, AU2, 'tax_close', 'closed_nil', ['gstclose:' + CODES[0]])).length;
+  const again = await q('POST', '/gst/close', { period: CODES[0], client_ref: 'au2-q1-again' });
+  eq('ACC-655: a second Close answers the closed quarter again (no entry, one marker), it is not refused as locked', [again.status, again.body.duplicate, again.body.nothing_to_set_off, await marks()], [200, true, true, 1]);
   for (let month = 2; month <= 12; month++) await q('POST', '/periods/' + FY + '/' + month + '/lock', { reason: 'Month checked' }); /* a year closes only with every month locked */
+  const never = await q('POST', '/gst/close', { period: CODES[1], client_ref: 'au2-q2' });
+  ok('ACC-655: a quarter never closed whose months are locked by hand is still refused', never.status !== 200, JSON.stringify(never.body));
   const july = () => X.T.periods.find((p) => p.entity_id === AU2 && p.fiscal_year === FY && Number(p.period) === 1);
   const refused = await q('POST', '/year/' + FY + '/close', {});
   eq('AU2: without the declaration the close is refused and July keeps only its own words', [refused.status, refused.body.code, july().reason], [422, 'PERIOD_RETURN_OPEN', 'Shelf count done']);
