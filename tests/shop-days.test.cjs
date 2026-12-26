@@ -40,7 +40,7 @@ stub('db/index.js', { withEntity });
 const changes = []; /* what the one change writer (books_change_log) was handed */
 stub('lib/books-store.js', { logChange: async (handle, entity, change) => { changes.push(change); } });
 stub('middleware/auth.js', Object.assign((req, res, next) => next(), { entityOf: () => 'shop' }));
-stub('lib/problem.js', { problem: (req, res, body) => res.status(body.status).json({ code: body.code, detail: body.detail }) });
+stub('lib/problem.js', Object.assign({}, require('../lib/problem'), { problem: (req, res, body) => res.status(body.status).json({ code: body.code, detail: body.detail }) })); /* the real module, only its answer replaced */
 
 const shopDays = require('../lib/shop-days');
 const contract = require('../lib/shop-days-contract');

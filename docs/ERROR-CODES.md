@@ -349,7 +349,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CYCLE | 409 | Would loop | A network cannot sit under one of its own members. | Choose a different network to join. | - | network | 2026-10-23 |
 | DAY_ALREADY_THERE | 409 | Day already listed | This day is already in your list with a different every-year choice. | Remove it, then add it again. | - | finance | 2026-12-27 |
 | DAY_KIND_UNKNOWN | 422 | Kind of day not known | Choose holiday, closed, busy or special. | Pick one of the four kinds. | action:fix-field ~ Choose the kind | finance | 2026-12-27 |
-| DAY_LIST_FULL | 409 | Day list full | The list holds 500 days, so remove one first. | Remove a day you no longer need. | - | finance | 2026-12-27 |
+| DAY_LIST_FULL | 409 | Day list full | Your list of days is full, so remove one first. | Remove a day you no longer need. | - | finance | 2026-12-27 |
 | DAY_NAME_LONG | 422 | Day name too long | Keep the name to 60 characters. | Shorten the name, then save. | action:fix-field ~ Shorten the name | finance | 2026-12-27 |
 | DAY_NOT_A_DATE | 422 | Date does not exist | Choose a date that exists. | Pick the day from the date box. | action:fix-field ~ Choose the date | finance | 2026-12-27 |
 | DAY_NO_NAME | 422 | Day has no name | Give the day a name. | Type a short name, then save. | action:fix-field ~ Type the name | finance | 2026-12-27 |

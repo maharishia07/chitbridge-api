@@ -8222,7 +8222,7 @@
    "code": "DAY_LIST_FULL",
    "status": "409",
    "title": "Day list full",
-   "shopkeeper": "The list holds 500 days, so remove one first.",
+   "shopkeeper": "Your list of days is full, so remove one first.",
    "hint": "Remove a day you no longer need.",
    "owner_area": "finance",
    "since": "2026-12-27",
