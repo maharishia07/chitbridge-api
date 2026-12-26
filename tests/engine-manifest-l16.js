@@ -33,6 +33,7 @@ const INFRA = [
   'books-bill-bands.js',
   'books-manual-bill-tax.js',
   'books-period-taxed.js',
+  'books-period-again.js', /* ACC-656: closes an amended tax period again; the figures come from books-period's one close calculation, it only picks the record and caps the input at what the ledger still holds */
   'books-pay-run.js', /* BAS W1 / W2: reads the lines of the period's pay runs for the pack's returns.payg; no figure, no rule */
   'books-remit-heads.js', /* W-32: the ONE reader of what a BAS still owes (GST and the pack's remit heads) less what was paid naming the period; the heads and the form figures come from the pack and the return engine, this subtracts */
   'books-pay-replay.js', /* split out of books-period.js 2026-12-05, no behaviour change: the words a pay-run replay reads; no figure, no rule */
