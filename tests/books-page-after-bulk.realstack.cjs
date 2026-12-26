@@ -31,21 +31,25 @@ const accountOf = async (pg, entity, role) => (await pg.query('SELECT account_id
 /** `count` copies of the shop's one entry, in one transaction, by the database's owner; the last three post to the bank account on the last day */
 async function copies(pg, entity, count) {
   const bank = await accountOf(pg, entity, 'bank');
+  /* the entry to copy, named ONCE before anything is written: the copies carry its created_at, so "the oldest entry" asked again may answer a copy, which has no lines (QA-256) */
+  const one = (await pg.query('SELECT entry_id FROM journal_entry WHERE entity_id = $1 ORDER BY created_at LIMIT 1', [entity])).rows[0].entry_id;
+  const lines = Number((await pg.query('SELECT count(*) AS n FROM journal_line WHERE entity_id = $1 AND entry_id = $2', [entity, one])).rows[0].n);
   await pg.query('BEGIN');
   await pg.query('CREATE TEMP TABLE bulk_ids ON COMMIT DROP AS SELECT n, gen_random_uuid() AS id FROM generate_series(1, ' + Number(count) + ') n');
-  await pg.query(
+  const entries = await pg.query(
     `INSERT INTO journal_entry SELECT (jsonb_populate_record(NULL::journal_entry, to_jsonb(h) || jsonb_build_object('entry_id', b.id, 'entry_no', 'CL/' || lpad(b.n::text, 6, '0'),
         'posting_date', (DATE '${DAY}' - CASE WHEN b.n > $2::int - 3 THEN 0 ELSE b.n % 40 END)::text, 'period', CASE WHEN b.n <= 3 THEN 0 ELSE h.period END, 'source_ref', 'copy:' || b.id, 'source_chit_id', NULL))).*
-       FROM (SELECT * FROM journal_entry WHERE entity_id = $1 ORDER BY created_at LIMIT 1) h CROSS JOIN bulk_ids b`,
-    [entity, count]
+       FROM journal_entry h CROSS JOIN bulk_ids b WHERE h.entity_id = $1 AND h.entry_id = $3::uuid`,
+    [entity, count, one]
   );
-  await pg.query(
+  const written = await pg.query(
     `INSERT INTO journal_line SELECT (jsonb_populate_record(NULL::journal_line, to_jsonb(l) || jsonb_build_object('entry_id', b.id, 'party_id', CASE WHEN b.n % 5 = 0 THEN $1::uuid ELSE NULL END,
           'account_id', CASE WHEN b.n > $2::int - 3 AND l.dr_minor > 0 THEN $3::uuid ELSE l.account_id END, 'line_id', nextval('public.journal_line_line_id_seq')))).*
-       FROM journal_line l JOIN (SELECT entry_id FROM journal_entry WHERE entity_id = $1 ORDER BY created_at LIMIT 1) one ON one.entry_id = l.entry_id CROSS JOIN bulk_ids b WHERE l.entity_id = $1`,
-    [entity, count, bank]
+       FROM journal_line l CROSS JOIN bulk_ids b WHERE l.entity_id = $1 AND l.entry_id = $4::uuid`,
+    [entity, count, bank, one]
   );
   await pg.query('COMMIT');
+  if (lines < 2 || entries.rowCount !== count || written.rowCount !== count * lines) throw new Error('the copies are not whole: ' + entries.rowCount + ' of ' + count + ' entries and ' + written.rowCount + ' of ' + count * lines + ' lines written');
 }
 
 /** a shop with `size` entries whose figures the planner has not seen */
