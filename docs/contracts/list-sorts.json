@@ -34,7 +34,8 @@
       "id": "party_id",
       "search": [
         "name",
-        "party_no"
+        "party_no",
+        "bill_nos"
       ],
       "sorts": {
         "name": {
