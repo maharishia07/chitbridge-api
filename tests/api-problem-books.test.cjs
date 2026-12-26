@@ -76,10 +76,8 @@ function rowsFor(sql, params) {
     if (given) return given;
   }
   if (world.db === 'fail') throw new Error(SECRET_SQL);
-  /* b307 is run on the stand-in: the privacy-request register exists and is empty, so GET /risk's privacy check looks and finds none */
-  if (/^SELECT to_regclass/.test(sql) && (params || [])[0] === 'privacy_request') return { rows: [{ ok: true }], rowCount: 1 };
-  /* CTRY-94: the engines no longer read India for a party with no country, so the generic world's shop says it is in India (a shop that never said is a 422 on every tax read) */
-  if (/FROM identities WHERE identity_id = ANY/.test(sql)) return { rows: [{ identity_id: SHOP, gstn: null, display_name: null, policy_flags: {}, country: 'IN' }], rowCount: 1 };
+  if (/^SELECT to_regclass/.test(sql) && (params || [])[0] === 'privacy_request') return { rows: [{ ok: true }], rowCount: 1 }; /* b307 run here: the privacy register exists, empty */
+  if (/FROM identities WHERE identity_id = ANY/.test(sql)) return { rows: [{ identity_id: SHOP, gstn: null, display_name: null, policy_flags: {}, country: 'IN' }], rowCount: 1 }; /* CTRY-94: engines read no default country, so the generic shop says India */
   return { rows: [], rowCount: 0 };
 }
 const mock = (relative, exported) => {
