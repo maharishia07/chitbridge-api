@@ -40,7 +40,7 @@ async function cancelled(chit) {
 const tasks = async (query) => ok(await j('/api/till/tasks?' + query, { token: seller.token }), 'tasks ' + query).b;
 const offered = async (chit) => ((await tasks('kind=despatch')).tasks || []).filter((task) => task.chit_id === chit).length;
 const unbilledMinor = async () => {
-  const figures = ok(await j('/api/work?unbilled=1', { token: seller.token }), 'work list').b.figures || {};
+  const figures = ok(await j('/api/work/facts?unbilled=1', { token: seller.token }), 'work facts').b.figures || {};
   return (figures.unbilled && figures.unbilled.minor) || 0;
 };
 const deliver = async (chit, qty) => {
@@ -60,8 +60,8 @@ async function quoted() {
   buyer = await freshShop(RUN + 'b', 'Cancel buyer', { tax: { registered: false } });
   seller = await freshShop(RUN + 's', 'Cancel seller', { tax: { registered: false } });
 
-  await kase('L1', 'a cancelled order leaves the Bill it list, nothing delivered, 4 of 8 and 8 of 8', async () => {
-    for (const qty of [0, 4, 8]) {
+  await kase('L1', 'a cancelled order leaves the Bill it list, nothing delivered and 4 of 8 (8 of 8 is no longer goods to send)', async () => {
+    for (const qty of [0, 4]) {
       const chit = await ordered();
       if (qty) ok(await deliver(chit, qty), 'deliver ' + qty);
       expect((await offered(chit)) === 1, 'not offered before the cancel');
