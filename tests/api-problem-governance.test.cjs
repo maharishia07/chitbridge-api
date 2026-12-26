@@ -251,7 +251,7 @@ const writeExtras = [
 /* SEC-133: these three answer a shop 403, so their library faults are reached as the platform */
 const REFUSED_SQL = []; /* every statement the two refused-shop scenarios let through (must stay empty) */
 const PLATFORM_DOORS = ['POST /api/governance/conformance', 'GET /api/governance/boilerplate/:key', 'POST /api/governance/boilerplate/:key/adopt'];
-const faultExtras = FAULTS.map(([route, mod, fn]) => X('library-fault', route, 500, { setup: PLATFORM_DOORS.includes(route) ? { who: PLATFORM } : undefined, patch: FAIL(mod, fn) }));
+const faultExtras = FAULTS.map(([route, mod, fn, body]) => X('library-fault', route, 500, { setup: PLATFORM_DOORS.includes(route) ? { who: PLATFORM } : undefined, patch: FAIL(mod, fn), ...(body ? { body } : {}) })); /* a body where the route requires its fields */
 const SOURCE_BODY = { source_key: 'k' };
 const EXTRAS = faultExtras.concat(readyExtras).concat(writeExtras).concat([
   /* B2 (4 Nov): a query value given twice, or a body that is a list, is refused 422 (new in B2, no old body) by the route's schema check */
