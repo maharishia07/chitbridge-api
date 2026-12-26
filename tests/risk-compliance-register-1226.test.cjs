@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 // @type: unit
 /**
  * risk-compliance-register-1226.test.cjs - riskcomp's Sunday cases A to F and L (C:/dev/shots/riskcomp-1225/CASES-SUNDAY.md) by hand figures.
@@ -18,8 +19,15 @@ const TODAY = '2026-12-26';
 /* one shop's reads: a name left out reads as "nothing there"; an Error is thrown */
 const shop = (over) => Object.assign({ returns: { overdue: [], next: null, closed: [] }, dues: { noTaxInvoice: 0, rows: [] }, privacy: { requests: [] }, papers: { clearances: [] }, evidence: { no_file: 0, no_source: 0 } }, over);
 const ask = (reads) => register(async (name) => { if (reads[name] instanceof Error) throw reads[name]; return reads[name]; }, { asOf: TODAY, day: (moment) => String(moment).slice(0, 10), report: () => {} });
-const paper = (doc, over) => Object.assign({ standard: 'std', doc, title: doc, status: 'verified', valid_until: null }, over);
+const paper = (doc, over) => Object.assign({ standard: 'std', doc, title: doc, status: 'gathered', valid_until: null }, over);
 const period = (label, due, over) => Object.assign({ form: 'BAS', period: label, label, due }, over);
+
+it('who reads the papers on the Risk page: the owner and the in-house accountant; a counter seat and an outside firm are refused (no wider than Trade ready, which every seat of the shop reads)', () => {
+  const { mayRead } = require('../lib/risk-view');
+  assert.strictEqual(mayRead({ identity: {} }), true);
+  assert.strictEqual(mayRead({ identity: { parent_entity_id: 'shop', role: 'staff' } }), false);
+  assert.strictEqual(mayRead({ identity: {}, acting_for_grant: 'a grant' }), false);
+});
 
 it('A: days left and what that makes the paper, on the edges', () => {
   const at = (until) => [daysLeft(until, TODAY), paperState(until, TODAY).paper];
@@ -69,6 +77,27 @@ it('E: papers: no end date, 60 days left, ended yesterday, not given', async () 
   assert.deepStrictEqual(answer.counts, { in_order: 2, not_in_order: 1, not_looked: 1 });
 });
 
+it('E: only what Trade ready counts as met is in order: a self-declaration and an unknown status are not; a chit id is never answered as proof', async () => {
+  const chit = '11111111-2222-4333-8444-555555555555';
+  const answer = await ask(shop({ papers: { clearances: [paper('declared', { status: 'declared' }), paper('junk', { status: 'approved by me', evidence_ref: 'x' }), paper('attached', { evidence_ref: chit }), paper('numbered', { evidence_ref: 'AB-12' })] } }));
+  const by = Object.fromEntries(answer.register.map((row) => [row.what, row]));
+  assert.deepStrictEqual([by.declared.state, by.declared.paper, by.declared.proof], ['not_looked', 'declared', undefined]);
+  assert.deepStrictEqual([by.junk.state, by.junk.proof], ['not_looked', undefined]);
+  assert.deepStrictEqual([by.attached.proof.what, by.numbered.proof.what], ['Document attached', 'AB-12']);
+  assert.ok(!JSON.stringify(answer).includes(chit), 'the chit id is answered somewhere');
+});
+
+it('the papers and the entries with no receipt are read only when the list is asked for', async () => {
+  const { view } = require('../lib/risk-view');
+  for (const [list, asked] of [[false, false], [true, true]]) {
+    const names = new Set();
+    const reads = new Proxy({}, { get: (target, name) => async () => { names.add(name); throw new Error('not here'); } });
+    const answer = await view({ asOf: TODAY, currency: 'AUD', reads, report: () => {}, list });
+    assert.deepStrictEqual([names.has('papers'), names.has('evidence')], [asked, asked]);
+    assert.strictEqual('register' in answer.kinds.find((one) => one.key === 'compliance'), list);
+  }
+});
+
 it('F: a country whose returns are not followed, a shop not registered, a shop with no papers: nothing is called in order', async () => {
   for (const returns of [null, { unregistered: true }]) {
     const answer = await ask(shop({ returns }));
@@ -94,5 +123,5 @@ it('L: entries with no file or no source are one count, not looked at; none, no 
     try { await run(); ran++; console.log('ok  ' + name); } catch (error) { failed++; console.log('XX  ' + name + '\n' + (error.stack || error).toString().split('\n').slice(0, 8).join('\n')); }
   }
   console.log(ran + ' passed, ' + failed + ' failed');
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
 })();

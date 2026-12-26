@@ -3443,6 +3443,12 @@
   403,
   500
  ],
+ "POST /api/governance/compliance/restore": [
+  401,
+  403,
+  409,
+  500
+ ],
  "POST /api/governance/conformance": [
   401,
   403,

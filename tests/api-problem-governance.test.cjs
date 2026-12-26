@@ -164,20 +164,7 @@ const MIGRATED = { mod: 'lib/schema', fn: 'hasColumn', value: async () => true }
 /** a read made with the shop's rows seated, a vault key set, and the b299 column there */
 const READY = (id, route, extra) => X(id, route, 200, Object.assign({ setup: { sqlRows: READY_ROWS }, env: { VAULT_ENC_KEY: KEY_32 }, patch: [MIGRATED] }, extra));
 
-/** one library call per route: the library throws a database fault → the route's own 500 */
-const FAULTS = [
-  ['GET /api/governance/ai-skills', 'lib/ai', 'listSkills'], ['GET /api/governance/ai-usage', 'lib/ai', 'usageSummary'],
-  ['GET /api/governance/commerce-standards', 'lib/instruments', 'commerceStandards'], ['GET /api/governance/instruments', 'lib/instruments', 'resolveInstruments'],
-  ['GET /api/governance/journey', 'lib/instruments', 'resolveJourney'], ['GET /api/governance/lanes', 'lib/readiness', 'resolveLaneMatrix'],
-  ['GET /api/governance/profile', 'lib/profile', 'getProfile'], ['GET /api/governance/profile/path', 'lib/profile', 'resolvePath'],
-  ['GET /api/governance/profile/readiness', 'lib/profile', 'resolveProfileReadiness'], ['GET /api/governance/readiness', 'lib/readiness', 'resolveReadiness'],
-  ['GET /api/governance/track-record', 'lib/reference', 'resolveTrackRecord'], ['GET /api/governance/vault-schema', 'lib/profile', 'SECTION_TYPES'],
-  ['POST /api/governance/conformance', 'lib/conformance', 'checkConformance'], ['GET /api/governance/boilerplate/:key', 'lib/boilerplate', 'resolveBoilerplate'],
-  ['POST /api/governance/boilerplate/:key/adopt', 'lib/boilerplate', 'resolveBoilerplate'], ['GET /api/governance/source/:key', 'lib/source', 'resolveSourceEntity'],
-  ['POST /api/governance/compliance', 'lib/readiness', 'gatherDocument'], ['POST /api/governance/verify', 'lib/verify', 'verifyRegistry'],
-  ['GET /api/governance/country-setup', 'lib/country-setup', 'profile'], ['PUT /api/governance/profile', 'lib/profile', 'saveProfile'],
-  ['PUT /api/governance/profile/vault', 'lib/profile', 'readVault'], ['POST /api/governance/ai-draft', 'lib/ai', 'invokeSkill']
-];
+const FAULTS = require('./support/governance-faults.cjs'); /* one library call per route: it throws a database fault → the route's own 500 */
 const readyExtras = [
   READY('readiness-own-ready', 'GET /api/governance/readiness'),
   READY('readiness-for-a-destination', 'GET /api/governance/readiness', { url: MOUNT + '/readiness?destination=EU&vertical=paint&origin=IN' }),
@@ -356,6 +343,9 @@ async function runScenario(port, scenario) {
   return answer;
 }
 
+/** doors born after the sweep: nothing was answered before, so there are no frozen keys to keep */
+const NEW_DOORS = new Set(['POST /api/governance/compliance/restore']);
+
 /** the sign-in middleware's own 401 is still the old body: tested, not yet a Problem (a follow-up for the auth middleware) */
 const inherited = (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out';
 
@@ -375,7 +365,7 @@ async function checkRoutes(port, scenarios, recording) {
     if (inherited(scenario, answer)) continue;
     kit.checkProblemBody(label, answer);
     if (answer.status >= 500) check(label + ': a 5xx says nothing of its cause', !/SELECT secret|relation "/.test(answer.text), answer.text);
-    else if (!scenario.after) kit.checkLegacy(label, answer, kit.legacyOf(scenario.route, scenario.id));
+    else if (!scenario.after && !NEW_DOORS.has(scenario.route)) kit.checkLegacy(label, answer, kit.legacyOf(scenario.route, scenario.id));
   }
   return tested;
 }

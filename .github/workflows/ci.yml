@@ -377,7 +377,7 @@ jobs:
     #      after the writes. Known gaps live in tests/isolation-s41.expected.json (each filed); anything new, or a gap that healed, fails the job.
     name: integration (S41 · cross-shop isolation, real Postgres + RLS)
     runs-on: ubuntu-latest
-    timeout-minutes: 25   # 13 Dec: S41 ran 13-15 min on every PR and was cancelled at 15 (#1805 x2, laneMoveIn1207); root cause (runtime creep) queued for cb-platform
+    timeout-minutes: 40   # 26 Dec: 19-22 min on every PR, develop run 51964253779 was cancelled at 25 with no red test (one checkout took 215 s). 13 Dec: raised from 15 for the same creep; the split into two jobs is QA-234
     services:
       postgres:
         image: postgres:16
@@ -762,6 +762,10 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/period-end-read.realstack.cjs
+      - name: A paper's registry check stays on the number it was made on (CMP-62) · the one write of a paper on real Postgres
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+        run: node tests/paper-check-kept-1227.realstack.cjs
       - name: Due date, five readers (crm-finance P1-1) · one supplier debt carries ONE due date and no "no terms" on Dues, Payables and Cash; CRM and Home may not contradict; real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
