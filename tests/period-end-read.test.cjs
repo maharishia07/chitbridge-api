@@ -60,4 +60,4 @@ const oct = quarter.months.find((item) => item.month === '2026-10');
 ok('quarter: span on the month, no tax step in October', oct.tax.span.label === 'Oct 26 to Dec 26' && !oct.steps.some((item) => item.key === 'tax'), oct);
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
