@@ -595,6 +595,7 @@
     "POST /api/capture/stores",
     "POST /api/governance/ai-draft",
     "POST /api/governance/compliance",
+    "POST /api/governance/compliance/restore",
     "POST /api/governance/conformance",
     "POST /api/governance/source",
     "POST /api/governance/supplier-acceptance",
@@ -624,6 +625,7 @@
     "POST /api/capture/stores",
     "POST /api/governance/ai-draft",
     "POST /api/governance/compliance",
+    "POST /api/governance/compliance/restore",
     "POST /api/governance/conformance",
     "POST /api/governance/source",
     "POST /api/governance/supplier-acceptance",
@@ -714,6 +716,7 @@
     "POST /api/catalogue/photo-extract",
     "POST /api/governance/ai-draft",
     "POST /api/governance/compliance",
+    "POST /api/governance/compliance/restore",
     "POST /api/governance/conformance",
     "POST /api/governance/source",
     "POST /api/governance/supplier-acceptance",
@@ -2971,6 +2974,7 @@
     "POST /api/flags/query",
     "POST /api/governance/ai-draft",
     "POST /api/governance/compliance",
+    "POST /api/governance/compliance/restore",
     "POST /api/governance/conformance",
     "POST /api/governance/source",
     "POST /api/governance/supplier-acceptance",
@@ -6650,7 +6654,6 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
     "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/forms/:key/issue",
     "POST /api/forms/:key/resolve",
     "POST /api/governance/compliance",
@@ -8840,6 +8843,24 @@
    ]
   },
   {
+   "code": "EARLIER_CHANGED",
+   "status": "409",
+   "title": "Paper changed",
+   "shopkeeper": "This paper has changed since you saw it, so nothing was changed.",
+   "hint": "Look at the paper again, then decide.",
+   "fix": {
+    "action": "refresh",
+    "label": "Look at it again"
+   },
+   "owner_area": "compliance",
+   "since": "2026-12-27",
+   "raised_by": [
+    "POST /api/governance/compliance/restore",
+    "POST /api/governance/conformance",
+    "POST /api/governance/verify"
+   ]
+  },
+  {
    "code": "EDGE_NOT_FOUND",
    "status": "404",
    "title": "Connection not found",
@@ -10046,6 +10067,7 @@
     "GET /api/governance/country-setup",
     "POST /api/governance/ai-draft",
     "POST /api/governance/compliance",
+    "POST /api/governance/compliance/restore",
     "POST /api/governance/conformance",
     "POST /api/governance/entities",
     "POST /api/governance/source",
@@ -10068,6 +10090,7 @@
     "GET /api/governance/country-setup",
     "POST /api/governance/ai-draft",
     "POST /api/governance/compliance",
+    "POST /api/governance/compliance/restore",
     "POST /api/governance/source",
     "POST /api/governance/supplier-acceptance",
     "POST /api/governance/verify",
@@ -10088,6 +10111,7 @@
     "GET /api/governance/country-setup",
     "POST /api/governance/ai-draft",
     "POST /api/governance/compliance",
+    "POST /api/governance/compliance/restore",
     "POST /api/governance/source",
     "POST /api/governance/supplier-acceptance",
     "POST /api/governance/verify",
@@ -10108,6 +10132,7 @@
     "GET /api/governance/country-setup",
     "POST /api/governance/ai-draft",
     "POST /api/governance/compliance",
+    "POST /api/governance/compliance/restore",
     "POST /api/governance/source",
     "POST /api/governance/supplier-acceptance",
     "POST /api/governance/verify",
@@ -11170,6 +11195,7 @@
     "POST /api/governance/ai-draft",
     "POST /api/governance/boilerplate/:key/adopt",
     "POST /api/governance/compliance",
+    "POST /api/governance/compliance/restore",
     "POST /api/governance/conformance",
     "POST /api/governance/entities",
     "POST /api/governance/entities/:id/reattest",
@@ -14306,42 +14332,9 @@
    "owner_area": "compliance",
    "since": "2026-12-26",
    "raised_by": [
-    "POST /api/governance/compliance/restore"
-   ]
-  },
-  {
-   "code": "EARLIER_CHANGED",
-   "status": "409",
-   "title": "Paper changed",
-   "shopkeeper": "This paper has changed since you saw it, so nothing was changed.",
-   "hint": "Look at the paper again, then decide.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Enter the paper again"
-   },
-   "owner_area": "compliance",
-   "since": "2026-10-23",
-   "raised_by": [
+    "POST /api/governance/compliance/restore",
     "POST /api/governance/conformance",
     "POST /api/governance/verify"
-   ]
-  },
-  {
-   "code": "PAPER_NOT_READ",
-   "status": "503",
-   "title": "Paper not read",
-   "shopkeeper": "The record could not be read just now, so nothing was changed.",
-   "hint": "Try again in a moment.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Enter the paper again"
-   },
-   "owner_area": "compliance",
-   "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/governance/conformance",
-    "POST /api/governance/verify",
-    "POST /api/kyb/credential"
    ]
   },
   {
@@ -15024,6 +15017,7 @@
     "POST /api/governance/ai-draft",
     "POST /api/governance/boilerplate/:key/adopt",
     "POST /api/governance/compliance",
+    "POST /api/governance/compliance/restore",
     "POST /api/governance/conformance",
     "POST /api/governance/entities",
     "POST /api/governance/entities/:id/reattest",
@@ -16787,6 +16781,26 @@
    "since": "2026-10-23",
    "raised_by": [
     "POST /api/till/pair/claim"
+   ]
+  },
+  {
+   "code": "PAPER_NOT_READ",
+   "status": "503",
+   "title": "Paper not read",
+   "shopkeeper": "The record could not be read just now, so nothing was changed.",
+   "hint": "Try again in a moment.",
+   "fix": {
+    "action": "retry",
+    "label": "Try again in a moment"
+   },
+   "owner_area": "compliance",
+   "since": "2026-12-27",
+   "raised_by": [
+    "POST /api/governance/compliance",
+    "POST /api/governance/compliance/restore",
+    "POST /api/governance/conformance",
+    "POST /api/governance/verify",
+    "POST /api/kyb/credential"
    ]
   },
   {
@@ -20015,6 +20029,7 @@
     "POST /api/catalogue/network-store/:networkId/order",
     "POST /api/governance/ai-draft",
     "POST /api/governance/compliance",
+    "POST /api/governance/compliance/restore",
     "POST /api/governance/source",
     "POST /api/governance/supplier-acceptance",
     "POST /api/governance/verify",
