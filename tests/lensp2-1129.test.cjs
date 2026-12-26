@@ -80,17 +80,18 @@ const stub = (file, exp) => { const id = require.resolve(root(file)); require.ca
   const proposals = require(root('lib/chit-proposal'));
   ROW.base_hash = proposals.baseHashOf({ header: HEADER, live: [] });
   const accept = () => proposals.decide('buyer', 'c1', 'p1', 'accept', { name: 'Buyer' });
+  const written = () => world.ops.filter((o) => !/^\s*SELECT/i.test(o.sql)); /* the reads before the transaction stand; a write must not */
   await t('2 accept: a throw on the LAST step leaves nothing (no amended lines, old total, round still open)', async () => {
     world.ops.length = 0; world.failOn = /INSERT INTO state_log/;
     await assert.rejects(() => accept(), /injected/);
     world.failOn = null;
-    assert.deepStrictEqual(world.ops.map((o) => o.sql), [], 'nothing of the accept survives: ' + JSON.stringify(world.ops));
+    assert.deepStrictEqual(written(), [], 'nothing of the accept survives: ' + JSON.stringify(written()));
   });
   await t('2 accept: a throw mid-way (closing the rounds) leaves nothing either', async () => {
     world.ops.length = 0; world.failOn = /UPDATE chit_proposal SET status = 'accepted'/;
     await assert.rejects(() => accept(), /injected/);
     world.failOn = null;
-    assert.deepStrictEqual(world.ops, []);
+    assert.deepStrictEqual(written(), []);
   });
   await t('2 accept: success writes the amendment, money, rounds and timeline row in ONE transaction', async () => {
     world.ops.length = 0;
