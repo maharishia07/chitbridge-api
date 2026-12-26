@@ -38,10 +38,10 @@ const rest = async (bills) => ((await orderLeft.closedLeft(held(bills), me, new 
 (async () => {
   assert.deepStrictEqual(await rest([]), [[4, 4]], 'delivered and not billed stays');
   assert.deepStrictEqual(await rest([{ chit_id: 'C1', no: 'B-1', till_id: 'T1', line_items: [{ item_id: 'rice', quantity: 4, unit: 'kg', price: 100 }] }]), [], 'billed in full: nothing left');
-  /* a failed read: the list shows as it did and never throws */
-  const dead = { query: async () => Promise.reject(new Error('no database')) };
-  assert.deepStrictEqual([...(await orderLeft.closedOf(dead, me, ['A'], 'despatch'))], []);
-  console.log('rail-closed-for-107: 11 checks ok');
+  /* a row whose parties were not read closes nothing; one carrying them is judged */
+  assert.deepStrictEqual([...orderLeft.closedOf([{ parties: null }, {}], me, 'despatch')], []);
+  assert.deepStrictEqual([...orderLeft.closedOf([{ parties: [party('A', them, 'cancelled'), party('A', me, 'accepted')] }], me, 'despatch')], ['A']);
+  console.log('rail-closed-for-107: 12 checks ok');
 })().catch((failure) => {
   console.error(failure);
   process.exitCode = 1;
