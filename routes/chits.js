@@ -1512,15 +1512,15 @@ async function sendSeller(sendState, req, res) {
     const shelf = await taxShelf.readShelf(
       sellerId,
       { withEntity, query, regionLayer: regional.regionLayer, getFace: (faceEntityId) => catalogueView.getFace({ entity_id: faceEntityId, withEntity }) },
-      { withItems: true }
+      { withItems: true, day: require('../lib/rate-as-at').dayOfDocument(business_json, purpose) }
     );
     if (shelf) {
-      const taxShelfOf = { items: shelf.items, slabs: shelf.slabs, categories: shelf.categories, face: shelf.face, zone: shelf.zone /* AE2-F-01: the shop's country, so a line's scheme is its pack's */ }; /* the Map, as the storefront passes it — see slabOf */
-      line_items = await require('../lib/default-tax-rate').stampTypedLines(sellerId, taxLines.decorate(line_items, taxShelfOf), blankRated.at, (text, params) => queryAs(sellerId, text, params)); /* TAXLINE-1132: a TYPED line (Compose: no catalogue item) takes the seller country's standard rate, like a new product */
+      const taxShelfOf = { items: shelf.items, slabs: shelf.slabs, categories: shelf.categories, face: shelf.face, zone: shelf.zone, day: shelf.day /* AE2-F-01: the shop's country, so a line's scheme is its pack's */ }; /* the Map, as the storefront passes it — see slabOf */
+      line_items = await require('../lib/rate-as-at').noteLines(line_items, { purpose, business_json, entity: sellerId, queryAs, today: (given) => require('../lib/default-tax-rate').stampTypedLines(sellerId, taxLines.decorate(given, taxShelfOf), blankRated.at, (text, params) => queryAs(sellerId, text, params)) }); /* TAXLINE-1132: a TYPED line (Compose: no catalogue item) takes the seller country's standard rate, like a new product */
       if (counterBill) ({ lines: line_items, changes: sendState.kindChanges } = counterKinds.stamp(line_items, taxShelfOf, { note: purpose === 'credit_note' })); /* AG-F-01: the catalogue's tax kind, not the till's */
     }
   } catch (e) {
-    if (e && e.code === taxShelf.UNREADABLE) throw e; /* TAX-01 r1: the shop's tax details unread = refused (503, TAX_SHELF_UNREADABLE), never a bill with no tax; the send door answers it through knownerr */
+    if (e && (e.refused || e.code === taxShelf.UNREADABLE)) throw e; /* CAT-363: a rate not yet in force, a note whose bill rate is unread */ /* TAX-01 r1: the shop's tax details unread = refused (503, TAX_SHELF_UNREADABLE), never a bill with no tax; the send door answers it through knownerr */
     cbLog.fellBack('chits: the read failed — carried on without it', e); /* rate-less lines are what every chit carried until tonight */
   }
   const unratedBlank = blankRated.at.filter((at) => line_items[at] && line_items[at].gst_rate == null && line_items[at].rate == null);
@@ -4819,15 +4819,19 @@ router.post('/:chit_id/deliver-lines', auth, ...checked('POST /:chit_id/deliver-
       const deliverVerdict = railActions.canDeliver({ held: !!_mineCopy }, viewer);
       if (!deliverVerdict.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(deliverVerdict)));
     }
+    const billed = require('../lib/order-billing').billedNo(req.body); /* refused before anything of this call is written */
     const useSaid = await deliverUse(req, entity_id, chit_id);
     /* ⭐⭐ ON A BILL, GOODS-IN IS MY OWN STEP (lib/bill-privacy): recorded on my copy only, and its line is written at my bill
        folder's level — never replicated into, or announced to, the other shop */
     const _bill = !!(_mineCopy && billPrivacy.isBill(_mineCopy, entity_id));
-    const out = await deliverline.record(entity_id, chit_id, req.body.rows || req.body, {
+    /* { billed: <bill no> }: the counter says it billed this order, and the server works out what that adds to "delivered" */
+    const rows = billed ? await require('../lib/order-billing').owedRows(entity_id, chit_id, billed) : req.body.rows || req.body;
+    const out = await deliverline.record(entity_id, chit_id, rows, {
       actor_id: req.identity.identity_id,
       actor_name: req.identity.display_name,
       private: _bill
     });
+    if (!out.delivered.length) return res.json({ ok: true, delivered: [] }); /* billed, and nothing more had to leave */
     /* H6 — a replay of rows already recorded is answered with the first result and does not announce, advance or accept again */
     if (out.delivered.length && out.delivered.every((row) => row.replayed)) return res.json({ ok: out.ok, delivered: out.delivered, replayed: true });
     await deliverAnnounce(req, entity_id, chit_id, out, _mineCopy, _bill);
@@ -5242,26 +5246,26 @@ router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalo
        eventually get added together. */
     const money = require('../lib/money');
     /** a line item as the printed copy shows it: name, variant, unit and price */
-    const full = (it) => ({
-      name: it.name,
-      variant: it.variant || null,
-      unit: it.unit || null,
-      price: money.amountOf(it.price, { stored: true }),
-      currency: money.currencyOf(it.price, { stored: true }),
-      unit_size: it.unit_size || null,
-      label: it.name + (it.variant ? ' · ' + it.variant : ''),
-      key: it.key,
+    const full = (shelfItem) => ({
+      name: shelfItem.name,
+      variant: shelfItem.variant || null,
+      unit: shelfItem.unit || null,
+      price: money.amountOf(shelfItem.price, { stored: true }),
+      currency: money.currencyOf(shelfItem.price, { stored: true }),
+      unit_size: shelfItem.unit_size || null,
+      label: shelfItem.name + (shelfItem.variant ? ' · ' + shelfItem.variant : ''),
+      key: shelfItem.key,
       /* The durable identity, so a human pick stamps the same reference the matcher would have. Without it the
          one path where we are CERTAIN which item was meant would be the only one leaving no reference. */
-      item_id: it.item_id || null,
-      sku: it.sku || null,
+      item_id: shelfItem.item_id || null,
+      sku: shelfItem.sku || null,
       their_ref:
-        it.their_ref && typeof it.their_ref === 'object'
-          ? { system: String(it.their_ref.system || '').slice(0, 120), id: String(it.their_ref.id || '').slice(0, 120) }
+        shelfItem.their_ref && typeof shelfItem.their_ref === 'object'
+          ? { system: String(shelfItem.their_ref.system || '').slice(0, 120), id: String(shelfItem.their_ref.id || '').slice(0, 120) }
           : null /* the BUYER'S id for this line (Identifiers row) — travels so their side can match it */,
       /* the moment, so a human pick fixes the base exactly as the matcher does — one shape, three paths */
-      as_of: it.as_of || null,
-      hash: itemmatch.stampOf(it)
+      as_of: shelfItem.as_of || null,
+      hash: itemmatch.stampOf(shelfItem)
     });
 
     /* The matcher's shortlist, re-read from the catalogue so the picker shows the SAME row shape as everything
@@ -6163,8 +6167,8 @@ router.post(
       const partyIds = await disputeParties(entity_id, chit_id, scope, askedPartyIds(selParties, scope === 'targeted' ? target_entity_id : null));
       const partyNames = {};
       if (partyIds.length) {
-        const nm = await query(`SELECT identity_id, display_name FROM identities WHERE identity_id = ANY($1::uuid[])`, [partyIds]);
-        nm.rows.forEach((item) => {
+        const named = await query(`SELECT identity_id, display_name FROM identities WHERE identity_id = ANY($1::uuid[])`, [partyIds]);
+        named.rows.forEach((item) => {
           partyNames[item.identity_id] = item.display_name;
         });
       }
@@ -6340,10 +6344,10 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
     let itemLabel = null;
     try {
       const rawLines = chitDetail.rows[0]?.line_items;
-      const li = rawLines ? (typeof rawLines === 'string' ? JSON.parse(rawLines) : rawLines) : [];
-      if (Array.isArray(li) && li.length) {
+      const lineItems = rawLines ? (typeof rawLines === 'string' ? JSON.parse(rawLines) : rawLines) : [];
+      if (Array.isArray(lineItems) && lineItems.length) {
         itemLabel =
-          li
+          lineItems
             .map((item) => item.particulars || item.product)
             .filter(Boolean)
             .join(', ') || null;

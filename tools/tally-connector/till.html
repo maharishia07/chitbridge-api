@@ -6283,7 +6283,7 @@ var ENGINE_V = null;
  * ⭐ M08 — WHICH BUILD OF THIS PAGE IS RUNNING. vendor-till.cjs copies this line's value into engine/versions.json
  * as `page`; pageStale() compares the two once the line is up. Bump it with every change to this file.
  */
-var TILL_BUILD = '2026-11-28.rw2ctr';
+var TILL_BUILD = '2026-12-26.ctr298';
 /**
  * ⭐⭐ THE PAGE CHECKS ITS OWN VERSION (SPEC-iam-build §10 risk 8). A phone on a stale cached till.html keeps the old
  * loop until it reloads — the service worker is network-first, but an installed app that is never closed never
@@ -26669,7 +26669,7 @@ var RET_OWED = 'owed';
 /** how this return will be settled, and the words around it: the cash way as before, or taken off what they owe (CTR-187); `refusal` when the till will not issue it */
 function retPlan(against, total, tender){
   if (tender !== RET_OWED) return { refunds: [{ how: tender, amount: total }], ask: txf('Give back {total} in {tender} against {no}?', { total: money(total), tender: tender, no: against.no }),
-                                    yes: tx('Yes, give it back'), done: txf('{total} back in {tender}', { total: money(total), tender: tender }), refusal: '' };
+                                    yes: tx('Yes, give it back'), done: txf('{total} back in {tender}', { total: money(total), tender: tender }), refusal: retCardShort(against, tender, total) };
   var owed = retOwedFor(against, total);     /* the books would refuse a half-and-half; so does the till */
   var kept = owed.fits ? owed.credit : 0;    /* Y-F-01: the part beyond the balance stays as credit, said before and after */
   var name = retCustomerName(against), take = money(rmoney(total - kept));
@@ -26802,22 +26802,29 @@ function retMoney(){
      * unreturnable. A shop could have refunded the same goods twice. Found before it shipped, by asking what
      * "already returned" means when two lines are returned separately.
      */
-    var rt = retRateOf(RET_FOR, n, l);   /* CTRY-139: the rate the original invoice charged (a price band may have set it), not the catalogue's stored one */
-    out.lines.push(Object.assign({}, l, { from_line: n, qty: -q, net: -net, gst_rate: rt || l.gst_rate,
+    var rate = retRateOf(RET_FOR, n, l);   /* CTRY-139: the rate the original invoice charged (a price band may have set it), not the catalogue's stored one */
+    out.lines.push(Object.assign({}, l, { from_line: n, qty: -q, net: -net, gst_rate: rate || l.gst_rate,
                                           gross: -part('gross'),
                                           taxable: -taxable, tax: taxUndecided ? null : -tax, save: -save }, retKindOf(RET_FOR, n) ? { tax_kind: retKindOf(RET_FOR, n) } : {}));
-    out.total = rmoney(out.total + net); out.taxable = rmoney(out.taxable + taxable);
+    var money_back = retPaidFor(l, net, taxable, tax, taxUndecided);
+    out.total = rmoney(out.total + Number(money_back)); out.unknown = money_back === null ? l : out.unknown; out.taxable = rmoney(out.taxable + taxable);
     out.tax = rmoney(out.tax + tax); out.saved = rmoney(out.saved + save);
     out.count = r2(out.count + q);
-    if (rt) {
-      out.byRate[rt] = out.byRate[rt] || { taxable: 0, tax: 0 };
-      out.byRate[rt].taxable = rmoney(out.byRate[rt].taxable + taxable);
-      out.byRate[rt].tax = rmoney(out.byRate[rt].tax + tax);
+    if (rate) {
+      out.byRate[rate] = out.byRate[rate] || { taxable: 0, tax: 0 };
+      out.byRate[rate].taxable = rmoney(out.byRate[rate].taxable + taxable);
+      out.byRate[rate].tax = rmoney(out.byRate[rate].tax + tax);
     }
   });
   if (out.taxUndecided) { out.tax = null; Object.keys(out.byRate).forEach(function(rate){ out.byRate[rate].tax = null; }); }
-  return out;
+  if (out.unknown) out.total = 0;   return out;   /* an unknown line: the sheet refuses */
 }
+function retPaidFor(l, net, taxable, tax, undecided){ return undecided ? net : (l.taxable != null || l.tax != null) ? rmoney(taxable + tax) : !Number(RET_FOR.tax) || shopMinor(RET_FOR.round_off || 0) + (RET_FOR.lines || []).reduce(function(sum, line){ return sum + shopMinor(line.net); }, 0) === shopMinor(RET_FOR.total) ? net : null; }   /** what was PAID for a returned line: taxable + tax (`net` is the shelf amount, without tax when prices are before tax); tax not decided: net; a taxed bill line that says neither: its net when the bill's lines and round-off make its total (tax was inside), else null, not guessed */   /* sum-ok: the counter prices a return itself, line down or not */
+function retCardShort(bill, tender, total){   /** a refund never goes to a card for more than that card paid on this bill, less what already went back to it, give or take the bill's own round-off; payments not held here = not known, no stop → the sentence, or '' */
+  var onCard = function(list){ return (list || []).reduce(function(sum, part){ return part && part.how === tender ? rmoney(sum + (Number(part.amount) || 0)) : sum; }, 0); }, left = /card/i.test(String(tender || '')) ? retPriorOf(bill).reduce(function(sum, note){ return rmoney(sum - onCard(note.refunds)); }, onCard(bill.payments)) : total;   /* sum-ok: what this bill paid by card, less what went back */
+  return (bill.payments || []).length && total > left + Math.max(0, -(Number(bill.round_off) || 0)) + 0.004 ? txf('{tender} can take back {left}, not {total}: that is what it paid. Choose another way, or return fewer items.', { tender: tender, left: money(Math.max(0, left)), total: money(total) }) : ''; }   /* sum-ok: the refusal shows what the card can still take */
+function retStopWords(m){ return m.unknown ? txf('This counter does not hold what was paid for {name}, so it cannot be returned here.', { name: m.unknown.name || tx('this item') }) : retCardShort(RET_FOR, RET_HOW, m.total); }   /** why this cannot be given as chosen; '' = it can */
+function retStopHTML(m){ var why = retStopWords(m); return why ? '<div class="u" data-testid="till-ret-stop">' + esc(why) + '</div>' : ''; }   function retCanGo(m){ return m.total > 0 && !retStopWords(m); }
 function retPaint(){
   var box = document.getElementById('retbody'); if (!box || !RET_FOR) return;
   var m = retMoney();
@@ -26854,9 +26861,9 @@ function retPaint(){
     + (owed.offered ? '<div class="u" data-testid="till-ret-owed-note">' + esc(owed.sentence) + '</div>' : '')
     + (retPaidSet(RET_FOR).length && !retOtherMay() ? '<div class="u" data-testid="till-ret-tender-note">' + esc(retOtherSaid(RET_FOR)) + '</div>' : '')
     + (retIsOther(RET_FOR, RET_HOW) ? '<label class="u" data-testid="till-ret-reason-row">Why another way <input data-cbsid="CTR008-I16" data-testid="till-ret-reason" value="' + esc(RET_REASON) + '" placeholder="e.g. card machine down" onchange="retReasonSet(this.value)" oninput="retReasonSet(this.value)"></label>' : '')
-    + '<div class="rettotal"><span>' + tx('To give back') + '</span><b data-testid="till-ret-total">' + money(m.total) + '</b></div>';
+    + retStopHTML(m) + '<div class="rettotal"><span>' + tx('To give back') + '</span><b data-testid="till-ret-total">' + money(m.total) + '</b></div>';
   var go = document.getElementById('retgo');
-  if (go) { go.disabled = !(m.total > 0); go.textContent = m.total > 0 ? txf('Give back {total}', { total: money(m.total) }) : tx('Nothing chosen'); }
+  if (go) { go.disabled = !retCanGo(m); go.textContent = m.total > 0 ? txf('Give back {total}', { total: money(m.total) }) : tx('Nothing chosen'); }
 }
 function retClose(){
   var d = document.getElementById('retdlg'); if (d && d.open) { try { d.close(); } catch (e) { cbQuiet('retClose:1', e); } }

@@ -3161,6 +3161,9 @@
   },
   "POST /api/books/tax-invoice/confirm": {
    "output_allowlist": true
+  },
+  "GET /api/books/risk": {
+   "output_allowlist": true
   }
  },
  "junk_fuzz": {

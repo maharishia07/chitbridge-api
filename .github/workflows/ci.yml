@@ -559,10 +559,17 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/au-cash-credit-note-chit.realstack.cjs
+      # twin branch, else the PR's base branch, main last (tools/twin-ref.sh): the page test below loads the web public/app files
+      - name: Twin web branch?
+        id: webtwin
+        env:
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: bash tools/twin-ref.sh chitbridge-web batch/api- batch/web-
       - uses: actions/checkout@v4
         with:
           repository: maharishia07/chitbridge-web
-          ref: ${{ github.base_ref || github.ref_name }}   # the web half of BANK-TICK-SAME-AGAIN-1 is on develop (web #1211/#1213); the page test loads its public/app files
+          ref: ${{ steps.webtwin.outputs.ref }}
           path: .side/chitbridge-web
       - name: BANK SAME AGAIN PAGE (15 Dec) · the Bank sheet's own code (bank-preview, cap-bank-post) on the real books · the question, Same money, A second payment, the sign-off figure; real Postgres as cb_app
         env:
@@ -739,6 +746,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/dues-credit-side.realstack.cjs
+      - name: Dues late filter and Risk & Compliance · every late figure of the risk answer is the Dues list's own for the same filter; over 2,007 bills, real Postgres as cb_app, RLS on
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/dues-late-filter.realstack.cjs
       - name: Due date, five readers (crm-finance P1-1) · one supplier debt carries ONE due date and no "no terms" on Dues, Payables and Cash; CRM and Home may not contradict; real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000

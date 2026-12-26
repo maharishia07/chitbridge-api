@@ -296,7 +296,7 @@
      guess when it landed. */
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-ar: the app was not repainted with these words', failure); }
 })();
 
 /**
@@ -517,7 +517,10 @@
     'Back as': 'الإرجاع بـ',
     'To give back': 'المبلغ المراد إرجاعه',
     'Give back {total}': 'إرجاع {total}',
+    'this item': 'هذا الصنف',
     'Nothing chosen': 'لم يتم اختيار شيء',
+    '{tender} can take back {left}, not {total}: that is what it paid. Choose another way, or return fewer items.': 'أقصى ما يمكن إرجاعه إلى {tender} هو {left}، لا {total}: فهذا ما دُفع بها. اختر طريقة أخرى، أو أرجع أصنافًا أقل.',
+    'This counter does not hold what was paid for {name}, so it cannot be returned here.': 'لا يحتفظ هذا الصندوق بما دُفع مقابل {name}، لذا لا يمكن إرجاعه هنا.',
     'Reduce what they owe': 'خفض ما عليهم',
     'Give back {total} in {tender} against {no}?': 'إرجاع {total} عبر {tender} مقابل {no}؟',
     'Take {take} off what {who} owes and keep the other {kept} as credit on the account, against {no}?': 'خصم {take} من المبلغ المستحق على {who} وإبقاء الباقي {kept} رصيدًا دائنًا في الحساب، مقابل {no}؟',

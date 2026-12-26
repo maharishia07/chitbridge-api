@@ -53,6 +53,32 @@ t('a loss two months running is Needs help; a loss this quarter alone is Watch',
   assert.strictEqual(H.statusOf({ loss_months_running: 2, profit_quarter_minor: -1 }).status, 'help');
   assert.strictEqual(H.statusOf({ loss_months_running: 1, profit_quarter_minor: -1 }).status, 'watch');
 });
+/* ACC-573 by hand: today 26 Dec, the months held newest last; a minus is a losing month (minor units) */
+const held = (...pairs) => ({ currencies: 1, loss_months: pairs.map(([month, profit]) => ['2026-' + month + '-01', profit]) });
+const runOf = (row) => P.figuresOf(row, '2026-12-26', true, { country: 'AU', functional_currency: 'AUD' }).loss_months_running;
+t('ACC-573 the run of losses is the real one: 0, 1, 2, 5, 6, and a month without entries ends it', () => {
+  assert.strictEqual(runOf(held(['10', -5], ['11', 5])), 0);
+  assert.strictEqual(runOf(held(['10', 5], ['11', -5])), 1);
+  assert.strictEqual(runOf(held(['09', 5], ['10', -5], ['11', -5])), 2);
+  assert.strictEqual(runOf(held(['06', 5], ['07', -1], ['08', -1], ['09', -1], ['10', -1], ['11', -1])), 5);
+  assert.strictEqual(runOf(held(['06', -1], ['07', -1], ['08', -1], ['09', -1], ['10', -1], ['11', -1])), 6);
+  assert.strictEqual(runOf(held(['09', -5], ['11', -5])), 1, 'October holds no entries: two months apart are not running');
+  assert.strictEqual(runOf(held(['11', -5])), null, 'under two months of entries nothing is said');
+  assert.strictEqual(runOf(held(['10', -5], ['11', 0])), 0, 'a month with entries and a result of exactly 0.00 is not a loss: it ends the run');
+  assert.strictEqual(runOf(held(['09', -5], ['10', 0], ['11', -5])), 1);
+});
+/* by hand, today 26 Dec: the last full month is November */
+const said = (row) => H.statusOf(P.figuresOf(row, '2026-12-26', true, { country: 'AU', functional_currency: 'AUD' })).reasons;
+t('ACC-573 a run up to the last full month says since which month', () => {
+  assert.ok(said(held(['09', 5], ['10', -5], ['11', -5])).includes('loss 2 months running, since October'), said(held(['09', 5], ['10', -5], ['11', -5])).join());
+});
+t('ACC-573 a run that ends earlier says from which month to which, so it does not read as lasting until now', () => {
+  assert.ok(said(held(['07', 5], ['08', -5], ['09', -5])).includes('loss 2 months running, August to September'), said(held(['07', 5], ['08', -5], ['09', -5])).join());
+});
+t('ACC-573 six in a row and more says 6 months or more', () => {
+  assert.ok(said(held(['06', -1], ['07', -1], ['08', -1], ['09', -1], ['10', -1], ['11', -1])).includes('loss 6 months or more'));
+  assert.ok(H.statusOf({ loss_months_running: 7, profit_quarter_minor: -1 }).reasons.includes('loss 6 months or more'));
+});
 t('cash under 30 days is Needs help; nothing known is "none", never Doing well', () => {
   assert.strictEqual(H.statusOf({ cash_days: 12, sales_trend_pct: 1 }).status, 'help');
   assert.strictEqual(H.statusOf({}).status, 'none');
@@ -66,7 +92,7 @@ t('the band counts equal the filters; the default order is Needs help first, the
   assert.deepStrictEqual(rows.sort(H.byUrgency).map((r) => r.name), ['c', 'b', 'a']);
 });
 t('figures: the books own sums are read; a mixed-currency client carries none, no consent to costs hides margin and profit', () => {
-  const row = { sales_trend_pct: -30, sales_trend_months: 2, last_month_sales_minor: 7000000, gross_sales_minor: 1000, gross_cost_minor: 600, profit_quarter_minor: 1300000, loss_months_running: 0, cash_minor: '5', currencies: 1 };
+  const row = { sales_trend_pct: -30, sales_trend_months: 2, last_month_sales_minor: 7000000, gross_sales_minor: 1000, gross_cost_minor: 600, profit_quarter_minor: 1300000, loss_months: [['2026-09-01', 5], ['2026-10-01', 5]], cash_minor: '5', currencies: 1 };
   const f = P.figuresOf(row, '2026-11-15', true, { country: 'AU', functional_currency: 'AUD' }); /* the margin needs the client's own money */
   assert.deepStrictEqual([f.sales_trend_pct, f.gross_margin_pct, f.profit_quarter_minor, f.loss_months_running, f.cash_minor], [-30, 40, 1300000, 0, 5]);
   const mixed = P.figuresOf(Object.assign({}, row, { currencies: 2 }), '2026-11-15', true);
