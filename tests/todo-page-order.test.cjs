@@ -23,4 +23,4 @@ assert.deepStrictEqual(told, [
   ['return_due', 'soon', '2027-01-21', 26],
   ['bills_waiting_to_post', 'tidy', null, null]
 ]);
-console.log('4 rows told their group and day; 0 failed');
+console.log('4 rows told their group and day: 4 passed, 0 failed');

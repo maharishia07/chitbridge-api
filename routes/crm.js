@@ -516,7 +516,7 @@ router.get('/calls', auth, noKey, ...checked('GET /calls'), async (req, res) => 
     const owner = ctx(req),
       page = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX); /* REQ-1133a: nothing asked = ONE page of 300 (the web asks page + limit and reads every page) */
     const queue = await withEntity(owner, (h) =>
-      require('../lib/crm-calls').queue(h, owner, { scope: req.query.scope === 'mine' ? 'mine' : 'all', me: byOf(req), page, write: crmMay(req).write })
+      require('../lib/crm-calls').queue(h, owner, { scope: req.query.scope === 'mine' ? 'mine' : 'all', me: byOf(req), page, write: crmMay(req).write, amounts: req.query.amounts === '1' })
     );
     /* S34: the pager's keys (capped and cap_note only when the page was cut short), then the call desk's own (lib/crm-calls queueAnswer) */
     // prettier-ignore

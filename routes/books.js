@@ -621,8 +621,8 @@ router.get('/cashflow', auth, moneyReader, on, ...checked('GET /cashflow'), asyn
   try {
     if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return;
     const e = ctx(req),
-      cashflowLib = require('../lib/books-cashflow');
-    if (req.query.days !== undefined && cashflowLib.HORIZONS.indexOf(Number(req.query.days)) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick ' + cashflowLib.HORIZONS.join(', ') + ' days.', 'Pick ' + cashflowLib.HORIZONS.join(', ') + ' days.'); /* AX-F-07: a garbage horizon was read as 7 */
+      cashflowLib = require('../lib/books-cashflow'), horizonSay = 'Pick ' + cashflowLib.HORIZONS.slice(0, -1).join(', ') + ' or ' + cashflowLib.HORIZONS.slice(-1)[0] + ' days.';
+    if (req.query.days !== undefined && cashflowLib.HORIZONS.indexOf(Number(req.query.days)) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', horizonSay, horizonSay); /* AX-F-07: a garbage horizon was read as 7 */
     const days = req.query.days === undefined ? 7 : Number(req.query.days),
       asOf = agedAt(req); /* AX-F-07: the cash held is as at a day that has happened (E1: the one rule for every as-at read), never a future day answering zeros */
     const cash = await withEntity(e, (handle) => cashflowLib.read(handle, e, req.books, { asOf, days }));

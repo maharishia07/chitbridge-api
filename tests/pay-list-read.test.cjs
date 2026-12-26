@@ -19,9 +19,11 @@ const bill = (ref, party_id, amount_minor, due_date) => ({ ref, party_id, amount
 const out = shape({
   asOf,
   currency: 'AUD',
-  bank_minor: 550000,
+  money_minor: 550000,
+  bank_minor: 500000,
+  drawer_minor: 50000,
   bills: [bill('D', 'P4', 235000, '2027-03-01'), bill('C', 'P3', 3000000, '2027-01-05'), bill('A', 'P1', 185000, '2026-12-18'), bill('B', 'P2', 140000, '2026-12-30')],
-  disputed: [bill('X', 'P2', 9900, '2026-12-01')],
+  held: [bill('X', 'P2', 9900, '2026-12-01')],
   billNos: { A: 'TP-88' },
   nameOf: (id) => 'S' + id
 });
@@ -37,10 +39,10 @@ ok('each row names its supplier and bill; the held bill is named apart');
 const written = shape({
   asOf,
   currency: 'AUD',
-  bank_minor: 550000,
+  money_minor: 550000,
   bills: [bill('C', 'P3', 2900000, '2027-01-05')],
   cheques: [{ payment_id: 'Q1', party_id: 'P3', amount_minor: 100000, date: asOf, cheque_no: '000123' }],
-  disputed: [],
+  held: [],
   billNos: {},
   nameOf: () => 'Quartzline'
 });
@@ -49,6 +51,28 @@ assert.strictEqual(written.cheques_counted, true);
 assert.strictEqual(written.total_minor, 2900000);
 assert.strictEqual(written.tiles.month.minor, 2900000);
 ok('a written cheque is taken off first; after the bill minus 24,500.00; tiles and total are over bills only');
+
+/* money today is bank and drawer together: 5,000.00 + 500.00 = 5,500.00, both named beside it */
+assert.deepStrictEqual([out.money_minor, out.bank_minor, out.drawer_minor], [550000, 500000, 50000]);
+ok('money today is bank and drawer together, each said beside it');
+
+/* the rows come a page at a time; money after each, the tiles and the total are over every row */
+const many = (query) =>
+  shape({
+    asOf,
+    currency: 'AUD',
+    money_minor: 100000,
+    bills: Array.from({ length: 250 }, (_, i) => bill('B' + String(i).padStart(3, '0'), 'P1', 100, '2027-01-05')),
+    held: [],
+    billNos: {},
+    nameOf: () => 'S',
+    query
+  });
+const first = many();
+assert.deepStrictEqual([first.rows.length, first.rows_total, first.limit, first.more, first.next, first.total_minor, first.tiles.month.count], [100, 250, 100, true, '100', 25000, 250]);
+const last = many({ pay_after: '200', pay_limit: '200' });
+assert.deepStrictEqual([last.rows.length, last.more, last.next, last.rows[0].ref, last.rows[0].after_minor, last.rows[49].after_minor], [50, false, null, 'B200', 79900, 75000]);
+ok('one page of rows with the cursor to the next; the running figure carries over the pages');
 
 /* a seat with money hidden: the server sends no pay_list and no cash figure, and reads nothing for it */
 const cost = require('../lib/cost');

@@ -6949,6 +6949,15 @@
             "words": {
               "type": "string"
             },
+            "group": {
+              "type": "string"
+            },
+            "by": {
+              "type": "string"
+            },
+            "days": {
+              "type": "number"
+            },
             "action": {
               "type": "object"
             },

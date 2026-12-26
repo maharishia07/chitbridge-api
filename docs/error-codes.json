@@ -13523,6 +13523,22 @@
    ]
   },
   {
+   "code": "NEED_AMOUNT",
+   "status": "400",
+   "title": "Amount needed",
+   "shopkeeper": "How much will they pay?",
+   "hint": "Type the amount promised.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Type the amount"
+   },
+   "owner_area": "crm",
+   "since": "2026-12-26",
+   "raised_by": [
+    "POST /api/crm/calls/:party_id/outcome"
+   ]
+  },
+  {
    "code": "NEED_DAY",
    "status": "400",
    "title": "Day needed",

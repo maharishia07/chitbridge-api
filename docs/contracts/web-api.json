@@ -2095,7 +2095,7 @@
      "to": "2026-04-10"
     },
     "may_read_risk": true,
-    "side_groups": { "rcv": { "count": 0, "total_minor": 0 }, "cadv": { "count": 0, "total_minor": 0 }, "adv": { "count": 0, "total_minor": 0 }, "pay": { "count": 0, "total_minor": 0 } },
+    "side_groups": { "rcv": { "count": 1, "total_minor": 118000 }, "cadv": { "count": 0, "total_minor": 0 }, "adv": { "count": 0, "total_minor": 0 }, "pay": { "count": 1, "total_minor": -59000 } },
     "cost_hidden": false,
     "sales": {
      "minor": null,
@@ -2914,8 +2914,6 @@
      "amount_minor": 118000,
      "currency": "INR",
      "group": "late",
-     "by": "2026-09-15",
-     "days": -51,
      "words": "Ravi is 51 days late with ₹1,180.00 of the ₹1,180.00 owed. Ask for it.",
      "action": {
       "label": "Receivables",

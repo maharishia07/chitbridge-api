@@ -47,7 +47,7 @@ const ask = (port, method, route) =>
 /** the books with one sale to Ravi and one bill from Anand, and the router listening */
 async function openShop() {
   const who = { current: OWNER_SEAT };
-  const auth = Object.assign((req, res, next) => { req.identity = who.current; next(); }, { entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
+  const auth = Object.assign((req, res, next) => { req.identity = who.current; if (who.grant) req.acting_for_grant = true; next(); },{ entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
   const books = H.load({ auth });
   books.T.parties.push({ owner: SHOP, party_id: RAVI, party_no: 'P-00007', name: 'Ravi', customer: true, credit_days: 15, credit_limit_minor: null });
   books.T.parties.push({ owner: SHOP, party_id: ANAND, party_no: 'P-00003', name: 'Anand Mills', supplier: true, credit_days: 30 });
@@ -76,6 +76,17 @@ async function refusedSeat(shop) {
   shop.who.current = OWNER_SEAT;
 }
 
+/** the owner is told the last contact, the promise and the next step; a firm reading through a grant is not told them at all (the auditor seat: onep6-g3-parity) */
+async function followUpSeats(shop) {
+  const keys = ['last_contact', 'promise', 'next_step'];
+  const own = await shop.get('/dues?list=1&side=customer');
+  ok('owner: the row carries last contact, promise and next step', keys.every((key) => key in own.body.parties[0]), JSON.stringify(own.body.parties));
+  shop.who.grant = true;
+  const firm = await shop.get('/dues?list=1&side=customer');
+  ok('a firm with a grant: the list is answered, the three keys are not in it', firm.status === 200 && firm.body.parties.length === 1 && keys.every((key) => !(key in firm.body.parties[0])), firm.status + ' ' + JSON.stringify(firm.body));
+  shop.who.grant = false;
+}
+
 /** break one read, ask, put it back: the answer must be an error with nothing of the list, never an empty one */
 async function brokenRead(shop, label, moduleUnder, name, route) {
   const usual = moduleUnder[name];
@@ -100,6 +111,7 @@ async function main() {
     ok('control: the owner gets the Payables bill rows', suppliers.status === 200 && !!suppliers.body.pay_list && suppliers.body.pay_list.rows.length === 1, suppliers.status + ' ' + JSON.stringify(suppliers.body));
     /* required only now: the harness replaces the books modules when it loads, and these two must be the route's own copies */
     ok('control: the two modules are the ones the route reads', typeof require('../lib/dues-list-read').forRoute === 'function' && typeof require('../lib/pay-list-read').read === 'function', 'not loaded');
+    await followUpSeats(shop);
     await refusedSeat(shop);
     await brokenRead(shop, 'dues list, promises', require('../lib/books-cashflow-promises'), 'read', '/dues?list=1&side=customer');
     await brokenRead(shop, 'payables list, the cash figure', require('../lib/books-cashflow'), 'read', '/dues?list=1&side=supplier');
