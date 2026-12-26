@@ -9,7 +9,7 @@
  *   CS-1 GET /api/books/dues side_groups: rcv (To collect) = 2 parties, 23100 (the two who owe); cadv (customers paid ahead) = 1 party, -900; adv 0; pay 0; the heads add to total_minor 22200
  *   CS-2 the row of X carries balance_minor -900, owes_now false, balance_words "you owe ..." (never "they owe you"); ?owing=1 lists Y and W only
  *   CS-3 paging with a minus: limit=1 followed by `next` reaches all 3 parties once, and their balances add to total_minor 22200
- *   CS-4 GET /api/books/overview to_collect = the same To collect head: 23100 over 2 parties (the net 22200 stays in the Dues header and the trial balance)
+ *   CS-4 GET /api/books/overview to_collect = the same To collect head and the balance sheet customers: 23100 over 2 parties, 900 paid ahead beside it (ACC-577); the net 22200 stays in the Dues header and the trial balance
  * Run (CI integration job): API_BASE=http://127.0.0.1:3000 TRUTH_DB=postgres://postgres:postgres@127.0.0.1:55432/cb_s41 DATABASE_URL=postgres://cb_app:cbapp@localhost:5432/cb_s41 node tests/dues-credit-side.realstack.cjs
  * CARD 16-finance/receivables-and-payables
  */
@@ -66,9 +66,21 @@ const DAY = shopDayAt(-1, 'Australia/Sydney');
     const sum = seen.reduce((t, party) => t + Number(party.balance_minor || 0), 0);
     expect(sum === total && total === 22200, 'rows add to ' + sum + ', total_minor ' + total + ', the hand figure is 22200');
   });
-  await kase('CS-4', 'the Overview tile says the same To collect as Home (books-dues.controlTotals, BIZ-new-2): the books net 22200, counted over the 2 parties who owe', async () => {
+  await kase('CS-4', 'ACC-577: the Overview To collect is the balance sheet customers, 23100 over the 2 who owe; the 900 X paid ahead stands beside it, never taken off', async () => {
     const view = (await j('/api/books/overview?period=ytd', { token: shop.token })).b, tile = view && view.to_collect;
-    expect(tile && tile.minor === 22200 && tile.parties === 2, 'overview to_collect is ' + JSON.stringify(tile) + ', Home reads the debtors control net 22200 (22000 + 1100 - 900 paid ahead), the party count stays the 2 who owe');
+    const sheet = (await j('/api/books/bs', { token: shop.token })).b;
+    const of = (list, role) => (list || []).filter((line) => line.role === role).reduce((total, line) => total + line.amount_minor, 0);
+    expect(tile && tile.minor === 23100 && tile.parties === 2, 'overview to_collect is ' + JSON.stringify(tile) + ', the hand figure is 22000 + 1100 = 23100 over 2 parties');
+    expect(tile.ahead_minor === 900, 'paid ahead beside the tile is ' + tile.ahead_minor + ', X paid 9.00 more than the bill');
+    expect(of(sheet.assets, 'debtors') === tile.minor && of(sheet.liabilities, 'customer_advance') === tile.ahead_minor, 'the sheet says ' + of(sheet.assets, 'debtors') + ' owed and ' + of(sheet.liabilities, 'customer_advance') + ' deposits');
+  });
+  await kase('CS-4b', 'ACC-577, an entry dated next week: F pays 5.00 ahead today and is billed 5.00 dated next week; today F is paid ahead and owes nothing', async () => {
+    const f = await customer('Ahead F');
+    ok(await j('/api/books/payments', { method: 'POST', token: shop.token, body: { party_id: f, direction: 'in', amount_minor: 500, currency: 'AUD', mode: 'cash', allocate: 'oldest_first', received_at: DAY, client_ref: RUN + '-f', acknowledge: ACK } }), 'F pays 5.00 ahead');
+    const posted = await Books.postEntry(null, shop.entity, { type: 'sale_bill', date: shopDayAt(7, 'Australia/Sydney'), currency: 'AUD', party: f, source_chit_id: chitId(), by_rate: [{ rate: 0, taxable: 5 }], paid: {}, round_off: 0, source_ref: 'future:' + RUN });
+    expect(posted && !posted.refused && !posted.error, 'the dated-ahead sale was not posted: ' + JSON.stringify(posted).slice(0, 200));
+    const tile = (await j('/api/books/overview?period=ytd', { token: shop.token })).b.to_collect;
+    expect(tile.minor === 23100 && tile.ahead_minor === 1400, 'today: To collect ' + tile.minor + ' and paid ahead ' + tile.ahead_minor + ', the hand figures are 23100 and 900 + 500');
   });
   /* a second fresh shop: a credit of exactly 0 and a party on BOTH lists (hand figures, A$ minor units): Z a sale of 11.00 paid in full 11.00 = 0, no row; B a sale of 11.00 to it and a purchase of 20.00 from the SAME party = net -900 */
   const two = await freshShop(RUN + 'c2', 'Dues credit side two', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false } });

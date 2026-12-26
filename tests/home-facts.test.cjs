@@ -299,7 +299,6 @@ const get = (port, p) => new Promise((ok) => {
   OO.list = []; r = await g('orders');
   t('orders: none open says so in words', [r.json.lines[0].text, r.json.lines[0].value], ['No open orders', 0]);
   t('orders: no trip of its own (the helper carries them)', r.trips <= 1, true);
-
   /* accounts */
   const TDR = require(API + '/lib/books-todo'); TDR.todo = async () => [{ kind: 'bills_to_accept', count: 120 }, { kind: 'months_not_locked', count: 2 }, { kind: 'closing_stock_missing', count: 1 }, { kind: 'gst_due', count: 1 }]; /* hand: 4 rows whatever each count */
   r = await g('accounts');
@@ -319,7 +318,6 @@ const get = (port, p) => new Promise((ok) => {
   F.booksOn = false; r = await g('accounts');
   t('accounts: ledger off -> no lines, and it says why', [r.status, r.json.lines, typeof r.json.unavailable], [200, [], 'string']);
   F.booksOn = true;
-
   /* finance (T3-P1-MONEY): the cheques to deposit — the engine's pdcReminders over the SAME rows GET /books/cheques reads; money worded by the page */
   r = await g('finance');
   t('finance: 200', r.status, 200);
@@ -328,15 +326,18 @@ const get = (port, p) => new Promise((ok) => {
   t('finance: the figures count what the card says (to_deposit · late · in hand = received + deposited, IN only)', [r.json.figures.to_deposit, r.json.figures.late, r.json.figures.in_hand, r.json.figures.remind_on], [1, 1, 3, true]);
   t('finance: the cheques read is books-store\'s own (mode = cheque, the held ones), one transaction', [/p\.mode = 'cheque'/.test(F.chqSql || ''), r.trips <= 2], [true, true]);
   t('finance: as_of is the shop\'s day', /^\d{4}-\d{2}-\d{2}$/.test(String(r.json.figures.as_of)), true);
+  const sheetOf = (assets, liabilities) => async () => ({ assets: [{ accounts: assets }], liabilities: [{ accounts: liabilities }] }), realSheet = require('../lib/books').balanceSheet; /* controlTotals reads the sheet's lines (ACC-577); the real one is put back after each stand-in */
   { const wasAccounts = BS.accounts, wasNet = BS.accountNet; BS.accounts = async () => [{ account_id: 'd1', role: 'debtors' }]; BS.accountNet = async () => 357500;
+    require('../lib/books').balanceSheet = sheetOf([{ role: 'debtors', amount_minor: 357500 }], []);
     F.cheques = 'none'; r = await g('finance');
-    t('finance: what customers owe is a line, in the unit of the pack, and the card is in_use (it said Not started over A$3,575 to collect)', [r.json.lines[0].text, r.json.lines[0].money.amount, r.json.state, r.json.figures.to_collect_minor], ['Customers owe you {money} net', 3575, 'in_use', 357500]);
-    BS.accounts = wasAccounts; BS.accountNet = wasNet; }
+    t('finance: what customers owe is a line, in the unit of the pack, and the card is in_use (it said Not started over A$3,575 to collect)', [r.json.lines[0].text, r.json.lines[0].money.amount, r.json.state, r.json.figures.to_collect_minor], ['Customers owe you {money}', 3575, 'in_use', 357500]);
+    BS.accounts = wasAccounts; BS.accountNet = wasNet; require('../lib/books').balanceSheet = realSheet; }
   /* E5 (Fable walk 2026-11-17): A$9,284 owed to suppliers and nothing else -> the card is in use and says "To pay", never "Not started" (hand: 928400 credit = A$9,284.00) */
   { const wasAccounts = BS.accounts, wasNet = BS.accountNet; BS.accounts = async () => [{ account_id: 'd1', role: 'debtors' }, { account_id: 'c1', role: 'creditors' }]; BS.accountNet = async (h, e, id) => (id === 'c1' ? -928400 : 0);
+    require('../lib/books').balanceSheet = sheetOf([], [{ role: 'creditors', amount_minor: 928400 }]);
     F.cheques = 'none'; r = await g('finance');
-    t('finance: what the shop owes is a line, the card is in_use, the figure is the creditors balance', [r.json.lines[0].text, r.json.lines[0].money.amount, r.json.state, r.json.figures.to_pay_minor, r.json.figures.to_collect_minor], ['You owe suppliers {money} net', 9284, 'in_use', 928400, 0]);
-    BS.accounts = wasAccounts; BS.accountNet = wasNet; }
+    t('finance: what the shop owes is a line, the card is in_use, the figure is the creditors balance', [r.json.lines[0].text, r.json.lines[0].money.amount, r.json.state, r.json.figures.to_pay_minor, r.json.figures.to_collect_minor], ['You owe suppliers {money}', 9284, 'in_use', 928400, 0]);
+    BS.accounts = wasAccounts; BS.accountNet = wasNet; require('../lib/books').balanceSheet = realSheet; }
   /* E-F-03 (walk E, 21 Nov): books on and postings in the ledger, but no cheque and no dues -> in use, never "Not started" */
   { const wasPosted = BS.hasPostings; BS.hasPostings = async () => true; F.cheques = 'none'; r = await g('finance');
     t('finance: postings in the ledger, nothing owed either way -> in_use', r.json.state, 'in_use');
@@ -347,7 +348,6 @@ const get = (port, p) => new Promise((ok) => {
   F.cheques = null; F.booksOn = false; r = await g('finance');
   t('finance: ledger off -> no lines, and it says why', [r.status, r.json.lines, typeof r.json.unavailable], [200, [], 'string']);
   F.booksOn = true;
-
   /* product-lab */
   r = await g('product-lab');
   t('product-lab: owner gets items + no-cost COUNT', r.json.lines, [{ text: '10 items', value: 10 }, { text: '4 items with no cost', value: 4, tone: 'dn' }]);

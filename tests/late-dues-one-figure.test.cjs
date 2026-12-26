@@ -29,7 +29,7 @@ ok('the late figure is the Dues page\'s own needs.customer (lateFromRows is need
 
 ok('Home: the late line leads, then what customers owe, then what the shop owes; the late line carries the Dues figure', () => {
   const lines = Finance.chequeLines({ toCollect: 165000, toPay: 66000, lateDues: late.needs.overdue_minor, remind: { on: true } }, states, 'AUD', helpers);
-  assert.deepStrictEqual(lines.map((line) => line.text), ['Customers are late with {money}', 'Customers owe you {money} net', 'You owe suppliers {money} net', 'No cheque waiting']);
+  assert.deepStrictEqual(lines.map((line) => line.text), ['Customers are late with {money}', 'Customers owe you {money}', 'You owe suppliers {money}', 'No cheque waiting']);
   assert.strictEqual(lines[0].money.amount, 1100);
   assert.strictEqual(lines[0].tone, 'dn');
   assert.strictEqual(lines[1].money.amount, 1650);
@@ -37,7 +37,7 @@ ok('Home: the late line leads, then what customers owe, then what the shop owes;
 
 ok('Home: nothing late adds no late line (the card reads as before)', () => {
   const lines = Finance.chequeLines({ toCollect: 165000, toPay: 66000, lateDues: 0, remind: { on: true } }, states, 'AUD', helpers);
-  assert.strictEqual(lines[0].text, 'Customers owe you {money} net');
+  assert.strictEqual(lines[0].text, 'Customers owe you {money}');
 });
 
 ok('To do: the row says who, how much and how long, in the one money word, and carries the party\'s own figures', () => {

@@ -106,13 +106,27 @@ t('walk 16 Dec round 4: moved-in ledgers carry no currency of their own (null): 
   const Store = require('../lib/books-store'), real = { accounts: Store.accounts, accountNet: Store.accountNet };
   const rows = [Object.assign({}, control, { currency: null }), Object.assign({}, unnamed, { currency: null })];
   const groupRow = { account_id: 'g1', code: 'G2100', name: 'Trade Creditors', role: null, parent_id: null, currency: null, is_group: true, tally_group: 'Trade Creditors' };
+  const Books = require('../lib/books'), sheet = Books.balanceSheet, readContext = Books.ledgerCtx;
+  Books.ledgerCtx = async () => ({ chart: rows.concat(groupRow) }); /* the chart is read once, with the sheet's context */
+  const on = (accounts) => [{ accounts }]; /* controlTotals reads the balance sheet's lines (ACC-577) */
+  Books.balanceSheet = async () => ({ assets: [], liabilities: on([{ code: control.code, role: 'creditors', amount_minor: 25000 }, { code: unnamed.code, role: null, amount_minor: 100000 }]) });
   Store.accounts = async () => rows.concat(groupRow);
   Store.accountNet = async (h, e, id) => ({ c: -25000, u: -100000 })[id] || 0;
   try {
     const totals = await require('../lib/books-dues').controlTotals({}, 'e1', 'AUD');
     assert.strictEqual(totals.to_pay_minor, 125000);
     assert.strictEqual(totals.unnamed_to_pay_minor, 100000);
-  } finally { Object.assign(Store, real); }
+    /* ACC-577: a real 'customer deposits' ledger is not a party paid ahead (it was never taken off the customers), and a not-named ledger the sheet prints on the other side takes away */
+    const deposits = { code: '2400', role: 'customer_advance', name: 'Customer deposits' };
+    Books.balanceSheet = async () => ({
+      assets: on([{ code: '1300', role: 'debtors', amount_minor: 100000 }]),
+      liabilities: on([Object.assign({ amount_minor: 20000 }, deposits), Object.assign({ amount_minor: 900, parties: 1 }, deposits), { code: unnamed.code, role: null, amount_minor: 5000 }])
+    });
+    const split = await require('../lib/books-dues').controlTotals({}, 'e1', 'AUD', '2026-12-25');
+    assert.strictEqual(split.customer_ahead_minor, 900);
+    assert.strictEqual(split.to_collect_minor, 100000);
+    assert.strictEqual(split.to_pay_minor, 5000);
+  } finally { Object.assign(Store, real); Books.balanceSheet = sheet; Books.ledgerCtx = readContext; }
 });
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;

@@ -42,14 +42,20 @@ const call = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.
     ok('golden: Home To collect is 550000 and To pay is 200000 (hand-computed)', home.toCollect === 550000 && home.toPay === 200000, JSON.stringify([home.toCollect, home.toPay]));
     ok('Home To collect = the dues page customer total row (one figure, two doors)', home.toCollect === customerPage.aged_totals.customer.balance_minor, JSON.stringify(customerPage.aged_totals));
     ok('Home To pay = the dues page supplier total row, unsigned', home.toPay === -supplierPage.aged_totals.supplier.balance_minor, JSON.stringify(supplierPage.aged_totals));
-    ok('controlTotals is the reader the card used (the same numbers straight from the lib)', JSON.stringify(await Dues.controlTotals(X.db, SHOP)) === JSON.stringify({ to_collect_minor: 550000, to_pay_minor: 200000, unnamed_to_collect_minor: 0, unnamed_to_pay_minor: 0 })); /* 16 Dec: a shop with no moved-in 'not named' ledger shows 0 there */
+    ok('controlTotals is the reader the card used (the same numbers straight from the lib)', JSON.stringify(await Dues.controlTotals(X.db, SHOP, 'INR', '2027-03-31')) === JSON.stringify({ to_collect_minor: 550000, to_pay_minor: 200000, unnamed_to_collect_minor: 0, unnamed_to_pay_minor: 0, customer_ahead_minor: 0, customer_ahead_name: '', supplier_ahead_minor: 0, supplier_ahead_name: '' })); /* 16 Dec: a shop with no moved-in 'not named' ledger shows 0 there */
     // 2: the control account moves by 10.00 beside the party items: Home follows the ledger, the page its list
     const chart = await X.store.accounts(X.db, SHOP), debtors = chart.find((account) => account.role === 'debtors');
-    X.T.balances.set('tamper', { entity_id: SHOP, account_id: debtors.account_id, party_key: ZERO, currency: 'INR', fiscal_year: 2026, period: 11, dr_minor: 1000, cr_minor: 0, line_count: 1 });
-    const moved = await Dues.controlTotals(X.db, SHOP);
+    X.T.balances.set('tamper', { entity_id: SHOP, account_id: debtors.account_id, party_key: ZERO, currency: 'INR', fiscal_year: X.T.entries[0].fiscal_year, period: X.T.entries[0].period, dr_minor: 1000, cr_minor: 0, line_count: 1 }); /* the books' own year key: the sheet reads one year */
+    const moved = await Dues.controlTotals(X.db, SHOP, 'INR', '2027-03-31'); /* the year end: the tampered row is in the sheet of that day */
     ok('a control account 10.00 above its party items: Home follows the ledger (the books\' truth) ...', moved.to_collect_minor === 551000, JSON.stringify(moved));
     ok('... and the dues page still totals its party list; the 10.00 is the difference controlOf shows', (await call(port, '/api/books/dues?side=customer')).aged_totals.customer.balance_minor === 550000);
     X.T.balances.delete('tamper');
+    // 2b: the sheet fold by hand. HAND: none -> 0; two debtors' entries 1000 + 250 = 1250; one entry whose amount is missing -> refused, never 1000
+    const fold = (assets) => require('../lib/books-dues-rows').standingOnSheet({ assets: [{ accounts: assets }], liabilities: [] }, { debtors: [], creditors: [] }, 'INR').to_collect_minor;
+    const owes = (amount) => ({ role: 'debtors', amount_minor: amount });
+    let refused = '';
+    try { fold([owes(1000), owes(undefined)]); } catch (error) { refused = error.code; }
+    ok('the sheet fold: nothing owed is 0, two entries add to 1250, a missing amount is refused', fold([]) === 0 && fold([owes(1000), owes(250)]) === 1250 && refused === 'MONEY_AMOUNT_INVALID', [fold([]), refused].join());
     // 3: the counter's balance = the engine's per-party outstanding
     const row = (party, side, kind, ref, against, amount) => ({ item_id: ref + amount, party_id: party, side, ref_kind: kind, ref, against_ref: against, amount_minor: amount, currency: 'INR', doc_date: '2026-10-01', due_date: kind === 'bill' ? '2026-10-31' : null, created_at: '2026-10-01T06:00:00Z' });
     const stored = [row(RAVI, 'receivable', 'bill', 'B1', 'B1', 100000), row(RAVI, 'receivable', 'advance', 'R2', 'R2', -20000), row(RAVI, 'receivable', 'bill', 'B2', 'B2', 5000), row(ANAND, 'payable', 'bill', 'P1', 'P1', -70000)];
@@ -66,7 +72,7 @@ const call = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.
     // 4: mutations
     const mutated = Dues.foldByParty(got.rows.map((r) => Object.assign({}, r, { balance_minor: Math.abs(Number(r.balance_minor)) })));
     ok('MUTATION: a fold that drops the sign is red against the engine', mutated[RAVI].balance_minor !== Number(engine.outstanding.by_party[RAVI]));
-    ok('MUTATION: a reader that swaps the two roles is red against the golden', JSON.stringify({ to_collect_minor: 200000, to_pay_minor: 550000 }) !== JSON.stringify(await Dues.controlTotals(X.db, SHOP)));
+    ok('MUTATION: a reader that swaps the two roles is red against the golden', JSON.stringify({ to_collect_minor: 200000, to_pay_minor: 550000 }) !== JSON.stringify(await Dues.controlTotals(X.db, SHOP, 'INR', '2027-03-31')));
     const run = (env) => cp.spawnSync(process.execPath, [path.join(__dirname, 'one-figure.test.cjs')], { env: Object.assign({}, process.env, env), encoding: 'utf8', windowsHide: true });
     const clean = run({});
     ok('the guard passes on the code as it is', clean.status === 0, clean.stdout.slice(-500));
