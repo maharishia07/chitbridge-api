@@ -116,6 +116,19 @@ const refusedForCancel = (r) => expect(r.status === 409 && /cancel|withdr/i.test
     const r = await send(seller, body);
     expect(r.status === 200, 'refused: ' + said(r));
   });
+  await kase('B5', 'an app bill without a number counts as billed: the delivered 4 are taken once', async () => {
+    const chit = await ordered();
+    await delivered(chit, 4);
+    await withdrawn(chit);
+    const unnumbered = () => {
+      const body = invoice(RUN + '-n' + (serial += 1), [[RICE, 4]], { to: { bridge: buyer.bridge, name: buyer.name }, against: chit });
+      delete body.business_json.bill_no;
+      return send(seller, body);
+    };
+    const first = await unnumbered();
+    expect(first.status === 200, 'the first was refused: ' + said(first));
+    refusedForCancel(await unnumbered());
+  });
   await kase('A1','Agree on a round of a cancelled quote is refused and no money moves', async () => {
     const q = await quoted();
     await cancelled(q.chit);
