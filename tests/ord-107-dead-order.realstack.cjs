@@ -107,7 +107,7 @@ async function quoted() {
   await kase('D2', 'Change on a cancelled order that is no quote is refused by the record itself', async () => {
     const chit = await ordered();
     await cancelled(chit);
-    closed(await j('/api/chits/' + chit + '/amend', { method: 'POST', token: seller.token, body: { edits: [{ line_index: 0, line: { name: RICE.name, unit: 'kg', quantity: 9, price: 100 }, reason_code: 'other', reason: 'more' }] } }));
+    closed(await j('/api/chits/' + chit + '/amend', { method: 'POST', token: seller.token, body: { edits: [{ line_index: 0, line: null, reason_code: 'other', reason: 'not coming' }] } }));
     expect((await values(chit)).every((v) => v === 800), 'money moved');
   });
   await kase('H1', 'two receivers, one turns the order down: the other still delivers and still sees it', async () => {
