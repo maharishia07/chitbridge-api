@@ -241,6 +241,15 @@ async function outcome(chit, qty, madeAt, now, no) {
     const r = await j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { rows: [{ line_id: line.id, quantity: 4, client_ref: no + '/moved:0', reference: no }] } });
     expect(r.status === 200 && r.b.delivered.length === 0 && r.b.warnings[0].code === 'DELIVERY_ORDER_CANCELLED', said(r));
   });
+  /* LAST: from here this browser is a counter, and every case above sends its app papers from a browser that is none */
+  await kase('C17', 'an enrolled browser is a real counter: its bill above what may be billed is kept, not refused, and marked', async () => {
+    const chit = await closedWith4();
+    ok(await j('/api/till/enrol', { method: 'POST', token: seller.token, body: { name: 'Shop browser ' + RUN, counter: 'C2' } }), 'enrol this browser');
+    const bill = counterBill(chit, 8, ago(0), ago(0));
+    const r = await send(bill, ago(0), seller.token);
+    await pause(300);
+    expect(r.status === 200 && r.b.one_sided && r.b.one_sided.code === 'ORDER_WITHDRAWN' && !(await buyerHolds(bill.number)), said(r));
+  });
   await pg.end();
   finish('ORD-107 3b');
 })().catch((e) => { console.error(e); process.exit(1); });
