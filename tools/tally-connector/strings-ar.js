@@ -27,7 +27,7 @@
  */
 (function () {
   if (typeof CBSTR === 'undefined') return;
-  var ar = CBSTR.ar || (CBSTR.ar = {});
+  var arabic = CBSTR.ar || (CBSTR.ar = {});
   var pack = {
     /* ── symbol-led actions and states ──────────────────────────────────────────────────────────────────── */
     '↑ accessible / leveling': '↑ يسهل الوصول إليه / التسوية',
@@ -290,7 +290,7 @@
     'Categorise': 'تصنيف'
   };
 
-  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) ar[k] = pack[k];
+  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) arabic[k] = pack[k];
 
   /* ⚠️ THE PACK ARRIVES AFTER THE SCREEN IS DRAWN, so it re-renders itself in rather than leaving the caller to
      guess when it landed. */
@@ -309,7 +309,7 @@
  */
 (function () {
   if (typeof CBSTR === 'undefined') return;
-  var ar = CBSTR.ar || (CBSTR.ar = {});
+  var arabic = CBSTR.ar || (CBSTR.ar = {});
   var pack = {
     'Category / tag': 'الفئة / الوسم',
     'CERTIFICATIONS': 'الشهادات',
@@ -542,7 +542,7 @@
     'This shop': 'هذا المتجر',
     'Not signed in yet': 'لم يتم تسجيل الدخول بعد'
   };
-  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) ar[k] = pack[k];
+  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) arabic[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
   } catch (_) {}
@@ -572,7 +572,7 @@
  */
 (function () {
   if (typeof CBSTR === 'undefined') return;
-  var ar = CBSTR.ar || (CBSTR.ar = {});
+  var arabic = CBSTR.ar || (CBSTR.ar = {});
   var pack = {
     'Couldn’t load': 'تعذّر التحميل',
     'Esc': 'خروج',
@@ -965,7 +965,7 @@
     'Info': 'معلومات',
     'More': 'المزيد'
   };
-  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) ar[k] = pack[k];
+  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) arabic[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
   } catch (_) {}
@@ -985,7 +985,7 @@
  */
 (function () {
   if (typeof CBSTR === 'undefined') return;
-  var ar = CBSTR.ar || (CBSTR.ar = {});
+  var arabic = CBSTR.ar || (CBSTR.ar = {});
   var pack = {
     "Couldn't load": 'تعذّر التحميل',
     'Couldn’t load': 'تعذّر التحميل',
@@ -995,7 +995,7 @@
     'Your price ▢': 'سعرك ▢',
     'YOUR ITEMS · 0': 'عناصرك · ٠'
   };
-  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) ar[k] = pack[k];
+  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) arabic[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
   } catch (_) {}
@@ -1014,7 +1014,7 @@
  */
 (function () {
   if (typeof CBSTR === 'undefined') return;
-  var ar = CBSTR.ar || (CBSTR.ar = {});
+  var arabic = CBSTR.ar || (CBSTR.ar = {});
   var pack = {
     'Open': 'فتح',
     'OPEN': 'مفتوح',
@@ -1039,7 +1039,7 @@
     'Content is never converted': 'لا يُحوَّل المحتوى أبدًا',
     'What is never translated': 'ما لا يُترجم أبدًا'
   };
-  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) ar[k] = pack[k];
+  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) arabic[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
   } catch (_) {}
@@ -1210,7 +1210,7 @@
     'Closed — prepared, not lodged': 'مُقفل — مُعدّ، غير مُقدَّم',
     'overdue': 'متأخر',
     'Overdue': 'متأخر',
-    'Return overdue': 'الإقرار متأخر',
+    'Return late': 'الإقرار متأخر',
     'Closed on {day} by {name}': 'أُقفلت في {day} بواسطة {name}',
     'Closed on {day}': 'أُقفلت في {day}',
     'Returns lodged outside ChitBridge, as you said': 'الإقرارات قُدّمت خارج ChitBridge، كما ذكرتَ',
