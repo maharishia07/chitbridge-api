@@ -31,11 +31,12 @@ function shop() {
   const world = { papers: [{ chit_id: ORDER, purpose: 'order', business_json: {}, line_items: [Object.assign(line(8), { line_id: 'o1' })], live: true }], rows: [], moves: [], locks: [], amendments: [] };
   world.db = {
     query: async (sql, params) => {
-      if (/FROM chit_header h JOIN chit_detail d/.test(sql)) return { rows: world.open || [] }; /* the sweep's count of bills with a line that has no movement */
-      if (/^SELECT COALESCE\(NULLIF\(business_json/.test(sql)) {
-        const paper = world.papers.find((one) => one.chit_id === params[1]);
-        return { rows: paper ? [{ root: ((paper.business_json.order || {}).from) || paper.chit_id }] : [] };
+      if (/FROM chit_header h JOIN chit_detail d/.test(sql)) { /* the sweep's count of bills with a line that has no movement, newest first: the first page, then older ones */
+        const all = world.open || [];
+        const before = params[4];
+        return { rows: (before ? all.filter((one) => one.created_at < before) : all).slice(0, world.page || 200) };
       }
+      if (/AS root FROM chit_header/.test(sql)) return { rows: world.papers.filter((one) => params[1].includes(one.chit_id)).map((one) => ({ chit_id: one.chit_id, root: ((one.business_json.order || {}).from) || one.chit_id })) };
       if (/AS live/.test(sql) && world.unreadable) { world.unreadable = false; throw new Error('the family read timed out'); }
       if (/AS live/.test(sql)) return { rows: world.papers };
       if (/FROM chit_line_amendment/.test(sql)) return { rows: world.amendments };
@@ -58,7 +59,7 @@ function shop() {
   };
   /* "Bill it": the rows are recorded on the order AFTER the bill has posted */
   world.rowsFor = async (no, qty) => {
-    world.rows.push({ delivery_id: 'd' + world.rows.length, line_id: 'o1', quantity: qty, unit: 'kg', client_ref: 'billed:' + no });
+    world.rows.push({ chit_id: ORDER, delivery_id: 'd' + world.rows.length,line_id: 'o1', quantity: qty, unit: 'kg', client_ref: 'billed:' + no });
     return world.post(handover.rowMovements(ORDER, world.rows, world.papers[0]));
   };
   world.left = () => 20 - world.moves.reduce((sum, move) => sum + (move.reason === 'sale_return' ? -move.qty : move.qty), 0);
@@ -91,8 +92,8 @@ const rows = (no, qty) => (world) => world.rowsFor(no, qty);
     ['Bill it twice, 2 each, after a note of 4: the second row still posts', 12, [send(note('n1', 4)), send(bill('B1', 2)), rows('B1', 2), send(bill('B2', 2)), rows('B2', 2)]],
     ['note 8, then Bill it', 12, [send(note('n1', 8)), send(bill('B1', 8)), rows('B1', 8)]],
     ['more sent by note than ordered: the notes count', 10, [send(note('n1', 10)), send(bill('B1', 4)), rows('B1', 4)]],
-    ['the order line changed to 6: the rows stop at 6', 14, [async (world) => { world.amendments.push({ line_index: 0, seq: 1, line: Object.assign(line(6), { line_id: 'o1' }) }); }, send(note('n1', 4)), send(bill('B1', 4)), rows('B1', 4)]],
-    ['the order line withdrawn: the rows add nothing to the note', 16, [async (world) => { world.amendments.push({ line_index: 0, seq: 1, line: null }); }, send(note('n1', 4)), send(bill('B1', 4)), rows('B1', 4)]],
+    ['the order line changed to 6: the rows stop at 6', 14, [async (world) => { world.amendments.push({ chit_id: ORDER, line_index: 0, seq: 1, line: Object.assign(line(6), { line_id: 'o1' }) }); }, send(note('n1', 4)), send(bill('B1', 4)), rows('B1', 4)]],
+    ['the order line withdrawn: the rows add nothing to the note', 16, [async (world) => { world.amendments.push({ chit_id: ORDER, line_index: 0, seq: 1, line: null }); }, send(note('n1', 4)), send(bill('B1', 4)), rows('B1', 4)]],
     ['no order paper found: note and bill as before', 16, [async (world) => { world.papers.shift(); }, send(note('n1', 4)), send(bill('B1', 4))]],
     ['note 4, bill 4, return 4', 20, [send(note('n1', 4)), send(bill('B1', 4)), send(returned('R1', 4))]],
     ['note 4, return 4, note 4: the return does not enter what has left', 16, [send(note('n1', 4)), send(returned('R1', 4)), send(note('n2', 4))]],
@@ -118,6 +119,18 @@ const rows = (no, qty) => (world) => world.rowsFor(no, qty);
   ok('note, bill, sweep: 0 open', afterNote === 0, 'open ' + afterNote);
   const lost = await count('shop-b', [async (world) => { world.papers.push(bill('B1', 4)); }], bill('B1', 4));
   ok('a bill whose post was lost: 1 open', lost === 1, 'open ' + lost);
+  /* a page of 2: three bills gone on a note must not hide an older one that never posted */
+  const paged = shop();
+  await paged.send(note('n1', 6));
+  for (const no of ['B1', 'B2', 'B3']) await paged.send(bill(no, 2));
+  const older = bill('B4', 4, { business_json: { bill_no: 'B4' } });
+  paged.papers.push(older);
+  paged.page = 2;
+  paged.open = [bill('B3', 2), bill('B2', 2), bill('B1', 2), older].map((one, at) => Object.assign({ created_at: 40 - at }, one));
+  let reads = 0;
+  const found = (await sweep.countGaps('shop-f', (_shop, work) => { reads += 1; return work(paged.db); }, 30, 2)).n;
+  ok('three bills gone on a note, an older one lost, page of 2: 1 open', found === 1, 'open ' + found);
+  ok('one family read for a page, and no lock taken by a count', reads <= 5 && paged.locks.length === 4, 'reads ' + reads + ', locks ' + paged.locks.length);
 
   /* a failed family read, once */
   const failing = shop();
