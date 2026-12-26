@@ -220,6 +220,9 @@ INFRA.push('books-grant-looks.js'); /* ACC-176: one page of who looked at the bo
 const L1129 = require('./engine-manifest-1129'); INFRA.push(...L1129.INFRA); PENDING.push(...L1129.PENDING); /* batch 1129's lib files */
 ENGINE.push('risk-view.js', 'books-risk-route.js'); /* 25 Dec REQ-RISK-COMPLIANCE: gathers the reads that own each figure (its only roll-ups are a late count and the earliest date), and its door */
 ENGINE.push('reg-au-v1022.js'); /* engines v1.177.0: AU pack 1.0.22 (the BAS reads W1 / W2 from pay runs for periods from 2026-07-01), adopted */
+PENDING.push('pay-list-read.js'); /* Payables page: a running figure and tile sums over datedSide's bills and written cheques, through MoneyOps; cb-capability's call whether it moves to an engine */
+PENDING.push('books-cashflow-promises.js'); /* what a customer promised to pay, less what was paid after: an engine question for cb-capability, like the other netting reads */
+PENDING.push('dues-list-read.js'); /* Dues page: tile and late sums over the rows' own ageing, through MoneyOps; same question */
 ENGINE.push('delivery-rows.js'); /* ORD-101: the row checks moved out of deliverline.js (ENGINE_OTHER), the parent's class, behaviour unchanged */
 PENDING.push('order-billing.js'); /* ORD-101: what of a sale order is billed, what is left and what a saved bill adds to delivered, in quantities: a rule over the order's own lines; cb-capability says whether it moves to an engine */
 INFRA.push('order-left.js'); /* ORD-107: which orders of a list are closed and what of a closed one is still unbilled; asks rail-status and order-billing, no rule of its own */

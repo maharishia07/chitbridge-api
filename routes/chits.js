@@ -85,6 +85,7 @@ const cost = require('../lib/cost');
 const { queueRows, BILL_NO_SEARCH_SQL } = require('../lib/dispute-may');
 const raida = require('../lib/raida'); // b182 — the register on a line
 const { requireRegister } = require('../lib/register-gate'); // RAIL-90 — the register is a per-shop capability: off for a shop that never used it
+const currencyCells = require('../lib/currency-cells'); /* CUR-1: the order's currency and the one refusal of another */
 const reprice = require('../lib/reprice'); // pull catalogue prices onto a chit — as AMENDMENTS, never a silent edit // ⚠️ b145 — PRIVATE + write-without-read; the gate is here, RLS cannot express it // ⚠️ b144 — per-line delivery. SHARED: replicated into every copy // ⚠️ b143 — who is doing which line. PRIVATE; never crosses to a counterparty
 const itemmatch = require('../lib/itemmatch'); // ⚠️ THE one matcher — same resolution the raise path used
 /* TAX ON THE CHIT (STUDY-gst-structure §6, 2026-09-04): the shelf that rates a line at send, the line rater, the freeze at completed. */
@@ -1670,9 +1671,8 @@ async function sendMoney(sendState, req, res) {
  * A cell that names no currency is the bill's own (the till sends none). Runs on the final currency (sendSeller / sendMoney have spoken), a draft included: a wrong cell is wrong.
  */
 async function sendPartCurrency(sendState, req, res) {
-  const cells = require('../lib/currency-cells');
   try {
-    cells.assertSame(cells.billCellsOf(sendState.business_json, sendState.line_items), sendState.currency_code);
+    currencyCells.assertSame(currencyCells.billCellsOf(sendState.business_json, sendState.line_items), sendState.currency_code);
   } catch (e) {
     if (e.code !== 'CURRENCY_MISMATCH') throw e;
     res.locals.code = 'CURRENCY_MISMATCH';
@@ -3426,9 +3426,9 @@ router.get('/sent', auth, queryDay('date_from', 'date_to'), filtersReadable, ...
   try {
     const entity_id = entityId(req);
     /* PERF1: as the Inbox — a server-side maximum, keyset after page 1, the count on page 1 only */
-    const pg = listPage(req),
-      page = pg.page,
-      limit = pg.limit;
+    const paging = listPage(req),
+      page = paging.page,
+      limit = paging.limit;
     const q_search = (req.query.q || '').trim(), blind = await cost.isCostBlind(req, entity_id), ignored = costView.moneyParams(req, blind); /* RAIL-146: ONE cost read per request; a blind reader's amount filter and sort are taken off and named back */
 
     // search across the header data (subject, recipients, purpose). pg_trgm GIN index recommended at scale.
@@ -3478,7 +3478,7 @@ router.get('/sent', auth, queryDay('date_from', 'date_to'), filtersReadable, ...
 
     const next = afterOf(result.rows, limit, req);
     const total = countResult ? parseInt(countResult.rows[0].count) : null;
-    const pageCap = PAGE_LIMIT.capOf(pg, result.rows.length, total);
+    const pageCap = PAGE_LIMIT.capOf(paging, result.rows.length, total);
     /* S34: a chit is sentRow (the statement above, in its order); capped and cap_note only when the pager cut the page */
     res.json({ chits: costView.listRows(result.rows.map(withBillTotal), sentRow, { blind, shopId: entity_id, roles }), total, page, limit, next, capped: pageCap.capped, cap_note: pageCap.cap_note, cost_params_ignored: costView.ignoredField(ignored) });
   } catch (err) {
@@ -3494,8 +3494,8 @@ router.get('/folder', auth, queryDay('date_from', 'date_to'), filtersReadable, .
   try {
     const entity_id = entityId(req);
     /* always a page (the mailbox folders were never answered whole); LIM2: the one pager — before it ?limit=1000000 was obeyed here */
-    const pg = listPage(req),
-      { page, limit, offset } = pg;
+    const paging = listPage(req),
+      { page, limit, offset } = paging;
     const view = req.query.view || 'drafts';
     const q_search = (req.query.q || '').trim(), blind = await cost.isCostBlind(req, entity_id), ignored = costView.moneyParams(req, blind); /* RAIL-146: ONE cost read per request; a blind reader's amount filter and sort are taken off and named back */
 
@@ -3559,7 +3559,7 @@ router.get('/folder', auth, queryDay('date_from', 'date_to'), filtersReadable, .
     /* ⚠️ `view` was echoed back and dropped by the envelope; the pager reads total/page/limit. It was the
        caller's own query param travelling in a circle. */
     const total = parseInt(countResult.rows[0].count);
-    const pageCap = PAGE_LIMIT.capOf(pg, result.rows.length, total);
+    const pageCap = PAGE_LIMIT.capOf(paging, result.rows.length, total);
     /* S34: a chit is folderRow (the DISTINCT ON statement above, in its order); capped and cap_note only when the pager cut the page */
     res.json({ chits: costView.listRows(result.rows.map(withBillTotal), folderRow, { blind, shopId: entity_id, roles }), total, page, limit, capped: pageCap.capped, cap_note: pageCap.cap_note, cost_params_ignored: costView.ignoredField(ignored) });
   } catch (err) {
@@ -3693,9 +3693,9 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
     // Actors query their parent entity's inbox (chit_status is entity-keyed)
     const entity_id = entityId(req);
     /* PERF1: a server-side maximum (lib/page-limit — `?limit=1000000` was obeyed) · keyset after page 1 (`after`, below) · the COUNT on page 1 only */
-    const pg = listPage(req),
-      page = pg.page,
-      limit = pg.limit;
+    const paging = listPage(req),
+      page = paging.page,
+      limit = paging.limit;
     const status_filter = req.query.status || null;
     const q_search = (req.query.q || '').trim(), blind = await cost.isCostBlind(req, entity_id), ignored = costView.moneyParams(req, blind); /* RAIL-146: ONE cost read per request; a blind reader's amount filter and sort are taken off and named back */
 
@@ -3830,7 +3830,7 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
 
     const inboxNext = afterOf(result.rows, limit, req);
     const total = countResult ? parseInt(countResult.rows[0].count) : null; /* PERF1: counted on page 1; later pages say null and the pager keeps page 1's */
-    const pageCap = PAGE_LIMIT.capOf(pg, result.rows.length, total); /* W2-RAIL R2: a cut page says so — `capped` + `cap_note` (absent otherwise) */
+    const pageCap = PAGE_LIMIT.capOf(paging, result.rows.length, total); /* W2-RAIL R2: a cut page says so — `capped` + `cap_note` (absent otherwise) */
     /* S34: a chit is inboxRow (the statement above, in its order). Top-level total/page/limit mirror /sent so the web pager treats both lists the same; next is the ?after= of the next page (newest-first only; null on
        the last). ⚠️ the `pagination` object said the same three numbers a second time: two spellings of one fact is how they start disagreeing. */
     res.json({ chits: costView.listRows(result.rows.map(withBillTotal), inboxRow, { blind, shopId: entity_id, roles }), total, page, limit, next: inboxNext, capped: pageCap.capped, cap_note: pageCap.cap_note, cost_params_ignored: costView.ignoredField(ignored) });
@@ -5050,8 +5050,8 @@ router.post('/:chit_id/assign-lines', auth, ...checked('POST /:chit_id/assign-li
 async function proposeAmendment(entity_id, chit_id, edits, req) {
   if (!(await schema.hasTable('chit_proposal'))) return null; /* b796 not run: an amendment is direct, as it always was */
   if (!(await require('../lib/chit-proposal').usesRfq(entity_id, chit_id))) return null; /* a domestic chit that was not made a proposal deal is amended directly, exactly as before 25 Oct (DECISIONS 14:10) */
-  const lines = edits.map((item) => ({ line_index: item.line_index, line_id: item.line_id, line: item.line === undefined ? undefined : item.line, price: item.line && item.line.price, quantity: item.line && item.line.quantity, requested_price: item.line && item.line.price, remove: item.line === null, note: item.reason || null }));
-  return require('../lib/chit-proposal').propose(entity_id, chit_id, { lines, note: null }, { id: req.identity.identity_id, name: req.identity.display_name });
+  const lines = edits.map((item) => ({ line_index: item.line_index, line_id: item.line_id, line: currencyCells.withoutCurrency(item.line), price: item.line && item.line.price, quantity: item.line && item.line.quantity, requested_price: item.line && item.line.price, remove: item.line === null, note: item.reason || null }));
+  return require('../lib/chit-proposal').propose(entity_id, chit_id, { lines, note: null, currency_code: await currencyCells.currencyOfChit(entity_id, chit_id) /* CUR-1: a correction keeps the order's currency, never the seller's own */ }, { id: req.identity.identity_id, name: req.identity.display_name });
 }
 /**
  * ⭐ RAIL-106 (Athi, 25 Oct 11:15): an amendment is a change order. With another party on the chit it is PROPOSED (the seller prices it at the seller's installation; anyone else asks) and the agreed record
@@ -5087,6 +5087,7 @@ function knownAmendSpec(err) {
   if (['LINE_DELIVERED', 'LINE_BELOW_DELIVERED', 'LINE_UNIT_LOCKED'].includes(err.code)) {
     return { status: 409, ...said({ error: 'Already delivered', message: err.message, code: err.code }, 'CHIT_CONFLICT') };
   }
+  if (err.code === 'CURRENCY_MISMATCH') return { status: 409, ...said({ error: 'Wrong currency', message: err.message, code: err.code, hint: 'Leave the currency out, or send a new order.' }, err.code) };
   if (err.code === 'INVOICE_MONEY_LOCKED') return { status: 409, ...said({ error: 'Already invoiced', message: err.message, code: err.code }, 'CHIT_CONFLICT') }; /* ACC-192: an issued invoice's money is changed by a credit or debit note */
   if (err.status === 400 && /^AMEND_/.test(String(err.code))) return { status: 400, ...said({ error: 'Failed to amend', message: err.message, code: err.code }, err.code) };
   return null;
@@ -5134,8 +5135,7 @@ async function amountTooLargeSpec(refusal, req) {
   if (!refusal || refusal.code !== 'CHIT_AMOUNT_TOO_LARGE') return null;
   let currency = null;
   try {
-    const row = await withEntity(entityId(req), (db) => db.query('SELECT currency_code FROM chit_detail WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [req.params.chit_id, entityId(req)]));
-    currency = (row.rows[0] && row.rows[0].currency_code) || null;
+    currency = await currencyCells.currencyOfChit(entityId(req), req.params.chit_id);
   } catch (err) {
     cbLog.warn('chits/amend: the chit currency was not read for the too-large refusal; it answers without one', { id: req.id, err: err.message });
   }
@@ -5156,6 +5156,10 @@ router.post('/:chit_id/amend', auth, ...checked('POST /:chit_id/amend'), async (
     if (!verdict.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(verdict)));
 
     const edits = editsOf(req.body);
+    await currencyCells.refuseOtherMoney(entity_id, chit_id, edits).catch(async (refused) => {
+      await invoiceIssued.refuseIfIssued(entity_id, chit_id, true); /* an issued bill keeps INVOICE_MONEY_LOCKED: a note is the way. A sent order is no invoice */
+      throw refused;
+    }); /* CUR-1: before it can become a round */
     if (await answeredAsProposal(req, res, { entity_id, chit_id, edits })) return;
     await invoiceIssued.refuseMoneyAmend(entity_id, chit_id, edits); /* ACC-192: an issued invoice's money is never amended; a credit or debit note is the way */
     const out = await costWrite.recordAmend(req, entity_id, chit_id, edits, { /* RAIL-147: amend.record behind the cost door (lib/cost-write); the owner's call and answer as before */
@@ -5233,10 +5237,10 @@ router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalo
   try {
     const entity_id = entityId(req);
     const searchText = textOf(req.query.q);
-    const cat = await itemmatch.loadCatalogue(entity_id);
+    const catalogue = await itemmatch.loadCatalogue(entity_id);
     /* No catalogue is a normal state, not an error — the farmer sending "milk 10 l" has none, and the amend box
        must still work as free text. Saying so explicitly stops the UI inventing an empty picker. */
-    if (!cat.items.length) return res.json({ has_catalogue: false, items: [], match: null });
+    if (!catalogue.items.length) return res.json({ has_catalogue: false, items: [], match: null });
 
     /* ⚠️ A CATALOGUE PRICE IS {amount, currency}, NOT A NUMBER. Handing the raw object to the amend card meant
        picking an item set `price: {amount:100,…}` on the replacement line, which clean() then rejected as
@@ -5273,22 +5277,22 @@ router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalo
     const shortlist = (nestedM) =>
       (nestedM.candidates || [])
         .map((item) => {
-          const it = cat.items.find((x) => x.key === item.key);
-          return it ? { ...full(it), status: item.status, status_text: item.status_text } : null;
+          const found = catalogue.items.find((x) => x.key === item.key);
+          return found ? { ...full(found), status: item.status, status_text: item.status_text } : null;
         })
         .filter(Boolean);
 
-    const m = searchText ? itemmatch.match(searchText, req.query.comment || '', cat) : null;
-    const normalizedQuery = itemmatch.norm(searchText), picks = overlayPicks(m, shortlist);
+    const matched = searchText ? itemmatch.match(searchText, req.query.comment || '', catalogue) : null;
+    const normalizedQuery = itemmatch.norm(searchText), picks = overlayPicks(matched, shortlist);
     const items = (
       normalizedQuery
-        ? cat.items.filter(
+        ? catalogue.items.filter(
             (item) =>
               itemmatch.norm(item.name).includes(normalizedQuery) ||
               normalizedQuery.includes(itemmatch.norm(item.name)) ||
               item.synonyms.some((entry) => entry.includes(normalizedQuery) || normalizedQuery.includes(entry))
           )
-        : cat.items
+        : catalogue.items
     )
       .slice(0, 200)
       .map(full);
@@ -5296,15 +5300,15 @@ router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalo
     res.json({
       has_catalogue: true,
       /* The whole list too (capped), because the match may be wrong — that is why a human is here. */
-      items: items.length ? items : cat.items.slice(0, 200).map(full),
+      items: items.length ? items : catalogue.items.slice(0, 200).map(full),
       match:
-        m && m.item
+        matched && matched.item
           ? {
-              ...full(m.item),
+              ...full(matched.item),
               /* ⚠️ SURFACED, NOT HIDDEN. "The catalogue has grades and your message named none" is the single most
            useful thing to tell someone who is about to confirm a line. */
-              ...(m.variant_unspecified ? { variant_unspecified: true, variants: m.variants } : {}),
-              ...(m.fuzzy ? { matched_by_spelling: true } : {})
+              ...(matched.variant_unspecified ? { variant_unspecified: true, variants: matched.variants } : {}),
+              ...(matched.fuzzy ? { matched_by_spelling: true } : {})
             }
           : null,
       /* ⚠️ THE SHORTLIST, NOT A COUNT. This returned `ambiguous: 2` — a number the screen could only print as
