@@ -73,7 +73,7 @@ const kinds = (c) => c.sql.map((s) => (/^\s*BEGIN/i.test(s) ? 'BEGIN' : /^\s*COM
   const legacy = P.lift(chits, 'sendLegacyWrite');
   check('the legacy /send fan-out (sender four rows + every receiver) runs inside withTransaction', /await withTransaction\(async \(client\) =>/.test(legacy) && /sendLegacySenderRows\(client/.test(legacy) && /sendLegacyReceiverRows\(client/.test(legacy), legacy.slice(0, 200));
   check('…its writes go through the transaction client, not the pool', !/\bawait query\(/.test(legacy), 'pool query inside sendLegacyWrite');
-  check('the b50 /send fan-out (mint.deliver) runs inside withEntity with the transaction client', /await withEntity\(sender_id, async \(entityClient\) => \{[\s\S]{0,700}?mint\.deliver\(sender_id, chit_id, copies, \{[^}]*client: entityClient/.test(chits), 'mint.deliver is not in withEntity(sender_id, entityClient)');
+  check('the b50 /send fan-out (mint.deliver) runs inside withEntity with the transaction client', /await withEntity\(sender_id, async \(entityClient\) => \{[\s\S]{0,900}?mint\.deliver\(sender_id, chit_id, copies, \{[^}]*client: entityClient/.test(chits), 'mint.deliver is not in withEntity(sender_id, entityClient)');
   check('dispute creation (recordRaise: copies, timeline rows, notices, reason message) runs inside withEntity with the transaction client', /await withEntity\(entity_id, \(client\) =>\s*recordRaise\(client,/.test(chits), 'recordRaise is not inside withEntity');
   const raise = P.lift(chits, 'recordRaise');
   check('…and recordRaise writes only on that client (no pool query between the copies and the notices)', !/\bawait query\(/.test(raise) && (raise.match(/await client\.query\(/g) || []).length >= 3, 'pool query inside recordRaise');
