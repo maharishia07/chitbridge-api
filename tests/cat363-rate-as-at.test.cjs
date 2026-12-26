@@ -32,6 +32,11 @@ t('1 Feb 112.00', total(earlier, '2027-02-01'), 112);
 const edited = [saved(1, 10, D1, '2026-07-01'), saved(2, 15, D26, '2026-07-01')];
 t('rate edited on 26 Dec, start day left at 1 July: 25 Dec bills 110.00 (the shop day, not UTC)', total(edited, '2026-12-25'), 110);
 t('26 Dec bills 115.00', total(edited, '2026-12-26'), 115);
+/* a second save with the same rate (the form sends the rules back when only the name changed) does not move the new rate back */
+const D27 = '2026-12-26T21:00:00Z', D28 = '2026-12-27T21:00:00Z';
+const renamed = edited.concat([saved(3, 15, D27, '2026-07-01'), saved(4, 15, D28, '2026-07-01')]);
+t('10 from 1 Jul, 15 saved 26 Dec, then only the name twice: 25 Dec still bills 110.00', total(renamed, '2026-12-25'), 110);
+t('... and 26 Dec 115.00', total(renamed, '2026-12-26'), 115);
 const noDay = [saved(1, 10, D1), saved(2, 15, D26)];
 t('no start day: from the day saved; yesterday stays 110.00', [total(noDay, '2026-12-25'), total(noDay, '2026-12-26')], [110, 115]);
 const behind = { country: 'US', timezone: 'America/Los_Angeles' };
@@ -87,6 +92,16 @@ const later = async () => {
   await assert.rejects(() => noteOf('credit_note', [{ name: 'Typed thing', qty: 1 }]), (e) => e.code === rateAsAt.CREDIT_CODE);
   t('a typed line that is not on the bill is refused, never the standard rate', 'refused', 'refused');
   t('an invoice is left alone', (await noteOf('invoice', note))[0].gst_rate, undefined);
+  /* one item twice on the bill at two charges: a note line that states no rate cannot say which */
+  const twice = (second) => [{ item_id: 'p1', gst_rate: 10 }, Object.assign({ item_id: 'p1' }, second)];
+  const asked = (second, typed) => rateAsAt.creditLines(typed || note, twice(second))[0].bill_line;
+  t('the same item at 10% and at 0%: neither is taken', asked({ gst_rate: 0 }), undefined);
+  t('... at 10% with and without cess: neither', asked({ gst_rate: 10, cess_rate: 12 }), undefined);
+  t('... at 10% and as a nil-rated kind: neither', asked({ nil_kind: 'exempt' }), undefined);
+  t('... at 10% twice: 10%', rateAsAt.creditLines(note, twice({ gst_rate: '10' }))[0].gst_rate, 10);
+  t('... at 10% and a line that says no tax at all: 10%', rateAsAt.creditLines(note, twice({}))[0].gst_rate, 10);
+  await assert.rejects(() => rateAsAt.noteLines(note, { purpose: 'credit_note', business_json: { against: { chit_id: '11111111-1111-4111-8111-111111111111' } }, entity: 'e1', queryAs: async () => ({ rows: [{ lines: twice({ gst_rate: 0 }) }] }) }), (e) => e.code === rateAsAt.CREDIT_CODE);
+  t('such a note line is refused in words', 'refused', 'refused');
 };
 t('a bill dated yesterday is judged on its day', rateAsAt.dayOfDocument({ invoice: { DocDtls: { Dt: '25/12/2026' } } }, 'invoice')(zone), '2026-12-25');
 t('a counter bill’s billed moment, on the shop’s calendar', rateAsAt.dayOfDocument({ billed_at: '2026-12-25T21:00:00Z' }, 'invoice')(zone), '2026-12-26');

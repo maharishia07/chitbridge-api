@@ -160,6 +160,14 @@ async function refusals(S, start) {
   const unmatched = await S.note('b-two-rates', [line(2000, 18)]);
   eq('IN two rates and no frozen invoice: refused as DEBIT_NOTE_BILL_DIFFERS, nothing posted', [unmatched.code, unmatched.message, S.mark() - before], ['DEBIT_NOTE_BILL_DIFFERS', RCM.DIFFERS, 0]);
 
+  /* a supplier's note that carries its own tax against such a bill: 1,000.00 + 180.00 must not reach the supplier as 2,180.00 */
+  await start('b-taxed', [carriage(1000, 18)]);
+  const event = { type: 'purchase_return', party: SUPP, against_ref: 'b-taxed', source_ref: 'supplier-note:b-taxed', date: '2026-10-05', by_rate: [{ rate: 18, taxable: 1000, cgst: 90, sgst: 90 }] };
+  before = S.mark();
+  let said;
+  try { said = (await S.X.B.postEntry(S.X.db, SHOP, event)).code; } catch (failure) { said = failure.code; }
+  eq('IN a note carrying its own tax on a reverse-charge bill: refused, nothing posted', [said, S.mark() - before], ['DEBIT_NOTE_BILL_DIFFERS', 0]);
+
   await start('b-unread');
   const taxCopy = require('../lib/tax-copy'), readCopy = taxCopy.copyOn;
   taxCopy.copyOn = async () => { throw new Error('the chit could not be read'); };
