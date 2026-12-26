@@ -4,6 +4,12 @@ One line per deprecation (API-STANDARD S13, S28): date, route, replacement, suns
 
 | Date | Route | Change | Replacement | Sunset |
 | --- | --- | --- | --- | --- |
+| 2026-12-27 | GET /api/books/risk (`?list=compliance`) | additive: with the query, the compliance kind gains `register[]`, `counts`, `more_older`; without it the answer is as before | none | n/a |
+| 2026-12-27 | POST /api/governance/compliance/restore (new) | puts a paper's earlier record back; `standard_key`, `doc_key`, `replaced_at` required (422); 409 NOTHING_EARLIER, 409 EARLIER_CHANGED, 503 PAPER_NOT_READ | none | n/a |
+| 2026-12-27 | POST /api/governance/compliance · POST /api/governance/verify · POST /api/kyb/credential | a read the save depends on did not answer: 503 PAPER_NOT_READ and nothing is changed (it was saved without the reference) | try again | n/a |
+| 2026-12-27 | POST /api/governance/compliance · POST /api/kyb/credential | changed meaning (CMP-64): a document that is not the shop's is not counted as proof (recorded pending, said in `message`); a KYB paper with no reference is pending, as on /compliance | none | n/a |
+| 2026-12-27 | POST /api/governance/compliance · POST /api/kyb/credential | changed (CMP-62): a registry check is dropped when the number or document changes | none | n/a |
+| 2026-12-27 | GET /api/governance/readiness | changed (CMP-63): a paper's days are counted on the shop's day; a clearance saved again gains `earlier` | none | n/a |
 | 2026-12-26 | GET /health · POST /api/ctp/query (`certificate`) | RAIL-243, additive: `/health` gains `membership_renew_soon` (boolean or null); the certificate question may renew the certificate before it answers, and the sentence for an ended certificate is new | none | n/a |
 | 2026-12-26 | every /api/books route | SPD-68: a books read the database stops at its time limit answers 503 `STATEMENT_TIMEOUT` with "try again" in words (it was 500 `INTERNAL`); the other errors answer as before | try again | n/a (status and code of one failure) |
 | 2026-12-26 | GET and POST /api/chits/:chit_id/proposals (accept, reject, counter) · POST /api/chits/:chit_id/amend | ORD-107: a price round follows the shop's cost rule (`cost_hidden: true`, `money: null`; 403 COST_BLIND); an answer is taken once; new 409 PROPOSAL_SEVERAL_SUPPLIERS | - | - |

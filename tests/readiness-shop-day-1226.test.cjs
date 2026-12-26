@@ -92,7 +92,7 @@ async function both() {
   }
   /* CMP-64 at the save: [the reference given] → the recorded status, the list's state and proof, and whether the met count rose */
   lastDay = null;
-  for (const [name, ref, want] of [['another shop\'s chit', FOREIGN, ['pending', 'not_looked', null, 0]], ['the shop\'s own chit', OWN, ['gathered', 'in_order', 'Document attached', 1]], ['a typed number', 'AB-12', ['gathered', 'in_order', 'AB-12', 1]]]) {
+  for (const [name, ref, want] of [['another shop\'s chit', FOREIGN, ['pending', 'not_looked', null, 0]], ['the shop\'s own chit', OWN, ['gathered', 'in_order', 'Document attached', 1]], ['a typed number', 'AB-12', ['gathered', 'in_order', 'AB-12 (number given, no document)', 1]]]) {
     held = { status: 'pending', evidence_ref: null };
     try {
       const before = (await Readiness.resolveReadiness('e1')).summary.met;
