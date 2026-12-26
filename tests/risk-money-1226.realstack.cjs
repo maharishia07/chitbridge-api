@@ -7,8 +7,8 @@
  * Hand figures (written before any run, A$ minor units; days are counted from the shop's own today).
  * Shop 1, terms 30 days. Customer "Two": a sale of 100.00 dated 40 days back (10 late) and 200.00 dated 75 days back (45 late). Customer "Ahead": pays 5.00 with no bill. One supplier bill of 70.00.
  *   G  side_net.customer = owed 30000 · paid ahead 500 · net 29500
- *   H  Dues boxes: 0-30 = 10000, 31-60 = 20000, the older boxes 0; late in all 30000; the customer stands once, by the oldest late bill
- *      Risk credit = 30000; its groups: 31_60 count 1 / 20000, up_to_30 count 0 / 10000, no other amount
+ *   H  Dues boxes: 0-30 = 10000, 31-60 = 20000, the older boxes 0; late in all 30000; 1 customer late, standing in two ages
+ *      Risk credit = 30000; its groups: 31_60 count 1 / 20000, up_to_30 count 1 / 10000, no other amount; several_ages 1
  * Shop 2, terms 90 days. One customer: A 100.00 dated 134 back (44 late), B 200.00 dated 90 back (due today), C 300.00 dated 80 back (due in 10), D 400.00 dated 25 back (due in 65). One supplier bill of 70.00.
  *   M  by_day: late 1 bill / 10000 (today is not late) · listed bills A, B, C on their due days · later than 30 days 1 / 40000 · total 100000 = the Dues boxes together
  */
@@ -24,6 +24,9 @@ const chitId = () => '00000000-0000-4000-8000-' + String(Date.now() % 1e6).padSt
 const idOf = (r) => { const b = r.b || {}; const x = b.customer || b.supplier || b.vendor || b; return x.customer_identity_id || x.supplier_identity_id || x.supplier_entity_id || x.identity_id || x.party_id || x.id; };
 const day = (back) => shopDayAt(-back, 'Australia/Sydney');
 const BOXES = ['d0_30', 'd31_60', 'd61_90', 'd90_plus'];
+/* day and month totals: one sum per day and per month, compared as sorted pairs; totals() is what one bill `back` days ago gives */
+const totals = (back, minor) => ({ [day(back)]: minor, [day(back).slice(0, 7)]: minor });
+const flat = (sums) => JSON.stringify(Object.keys(sums || {}).sort().map((key) => [key, sums[key]]));
 
 async function shopWith(key, creditDays) {
   const shop = await freshShop(RUN + key, 'Risk money ' + key, { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false } });
@@ -57,7 +60,7 @@ async function shopWith(key, creditDays) {
     const net = (got.side_net || {}).customer || {};
     expect(net.owed_minor === 30000 && net.paid_ahead_minor === 500 && net.net_minor === 29500, JSON.stringify(net));
   });
-  await kase('H', 'money by each bill’s own age; the customer counted once, by the oldest late bill', async () => {
+  await kase('H', 'money by each bill’s own age; each box counts who has a bill of that age, the total each customer once', async () => {
     const page = await one.read('/api/books/dues?finance=1&side=customer');
     const boxes = page.aged_totals.customer;
     expect(boxes.d0_30 === 10000 && boxes.d31_60 === 20000 && !boxes.d61_90 && !boxes.d90_plus, 'how we are doing boxes ' + JSON.stringify(boxes));
@@ -67,7 +70,9 @@ async function shopWith(key, creditDays) {
     const groups = credit.groups.filter((group) => ['over_60', '31_60', 'up_to_30'].includes(group.rule)).map((group) => [group.rule, group.count, group.amount_minor]);
     expect(credit.amount_minor === 30000, 'risk credit ' + credit.amount_minor);
     const by = Object.fromEntries(groups.map((row) => [row[0], row.slice(1)]));
-    expect(JSON.stringify(by['31_60']) === '[1,20000]' && JSON.stringify(by.up_to_30) === '[0,10000]' && !(by.over_60 || [])[1], JSON.stringify(groups));
+    /* one customer with a bill in each of two ages: each box counts him, the total counts him once, and the answer says so */
+    expect(JSON.stringify(by['31_60']) === '[1,20000]' && JSON.stringify(by.up_to_30) === '[1,10000]' && !(by.over_60 || [])[1], JSON.stringify(groups));
+    expect(credit.late_count === 1 && credit.several_ages === 1, 'late ' + credit.late_count + ', in more than one age ' + credit.several_ages);
   });
 
   const cal = await shopWith('m', 90);
@@ -87,14 +92,20 @@ async function shopWith(key, creditDays) {
     expect(JSON.stringify(listed) === JSON.stringify([[day(44), 10000, true], [day(0), 20000, false], [day(-10), 30000, false]]), JSON.stringify(listed));
     expect(calendar.total_minor === 100000, 'total ' + calendar.total_minor);
     const ages = (calendar.bills || []).map((bill) => bill.age);
-    expect(JSON.stringify(ages) === JSON.stringify(['31_60', 'up_to_30', null]), 'ages ' + JSON.stringify(ages));
-    const totals = (back, minor) => ({ [day(back)]: minor, [day(back).slice(0, 7)]: minor });
-    const wanted = { late: totals(44, 10000), over_60: {}, '31_60': totals(44, 10000), up_to_30: totals(0, 20000) }; /* the window's day and month totals */
-    const flat = (sums) => JSON.stringify(Object.keys(sums || {}).sort().map((group) => [group, Object.keys(sums[group]).sort().map((key) => [key, sums[group][key]])]));
-    expect(flat(calendar.sums) === flat(wanted), 'sums ' + JSON.stringify(calendar.sums));
+    expect(ages[0] === '31_60' && ages[2] === null, 'ages ' + JSON.stringify(ages)); /* the bill due today is M-today's */
+    for (const group of ['late', '31_60']) expect(flat((calendar.sums || {})[group]) === flat(totals(44, 10000)), group + ' sums ' + JSON.stringify(calendar.sums));
+    expect(flat((calendar.sums || {}).over_60) === flat({}), 'over_60 sums ' + JSON.stringify(calendar.sums));
     const boxes = got.aged_totals.customer;
-    expect(BOXES.reduce((sum, box) => sum + (boxes[box] || 0), 0) === 100000, 'boxes ' + JSON.stringify(boxes));
+    expect(boxes.d31_60 === 10000 && ['not_due', ...BOXES].reduce((sum, box) => sum + (boxes[box] || 0), 0) === 100000, 'boxes ' + JSON.stringify(boxes));
   });
+  /* WAITS FOR FIN-72 (Athi): the boxes file a bill due today under 0 to 30 days, while "late" leaves it out. These are the figures with due today = not late. */
+  await kase('M-today', 'a bill due today is in no late box: the late boxes add to what is late (100.00, not 300.00)', async () => {
+    const got = await cal.read('/api/books/dues?finance=1&side=customer&by_day=1');
+    const calendar = got.calendar || {}, boxes = got.aged_totals.customer;
+    const inBoxes = BOXES.reduce((sum, box) => sum + (boxes[box] || 0), 0);
+    expect(inBoxes === calendar.late.amount_minor, 'late boxes ' + inBoxes + ', late ' + calendar.late.amount_minor);
+    expect((calendar.bills || [])[1].age === null && flat((calendar.sums || {}).up_to_30) === flat({}), 'the bill due today still has a late age: ' + JSON.stringify(calendar.sums));
+  }, 'FIN-72 due today, waits for Athi');
   await kase('M-supplier', 'a supplier-side ask carries no calendar', async () => {
     const got = await cal.read('/api/books/dues?finance=1&side=supplier&by_day=1');
     expect(got.calendar === undefined, JSON.stringify(got.calendar));

@@ -32,10 +32,10 @@ ok('a bill due today is not in the late figure', e.late_minor === 20000 && e.not
 ok('a party that is also a supplier shows its customer half', by.d.days_late === 10 && by.d.late_minor === 5000);
 ok('a supplier alone has no late figures', by.s.late_band === undefined);
 const tiles = R.tilesOf(rows, 'INR');
-/* not due = the open bills minus what is late, so a bill due today is in it: A 100.00 + C 500.00 = 600.00 (the earlier 100.00 left today's bill out: a wrong expectation of this new test, not a recorded answer) */
-ok('tiles: not due 600.00 (one customer with nothing late) · up to 30 two customers 250.00 · 31 to 60 none · over 60 one, 700.00',
-  tiles.not_due.minor === 60000 &&tiles.not_due.count === 1 && tiles.d0_30.count === 2 && tiles.d0_30.minor === 25000 && tiles.d31_60.count === 0 && tiles.d31_60.minor === 0 && tiles.over60.count === 1 && tiles.over60.minor === 70000, JSON.stringify(tiles));
-ok('late in all: three customers, 950.00', tiles.late.count === 3 && tiles.late.minor === 95000, JSON.stringify(tiles.late));
+/* a box goes by each bill's own age, money and count: B stands in 31 to 60 (300.00) and over 60 (400.00). C's bill due today is filed under 0 to 30 days (FIN-72, Athi); these two figures change if that rule changes */
+ok('tiles: not due 100.00 (A) · 0 to 30 three customers 750.00 · 31 to 60 one, 300.00 · over 60 one, 400.00',
+  tiles.not_due.minor === 10000 && tiles.not_due.count === 1 && tiles.d0_30.count === 3 && tiles.d0_30.minor === 75000 && tiles.d31_60.count === 1 && tiles.d31_60.minor === 30000 && tiles.over60.count === 1 && tiles.over60.minor === 40000, JSON.stringify(tiles));
+ok('late in all: three customers once each, 950.00; one of them has bills in more than one age', tiles.late.count === 3 && tiles.late.minor === 95000 && tiles.late.several_ages === 1, JSON.stringify(tiles.late));
 ok('a pressed tile shows its own customers only', R.ofBand(rows, 'over60').map((row) => row.party_id).join() === 'b' && R.ofBand(rows, undefined).length === 5);
 
 const step = (days_late, promise, last_day) => R.nextStep({ days_late, promise, last_day }, ASOF);
