@@ -71,6 +71,13 @@ const ASOF = '2026-10-12';
   ok('money paid before the promise was taken does not use it up', left(['2026-10-09T05:00:00.000Z', 30000])[0].amount_minor === 30000);
   const both = Promises.rowsOf({ promises: [asked, Object.assign({}, asked, { due_at: '2026-10-18T18:30:00.000Z', amount_minor: '20000' })], receipts: [{ party_id: SRI, at: '2026-10-12T05:00:00.000Z', amount_minor: 10000 }] }, 'Asia/Kolkata', 'INR');
   ok('one payment is used once across two promises', both.map((item) => item.amount_minor).join() === '20000,20000', JSON.stringify(both));
+  /* a cheque handed over after the promise is taken in like a payment: the forecast counts the cheque once, not the promise on top of it */
+  const withCheque = (cheque, held) => CF.project(Object.assign({}, shortBase, { days: 30,
+    promises: Promises.rowsOf({ promises: [asked], receipts: [{ party_id: SRI, at: '2026-10-12T05:00:00.000Z', amount_minor: cheque }] }, 'Asia/Kolkata', 'INR'),
+    cheques: held ? [{ payment_id: 'q1', party_id: SRI, direction: 'in', amount_minor: cheque, cheque_no: '1', cheque_date: '2026-10-20', status: 'received' }] : [] }));
+  ok('cheque ₹300.00 on a ₹300.00 promise: ₹300.00 comes in, not ₹600.00', withCheque(30000, true).in_minor === 30000, String(withCheque(30000, true).in_minor));
+  ok('cheque ₹200.00 on a ₹300.00 promise: ₹300.00 in all', withCheque(20000, true).in_minor === 30000, String(withCheque(20000, true).in_minor));
+  ok('that cheque bounced (no longer held): nothing comes in until a new promise', withCheque(30000, false).in_minor === 0, String(withCheque(30000, false).in_minor));
   /* WALK2 W32: two named figures — the cash drawer and the bank/UPI side — that add up to the one opening */
   ok('W32: drawer ₹10,000.00 (role cash) · bank ₹40,000, summing to the opening', r1.drawer_minor === 1000000 && r1.bank_minor === 4000000 && r1.drawer_minor + r1.bank_minor === r1.opening_minor, JSON.stringify([r1.drawer_minor, r1.bank_minor]));
   /* CARDCASH (Athi 29 Nov): settlement channels (card 1520, UPI 1510 ...) are GROUPS apart: never in cash, always in in_transit[]; the owner may pick which join the HEADLINE (AU cafe: cash+bank 5,000,000, card 92,400) */
