@@ -149,6 +149,45 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
     assert.strictEqual(issued.length, 0, 'a note was issued');
     db.query = answers;
   });
+  await check('a changed quantity is agreed by the cost rule only at the total the agreed prices come to', async () => {
+    const rule = require('../lib/cost-write');
+    const real = { readCopy: proposals.readCopy, priceLines: proposals.priceLines, priceMoney: proposals.priceMoney, partiesOf: proposals.partiesOf };
+    Object.assign(proposals, { readCopy: async () => ({ header: {} }), priceLines: () => ({ edits: [], lines: [] }), priceMoney: async () => ({ block: { total: 600 } }), partiesOf: () => ({}) });
+    require('../lib/invoice-issued').isIssued = async () => false;
+    const held = { query: async (sql) => (/FROM chit_detail/.test(sql) ? { rows: [{ total_value: '800.00', currency_code: 'INR', line_items: [] }], rowCount: 1 } : { rows: [], rowCount: 0 }) };
+    const edits = [{ line_index: 0, line: { quantity: 6, price: null } }];
+    const judge = (total) => rule.refuseRoundPrices(held, ME, CHIT, edits, { currency_code: 'INR', money: { total } });
+    await judge(600);
+    await assert.rejects(judge(5), (e) => e.status === 403);
+    Object.assign(proposals, real);
+  });
+  await check('the answer of a door that made a round carries no money for a reader the rule hides it from', async () => {
+    const cost = require('../lib/cost'), blind = cost.isCostBlind;
+    cost.isCostBlind = async () => true;
+    const out = await require('../lib/cost-write').blindAnswer({}, ME, CHIT, { money: { total: 90 }, round: 2 });
+    assert.deepStrictEqual([out.money, out.round], [null, 2]);
+    cost.isCostBlind = blind;
+  });
+  await check('the hidden form of a round shows only what is named', () => {
+    const shown = require('../lib/cost-write').hideRound({ proposal_id: PID, unknown: 90, tax_note: '90', note: '90', money: { total: 90 }, edits: [{ line_index: 0, reason: '90', extra: 90, line: { quantity: 8, price: 90, comment: '90' } }], request: null, terms: { delivery_date: '2027-01-05', price_90: '2027-01-05', words: '90' } });
+    assert.ok(!/(^|\D)90(\D|$)/.test(JSON.stringify(shown).replace(PID, '')), JSON.stringify(shown));
+    assert.deepStrictEqual([shown.edits[0].line, shown.terms], [{ quantity: 8 }, { delivery_date: '2027-01-05' }]);
+  });
+  await check('a round that arrives may close only a round of its own chit and side', async () => {
+    const sale = { sender_entity_id: ME, purpose: 'order', business_json: {}, summary_json: {}, all_recipients: [{ entity_id: ME, role: 'sender' }, { entity_id: ONE, role: 'receiver' }] };
+    let seen = null;
+    db.query = async (sql, params) => {
+      if (/FROM chit_header WHERE chit_id = \$1 AND entity_id = \$2/.test(sql)) return { rows: [sale], rowCount: 1 };
+      if (/FROM chit_proposal WHERE|FROM chit_detail/.test(sql)) return { rows: [], rowCount: 0 };
+      if (/^UPDATE chit_proposal SET status = \$3/.test(sql)) seen = { sql, params };
+      return { rows: [], rowCount: 1 };
+    };
+    await proposals.receive(ME, { identity_id: ONE }, CHIT, { proposal_id: PID, version: 'request', round: 3, replaces: TWO });
+    assert.ok(seen && /AND chit_id = \$5 AND \(from_entity_id = \$6\) = \$7$/.test(seen.sql), 'the close is not bound');
+    assert.deepStrictEqual(seen.params.slice(4), [CHIT, ONE, false]);
+    await assert.rejects(proposals.receive(ME, { identity_id: TWO }, CHIT, { proposal_id: PID, version: 'request', round: 4 }), (e) => e.code === 'PROPOSAL_NOT_YOURS');
+    db.query = answers;
+  });
   console.log('\n   ' + passed + ' checks passed, ' + failed + ' failed');
   process.exitCode = failed ? 1 : 0;
 })();

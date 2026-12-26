@@ -255,6 +255,32 @@ const lines = async (chit, action) => (await pg.query('SELECT count(*)::int AS n
     ruled(await j('/api/chits/' + q.chit + '/proposals/' + other.proposal_id + '/accept', { method: 'POST', token: seat, body: {} }));
     expect((await values(q.chit)).every((v) => v === 800), 'money moved');
     ok(await j('/api/chits/' + q.chit + '/proposals/' + other.proposal_id + '/accept', { method: 'POST', token: buyer.token, body: {} }), 'the owner agrees the same');
+    const after = (await pg.query("SELECT d.total_value::numeric AS total, d.currency_code, (h.summary_json -> 'money' ->> 'total')::numeric AS money FROM chit_detail d JOIN chit_header h ON h.chit_id = d.chit_id AND h.entity_id = d.entity_id WHERE d.chit_id = $1", [q.chit])).rows;
+    expect(after.length > 0 && after.every((row) => row.currency_code === 'USD' && Number(row.total) === 800 && Number(row.money) === Number(row.total)), 'the copies hold ' + JSON.stringify(after));
+  });
+  await kase('S7', 'for the seat a price sent on a new round, a counter or a change is refused whatever it is, the stored one too', async () => {
+    const seat = await seatIn(), q = await quoted(), before = await kept(q.chit);
+    const same = { lines: [{ line_index: 0, quantity: 8, requested_price: String(RICE.price) }] };
+    ruled(await j('/api/chits/' + q.chit + '/proposals', { method: 'POST', token: seat, body: same }));
+    ruled(await j('/api/chits/' + q.chit + '/proposals/' + q.id + '/counter', { method: 'POST', token: seat, body: same }));
+    const line = (await pg.query('SELECT line_id::text AS id FROM chit_line WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [q.chit, buyer.entity])).rows[0];
+    ruled(await j('/api/chits/' + q.chit + '/amend', { method: 'POST', token: seat, body: { edits: [{ line_index: 0, line_id: line.id, line: { particulars: RICE.name, quantity: 8, unit: 'kg', price: RICE.price }, reason_code: 'rate_agreed' }] } }));
+    expect((await kept(q.chit)) === before, 'a round was written');
+  });
+  await kase('S8', 'a comment typed on a changed line is left out for the seat', async () => {
+    const seat = await seatIn(), q = await quoted();
+    ok(await j('/api/chits/' + q.chit + '/proposals', { method: 'POST', token: seller.token, body: { lines: [{ line_index: 0, price: 90, quantity: 8, line: { comment: 'ninety agreed' } }] } }), 'a round with a comment');
+    const own = await j('/api/chits/' + q.chit + '/proposals', { token: buyer.token });
+    expect(/ninety agreed/.test(JSON.stringify(own.b)), 'the owner does not read the comment');
+    const read = await j('/api/chits/' + q.chit + '/proposals', { token: seat });
+    expect(read.status === 200 && !/ninety/.test(JSON.stringify(read.b)), 'the seat read the comment');
+  });
+  await kase('S9', 'a business that is no party to the order reads and answers nothing of its round', async () => {
+    const third = await freshShop(RUN + 'w', 'Third business', { tax: { registered: false } }), q = await quoted();
+    const read = await j('/api/chits/' + q.chit + '/proposals', { token: third.token });
+    expect(read.status === 404 || !((read.b && read.b.proposals) || []).length, 'it read ' + JSON.stringify(read.b).slice(0, 200));
+    const answer = await j('/api/chits/' + q.chit + '/proposals/' + q.id + '/accept', { method: 'POST', token: third.token, body: {} });
+    expect(answer.status >= 400 && (await values(q.chit)).every((v) => v === 800), 'it answered: ' + said(answer));
   });
   await pg.end();
   finish('ORD-107');

@@ -5068,7 +5068,7 @@ async function answeredAsProposal(req, res, { entity_id, chit_id, edits }) {
     return true;
   }
   if (!proposed) return false;
-  res.json({ proposed: true, proposal: proposed, amendments: [], message: proposed.kind === 'request' ? 'Counter-proposal asked' : 'Change proposed' });
+  res.json({ proposed: true, proposal: await costWrite.blindAnswer(req, entity_id, chit_id, proposed), amendments: [], message: proposed.kind === 'request' ? 'Counter-proposal asked' : 'Change proposed' });
   return true;
 }
 

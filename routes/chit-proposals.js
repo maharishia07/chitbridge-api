@@ -66,7 +66,7 @@ const refusePrices = (req, lines, round) => costWrite.refuseBlindRound(req, auth
 
 /** the round a decision names, read from my own copy */
 async function roundOf(req) {
-  const found = await proposals.list(auth.entityOf(req), req.params.chit_id);
+  const found = await proposals.list(auth.entityOf(req), req.params.chit_id, { raw: true });
   return found && (found.proposals || []).find((item) => item.proposal_id === req.params.proposal_id);
 }
 
@@ -76,9 +76,9 @@ const checked = (route) => contract.checked(route);
 // @does A chit id in -> we read the change proposals made on it -> the proposals, or 404.
 router.get('/:chit_id/proposals', auth, mayAct, ...checked('GET /:chit_id/proposals'), async (req, res) => {
   try {
-    const out = await proposals.list(auth.entityOf(req), req.params.chit_id);
+    const out = await proposals.list(auth.entityOf(req), req.params.chit_id, { raw: true });
     if (!out) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found' }, 'NOT_FOUND') });
-    res.json((await costHidden(req)) ? Object.assign({}, out, { proposals: out.proposals.map(costWrite.hideRound) }) : out);
+    res.json((await costHidden(req)) ? Object.assign({}, out, { proposals: out.proposals.map(costWrite.hideRound) }) : out); /* raw above, hidden here: the side is read after the list */
   } catch (err) {
     problem(req, res, specOf(req, err, 'Proposals could not be read'));
   }
@@ -90,7 +90,7 @@ router.post('/:chit_id/proposals', auth, mayAct, ...checked('POST /:chit_id/prop
     await refusePrices(req, (req.body || {}).lines);
     const out = await proposals.propose(auth.entityOf(req), req.params.chit_id, req.body || {}, whoOf(req));
     if (!out) return problem(req, res, { status: 409, ...said(NOBODY_TO_PROPOSE_TO, 'PROPOSAL_NO_COUNTERPARTY') });
-    res.json(out);
+    res.json(await costWrite.blindAnswer(req, auth.entityOf(req), req.params.chit_id, out));
   } catch (err) {
     problem(req, res, specOf(req, err, 'Proposal failed'));
   }
@@ -119,7 +119,7 @@ router.post('/:chit_id/proposals/:proposal_id/counter', auth, mayAct, ...checked
     await refusePrices(req, (req.body || {}).lines);
     const out = await proposals.propose(auth.entityOf(req), req.params.chit_id, Object.assign({}, req.body || {}, { counter_of: req.params.proposal_id }), whoOf(req));
     if (!out) return problem(req, res, { status: 409, ...said(NOBODY_TO_ASK, 'PROPOSAL_NO_COUNTERPARTY') });
-    res.json(out);
+    res.json(await costWrite.blindAnswer(req, auth.entityOf(req), req.params.chit_id, out));
   } catch (err) {
     problem(req, res, specOf(req, err, 'Counter-proposal failed'));
   }
