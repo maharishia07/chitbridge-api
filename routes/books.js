@@ -735,6 +735,7 @@ const duesRoute = (idsOnly) => async (req, res) => {
     const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never ranks what was not sent */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
     const answer = Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after), Dues.lateHead(matched, req.query, curOf(req), whole.cost_hidden));
+    if (req.query.late) answer.parties = require('../lib/dues-list-read').withDaysLate(answer.parties, asOf, curOf(req)); /* the late list's Days late column */
     if (listed) Object.assign(answer, { band_totals: listed.tiles, parties: await listed.contacts(answer.parties) }, await listed.payList(req));
     res.json(answer);
   } catch (err) {
