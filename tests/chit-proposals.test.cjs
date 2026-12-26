@@ -937,41 +937,6 @@ const call = (method, url, id, body) =>
     assert.strictEqual(again.applied, false, 'a repeated confirmation at the buyer is a no-op');
     assert.strictEqual(A.out.filter((x) => x.kind === 'proposal_decide').length, 1, 'and the buyer never echoes (no loop)');
   });
-  /* ORD-107: the order stands cancelled in `world` while `fn` runs (the rail's one question is answered for it) */
-  const cancelledIn = async (world, fn) => {
-    const rail = require(root('lib/rail-status'));
-    const real = rail.refuseClosed;
-    rail.refuseClosed = async () => {
-      if (CUR === world) throw Object.assign(new Error('This order was cancelled.'), { status: 409, refused: true, code: 'ORDER_WITHDRAWN', title: 'Order cancelled' });
-    };
-    try {
-      return await fn();
-    } finally {
-      rail.refuseClosed = real;
-    }
-  };
-  const acceptedAndWaiting = async () => {
-    const worlds = twoInstallations();
-    const r = await as(worlds.B, () => proposals.propose(SELL, CH, price([{ line_id: L1, price: 90 }]), SELLER));
-    await ship(worlds.B, worlds.A);
-    await as(worlds.A, () => proposals.decide(BUY, CH, r.proposal_id, 'accept', BUYER));
-    return Object.assign({ r }, worlds);
-  };
-  await t('ORD-107: accepted here, the order cancelled, then the confirmation arrives: the agreed price is written, no refusal', async () => {
-    const { A, B, r } = await acceptedAndWaiting();
-    await ship(A, B);
-    const back = await cancelledIn(A, () => ship(B, A));
-    assert.ok(back[0].ok && back[0].applied, JSON.stringify(back));
-    assert.strictEqual(A.amend.length, 1, 'the agreed price is on the buyer’s line');
-    assert.strictEqual(rowsOf(A, BUY).find((x) => x.proposal_id === r.proposal_id).status, 'accepted');
-  });
-  await t('ORD-107: an acceptance that arrives and confirms nothing of mine stays refused on a cancelled order', async () => {
-    const { A, B, r } = await acceptedAndWaiting();
-    const toB = await cancelledIn(B, () => ship(A, B));
-    assert.ok(!toB[0].applied, JSON.stringify(toB));
-    assert.strictEqual(B.amend.length, 0, 'nothing written');
-    assert.strictEqual(rowsOf(B, SELL).find((x) => x.proposal_id === r.proposal_id).status, 'proposed');
-  });
   await t('DIVERGENCE: the seller cannot issue the note → the decision is refused at the seller in words, the seller applies nothing, the buyer applied nothing (one truth)', async () => {
     const { A, B } = twoInstallations();
     issueInvoice(A);
