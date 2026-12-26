@@ -97,6 +97,14 @@ const call = (port, p, method) => new Promise((done) => {
   const cash = bs.body.assets.find((x) => x.amount_minor === 220000);
   ok('a ledger carries its figure a month ago (a year ago is before the books: null, not 0), and the pack\'s heading it sits under', cash && cash.prior_year_minor === null && cash.prior_month_minor === 220000 && cash.group && cash.group.name, JSON.stringify(cash));
   ok('the packs own chart heads carry a subtotal each (this date · a month ago · a year ago) and add up to the carried total of its side (groups_ok)', bs.body.groups_ok === true && bs.body.groups.assets.length >= 1 && bs.body.groups.assets.every((g) => g.name && 'prior_month_minor' in g && 'prior_year_minor' in g), JSON.stringify(bs.body.groups));
+  /* ACC-563: every earlier column is, line by line and total by total, the sheet asked for that day */
+  const then = (await get('/bs?asOf=' + bs.body.compare.month.as_at)).body;
+  const heldOn = (rows, key) => rows.filter((line) => line[key]).map((line) => [line.code || line.role, line[key]]).sort();
+  for (const side of ['assets', 'liabilities', 'equity']) {
+    eq('the month-ago column of ' + side + ' holds the rows of the sheet asked for that day', heldOn(bs.body[side], 'prior_month_minor'), heldOn(then[side], 'amount_minor'));
+    eq('and its total is that sheet\'s total', bs.body.compare.month['total_' + side + '_minor'], then['total_' + side + '_minor']);
+  }
+  eq('the server sends each total\'s change against a month ago', bs.body.compare.month.net_assets_change_minor, bs.body.net_assets_minor - then.net_assets_minor);
   ok('the year the as-at day is in rides along (fy_from), and the P&L totals carry their own share of income', bs.body.fy_from === '2026-07-01' && pl.body.total_income_share_bp === 10000 && pl.body.total_expense_share_bp === 0, JSON.stringify([bs.body.fy_from, pl.body.total_income_share_bp, pl.body.total_expense_share_bp]));
   const end = await get('/bs?kind=month&step=-1');
   ok('as at the end of last month, stepped back once: 30 Sep 2026', end.body.as_at.as_at === '2026-09-30' && end.body.as_at.can_next === true, JSON.stringify(end.body.as_at));
