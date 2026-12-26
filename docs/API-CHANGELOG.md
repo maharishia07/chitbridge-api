@@ -4,6 +4,7 @@ One line per deprecation (API-STANDARD S13, S28): date, route, replacement, suns
 
 | Date | Route | Change | Replacement | Sunset |
 | --- | --- | --- | --- | --- |
+| 2026-12-26 | POST /api/books/events · POST /api/books/preview | kind `bank_sales_return` reads `paid_from` and kind `bank_customer_sale` reads `into` (both keys were accepted and ignored): the bank, card or UPI account the money moved through, by payment mode or ledger code; absent = the main bank, as before. Cash, or a ledger that is no bank account, is refused in words (422 `BANK_ACCOUNT_INVALID`) | none (a body without the key is unaffected) | n/a (additive) |
 | 2026-12-26 | none (CUR-10, ahead of the next engine release) | refusal: an amount stated in currency `XXX` (no currency) is now refused in words (MONEY_CURRENCY_UNKNOWN) by the api’s major/minor conversion; no door stores `XXX` | the real ISO 4217 code | none |
 | 2026-12-25 | GET /api/marks · GET /api/books/daybook · GET /api/books/ledger/:account · POST /api/marks · POST /api/marks/:thread_id/messages | additive: `latest_message` (the other side's newest reply on an open item still waiting for the record's own business, or null) on each mark | none | n/a |
 | 2026-11-20 | GET /api/books-grants/practice | answer key `band.bas_due_30` deprecated, still sent with the same value (marked `deprecated` in the output shape) | `band.return_due_30` | 2027-02-18 (90 days) |
