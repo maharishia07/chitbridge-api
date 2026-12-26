@@ -47,11 +47,12 @@ const boom = async () => { throw new Error('read failed'); };
     const out = await RiskView.view({ asOf: '2026-12-26', currency: 'AUD', reads: reads({ privacy: async () => ({ zone: 'Australia/Sydney', total: 1, late: 0, requests: [{ request_id: 'r2', due_at: '2026-12-26T13:30:00.000Z', late: false }] }) }), report: () => 'ref-1' });
     const points = kind(out, 'compliance').items.concat(kind(out, 'compliance').groups).filter((one) => one.rule === 'privacy_request' && one.date);
     for (const one of points) assert.deepStrictEqual([one.date, one.late], ['2026-12-27', false]);
-    assert.strictEqual(out.summary.next_date, '2026-12-27');
+    assert.strictEqual(out.summary.next_date, '2027-02-28', 'the summary names no privacy day: a request has no screen of its own yet');
   });
-  await ok('more open privacy requests than were read: not complete, and no next date', async () => {
+  await ok('more open privacy requests than were read: the group counts them all, and the next date is still the return', async () => {
     const out = await view({ privacy: async () => ({ total: 51, late: 1, requests: [{ request_id: 'r1', due_at: '2026-12-20T00:00:00.000Z' }] }) });
-    assert.deepStrictEqual([out.summary.complete, out.summary.next_date], [false, null]);
+    assert.deepStrictEqual([out.summary.complete, out.summary.next_date], [true, '2027-02-28']);
+    assert.strictEqual(kind(out, 'compliance').groups.find((one) => one.rule === 'privacy_request').count, 51);
   });
   await ok('a failed read is failed, and the summary says no next date', async () => {
     const out = await view({ returns: boom });

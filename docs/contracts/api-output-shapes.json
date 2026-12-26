@@ -5171,6 +5171,7 @@
         "type": "object",
         "required": [
          "next_date",
+         "next",
          "short",
          "below_zero_now",
          "not_counted",
@@ -5179,6 +5180,19 @@
         ],
         "properties": {
          "next_date": {},
+         "next": {
+          "type": [
+           "object",
+           "null"
+          ],
+          "properties": {
+           "date": {},
+           "what": {},
+           "form": {},
+           "label": {}
+          },
+          "additionalProperties": false
+         },
          "short": {
           "type": [
            "object",
