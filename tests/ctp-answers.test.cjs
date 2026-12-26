@@ -141,6 +141,47 @@ const refused = (status, code) => ({ accepted: false, status, why: 'refused', fa
   book.resolve = THERE;
   book.remoteInstallations = KNOWN;
 
+  /* RAIL-276: the retry job is a new process each minute, and a restarted server is one too: here the FIRST read of the installation table fails */
+  const newProcess = () => {
+    for (const file of ['lib/ctpaddress', 'lib/ctpreturn', 'lib/chit-proposal']) delete require.cache[require.resolve(root(file))];
+    return require(root('lib/ctpreturn'));
+  };
+  const firstReadFails = (stampedOn) => (sql) => {
+    if (/FROM installation/.test(sql)) throw Object.assign(new Error('terminating connection'), { code: '57P01' });
+    if (/f_installation_of/.test(sql)) return [{ installation_key: stampedOn }];
+    if (/FROM chit_header WHERE chit_id/.test(sql)) return header;
+    if (/FROM identities WHERE bridge_id = ANY/.test(sql)) return other;
+    if (/FROM identities WHERE bridge_id = \$1/.test(sql)) return stub;
+    return /coalesce\(max\(seq\)/.test(sql) ? [{ seq: 1 }] : [];
+  };
+  REPLY = firstReadFails('sit-au');
+  await also('new process, first read fails: a queued change is held, not given up and not counted', async () => {
+    const state = await newProcess().sendOne(ROW('message', {}));
+    assert.deepStrictEqual([state, marked().p[2]], ['still', 0], String(marked().p[3]));
+  });
+  await also('new process, first read fails: a row with its address open is not closed as sent', async () => {
+    assert.strictEqual(await newProcess().sendOne(Object.assign(ROW('message', {}), { to_installation_key: '?' })), 'still');
+  });
+  await also('new process, first read fails: the change is still queued, its address open', async () => {
+    await newProcess().onCancelRequested('11111111-1111-4111-8111-111111111111', 'c0000000-0000-4000-8000-0000000000c1', { by_name: 'me', reason: 'x' });
+    assert.deepStrictEqual([queued().length, queued()[0] && queued()[0].p[7]], [1, ['?']]);
+  });
+  const arrives = () => newProcess().apply({ chit_id: 'c0000000-0000-4000-8000-0000000000c1', from: { bridge_id: 'CBAU00001B', installation_key: 'sit-au' }, to: { identity_id: '11111111-1111-4111-8111-111111111111' }, event: { kind: 'cancel_request', seq: 1, by_name: 'x', at: new Date().toISOString() } });
+  await also('new process, first read fails: an arriving change is answered 503, not refused', async () => assert.strictEqual((await arrives()).status, 503));
+  await also('new process, first read fails: an amendment to an order with a shop elsewhere is refused in words, nothing written or queued', async () => {
+    const me = '11111111-1111-4111-8111-111111111111';
+    const them = '22222222-2222-4222-8222-222222222222';
+    const onOrder = [{ sender_entity_id: me, sender_entity_bridge_id: 'CBME00001A', purpose: 'order', business_json: {}, all_recipients: [{ entity_id: me, bridge_id: 'CBME00001A', role: 'sender' }, { entity_id: them, bridge_id: 'CBAU00001B', role: 'receiver' }] }];
+    const elsewhere = firstReadFails('sit-au');
+    REPLY = (sql, p) => (/f_installation_of/.test(sql) ? [{ installation_key: p[0] === me ? 'sit-in' : 'sit-au' }] : /FROM chit_header WHERE chit_id/.test(sql) ? onOrder : elsewhere(sql));
+    newProcess();
+    await assert.rejects(require(root('lib/chit-proposal')).propose(me, 'c0000000-0000-4000-8000-0000000000c1', { terms: { date: '2026-11-03' } }, { id: me, name: 'me' }), (e) => e.status === 503);
+    assert.deepStrictEqual(writes.filter((w) => /^(INSERT|UPDATE)/.test(w.sql)).map((w) => w.sql), []);
+  });
+  REPLY = firstReadFails('sit-in');
+  await also('new process, first read fails, the party stamped as hosted here: the wrong sender keeps its 409', async () => assert.strictEqual((await arrives()).status, 409));
+  REPLY = () => [];
+
   await t('a refused message takes its file with it',ROW('message', { message_id: MSG }), refused(400, 'CTP_EVENT_BAD'), () => {
     const drop = writes.find((w) => /event->>\$4 = \$5/.test(w.sql));
     assert.ok(drop && drop.p[2].join() === 'attachment' && drop.p[3] === 'message_id' && drop.p[4] === MSG, JSON.stringify(writes.map((w) => w.sql)));
