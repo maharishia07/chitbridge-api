@@ -1213,6 +1213,8 @@
     'Closed — prepared, not lodged': 'مُقفل — مُعدّ، غير مُقدَّم',
     'overdue': 'متأخر',
     'Overdue': 'متأخر',
+    'late': 'متأخر',
+    'Late': 'متأخر',
     'Return late': 'الإقرار متأخر',
     'Closed on {day} by {name}': 'أُقفلت في {day} بواسطة {name}',
     'Closed on {day}': 'أُقفلت في {day}',

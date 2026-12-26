@@ -2545,8 +2545,9 @@
     },
     "GET /health": {
       "file": "health.js",
-      "trips": 1,
-      "wire": 1,
+      "why": "RAIL-243: membership_renew_soon reads the role of this installation at most once a minute; the first call of a member reads its certificate too and makes 3",
+      "trips": 2,
+      "wire": 2,
       "fired": true,
       "status": 200,
       "registered_only": true

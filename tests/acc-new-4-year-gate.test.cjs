@@ -99,6 +99,56 @@ const call = (port, method, p, body) => new Promise((done) => {
   DAY = '2027-01-10';
   const a3 = await q('GET', '/year/' + AEFY + '/status');
   ok('AE no TRN: no return_open (it files no VAT201)', !returnOpen(a3.body), JSON.stringify(a3.body.refusals));
+  /* -- ACC-648: a month hard locked by hand before the year close. The close without the declaration is still refused and leaves it; with it, the month is closed with the year and keeps the words typed -- */
+  const AU2 = 'aaaaaaaa-7777-4111-8111-111111111111';
+  X.T.identities.push({ identity_id: AU2, gstn: '12345679016', display_name: 'Manly Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
+  WHO = owner(AU2, 'Manly Grocer');
+  DAY = '2026-07-20';
+  await X.store.saveSetting(X.db, AU2, { enabled: false, country: 'AU' });
+  ok('AU2: the ledger is on', (await q('POST', '/enable', {})).body.ok === true);
+  await X.store.lowerStart(X.db, AU2, '2026-07-20T00:00:00Z');
+  DAY = '2027-07-10';
+  const locked = await q('POST', '/periods/' + FY + '/1/lock', { reason: 'Shelf count done', hard: true });
+  ok('AU2: July hard locked by hand', locked.status === 200, JSON.stringify(locked.body));
+  const nil = await q('POST', '/gst/close', { period: CODES[0], client_ref: 'au2-q1' });
+  const after = returnOpen((await q('GET', '/year/' + FY + '/status')).body);
+  ok('AU2: a close with nothing to set off closes the quarter although July stays locked by hand (its own marker)', nil.status === 200 && after && after.periods.length === 3 && after.period_codes.indexOf(CODES[0]) < 0, JSON.stringify([nil.body, after]));
+  const marks = async () => X.T.changes.filter((c) => c.entity_id === AU2 && c.table_name === 'tax_close' && c.field === 'closed_nil').length;
+  const again = await q('POST', '/gst/close', { period: CODES[0], client_ref: 'au2-q1-again' });
+  eq('ACC-655: a second Close answers the closed quarter again (no entry, one marker), it is not refused as locked', [again.status, again.body.duplicate, again.body.nothing_to_set_off, await marks()], [200, true, true, 1]);
+  for (let month = 2; month <= 12; month++) await q('POST', '/periods/' + FY + '/' + month + '/lock', { reason: 'Month checked' }); /* a year closes only with every month locked */
+  const never = await q('POST', '/gst/close', { period: CODES[1], client_ref: 'au2-q2' });
+  eq('ACC-655: a quarter never closed whose months are locked by hand is still refused, as locked', [never.status, never.body.code], [409, 'PERIOD_LOCKED']);
+  /* -- ACC-655, the other side: the marker does not answer for a quarter opened again. A nil close, September opened as an amendment, a sale of 1,000.00 + GST 100.00 -- */
+  const amended = async (id, name, handLock) => {
+    X.T.identities.push({ identity_id: id, gstn: '12345679016', display_name: name, country: 'AU', policy_flags: { gst_registration: 'regular' } });
+    WHO = owner(id, name); DAY = '2026-07-20';
+    await X.store.saveSetting(X.db, id, { enabled: false, country: 'AU' }); await q('POST', '/enable', {});
+    await X.store.lowerStart(X.db, id, '2026-07-20T00:00:00Z'); DAY = '2027-07-10';
+    await q('POST', '/gst/close', { period: CODES[0], client_ref: id + 'a' });
+    const opened = await q('POST', '/periods/' + FY + '/3/unlock', { reason: 'a late sale', amend_tax: true });
+    await X.B.postEntry(X.db, id, { type: 'walkin_day', ref: id + 's', date: '2026-09-10', currency: 'AUD', modes: { cash: 1100 }, by_rate: [{ rate: 10, taxable: 1000, gst: 100 }] });
+    if (handLock) await q('POST', '/periods/' + FY + '/3/lock', { reason: 'Checked by hand', hard: handLock === 'hard' });
+    const answer = await q('POST', '/gst/close', { period: CODES[0], client_ref: id + 'b' });
+    return { opened: opened.status, answer, september: X.T.periods.find((p) => p.entity_id === id && p.fiscal_year === FY && Number(p.period) === 3) };
+  };
+  const open = await amended('aaaaaaaa-8888-4111-8111-111111111111', 'Dee Why Grocer');
+  eq('ACC-655 (a): opened again with a late sale, Close closes it anew (GST 100.00), not "already closed", and September is locked again',
+    [open.opened, open.answer.status, !!open.answer.body.duplicate, open.answer.body.payable_minor, open.september.status !== 'open'], [200, 200, false, { gst_minor: 10000 }, true]);
+  for (const [id, name, how] of [['aaaaaaaa-9999-4111-8111-111111111111', 'Avalon Grocer', 'soft'], ['aaaaaaaa-aaaa-4111-8111-111111111111', 'Newport Grocer', 'hard']]) {
+    const shut = await amended(id, name, how);
+    eq('ACC-655 (b): opened, sale, then locked by hand (' + how + '): Close is refused as locked', [shut.answer.status, shut.answer.body.code], [409, 'PERIOD_LOCKED']);
+  }
+  WHO = owner(AU2, 'Manly Grocer');
+  const july = () => X.T.periods.find((p) => p.entity_id === AU2 && p.fiscal_year === FY && Number(p.period) === 1);
+  const refused = await q('POST', '/year/' + FY + '/close', {});
+  eq('AU2: without the declaration the close is refused and July keeps only its own words', [refused.status, refused.body.code, july().reason], [422, 'PERIOD_RETURN_OPEN', 'Shelf count done']);
+  const closedNow = await q('POST', '/year/' + FY + '/close', { returns_lodged: true });
+  ok('AU2: with the declaration the year closes', closedNow.status === 200 && closedNow.body.ok === true, JSON.stringify(closedNow.body));
+  eq('AU2: July carries the year close words, the words typed behind, the declaration last', july().reason, 'Year close ' + FY + ' (locked by hand before: Shelf count done) — returns lodged outside the books');
+  july().reason = 'Shelf count done'; /* a year closed before this change: July kept only the hand words */
+  const later = await q('POST', '/year/' + FY + '/close', { returns_lodged: true });
+  eq('AU2: a declaration made after the close keeps the words of a month locked by hand', [later.status, july().reason], [200, 'Year close ' + FY + ' (locked by hand before: Shelf count done) — returns lodged outside the books']);
   srv.close();
   console.log('\n' + (fail ? '  FAILED ' + fail : '  passed ' + pass) + ' of ' + (pass + fail) + ' checks\n');
   process.exit(fail ? 1 : 0);

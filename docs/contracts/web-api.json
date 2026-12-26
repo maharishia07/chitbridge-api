@@ -6856,9 +6856,28 @@
      "stage": "demo",
      "since": "2026-10-10T09:00:00.000Z"
     },
-    "suggest": null
+    "suggest": null,
+    "promise": {
+     "day": "2026-12-02",
+     "amount_minor": 50000,
+     "currency": "INR"
+    },
+    "promise_note": "The reminder is saved. A promise needs Accounts switched on."
    },
-   "optional": []
+   "optional": [
+    "promise",
+    "promise.amount_minor",
+    "promise.currency",
+    "promise.day",
+    "promise_note"
+   ],
+   "also_optional": [
+    "promise",
+    "promise.amount_minor",
+    "promise.currency",
+    "promise.day",
+    "promise_note"
+   ]
   },
   "POST /api/crm/parties/:id/outcome #400": {
    "status": 400,
