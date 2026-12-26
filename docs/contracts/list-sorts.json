@@ -34,7 +34,8 @@
       "id": "party_id",
       "search": [
         "name",
-        "party_no"
+        "party_no",
+        "bill_nos"
       ],
       "sorts": {
         "name": {
@@ -43,6 +44,14 @@
         },
         "balance_minor": {
           "field": "balance_minor",
+          "kind": "number"
+        },
+        "late_minor": {
+          "field": "late_minor",
+          "kind": "number"
+        },
+        "days_late": {
+          "field": "days_late",
           "kind": "number"
         },
         "party_no": {

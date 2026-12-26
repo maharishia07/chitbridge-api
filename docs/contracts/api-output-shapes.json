@@ -5282,6 +5282,7 @@
              "screen": {},
              "form": {},
              "label": {},
+             "period": {},
              "days_late": {},
              "late": {}
             },
@@ -5307,6 +5308,7 @@
              "screen": {},
              "form": {},
              "label": {},
+             "period": {},
              "days_late": {},
              "late": {}
             },
@@ -5377,7 +5379,8 @@
           "follow_up_total": {},
           "needs": {},
           "aged_totals": {},
-          "side_groups": {}
+          "side_groups": {},
+          "side_net": {}
         },
         "additionalProperties": false
       },
@@ -5955,6 +5958,9 @@
                 "type": "number"
               }
             }
+          },
+          "may_read_risk": {
+            "type": "boolean"
           },
           "cost_hidden": {
             "type": "boolean"

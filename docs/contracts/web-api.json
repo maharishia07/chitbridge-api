@@ -1563,6 +1563,18 @@
       "overdue_minor": 59000
      }
     },
+    "side_net": {
+     "customer": {
+      "owed_minor": 118000,
+      "paid_ahead_minor": 0,
+      "net_minor": 118000
+     },
+     "supplier": {
+      "owed_minor": 59000,
+      "paid_ahead_minor": 0,
+      "net_minor": 59000
+     }
+    },
     "side_groups": {
      "rcv": {
       "count": 1,
@@ -2082,6 +2094,7 @@
      "from": "2026-04-01",
      "to": "2026-04-10"
     },
+    "may_read_risk": true,
     "cost_hidden": false,
     "sales": {
      "minor": null,
@@ -3134,6 +3147,7 @@
       "key": "no_answer",
       "label": "No answer",
       "ask": false,
+      "money": false,
       "presets": [
        "today"
       ],
