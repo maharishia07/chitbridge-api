@@ -1,6 +1,9 @@
 /**
  * tests/rail-1128-gates.test.cjs: batch 1128 rail fixes, each row with its figures (hand-computed in the comments).
  * M1 three-way match hold (+F7 match_tolerance_pct, L-F-07 goods gap, N5 minor-unit sums) · M3 buyer cancel of a paid bill · M8 rejected/cancelled never jump to completed
+ * OPS-131 the match and the hold read the order as it stands now on the buyer's copy (corrected, removed, added lines), never as sent
+ * OPS-132 a taxed bill against goods at rates before tax is compared by the bill's own amount before tax
+ * OPS-136 only when the bill's total follows from its own lines and rates; else by its total, as before
  * L-F-02 a credit note the buyer accepted is not withdrawn · M4 an unknown peer status word is a permanent refusal · M5/M7 the move's outbox row rides its transaction
  * Real statusGate / holdFor / matchOrders / stageStatus over a stub db (no database, no network). Mutation: RAIL1128_RAIL_STATUS=<a copy without the new refusals> turns this red.
  * Run: node tests/rail-1128-gates.test.cjs
@@ -137,6 +140,192 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
   deliverline.progress = async () => new Map(lineItems.map((item) => [item.line_id, { delivered: 1 }]));
   const many = await tillMatch.matchOrders(worldDb(), BUYER, [{ chit_id: PO, direction: 'sent', counterparty_id: SELLER, current_status: 'pending', created_at: '2026-11-01T10:00:00Z' }], 365, { weight_bp: 50, count_units: 0 }, 'INR');
   t('N5: ten lines of 0.335, ordered_total = 10 x 0.34 = 3.40 (integer minor units)', many[0].ordered_total === 3.4 && many[0].received_total === 3.4, JSON.stringify({ o: many[0].ordered_total, r: many[0].received_total }));
+
+  console.log('\n== OPS-131: the match reads the order as it stands now on the buyer\'s copy, not as it was sent ==');
+  /* sent: Rice 8 kg at 100.00 (Dal 2 kg at 50.00). `live` = chit_line as deliverline.progress answers it, by line id. The receipts carry no tax figure; the hold's tolerance is 2 %. */
+  const HEAD = { chit_id: PO, direction: 'sent', counterparty_id: SELLER, current_status: 'pending', created_at: '2026-11-01T10:00:00Z' };
+  const sentLine = (id, name, quantity, price, unit) => ({ line_id: id, particulars: name, quantity, unit: unit || 'kg', price });
+  const RICE = sentLine('L1', 'Rice', 8, 100), DAL = sentLine('L2', 'Dal', 2, 50);
+  const billLine = (name, quantity, unit) => ({ particulars: name, quantity, unit: unit || 'kg' });
+  const agreedWorld = (sent, live, bill, total) => {
+    WORLD = { order: { chit_id: PO, line_items: sent, business_json: { side: 'buy' } }, invoice: Object.assign(invoiceRow(1, total), { line_items: bill }, total == null ? { summary_json: {} } : {}) };
+    deliverline.progress = async () => new Map(Object.entries(live));
+  };
+  const matchNow = async () => (await tillMatch.matchOrders(worldDb(), BUYER, [HEAD], 365, { weight_bp: 50, count_units: 0 }, 'INR'))[0];
+  const heldNow = () => hold.holdFor(worldDb(), BUYER, CHIT);
+  const seen = (order) => JSON.stringify(order && { verdict: order.verdict, ordered: order.ordered_total, received: order.received_total, gap: order.goods_gap, lines: order.lines.map((item) => [item.name, item.ordered, item.received, item.billed]) });
+  const live = (delivered, ordered, price, more) => Object.assign({ delivered, ordered, price, unit: 'kg', removed: false }, more);
+  const gone = { delivered: 0, ordered: 2, price: 50, unit: 'kg', removed: true };
+
+  agreedWorld([sentLine('L1', 'Rice', 10, 100)], { L1: live(8, 8, 100) }, [billLine('Rice', 8)], 800);
+  let now = await matchNow();
+  t('a  sent 10, agreed 8, 8 came, bill 800: 8 of 8, 800 ordered, agreed', now.verdict === 'agreed' && now.ordered_total === 800 && now.lines[0].ordered === 8, seen(now));
+  t('a  and the bill is not held', (await heldNow()) === null);
+
+  agreedWorld([RICE], { L1: live(8, 8, 120) }, [billLine('Rice', 8)], 960);
+  now = await matchNow();
+  t('b  100 agreed up to 120, bill 960: received 8 x 120 = 960, gap 0', now.received_total === 960 && now.goods_gap === 0, seen(now));
+  t('b  the right bill is not held (it was: 960 - 800 = 160)', (await heldNow()) === null);
+
+  agreedWorld([RICE], { L1: live(8, 8, 80) }, [billLine('Rice', 8)], 800);
+  let stop = await heldNow();
+  t('c  100 agreed down to 80, still billed 800: HELD, gap 800 - 640 = 160 (it passed)', !!stop && stop.money.gap === 160, JSON.stringify(stop && stop.money));
+
+  agreedWorld([RICE], { L1: live(8, 8, 110) }, [billLine('Rice', 8)], 880);
+  t('g  corrected twice, 100 -> 120 -> 110: the last one counts, bill 880 not held', (await heldNow()) === null);
+
+  agreedWorld([RICE, DAL], { L1: live(8, 8, 100), L2: gone }, [billLine('Rice', 8)], 800);
+  now = await matchNow();
+  t('d  Dal removed and not billed: not in the match, not waited for', now.lines.length === 1 && now.verdict === 'agreed' && now.ordered_total === 800, seen(now));
+  t('d  not held', (await heldNow()) === null);
+
+  agreedWorld([RICE, DAL], { L1: live(8, 8, 100), L2: gone }, [billLine('Rice', 8), billLine('Dal', 2)], 900);
+  now = await matchNow(); stop = await heldNow();
+  t('e  Dal removed but billed 2: stays at ordered 0, differs, none unmatched', now.verdict === 'differs' && now.lines[1].ordered === 0 && now.lines[1].billed === 2 && now.billed_unmatched === 0, seen(now));
+  t('e  HELD on the Dal line, gap 100', !!stop && /Dal: billed 2 kg, received 0 \(ordered 0\)/.test(stop.lines[0]) && stop.money.gap === 100, JSON.stringify(stop && stop.lines));
+
+  agreedWorld([RICE, DAL], { L1: live(8, 8, 100), L2: gone }, [billLine('Rice', 8), billLine('Dal', 2, 'box')], 900);
+  stop = await heldNow();
+  t('e2 the removed line billed in another unit: HELD by the money, 100', !!stop && stop.money.gap === 100, JSON.stringify(stop));
+
+  agreedWorld([RICE, sentLine('L3', 'Rice', 5, 100)], { L1: Object.assign({}, gone, { ordered: 8, price: 100 }), L3: live(3, 5, 100) }, [billLine('Rice', 5)], 500);
+  stop = await heldNow();
+  t('e3 one Rice removed, another Rice live and overbilled: HELD on the live line', !!stop && /Rice: billed 5 kg, received 3 \(ordered 5\)/.test(stop.lines[0]), JSON.stringify(stop && stop.lines));
+
+  agreedWorld([RICE, sentLine('L3', 'Rice', 5, 100)], { L1: Object.assign({}, gone, { ordered: 8, price: 100 }), L3: live(5, 5, 100) }, [billLine('Rice', 5)], 500);
+  now = await matchNow();
+  const shown = now.lines.map((item) => [item.name, item.ordered, item.billed]);
+  t('e8 a live and a removed Rice, billed once: the live line is billed, nothing left over, the removed one is not billed', JSON.stringify(shown) === '[["Rice",5,5]]' && now.billed_unmatched === 0 && now.verdict === 'agreed', seen(now) + ' unmatched ' + now.billed_unmatched);
+  t('e8 and the right bill is not held', (await heldNow()) === null);
+
+  const allGone = { L1: Object.assign({}, gone, { ordered: 8, price: 100 }), L2: gone };
+  agreedWorld([RICE, DAL], allGone, undefined, 900);
+  now = await matchNow(); stop = await heldNow();
+  t('e4 every line removed, a bill with a total only: no line left, differs', !!now && now.lines.length === 0 && now.verdict === 'differs', seen(now));
+  t('e4 HELD for the whole 900', !!stop && stop.money.gap === 900, JSON.stringify(stop && stop.money));
+  agreedWorld([RICE, DAL], allGone, undefined, 900);
+  WORLD.invoice.business_json = { bill_no: 'INV-8', order: { from: 'another order' } };
+  t('e5 every line removed and nothing billed: not in the match', (await matchNow()) === undefined);
+  agreedWorld([RICE, DAL], allGone, undefined, 900);
+  WORLD.invoice.summary_json = { stamps: { engine: 1 }, money: { total: 850 }, total_value: 900 };
+  now = await matchNow();
+  t('e7 every line removed, the bill\'s copies disagree: it stays in the match and says so', !!now && now.verdict === 'differs' && now.invoiced_total === null && /different totals/.test(now.invoiced_from), seen(now));
+
+  const packet = (id, name, quantity) => sentLine(id, name, quantity, 50, 'piece');
+  FLAGS = { tol_count_units: 1 };
+  agreedWorld([packet('L1', 'Soap', 8), packet('L2', 'Brush', 1)], { L1: live(8, 8, 50, { unit: 'piece' }), L2: Object.assign({}, gone, { ordered: 1, unit: 'piece' }) }, [billLine('Soap', 8, 'piece'), billLine('Brush', 1, 'piece')]);
+  stop = await heldNow(); now = await matchNow();
+  t('e6 the page keeps the Brush line: ordered 0, billed 1', now.lines.length === 2 && now.lines[1].ordered === 0 && now.lines[1].billed === 1, seen(now));
+  t('e6 a trade that absorbs 1 piece: a removed Brush billed 1 is still HELD', !!stop && /Brush: billed 1 piece, received 0/.test(stop.lines[0]), JSON.stringify(stop && stop.lines));
+  FLAGS = {};
+
+  agreedWorld([RICE], { L1: live(8, 8, 100), L4: live(0, 3, 10, { particulars: 'Salt' }) }, [billLine('Rice', 8), billLine('Salt', 3)], 830);
+  stop = await heldNow();
+  t('f  a line added later (stub only: no door writes one today), billed, not received: HELD', !!stop && /Salt: billed 3 kg, received 0 \(ordered 3\)/.test(stop.lines[0]), JSON.stringify(stop && stop.lines));
+
+  const bare = [RICE, DAL].map((item) => { const copy = Object.assign({}, item); delete copy.line_id; return copy; });
+  agreedWorld(bare, { [deliverline.lineIdOf(PO, bare[0], 1)]: live(8, 8, 100), [deliverline.lineIdOf(PO, bare[1], 2)]: live(1, 1, 50) }, [billLine('Rice', 8), billLine('Dal', 1)], 850);
+  now = await matchNow();
+  t('j  lines sent without an id, Dal corrected 2 -> 1: the right line changes', now.lines[0].ordered === 8 && now.lines[1].ordered === 1 && now.verdict === 'agreed', seen(now));
+
+  agreedWorld([sentLine('L1', 'Rice', 10, 100)], { L1: live(10, 10, 98) }, [billLine('Rice', 10)], 1000);
+  t('k  received 980, billed 1,000: 20 is exactly 2 %: not held', (await heldNow()) === null);
+  agreedWorld([sentLine('L1', 'Rice', 10, 100)], { L1: live(10, 10, 97.999) }, [billLine('Rice', 10)], 1000);
+  t('k  received 979.99, billed 1,000: 20.01 is above 2 %: HELD', !!(await heldNow()));
+
+  agreedWorld([RICE], { L1: live(8, 8, null) }, [billLine('Rice', 8)], 800);
+  t('l  a correction that leaves the price blank keeps the sent price: 800, not held', (await heldNow()) === null);
+
+  agreedWorld([RICE], {}, [billLine('Rice', 8)], 800);
+  deliverline.progress = async () => { throw new Error('the read failed'); };
+  stop = await heldNow();
+  t('i  what arrived cannot be read: HELD, never fine', !!stop && /billed 8 kg, received 0/.test(stop.lines[0]), JSON.stringify(stop && stop.lines));
+
+  console.log('\n== OPS-132: a bill with tax on top is compared before tax when the order\'s rates are before tax ==');
+  /* bill 8 x 100.00 + 10 % = 880.00, 800.00 before tax, as the send carries it (invoice + summary_json.money). Received in the app: no receipt, so no tax figure of our own. */
+  const carriedBill = (total, taxable, inside) => ({ _cb: { price_includes_tax: inside }, ItemList: [], ValDtls: { AssVal: taxable, TotInvVal: total } });
+  /* the bill's own line: 8 x 100.00 at 10 %, as the send stores it; the supplier is registered in AU. OPS-136 works the bill out again from exactly these */
+  const RATED = { particulars: 'Rice', quantity: 8, unit: 'kg', price: 100, gst_rate: 10 };
+  const party = (id, more) => Object.assign({ identity_id: id, display_name: 'Shop', country: 'AU', gstn: '12345679016', policy_flags: {} }, more);
+  const PARTIES = [party(SELLER), party(BUYER)];
+  let readable = PARTIES, partyReads = 0;
+  const shopRow = dbModule.query;
+  dbModule.query = async (text, params) => {
+    if (!/FROM identities WHERE identity_id = ANY/.test(text)) return shopRow(text, params);
+    partyReads++;
+    return { rows: readable.filter((row) => params[0].includes(row.identity_id)), rowCount: readable.length };
+  };
+  const taxedWorld = (rate, came, orderInside, total, taxable, billInside, billed) => {
+    agreedWorld([Object.assign(sentLine('L1', 'Rice', 8, rate), { gst_rate: 10 })], { L1: live(came, 8, rate) }, [billed || RATED], total);
+    if (orderInside !== null) WORLD.order.business_json.invoice = carriedBill(8 * rate, 8 * rate, orderInside);
+    if (billInside === undefined) return;
+    WORLD.invoice.business_json = { bill_no: 'INV-9', order: { from: PO }, invoice: carriedBill(total, taxable, billInside) };
+    WORLD.invoice.summary_json = { total_value: total, money: { total, taxable } };
+  };
+  taxedWorld(100, 8, false, 880, 800, false);
+  now = await matchNow();
+  t('a  before tax: 800 received, bill 800 + 80: gap 0, invoiced_total stays 880, invoiced_before_tax 800', now.goods_gap === 0 && now.invoiced_total === 880 && now.invoiced_before_tax === 800, seen(now));
+  t('a  the right bill is not held (it was: 880 - 800 = 80, 9.09 %)', (await heldNow()) === null);
+  taxedWorld(80, 8, false, 880, 800, false);
+  stop = await heldNow();
+  t('b  before tax: 640 received, bill 800 + 80: HELD, gap 160 and not 240', !!stop && stop.money.gap === 160 && stop.money.invoiced === 880, JSON.stringify(stop && stop.money));
+  t('b  the sentence names both figures', !!stop && stop.lines.some((words) => words.includes('the bill is 880 (800 before tax) but the goods received come to 640 (160 more)')), JSON.stringify(stop && stop.lines));
+  taxedWorld(110, 8, true, 880, 800, true);
+  t('c  tax inside the prices: 880 received, bill 880 (800 before tax): not held', (await heldNow()) === null);
+  t('c  and the answer carries no invoiced_before_tax key', !('invoiced_before_tax' in (await matchNow())));
+  taxedWorld(110, 8, true, 960, 872.73, true);
+  stop = await heldNow();
+  t('d  tax inside: 880 received, bill 960: HELD, 80 (before tax would say 872.73 and miss it)', !!stop && stop.money.gap === 80, JSON.stringify(stop && stop.money));
+  t('d  and that sentence says nothing about before tax', !!stop && !stop.lines.some((words) => words.includes('before tax')), JSON.stringify(stop && stop.lines));
+  taxedWorld(100, 8, null, 880, 800, false);
+  t('e  the order carries no invoice: the bill states the basis (before tax): not held', (await heldNow()) === null);
+  taxedWorld(100, 8, true, 880, 800, false);
+  t('f  the order says tax inside, the bill says before tax: the ORDER decides, 80 more: HELD', !!(await heldNow()));
+  taxedWorld(100, 8, false, 880);
+  t('g  a bill with a total only: compared by its total, HELD as before', !!(await heldNow()));
+  taxedWorld(100, 8, false, 880, 0, false);
+  now = await matchNow(); stop = await heldNow();
+  t('g2 a bill that says 0 before tax (a missing figure): compared by its total, HELD, 80', !!stop && stop.money.gap === 80 && !('invoiced_before_tax' in now), JSON.stringify(stop && stop.money));
+  readable = [party(SELLER, { gstn: null, registration: 'unregistered' }), party(BUYER)];
+  taxedWorld(100, 8, false, 800, 800, false);
+  t('h  a supplier not registered for tax: 800 and no tax: not held', (await heldNow()) === null);
+  readable = PARTIES;
+  taxedWorld(98, 8, false, 880, 800, false);
+  t('i  before tax: 784 received, 16 of 800 is exactly 2 %: not held', (await heldNow()) === null);
+  taxedWorld(97.99, 8, false, 880, 800, false);
+  t('i  783.92 received, 16.08 of 800 is above 2 %, although it is 1.83 % of 880: HELD', !!(await heldNow()));
+
+  console.log('\n== OPS-136: a bill whose tax does not follow from its own lines and rates is compared by its total, as before OPS-132 ==');
+  const byTotal = async (label, gap) => {
+    now = await matchNow(); stop = await heldNow();
+    t(label + ': HELD, gap ' + gap + ', no invoiced_before_tax', !!stop && stop.money.gap === gap && !('invoiced_before_tax' in now), JSON.stringify(stop && stop.money));
+  };
+  taxedWorld(100, 8, false, 1300, 800, false);
+  await byTotal('a  800 + 500 "tax" on lines at 10 %', 500);
+  taxedWorld(100, 8, false, 880, 800, false, Object.assign({}, RATED, { gst_rate: undefined }));
+  await byTotal('b  800 + 80 with no rate on the line', 80);
+  taxedWorld(100, 8, false, 880, 700, false);
+  await byTotal('c  the bill says 700 before tax, its lines come to 800', 80);
+  taxedWorld(100, 8, false, 880, 800, false);
+  readable = [party(BUYER)];
+  await byTotal('d  the supplier cannot be read', 80);
+  readable = PARTIES;
+  partyReads = 0;
+  now = await matchNow();
+  t('e  800 + 80 at 10 % passes, with ONE read of the identities (the registrations come one after another)', now.goods_gap === 0 && now.invoiced_before_tax === 800 && partyReads === 1, seen(now) + ' reads ' + partyReads);
+  taxedWorld(100, 8, false, 1024, 800, false, Object.assign({}, RATED, { gst_rate: 28 }));
+  await byTotal('g  28 % on the bill where the order says 10 %: 800 + 224 adds up, and is still too much', 224);
+  taxedWorld(100, 8, false, 880, 800, false, Object.assign({}, RATED, { particulars: 'Rice, long grain' }));
+  t('h  a bill line the order does not name: compared by its total', !('invoiced_before_tax' in (await matchNow())));
+  taxedWorld(100, 8, false, 800, 800, false, Object.assign({}, RATED, { gst_rate: 0 }));
+  partyReads = 0;
+  await matchNow();
+  t('i  a bill without tax: nothing is read, its total is the same figure', partyReads === 0 && (await heldNow()) === null, String(partyReads));
+  taxedWorld(110, 8, true, 880, 800, true);
+  partyReads = 0;
+  await matchNow();
+  t('f  tax inside the prices: the parties are not read at all', partyReads === 0, String(partyReads));
+  dbModule.query = shopRow;
 
   console.log('\n== M4: an unknown peer status word is refused for good ==');
   const bad = ctpReturn.checkShape({ kind: 'status', seq: 4, status: 'on_hold' });
