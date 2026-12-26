@@ -32,6 +32,13 @@ ok('rule: a customer who is also a supplier keeps the customer half\'s age after
     assert.deepStrictEqual(Late.lateTotals([into], 'customer', 'AUD'), { count: 1, amount_minor: 50000 });
   }
 });
+ok('rule: a party\'s days are those of its oldest late bill; a bill not yet due gives none', () => {
+  const { lateByParty } = require(path.join(__dirname, '..', 'lib', 'books-bill-bands'));
+  const bill = (ref, party) => ({ ref, party });
+  const bands = { a: { due_date: '2026-11-14', days_late: 42, overdue: true }, b: { due_date: '2026-11-05', days_late: 51, overdue: true }, c: { due_date: '2027-01-05', days_late: null, overdue: false } };
+  const found = lateByParty([bill('a', 'P'), bill('b', 'P'), bill('c', 'Q')], bands);
+  assert.deepStrictEqual([found.get('P').oldest_days, found.get('Q').oldest_days], [51, null]);
+});
 ok('rule: the late parties, the most late money first; the count and total over all of them', () => {
   const rows = [row('a', 100, 'd0_30'), row('b', 300, 'd31_60'), row('c', 0, 'd0_30')];
   assert.deepStrictEqual(Late.lateRows(rows, 'customer').map((one) => one.party_id), ['b', 'a']);
