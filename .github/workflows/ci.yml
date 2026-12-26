@@ -734,6 +734,12 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-page-after-bulk.realstack.cjs
+      - name: A new shop's large add before the database has counted it · the unpaged ledger and day-book reads do not walk lines against entries (rows thrown away, never seconds), same rows as before (SPD-67)
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          CB_OWNER_DB_URL: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          NODE_ENV: test
+        run: node tests/spd67-ledger-lines-after-bulk.realstack.cjs
       - name: ACC-CASH-WAIT-1 · AU CASH basis, a purchase over A$82.50 with no tax invoice waits for it in the BAS and in the close (two carried totals), the invoice later is claimed in the period that holds today, a month closed before the fix is not claimed twice, real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000

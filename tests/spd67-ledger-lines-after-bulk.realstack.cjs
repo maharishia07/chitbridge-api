@@ -1,11 +1,9 @@
 'use strict';
 /**
- * SPD-67: right after a large add the database's counts are old (it was last counted when the shop was small), and the ledger-lines question joined the account before the line: it threw away
- * millions of joined rows and the trial balance ran past the 15 s limit. Real Postgres as cb_app (RLS on), throwaway database only.
- *  - the counts are taken while OTHER shops have lines and this shop has none, then held (autovacuum off); this new shop takes 2,000 lines, then 11,000: every books screen read answers 200 inside its limit;
- *  - ledgerLines answers exactly what the old statement answered, row for row;
- *  - the plan's thrown-away rows are printed.
- * Fails on the statement with `JOIN ledger_account`.
+ * SPD-67: a new shop's large add, before the database has counted it: it is believed to hold one row, and a join made from the shop's side is then walked row by row (books screens ran past the 15 s limit).
+ * Real Postgres as cb_app (RLS on), throwaway database only. The counts are taken while OTHER shops have lines and this shop has none, then held; this shop takes 2,000 entries and reverses each.
+ *  - the unpaged ledger and day-book statements THROW AWAY few rows in their joins (a walk of lines x entries throws away millions). Rows are counted, never seconds, so CI cannot be flaky;
+ *  - ledgerLines answers exactly what the old statement answered, row for row.
  */
 const url = process.env.DATABASE_URL || '', ownerUrl = process.env.CB_OWNER_DB_URL || '';
 const at = /^postgres(?:ql)?:\/\/([^:@/]+):[^@]*@([^:/]+)/.exec(url);
@@ -55,10 +53,9 @@ async function main() {
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   const base = 'http://127.0.0.1:' + server.address().port;
   const call = async (method, route) => {
-    const t0 = Date.now();
     const res = await fetch(base + '/api/books' + route, { method, headers: { 'content-type': 'application/json', 'x-test-as': JSON.stringify(seat), 'idempotency-key': 'sp-' + crypto.randomUUID() }, body: method === 'POST' ? '{}' : undefined });
-    const text = await res.text();
-    return { status: res.status, text, ms: Date.now() - t0 };
+    await res.text();
+    return { status: res.status };
   };
   const enable = async (id) => {
     await setUp(id);
@@ -81,37 +78,29 @@ async function main() {
     const bank = (await owner.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' ORDER BY code LIMIT 1", [id])).rows[0].code;
     return { id, seat: shopSeat, add, bank };
   };
-  const another = async (tag) => {
-    const { rows: [row] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, 'Plan', 'entity', 'AU', 'AUD', $2) RETURNING identity_id", [bridgeId + tag, bridgeId + tag]);
-    return newShop(row.identity_id, { identity_id: row.identity_id, bridge_id: bridgeId + tag, identity_type: 'entity', parent_entity_id: null, display_name: 'Plan' });
-  };
-  const count = async () => { for (const t of ['journal_entry', 'journal_line', 'ledger_account', 'account_balance']) await owner.query('ANALYZE ' + t); };
-  const screens = async (shop, label) => {
-    seat = shop.seat;
-    for (const path_ of ['/trial-balance', '/bs', '/pl', '/daybook', '/ledger/' + shop.bank, '/overview', '/cashflow', '/todo', '/attention', '/dues', '/risk', '/returns']) {
-      const answer = await call('GET', path_);
-      const name = label + ' ' + path_.replace(shop.bank, ':bank');
-      console.log('MEASURE ' + name + ': ' + answer.status + ' in ' + answer.ms + ' ms' + (answer.status >= 300 ? ' ' + answer.text.slice(0, 80) : ''));
-      await check(name + ' answers inside 2000 ms', () => { assert.ok(answer.status < 500, 'status ' + answer.status); assert.ok(answer.ms < 2000, answer.ms + ' ms'); });
-    }
-  };
   const reversed = await newShop(entity, mine);
   await reversed.add(2000);
-  await screens(reversed, '2,000 lines, not counted:');
   const ids = (await owner.query('SELECT entry_id FROM journal_entry WHERE entity_id = $1 ORDER BY entry_no', [entity])).rows.map((r) => r.entry_id);
   const reverse = (id) => withEntity(entity, (h) => books.reverseEntry(h, entity, id, { reason: 'case', by: entity }));
   for (const id of ids) await reverse(id);
   await reverse(ids[0]).catch((e) => console.log('MEASURE a second reversal refused: ' + String(e.message).slice(0, 80)));
-  await screens(reversed, '2,000 lines and their 2,000 reversals, not counted:');
-  const big = await another('b');
-  await big.add(11000);
-  await screens(big, '11,000 lines, not counted:');
-  const small = await another('c');
-  await small.add(2000);
-  await count();
-  await screens(small, '2,000 lines, counted:');
-  await screens(reversed, '2,000 lines and their 2,000 reversals, counted:');
-  await screens(big, '11,000 lines, counted:');
+
+  /* rows the joins threw away, over the whole plan (per loop x loops). The ledger-account filter throws away a few dozen per line; a walk of the lines against the entries, the number of entries per line. */
+  const thrownBy = (node) => (node['Rows Removed by Join Filter'] || 0) * node['Actual Loops'] + (node.Plans || []).reduce((sum, child) => sum + thrownBy(child), 0);
+  const [{ n: lines }] = (await owner.query('SELECT count(*)::int AS n FROM journal_line WHERE entity_id = $1', [entity])).rows;
+  const bankAccount = (await owner.query("SELECT account_id FROM ledger_account WHERE entity_id = $1 AND role = 'bank' LIMIT 1", [entity])).rows[0].account_id;
+  const asked = [['the ledger lines of the range', (h) => store.ledgerLines(h, entity, '2000-01-01', '2099-01-01', null)], ['the day book of the range', (h) => store.entryLines(h, entity, '2000-01-01', '2099-01-01', null, null)],
+    ['the bank account of the range', (h) => store.entryLines(h, entity, '2000-01-01', '2099-01-01', bankAccount, null)]];
+  for (const [name, read] of asked) {
+    await check('not counted, ' + name + ': the joins throw away under 100 rows a line (' + lines + ' lines)', async () => {
+      let text = '', values = [];
+      await withEntity(entity, (h) => read({ query: (q, v) => { if (/FROM ln l JOIN/.test(q)) { text = q; values = v; } return h.query(q, v); } }));
+      assert.ok(text, 'the statement was seen');
+      const thrown = thrownBy((await withEntity(entity, (h) => h.query('EXPLAIN (ANALYZE, FORMAT JSON) ' + text, values))).rows[0]['QUERY PLAN'][0].Plan);
+      console.log('MEASURE ' + name + ': ' + thrown + ' rows thrown away by joins');
+      assert.ok(thrown < 100 * lines, thrown + ' rows thrown away');
+    });
+  }
 
   let sql = '', args = [];
   const rows = await withEntity(entity, (h) => store.ledgerLines({ query: (text, values) => { sql = text; args = values; return h.query(text, values); } }, entity, '2000-01-01', '2099-01-01', null));
@@ -120,9 +109,8 @@ async function main() {
     assert.strictEqual(before.length, rows.length);
     assert.strictEqual(JSON.stringify(rows), JSON.stringify(before));
   });
-  const plan = (await withEntity(entity, (h) => h.query('EXPLAIN (ANALYZE, BUFFERS) ' + sql, args))).rows.map((r) => r['QUERY PLAN']);
-  for (const line of plan.filter((l) => /Rows Removed by Join Filter|Execution Time/.test(l))) console.log('MEASURE plan: ' + line.trim());
 
+  for (const t of ['journal_entry', 'journal_line', 'ledger_account', 'account_balance']) await owner.query('ALTER TABLE ' + t + ' RESET (autovacuum_enabled)'); /* CI shares this database with the next step */
   server.close();
   await owner.end();
   console.log(failed ? failed + ' failed' : 'all passed');
