@@ -147,7 +147,7 @@ async function outcome(chit, qty, madeAt, now, no) {
     const note = async (chit, no, madeAt) => {
       const body = { recipients: [{ self: true, name: 'self' }], purpose: 'delivery_note', subject: 'Despatched ' + no, manual_subject: 'Despatched ' + no, client_ref: no,
         business_json: { doc: 'despatch', doc_no: no, doc_at: madeAt, till: { id: 'C1' }, against: { chit_id: chit } }, line_items: [{ particulars: RICE.name, quantity: 4, unit: 'kg' }] };
-      ok(await send({ body }, ago(0), seller.token), 'the note ' + no);
+      ok(await send({ body }, ago(0)), 'the note ' + no);
     };
     const rows = async (chit, no) => {
       const line = (await pg.query('SELECT line_id::text AS id FROM chit_line WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [chit, seller.entity])).rows[0];
@@ -230,6 +230,16 @@ async function outcome(chit, qty, madeAt, now, no) {
     const line = (await pg.query('SELECT line_id::text AS id FROM chit_line WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [chit, seller.entity])).rows[0];
     const r = await j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { rows: [{ line_id: line.id, quantity: 4, client_ref: no + '/moved:0', reference: no }] } });
     expect(r.status === 409 && r.b.code === 'BILL_NOT_RECORDED', said(r));
+  });
+  await kase('C16', 'an app despatch note sent after the cancel is marked whatever time it says: its rows move nothing', async () => {
+    const chit = await ordered(), no = 'DN/' + RUN + '-16';
+    await cancelledAnHourAgo(chit);
+    const body = { recipients: [{ self: true, name: 'self' }], purpose: 'delivery_note', subject: 'Despatched ' + no, manual_subject: 'Despatched ' + no, client_ref: no,
+      business_json: { doc: 'despatch', doc_no: no, doc_at: ago(2 * HOUR), against: { chit_id: chit } }, line_items: [{ particulars: RICE.name, quantity: 4, unit: 'kg' }] };
+    ok(await send({ body }, null, seller.token), 'the app note');
+    const line = (await pg.query('SELECT line_id::text AS id FROM chit_line WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [chit, seller.entity])).rows[0];
+    const r = await j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { rows: [{ line_id: line.id, quantity: 4, client_ref: no + '/moved:0', reference: no }] } });
+    expect(r.status === 200 && r.b.delivered.length === 0 && r.b.warnings[0].code === 'DELIVERY_ORDER_CANCELLED', said(r));
   });
   await pg.end();
   finish('ORD-107 3b');
