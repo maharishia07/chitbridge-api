@@ -5152,7 +5152,10 @@ router.post('/:chit_id/amend', auth, ...checked('POST /:chit_id/amend'), async (
     if (!verdict.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(verdict)));
 
     const edits = editsOf(req.body);
-    await currencyCells.refuseOtherMoney(entity_id, chit_id, edits); /* CUR-1: before it can become a round */
+    await currencyCells.refuseOtherMoney(entity_id, chit_id, edits).catch(async (refused) => {
+      await invoiceIssued.refuseIfIssued(entity_id, chit_id, true); /* an issued bill keeps INVOICE_MONEY_LOCKED: a note is the way. A sent order is no invoice */
+      throw refused;
+    }); /* CUR-1: before it can become a round */
     if (await answeredAsProposal(req, res, { entity_id, chit_id, edits })) return;
     await invoiceIssued.refuseMoneyAmend(entity_id, chit_id, edits); /* ACC-192: an issued invoice's money is never amended; a credit or debit note is the way */
     const out = await costWrite.recordAmend(req, entity_id, chit_id, edits, { /* RAIL-147: amend.record behind the cost door (lib/cost-write); the owner's call and answer as before */
