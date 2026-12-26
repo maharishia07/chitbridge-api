@@ -445,6 +445,7 @@ const SEND_STEPS = [
   sendOwnSpend,
   sendSuspended,
   sendSeller,
+  require('../lib/order-bill-gate').sendStep /* ORD-107: a bill of a closed order, after the recipients are known */,
   sendCreditReason /* AR-F-02: after sendBody, sendFanOut and sendSeller have set purpose, is_draft, business_json and counterBill (it sat before them and judged an empty state) */,
   sendLineRates,
   lineTotal.sendLineTotals /* CT-1211: every line's total is the server's, before the offers read it */,
@@ -814,7 +815,8 @@ async function summaryReclose(sendState, req, res) {
 async function answerReplay(req, res, seen, client_ref, sender_id) {
   const refusal = await replayRefusal(req, sender_id, seen, client_ref);
   if (refusal) return problem(req, res, { status: 409, ...said(refusal, 'CHIT_CONFLICT') });
-  return res.status(200).json({ ok: true, chit_id: seen.chit_id, duplicate: true, client_ref });
+  const kept = await require('../lib/order-bill-gate').keptMark(sender_id, seen.chit_id).catch(cbLog.orElse('chits: the kept mark of a replayed bill was not read', {})); /* ORD-107: a repeat gives the same mark */
+  return res.status(200).json(Object.assign({ ok: true, chit_id: seen.chit_id, duplicate: true, client_ref }, kept));
 }
 /** the refusal body (409) a replay earns — two counters on one number first, then another sale under the same number — or null for a true replay */
 async function replayRefusal(req, sender_id, seen, client_ref) {
@@ -2662,6 +2664,7 @@ async function sendWrite(sendState, req, res) {
     await withEntity(sender_id, async (entityClient) => {
       await creditCap.holdUnderLock(entityClient, sendState); /* ACC-286: under the bill's lock, in this transaction, before anything is written */
       await require('../lib/bill-number-taken').judge(entityClient, sendState, { locked: true }); /* AB-F-06: the number's lock, the same read, in this transaction */
+      await require('../lib/order-bill-gate').judge(entityClient, sendState, { locked: true }); /* ORD-107: two app bills of one closed order wait for each other */
       if (sendState.sourceCarry) await costWrite.verifySourceCarry(entityClient, sender_id, sendState.sourceId, sendState.sourceCarry, sendState.sourceOptions); /* RAIL-149: the draft's money is still what was carried, read under the lock */
       await mint.deliver(sender_id, chit_id, copies, { is_draft: !!promote_draft_id, client: entityClient });
       if (namedParty && !isRecipient) await trySavepoint(entityClient, () => require('../lib/crm').traded(entityClient, sender_id, namedParty, require('../lib/crm').billMoment(business_json, now)), null);

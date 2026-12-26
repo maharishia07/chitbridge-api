@@ -30,7 +30,12 @@ async function ordered() {
 /** the buyer cancels; the cancel is then made one hour old, so a bill can certainly be before or after it */
 async function cancelledAnHourAgo(chit) {
   ok(await j('/api/chits/' + chit + '/void', { method: 'PUT', token: buyer.token, body: { reason: 'not needed' } }), 'cancel');
-  await pg.query("UPDATE state_log SET created_at = now() - interval '1 hour' WHERE chit_id = $1 AND action = 'voided'", [chit]);
+  await aged(chit);
+}
+/** the cancel's time is my own history line, else the status row of whoever cancelled: both are made an hour old */
+async function aged(chit) {
+  await pg.query("UPDATE state_log SET created_at = now() - interval '1 hour' WHERE chit_id = $1 AND (action = 'voided' OR new_status = 'cancelled')", [chit]);
+  await pg.query("UPDATE chit_status SET updated_at = now() - interval '1 hour' WHERE chit_id = $1 AND current_status = 'cancelled'", [chit]);
 }
 async function deliver(chit, qty) {
   const line = (await pg.query('SELECT line_id::text AS id FROM chit_line WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [chit, seller.entity])).rows[0];
@@ -113,7 +118,7 @@ async function outcome(chit, qty, madeAt, now, no) {
   await kase('C7', 'an order cancelled through the status door is judged the same way', async () => {
     const chit = await ordered();
     ok(await j('/api/chits/' + chit + '/status', { method: 'PUT', token: buyer.token, body: { status: 'cancelled' } }), 'cancel by status');
-    await pg.query("UPDATE state_log SET created_at = now() - interval '1 hour' WHERE chit_id = $1 AND new_status = 'cancelled'", [chit]);
+    await aged(chit);
     expect((await outcome(chit, 8, ago(0), ago(0))).is === 'marked', 'the buyer got a copy');
   });
   await kase('C8', 'delivery rows of a counter bill go by the bill: before the cancel what is missing, marked nothing', async () => {
