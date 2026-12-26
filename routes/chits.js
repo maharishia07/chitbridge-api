@@ -4787,10 +4787,10 @@ router.get('/:chit_id/use', auth, ...checked('GET /:chit_id/use'), async (req, r
 // @does A chit id and a use choice in -> we record what a received bill's goods are for on your copy, refused once accepted -> the saved use and what each line will post as.
 router.put('/:chit_id/use', auth, ...checked('PUT /:chit_id/use'), async (req, res) => {
   try {
-    const r = await require('../lib/bill-use').set(entityId(req), req.params.chit_id, req.body || {}, { name: req.identity && req.identity.display_name });
-    if (!r.ok) return problem(req, res, { status: r.status || 400, ...said({ error: 'Not saved', message: r.message }, codeOfStatus(r.status || 400)) });
+    const saved = await require('../lib/bill-use').set(entityId(req), req.params.chit_id, req.body || {}, { name: req.identity && req.identity.display_name });
+    if (!saved.ok) return problem(req, res, { status: saved.status || 400, ...said({ error: 'Not saved', message: saved.message }, codeOfStatus(saved.status || 400)) });
     /* S34: lib/bill-use set() answers ok · use · effective, and party when a supplier was named */
-    res.json({ ok: r.ok, use: r.use, effective: r.effective, party: r.party });
+    res.json({ ok: saved.ok, use: saved.use, effective: saved.effective, party: saved.party });
   } catch (err) {
     problem(req, res, failed(err, req, 'Failed'));
   }
