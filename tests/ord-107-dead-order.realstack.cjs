@@ -188,9 +188,12 @@ const lines = async (chit, action) => (await pg.query('SELECT count(*)::int AS n
     expect((await values(q.chit)).every((v) => v === 760), 'the new round is 8 x 95');
   });
   await kase('S1', 'a seat without the cost right reads no price of a round and agrees none; a quantity alone it may agree', async () => {
-    const tag = RUN + 'seat';
-    const person = ok(await j('/api/actors', { method: 'POST', token: buyer.token, body: { display_name: 'Seat', actor_key: tag, email: tag + '@test.chitbridge', access_level: 'editor', whole_entity: true, can_see_costs: false } }), 'add the seat').b;
-    const seat = ok(await j('/api/actors/login', { method: 'POST', body: { username: person.actor.login_format, otp: H.ENTITY_OTP } }), 'first sign-in').b.token;
+    buyer = await freshShop(RUN + 'c', 'Seat buyer', { tax: { registered: false } }); /* a pair of its own: the case is about an order to one supplier */
+    seller = await freshShop(RUN + 'u', 'Seat seller', { tax: { registered: false } });
+    const tag = 'seat1';
+    const person = ok(await j('/api/actors', { method: 'POST', token: buyer.token, body: { display_name: 'Seat', actor_key: tag, email: RUN + tag + '@test.chitbridge', access_level: 'editor', whole_entity: true, can_see_costs: false } }), 'add the seat').b;
+    ok(await j('/api/actors/' + person.actor.identity_id, { method: 'PATCH', token: buyer.token, body: { access_level: 'editor', can_see_costs: false } }), 'the owner takes the cost right away');
+    const seat = ok(await j('/api/actors/login',{ method: 'POST', body: { username: person.actor.login_format, otp: H.ENTITY_OTP } }), 'first sign-in').b.token;
     const q = await quoted();
     const read = await j('/api/chits/' + q.chit + '/proposals', { token: seat });
     expect(read.status === 200 && !/"(price|total|net|gross)":\s*\d/.test(JSON.stringify(read.b)) && !/(^|\D)(90|720)(\D|$)/.test(JSON.stringify(read.b.proposals.map((round) => [round.money, round.edits]))), 'the seat read ' + JSON.stringify(read.b).slice(0, 300));
