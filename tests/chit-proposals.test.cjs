@@ -97,6 +97,10 @@ function rowsFor(sql, p) {
     w.props.filter((r) => r.entity_id === p[0] && r.proposal_id === p[1] && r.status === 'proposed').forEach((r) => Object.assign(r, { decided_at: null, decided_by: null }));
     return [];
   }
+  if (/^UPDATE chit_proposal SET status = 'rejected'/.test(s)) {
+    w.props.filter((r) => r.entity_id === p[0] && r.proposal_id === p[1] && r.status === 'proposed').forEach((r) => Object.assign(r, { status: 'rejected', decided_by: p[2] }));
+    return [];
+  }
   if (/^UPDATE chit_proposal SET status = 'accepted'/.test(s)) {
     w.props.filter((r) => r.entity_id === p[0] && r.chit_id === p[1] && r.proposal_id === p[2] && r.status === 'proposed').forEach((r) => Object.assign(r, { status: 'accepted', decided_by: p[3] }));
     return [];
