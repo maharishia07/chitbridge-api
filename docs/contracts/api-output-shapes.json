@@ -46591,6 +46591,21 @@
         }
       }
     },
+    "POST /api/governance/compliance/restore": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
     "POST /api/governance/conformance": {
       "status": "200",
       "schema": {
