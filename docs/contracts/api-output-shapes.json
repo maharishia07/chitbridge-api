@@ -5314,6 +5314,7 @@
            }
           },
           "amount_minor": {},
+          "late_count": {},
           "not_counted": {
            "type": "array",
            "items": {
