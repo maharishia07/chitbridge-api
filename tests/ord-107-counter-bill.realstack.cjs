@@ -241,6 +241,37 @@ async function outcome(chit, qty, madeAt, now, no) {
     const r = await j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { rows: [{ line_id: line.id, quantity: 4, client_ref: no + '/moved:0', reference: no }] } });
     expect(r.status === 200 && r.b.delivered.length === 0 && r.b.warnings[0].code === 'DELIVERY_ORDER_CANCELLED', said(r));
   });
+  const SENT = { why: 'written by the caller', code: 'ORDER_WITHDRAWN' };
+  const keptAny = async (number) => (await pg.query("SELECT count(*)::int AS n FROM chit_header WHERE business_json ->> 'bill_no' = $1 AND business_json ? 'order_closed'", [number])).rows[0].n;
+  await kase('C19', 'a bill sent with the close mark already in it: stored without it, its repeat answers without it, a later cancel counts it as any other bill', async () => {
+    const chit = await ordered();
+    const bill = counterBill(chit, 4, ago(2 * HOUR));
+    bill.body.business_json.order_closed = SENT;
+    const first = await send(bill, ago(0));
+    await pause(300);
+    expect(first.status === 200 && !first.b.one_sided && (await keptAny(bill.number)) === 0 && (await buyerHolds(bill.number)), 'sent with a mark: ' + said(first) + ' kept ' + (await keptAny(bill.number)));
+    const again = await send(bill, ago(0));
+    expect(again.status === 200 && again.b.duplicate && !again.b.one_sided, 'the repeat: ' + said(again));
+    const open = counterBill(chit, 4, ago(0), 'C1/' + RUN + '-open');
+    delete open.body.business_json.order;
+    open.body.business_json.order_closed = SENT;
+    ok(await send(open, ago(0)), 'a bill of no order');
+    expect((await keptAny(open.number)) === 0, 'a bill of no order kept the sent mark');
+    await cancelledAnHourAgo(chit);
+    const r = await j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { billed: bill.number } });
+    expect(r.status === 200 && r.b.delivered.length === 1 && Number(r.b.delivered[0].quantity) === 4, 'after the cancel: ' + said(r));
+  });
+  await kase('C20', 'a despatch note sent with the close mark already in it: stored without it, its rows are written after a later cancel', async () => {
+    const chit = await ordered(), no = 'DN/' + RUN + '-20';
+    const body = { recipients: [{ self: true, name: 'self' }], purpose: 'delivery_note', subject: 'Despatched ' + no, manual_subject: 'Despatched ' + no, client_ref: no,
+      business_json: { doc: 'despatch', doc_no: no, doc_at: ago(2 * HOUR), against: { chit_id: chit }, order_closed: SENT }, line_items: [{ particulars: RICE.name, quantity: 4, unit: 'kg' }] };
+    ok(await send({ body }, null, seller.token), 'the note');
+    expect((await pg.query("SELECT count(*)::int AS n FROM chit_header WHERE entity_id = $1 AND business_json ->> 'doc_no' = $2 AND business_json ? 'order_closed'", [seller.entity, no])).rows[0].n === 0, 'the note kept the sent mark');
+    await cancelledAnHourAgo(chit);
+    const line = (await pg.query('SELECT line_id::text AS id FROM chit_line WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [chit, seller.entity])).rows[0];
+    const r = await j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { rows: [{ line_id: line.id, quantity: 4, client_ref: no + '/moved:0', reference: no }] } });
+    expect(r.status === 200 && r.b.delivered.length === 1, 'after the cancel: ' + said(r));
+  });
   await pg.end();
   finish('ORD-107 3b');
 })().catch((e) => { console.error(e); process.exit(1); });
