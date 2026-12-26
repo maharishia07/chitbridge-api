@@ -1,68 +1,123 @@
 /**
- * shop-days.test.cjs — the shop's own list of days (lib/shop-days, REQ-SHOP-HOLIDAYS): what is cleaned at the door, one entry for one day, kind and name,
- * the refusal of a second add that differs only in "every year", the 500 cap, and a table that is not there yet. Pure: a stand-in database in memory.
- * Run: node tests/shop-days.test.cjs
+ * shop-days.test.cjs — the shop's own list of days (lib/shop-days, routes/shop-days, lib/shop-days-contract; REQ-SHOP-HOLIDAYS).
+ * The library: what is cleaned at the door, one entry for one day, kind and name, the refusal of a second add that differs only in "every year", the 500 cap, a table that is not there yet (503, refused closed).
+ * The doors: success, the contract's three operations, a key and a co-assist refused (403, OWNER_ONLY), a bad input (4xx), the same add twice (idempotent replay), and a fault that answers 500 without its message (no leak).
+ * Pure: a stand-in database in memory. Run: node tests/shop-days.test.cjs
  */
 // @guard
+// @type: unit
 'use strict';
-const assert = require('assert');
-const shopDays = require('../lib/shop-days');
+let checks = 0;
+const assert = new Proxy(require('assert'), { get: (target, key) => (typeof target[key] === 'function' ? (...given) => { checks++; return target[key](...given); } : target[key]) });
+const path = require('path');
+const root = path.join(__dirname, '..');
+const stub = (file, exports) => { const id = require.resolve(path.join(root, file)); require.cache[id] = { id, filename: id, loaded: true, exports }; };
 
-/** a stand-in for withEntity: the rows of one table, answering the four statements the library sends */
-function store(rows = []) {
-  const db = {
-    async query(sql, params) {
-      if (/^SELECT count/.test(sql)) return { rows: [{ n: rows.length }] };
-      if (/^INSERT/.test(sql)) {
-        const [, date, name, kind, every_year] = params;
-        const row = { id: 'id-' + (rows.length + 1), date, name, kind, every_year };
-        rows.push(row);
-        return { rows: [row] };
-      }
-      if (/^DELETE/.test(sql)) {
-        const at = rows.findIndex((row) => row.id === params[1]);
-        if (at >= 0) rows.splice(at, 1);
-        return { rowCount: at >= 0 ? 1 : 0 };
-      }
-      if (/lower\(name\)/.test(sql)) return { rows: rows.filter((row) => row.date === params[1] && row.kind === params[2] && row.name.toLowerCase() === params[3].toLowerCase()) };
-      return { rows: rows.slice() };
+/** the one table in memory, answering the statements the library sends */
+const table = { rows: [], fail: null };
+const db = {
+  async query(sql, params) {
+    if (/^SELECT count/.test(sql)) return { rows: [{ n: table.rows.length }] };
+    if (/^INSERT/.test(sql)) {
+      const [, date, name, kind, every_year] = params;
+      const row = { id: '3f2c1f0e-0000-4000-8000-' + String(table.rows.length + 1).padStart(12, '0'), date, name, kind, every_year };
+      table.rows.push(row);
+      return { rows: [row] };
     }
-  };
-  return { rows, withEntity: (entity, fn) => fn(db) };
-}
-const PONGAL = { date: '2027-01-14', name: '  Pongal ', kind: 'holiday' };
+    if (/^DELETE/.test(sql)) {
+      const at = table.rows.findIndex((row) => row.id === params[1]);
+      if (at >= 0) table.rows.splice(at, 1);
+      return { rowCount: at >= 0 ? 1 : 0 };
+    }
+    if (/lower\(name\)/.test(sql)) return { rows: table.rows.filter((row) => row.date === params[1] && row.kind === params[2] && row.name.toLowerCase() === params[3].toLowerCase()) };
+    return { rows: table.rows.slice() };
+  }
+};
+const withEntity = async (entity, work) => {
+  if (table.fail) throw table.fail;
+  return work(db);
+};
+stub('db/index.js', { withEntity });
+stub('middleware/auth.js', Object.assign((req, res, next) => next(), { entityOf: () => 'shop' }));
+stub('lib/problem.js', { problem: (req, res, body) => res.status(body.status).json({ code: body.code, detail: body.detail }) });
 
-(async () => {
+const shopDays = require('../lib/shop-days');
+const contract = require('../lib/shop-days-contract');
+const router = require('../routes/shop-days');
+
+/** every middleware of one door in turn, as express would run them */
+async function call(method, at, req) {
+  const route = router.stack.filter((layer) => layer.route && layer.route.path === at && layer.route.methods[method])[0].route;
+  const res = { status(code) { this.code = code; return this; }, json(out) { this.out = out; return this; } };
+  const asked = Object.assign({ method: method.toUpperCase(), baseUrl: '/api/shop-days', route, params: {}, query: {}, body: {}, identity: { identity_id: 'me', identity_type: 'entity' } }, req);
+  for (const layer of route.stack) {
+    let passed = false;
+    await layer.handle(asked, res, () => { passed = true; });
+    if (!passed) break;
+  }
+  return res;
+}
+
+const PONGAL = { date: '2027-01-14', name: '  Pongal ', kind: 'holiday' };
+const reset = () => { table.rows.length = 0; table.fail = null; };
+
+async function library() {
   for (const [body, code] of [
     [{ ...PONGAL, date: '2027-02-29' }, 'DAY_NOT_A_DATE'],
+    [{ ...PONGAL, date: '2027-13-01' }, 'DAY_NOT_A_DATE'],
     [{ ...PONGAL, date: '1999-12-31' }, 'DAY_NOT_A_DATE'],
     [{ ...PONGAL, name: '   ' }, 'DAY_NO_NAME'],
     [{ ...PONGAL, name: 'x'.repeat(61) }, 'DAY_NAME_LONG'],
     [{ ...PONGAL, kind: 'leave' }, 'DAY_KIND_UNKNOWN']
   ]) assert.strictEqual(shopDays.checkEntry(body).code, code, code);
 
-  const one = store();
-  const first = await shopDays.add(one.withEntity, 'shop', PONGAL, 'me');
+  reset();
+  const first = await shopDays.addDay(withEntity, 'shop', PONGAL, 'me');
   assert.strictEqual(first.added, true);
   assert.strictEqual(first.entry.name, 'Pongal');
-  const again = await shopDays.add(one.withEntity, 'shop', { ...PONGAL, name: 'PONGAL' }, 'me');
-  assert.strictEqual(again.added, false);
-  assert.strictEqual(one.rows.length, 1);
-  const other = await shopDays.add(one.withEntity, 'shop', { ...PONGAL, every_year: true }, 'me');
+  assert.strictEqual((await shopDays.addDay(withEntity, 'shop', { ...PONGAL, name: 'PONGAL' }, 'me')).added, false);
+  assert.strictEqual(table.rows.length, 1);
+  const other = await shopDays.addDay(withEntity, 'shop', { ...PONGAL, every_year: true }, 'me');
   assert.strictEqual(other.refused.code, 'DAY_ALREADY_THERE');
   assert.ok(/only this year/.test(other.refused.detail));
-  assert.strictEqual((await shopDays.add(one.withEntity, 'shop', { ...PONGAL, kind: 'busy' }, 'me')).added, true, 'a day may carry two entries');
+  assert.strictEqual((await shopDays.addDay(withEntity, 'shop', { ...PONGAL, kind: 'busy' }, 'me')).added, true, 'a day may carry two entries');
+  for (let index = table.rows.length; index < shopDays.MOST; index++) table.rows.push({ id: 'f' + index, date: '2030-01-01', name: 'n' + index, kind: 'busy', every_year: false });
+  assert.strictEqual((await shopDays.addDay(withEntity, 'shop', { ...PONGAL, name: 'Another' }, 'me')).refused.code, 'DAY_LIST_FULL');
 
-  const full = store(Array.from({ length: shopDays.MOST }, (_, index) => ({ id: 'f' + index, date: '2030-01-01', name: 'n' + index, kind: 'busy', every_year: false })));
-  assert.strictEqual((await shopDays.add(full.withEntity, 'shop', PONGAL, 'me')).refused.code, 'DAY_LIST_FULL');
+  reset();
+  table.fail = Object.assign(new Error('no table'), { code: '42P01' });
+  assert.deepStrictEqual(await shopDays.list(withEntity, 'shop'), { kept: false, entries: [] });
+  assert.strictEqual((await shopDays.addDay(withEntity, 'shop', PONGAL, 'me')).refused.code, 'SHOP_DAYS_NOT_READY', 'no table: the write is refused closed, 503');
+  assert.strictEqual(await shopDays.remove(withEntity, 'shop', 'f1'), false);
+}
 
-  assert.strictEqual(await shopDays.remove(one.withEntity, 'shop', first.entry.id), true);
-  assert.strictEqual(await shopDays.remove(one.withEntity, 'shop', first.entry.id), false);
+async function doors() {
+  reset();
+  assert.deepStrictEqual(Object.keys(contract.ROUTES), ['GET /', 'POST /', 'DELETE /:id'], 'contract: three operations');
+  const added = await call('post', '/', { body: PONGAL });
+  assert.strictEqual(added.out.added, true, 'success: added');
+  const again = await call('post', '/', { body: PONGAL });
+  assert.deepStrictEqual([again.out.added, again.out.entry.id], [false, added.out.entry.id], 'idempotent replay: the same add answers the same entry');
+  assert.strictEqual((await call('get', '/', {})).out.entries.length, 1);
+  const staff = { identity: { identity_id: 'a', identity_type: 'actor', parent_entity_id: 'shop' } };
+  for (const who of [{ api_key: 'k' }, staff]) assert.strictEqual((await call('post', '/', Object.assign({ body: PONGAL }, who))).code, 403, 'a key and a co-assist are forbidden to add');
+  assert.strictEqual((await call('delete', '/:id', Object.assign({ params: { id: added.out.entry.id } }, staff))).out.code, 'OWNER_ONLY');
+  assert.strictEqual((await call('post', '/', { body: { ...PONGAL, name: '' } })).code, 422, 'bad input is a 4xx in words');
+  const extra = await call('post', '/', { body: { ...PONGAL, entity_id: 'another' } });
+  assert.ok(extra.code >= 400 && extra.code < 500, 'a field the door does not take is refused');
+  assert.strictEqual((await call('delete', '/:id', { params: { id: 'not-an-id' } })).code, 404);
+  assert.strictEqual((await call('delete', '/:id', { params: { id: added.out.entry.id } })).out.removed, true);
+  table.fail = new Error('password=secret');
+  const broken = await call('get', '/', {});
+  assert.strictEqual(broken.code, 500);
+  assert.ok(!JSON.stringify(broken.out).includes('secret'), 'no leak of e.message');
+}
 
-  const noTable = () => Promise.reject(Object.assign(new Error('no table'), { code: '42P01' }));
-  assert.deepStrictEqual(await shopDays.list(noTable, 'shop'), { kept: false, entries: [] });
-  assert.strictEqual((await shopDays.add(noTable, 'shop', PONGAL, 'me')).refused.code, 'SHOP_DAYS_NOT_READY');
+(async () => {
+  await library();
+  await doors();
   console.log('shop-days: ok');
+  console.log('  ' + checks + ' checks');
 })().catch((err) => {
   console.error(err);
   process.exit(1);

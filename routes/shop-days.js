@@ -41,7 +41,7 @@ router.get('/', auth, noKey, ...contract.checked('GET /'), async (req, res) => {
 // @does A date, a name, a kind and every-year from the owner -> we clean and keep the day once -> the entry, and whether it was new.
 router.post('/', auth, noKey, ownerGate, declaresStatuses([409, 503]), ...contract.checked('POST /'), async (req, res) => {
   try {
-    const out = await shopDays.add(withEntity, auth.entityOf(req), req.body, req.identity.identity_id);
+    const out = await shopDays.addDay(withEntity, auth.entityOf(req), req.body, req.identity.identity_id);
     if (out.refused) return problem(req, res, out.refused);
     res.json(out);
   } catch (err) {
