@@ -319,14 +319,20 @@ function shopZone() {
 /** the pack's zone when the country has one only, read from the tax engine this PC cached — a browser file, so it is given a window */
 const PACK_ZONES = new Map();
 function packZone(country) {
-  if (PACK_ZONES.has(country)) return PACK_ZONES.get(country);
+  if (!PACK_ZONES.has(country)) {
+    /* no tax engine cached yet: this PC's zone, and asked again next time */
+    if (!fs.existsSync(F.engine('tax'))) return undefined;
+    PACK_ZONES.set(country, readPackZone(country));
+  }
+  return PACK_ZONES.get(country);
+}
+function readPackZone(country) {
   try {
     const page = {}; page.window = page;
     require('vm').runInNewContext(fs.readFileSync(F.engine('tax'), 'utf8'), page);
     const pack = page.CBRegulation.packFor(country);
-    PACK_ZONES.set(country, pack && pack.timeZones && pack.timeZones.length === 1 ? pack.timeZones[0] : undefined);
-  } catch (_) { return undefined; /* no tax engine cached yet: this PC's zone, and asked again next time */ }
-  return PACK_ZONES.get(country);
+    return pack && pack.timeZones && pack.timeZones.length === 1 ? pack.timeZones[0] : undefined;
+  } catch (e) { log('the pack zone of ' + country + ' could not be read, so this PC\'s zone is used: ' + e.message); return undefined; }
 }
 /** the shop's day of a moment, '' for no moment. ⚠️ core.js is fetched apart from this file, so an older one is lived with: this PC's own day */
 function shopDay(at) {
@@ -347,6 +353,8 @@ function rowsOfDay(file, day) {
     return readLines(file(name)).filter((row) => (shopDay(row.at) || name) === day);
   });
 }
+/** a row is filed under the shop day of its own time */
+function appendRow(file, row) { appendLine(file(shopDay(row.at) || today()), row); }
 /** every row of these files under its shop day → Map(day → rows) */
 function rowsByDay(file, names) {
   const out = new Map();
@@ -997,6 +1005,29 @@ function summaryKeys(period) {
   } catch (_) { return []; }
 }
 
+/** GET /api/bills: every row of today with its totals, or of the last `days` shop days; newest first */
+function billsAnswer(days) {
+  const newest = (rows) => rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  if (days <= 1) return { day: today(), bills: newest(rowsOfDay(F.bills, today())), totals: todayTotals() };
+  const since = shopDay(Date.now() - days * 86400000);
+  const names = daysOnDisk().filter((name) => name >= dayShifted(since, -1));
+  return { days, bills: newest([...rowsByDay(F.bills, names)].filter(([day]) => day >= since).flatMap(([, rows]) => rows)) };
+}
+
+/** every closed shop day that has bills not yet summed gets its summary, once */
+function summariseDays(byDay, here, till, made) {
+  for (const day of [...byDay.keys()].sort()) {
+    if (!rollup.isClosed('day', day, here)) continue;        /* today is still being billed */
+    if (readSummary('day', day)) continue;                   /* already done — and it is never redone */
+    const rows = unsummed(day, byDay.get(day)), nos = rows.map((b) => b.no).filter(Boolean);
+    if (!rows.length) continue;
+    const sum = rollup.summary('day', day, rollup.totals(rows), {
+      till, bills_from: nos[0] || null, bills_to: nos[nos.length - 1] || null });
+    sum.bill_nos = nos; /* AJ-F-08: the bills this summary holds, so the live day counts each once (routes/till.js inFiling) */
+    writeSummary(sum); queueSummary(sum); made.push('day ' + day);
+  }
+}
+
 /**
  * ⚠️ ONE PASS, AND IT SAYS WHAT IT DID. Called on boot and on every refresh tick — so a shop that leaves the
  * counter on for a week still gets its days closed, and one that opens it once a month gets all of them.
@@ -1008,20 +1039,9 @@ function rollUp(now) {
   const till = { id: tillCfg.id, name: tillCfg.name, host: os.hostname() };
   const byDay = rowsByDay(F.bills, daysOnDisk()), here = shopDay(now);
 
-  /* ── days, from the bills themselves ── */
-  for (const d of [...byDay.keys()].sort()) {
-    if (!rollup.isClosed('day', d, here)) continue;          /* today is still being billed */
-    if (readSummary('day', d)) continue;                     /* already done — and it is never redone */
-    const rows = unsummed(d, byDay.get(d)); const nos = rows.map((b) => b.no).filter(Boolean);
-    if (!rows.length) continue;
-    const sum = rollup.summary('day', d, rollup.totals(rows), {
-      till, bills_from: nos[0] || null, bills_to: nos[nos.length - 1] || null });
-    sum.bill_nos = nos; /* AJ-F-08: the bills this summary holds, so the live day counts each once (routes/till.js inFiling) */
-    writeSummary(sum); queueSummary(sum); made.push('day ' + d);
-  }
-
+  summariseDays(byDay, here, till, made);
   /* a day whose every bill already sits in a neighbour's summary has none of its own, and no week or month waits for it */
-  const days = Array.from(new Set(summaryKeys('day').concat([...byDay.keys()].filter((d) => readSummary('day', d) || unsummed(d, byDay.get(d)).length)))).sort();
+  const days = Array.from(new Set(summaryKeys('day').concat([...byDay.keys()].filter((d) => unsummed(d, byDay.get(d)).length)))).sort();
 
   /* ── weeks and months, FOLDED from what is already summarised ── */
   for (const period of ['week', 'month']) {
@@ -1198,7 +1218,8 @@ function purgeOld(now) {
     try { fs.unlinkSync(F.bills(d)); gone.push(d); }
     catch (e) { log('could not remove the bills of ' + d + ': ' + e.message); }
     /* ⚠️ the day's DOCUMENTS go with it — same day, same floor, same proof; absent is not an error */
-    try { if (fs.existsSync(F.docs(d))) fs.unlinkSync(F.docs(d)); } catch (_) {}
+    try { if (fs.existsSync(F.docs(d))) fs.unlinkSync(F.docs(d)); }
+    catch (e) { log('could not remove the documents of ' + d + ': ' + e.message); }
   }
   if (gone.length) {
     log('purged the detailed bills of ' + gone.length + ' day(s) older than ' + plan.floor + ' days ('
@@ -1399,7 +1420,7 @@ const server = http.createServer(async (req, res) => {
       /* THE FILE, THEN THE QUEUE — the same order a bill keeps.
          ⚠️⚠️ A PAYMENT RECEIVED IS NOT A SALE: it goes to the day's DOCUMENTS file, never the bills file, which the day's
          totals read row by row as sales (BOOKS v2, 2026-09-29). */
-      appendLine((want === 'R' ? F.docs : F.bills)(shopDay(rec.at) || today()), rec);
+      appendRow(want === 'R' ? F.docs : F.bills, rec);
       appendLine(F.queue, { no: rec.no, at: rec.at, kind: rec.kind, chitBody: chitBody });
       drain().catch(() => {});
       return json(res, 200, { ok: true, bill: rec, today: todayTotals() });
@@ -1412,7 +1433,7 @@ const server = http.createServer(async (req, res) => {
       const kind = d.kind === 'despatch' ? 'despatch' : 'receipt';
       const doc = Object.assign({ no: nextNumberOf(kind === 'receipt' ? 'GRN' : 'DC'), at: new Date().toISOString(),
                                   till: tillCfg.id, catalogue_version: snapshot && snapshot.version }, d, { kind });
-      appendLine(F.docs(shopDay(doc.at) || today()), doc);
+      appendRow(F.docs, doc);
       appendLine(F.queue, { no: doc.no, at: doc.at, doc: doc });
       drain().catch(() => {});
       return json(res, 200, { ok: true, doc: doc });
@@ -1840,15 +1861,7 @@ const server = http.createServer(async (req, res) => {
        * files — offline, no server. A return against a bill rung at 23:58 must be possible at 00:01; today-only
        * made the counter say the bill was "not on this counter any more", which was untrue.
        */
-      const days = Math.min(Number(url.searchParams.get('days')) || 0, 365);
-      if (days > 1) {
-        const since = shopDay(Date.now() - days * 86400000);
-        const names = daysOnDisk().filter((d) => d >= dayShifted(since, -1));
-        const all = [...rowsByDay(F.bills, names)].filter(([day]) => day >= since).flatMap(([, rows]) => rows);
-        all.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-        return json(res, 200, { days: days, bills: all });
-      }
-      return json(res, 200, { day: today(), bills: rowsOfDay(F.bills, today()).sort((a, b) => String(b.at).localeCompare(String(a.at))), totals: todayTotals() });
+      return json(res, 200, billsAnswer(Math.min(Number(url.searchParams.get('days')) || 0, 365)));
     }
 
     if (req.method === 'POST' && url.pathname === '/api/bill') {
@@ -1858,7 +1871,7 @@ const server = http.createServer(async (req, res) => {
       /* ⚠️ THE NUMBER FIRST, THEN THE FILE, THEN THE QUEUE — in that order, so a crash can cost a gap but never a duplicate. */
       const bill = Object.assign({ no: nextNumber(), at: new Date().toISOString(), till: tillCfg.id,
                                    catalogue_version: snapshot && snapshot.version }, b);
-      appendLine(F.bills(shopDay(bill.at) || today()), bill);
+      appendRow(F.bills, bill);
       appendLine(F.queue, bill);
       drain().catch(() => {});                              /* try at once; if the line is down the queue keeps it */
       return json(res, 200, { ok: true, bill: bill, today: todayTotals() });

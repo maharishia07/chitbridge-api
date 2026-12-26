@@ -74,7 +74,7 @@ class CB {
    */
   async call(method, urlPath, body, ms, extra) {
     const abort = new AbortController();
-    const to = setTimeout(() => { try { abort.abort(); } catch (_) {} }, ms || 120000);
+    const to = setTimeout(() => abort.abort(), ms || 120000);
     let result;
     try {
       result = await fetch(this.api + urlPath, { method, signal: abort.signal, headers: Object.assign({ 'X-Api-Key': this.key, 'Content-Type': 'application/json' }, extra || {}), body: body ? JSON.stringify(body) : undefined });
@@ -494,19 +494,23 @@ async function kitUpdate({ cb, dir, log, live, staged }) {
 function dayInZone(moment, zone) {
   const at = new Date(moment);
   if (isNaN(at)) return '';
-  const parts = {};
-  try { dayFormat(zone).formatToParts(at).forEach((part) => { parts[part.type] = part.value; }); } catch (_) { return ''; }
+  const parts = {}, format = dayFormat(zone);
+  if (!format) return '';
+  format.formatToParts(at).forEach((part) => { parts[part.type] = part.value; });
   return parts.year + '-' + parts.month + '-' + parts.day;
 }
 /** one formatter a zone: the roll-up asks this for every bill on disk */
 const DAY_FORMATS = new Map();
 function dayFormat(zone) {
-  if (!DAY_FORMATS.has(zone)) {
-    const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
-    if (zone) options.timeZone = zone;
-    DAY_FORMATS.set(zone, new Intl.DateTimeFormat('en-US', options));
-  }
+  if (!DAY_FORMATS.has(zone)) DAY_FORMATS.set(zone, newDayFormat(zone));
   return DAY_FORMATS.get(zone);
+}
+/** null for a zone Intl refuses, said once */
+function newDayFormat(zone) {
+  const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+  if (zone) options.timeZone = zone;
+  try { return new Intl.DateTimeFormat('en-US', options); }
+  catch (e) { console.warn('the time zone ' + zone + ' is not known here, so this PC\'s own day is used: ' + e.message); return null; }
 }
 
 function loadConfig(file, opts) {
