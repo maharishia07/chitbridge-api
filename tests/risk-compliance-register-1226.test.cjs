@@ -21,6 +21,13 @@ const ask = (reads) => register(async (name) => { if (reads[name] instanceof Err
 const paper = (doc, over) => Object.assign({ standard: 'std', doc, title: doc, status: 'verified', valid_until: null }, over);
 const period = (label, due, over) => Object.assign({ form: 'BAS', period: label, label, due }, over);
 
+it('who reads the papers on the Risk page: the owner and the in-house accountant; a counter seat and an outside firm are refused (no wider than Trade ready, which every seat of the shop reads)', () => {
+  const { mayRead } = require('../lib/risk-view');
+  assert.strictEqual(mayRead({ identity: {} }), true);
+  assert.strictEqual(mayRead({ identity: { parent_entity_id: 'shop', role: 'staff' } }), false);
+  assert.strictEqual(mayRead({ identity: {}, acting_for_grant: 'a grant' }), false);
+});
+
 it('A: days left and what that makes the paper, on the edges', () => {
   const at = (until) => [daysLeft(until, TODAY), paperState(until, TODAY).paper];
   assert.deepStrictEqual(at('2027-02-25'), [61, 'valid']);
