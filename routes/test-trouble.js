@@ -1,0 +1,77 @@
+/**
+ * routes/test-trouble.js — the server's lock on the trouble maker (web app/trouble-maker.js): the page loads it only when this answers 200.
+ * OWNER     cb-security
+ * RISK      security
+ * OWNS      POST /api/test/trouble/count { refs } → { books, twice } (read from the books; changes nothing) · GET /api/test/trouble → { ok: true } when lib/fault-switch postureIsTest() AND the signed-in shop is marked is_test (b246); else 404, the words of a door that is not there
+ * CALLED BY server.js (app.use('/api/test')) · web app/trouble-door.js
+ * FLOW      auth → live posture: 404 before any read → the shop's is_test → 200 | 404. It changes nothing and reads nothing else.
+ * CARD      28-platform-and-operations/api-standard
+ */
+'use strict';
+const express = require('express');
+const auth = require('../middleware/auth');
+const { query, withEntity } = require('../db');
+const { bankRefIn } = require('../lib/bank-source-ref');
+const { problem } = require('../lib/problem');
+const { postureIsTest } = require('../lib/fault-switch');
+const { TEST_TROUBLE: contract } = require('../lib/test-trouble-contract');
+
+const router = express.Router();
+const notThere = (req, res) => problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found.', legacy: { error: 'Not found' } });
+
+/** true only on a test server, for a shop marked for tests; the live posture reads nothing */
+async function open(req) {
+  if (!postureIsTest()) return false;
+  const found = await query('SELECT is_test FROM identities WHERE identity_id = $1', [auth.entityOf(req)]);
+  return !!(found.rows[0] && found.rows[0].is_test === true);
+}
+
+async function troubleDoor(req, res, next) {
+  try {
+    if (!(await open(req))) return notThere(req, res);
+    return res.json({ ok: true });
+  } catch (failure) {
+    return next(failure);
+  }
+}
+
+/** the live entries (not reversed, not reversals) that came from a bank line, with the three places the line's ref is kept */
+const FROM_BANK = `SELECT je.source_ref, bp.client_ref AS pay_ref, ch.business_json ->> 'bank_line' AS chit_ref
+  FROM journal_entry je
+  LEFT JOIN books_payment bp ON bp.entity_id = je.entity_id AND je.source_ref = 'pay:' || bp.payment_id::text
+  LEFT JOIN chit_header ch ON ch.entity_id = je.entity_id AND je.source_ref = 'chit:' || ch.chit_id::text
+ WHERE je.entity_id = $1 AND je.reverses_entry_id IS NULL
+   AND NOT EXISTS (SELECT 1 FROM journal_entry r WHERE r.entity_id = je.entity_id AND r.reverses_entry_id = je.entry_id)
+   AND (je.source_ref LIKE '%bank:%' OR bp.client_ref LIKE 'bank:%' OR ch.business_json ->> 'bank_line' IS NOT NULL)`;
+
+/** of the asked refs: how many have an entry, how many have more than one */
+function countRefs(rows, refs) {
+  const asked = new Set((Array.isArray(refs) ? refs : []).map(String));
+  const seen = new Map();
+  for (const row of rows) {
+    const ref = row.chit_ref || bankRefIn(row.source_ref, row.pay_ref);
+    if (asked.has(ref)) seen.set(ref, (seen.get(ref) || 0) + 1);
+  }
+  return { books: seen.size, twice: [...seen.values()].filter((n) => n > 1).length };
+}
+
+async function troubleCount(req, res, next) {
+  try {
+    if (!(await open(req))) return notThere(req, res);
+    const entity = auth.entityOf(req);
+    const found = await withEntity(entity, (db) => db.query(FROM_BANK, [entity]));
+    return res.json(countRefs(found.rows, req.body && req.body.refs));
+  } catch (failure) {
+    return next(failure);
+  }
+}
+
+// @does Nothing in -> only on a test server, for a shop marked for tests -> ok true, else 404.
+router.get('/trouble', auth, ...contract.checked('GET /trouble'), troubleDoor);
+// @does A list of bank line refs in -> the same lock -> how many of them are in the books and how many twice.
+router.post('/trouble/count', auth, ...contract.checked('POST /trouble/count'), troubleCount);
+
+router.troubleDoor = troubleDoor;
+router.countRefs = countRefs;
+router.openapi = { paths: contract.pathsOf(), schemas: {} };
+module.exports = router;
