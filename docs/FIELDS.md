@@ -1880,6 +1880,23 @@ insert-only access trail of a filed statement: who added, read or downloaded it.
 | `bank_statement_file_event.grant_id` | uuid | the grant used |
 | `bank_statement_file_event.at` | timestamp with time zone NOT NULL | server clock |
 
+### `shop_calendar_day` · b975 (not run yet) · owner area: Finance / Books (cb-finance)
+
+The shop's OWN list of holidays, closed, busy and special days (REQ-SHOP-HOLIDAYS). Written and removed by POST / DELETE /api/shop-days, read by GET /api/shop-days (lib/shop-days.js, under RLS by shop). No date rule reads it and no figure moves when it changes. Official days are not here (country pack). Who writes: the OWNER only in this first step; the requirement also allows a person who may change the shop's settings, not built. A day may carry two entries; one entry for one day, kind and name (any case).
+
+| column | type | meaning · source migration b975 |
+|---|---|---|
+| `shop_calendar_day.day_id` | uuid NOT NULL | row id (api key `id`) |
+| `shop_calendar_day.entity_id` | uuid NOT NULL | the shop (RLS key) |
+| `shop_calendar_day.day` | date NOT NULL | the day, 2000-01-01 to 2100-12-31 (api key `date`) |
+| `shop_calendar_day.name` | text NOT NULL | the owner's word for it, trimmed, 1 to 60 characters |
+| `shop_calendar_day.kind` | text NOT NULL | `holiday` `closed` `busy` `special` |
+| `shop_calendar_day.every_year` | boolean NOT NULL | the same date every year; the api takes true or false only, absent = false |
+| `shop_calendar_day.added_by` | uuid | person who added it |
+| `shop_calendar_day.added_at` | timestamp with time zone NOT NULL | server clock |
+
+Answers of /api/shop-days, all true or false: `kept` (false while the list cannot be stored), `added` (false when the same day, kind and name already stood), `removed`, `entries[].every_year`. Who added and who removed a day is kept in `books_change_log` (table_name `shop_calendar_day`, row_id the day's id, field `added` or `removed`, the day itself in new or old), written in the same transaction. These rows are left out of the accountant's pack (change_log.csv).
+
 ### `books_review_baseline` · b875 · owner area: Auditor / Books (cb-accounting)
 
 AUDITOR RANK 10 'changed since my last check': insert-only, in the FIRM's entity, per person; RLS holds entity AND actor; lib/books-baseline.js.

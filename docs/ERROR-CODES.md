@@ -347,6 +347,13 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CURSOR_INVALID | 400 | Page marker not valid | That page marker did not come from this list. | Start again from the newest statements. | action:refresh ~ Start from the newest | books | 2026-11-17 |
 | CURSOR_STALE | 400 | The list changed | The list changed, so it starts again from the top. | Reload the page of clients. | - | books-grants | 2026-12-03 |
 | CYCLE | 409 | Would loop | A network cannot sit under one of its own members. | Choose a different network to join. | - | network | 2026-10-23 |
+| DAY_ALREADY_THERE | 409 | Day already listed | This day is already in your list with a different every-year choice. | Remove it, then add it again. | - | finance | 2026-12-27 |
+| DAY_KIND_UNKNOWN | 422 | Kind of day not known | Choose holiday, closed, busy or special. | Pick one of the four kinds. | action:fix-field ~ Choose the kind | finance | 2026-12-27 |
+| DAY_LIST_FULL | 409 | Day list full | The list holds 500 days, so remove one first. | Remove a day you no longer need. | - | finance | 2026-12-27 |
+| DAY_NAME_LONG | 422 | Day name too long | Keep the name to 60 characters. | Shorten the name, then save. | action:fix-field ~ Shorten the name | finance | 2026-12-27 |
+| DAY_NOT_A_DATE | 422 | Date does not exist | Choose a date that exists. | Pick the day from the date box. | action:fix-field ~ Choose the date | finance | 2026-12-27 |
+| DAY_NO_NAME | 422 | Day has no name | Give the day a name. | Type a short name, then save. | action:fix-field ~ Type the name | finance | 2026-12-27 |
+| SHOP_DAYS_NOT_READY | 503 | Own days not kept yet | Your own days cannot be kept yet. | Nothing was saved. Try again later. | none ~ Tell support the code | finance | 2026-12-27 |
 | DATE_INVALID | 400 | Date not valid | That date is not a real day. | Use the day as YYYY-MM-DD, for example 2026-10-03. | action:fix-field ~ Write the date as YYYY-MM-DD | books | 2026-11-08 |
 | DB_CONNECTION_LOST | 503 | Database unavailable | The connection was lost. Nothing was saved. | Try again in a moment. | none ~ Tell support the code | platform | 2026-11-07 |
 | DEBIT_NOTE_NEEDS_ACCEPT | 409 | A debit note is issued on acceptance | A debit note cannot be sent by hand. Propose the new price on the bill; the one who pays accepts it, and the note is issued then. | Propose the new price on the bill. | - | accounting | 2026-11-08 |
