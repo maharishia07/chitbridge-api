@@ -54,7 +54,7 @@ function mintWith(transport, place) {
     }
   };
   /* deliver() requires its helpers lazily, so the stubs sit in the module cache for the whole test */
-  for (const [file, exp] of [['db/index.js', db], ['lib/ctpaddress.js', remote(place)], ['lib/ctptransport.js', transport]]) {
+  for (const [file, exp] of [['db/index.js', db], ['lib/ctpaddress.js', place && place.resolveAll ? place : remote(place)], ['lib/ctptransport.js', transport]]) {
     const id = require.resolve(root(file));
     require.cache[id] = { id, filename: id, loaded: true, exports: exp };
   }
@@ -129,6 +129,27 @@ function mintWith(transport, place) {
     assert.ok(/sit-grund/.test(known.body.message) && /Nothing was sent and nothing was saved here/.test(known.body.message));
     assert.strictEqual(sent, 0, 'nothing may go on the wire');
   });
+
+  /* every place is checked before anything is sent */
+  const places = { r1: { local: false, installation_key: 'sit-au', endpoint: 'https://au.example/api/ctp/deliver' }, r2: { local: false, inactive: true, installation_key: 'sit-grund', endpoint: null } };
+  const pair = (order) => order.map((id) => ({ entity_id: id, direction: 'received', sender_entity_id: 's1' }));
+  const perPlace = { resolveAll: async (ids) => new Map(ids.map((i) => [String(i), places[String(i)] || { local: true }])) };
+  for (const order of [['r1', 'r2'], ['r2', 'r1']]) {
+    await t('RAIL-267: two receivers, one not dealt with (' + order.join(', ') + '): refused before anything is sent', async () => {
+      let sent = 0;
+      const mint = mintWith({ send: async () => { sent++; return { accepted: true, status: 200 }; } }, perPlace);
+      let err;
+      try {
+        await mint.deliver('s1', 'chit-10', pair(order), {});
+      } catch (e) {
+        err = e;
+      }
+      const known = require(root('lib/knownerr')).known(err);
+      assert.ok(known && known.body.code === 'CTP_PEER_INACTIVE' && /sit-grund/.test(known.body.message), JSON.stringify(known || String(err)));
+      assert.strictEqual(sent, 0, 'nothing may go on the wire before every place is checked');
+      assert.deepStrictEqual(err.detail.delivered_first, []);
+    });
+  }
 
   await t('RAIL-99: an ordinary error is still not dressed up as a far-end refusal', async () => {
     assert.strictEqual(require(root('lib/knownerr')).known(new Error('boom')), null);

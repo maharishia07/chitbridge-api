@@ -10,23 +10,25 @@ const assert = require('assert');
 const path = require('path');
 
 const root = (file) => require.resolve(path.join(__dirname, '..', file));
-const state = { claimed: 1, table: true, sql: [], entities: [] };
+const state = { claimed: 1, table: true, sql: [], entities: [], answer: null };
 const db = {
   query: async (sql, params) => {
     state.sql.push({ sql: String(sql), params: params || [] });
     if (/set_config/.test(sql)) state.entities.push(params[0]);
-    return { rows: [], rowCount: /^UPDATE chit_proposal/.test(sql) ? state.claimed : 1 };
+    return { rows: state.answer ? state.answer(String(sql)) : [], rowCount: /^UPDATE chit_proposal/.test(sql) ? state.claimed : 1 };
   }
 };
 require.cache[root('db')] = { exports: { withEntity: async (_id, run) => run(db), onEntity: async (_id, given, run) => run(given || db), query: db.query } };
 require.cache[root('lib/schema')] = { exports: { hasTable: async () => state.table } };
+const AWAY = 'a'; /* the seller of the accept cases lives on another installation */
+require.cache[root('lib/ctpaddress')] = { exports: { remoteInstallations: async () => new Map(), resolve: async (id) => ({ local: id !== AWAY }), resolveAll: async () => new Map() } };
 const claim = require('../lib/chit-proposal-claim');
 const proposals = require('../lib/chit-proposal');
 const view = require('../lib/chit-proposal-view');
 
 let passed = 0, failed = 0;
 async function check(name, run) {
-  Object.assign(state, { claimed: 1, table: true, sql: [], entities: [] });
+  Object.assign(state, { claimed: 1, table: true, sql: [], entities: [], answer: null });
   try {
     await run();
     passed += 1;
@@ -200,6 +202,39 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
     const none = { query: async () => ({ rows: [], rowCount: 0 }) };
     await assert.rejects(rule.refuseRoundPrices(none, ME, CHIT, [{ line_index: 0, line: {}, price: 90 }]), (e) => e.status === 403);
   });
+  /* RAIL-275: each side stamps the agreed terms with its own time and names, seconds or minutes apart */
+  const sideWith = (agreed) => ({ header: { business_json: { agreed } }, live: [] });
+  const stamped = (more) => Object.assign({ round: 2, terms: { date: '2026-11-03' }, by: 'Buyer', agreed_with: 'Seller', at: '2026-11-03T10:00:00.000Z' }, more);
+  await check('the same agreed terms stamped a second apart give one fingerprint; other terms give another', () => {
+    const mine = proposals.baseHashOf(sideWith(stamped()));
+    assert.strictEqual(proposals.baseHashOf(sideWith(stamped({ at: '2026-11-03T10:00:01.200Z', by: 'B', agreed_with: 'S' }))), mine);
+    assert.notStrictEqual(proposals.baseHashOf(sideWith(stamped({ terms: { date: '2026-11-04' } }))), mine);
+    assert.notStrictEqual(proposals.baseHashOf(sideWith(stamped({ round: 3 }))), mine);
+  });
+  await check('a round left open with the earlier fingerprint (the whole record) can still be agreed', () => {
+    const side = sideWith(stamped());
+    assert.notStrictEqual(proposals.baseHashOf(side, true), proposals.baseHashOf(side));
+    assert.strictEqual(proposals.baseHashOf(sideWith(stamped()), true), proposals.baseHashOf(side, true));
+  });
+  /* the door itself: my copy and the round as stored, the seller on another server, so an accept that is not out of date is held for the seller */
+  const acceptAt = async (hashOf) => {
+    const held = { proposal_id: 'p2', entity_id: BUYER, chit_id: 'c1', round: 2, kind: 'change', status: 'proposed', from_entity_id: SELLER, edits: [] };
+    const onChit = [{ entity_id: BUYER, role: 'sender' }, { entity_id: SELLER, role: 'receiver' }];
+    const agreedIs = (agreed) =>
+      (state.answer = (sql) => {
+        if (/FROM chit_header/.test(sql)) return [{ sender_entity_id: BUYER, purpose: 'order', business_json: { agreed }, all_recipients: onChit }];
+        if (/FROM chit_detail/.test(sql)) return [{ line_items: [{ line_id: 'l1', particulars: 'Pump seal', quantity: 10, price: 100 }], currency_code: 'INR' }];
+        return /FROM chit_proposal/.test(sql) ? [held] : [];
+      });
+    agreedIs(stamped({ at: '2026-11-03T10:00:07.000Z', by: 'B', agreed_with: 'S' }));
+    const theirs = await proposals.readCopy(BUYER, 'c1');
+    agreedIs(stamped());
+    held.base_hash = hashOf(theirs, await proposals.readCopy(BUYER, 'c1'));
+    return proposals.decide(BUYER, 'c1', 'p2', 'accept', { id: BUYER, name: 'Buyer' });
+  };
+  await check('a round made against the seller’s stamp of the agreed terms is accepted here', async () => assert.strictEqual((await acceptAt((theirs) => proposals.baseHashOf(theirs))).status, 'awaiting_seller'));
+  await check('a round left open with the earlier fingerprint is accepted at the door too', async () => assert.strictEqual((await acceptAt((theirs, mine) => proposals.baseHashOf(mine, true))).status, 'awaiting_seller'));
+  await check('a round made against other terms is still refused as out of date', () => assert.rejects(acceptAt(() => 'other'), (e) => e.code === 'PROPOSAL_STALE'));
   console.log('\n   ' + passed + ' checks passed, ' + failed + ' failed');
   process.exitCode = failed ? 1 : 0;
 })();
