@@ -72726,7 +72726,7 @@
       "title": "Wrong currency",
       "status": 409,
       "detail": "This statement is in USD but the account is kept in INR.",
-      "hint": "Use the shop’s own money, or leave the currency out; an amount is never converted.",
+      "hint": "Use the currency of this document or account, or leave the currency out; an amount is never converted.",
       "request_id": "req-test"
      },
      "fixture": {
@@ -72738,7 +72738,7 @@
       "title": "Wrong currency",
       "status": 409,
       "detail": "This statement is in USD but the account is kept in INR.",
-      "hint": "Use the shop’s own money, or leave the currency out; an amount is never converted.",
+      "hint": "Use the currency of this document or account, or leave the currency out; an amount is never converted.",
       "request_id": "req-test"
      }
     },
@@ -79375,7 +79375,7 @@
       "title": "Wrong currency",
       "status": 409,
       "detail": "This shop keeps its books in INR, not XXX.",
-      "hint": "Use the shop’s own money, or leave the currency out; an amount is never converted.",
+      "hint": "Use the currency of this document or account, or leave the currency out; an amount is never converted.",
       "request_id": "req-test"
      },
      "fixture": {
@@ -79386,7 +79386,7 @@
       "title": "Wrong currency",
       "status": 409,
       "detail": "This shop keeps its books in INR, not XXX.",
-      "hint": "Use the shop’s own money, or leave the currency out; an amount is never converted.",
+      "hint": "Use the currency of this document or account, or leave the currency out; an amount is never converted.",
       "request_id": "req-test"
      }
     },
