@@ -161,10 +161,11 @@ async function refusals(S, start) {
   eq('IN two rates and no frozen invoice: refused as DEBIT_NOTE_BILL_DIFFERS, nothing posted', [unmatched.code, unmatched.message, S.mark() - before], ['DEBIT_NOTE_BILL_DIFFERS', RCM.DIFFERS, 0]);
 
   /* a supplier's note that carries its own tax against such a bill: 1,000.00 + 180.00 must not reach the supplier as 2,180.00 */
-  await start('b-taxed', [carriage(1000, 18)]);
+  const BILL = '6b1f0c2a-7d51-4f0e-9a3b-2c8d5e4f1a90'; /* a note names its bill by a chit id */
+  await start(BILL, [carriage(1000, 18)]);
   const registered = { Gstin: '33BBBBB0000B1Z4', LglNm: 'Example Transport', State: '33', Country: 'IN', RegType: 'regular' };
   const theirs = require('../lib/tax-lines').invoiceFor({ lines: [goods(1000, 18)], seller: registered, buyer: IN_BUYER, currency: 'INR', chit_id: 'cn-taxed' }).invoice;
-  const verdict = require('../lib/books-hooks').classify({ chit: { chit_id: 'cn-taxed', created_at: '2026-10-05T05:00:00Z', purpose: 'credit_note', business_json: { against: { chit_id: 'b-taxed' } }, currency_code: 'INR' },
+  const verdict = require('../lib/books-hooks').classify({ chit: { chit_id: 'cn-taxed', created_at: '2026-10-05T05:00:00Z', purpose: 'credit_note', business_json: { against: { chit_id: BILL } }, currency_code: 'INR' },
     entry: { sells: false, seller: { entity_id: SUPP }, invoice: theirs }, setting: { enabled: true, walkin_grain: 'day', country: 'IN', functional_currency: 'INR' }, status: 'accepted' });
   before = S.mark();
   let said;
