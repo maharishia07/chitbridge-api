@@ -722,21 +722,17 @@ const duesRoute = (idsOnly) => async (req, res) => {
     if (withFinance && !require('../lib/seat-abilities').mayDo('collections', req)) return problem(req, res, Dues.financeRefusal(req.query.side));
     const sides = Dues.sidesOf(req.query.side), wrong = Dues.askRefusal(sides, req.query, withFinance);
     if (wrong) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', wrong, wrong); /* AX-F-07: a side that is neither was read as both */
-    const entity = ctx(req),
-      asOf = agedAt(req);
+    const entity = ctx(req), asOf = agedAt(req);
     const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
     const { rows: dueRows, payables, tbControl, notItemised } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1', billSearch: req.query.list === '1' }));
     /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
     const whole = await forReader(req, entity, {
         currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req), notItemised), ...(tbControl ? { tb_control: tbControl } : {})
       });
-    const listed = req.query.list === '1' ? require('../lib/dues-list-read').page(entity, whole, { asOf, currency: curOf(req), band: req.query.band }) : null; /* the customers-who-owe page: late amount, band, tiles, contact and next step */
-    if (listed) whole.parties = listed.rows; /* with each customer's late figures, cut to the band asked; the totals beside the page stay the whole set's */
+    const listed = require('../lib/dues-list-read').forRoute(req, entity, whole, { asOf, currency: curOf(req) }); /* ?list=1: the Dues and Payables pages' extras; may set whole.parties */
     const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never ranks what was not sent */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
-    const answer = Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after), Dues.lateHead(matched, req.query, curOf(req), whole.cost_hidden));
-    if (listed) Object.assign(answer, { band_totals: listed.tiles, parties: await listed.contacts(answer.parties) }, await listed.payList(req));
-    res.json(answer);
+    res.json(await listed.fill(Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after), Dues.lateHead(matched, req.query, curOf(req), whole.cost_hidden))));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }

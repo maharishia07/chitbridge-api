@@ -40,4 +40,4 @@ ok('late but spoken to 13 days ago: nothing', step(20, null, '2026-12-13') === n
 ok('nothing late: nothing', step(null, null, null) === null);
 
 console.log('\n  ' + (fail ? '✗ ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

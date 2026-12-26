@@ -36,5 +36,5 @@ ok('the cash view and the practice list read no follow-up themselves', ['books-c
   ok('a promise sent in a request body is never written, and no promise is closed', !said.some((item) => /promise/.test(item.sql)), JSON.stringify(said.map((item) => item.sql.slice(0, 80))));
 
   console.log('\n  ' + (fail ? '✗ ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
