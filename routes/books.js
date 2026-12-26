@@ -1119,7 +1119,7 @@ router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), as
       .filter((item) => item.on_rail)
       .map((item) => ({ party_id: item.party_id, name: item.nickname || item.name || null }));
     /* ⚠️ `rail_chits`, never `chits`: the web's api() collapses a `chits` array and would drop parties / may (core.js unwrap) */
-    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits: require('../lib/bank-open').railChitsOf(req, out.rows), parties, books: out.books, may: { ask: askBlock ? { ok: false, why: askBlock, say: R.say(askBlock) } : { ok: true } } });
+    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits: require('../lib/bank-open').railChitsOf(req, out.rows), parties, books: out.books, may: { ask: askBlock ? { ok: false, why: askBlock, say: rail.say(askBlock) } : { ok: true } } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
