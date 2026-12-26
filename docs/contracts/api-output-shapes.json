@@ -5959,6 +5959,9 @@
               }
             }
           },
+          "side_groups": {
+            "type": "object"
+          },
           "may_read_risk": {
             "type": "boolean"
           },

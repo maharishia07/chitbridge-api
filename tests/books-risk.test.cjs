@@ -220,8 +220,8 @@ const boom = async () => { throw new Error('read failed'); };
     const { prune } = require(path.join(__dirname, '..', 'lib', 'output-allowlist'));
     const { schema } = require(path.join(__dirname, '..', 'docs', 'contracts', 'api-output-shapes.json')).routes['GET /api/books/overview'];
     assert.strictEqual(schema.additionalProperties, false, 'the list is closed, so an unnamed key would be dropped');
-    const out = prune(schema, { may_read_risk: true });
-    assert.deepStrictEqual([out.dropped.join(), out.value.may_read_risk], ['', true]);
+    const out = prune(schema, { may_read_risk: true, side_groups: { rcv: { count: 1, total_minor: 5 } } });
+    assert.deepStrictEqual([out.dropped.join(), out.value.may_read_risk, out.value.side_groups.rcv.total_minor], ['', true, 5]);
   });
   await ok('GUARD: the risk files gather only: no money or day arithmetic, no database call of their own', () => {
     const banned = [/\.query\(/, /sumMinor|addMinor|\.reduce\(|\bMath\./, /getTime\(|86400|\bnew Date\(/, /_(minor|late)\b\s*[+\-*/]=?[^/*]/, /[+\-*/]\s*\w+(\.\w+)*_minor\b/];

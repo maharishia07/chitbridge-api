@@ -2095,6 +2095,7 @@
      "to": "2026-04-10"
     },
     "may_read_risk": true,
+    "side_groups": { "rcv": { "count": 0, "total_minor": 0 }, "cadv": { "count": 0, "total_minor": 0 }, "adv": { "count": 0, "total_minor": 0 }, "pay": { "count": 0, "total_minor": 0 } },
     "cost_hidden": false,
     "sales": {
      "minor": null,
