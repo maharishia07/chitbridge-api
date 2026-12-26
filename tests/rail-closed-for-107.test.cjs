@@ -39,10 +39,20 @@ const rest = async (bills) => ((await orderLeft.closedLeft(held(bills), me, new 
 (async () => {
   assert.deepStrictEqual(await rest([]), [[4, 4]], 'delivered and not billed stays');
   assert.deepStrictEqual(await rest([{ chit_id: 'C1', order_id: 'A', no: 'B-1', till_id: 'T1', line_items: [{ item_id: 'rice', quantity: 4, unit: 'kg', price: 100 }] }]), [], 'billed in full: nothing left');
+  /* 50 cancelled orders, 1 with a delivery: as many reads as for that one alone, and nothing read at all for the 49 when none has one */
+  const reads = async (closed) => {
+    let count = 0;
+    const db = { query: async (sql, params) => ((count += 1), held([]).query(sql, params)) };
+    const left = await orderLeft.closedLeft(db, me, new Set(closed));
+    return [count, left.size];
+  };
+  const many = ['A', ...Array.from({ length: 49 }, (_, i) => 'Z' + i)];
+  assert.deepStrictEqual(await reads(many), await reads(['A']));
+  assert.deepStrictEqual(await reads(many.slice(1)), [0, 0]);
   /* a row whose parties were not read closes nothing; one carrying them is judged */
   assert.deepStrictEqual(ids(orderLeft.closedOf([{ parties: null }, {}], me, 'despatch')), []);
   assert.deepStrictEqual(ids(orderLeft.closedOf([{ parties: [party('A', them, 'cancelled'), party('A', me, 'accepted')] }], me, 'despatch')), ['A']);
-  console.log('rail-closed-for-107: 12 checks ok');
+  console.log('rail-closed-for-107: 14 checks ok');
 })().catch((failure) => {
   console.error(failure);
   process.exitCode = 1;
