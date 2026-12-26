@@ -126,6 +126,11 @@ async function india() {
   eq('IN 3,333.33 + 3,333.33 + 3,333.34: exactly 0, CGST and SGST each', [books().rcm_cgst, books().rcm_sgst, books().input_cgst, books().input_sgst, books().creditors], [0, 0, 0, 0, 0]);
 
   S.say('composition');
+  for (const [id, rate] of [['b-comp-full', 18], ['b-comp-zero', 0]]) {
+    const whole = await start(id);
+    await S.note(id, [line(10000, rate)]);
+    eq('IN composition full note, typed ' + rate + '%: supplier 0, owed 0, no cost left, no input', [whole().creditors, owed(whole()), whole().purchases + whole().purchase_returns, whole().input_cgst], [0, 0, 0, 0]);
+  }
   books = await start('b-comp');
   await S.note('b-comp', [line(2000, 18)]);
   eq('IN composition part: supplier 8,000.00, owed 720 + 720, cost net 9,440.00, no input', [-books().creditors, owed(books()), books().purchases + books().purchase_returns, books().input_cgst], [8000, 1440, 9440, 0]);
