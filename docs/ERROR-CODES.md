@@ -751,10 +751,10 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PROPOSAL_CLOSED | 409 | Proposal already decided | That proposal is already decided, so it cannot be decided again. | Look at the newest round. | - | rail | 2026-10-25 |
 | PROPOSAL_DOMESTIC | 409 | Not an RFQ | Quotation rounds are for deals with a business on another installation, or a chit made as a request for a quote. | Change this chit directly, or ask for a quote when you compose it. | - | rail | 2026-10-25 |
 | PROPOSAL_NOT_FOUND | 404 | No such proposal | There is no such proposal on this chit. | Open the chit again and pick one of its rounds. | - | rail | 2026-10-25 |
-| PROPOSAL_SEVERAL_SUPPLIERS | 409 | Several suppliers | This order went to several suppliers. A price or a change is agreed with one supplier. | Send that supplier an order of its own. | - | rail | 2026-12-26 |
 | PROPOSAL_NOT_SETUP | 503 | Proposals not set up | Proposals are not set up on this installation yet. | Ask the operator to apply the update. | - | rail | 2026-10-25 |
 | PROPOSAL_NOT_YOURS | 403 | Your own proposal | You cannot decide this proposal. Wait for the other side. | Wait for the other side. | - | rail | 2026-10-25 |
 | PROPOSAL_NO_COUNTERPARTY | 409 | Nobody to propose to | This chit has no other party, so there is nothing to propose. | Change it directly. | - | rail | 2026-10-25 |
+| PROPOSAL_SEVERAL_SUPPLIERS | 409 | Several suppliers | This order went to several suppliers. A price or a change is agreed with one supplier. | Send that supplier an order of its own. | - | rail | 2026-12-26 |
 | PROPOSAL_STALE | 409 | Proposal out of date | A newer round has replaced this one, or the lines or the invoice changed since it was proposed, so it cannot be accepted as it stands. | Look at the newest round, or ask for a new one. | - | rail | 2026-10-25 |
 | PROVIDER_OFF | 404 | Provider sign-in is off | Signing in with an outside account is not switched on here. | Use your code or PIN. | - | auth | 2026-11-17 |
 | PROVIDER_UNKNOWN | 404 | Unknown provider | That sign-in provider does not exist. | Use your code or PIN. | - | auth | 2026-11-17 |
