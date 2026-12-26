@@ -37,7 +37,7 @@
     "items": []
    },
    "sent": [
-    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT d.definition_id, d.kind, d.name, v.rules, CASE WHEN d",
     "SELECT gstn, country, timezone FROM identities WHERE identit"
    ]
   },
@@ -85,7 +85,7 @@
     ]
    },
    "sent": [
-    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT d.definition_id, d.kind, d.name, v.rules, CASE WHEN d",
     "SELECT gstn, country, timezone FROM identities WHERE identit",
     "SELECT item_id, item_data FROM catalogue_items WHERE entity_"
    ]
@@ -93,7 +93,7 @@
   {
    "answer": null,
    "sent": [
-    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT d.definition_id, d.kind, d.name, v.rules, CASE WHEN d",
     "SELECT gstn, country, timezone FROM identities WHERE identit"
    ]
   },
@@ -134,14 +134,14 @@
     "items": []
    },
    "sent": [
-    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT d.definition_id, d.kind, d.name, v.rules, CASE WHEN d",
     "SELECT gstn, country, timezone FROM identities WHERE identit"
    ]
   },
   {
    "answer": null,
    "sent": [
-    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT d.definition_id, d.kind, d.name, v.rules, CASE WHEN d",
     "SELECT gstn, country, timezone FROM identities WHERE identit"
    ]
   },
@@ -153,7 +153,7 @@
     "refused": true
    },
    "sent": [
-    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT d.definition_id, d.kind, d.name, v.rules, CASE WHEN d",
     "SELECT gstn, country, timezone FROM identities WHERE identit"
    ]
   },
@@ -192,7 +192,7 @@
     "items": []
    },
    "sent": [
-    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT d.definition_id, d.kind, d.name, v.rules, CASE WHEN d",
     "SELECT gstn, country, timezone FROM identities WHERE identit"
    ]
   },
@@ -233,7 +233,7 @@
     "items": []
    },
    "sent": [
-    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT d.definition_id, d.kind, d.name, v.rules, CASE WHEN d",
     "SELECT gstn, country, timezone FROM identities WHERE identit"
    ]
   },
