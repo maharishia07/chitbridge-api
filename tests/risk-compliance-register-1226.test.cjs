@@ -18,7 +18,7 @@ const TODAY = '2026-12-26';
 
 /* one shop's reads: a name left out reads as "nothing there"; an Error is thrown */
 const shop = (over) => Object.assign({ returns: { overdue: [], next: null, closed: [] }, dues: { noTaxInvoice: 0, rows: [] }, privacy: { requests: [] }, papers: { clearances: [] }, evidence: { no_file: 0, no_source: 0 } }, over);
-const ask = (reads) => register(async (name) => { if (reads[name] instanceof Error) throw reads[name]; return reads[name]; }, { asOf: TODAY, day: (moment) => String(moment).slice(0, 10), report: () => {} });
+const ask = (reads) => register(async (name) => { if (reads[name] instanceof Error) throw reads[name]; return reads[name]; }, { asOf: TODAY, currency: 'AUD', day: (moment) => String(moment).slice(0, 10), report: () => {} });
 const paper = (doc, over) => Object.assign({ standard: 'std', doc, title: doc, status: 'gathered', valid_until: null }, over);
 const period = (label, due, over) => Object.assign({ form: 'BAS', period: label, label, due }, over);
 
