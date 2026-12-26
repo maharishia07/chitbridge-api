@@ -2348,9 +2348,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/chits/:chit_id/proposals/:proposal_id/accept** · chits · cb-rail · meets standard
 - does: A proposal id and an optional note in -> we accept the other side's proposal and apply it to the chit -> the decision recorded.
-- errors: 0 code(s) [-] · statuses 401, 403, 404, 422, 500 · money y (derived)
+- errors: 0 code(s) [-] · statuses 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 4; share cap-quotes.js 1/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): chit_detail, chit_header, chit_proposal · callers: cap-quotes.js · actions: -
+- reads (derived): - · writes (derived): chit_proposal · callers: cap-quotes.js · actions: -
 
 **POST /api/chits/:chit_id/proposals/:proposal_id/counter** · chits · cb-rail · meets standard
 - does: A proposal id and new terms in -> we answer it with a counter-proposal to the other party -> the new proposal, or 409 if there is nobody to ask.
@@ -2360,9 +2360,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/chits/:chit_id/proposals/:proposal_id/reject** · chits · cb-rail · meets standard
 - does: A proposal id and an optional note in -> we reject the other side's proposal and record why -> the decision recorded.
-- errors: 0 code(s) [-] · statuses 401, 403, 404, 422, 500 · money y (derived)
+- errors: 0 code(s) [-] · statuses 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 4; share cap-quotes.js 1/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): chit_detail, chit_header, chit_proposal · callers: cap-quotes.js · actions: -
+- reads (derived): - · writes (derived): chit_proposal · callers: cap-quotes.js · actions: -
 
 **POST /api/chits/:chit_id/raida** · chits · cb-rail · meets standard
 - does: A chit id and an entry in -> we record a risk, issue or other register entry on your chit or one of its lines -> the new entry.
