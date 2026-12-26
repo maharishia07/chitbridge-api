@@ -28,7 +28,7 @@ SET LOCAL lock_timeout = '5s';
 
 CREATE TABLE IF NOT EXISTS compliance_paper_history (
   history_id   uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
-  entity_id    uuid        NOT NULL REFERENCES identities (identity_id) ON DELETE CASCADE,
+  entity_id    uuid        NOT NULL,
   standard_key text        NOT NULL,
   doc_key      text        NOT NULL,
   evidence_ref text,
@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS compliance_paper_history (
   replaced_at  timestamptz NOT NULL DEFAULT now(),
   replaced_by  uuid
 );
+ALTER TABLE compliance_paper_history DROP CONSTRAINT IF EXISTS compliance_paper_history_entity_fkey;
+ALTER TABLE compliance_paper_history ADD CONSTRAINT compliance_paper_history_entity_fkey FOREIGN KEY (entity_id) REFERENCES identities (identity_id) ON DELETE CASCADE;
 CREATE INDEX IF NOT EXISTS compliance_paper_history_latest ON compliance_paper_history (entity_id, standard_key, doc_key, replaced_at DESC);
 
 ALTER TABLE compliance_paper_history ENABLE ROW LEVEL SECURITY;
