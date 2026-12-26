@@ -1,0 +1,94 @@
+'use strict';
+/**
+ * tests/dues-late-filter.realstack.cjs - REQ-RISK-COMPLIANCE ON REAL POSTGRES (api as cb_app, RLS on), an AU shop: the late filter of the dues read and the risk answer, over 2,000 late bills.
+ * OWNER     cb-finance
+ * RISK      money
+ * Hand figures (written before any run, A$ minor units). Shop terms: 30 days. 250 customers, each 8 sales of 1.25 dated 75 days ago (45 days late) = 2,000 late bills, 1000 each, 250000 in all.
+ * 5 customers, each one sale of 100.00 dated yesterday (not yet due). One customer "Two": 100.00 dated 100 days ago (70 late) and 50.00 dated 40 days ago (10 late) = 15000 late, band over 60.
+ *   LF-1 ?finance=1&side=customer&late=any: late_count 251, late_total_minor 265000, while the page of 100 holds fewer rows; total_minor keeps the whole set's 315000
+ *   LF-2 late=31_60: 250 and 250000; late=over_60: 1 and 15000; late=up_to_30: 0 and 0
+ *   LF-3 ?late= without finance=1 is refused (400)
+ *   LF-4 GET /api/books/risk: credit 265000, the groups say over 60 days 1 / 15000 and 31 to 60 days 250 / 250000; every check read
+ * TIMES are printed (GET /dues without ?late=, with it, and /risk; median of 5), to compare with the same run on origin/develop.
+ */
+const path = require('path');
+const H = require('./lib/truth-harness.cjs');
+const { ok, j, kase, expect, freshShop, finish } = H;
+const Books = require(path.join(__dirname, '..', 'lib', 'books'));
+const { RUN } = require('./lib/books-realdb.cjs');
+const { shopDayAt } = require('./lib/shop-day.cjs');
+
+let seq = 0;
+const chitId = () => '00000000-0000-4000-8000-' + String(Date.now() % 1e6).padStart(6, '0') + String(++seq).padStart(6, '0');
+const idOf = (r) => { const x = (r.b || {}).customer || {}; return x.customer_identity_id || x.party_id || x.id; };
+const day = (back) => shopDayAt(-back, 'Australia/Sydney');
+
+(async () => {
+  console.log('\n-- dues late filter and risk groups on real Postgres - run ' + RUN + ' --');
+  ok(await j('/health'), 'health');
+  const shop = await freshShop(RUN + 'lf', 'Dues late filter', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false } });
+  ok(await j('/api/books/enable', { method: 'POST', token: shop.token, body: { start_date: day(150) } }), 'books on');
+  ok(await j('/api/books/terms', { method: 'POST', token: shop.token, body: { side: 'customer', credit_days: 30 } }), 'terms 30 days');
+  const customer = async (name) => idOf(ok(await j('/api/relationships/customers', { method: 'POST', token: shop.token, body: { name: name + ' ' + RUN } }), 'customer ' + name));
+  const sale = async (party, amount, back) => { const id = chitId(), r = await Books.postEntry(null, shop.entity, { type: 'sale_bill', date: day(back), currency: 'AUD', party, source_chit_id: id, by_rate: [{ rate: 0, taxable: amount }], paid: {}, round_off: 0, source_ref: 'chit:' + id }); expect(r && !r.refused && !r.error, 'sale not posted: ' + JSON.stringify(r).slice(0, 200)); };
+  const built = Date.now();
+  for (let n = 0; n < 250; n++) {
+    const party = await customer('Late ' + n);
+    for (let bill = 0; bill < 8; bill++) await sale(party, 1.25, 75);
+  }
+  for (let n = 0; n < 5; n++) await sale(await customer('Not due ' + n), 100, 1);
+  const two = await customer('Two');
+  await sale(two, 100, 100);
+  await sale(two, 50, 40);
+  console.log('seeded 2,007 bills in ' + Math.round((Date.now() - built) / 1000) + ' s');
+
+  const timed = async (url) => {
+    const times = [];
+    let answer;
+    for (let n = 0; n < 5; n++) { const from = Date.now(); answer = await j(url, { token: shop.token }); times.push(Date.now() - from); }
+    console.log('TIME ' + url + ' median ' + times.sort((a, b) => a - b)[2] + ' ms, status ' + answer.status);
+    return answer;
+  };
+  const base = '/api/books/dues?side=customer&finance=1';
+  await timed('/api/books/dues');
+  await timed(base);
+  await kase('LF-1', 'late=any: 251 and 265000 over all that matched, the page holds 100; total_minor unchanged', async () => {
+    const got = (await timed(base + '&late=any')).b;
+    expect(got.late_count === 251 && got.late_total_minor === 265000, 'late_count ' + got.late_count + ', late_total_minor ' + got.late_total_minor);
+    expect(got.parties.length === 100, 'page ' + got.parties.length);
+    expect(got.total_minor === 315000, 'total_minor ' + got.total_minor);
+  });
+  await kase('LF-2', 'the bands: 31_60 = 250 / 250000, over_60 = 1 / 15000, up_to_30 none', async () => {
+    for (const [band, count, total] of [['31_60', 250, 250000], ['over_60', 1, 15000], ['up_to_30', 0, 0]]) {
+      const got = (await j(base + '&late=' + band, { token: shop.token })).b;
+      expect(got.late_count === count && got.late_total_minor === total, band + ': ' + got.late_count + ' / ' + got.late_total_minor);
+    }
+  });
+  await kase('LF-3', '?late= without the finance view is refused', async () => {
+    const got = await j('/api/books/dues?late=any', { token: shop.token });
+    expect(got.status === 400, 'status ' + got.status);
+  });
+  await kase('LF-4', 'the risk answer: the same figures as groups', async () => {
+    const got = (await timed('/api/books/risk')).b;
+    const credit = got.kinds.find((one) => one.key === 'credit');
+    const groups = credit.groups.filter((one) => ['over_60', '31_60', 'up_to_30'].includes(one.rule)).map((one) => [one.rule, one.count, one.amount_minor]);
+    expect(credit.amount_minor === 265000, 'credit ' + credit.amount_minor);
+    expect(JSON.stringify(groups) === JSON.stringify([['over_60', 1, 15000], ['31_60', 250, 250000]]), JSON.stringify(groups));
+    expect(got.summary.complete === true, 'checks ' + JSON.stringify(got.kinds.map((one) => one.checks)));
+  });
+  await kase('LF-5', 'every late figure of the risk answer is the Dues list\'s own for the same filter', async () => {
+    const credit = (await j('/api/books/risk', { token: shop.token })).b.kinds.find((one) => one.key === 'credit');
+    const dues = async (band) => (await j(base + '&late=' + band, { token: shop.token })).b;
+    for (const one of credit.groups.filter((group) => ['over_60', '31_60', 'up_to_30'].includes(group.rule))) {
+      const list = await dues(one.rule);
+      expect(one.count === list.late_count && one.amount_minor === list.late_total_minor, one.rule + ': risk ' + one.count + ' / ' + one.amount_minor + ', dues ' + list.late_count + ' / ' + list.late_total_minor);
+    }
+    const all = await dues('any');
+    expect(credit.amount_minor === all.late_total_minor, 'credit ' + credit.amount_minor + ', dues ' + all.late_total_minor);
+  });
+  const asked = await j('/api/testing/trace', { method: 'POST', token: shop.token, body: { minutes: 5 } });
+  console.log('TRIPS switch status ' + asked.status);
+  const counted = await H.raw('/api/books/risk', shop.token);
+  console.log('TRIPS /api/books/risk status ' + counted.status + ' ' + JSON.stringify(Object.fromEntries([...counted.headers].filter(([name]) => name.startsWith('x-db')))));
+  finish('dues-late-filter', process.env.OS_JSON);
+})().catch((e) => { console.error('FAIL ' + (e && e.stack || e)); process.exit(1); });

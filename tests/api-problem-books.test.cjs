@@ -446,7 +446,7 @@ function scenariosOf(routes) {
     if (BODY_METHODS.includes(method) && route.includes(' ' + MOUNT + '/')) generic.push({ id: 'stale-page', route, url: urlOf(routes[route], false), body: {}, setup: {}, headers: { 'x-books-for': '88888888-8888-4888-8888-888888888888', 'x-books-store': '99999999-9999-4999-8999-999999999999' }, expect: 409 }); /* the stale-page world: a firm write whose page says client A while X-Books-For names B is 409 STORE_MISMATCH on every books write door */
   });
   const extras = EXTRAS.map((one) => Object.assign({}, one, { url: one.url || urlOf(routes[one.route] || '', false), extra: true }));
-  return generic.concat(extras.filter((one) => routes[one.route]));
+  return generic.concat(extras.filter((one) => routes[one.route])).sort((a, b) => (a.route === 'GET /api/books/risk') - (b.route === 'GET /api/books/risk')); /* /risk, added after the golden replay was recorded, is played LAST: a call's number is written into the statements of the writes after it, so in its sorted place it would move their recordings */
 }
 
 /** a scenario that needs a row the stand-in db cannot make swaps one library function for its answer, then puts the real one back */

@@ -739,6 +739,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/dues-credit-side.realstack.cjs
+      - name: Dues late filter and Risk & Compliance · every late figure of the risk answer is the Dues list's own for the same filter; over 2,007 bills, real Postgres as cb_app, RLS on
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/dues-late-filter.realstack.cjs
       - name: Due date, five readers (crm-finance P1-1) · one supplier debt carries ONE due date and no "no terms" on Dues, Payables and Cash; CRM and Home may not contradict; real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
