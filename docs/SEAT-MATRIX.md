@@ -88,6 +88,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /gst/lodged` | The tax close each period of a year declared lodged carried: period, net owed, the close date (not a lodgement date) (owner, auditor) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `GET /year/:fy/status` | What closing a year would say, nothing written (owner, auditor) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `GET /periods` | The months of the books and what each may do; the figures only for the owner and the auditor (every seat reads the months) | yes | yes | yes | yes | reads | reads | auth > periodsReader > on |
+| `GET /period-end` | The months of a year with what is open in each: bank statement, things to clear up, the return, the lock and the steps in order (no amounts) | yes | yes | yes | yes | reads | reads | (contract) noKey > on |
 | `GET /packs` | The audit packs built so far (owner or the shop accountant) | yes | yes | - | - | reads | - | auth > ownerOrAccountant > on |
 | `POST /packs` | Build an audit pack (owner or the shop accountant) | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
 | `GET /packs/:id` | One audit pack and its manifest (owner or the shop accountant) | yes | yes | - | - | reads | - | auth > ownerOrAccountant > on |
@@ -124,4 +125,4 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /fx-revalue` | What revaluing the foreign balances at month end would post | yes | - | - | - | - | - | auth > noKey > on > owner |
 | `POST /fx-revalue` | Post the revaluation and its reversal (owner); idempotent | yes | - | - | - | - | - | auth > noKey > on > owner |
 
-117 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
+118 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
