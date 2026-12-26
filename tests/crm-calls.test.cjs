@@ -73,7 +73,8 @@ const post = (id, body) => t.post('/parties/' + id + '/outcome', body);
     /* ASSIGN gaps: holders in the practice shape — the P(2) follow-up is held by E1 (named Ena); the untouched lead P(1) has no holder: [] = Unassigned */
     assert.deepStrictEqual(f.holders, [{ actor_id: 'E1', name: 'Ena' }]); assert.deepStrictEqual(r.body.calls.find((c) => c.party_id === P(1)).holders, []);
     assert.strictEqual(r.body.calls.find((c) => c.party_id === P(1)).new, true); assert.strictEqual(r.body.late, 1); assert.strictEqual(r.body.count, 3);
-    assert.deepStrictEqual(r.body.outcomes.map((o) => o.key), ['no_answer', 'call_back', 'interested', 'demo_booked', 'not_now', 'wrong_number']);
+    assert.deepStrictEqual(r.body.outcomes.map((o) => o.key), ['no_answer', 'call_back', 'interested', 'demo_booked', 'not_now', 'wrong_number'], 'a page that cannot ask an amount is not offered Will pay');
+    assert.deepStrictEqual((await t.get('/calls?scope=all&amounts=1')).body.outcomes.map((o) => o.key), ['no_answer', 'call_back', 'will_pay', 'interested', 'demo_booked', 'not_now', 'wrong_number']);
     assert.ok(r.body.outcomes.every((o) => !('days' in o)), 'the web holds no days'); assert.deepStrictEqual(r.body.may, { ok: true, write: { may: true, code: null, why: null } });
     assert.strictEqual(r.body.total, 3); assert.strictEqual(r.body.page, 1); assert.strictEqual(r.body.limit, 300, 'REQ-1133a: nothing asked = ONE page of 300 (firstPageOf), never every row'); assert.strictEqual(r.body.shop_day, day(0));
   });
@@ -125,6 +126,17 @@ const post = (id, body) => t.post('/parties/' + id + '/outcome', body);
     let r = await post(P(9), { outcome: 'interested' }); assert.strictEqual(r.status, 404);
     r = await post(P(1), { outcome: 'nope' }); assert.strictEqual(r.status, 400); assert.strictEqual(r.body.code, 'BAD_OUTCOME');
     r = await post('not-an-id', { outcome: 'interested' }); assert.strictEqual(r.status, 400);
+  });
+  await ita('will pay with Accounts on: the reply says the promise kept, its day and amount, and no note', async () => {
+    const Store = require('../lib/books-store'), usual = Store.setting; /* the stub's setting carries no currency: a shop with Accounts on has one */
+    Store.setting = async () => ({ enabled: true, country: 'IN', functional_currency: 'INR' });
+    const r = await post(P(2), { outcome: 'will_pay', due_at: day(3), amount_minor: 50000 }); Store.setting = usual;
+    assert.strictEqual(r.status, 201, JSON.stringify(r.body));
+    assert.deepStrictEqual(r.body.promise, { day: day(3), amount_minor: 50000, currency: 'INR' }, JSON.stringify(r.body)); assert.ok(!('promise_note' in r.body));
+  });
+  await ita('will pay with no Accounts: the reminder saves, the reply carries no promise and says why in promise_note', async () => {
+    const r = await post(P(2), { outcome: 'will_pay', due_at: day(3), amount_minor: 50000 }); assert.strictEqual(r.status, 201, JSON.stringify(r.body));
+    assert.ok(r.body.followup && !('promise' in r.body)); assert.strictEqual(r.body.promise_note, 'The reminder is saved. A promise needs Accounts switched on.');
   });
   /* the call desk's own table, as the web reads it: labels and picks, never the days; a wrong-number outcome has no next day */
   await ita('crm-calls publicTable: every outcome has key + label, the days never travel; nextDay: wrong_number → null', async () => {

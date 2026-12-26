@@ -621,8 +621,8 @@ router.get('/cashflow', auth, moneyReader, on, ...checked('GET /cashflow'), asyn
   try {
     if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return;
     const e = ctx(req),
-      cashflowLib = require('../lib/books-cashflow');
-    if (req.query.days !== undefined && cashflowLib.HORIZONS.indexOf(Number(req.query.days)) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick ' + cashflowLib.HORIZONS.join(' or ') + ' days.', 'Pick ' + cashflowLib.HORIZONS.join(' or ') + ' days.'); /* AX-F-07: a garbage horizon was read as 7 */
+      cashflowLib = require('../lib/books-cashflow'), horizonSay = 'Pick ' + cashflowLib.HORIZONS.slice(0, -1).join(', ') + ' or ' + cashflowLib.HORIZONS.slice(-1)[0] + ' days.';
+    if (req.query.days !== undefined && cashflowLib.HORIZONS.indexOf(Number(req.query.days)) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', horizonSay, horizonSay); /* AX-F-07: a garbage horizon was read as 7 */
     const days = req.query.days === undefined ? 7 : Number(req.query.days),
       asOf = agedAt(req); /* AX-F-07: the cash held is as at a day that has happened (E1: the one rule for every as-at read), never a future day answering zeros */
     const cash = await withEntity(e, (handle) => cashflowLib.read(handle, e, req.books, { asOf, days }));
@@ -717,24 +717,22 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
 /** the dues read: the page of parties (searched, sorted: lib/list-controls), or with idsOnly the ids of every party matching (the select-all of the list, at most 5,000) */
 const duesRoute = (idsOnly) => async (req, res) => {
   try {
-    /* ?finance=1 (CB Finance · Collections): + credit_limit_minor · credit_limit_from · over_limit · interest_minor · interest_state · last_remind.
-       Owner only — the server decides. The limit and the interest rate are the customer's TERMS (FIN-R1): own, else the shop default, else
-       not set — credit_limit_from null / interest_state 'not_set' (interest_minor null) is the code the screen paints "Not set" from. */
+    /* ?finance=1: the Collections view (lib/books-dues financeRefusal says what it adds and who may see it) */
     const withFinance = req.query.finance === '1';
     if (withFinance && !require('../lib/seat-abilities').mayDo('collections', req)) return problem(req, res, Dues.financeRefusal(req.query.side));
-    const sides = Dues.sidesOf(req.query.side);
-    if (!sides) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick customer or supplier.', 'Pick customer or supplier.'); /* AX-F-07: a side that is neither was read as both */
-    const entity = ctx(req),
-      asOf = agedAt(req);
+    const sides = Dues.sidesOf(req.query.side), wrong = Dues.askRefusal(sides, req.query, withFinance);
+    if (wrong) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', wrong, wrong); /* AX-F-07: a side that is neither was read as both */
+    const entity = ctx(req), asOf = agedAt(req);
     const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
-    const { rows: dueRows, payables, tbControl, notItemised } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1' }));
+    const { rows: dueRows, payables, tbControl, notItemised } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1', billSearch: req.query.list === '1' }));
     /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
     const whole = await forReader(req, entity, {
         currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req), notItemised), ...(tbControl ? { tb_control: tbControl } : {})
       });
-    const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
+    const listed = require('../lib/dues-list-read').forRoute(req, entity, whole, { asOf, currency: curOf(req) }); /* ?list=1: the Dues and Payables pages' extras; may set whole.parties */
+    const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never ranks what was not sent */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
-    res.json(Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after)));
+    res.json(await listed.fill(Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after), Dues.lateHead(matched, req.query, curOf(req), whole.cost_hidden))));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1119,7 +1117,7 @@ router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), as
       .filter((item) => item.on_rail)
       .map((item) => ({ party_id: item.party_id, name: item.nickname || item.name || null }));
     /* ⚠️ `rail_chits`, never `chits`: the web's api() collapses a `chits` array and would drop parties / may (core.js unwrap) */
-    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits: require('../lib/bank-open').railChitsOf(req, out.rows), parties, books: out.books, may: { ask: askBlock ? { ok: false, why: askBlock, say: R.say(askBlock) } : { ok: true } } });
+    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits: require('../lib/bank-open').railChitsOf(req, out.rows), parties, books: out.books, may: { ask: askBlock ? { ok: false, why: askBlock, say: rail.say(askBlock) } : { ok: true } } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1190,6 +1188,8 @@ require('../lib/bank-answers-route')(router, { auth, noKey, on, declaresStatuses
 require('../lib/bank-rules-route')(router, { auth, noKey, on, declaresStatuses, checked, costBlindStops, ctx, withEntity, refusalOf, problem }); /* router.get('/bank/rules') is mounted here from its own file (this one may not grow) */
 // @does Rules (teach, off, on, forget) in -> we append them to this book's insert-only log, who and when set by the server -> the rules those payees now hold (editors).
 require('../lib/bank-rules-save-route')(router, { auth, noKey, editor, bankWriter, on, declaresStatuses, checked, ctx, byOf, actingOf, withEntity, refusalOf, problem }); /* router.post('/bank/rules') is mounted here from its own file */
+// @does Nothing in -> we gather what is late, short or to look at from each figure's own read -> five kinds, each saying whether it was looked at (owner or the shop's accountant).
+require('../lib/books-risk-route')(router, { auth, noKey, ownerOrAccountant, on, declaresStatuses, checked, ctx, withEntity, curOf, partyNames, refusalOf, problem, costBlindSay: REPORT_COST_BLIND_SAY }); /* router.get('/risk') is mounted here from its own file (this one may not grow); the register reads the card from this line */
 /** GET /bank/log?account&from&to[&marks_limit=0..5000&marks_before=<seq>] → (marks: the newest marks_limit, oldest first, marks_next = the cursor of the next older page or null) { currency, account: { account_id, code, name }, marks (oldest first), statements (newest first), posted: [{ ref, entry_no, posting_date, made_at, made_by }] (the bank lines already posted, both ref forms), exceptions: [{ code: POSTED_NOT_ACCEPTED, entry_no, amount_minor, currency, … }] } — any login with the Ledger on. One transaction. */
 // @does A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.
 router.get('/bank/log', auth, noKey, on, ...checked('GET /bank/log'), async (req, res) => {

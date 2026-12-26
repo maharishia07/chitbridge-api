@@ -21,7 +21,7 @@ function grab(name) {
 }
 const MAYA = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const aud = (v) => 'A$' + v.toFixed(2);
-const names = ['retPriorOf', 'retReducedBefore', 'retCustomerOwes', 'retOwedRefusal', 'retOwedFor', 'retPlan', 'retCustomerName', 'retPaidBy', 'retPaidWords'];
+const names = ['retPriorOf', 'retCardShort', 'retReducedBefore', 'retCustomerOwes', 'retOwedRefusal', 'retOwedFor', 'retPlan', 'retCustomerName', 'retPaidBy', 'retPaidWords'];
 const BODY = names.map(grab).join('\n') + '\nreturn { ' + names.join(', ') + ' };';
 const api = new Function('S', 'booksOn', 'booksMajor', 'CREDIT_SINCE', 'r2', 'rmoney', 'money', 'RET_PRIOR', 'tx', 'txf',
   'var RET_OWED = "owed";\n' + BODY)({ customers: [{ identity_id: MAYA, balance_minor: 2000 }] }, () => true, (m) => Number(m) / 100, {},

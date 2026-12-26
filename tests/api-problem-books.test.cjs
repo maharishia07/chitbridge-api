@@ -76,8 +76,8 @@ function rowsFor(sql, params) {
     if (given) return given;
   }
   if (world.db === 'fail') throw new Error(SECRET_SQL);
-  /* CTRY-94: the engines no longer read India for a party with no country, so the generic world's shop says it is in India (a shop that never said is a 422 on every tax read) */
-  if (/FROM identities WHERE identity_id = ANY/.test(sql)) return { rows: [{ identity_id: SHOP, gstn: null, display_name: null, policy_flags: {}, country: 'IN' }], rowCount: 1 };
+  if (/^SELECT to_regclass/.test(sql) && (params || [])[0] === 'privacy_request') return { rows: [{ ok: true }], rowCount: 1 }; /* b307 run here: the privacy register exists, empty */
+  if (/FROM identities WHERE identity_id = ANY/.test(sql)) return { rows: [{ identity_id: SHOP, gstn: null, display_name: null, policy_flags: {}, country: 'IN' }], rowCount: 1 }; /* CTRY-94: engines read no default country, so the generic shop says India */
   return { rows: [], rowCount: 0 };
 }
 const mock = (relative, exported) => {
@@ -446,7 +446,7 @@ function scenariosOf(routes) {
     if (BODY_METHODS.includes(method) && route.includes(' ' + MOUNT + '/')) generic.push({ id: 'stale-page', route, url: urlOf(routes[route], false), body: {}, setup: {}, headers: { 'x-books-for': '88888888-8888-4888-8888-888888888888', 'x-books-store': '99999999-9999-4999-8999-999999999999' }, expect: 409 }); /* the stale-page world: a firm write whose page says client A while X-Books-For names B is 409 STORE_MISMATCH on every books write door */
   });
   const extras = EXTRAS.map((one) => Object.assign({}, one, { url: one.url || urlOf(routes[one.route] || '', false), extra: true }));
-  return generic.concat(extras.filter((one) => routes[one.route]));
+  return generic.concat(extras.filter((one) => routes[one.route])).sort((a, b) => (a.route === 'GET /api/books/risk') - (b.route === 'GET /api/books/risk')); /* /risk, added after the golden replay was recorded, is played LAST: a call's number is written into the statements of the writes after it, so in its sorted place it would move their recordings */
 }
 
 /** a scenario that needs a row the stand-in db cannot make swaps one library function for its answer, then puts the real one back */

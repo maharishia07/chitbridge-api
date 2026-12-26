@@ -1,7 +1,7 @@
 /**
  * books-bank-rail.test.cjs — BR1 · GET /api/books/bank/rail: the rail leg of the bank reconciliation the DEVICE runs.
  *   1  my advice + bank-question copies, trimmed to what the engine reads (bills from line_items), the on-rail parties (who may be ASKED), may.ask
- *   2  who may: a viewer reads, its Ask is refused read_only in the rail engine's own sentence; a commenter comment_only; an editor may
+ *   2  who may: a plain staff seat is refused 403; the shop's auditor at view or comment level reads, its Ask refused in the rail's own sentence; an editor may
  *   3  a statement of more than 400 days is refused in words; the route makes ONE read of chits and ONE of parties (no per-row read)
  *   4  the engine (bank-recon v1.44.0) settles a statement line from the answer — the same objects the web passes it
  * Run: node tests/books-bank-rail.test.cjs
@@ -73,6 +73,12 @@ const call = (port, method, p) => new Promise((done) => {
   }
   WHO = Object.assign({}, WHO, { access_level: 'editor', hat: 'manager' });
   eq('2 · the owner own accountant (manager who can edit) reads, and may ask', (await q('/bank/rail?from=2026-10-01&to=2026-10-31')).body.may.ask, { ok: true });
+  /* the shop's own auditor passes the money gate at view or comment level: the page answers, the Ask is refused in the rail's sentence (it was an error: `R.say` with no `R`) */
+  for (const [level, word] of [['viewer', 'read_only'], ['commenter', 'comment_only']]) {
+    WHO = Object.assign({}, WHO, { access_level: level, hat: undefined, whole_entity: true, can_see_costs: true });
+    const a = await q('/bank/rail?from=2026-10-01&to=2026-10-31');
+    eq('2 · the shop auditor as ' + level + ' gets the page, and may not ask', [a.status, a.body.may && a.body.may.ask], [200, { ok: false, why: word, say: RAIL.say(word) }]);
+  }
   WHO = OWNER;
 
   const long = await q('/bank/rail?from=2025-01-01&to=2026-10-31');

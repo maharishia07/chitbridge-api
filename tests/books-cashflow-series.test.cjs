@@ -40,10 +40,10 @@ ok('runBalance: nothing below zero -> no shortfall, lowest = the opening figure 
 
 const money = (minor, currency) => currency + ' ' + minor;
 const left = Series.uncountedOf({ uncounted: { overdue_minor: 70000, overdue_parties: new Set(['a', 'b']), disputed_minor: 5 } }, { uncounted: { disputed_minor: 7 } }, 'INR', money);
-ok('uncountedOf: figures from both sides and the words name the money and the parties', left.overdue_in_minor === 70000 && left.overdue_parties === 2 && left.disputed_in_minor === 5 && left.disputed_out_minor === 7 && left.words === 'INR 70000 overdue from 2 parties is not counted until it is promised or paid.', JSON.stringify(left));
+ok('uncountedOf: figures from both sides and the words name the money and the parties', left.overdue_in_minor === 70000 && left.overdue_parties === 2 && left.disputed_in_minor === 5 && left.disputed_out_minor === 7 && left.words === 'INR 70000 late from 2 customers is not counted until it is promised or paid.', JSON.stringify(left));
 const one = Series.uncountedOf({ uncounted: { overdue_minor: 100, overdue_parties: new Set(['a']), disputed_minor: 0 } }, { uncounted: { disputed_minor: 0 } }, 'INR', money);
 const none = Series.uncountedOf({ uncounted: { overdue_minor: 0, overdue_parties: new Set(), disputed_minor: 0 } }, { uncounted: { disputed_minor: 0 } }, 'INR', money);
-ok('uncountedOf: one party is "party"; nothing overdue says nothing', /from 1 party is/.test(one.words) && none.words === '');
+ok('uncountedOf: one late customer is "customer"; nothing overdue says nothing', /from 1 customer is/.test(one.words) && none.words === '');
 
 let refused = false;
 try { Series.runBalance({}, { today: TODAY, tEnd: END, asOf: '2026-12-04', currency: 'INR' }, 0, () => ''); } catch (err) { refused = true; }
