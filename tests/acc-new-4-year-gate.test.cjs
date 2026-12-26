@@ -156,8 +156,8 @@ const call = (port, method, p, body) => new Promise((done) => {
   const A = 'aaaaaaaa-bbbb-4111-8111-111111111111';
   await nilClosed(A, 'Freshwater Grocer');
   eq('ACC-657 nothing opened: the year does not name the quarter, the returns list says closed', await seen(), [false, true]);
-  await q('POST', '/periods/' + FY + '/2/unlock', { reason: 'a late bill', amend_tax: true });
-  eq('ACC-657 opened again: the year close names the quarter, the returns list says open', await seen(), [true, false]);
+  const reopened = await q('POST', '/periods/' + FY + '/3/unlock', { reason: 'a late bill', amend_tax: true });
+  eq('ACC-657 opened again: the year close names the quarter, the returns list says open', [reopened.status].concat(await seen()), [200, true, false]);
   const H1 = 'aaaaaaaa-cccc-4111-8111-111111111111';
   await nilClosed(H1, 'Curl Curl Grocer');
   const closeWords = month3(H1).reason;
