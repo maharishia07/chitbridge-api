@@ -15621,7 +15621,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
    "line": 5228,
-   "hash": "25e06fed09f85649",
+   "hash": "cb5200b71d041610",
    "does": "A chit id and search words in -> we read your catalogue so an amend can pick an item and its price with currency -> the items and best match, or has_catalogue false.",
    "errors": {
     "count": 0,
@@ -15724,7 +15724,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-26 · S · api #2170 c28c60e85 (hash moved 25e06fed09f85649 -> cb5200b71d041610): read by hand because tools/api-resign-moves.cjs would not prove it. The only change in this handler is the local parameter of `const full` renamed it -> shelfItem, every use renamed, no key or value changed; validation chain and operation equal (the tool's earlier checks passed); 13 of 13 columns true on the register generated at this head. No input, answer, status or code change on this route. PRIOR: cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
