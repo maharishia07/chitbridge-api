@@ -5282,6 +5282,7 @@
              "screen": {},
              "form": {},
              "label": {},
+             "period": {},
              "days_late": {},
              "late": {}
             },
@@ -5307,6 +5308,7 @@
              "screen": {},
              "form": {},
              "label": {},
+             "period": {},
              "days_late": {},
              "late": {}
             },
@@ -5314,6 +5316,7 @@
            }
           },
           "amount_minor": {},
+          "late_count": {},
           "not_counted": {
            "type": "array",
            "items": {
@@ -5377,7 +5380,10 @@
           "needs": {},
           "aged_totals": {},
           "side_groups": {},
-          "side_net": {}
+          "side_net": {},
+          "band_totals": {},
+          "pay_list": {},
+          "cost_hidden": {}
         },
         "additionalProperties": false
       },
@@ -5955,6 +5961,12 @@
                 "type": "number"
               }
             }
+          },
+          "side_groups": {
+            "type": "object"
+          },
+          "may_read_risk": {
+            "type": "boolean"
           },
           "cost_hidden": {
             "type": "boolean"
@@ -6939,6 +6951,18 @@
             },
             "words": {
               "type": "string"
+            },
+            "group": {
+              "type": "string"
+            },
+            "by": {
+              "type": "string"
+            },
+            "days": {
+              "type": "number"
+            },
+            "more_customers": {
+              "type": "number"
             },
             "action": {
               "type": "object"
@@ -16284,7 +16308,9 @@
               "null"
             ]
           },
-          "suggest": {}
+          "suggest": {},
+          "promise": {},
+          "promise_note": {}
         },
         "additionalProperties": false
       },
@@ -26104,6 +26130,27 @@
           },
           "summary": {
             "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "detail"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "field": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "replayed": {
             "type": "boolean"

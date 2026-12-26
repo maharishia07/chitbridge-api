@@ -170,6 +170,38 @@ const moved = async (chit) => (await one(chit)).tasks[0].lines[0].moved;
     refusedAs(await j('/api/chits/' + chit + '/reprice', { method: 'POST', token: seller.token, body: { preview: false } }), 'cancelled');
     expect((await values(chit)).every((v) => v === 800), 'money moved');
   });
+  await kase('T11', 'a supplier’s bill with my bill’s number stands in my shop and mine has not arrived: the delivery waits; then it is written', async () => {
+    const chit = await ordered([[RICE, 8]]), no = nextNo();
+    const supplier = await freshShop(RUN + 'v', 'Own supplier', { tax: { registered: false } });
+    ok(await j('/api/chits/send', { method: 'POST', token: supplier.token, body: invoice(no, [[RICE, 1]], { to: { bridge: seller.bridge, name: seller.name } }) }), 'the supplier’s bill');
+    await pause(500);
+    const early = await post(chit, { billed: no });
+    expect(early.status === 409 && early.b.code === 'BILL_NOT_RECORDED', 'the supplier’s bill was taken for mine: ' + said(early));
+    await billFor(chit, [[RICE, 2]], no);
+    const r = await post(chit, { billed: no });
+    expect(r.status === 200 && r.b.delivered.length === 1 && (await moved(chit)) === 2, said(r));
+  });
+  await kase('T12', 'the list says all that are owed, not the number after the cut', async () => {
+    const owed = (await tasks('kind=to_bill&limit=100')).total;
+    const cut = await tasks('kind=to_bill&limit=1');
+    expect(owed > 1 && cut.count === 1 && cut.total === owed, JSON.stringify({ owed, count: cut.count, total: cut.total }));
+  });
+  await kase('T13', 'an older counter’s rows for a bill already counted as billed: nothing more, and it is said', async () => {
+    const chit = await ordered([[RICE, 10]]), no = nextNo();
+    await billFor(chit, [[RICE, 4]], no);
+    ok(await post(chit, { billed: no }), 'billed');
+    const r = await deliver(chit, 4, 0, no + '/order:1');
+    expect(r.status === 200 && r.b.delivered.length === 0 && r.b.replayed === true && (await moved(chit)) === 4, said(r) + ' ' + JSON.stringify(r.b));
+  });
+  await kase('T14', 'only some of an older counter’s rows already stand as billed: the others are written, and the rest is said', async () => {
+    const chit = await ordered([[RICE, 10]]), no = nextNo(), other = nextNo();
+    await billFor(chit, [[RICE, 4]], no);
+    ok(await post(chit, { billed: no }), 'billed');
+    const lineId = (await lineIds(chit))[0];
+    const row = (qty, bill) => ({ line_id: lineId, quantity: qty, client_ref: bill + '/order:1', reference: bill + '/order:1' });
+    const r = await post(chit, { rows: [row(4, no), row(2, other)] });
+    expect(r.status === 200 && r.b.delivered.length === 1 && warned(r) === 'DELIVERY_ALREADY_BILLED' && (await moved(chit)) === 6, said(r) + ' ' + JSON.stringify(r.b.delivered));
+  });
   await pg.end();
   finish('ORD-107 3a');
 })().catch((e) => { console.error(e); process.exit(1); });
