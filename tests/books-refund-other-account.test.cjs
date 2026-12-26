@@ -80,7 +80,12 @@ async function australia() {
   const send = (ref, extra) => q('POST', '/events', body(ref, extra));
   const entry = (ref) => linesOf(refOfKind('bank_sales_return', ref));
   const oneA = async () => {
-    const reply = await q('GET', '/returns');
+    const first = await q('GET', '/returns');
+    /* the quarter that holds the refunds' day: the default may be the one before */
+    const wanted = ((first.body && first.body.periods) || []).map((p) => (typeof p === 'string' ? { period: p } : p)).find((p) => p.from <= DAY && p.to >= DAY);
+    const id = wanted && (wanted.period || wanted.id || wanted.key);
+    const reply = id ? await q('GET', '/returns?period=' + encodeURIComponent(id)) : first;
+    console.log('   j return read: period ' + JSON.stringify(reply.body && reply.body.period) + ' · periods offered ' + JSON.stringify(first.body && first.body.periods).slice(0, 300));
     const box = ((reply.body && reply.body.boxes) || []).find((b) => b.code === '1A');
     return box ? box.amount_minor : 'no 1A box: ' + reply.status + ' ' + JSON.stringify(reply.body).slice(0, 600);
   };
