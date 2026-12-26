@@ -114,13 +114,14 @@ async function outcome(chit, qty, madeAt, now, no) {
     expect(wrong.is === 'marked', 'the buyer got a copy');
     const note = invoice('CN/' + RUN, [[RICE, 8]], { to: {}, billedAt: ago(0) });
     note.purpose = 'credit_note';
+    note.recipients = [{ self: true, name: 'self' }]; /* the buyer holds no bill to credit */
     note.business_json = { doc: 'credit_note', bill_no: 'CN/' + RUN, billed_at: ago(0), till: { id: 'C1' }, against: { bill_no: wrong.bill.number, chit_id: wrong.chit_id } };
     ok(await j('/api/chits/send', { method: 'POST', token: seller.token, body: note }), 'the return');
     expect((await outcome(chit, 4, ago(0), ago(0))).is === 'copy', 'the right bill was marked');
   });
   await kase('C7', 'an order I turned down at the status door is judged the same way', async () => {
     const chit = await ordered();
-    ok(await j('/api/chits/' + chit + '/status', { method: 'PUT', token: seller.token, body: { status: 'rejected', reason: 'out of stock' } }), 'turned down');
+    ok(await j('/api/chits/' + chit + '/status', { method: 'PUT', token: seller.token, body: { status: 'rejected' } }), 'turned down');
     await aged(chit);
     expect((await outcome(chit, 8, ago(0), ago(0))).is === 'marked', 'the buyer got a copy');
   });
