@@ -42800,7 +42800,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
    "line": 3963,
-   "hash": "a4707506666a6dd5",
+   "hash": "2cf02b72cf437911",
    "does": "Optional kind (despatch or receive), limit, or one order id in -> we list the open orders still to send or receive, hiding cost from those who may not see it -> the counter's tasks.",
    "errors": {
     "count": 0,
@@ -42897,7 +42897,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-26 · M · api #2175 fbfd075d1 re-sign: optional ?id= answers one sale order with state, bills and billed quantities (not_found is a 200, a non-UUID id too); the list without id keeps its conditions and keys; new keys declared, kept for a seat without cost rights, and in FIELDS and API-CHANGELOG; to_bill and closed declared, not sent yet (ORD-107). 13 columns true in the register at 92f839098. Read only: no test run, real-database cases not run, CI not seen.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-26 · M · api #2192 dbfda06ed (hash moved a4707506666a6dd5 -> 2cf02b72cf437911): own handler: ?kind=to_bill now goes to lib/order-billing answerFor beside ?id=; operation: the summary says what kind=to_bill lists. Read: cancelled sale orders with something to bill, last 120 days, total counted before the cut at limit (40, at most 100), count the number returned; closed on a task and to_bill on a line declared and kept for a seat without cost rights; FIELDS and API-CHANGELOG rows present. The open list and ?id= keep their keys and statuses. Read only: no test run here, CI seen only as the coordinator reported it.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -62400,7 +62400,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
    "line": 4800,
-   "hash": "ae811bbb94fd800e",
+   "hash": "f6f5af34662d421b",
    "does": "A chit id and delivered quantities per line in -> we record the delivery on every party's copy, a negative quantity correcting an earlier one -> the delivery record.",
    "errors": {
     "count": 0,
@@ -62506,7 +62506,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-26 · M · api #2175 fbfd075d1 re-sign: new body { billed } works out what is billed and not yet delivered; 400 beside rows or empty; 409 BILL_NOT_RECORDED (waiting) until the bill arrives; { ok, delivered: [] } when nothing is owed; the rows form keeps its checks and answer. 13 columns true in the register at 92f839098. Read only: no test run, real-database cases not run, CI not seen.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-26 · M · api #2192 dbfda06ed (hash moved ae811bbb94fd800e -> f6f5af34662d421b): own handler: the rows come from lib/order-billing rowsToRecord and the empty answer may carry warnings and replayed; operation: warnings added to the closed answer shape. Read: three codes DELIVERY_BILL_WITHDRAWN, DELIVERY_BILL_OTHER_ORDER and DELIVERY_ORDER_CANCELLED registered at 200 with a plain sentence, the bill looked up only among my own; billed beside rows, line_id or quantity is 400; BILL_NOT_RECORDED still waits for a bill not arrived; FIELDS and API-CHANGELOG rows present. The rows form keeps its checks and answer. Read only: no test run here, CI seen only as the coordinator reported it.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -63507,7 +63507,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
    "line": 4664,
-   "hash": "4a379baf5d566d9d",
+   "hash": "8652c77336e4e918",
    "does": "A chit id and an entry in -> we record a risk, issue or other register entry on your chit or one of its lines -> the new entry.",
    "errors": {
     "count": 0,
@@ -63608,7 +63608,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-20 batch 1123 PR#1389 head 13809b8f8 (Athi approved the review 20 Nov) stage2: diff origin/main...13809b8f8 read per route; 13 machine columns true; hash moved only because x-chits-refusals gained ASSIGN_PICKUP_OFF and ASSIGN_HELD_BY_OTHER (403, both registered in docs/error-codes.json with shopkeeper sentences); handler, input and answer unchanged",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-26 · S · api #2192 dbfda06ed (hash moved 4a379baf5d566d9d -> 8652c77336e4e918): moved by its own handler only: the 404 error variable e is now named missing, a local rename with the same behaviour. The routes file diff against origin/develop was read; the validation chain, the contract row and the area refusal list are not changed (the one row edited in lib/chits-contract.js is deliver-lines). Input, statuses, refusals and answer stay. Read only: no test run here, CI seen only as the coordinator reported it.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -95063,7 +95063,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
    "line": 6414,
-   "hash": "ef34edb286eb53e7",
+   "hash": "e06419e88d9ed416",
    "does": "A dispute id and resolution note in -> we let the shop that raised it resolve it, for one party or all, and post the note in its name -> the resolved dispute.",
    "errors": {
     "count": 2,
@@ -95171,7 +95171,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-26 · S · api #2192 dbfda06ed (hash moved ef34edb286eb53e7 -> e06419e88d9ed416): moved by its own handler only: the entity name read _e is now named asEntity, a local rename with the same behaviour. The routes file diff against origin/develop was read; the validation chain, the contract row and the area refusal list are not changed (the one row edited in lib/chits-contract.js is deliver-lines). Input, statuses, refusals and answer stay. Read only: no test run here, CI seen only as the coordinator reported it.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -95842,7 +95842,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
    "line": 4788,
-   "hash": "d08645d5cd4ce1f1",
+   "hash": "d69dd72c18753c7c",
    "does": "A chit id and a use choice in -> we record what a received bill's goods are for on your copy, refused once accepted -> the saved use and what each line will post as.",
    "errors": {
     "count": 0,
@@ -95941,7 +95941,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-20 batch 1123 PR#1389 head 13809b8f8 (Athi approved the review 20 Nov) stage2: diff origin/main...13809b8f8 read per route; 13 machine columns true; hash moved only because x-chits-refusals gained ASSIGN_PICKUP_OFF and ASSIGN_HELD_BY_OTHER (403, both registered in docs/error-codes.json with shopkeeper sentences); handler, input and answer unchanged",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-26 · S · api #2192 dbfda06ed (hash moved d08645d5cd4ce1f1 -> d69dd72c18753c7c): moved by its own handler only: the result r is now named saved, a local rename with the same behaviour. The routes file diff against origin/develop was read; the validation chain, the contract row and the area refusal list are not changed (the one row edited in lib/chits-contract.js is deliver-lines). Input, statuses, refusals and answer stay. Read only: no test run here, CI seen only as the coordinator reported it.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
