@@ -12,7 +12,11 @@ const assert = require('assert'), path = require('path');
 const stub = (name, exports) => { const file = require.resolve(path.join(__dirname, '..', name)); require.cache[file] = { id: file, filename: file, loaded: true, exports }; };
 
 let country = 'AU', lastDay = null, held = { status: 'gathered', evidence_ref: null };
-const answer = async (sql) => {
+const OWN = '22222222-2222-4222-8222-222222222222', FOREIGN = '33333333-3333-4333-8333-333333333333';
+let chitReadDown = false;
+const answer = async (sql, params) => {
+  if (/FROM chit_status/.test(sql)) { if (chitReadDown) throw new Error('the read is down'); return { rows: params[0] === OWN ? [{ one: 1 }] : [] }; }
+  if (/INSERT INTO entity_compliance/.test(sql)) { held = { status: params[3], evidence_ref: params[4] }; lastDay = params[5]; }
   if (/FROM standard_document/.test(sql)) return { rows: [{ standard_key: 'S1', doc_key: 'D1', title: 'A licence', scope: 'entity', frequency: 'yearly', display_order: 1 }] };
   if (/FROM entity_compliance/.test(sql)) return { rows: [{ standard_key: 'S1', doc_key: 'D1', status: held.status, evidence_ref: held.evidence_ref, valid_until: lastDay, verification: {} }] };
   if (/applicability/.test(sql)) return { rows: [{ standard_key: 'S1', applicability: {} }] };
@@ -86,7 +90,34 @@ async function both() {
   } finally {
     Readiness.resolveReadiness = read;
   }
+  /* CMP-64 at the save: [the reference given] → the recorded status, the list's state and proof, and whether the met count rose */
+  lastDay = null;
+  for (const [name, ref, want] of [['another shop\'s chit', FOREIGN, ['pending', 'not_looked', null, 0]], ['the shop\'s own chit', OWN, ['gathered', 'in_order', 'Document attached', 1]], ['a typed number', 'AB-12', ['gathered', 'in_order', 'AB-12', 1]]]) {
+    held = { status: 'pending', evidence_ref: null };
+    try {
+      const before = (await Readiness.resolveReadiness('e1')).summary.met;
+      await Readiness.gatherDocument('e1', { standard_key: 'S1', doc_key: 'D1', evidence_ref: ref });
+      const read = await Readiness.resolveReadiness('e1');
+      const list = await register(async (need) => ({ returns: { overdue: [], next: null, closed: [] }, dues: { noTaxInvoice: 0, rows: [] }, privacy: { requests: [] }, papers: read, evidence: { no_file: 0, no_source: 0 } })[need], { asOf: clock.today({ country }), day: (moment) => String(moment).slice(0, 10), report: () => {} });
+      const row = list.register.find((one) => one.what === 'A licence');
+      assert.deepStrictEqual([held.status, row.state, row.proof ? row.proof.what : null, read.summary.met - before], want);
+      console.log('ok  saved with ' + name + ': ' + want[1]);
+    } catch (e) {
+      failed++;
+      console.log('FAIL saved with ' + name + ': ' + e.message);
+    }
+  }
+  held = { status: 'gathered', evidence_ref: 'AB-12' };
+  chitReadDown = true;
+  try {
+    await assert.rejects(Readiness.gatherDocument('e1', { standard_key: 'S1', doc_key: 'D1', evidence_ref: OWN }), (e) => e.status === 503 && e.code === 'PAPER_NOT_READ');
+    assert.deepStrictEqual(held, { status: 'gathered', evidence_ref: 'AB-12' });
+    console.log('ok  a failed ownership read: refused, the old record stands');
+  } catch (e) {
+    failed++;
+    console.log('FAIL a failed ownership read: ' + e.message);
+  }
   clock.reset();
-  console.log((11 - failed) + ' passed, ' + failed + ' failed');
+  console.log((15 - failed) + ' passed, ' + failed + ' failed');
   process.exitCode = failed ? 1 : 0;
 })().catch((e) => { console.error(e); process.exitCode = 1; });

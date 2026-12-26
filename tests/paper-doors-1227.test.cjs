@@ -104,11 +104,27 @@ async function it(name, work) { reset(); await work(); ran++; console.log('ok  '
     await assert.rejects(gatherDocument('a', { standard_key: 'std' }), (e) => e.status === 400);
     assert.strictEqual(asked.length, 0);
   });
-  await it('a chit that cannot be proved to be the shop\'s is not kept (database down: fail closed), and a claimed check from the shop itself is dropped', async () => {
+  await it('a chit that cannot be proved to be the shop\'s: a read that is down refuses and writes nothing; a foreign one is saved with no standing and no claimed check', async () => {
+    const give = () => gatherDocument('a', { standard_key: 'std', doc_key: 'doc', evidence_ref: UUID, verification: { method: 'registry' } });
     answer = (sql) => (/chit_status/.test(sql) ? down() : { rows: [] });
-    await gatherDocument('a', { standard_key: 'std', doc_key: 'doc', evidence_ref: UUID, verification: { method: 'registry' } });
+    await assert.rejects(give(), refusedAs(503, 'PAPER_NOT_READ'));
+    assert.strictEqual(saves(), 0);
+    answer = () => ({ rows: [] });
+    assert.deepStrictEqual(await give(), { dropped: true });
     const written = asked[asked.length - 1].params;
-    assert.deepStrictEqual([written[4], written[6]], [null, '{}']);
+    assert.deepStrictEqual([written[3], written[4], written[6]], ['pending', null, '{}']);
+    assert.deepStrictEqual(await gatherDocument('a', { standard_key: 'std', doc_key: 'doc', evidence_ref: 'AB-12' }), { dropped: false });
+    assert.deepStrictEqual([asked[asked.length - 1].params[3], asked[asked.length - 1].params[4]], ['gathered', 'AB-12']);
+  });
+  await it('a put-back whose document the shop no longer holds is back with no standing, and the answer says so', async () => {
+    held = true;
+    answer = (sql) => (/^SELECT evidence_ref/.test(sql) ? { rows: [{ evidence_ref: UUID, status: 'gathered', verification: {}, replaced_at: new Date(T1) }] } : { rows: [] });
+    const saved = await history.putBack('a', 'std', 'doc', T1);
+    const written = asked.filter((one) => /INSERT INTO entity_compliance/.test(one.sql))[0].params;
+    assert.deepStrictEqual([written[3], written[4]], ['pending', null]);
+    assert.ok(/does not count as met/.test(require('../lib/clearance-gather').putBackWords(saved)));
+    assert.ok(/does not hold it/.test(require('../lib/clearance-gather').savedWords(saved, UUID)));
+    held = false;
   });
   await it('To do: an expired paper gets a row for the owner; another seat gets none; a read that is down adds none', async () => {
     const rows = [];
