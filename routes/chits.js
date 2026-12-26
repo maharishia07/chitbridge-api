@@ -816,8 +816,7 @@ async function summaryReclose(sendState, req, res) {
 async function answerReplay(req, res, seen, client_ref, sender_id) {
   const refusal = await replayRefusal(req, sender_id, seen, client_ref);
   if (refusal) return problem(req, res, { status: 409, ...said(refusal, 'CHIT_CONFLICT') });
-  const kept = await require('../lib/order-bill-gate').keptMark(sender_id, seen.chit_id).catch(cbLog.orElse('chits: the kept mark of a replayed bill was not read', {})); /* ORD-107: a repeat gives the same mark */
-  return res.status(200).json(Object.assign({ ok: true, chit_id: seen.chit_id, duplicate: true, client_ref }, kept));
+  return res.status(200).json(Object.assign({ ok: true, chit_id: seen.chit_id, duplicate: true, client_ref }, await require('../lib/order-bill-gate').keptMark(sender_id, seen.chit_id))); /* ORD-107: a repeat gives the same mark */
 }
 /** the refusal body (409) a replay earns — two counters on one number first, then another sale under the same number — or null for a true replay */
 async function replayRefusal(req, sender_id, seen, client_ref) {
@@ -6457,8 +6456,8 @@ router.put(
       /* ⭐ N02 / I2 — the body's target_entity_id becomes the notice list below, so it must be a PARTY on this dispute's roster.
          The definer only checks chit membership; an unchecked id would hand an outsider "Dispute resolved — <category>: <note>". */
       if (targetParty) {
-        const ros = await withEntity(entity_id, (db) => db.query(`SELECT entity_id, role, status FROM chit_dispute_roster($1)`, [dispute_id]));
-        if (!ros.rows.some((item) => item.role === 'party' && String(item.entity_id) === String(targetParty))) {
+        const roster = await withEntity(entity_id, (db) => db.query(`SELECT entity_id, role, status FROM chit_dispute_roster($1)`, [dispute_id]));
+        if (!roster.rows.some((item) => item.role === 'party' && String(item.entity_id) === String(targetParty))) {
           return problem(req, res, { status: 400, ...said({ error: 'Invalid target', code: 'DISPUTE_TARGET_NOT_PARTY', message: 'That business is not a party to this dispute' }, 'CHIT_BAD_REQUEST') });
         }
       }
