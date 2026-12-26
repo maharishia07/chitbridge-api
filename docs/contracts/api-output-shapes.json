@@ -5376,7 +5376,8 @@
           "follow_up_total": {},
           "needs": {},
           "aged_totals": {},
-          "side_groups": {}
+          "side_groups": {},
+          "side_net": {}
         },
         "additionalProperties": false
       },
@@ -23071,6 +23072,14 @@
           "limit"
         ],
         "properties": {
+          "state": {
+            "type": "string"
+          },
+          "bills": {
+            "type": "array",
+            "items": {}
+          },
+          "closed": {},
           "kind": {
             "type": "string"
           },
