@@ -1187,7 +1187,7 @@
     'Sold today': 'आज की बिक्री',
     'Sold': 'बिक्री',
     'tax in': 'कर सहित',
-    'Sales by month, tax in': 'महीने के अनुसार बिक्री, कर सहित',
+    'Sales by month, including tax': 'महीने के अनुसार बिक्री, कर सहित',
     'Sales by period': 'अवधि के अनुसार बिक्री',
     'Sales by weekday this week': 'इस सप्ताह वार के अनुसार बिक्री',
     'Sales this year and last year': 'इस साल और पिछले साल की बिक्री',

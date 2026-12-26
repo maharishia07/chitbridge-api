@@ -1294,7 +1294,7 @@
     'Sold today': 'مبيعات اليوم',
     'Sold': 'مباع',
     'tax in': 'شامل الضريبة',
-    'Sales by month, tax in': 'المبيعات حسب الشهر شاملة الضريبة',
+    'Sales by month, including tax': 'المبيعات حسب الشهر شاملة الضريبة',
     'Sales by period': 'المبيعات حسب الفترة',
     'Sales by weekday this week': 'مبيعات هذا الأسبوع حسب اليوم',
     'Sales this year and last year': 'مبيعات هذه السنة والسنة الماضية',
