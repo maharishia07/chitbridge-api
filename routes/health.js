@@ -48,7 +48,7 @@ router.get('/', ...HEALTH.checked('GET /'), async (req, res, next) => {
       audit_lost: require('../lib/access-events').lostCount(),
       /* ACC-206 B: support tickets this process raised for a money mismatch since boot (lib/money-check) — cb-health reads it daily; anything above 0 is our defect to find */
       money_mismatch: require('../lib/money-check').count(), ...require('../lib/send-money').absentCounts() /* CTR-246: send_bridge_absent · send_heads_absent — bills passed from an old till build; 0 for 14 days → the check tightens */, ...require('../lib/books-reconcile').health() /* ACC-266: books_unposted · books_unposted_oldest_s · books_reconcile_age_s · swallow counters */,
-      /* RAIL-243: days left on this network member's certificate (null: not a member). Under 8 of 30 means renewal is failing. */
+      /* RAIL-243: true when this network member's certificate has a quarter of its life or less left, or none counts (renewal is failing); false otherwise; null: not a member. */
       membership_renew_soon: await require('../lib/netrenew').ownRenewSoon(db),
       /* S34: keys the output allow-list would drop (OUTPUT_ALLOWLIST=report, the default) or dropped (enforce) since boot — Athi switches production to enforce after 7 days at 0 */
       output_dropped: require('../lib/output-allowlist').droppedCount(),
