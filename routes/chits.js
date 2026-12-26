@@ -3426,9 +3426,9 @@ router.get('/sent', auth, queryDay('date_from', 'date_to'), filtersReadable, ...
   try {
     const entity_id = entityId(req);
     /* PERF1: as the Inbox — a server-side maximum, keyset after page 1, the count on page 1 only */
-    const pg = listPage(req),
-      page = pg.page,
-      limit = pg.limit;
+    const paging = listPage(req),
+      page = paging.page,
+      limit = paging.limit;
     const q_search = (req.query.q || '').trim(), blind = await cost.isCostBlind(req, entity_id), ignored = costView.moneyParams(req, blind); /* RAIL-146: ONE cost read per request; a blind reader's amount filter and sort are taken off and named back */
 
     // search across the header data (subject, recipients, purpose). pg_trgm GIN index recommended at scale.
@@ -3478,7 +3478,7 @@ router.get('/sent', auth, queryDay('date_from', 'date_to'), filtersReadable, ...
 
     const next = afterOf(result.rows, limit, req);
     const total = countResult ? parseInt(countResult.rows[0].count) : null;
-    const pageCap = PAGE_LIMIT.capOf(pg, result.rows.length, total);
+    const pageCap = PAGE_LIMIT.capOf(paging, result.rows.length, total);
     /* S34: a chit is sentRow (the statement above, in its order); capped and cap_note only when the pager cut the page */
     res.json({ chits: costView.listRows(result.rows.map(withBillTotal), sentRow, { blind, shopId: entity_id, roles }), total, page, limit, next, capped: pageCap.capped, cap_note: pageCap.cap_note, cost_params_ignored: costView.ignoredField(ignored) });
   } catch (err) {
@@ -3494,8 +3494,8 @@ router.get('/folder', auth, queryDay('date_from', 'date_to'), filtersReadable, .
   try {
     const entity_id = entityId(req);
     /* always a page (the mailbox folders were never answered whole); LIM2: the one pager — before it ?limit=1000000 was obeyed here */
-    const pg = listPage(req),
-      { page, limit, offset } = pg;
+    const paging = listPage(req),
+      { page, limit, offset } = paging;
     const view = req.query.view || 'drafts';
     const q_search = (req.query.q || '').trim(), blind = await cost.isCostBlind(req, entity_id), ignored = costView.moneyParams(req, blind); /* RAIL-146: ONE cost read per request; a blind reader's amount filter and sort are taken off and named back */
 
@@ -3559,7 +3559,7 @@ router.get('/folder', auth, queryDay('date_from', 'date_to'), filtersReadable, .
     /* ⚠️ `view` was echoed back and dropped by the envelope; the pager reads total/page/limit. It was the
        caller's own query param travelling in a circle. */
     const total = parseInt(countResult.rows[0].count);
-    const pageCap = PAGE_LIMIT.capOf(pg, result.rows.length, total);
+    const pageCap = PAGE_LIMIT.capOf(paging, result.rows.length, total);
     /* S34: a chit is folderRow (the DISTINCT ON statement above, in its order); capped and cap_note only when the pager cut the page */
     res.json({ chits: costView.listRows(result.rows.map(withBillTotal), folderRow, { blind, shopId: entity_id, roles }), total, page, limit, capped: pageCap.capped, cap_note: pageCap.cap_note, cost_params_ignored: costView.ignoredField(ignored) });
   } catch (err) {
@@ -3693,9 +3693,9 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
     // Actors query their parent entity's inbox (chit_status is entity-keyed)
     const entity_id = entityId(req);
     /* PERF1: a server-side maximum (lib/page-limit — `?limit=1000000` was obeyed) · keyset after page 1 (`after`, below) · the COUNT on page 1 only */
-    const pg = listPage(req),
-      page = pg.page,
-      limit = pg.limit;
+    const paging = listPage(req),
+      page = paging.page,
+      limit = paging.limit;
     const status_filter = req.query.status || null;
     const q_search = (req.query.q || '').trim(), blind = await cost.isCostBlind(req, entity_id), ignored = costView.moneyParams(req, blind); /* RAIL-146: ONE cost read per request; a blind reader's amount filter and sort are taken off and named back */
 
@@ -3830,7 +3830,7 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
 
     const inboxNext = afterOf(result.rows, limit, req);
     const total = countResult ? parseInt(countResult.rows[0].count) : null; /* PERF1: counted on page 1; later pages say null and the pager keeps page 1's */
-    const pageCap = PAGE_LIMIT.capOf(pg, result.rows.length, total); /* W2-RAIL R2: a cut page says so — `capped` + `cap_note` (absent otherwise) */
+    const pageCap = PAGE_LIMIT.capOf(paging, result.rows.length, total); /* W2-RAIL R2: a cut page says so — `capped` + `cap_note` (absent otherwise) */
     /* S34: a chit is inboxRow (the statement above, in its order). Top-level total/page/limit mirror /sent so the web pager treats both lists the same; next is the ?after= of the next page (newest-first only; null on
        the last). ⚠️ the `pagination` object said the same three numbers a second time: two spellings of one fact is how they start disagreeing. */
     res.json({ chits: costView.listRows(result.rows.map(withBillTotal), inboxRow, { blind, shopId: entity_id, roles }), total, page, limit, next: inboxNext, capped: pageCap.capped, cap_note: pageCap.cap_note, cost_params_ignored: costView.ignoredField(ignored) });
