@@ -36,7 +36,7 @@ function create() {
       }).filter((l) => l.posting_date >= from && l.posting_date <= to).sort((x, y) => x.posting_date.localeCompare(y.posting_date) || x.entry_no.localeCompare(y.entry_no) || x.line_no - y.line_no);
   }
   const S = {
-    TODO_SQL: "'record'", REVERSALS_SQL: 'NULL', NAME_SQL: 'NULL', waitOfChitSql: () => 'NULL',   /* STD1: the SQL fragments (no database here) */
+    TODO_SQL: "'record'", reversalOfSql: () => '', NAME_SQL: 'NULL', waitOfChitSql: () => 'NULL',   /* STD1: the SQL fragments (no database here) */
     ZERO, BILL_EVENTS: ['sale_bill', 'credit_given'], T, PAGE_MAX: 500, PAGE_DEFAULT: 100,
     async setting(db, e) { const s = T.setting.get(String(e)); return s ? clone(s) : null; },
     async saveSetting(db, e, s) { const cur = T.setting.get(String(e)) || {}; T.setting.set(String(e), Object.assign({}, cur, { entity_id: e, enabled: !!s.enabled, walkin_grain: s.walkin_grain || 'day',
