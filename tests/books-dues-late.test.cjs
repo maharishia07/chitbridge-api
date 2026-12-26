@@ -14,7 +14,7 @@ let passed = 0, failed = 0;
 function ok(name, run) {
   try { run(); passed++; console.log('  ok   ' + name); } catch (err) { failed++; console.log('  FAIL ' + name + ' - ' + err.message); }
 }
-const row = (id, minor, worst, side = 'customer') => ({ party_id: id, side, needs: { overdue_minor: minor }, follow_up: { worst } });
+const row = (id, minor, worst, side = 'customer') => ({ party_id: id, side, needs: { overdue_minor: minor }, follow_up: { worst, [worst]: minor } }); /* the bucket holds the money: a list of an age reads it */
 const both = { party_id: 'B', side: 'both', sides: { customer: { needs: { overdue_minor: 500 } }, supplier: { needs: { overdue_minor: 900 } } } };
 
 ok('rule: a both-sides party answers with that list\'s own half, never the two added', () => {

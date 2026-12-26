@@ -121,7 +121,8 @@ const boom = async () => { throw new Error('read failed'); };
     const rows = [Object.assign(late('X', 6000, 'd31_60'), { follow_up: { worst: 'd31_60', d0_30: 1000, d31_60: 5000 } })];
     assert.deepStrictEqual(Dues.listOf(rows, { late: 'up_to_30' }).map((one) => one.party_id), ['X']); /* listed behind 0 to 30 days for his 10.00, though counted under 31 to 60 */
     const got = await credit(rows);
-    assert.deepStrictEqual(got.groups.map((one) => [one.rule, one.count, one.amount_minor]), [['31_60', 1, 5000], ['up_to_30', 0, 1000]]);
+    assert.deepStrictEqual(got.groups.map((one) => [one.rule, one.count, one.amount_minor]), [['31_60', 1, 5000], ['up_to_30', 1, 1000]]); /* each box counts who has a bill of that age */
+    assert.strictEqual(got.several_ages, 1);
     const boxes = Dues.agedTotals(rows, ['debtors'], 'AUD').customer; /* what the Dues page and How we are doing draw */
     assert.deepStrictEqual([boxes.d31_60, boxes.d0_30], [5000, 1000]);
     assert.strictEqual(got.amount_minor, 6000);
