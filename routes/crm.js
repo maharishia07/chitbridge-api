@@ -491,13 +491,13 @@ router.post('/leads', auth, noKey, ...checked('POST /leads'), async (req, res) =
     if (M.LEAD_GROUPS.indexOf(stage) < 0) throw bad('That is not one of the stages.', 400, 'BAD_GROUP');
     await M.need();
     const out = await withEntity(owner, async (h) => {
-      const a = await L.addCustomer(h, owner, { name, phone, via: 'lead' }); /* ⭐ CRM-MINT1: the one add-customer */
-      if (a.refused) throw bad((a.refused.error && a.refused.error.message) || 'Could not add them.', a.refused.status || 400, 'MINT_REFUSED');
-      if (a.exists) throw bad(L.existsWords(a, 'That name is already on your list.'), 409, 'EXISTS');
-      const local = a.local,
-        party_no = a.party_no;
-      const m = await M.add(h, owner, { kind: 'lead_stage', item_id: local.identity_id, group: stage, by: byOf(req) });
-      return { local, party_no, since: crm.iso(m.at), restored: !!a.restored };
+      const added = await L.addCustomer(h, owner, { name, phone, via: 'lead' }); /* ⭐ CRM-MINT1: the one add-customer */
+      if (added.refused) throw bad((added.refused.error && added.refused.error.message) || 'Could not add them.', added.refused.status || 400, 'MINT_REFUSED');
+      if (added.exists) throw bad(L.existsWords(added, 'That name is already on your list.'), 409, 'EXISTS');
+      const local = added.local,
+        party_no = added.party_no;
+      const membership = await M.add(h, owner, { kind: 'lead_stage', item_id: local.identity_id, group: stage, by: byOf(req) });
+      return { local, party_no, since: crm.iso(membership.at), restored: !!added.restored };
     });
     /* S34: the new lead's keys named here, in the order they always went */
     res.status(201).json({
