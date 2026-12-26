@@ -640,6 +640,18 @@ router.post('/compliance', auth, writeGate, ...checked('POST /compliance'), asyn
   }
 });
 
+// POST /api/governance/compliance/restore — PUT THE EARLIER ONE BACK (CMP-62): the record a paper had before its last change is current again.
+// @does A standard and document in -> we make the paper's earlier record current again, keeping the one it replaces -> a confirmation (owner or editor).
+router.post('/compliance/restore', auth, writeGate, ...checked('POST /compliance/restore'), async (req, res) => {
+  try {
+    const body = req.body || {};
+    await require('../lib/paper-history').putBack(auth.entityOf(req), body.standard_key, body.doc_key);
+    res.json({ message: 'The earlier record is current again' });
+  } catch (err) {
+    problem(req, res, thrownAs(err, req, 'Not put back'));
+  }
+});
+
 // POST /api/governance/verify — MACHINE-VERIFY a registry ID (IEC/GSTN/PAN) → the "verified" rung. Un-fakeable once the
 // Registry verify: confirms the ID against a KYB provider when one is connected (→ VERIFIED); otherwise records it as a
 // format-checked claim (→ NOT verified, honest). A malformed ID or a registry "not-active" is refused with 422.
