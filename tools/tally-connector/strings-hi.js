@@ -1106,6 +1106,8 @@
     'Closed — prepared, not lodged': 'बंद — तैयार, दाखिल नहीं किया गया',
     'overdue': 'अतिदेय',
     'Overdue': 'अतिदेय',
+    'late': 'अतिदेय',
+    'Late': 'अतिदेय',
     'Return late': 'रिटर्न की समय-सीमा निकल गई',
     'Closed on {day} by {name}': '{day} को {name} ने बंद किया',
     'Closed on {day}': '{day} को बंद किया',
