@@ -8918,6 +8918,18 @@
    ]
   },
   {
+   "code": "DELIVERY_ALREADY_BILLED",
+   "status": "200",
+   "title": "Already counted",
+   "shopkeeper": "Some of these were already counted from their bill, so they are not counted twice.",
+   "hint": "Nothing to do; the line leaves the queue.",
+   "owner_area": "rail",
+   "since": "2026-12-26",
+   "raised_by": [
+    "POST /api/chits/:chit_id/deliver-lines"
+   ]
+  },
+  {
    "code": "DELIVERY_BILL_OTHER_ORDER",
    "status": "200",
    "title": "Bill of another order",
