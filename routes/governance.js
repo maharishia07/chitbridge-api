@@ -118,7 +118,7 @@ router.post('/entities', auth, platformGate, ...checked('POST /entities'), async
     }
 
     const out = await withTransaction(async (client) => {
-      const ins = await client.query(
+      const inserted = await client.query(
         `INSERT INTO identities
            (bridge_id, display_name, email, identity_type, status,
             governed_by, constitution_version, params_override, plan, entity_kind, country)
@@ -126,7 +126,7 @@ router.post('/entities', auth, platformGate, ...checked('POST /entities'), async
          RETURNING identity_id`,
         [genBridge(), display_name, email, stamp.governed_by, stamp.constitution_version, JSON.stringify(stamp.params_override), plan]
       );
-      const newId = ins.rows[0].identity_id;
+      const newId = inserted.rows[0].identity_id;
       await writeMintExceptions(client, newId, stamp.exceptions);
       return { id: newId };
     });
