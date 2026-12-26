@@ -114,6 +114,10 @@ const said = (rows) => rows.map((row) => [row.entry_id, row.entry_no, row.line_n
       console.log('       time: ' + timed.map(([name, ms]) => name + ' ' + ms + ' ms').join(' · '));
       expect(timed.every(([, ms]) => ms <= BUDGET_MS), 'too slow: ' + timed.map(([name, ms]) => name + ' ' + ms).join(' · '));
     });
+    /* one reversal through the books' own door, so the rows compared below hold a reversed entry and its reversal */
+    const first = (await pg.query("SELECT entry_id FROM journal_entry WHERE entity_id = $1 AND source_ref NOT LIKE 'copy:%' LIMIT 1", [shop.entity])).rows[0].entry_id;
+    const back = await j('/api/books/entries/' + first + '/reverse', { method: 'POST', token: shop.token, body: { reason: 'returned', date: DAY } });
+    ok(back.status === 200, 'the first sale is reversed: ' + back.status + ' ' + JSON.stringify(back.b).slice(0, 200));
     for (const table of TABLES) await pg.query('ANALYZE ' + table); /* the unpaged reads below are only quick once the planner knows the shop */
     await kase('PB-2', 'a page holds the rows the unpaged read gives for it, in that order', async () => {
       const cash = await accountOf(pg, shop.entity, 'cash'), bank = await accountOf(pg, shop.entity, 'bank');
@@ -126,6 +130,7 @@ const said = (rows) => rows.map((row) => [row.entry_id, row.entry_no, row.line_n
         ['a date range', cash, null, { limit: 100 }, '2026-11-01', '2026-11-05'], ['no rows', cash, null, { limit: 100 }, '2026-12-01', '2026-12-31']
       ];
       const told = [];
+      let reversals = 0;
       for (const [name, account, party, page, from = FROM, to = TO] of asks) {
         await withEntity(shop.entity, async (handle) => {
           const whole = await Store.entryLines(handle, shop.entity, from, to, null, null);
@@ -137,9 +142,14 @@ const said = (rows) => rows.map((row) => [row.entry_id, row.entry_no, row.line_n
           told.push(name + ' ' + got.rows.length);
           expect(same(said(got.rows), said(want)), name + ': ' + got.rows.length + ' rows, the whole range gives ' + want.length + ', or another order; first ' + JSON.stringify([said(got.rows)[0], said(want)[0]]));
           expect(name === 'no rows' ? got.rows.length === 0 : got.rows.length > 0, name + ': ' + got.rows.length + ' rows');
+          const all = pageOf(filtered, Object.assign({}, page, { page: 1, limit: 1e9 })), until = (page.page > 1 ? page.page : 1) * page.limit; /* every entry asked, then where this page ends */
+          const next = all.length > until ? { date: all[until - 1].date, no: all[until - 1].no } : null;
+          expect(same(got.next, next), name + ': next is ' + JSON.stringify(got.next) + ', should be ' + JSON.stringify(next));
+          reversals += got.rows.filter((row) => row.reverses_entry_id).length;
         });
       }
       console.log('       rows: ' + told.join(' · '));
+      expect(reversals > 0, 'no page held the reversal, so it was not compared');
     });
     if (process.env.MEASURE || process.argv.includes('--measure')) {
       for (const size of [450, 2000, 10000]) {
