@@ -1,9 +1,10 @@
 'use strict';
 /**
- * tests/ord-107-dead-order.realstack.cjs - ORD-107 step 1: A CANCELLED ORDER LEAVES THE BILL IT LIST AND TAKES NO NEW PRICE, CHANGE OR AGREEMENT (real Postgres, api as cb_app).
+ * tests/ord-107-dead-order.realstack.cjs - ORD-107 steps 1 and 2: A CANCELLED ORDER LEAVES THE BILL IT LIST AND TAKES NO NEW PRICE, CHANGE OR AGREEMENT, AND A ROUND IS ANSWERED ONCE (real Postgres, api as cb_app).
  * The bill itself is judged in step 3, with the counter; ORD-107 is open until then.
  *
  * Before (verify-1225, real doors): after the buyer cancels, the order stays on the Bill it list, and Agree on a round of a cancelled quote moves the money 800 -> 720.
+ * Agree twice at once answered 200 and 500; Agree and No at once answered 200 and 200 and left a rejected round with the money moved.
  * Hand figures: order 8 kg x 100.00 = 800.00; round at 90.00 = 720.00; 4 kg delivered of 8 = 400.00 (40000 minor) not yet billed.
  * Run: node tests/ord-107-dead-order.realstack.cjs   (API_BASE / TRUTH_DB as tests/lib/truth-harness.cjs says; LOCAL OR A NAMED SIT BOX)
  * CARD 01-rail-core-the-chit/status-the-one-status-writer (ORD-107)
@@ -53,6 +54,12 @@ async function quoted() {
   const round = ok(await j('/api/chits/' + chit + '/proposals', { method: 'POST', token: seller.token, body: priced(90) }), 'round').b;
   return { chit, id: round.proposal_id || (round.proposal && round.proposal.proposal_id) };
 }
+/** the buyer answers the round: accept or reject */
+const answer = (q, how) => j('/api/chits/' + q.chit + '/proposals/' + q.id + '/' + how, { method: 'POST', token: buyer.token, body: {} });
+/** the round's status on every copy */
+const rounds = async (chit) => (await pg.query('SELECT status FROM chit_proposal WHERE chit_id = $1', [chit])).rows.map((r) => r.status);
+/** how many history lines of one kind each copy holds */
+const lines = async (chit, action) => (await pg.query('SELECT count(*)::int AS n FROM state_log WHERE chit_id = $1 AND action = $2 GROUP BY entity_id', [chit, action])).rows.map((r) => r.n);
 
 (async () => {
   pg = new Client({ connectionString: DB });
@@ -88,13 +95,17 @@ async function quoted() {
     closed(await j('/api/chits/' + chit + '/reprice', { method: 'POST', token: seller.token, body: { preview: true } }));
     expect((await values(chit)).every((v) => v === 800), 'money moved');
   });
-  await kase('A1', 'Agree on a round of a cancelled quote is refused and no money moves', async () => {
-    const q = await quoted();
-    await cancelled(q.chit);
-    closed(await j('/api/chits/' + q.chit + '/proposals/' + q.id + '/accept', { method: 'POST', token: buyer.token, body: {} }));
-    const now = await values(q.chit);
-    expect(now.length === 2 && now.every((v) => v === 800), 'the copies say ' + now.join(' and '));
-  });
+  for (const [id, title, cancel] of [['A1', 'Agree on a round of a cancelled quote (both confirmed)', cancelled], ['A1b', 'Agree on a round of a quote the buyer withdrew, not yet confirmed', withdrawn]]) {
+    await kase(id, title + ' is refused and no money moves', async () => {
+      const q = await quoted();
+      await cancel(q.chit);
+      const r = await answer(q, 'accept');
+      expect(r.status === 409, 'got ' + said(r));
+      const now = await values(q.chit);
+      expect(now.length === 2 && now.every((v) => v === 800), 'the copies say ' + now.join(' and '));
+      expect((await rounds(q.chit)).every((s) => s !== 'accepted'), 'a copy holds the round accepted');
+    });
+  }
   await kase('G1', 'goods coming back are recorded on a cancelled order; new deliveries are not', async () => {
     const chit = await ordered();
     ok(await deliver(chit, 4), 'deliver 4');
@@ -103,6 +114,74 @@ async function quoted() {
     expect(more.status === 409 && /No delivery is recorded/.test(said(more)), 'another delivery: ' + said(more));
     const back = await deliver(chit, -1);
     expect(back.status === 200, 'goods coming back: ' + said(back));
+  });
+  for (const [id, title, second] of [['A2', 'Agree twice at once', 'accept'], ['A3', 'Agree and No at once', 'reject']]) {
+    await kase(id, title + ': answered once', async () => {
+      const seen = [];
+      for (let turn = 0; turn < 4; turn++) {
+        const q = await quoted();
+        const both = turn % 2 ? [answer(q, second), answer(q, 'accept')] : [answer(q, 'accept'), answer(q, second)];
+        const codes = (await Promise.all(both)).map((r) => r.status).sort();
+        const state = await rounds(q.chit), now = await values(q.chit);
+        seen.push(codes.join('+') + ' ' + state.join('/') + ' ' + now.join('/'));
+        expect(codes.join() === '200,409', 'turn ' + turn + ': ' + seen[turn]);
+        expect(new Set(state).size === 1 && now.every((v) => v === (state[0] === 'accepted' ? 720 : 800)), 'the copies disagree, turn ' + turn + ': ' + seen[turn]);
+        const said2 = await lines(q.chit, state[0] === 'accepted' ? 'proposal_accepted' : 'proposal_rejected');
+        expect(said2.every((n) => n === 1) && !(await lines(q.chit, state[0] === 'accepted' ? 'proposal_rejected' : 'proposal_accepted')).length, 'history, turn ' + turn);
+      }
+      return seen.join(' · ');
+    });
+  }
+  await kase('C1', 'a cancel closes the open round on both copies with one history line each, and keeps the time on the buyer\'s sent copy', async () => {
+    const q = await quoted();
+    await withdrawn(q.chit);
+    const state = await rounds(q.chit);
+    expect(state.length === 2 && state.every((s) => s === 'superseded'), 'the rounds say ' + state.join(' and '));
+    const told = await lines(q.chit, 'proposal_closed');
+    expect(told.length === 2 && told.every((n) => n === 1), 'history ' + told.join(' and '));
+    const sent = (await pg.query("SELECT cancel_requested_at FROM chit_status WHERE chit_id = $1 AND entity_id = $2 AND direction = 'sent'", [q.chit, buyer.entity])).rows[0];
+    expect(sent && sent.cancel_requested_at, 'no time on the sent copy');
+  });
+  await kase('F1', 'a failure on the second copy leaves every copy as it was, and the repeat lands once', async () => {
+    const q = await quoted();
+    await pg.query("CREATE FUNCTION o107_stop() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN IF NEW.entity_id = '" + seller.entity + "' AND NEW.status = 'accepted' THEN RAISE EXCEPTION 'o107 stop'; END IF; RETURN NEW; END $f$");
+    await pg.query('CREATE TRIGGER o107_stop BEFORE UPDATE ON chit_proposal FOR EACH ROW EXECUTE FUNCTION o107_stop()');
+    let failed;
+    try {
+      failed = await answer(q, 'accept');
+    } finally {
+      await pg.query('DROP TRIGGER o107_stop ON chit_proposal');
+      await pg.query('DROP FUNCTION o107_stop()');
+    }
+    expect(failed.status >= 500, 'the stopped answer said ' + said(failed));
+    expect((await values(q.chit)).every((v) => v === 800), 'one copy moved');
+    expect((await rounds(q.chit)).every((s) => s === 'proposed'), 'the round is no longer open');
+    ok(await answer(q, 'accept'), 'the repeat');
+    expect((await values(q.chit)).every((v) => v === 720), 'the repeat did not land on both');
+    const told = await lines(q.chit, 'proposal_accepted');
+    expect(told.length === 2 && told.every((n) => n === 1), 'history ' + told.join(' and '));
+  });
+  await kase('N1','after the other party says no, a new round works as before', async () => {
+    const q = await quoted();
+    ok(await answer(q, 'reject'), 'no');
+    const next = ok(await j('/api/chits/' + q.chit + '/proposals', { method: 'POST', token: seller.token, body: priced(95) }), 'a new round').b;
+    ok(await answer({ chit: q.chit, id: next.proposal_id }, 'accept'), 'agree the new round');
+    expect((await values(q.chit)).every((v) => v === 760), 'the new round is 8 x 95');
+  });
+  await kase('S1', 'a seat without the cost right reads no price of a round and agrees none; a quantity alone it may agree', async () => {
+    const tag = RUN + 'seat';
+    const person = ok(await j('/api/actors', { method: 'POST', token: buyer.token, body: { display_name: 'Seat', actor_key: tag, email: tag + '@test.chitbridge', access_level: 'editor', whole_entity: true, can_see_costs: false } }), 'add the seat').b;
+    const seat = ok(await j('/api/actors/login', { method: 'POST', body: { username: person.actor.login_format, otp: H.ENTITY_OTP } }), 'first sign-in').b.token;
+    const q = await quoted();
+    const read = await j('/api/chits/' + q.chit + '/proposals', { token: seat });
+    expect(read.status === 200 && !/"(price|total|net|gross)":\s*\d/.test(JSON.stringify(read.b)) && !/(^|\D)(90|720)(\D|$)/.test(JSON.stringify(read.b.proposals.map((round) => [round.money, round.edits]))), 'the seat read ' + JSON.stringify(read.b).slice(0, 300));
+    const refused = await j('/api/chits/' + q.chit + '/proposals/' + q.id + '/accept', { method: 'POST', token: seat, body: {} });
+    expect(refused.status === 403 && refused.b.code === 'COST_BLIND', 'agreeing a price: ' + said(refused));
+    expect((await values(q.chit)).every((v) => v === 800), 'money moved');
+    ok(await j('/api/chits/' + q.chit + '/proposals/' + q.id + '/reject', { method: 'POST', token: seat, body: {} }), 'the seat says no');
+    const fewer = ok(await j('/api/chits/' + q.chit + '/proposals', { method: 'POST', token: seller.token, body: { lines: [{ line_index: 0, price: 100, quantity: 6 }] } }), 'a round of quantity alone').b;
+    const agreed = await j('/api/chits/' + q.chit + '/proposals/' + fewer.proposal_id + '/accept', { method: 'POST', token: seat, body: {} });
+    expect(agreed.status === 200, 'agreeing a quantity: ' + said(agreed));
   });
   await pg.end();
   finish('ORD-107');
