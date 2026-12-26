@@ -9,7 +9,7 @@ const path = require('path');
 
 const CHIT = '11111111-1111-4111-8111-111111111111';
 const A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', C = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', D = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
-let SENT = [], ROWS = [], AMENDED = [], AUDIT = [], LIVE = [];
+let SENT = [], ROWS = [], AMENDED = [], AUDIT = [], LIVE = [], ORDERED_IN = null;
 const db = {
   query: async (sql, params = []) => {
     if (/INSERT INTO chit_line_amendment/.test(sql)) {
@@ -17,7 +17,7 @@ const db = {
       return { rows: [AUDIT[AUDIT.length - 1]] };
     }
     if (/FROM chit_line_amendment/.test(sql)) return { rows: AMENDED };
-    if (/FROM chit_detail/.test(sql)) return { rows: [{ line_items: SENT }] };
+    if (/FROM chit_detail/.test(sql)) return { rows: [{ line_items: SENT, currency_code: ORDERED_IN }] };
     if (/UPDATE chit_line\b/.test(sql)) LIVE.push(params);
     if (/FROM chit_line WHERE entity_id = \$1 AND chit_id = \$2 ORDER BY/.test(sql.replace(/\s+/g, ' '))) return { rows: ROWS };
     return { rows: [], rowCount: 1 };
@@ -67,6 +67,15 @@ const ok = (name) => console.log('  ok  ' + ++checks + ' ' + name);
   const ids = [lineIdOf(CHIT, {}, 1), lineIdOf(CHIT, {}, 2)];
   assert.deepStrictEqual(await applied({ sent: [sent(null, null), sent(null, null)], rows: [row(ids[0], null), row(ids[1], null)] }), [[0, ids[0]], [1, ids[1]]]);
   ok('a payload with no line ids: the places of the ids the database gave');
+
+  /* CUR-1: the order's currency and the line's own place hold together (the catalogue names INR) */
+  const monied = { sent: [sent(A, null), sent(B, null)], rows: [row(A, null), row(B, null)] };
+  ORDERED_IN = 'INR';
+  assert.deepStrictEqual(await applied(monied), [[0, A], [1, B]]);
+  ok('two lines of an order in the catalogue\'s currency: priced, each under its own place');
+  ORDERED_IN = 'USD';
+  assert.deepStrictEqual(await applied(monied), []);
+  ok('the same two lines on an order in another currency: nothing is written');
   console.log('reprice-line-position: ' + checks + ' checks passed');
 })().catch((failure) => {
   console.error(failure);
