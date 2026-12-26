@@ -6159,7 +6159,7 @@ router.post(
       }
 
       // 5. duplicate guard (raiser + category + same target + open) — per-copy: read the raiser's OWN dispute copies.
-      const dup = await withEntity(entity_id, (db) =>
+      const duplicate = await withEntity(entity_id, (db) =>
         db.query(
           `SELECT dispute_id FROM chit_disputes
           WHERE chit_id=$1 AND entity_id=$2 AND raised_by_entity_id=$2 AND status='open' AND category=$3
@@ -6167,7 +6167,7 @@ router.post(
           [chit_id, entity_id, category, scope === 'targeted' ? target_entity_id : null]
         )
       );
-      if (dup.rows.length) return problem(req, res, { status: 400, ...said({ error: 'Dispute exists', message: `You already have an open ${category} dispute here` }, 'DISPUTE_EXISTS') });
+      if (duplicate.rows.length) return problem(req, res, { status: 400, ...said({ error: 'Dispute exists', message: `You already have an open ${category} dispute here` }, 'DISPUTE_EXISTS') });
 
       // 5b. D4 — resolve the involved parties (multi-select checklist). Falls back to the single
       //     target for back-compat. Raiser + parties form the roster; each party carries its own status.
