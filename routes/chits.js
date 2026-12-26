@@ -6207,7 +6207,7 @@ router.post(
       await ringDisputeRaised(entity_id, chit_id, partyIds, display_name);
       /* RAIL-106: told to the roster's parties on other installations, who record it on their own copy (the decision above is not re-run there) */
       const crossed = await ctpReturn.onDisputeRaised(entity_id, chit_id, { dispute_id, category, reason, scope, mode: parity.mode, answerable: parity.answerable, parity_state: parity.parity_state, via, evidence, actor_name: display_name, raiser_id: entity_id, target_id: target.id, target_name: target.name, roster, partyIds, reason_message_id: raised.reason_message_id });
-      const d = {
+      const answered = {
         dispute_id,
         mode: parity.mode,
         answerable: parity.answerable,
@@ -6215,18 +6215,18 @@ router.post(
         target_display_name: scope === 'targeted' ? parity.target_display_name : null
       };
       res.json({
-        dispute_id: d.dispute_id,
+        dispute_id: answered.dispute_id,
         category,
         reason,
         status: 'open',
         warning: closedWarning, // C2: set when raised on an already-closed chit
         scope,
-        mode: d.mode,
-        answerable: d.answerable,
-        parity_state: d.parity_state,
-        target_display_name: d.target_display_name,
+        mode: answered.mode,
+        answerable: answered.answerable,
+        parity_state: answered.parity_state,
+        target_display_name: answered.target_display_name,
         raised_by_display_name: entityName,
-        alert: disputeAlert.said(d, widened),
+        alert: disputeAlert.said(answered, widened),
         message: 'Dispute raised',
         ...ctpReturn.answerOf(crossed)
       });
