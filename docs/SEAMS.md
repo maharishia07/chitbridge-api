@@ -17,7 +17,7 @@ of file each thing is; this says what already does the job.
 | 216 | `answer` | `availability.js` | from March; then nearest. |
 | 193 | `money` | `bill-privacy.js` | the api's line money: |
 | 187 | `list` | `cap-flag.js` |  |
-| 180 | `withEntity` | `books-hooks.js` |  |
+| 181 | `withEntity` | `books-hooks.js` |  |
 | 175 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 172 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 171 | `entry` | `books-store.js` |  |
