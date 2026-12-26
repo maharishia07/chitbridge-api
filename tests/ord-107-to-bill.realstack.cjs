@@ -22,7 +22,8 @@ const CHEAP_SOAP = { name: SOAP.name, unit: 'piece', price: 8 };
 let pg, buyer, seller, serial = 0;
 
 const idOf = (r) => r.b.chit_id || (r.b.chit && r.b.chit.chit_id);
-const said = (r) => r.status + ' ' + (r.b.code || '') + ' ' + (r.b.message || r.b.detail || r.b.skipped || '');
+const said = (r) => r.status + ' ' + (r.b.code || '') + ' ' + (r.b.message || r.b.detail || JSON.stringify(r.b.warnings || ''));
+const warned = (r) => r.b.warnings && r.b.warnings[0] && r.b.warnings[0].code;
 async function ordered(rows) {
   const no = RUN + '-' + (serial += 1);
   const chit = idOf(ok(await j('/api/chits/send', { method: 'POST', token: buyer.token, body: order(no, rows, { to: { bridge: seller.bridge, name: seller.name } }) }), 'order'));
@@ -103,21 +104,21 @@ const moved = async (chit) => (await one(chit)).tasks[0].lines[0].moved;
     const bill = await billFor(chit, [[RICE, 2]], no);
     await withdrawBill(bill);
     const gone = await post(chit, { billed: no });
-    expect(gone.status === 200 && gone.b.delivered.length === 0 && /withdrawn/.test(gone.b.skipped), 'withdrawn: ' + said(gone));
+    expect(gone.status === 200 && gone.b.delivered.length === 0 && warned(gone) === 'DELIVERY_BILL_WITHDRAWN', 'withdrawn: ' + said(gone));
     const other = await ordered([[RICE, 8]]), theirs = nextNo();
     await billFor(other, [[RICE, 2]], theirs);
     const wrong = await post(chit, { billed: theirs });
-    expect(wrong.status === 200 && wrong.b.delivered.length === 0 && wrong.b.skipped, 'another order\'s number: ' + said(wrong));
+    expect(wrong.status === 200 && wrong.b.delivered.length === 0 && warned(wrong) === 'DELIVERY_BILL_OTHER_ORDER', 'another order\'s number: ' + said(wrong));
     expect((await moved(chit)) === 0, 'something was delivered');
   });
-  await kase('T5', 'a bill against a closed order: marking it delivered is answered, not refused for ever', async () => {
+  await kase('T5', 'a bill against a closed order: the answer comes before the closed-copy refusal, so the row is not tried for ever', async () => {
     const chit = await ordered([[RICE, 8]]), no = nextNo();
     ok(await deliver(chit, 4), 'deliver 4');
     await cancel(chit);
     ok(await j('/api/chits/' + chit + '/status', { method: 'PUT', token: seller.token, body: { status: 'cancelled' } }), 'the supplier confirms');
     await billFor(chit, [[RICE, 4]], no);
     const r = await post(chit, { billed: no });
-    expect(r.status === 200 && r.b.ok === true && r.b.delivered.length === 0, said(r));
+    expect(r.status === 200 && r.b.ok === true && r.b.delivered.length === 0 && warned(r) === 'DELIVERY_ORDER_CANCELLED' && r.b.warnings[0].field === 'billed', JSON.stringify(r.b));
   });
   await pg.end();
   finish('ORD-107 3a');
