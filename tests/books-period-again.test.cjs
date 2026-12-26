@@ -4,6 +4,7 @@
  * Rules: never closed again → the carried figures stay the first entry's · the newest record wins · closing again only after an amendment · a held surplus refuses and writes nothing ·
  * nothing to set off → one change-log row, the utilised lines of both closes kept · a books without the carried-figure column closes nothing again (fail closed).
  */
+// @guard
 const assert = require('assert');
 const path = require('path');
 const store = require(path.join(__dirname, '..', 'lib', 'books-store'));
@@ -67,8 +68,7 @@ const steps = (out) => ({
   ready = false;
   assert.strictEqual(await again.closeIfAmended(handle({ entries: [Object.assign({}, first)], opened: true }), 'shop', SHOP, SPAN, 'owner', steps({})), null, 'no carried-figure column: nothing is closed again');
   console.log('books-period-again: ok');
-  process.exit(0);
 })().catch((error) => {
   console.error(error);
-  process.exit(1);
+  process.exitCode = 1;
 });
