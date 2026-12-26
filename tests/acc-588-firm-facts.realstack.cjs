@@ -56,6 +56,10 @@ const GRANT = { grantor_name: 'Client', preset: 'accountant', grant_id: 'g1', gr
     assert.ok(july && august, 'the two period codes: ' + july + ' ' + august);
     await entry(monthly, 'manual', 'gstclose:BAS:' + july);
     await client.query("INSERT INTO books_change_log (entity_id, table_name, row_id, field) VALUES ($1, 'tax_close', $2, 'closed_nil')", [monthly, 'gstclose:BAS:' + august]);
+    /* ACC-657: August is still open, so its nil-close marker does not count; then locked as the close locks it */
+    const reopened = await basOf(monthly);
+    assert.strictEqual(reopened.overdue.n, 4, JSON.stringify(reopened));
+    await client.query("UPDATE fiscal_period SET status = 'soft_locked', reason = 'Tax period closed — August' WHERE entity_id = $1 AND period = 2", [monthly]);
     const closed = await basOf(monthly);
     assert.strictEqual(closed.overdue.n, 3, JSON.stringify(closed));
     assert.strictEqual(closed.overdue.days_late, 65);
