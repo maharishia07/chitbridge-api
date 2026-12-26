@@ -75,28 +75,43 @@ async function main() {
   }
   for (const t of ['journal_entry', 'journal_line', 'ledger_account', 'account_balance']) await owner.query('ANALYZE ' + t);
   seat = mine;
-  const addTo = await enable(entity);
-  const bank = (await owner.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' ORDER BY code LIMIT 1", [entity])).rows[0].code;
-  const reads = ['/trial-balance', '/bs', '/pl', '/daybook', '/ledger/' + bank, '/overview', '/cashflow', '/todo', '/attention', '/dues', '/risk', '/returns'];
-
-  const screens = async (label, limit) => {
-    for (const route of reads) {
-      const answer = await call('GET', route);
-      const name = label + ' ' + route.replace(bank, ':bank');
+  const newShop = async (id, shopSeat) => {
+    seat = shopSeat;
+    const add = await enable(id);
+    const bank = (await owner.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' ORDER BY code LIMIT 1", [id])).rows[0].code;
+    return { id, seat: shopSeat, add, bank };
+  };
+  const another = async (tag) => {
+    const { rows: [row] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, 'Plan', 'entity', 'AU', 'AUD', $2) RETURNING identity_id", [bridgeId + tag, bridgeId + tag]);
+    return newShop(row.identity_id, { identity_id: row.identity_id, bridge_id: bridgeId + tag, identity_type: 'entity', parent_entity_id: null, display_name: 'Plan' });
+  };
+  const count = async () => { for (const t of ['journal_entry', 'journal_line', 'ledger_account', 'account_balance']) await owner.query('ANALYZE ' + t); };
+  const screens = async (shop, label) => {
+    seat = shop.seat;
+    for (const path_ of ['/trial-balance', '/bs', '/pl', '/daybook', '/ledger/' + shop.bank, '/overview', '/cashflow', '/todo', '/attention', '/dues', '/risk', '/returns']) {
+      const answer = await call('GET', path_);
+      const name = label + ' ' + path_.replace(shop.bank, ':bank');
       console.log('MEASURE ' + name + ': ' + answer.status + ' in ' + answer.ms + ' ms' + (answer.status >= 300 ? ' ' + answer.text.slice(0, 80) : ''));
-      await check(name + ' answers inside ' + limit + ' ms', () => { assert.ok(answer.status < 500, 'status ' + answer.status); assert.ok(answer.ms < limit, answer.ms + ' ms'); });
+      await check(name + ' answers inside 2000 ms', () => { assert.ok(answer.status < 500, 'status ' + answer.status); assert.ok(answer.ms < 2000, answer.ms + ' ms'); });
     }
   };
-  await addTo(2000);
-  await screens('2,000 lines', 2000);
+  const reversed = await newShop(entity, mine);
+  await reversed.add(2000);
+  await screens(reversed, '2,000 lines, not counted:');
   const ids = (await owner.query('SELECT entry_id FROM journal_entry WHERE entity_id = $1 ORDER BY entry_no', [entity])).rows.map((r) => r.entry_id);
   const reverse = (id) => withEntity(entity, (h) => books.reverseEntry(h, entity, id, { reason: 'case', by: entity }));
   for (const id of ids) await reverse(id);
   await reverse(ids[0]).catch((e) => console.log('MEASURE a second reversal refused: ' + String(e.message).slice(0, 80)));
-  await screens('2,000 lines and their 2,000 reversals', 2000);
-  await addTo(11000 - 4000);
-  await screens('11,000 lines with 2,000 reversed', 5000);
-  for (const t of ['journal_entry', 'journal_line', 'ledger_account', 'account_balance']) await owner.query('ANALYZE ' + t);
+  await screens(reversed, '2,000 lines and their 2,000 reversals, not counted:');
+  const big = await another('b');
+  await big.add(11000);
+  await screens(big, '11,000 lines, not counted:');
+  const small = await another('c');
+  await small.add(2000);
+  await count();
+  await screens(small, '2,000 lines, counted:');
+  await screens(reversed, '2,000 lines and their 2,000 reversals, counted:');
+  await screens(big, '11,000 lines, counted:');
 
   let sql = '', args = [];
   const rows = await withEntity(entity, (h) => store.ledgerLines({ query: (text, values) => { sql = text; args = values; return h.query(text, values); } }, entity, '2000-01-01', '2099-01-01', null));
