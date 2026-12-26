@@ -6904,6 +6904,13 @@ function voidRefusal(row, entity_id) {
   if (row.sender_entity_id !== entity_id) return { status: 403, ...said({ error: 'Forbidden', message: 'Only the sender can void a chit' }, 'CHIT_NOT_PERMITTED') };
   return null;
 }
+/** the withdrawal on my own timeline only: the history row keeps the word 'voided' */
+const noteWithdrawn = (db, row) =>
+  db.query(
+    `INSERT INTO state_log (chit_id, entity_id, action, action_by_identity_id, action_by_display_name, new_status, detail)
+       VALUES ($1, $2, 'voided', $3, $4, 'cancelled', $5)`,
+    row
+  );
 /** the void route's one transaction: each copy I hold asks the rail's status gate; if ANY may not be cancelled nothing is written, else the copies move, the withdrawal is on my own timeline and the books are told */
 async function withdrawOwnCopies(db, req, entity_id, chit_id, actor, reason) {
   /**
@@ -6938,11 +6945,7 @@ async function withdrawOwnCopies(db, req, entity_id, chit_id, actor, reason) {
   const moved = [];
   for (const copyGate of gates) if (await copyGate.write()) moved.push({ copy: copyGate.copy, from: copyGate.from });
   if (!moved.length) return { refused: null, moved, replay: true }; /* RAIL-1128 F5a: a replay moved nothing: no second voided row, no second books call, no second message */
-  await db.query(
-    `INSERT INTO state_log (chit_id, entity_id, action, action_by_identity_id, action_by_display_name, new_status, detail)
-       VALUES ($1, $2, 'voided', $3, $4, 'cancelled', $5)`,
-    [chit_id, entity_id, req.identity.identity_id, req.identity.display_name, `Withdrawn: ${reason}`]
-  ); // own timeline only
+  await noteWithdrawn(db, [chit_id, entity_id, req.identity.identity_id, req.identity.display_name, `Withdrawn: ${reason}`]);
   await closeOwnCancel(db, entity_id, chit_id, { id: req.identity.identity_id, name: req.identity.display_name, reason }); /* ORD-107: the cancel's time, and my open round closed */
   return { refused: null, moved, books: await require('../lib/books-hooks').chitWithdrawn(db, entity_id, chit_id, reason, req.identity.identity_id) }; // H3
 }
