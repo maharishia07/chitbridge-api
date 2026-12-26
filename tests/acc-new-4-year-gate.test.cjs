@@ -113,7 +113,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   const nil = await q('POST', '/gst/close', { period: CODES[0], client_ref: 'au2-q1' });
   const after = returnOpen((await q('GET', '/year/' + FY + '/status')).body);
   ok('AU2: a close with nothing to set off closes the quarter although July stays locked by hand (its own marker)', nil.status === 200 && after && after.periods.length === 3 && after.period_codes.indexOf(CODES[0]) < 0, JSON.stringify([nil.body, after]));
-  const marks = async () => (await X.store.markedRows(X.db, AU2, 'tax_close', 'closed_nil', ['gstclose:' + CODES[0]])).length;
+  const marks = async () => X.T.changes.filter((c) => c.entity_id === AU2 && c.table_name === 'tax_close' && c.field === 'closed_nil').length;
   const again = await q('POST', '/gst/close', { period: CODES[0], client_ref: 'au2-q1-again' });
   eq('ACC-655: a second Close answers the closed quarter again (no entry, one marker), it is not refused as locked', [again.status, again.body.duplicate, again.body.nothing_to_set_off, await marks()], [200, true, true, 1]);
   for (let month = 2; month <= 12; month++) await q('POST', '/periods/' + FY + '/' + month + '/lock', { reason: 'Month checked' }); /* a year closes only with every month locked */
@@ -127,7 +127,7 @@ const call = (port, method, p, body) => new Promise((done) => {
     await X.store.lowerStart(X.db, id, '2026-07-20T00:00:00Z'); DAY = '2027-07-10';
     await q('POST', '/gst/close', { period: CODES[0], client_ref: id + 'a' });
     const opened = await q('POST', '/periods/' + FY + '/3/unlock', { reason: 'a late sale', amend_tax: true });
-    await X.B.postEntry(X.db, id, { type: 'walkin_day', ref: id + 's', date: '2026-09-10', currency: 'AUD', modes: { cash: 110000 }, by_rate: [{ rate: 10, taxable: 100000, gst: 10000 }] });
+    await X.B.postEntry(X.db, id, { type: 'walkin_day', ref: id + 's', date: '2026-09-10', currency: 'AUD', modes: { cash: 1100 }, by_rate: [{ rate: 10, taxable: 1000, gst: 100 }] });
     if (handLock) await q('POST', '/periods/' + FY + '/3/lock', { reason: 'Checked by hand', hard: handLock === 'hard' });
     const answer = await q('POST', '/gst/close', { period: CODES[0], client_ref: id + 'b' });
     return { opened: opened.status, answer, september: X.T.periods.find((p) => p.entity_id === id && p.fiscal_year === FY && Number(p.period) === 3) };
