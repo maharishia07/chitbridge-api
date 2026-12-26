@@ -5050,6 +5050,7 @@ router.post('/:chit_id/assign-lines', auth, ...checked('POST /:chit_id/assign-li
 async function proposeAmendment(entity_id, chit_id, edits, req) {
   if (!(await schema.hasTable('chit_proposal'))) return null; /* b796 not run: an amendment is direct, as it always was */
   if (!(await require('../lib/chit-proposal').usesRfq(entity_id, chit_id))) return null; /* a domestic chit that was not made a proposal deal is amended directly, exactly as before 25 Oct (DECISIONS 14:10) */
+  await costWrite.refuseBlindRound(req, entity_id, chit_id, edits); /* the cost right first: a change that becomes a round is judged before the round is made */
   const lines = edits.map((item) => ({ line_index: item.line_index, line_id: item.line_id, line: currencyCells.withoutCurrency(item.line), price: item.line && item.line.price, quantity: item.line && item.line.quantity, requested_price: item.line && item.line.price, remove: item.line === null, note: item.reason || null }));
   return require('../lib/chit-proposal').propose(entity_id, chit_id, { lines, note: null, currency_code: await currencyCells.currencyOfChit(entity_id, chit_id) /* CUR-1: a correction keeps the order's currency, never the seller's own */ }, { id: req.identity.identity_id, name: req.identity.display_name });
 }
@@ -5060,7 +5061,6 @@ async function proposeAmendment(entity_id, chit_id, edits, req) {
 async function answeredAsProposal(req, res, { entity_id, chit_id, edits }) {
   let proposed;
   try {
-    await costWrite.refuseBlindRound(req, entity_id, chit_id, edits); /* the cost right first: a change to a round is judged before it is made */
     proposed = await proposeAmendment(entity_id, chit_id, edits, req);
   } catch (err) {
     if (!(err && err.refused)) throw err;
