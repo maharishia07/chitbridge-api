@@ -816,7 +816,7 @@ async function summaryReclose(sendState, req, res) {
 async function answerReplay(req, res, seen, client_ref, sender_id) {
   const refusal = await replayRefusal(req, sender_id, seen, client_ref);
   if (refusal) return problem(req, res, { status: 409, ...said(refusal, 'CHIT_CONFLICT') });
-  return res.status(200).json(Object.assign({ ok: true, chit_id: seen.chit_id, duplicate: true, client_ref }, await require('../lib/order-bill-gate').keptMark(sender_id, seen.chit_id))); /* ORD-107: a repeat gives the same mark */
+  return res.status(200).json(Object.assign({ ok: true, chit_id: seen.chit_id, duplicate: true, client_ref }, seen.order_closed ? { one_sided: seen.order_closed } : {})); /* ORD-107: a repeat gives the same mark, read with the bill */
 }
 /** the refusal body (409) a replay earns — two counters on one number first, then another sale under the same number — or null for a true replay */
 async function replayRefusal(req, sender_id, seen, client_ref) {
