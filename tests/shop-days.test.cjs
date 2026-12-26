@@ -105,6 +105,12 @@ async function doors() {
   assert.strictEqual((await call('post', '/', { body: { ...PONGAL, name: '' } })).code, 422, 'bad input is a 4xx in words');
   const extra = await call('post', '/', { body: { ...PONGAL, entity_id: 'another' } });
   assert.ok(extra.code >= 400 && extra.code < 500, 'a field the door does not take is refused');
+  const kept = table.rows.length;
+  for (const every_year of ['true', 1, null]) {
+    const asText = await call('post', '/', { body: { ...PONGAL, name: 'Another', every_year } });
+    assert.ok(asText.code >= 400 && asText.code < 500, 'every year is true or false, nothing else: ' + String(every_year));
+  }
+  assert.strictEqual(table.rows.length, kept, 'nothing was stored for them');
   assert.strictEqual((await call('delete', '/:id', { params: { id: 'not-an-id' } })).code, 404);
   assert.strictEqual((await call('delete', '/:id', { params: { id: added.out.entry.id } })).out.removed, true);
   table.fail = new Error('password=secret');

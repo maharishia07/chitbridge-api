@@ -8195,6 +8195,82 @@
    ]
   },
   {
+   "code": "DAY_ALREADY_THERE",
+   "status": "409",
+   "title": "Day already listed",
+   "shopkeeper": "This day is already in your list the other way round.",
+   "hint": "Remove it, then add it again.",
+   "owner_area": "finance",
+   "since": "2026-12-27",
+   "raised_by": []
+  },
+  {
+   "code": "DAY_KIND_UNKNOWN",
+   "status": "422",
+   "title": "Kind of day not known",
+   "shopkeeper": "Choose holiday, closed, busy or special.",
+   "hint": "Pick one of the four kinds.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose the kind"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-27",
+   "raised_by": []
+  },
+  {
+   "code": "DAY_LIST_FULL",
+   "status": "409",
+   "title": "Day list full",
+   "shopkeeper": "The list holds 500 days, so remove one first.",
+   "hint": "Remove a day you no longer need.",
+   "owner_area": "finance",
+   "since": "2026-12-27",
+   "raised_by": []
+  },
+  {
+   "code": "DAY_NAME_LONG",
+   "status": "422",
+   "title": "Day name too long",
+   "shopkeeper": "Keep the name to 60 characters.",
+   "hint": "Shorten the name, then save.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Shorten the name"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-27",
+   "raised_by": []
+  },
+  {
+   "code": "DAY_NOT_A_DATE",
+   "status": "422",
+   "title": "Date does not exist",
+   "shopkeeper": "Choose a date that exists.",
+   "hint": "Pick the day from the date box.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose the date"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-27",
+   "raised_by": []
+  },
+  {
+   "code": "DAY_NO_NAME",
+   "status": "422",
+   "title": "Day has no name",
+   "shopkeeper": "Give the day a name.",
+   "hint": "Type a short name, then save.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Type the name"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-27",
+   "raised_by": []
+  },
+  {
    "code": "DB_CONNECTION_LOST",
    "status": "503",
    "title": "Database unavailable",
@@ -20982,6 +21058,20 @@
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/order/start"
    ]
+  },
+  {
+   "code": "SHOP_DAYS_NOT_READY",
+   "status": "503",
+   "title": "Own days not kept yet",
+   "shopkeeper": "Your own days cannot be kept yet.",
+   "hint": "Nothing was saved. Try again later.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-27",
+   "raised_by": []
   },
   {
    "code": "SHOP_REFUSING",
