@@ -1,5 +1,7 @@
 'use strict';
-/** SPD-68: a books read the database stopped at its time limit says to try again (503 STATEMENT_TIMEOUT), not "something went wrong"; any other unknown error still says nothing of its cause. */
+/** SPD-68: a books read the database stopped at its time limit says to try again (503 STATEMENT_TIMEOUT), not "something went wrong"; any other unknown error still says nothing of its cause.
+ *  MIN unit-per-rule · refusal-path */
+// @guard
 const assert = require('node:assert');
 const { refusalOf } = require('../lib/books-contract.js');
 
@@ -19,4 +21,4 @@ check('an unknown error is still a plain 500', () => {
   assert.doesNotMatch(JSON.stringify(out), /something inside/);
 });
 console.log(failed ? failed + ' failed' : 'all passed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;
