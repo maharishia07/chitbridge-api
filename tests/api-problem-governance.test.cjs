@@ -343,6 +343,9 @@ async function runScenario(port, scenario) {
   return answer;
 }
 
+/** doors born after the sweep: nothing was answered before, so there are no frozen keys to keep */
+const NEW_DOORS = new Set(['POST /api/governance/compliance/restore']);
+
 /** the sign-in middleware's own 401 is still the old body: tested, not yet a Problem (a follow-up for the auth middleware) */
 const inherited = (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out';
 
@@ -362,7 +365,7 @@ async function checkRoutes(port, scenarios, recording) {
     if (inherited(scenario, answer)) continue;
     kit.checkProblemBody(label, answer);
     if (answer.status >= 500) check(label + ': a 5xx says nothing of its cause', !/SELECT secret|relation "/.test(answer.text), answer.text);
-    else if (!scenario.after) kit.checkLegacy(label, answer, kit.legacyOf(scenario.route, scenario.id));
+    else if (!scenario.after && !NEW_DOORS.has(scenario.route)) kit.checkLegacy(label, answer, kit.legacyOf(scenario.route, scenario.id));
   }
   return tested;
 }

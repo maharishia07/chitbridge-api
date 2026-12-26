@@ -634,7 +634,7 @@ router.post('/compliance/restore', auth, writeGate, ...checked('POST /compliance
     await require('../lib/paper-history').putBack(auth.entityOf(req), body.standard_key, body.doc_key);
     res.json({ message: 'The earlier record is current again' });
   } catch (err) {
-    problem(req, res, thrownAs(err, req, 'Not put back'));
+    problem(req, res, Object.assign(thrownAs(err, req, 'Not put back'), { legacy: {} })); /* a new door answers the Problem body alone: no older caller reads other keys */
   }
 });
 
