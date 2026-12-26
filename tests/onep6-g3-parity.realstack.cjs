@@ -62,15 +62,23 @@ const DECLARED_CUTS = {
 };
 /** what a declared cut must be, asked of the route itself: → [what, is it so] for the owner's answer and one seat's */
 const SEAT_SAYS = {
-  '/overview': { query: '', says: (owner, seat) => [['may_read_risk is true for the owner, false for the seat', owner.body.may_read_risk === true && seat.body.may_read_risk === false]] },
+  '/overview': { query: '', says: (owner, seat) => [['may_read_risk is true for the owner, false for the seat', owner.body.may_read_risk === true && seat.body.may_read_risk === false], ['no follow-up key', noFollowUp(seat)]] },
+  /* the list the seats can open: they answer 200 with the parties, and not one follow-up key */
   '/dues': {
-    query: '?list=1&finance=1&side=customer',
+    query: '?list=1&side=customer',
     says: (owner, seat) => {
       const told = (res) => (res.body.parties || []).filter((party) => FOLLOW_UP.some((key) => key in party)).length;
-      return [['the owner is told contact, promise and next step, the seat no such key', told(owner) > 0 && (seat.body.parties || []).length > 0 && told(seat) === 0]];
+      return [['the owner is told contact, promise and next step, the seat no such key', told(owner) > 0 && seat.status === 200 && (seat.body.parties || []).length > 0 && told(seat) === 0]];
     }
-  }
+  },
+  /* finance=1 is the collections view: the seats are refused it outright, so nothing is sent */
+  '/dues?list=1&finance=1&side=customer': { query: '', says: (owner, seat) => [['the owner has it, the seat is refused with no row and no follow-up key', owner.status === 200 && seat.status === 403 && noFollowUp(seat) && !seat.body.parties]] },
+  '/dues/ids': { query: '?list=1&side=customer', says: (owner, seat) => [['no follow-up key', noFollowUp(seat)]] },
+  '/todo': { query: '', says: (owner, seat) => [['no follow-up key', noFollowUp(seat)]] },
+  '/risk': { query: '', says: (owner, seat) => [['no follow-up key', noFollowUp(seat)]] }
 };
+/** not one of the follow-up keys anywhere in the answer, however deep */
+const noFollowUp = (res) => FOLLOW_UP.every((key) => !JSON.stringify(res.body || {}).includes('"' + key + '":'));
 /**
  * KNOWN FAILURES, each with its critic finding (PM/critic/ONEP-1-6-CRITIC-2026-11-28.md). Key: '<route>|<seat>' (every country) or '<route>|<seat>|<AU|AE|IN>'. The list may only shrink.
  */
