@@ -3894,7 +3894,6 @@ function billLine(item) {
 
 /**
  * ⭐⭐ WHAT IS STILL OWED, EITHER WAY (2026-09-08 — purchase and despatch in the till format).
- *
  *   GET /api/till/tasks?kind=receive    the orders WE SENT that are not fully received  → the goods-in screen
  *   GET /api/till/tasks?kind=despatch   the orders WE RECEIVED that are not fully sent  → the picking screen
  *
@@ -3902,7 +3901,7 @@ function billLine(item) {
  * down. Each line carries what was ordered and what has already moved, so the screen can show REMAINING without arithmetic of its own.
  * ⚠️ Progress comes from lib/deliverline (b144) — events, never a stored total — so a part delivery recorded from anywhere, by
  * either party, is already reflected here. Nothing about "how much is left" is computed twice.
- * ⚠️ A chit whose lines are all complete is not a task. The screen must never show work that is done.
+ * ⚠️ A chit whose lines are all complete is not a task (only ?id= answers one, to be billed).
  */
 const cost = require('../lib/cost'); /* RAIL-146c: can_see_costs, read ONCE per request (isCostBlind) */
 const costView = require('../lib/cost-view'); /* RAIL-146c: what a cost-blind reader may read of the tasks and the match */
@@ -3913,10 +3912,11 @@ const select = require('../lib/select'); /* ⭐ the shared selector: one definit
 const { sideOf, CLOSED_STATES } = require('../lib/open-orders'); /* ONE definition of an open order: lib/open-orders (the till's list and Home's Orders card, M168) */
 const TASKS_PAGE = 40,
   TASKS_MAX = 100; /* the counter's open-order tasks */
-// @does Optional kind (despatch or receive) and limit in -> we list the open orders still to send or receive, hiding cost from those who may not see it -> the counter's tasks.
+// @does Optional kind (despatch or receive), limit, or one order id in -> we list the open orders still to send or receive, hiding cost from those who may not see it -> the counter's tasks.
 router.get('/tasks', auth, ...checked('GET /tasks'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
+    if (req.query.id !== undefined) return res.json(await require('../lib/order-billing').answerFor(req, entity_id));
     const kind = String(req.query.kind || 'despatch') === 'receive' ? 'receive' : 'despatch';
     const limit = pageLimit.limitOf(req.query.limit, TASKS_PAGE, TASKS_MAX); /* the one clamp */
     const blind = await cost.isCostBlind(req, entity_id), ignored = costView.moneyParams(req, blind); /* RAIL-146c: ONE can_see_costs read; a blind reader's tasks lose the purchase money (lib/cost-view) */

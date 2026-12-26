@@ -27,6 +27,7 @@ stub('itemmatch', {
 });
 stub('amend', {
   readLines: async () => ROWS,
+  frozenItems: async () => [], /* apply reads each line's place in the sent payload; these hand cases are about the price, which is unchanged */
   record: async (_e, _c, edits) => (WRITTEN.push(...edits), { amendments: edits })
 });
 const reprice = require('../lib/reprice');

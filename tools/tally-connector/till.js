@@ -308,7 +308,22 @@ function removeSentFromQueue(sentRaw) {
   fs.renameSync(tmp, F.queue);
   return kept.filter((e) => e.row).length;
 }
-const today = () => new Date().toISOString().slice(0, 10);
+/* the shop's day, the day files and the day summaries live in printer.js, a file every older counter already fetches (CTR-303) */
+const { shopDay, today, dayShifted, rowsOfDay, appendRow, rowsByDay, summariesHolding, unsummed, daysOnDisk, summaryKeys, billsAnswer, filesDue, namesToRoll } =
+  (printer.dayFiles || utcDayFiles)({ DIR, paths: F, log, rollup, readLines, appendLine, readSummary, queuedDays, todayTotals, currentSnapshot: () => snapshot });
+
+/** printer.js did not arrive with this update: the counter goes on billing on the old UTC day, and says so, until a later start brings it */
+function utcDayFiles({ paths }) {
+  log('printer.js is older than this program: the day is the UTC day until the next update brings it');
+  const shopDay = (at) => (isNaN(new Date(at)) ? '' : new Date(at).toISOString().slice(0, 10)), today = () => shopDay(Date.now());
+  const names = () => fs.readdirSync(DIR).map((name) => (/^bills-(\d{4}-\d{2}-\d{2})\.jsonl$/.exec(name) || [])[1]).filter(Boolean).sort();
+  const rowsByDay = (fileOf, days) => new Map(days.map((day) => [day, readLines(fileOf(day))]));
+  const dayShifted = (day, by) => new Date(Date.parse(day + 'T00:00:00Z') + by * 86400000).toISOString().slice(0, 10);
+  const newest = (day) => readLines(paths.bills(day)).reverse(), since = (days) => names().filter((day) => day >= dayShifted(today(), -days)).reverse();
+  const billsAnswer = (days) => (days <= 1 ? { day: today(), bills: newest(today()), totals: todayTotals() } : { days, bills: since(days).flatMap(newest) });
+  return { shopDay, today, dayShifted, billsAnswer, rowsByDay, daysOnDisk: names, namesToRoll: names, summaryKeys: () => [], summariesHolding: () => [], unsummed: (day, rows) => rows, filesDue: (plan) => plan.due,
+    rowsOfDay: (fileOf, day) => readLines(fileOf(day)), appendRow: (fileOf, row) => appendLine(fileOf(shopDay(row.at) || today()), row) };
+}
 
 /**
  * ⭐ THE NUMBER. India's GST wants a series that is continuous within a financial year and unique to the shop; a till that is offline
@@ -721,8 +736,8 @@ function chitOf(bill) {
     const sh = bill.shift;
     return {
       recipients: [{ self: true, name: 'self' }], purpose: 'general',
-      subject: 'Shift — ' + sh.by.name + ' — ' + String(sh.to).slice(0, 10),
-      manual_subject: 'Shift — ' + sh.by.name + ' — ' + String(sh.to).slice(0, 10),
+      subject: 'Shift — ' + sh.by.name + ' — ' + shopDay(sh.to),
+      manual_subject: 'Shift — ' + sh.by.name + ' — ' + shopDay(sh.to),
       client_ref: bill.no,
       business_json: { shift: sh, till: { id: tillCfg.id, name: tillCfg.name, host: os.hostname(), by: sh.by } },
       line_items: [],
@@ -895,49 +910,31 @@ const json = (res, code, obj) => send(res, code, 'application/json; charset=utf-
  * ⭐ NOW THERE IS ONE RULE, in lib/rollup.js, and the summary is folded with the same one.
  */
 function todayTotals() {
-  const t = rollup.totals(readLines(F.bills(today())));
+  const t = rollup.totals(rowsOfDay(F.bills, today()));
   /* ⚠️ the page reads `returns` as an amount — same word, same meaning, both hosts */
   return { count: t.count, total: t.total, by: t.by, returns: t.refunds, gross: t.gross };
 }
 
-/**
- * ── ⭐⭐⭐ THE ROLLUP: DAY → WEEK → MONTH ([TILL-122]) ───────────────────────────────
- *
- * Athi: *"assuming we are summarising once per day, we have to set the status that summarised … each week
- * summarise day chit to week chit. summarise, summarise month chit, so we will have 365 chit per year, if we
- * want to check trend on weekly basis we have 52 chit, monthly trend we can look at 12 chit, that is all."*
- *
- * ⚠️⚠️ ONLY A CLOSED PERIOD IS EVER SUMMARISED. A summary of today would change after it was published, and
- * once the bills behind it are gone nobody could correct it. rollup.isClosed decides, against a clock passed
- * in, so the boundary is testable rather than whatever the machine believes at the time.
- *
- * ⚠️ AND IT IS FOLDED, NOT RE-READ. A week is built from its seven DAY summaries, which is the whole reason
- * the daily detail can eventually go — tests/rollup.test.js holds fold() equal to summarising the bills
- * directly, and that equality is the only thing that makes purging safe.
- */
-function daysOnDisk() {
-  try {
-    return fs.readdirSync(DIR).map((n) => (/^bills-(\d{4}-\d{2}-\d{2})\.jsonl$/.exec(n) || [])[1]).filter(Boolean).sort();
-  } catch (_) { return []; }
-}
 function readSummary(period, key) {
   try { return JSON.parse(fs.readFileSync(F.summary(period, key), 'utf8')); } catch (_) { return null; }
 }
 function writeSummary(sum) { writeJSON(F.summary(sum.period, sum.key), sum); return sum; }
-/**
- * ⭐ WHICH PERIODS ARE ALREADY SUMMARISED ON DISK ([TILL-184]). daysOnDisk() reads the BILLS; a year is folded
- * from months long after those bills are gone, so it has to read the summary folder instead — which is exactly
- * what makes the record survive a purge.
- */
-function summaryKeys(period) {
-  try {
-    const re = new RegExp('^' + period + '-(.+)\\.json$');
-    /* ⚠️ F.summaryDir(), not a second path.join of the same folder — the two would drift the day the folder moves */
-    return fs.readdirSync(F.summaryDir())
-      .map((n) => (re.exec(n) || [])[1]).filter(Boolean).sort();
-  } catch (_) { return []; }
-}
 
+
+
+/** every closed shop day that has bills not yet summed gets its summary, once */
+function summariseDays(byDay, here, till, made) {
+  for (const day of [...byDay.keys()].sort()) {
+    if (!rollup.isClosed('day', day, here)) continue;        /* today is still being billed */
+    if (readSummary('day', day)) continue;                   /* already done — and it is never redone */
+    const rows = unsummed(day, byDay.get(day)), nos = rows.map((b) => b.no).filter(Boolean);
+    if (!rows.length) continue;
+    const sum = rollup.summary('day', day, rollup.totals(rows), {
+      till, bills_from: nos[0] || null, bills_to: nos[nos.length - 1] || null });
+    sum.bill_nos = nos; /* AJ-F-08: the bills this summary holds, so the live day counts each once (routes/till.js inFiling) */
+    writeSummary(sum); queueSummary(sum); made.push('day ' + day);
+  }
+}
 /**
  * ⚠️ ONE PASS, AND IT SAYS WHAT IT DID. Called on boot and on every refresh tick — so a shop that leaves the
  * counter on for a week still gets its days closed, and one that opens it once a month gets all of them.
@@ -947,24 +944,17 @@ function summaryKeys(period) {
 function rollUp(now) {
   const made = [];
   const till = { id: tillCfg.id, name: tillCfg.name, host: os.hostname() };
-  const days = daysOnDisk();
+  const byDay = rowsByDay(F.bills, namesToRoll()), here = shopDay(now);
 
-  /* ── days, from the bills themselves ── */
-  for (const d of days) {
-    if (!rollup.isClosed('day', d, now)) continue;          /* today is still being billed */
-    if (readSummary('day', d)) continue;                     /* already done — and it is never redone */
-    const rows = readLines(F.bills(d)); const nos = rows.map((b) => b.no).filter(Boolean);
-    const sum = rollup.summary('day', d, rollup.totals(rows), {
-      till, bills_from: nos[0] || null, bills_to: nos[nos.length - 1] || null });
-    sum.bill_nos = nos; /* AJ-F-08: the bills this summary holds, so the live day counts each once (routes/till.js inFiling) */
-    writeSummary(sum); queueSummary(sum); made.push('day ' + d);
-  }
+  summariseDays(byDay, here, till, made);
+  /* a day whose every bill already sits in a neighbour's summary has none of its own, and no week or month waits for it */
+  const days = Array.from(new Set(summaryKeys('day').concat([...byDay.keys()].filter((d) => unsummed(d, byDay.get(d)).length)))).sort();
 
   /* ── weeks and months, FOLDED from what is already summarised ── */
   for (const period of ['week', 'month']) {
     const keys = Array.from(new Set(days.map((d) => rollup.keyOf(period, d))));
     for (const key of keys) {
-      if (!rollup.isClosed(period, key, now)) continue;
+      if (!rollup.isClosed(period, key, here)) continue;
       if (readSummary(period, key)) continue;
       const mine = rollup.daysIn(period, key, days);
       const parts = mine.map((d) => readSummary('day', d)).filter(Boolean);
@@ -997,7 +987,7 @@ function rollUp(now) {
     const monthsOnDisk = summaryKeys('month');
     const years = Array.from(new Set(monthsOnDisk.map((m) => rollup.keyOf('year', m + '-01', shopYear()))));
     for (const key of years) {
-      if (!rollup.isClosed('year', key, now, shopYear())) continue;
+      if (!rollup.isClosed('year', key, here, shopYear())) continue;
       if (readSummary('year', key)) continue;
       const mine = monthsOnDisk.filter((m) => rollup.keyOf('year', m + '-01', shopYear()) === key).sort();
       /**
@@ -1059,7 +1049,7 @@ function queuedDays() {
   const out = new Set();
   for (const row of readLines(F.queue)) {
     if (row && row.summary) continue;
-    const at = row && row.at ? String(row.at).slice(0, 10) : null;
+    const at = row && row.at ? shopDay(row.at) : null;
     if (at) out.add(at);
   }
   return out;
@@ -1067,12 +1057,22 @@ function queuedDays() {
 
 /** ⭐ the DRY RUN — what would go, and for everything else, why not. Deletes nothing. */
 function purgePlan(now) {
+  /* only files older than the floor are opened; a newer name is kept by the floor without being read */
+  const names = daysOnDisk(), edge = dayShifted(shopDay(now || Date.now()), -tillCfg.keepDays);
+  const byDay = rowsByDay(F.bills, names.filter((name) => name < edge));
+  /* a day with no summary of its own, all of whose bills sit in a neighbour's, is as safe as that summary (an unsent one first) */
+  const summaryOf = (period, key) => {
+    const own = readSummary(period, key);
+    if (own || period !== 'day' || !byDay.has(key) || unsummed(key, byDay.get(key)).length) return own;
+    const holders = summariesHolding(key, byDay.get(key));
+    return holders.find((sum) => !sum.synced_at) || holders[0] || null;
+  };
   return rollup.planPurge({
-    days: daysOnDisk(),
-    summaryOf: readSummary,
+    days: [...new Set([...byDay.keys(), ...names.filter((name) => name >= edge)])],
+    summaryOf,
     queuedDays: queuedDays(),
     floorDays: tillCfg.keepDays,
-    now: now || Date.now(),
+    now: shopDay(now || Date.now()),
   });
 }
 
@@ -1097,7 +1097,7 @@ function purgeShifts(cutoff) {
   catch (_) { return { kept: 0, dropped: 0 }; }
   /* ⚠️ a line we cannot read the date of is KEPT. Unparseable is not the same as old. */
   const keep = rows.filter((r) => {
-    const d = String((r && (r.to || r.from)) || '').slice(0, 10);
+    const d = shopDay((r && (r.to || r.from)) || '');
     return !d || d >= cutoff;
   });
   if (keep.length === rows.length) return { kept: keep.length, dropped: 0 };
@@ -1116,11 +1116,12 @@ function purgeShifts(cutoff) {
 function purgeOld(now) {
   const plan = purgePlan(now);
   const gone = [];
-  for (const d of plan.due) {
+  for (const d of filesDue(plan)) {
     try { fs.unlinkSync(F.bills(d)); gone.push(d); }
     catch (e) { log('could not remove the bills of ' + d + ': ' + e.message); }
     /* ⚠️ the day's DOCUMENTS go with it — same day, same floor, same proof; absent is not an error */
-    try { if (fs.existsSync(F.docs(d))) fs.unlinkSync(F.docs(d)); } catch (_) {}
+    try { if (fs.existsSync(F.docs(d))) fs.unlinkSync(F.docs(d)); }
+    catch (e) { log('could not remove the documents of ' + d + ': ' + e.message); }
   }
   if (gone.length) {
     log('purged the detailed bills of ' + gone.length + ' day(s) older than ' + plan.floor + ' days ('
@@ -1321,7 +1322,7 @@ const server = http.createServer(async (req, res) => {
       /* THE FILE, THEN THE QUEUE — the same order a bill keeps.
          ⚠️⚠️ A PAYMENT RECEIVED IS NOT A SALE: it goes to the day's DOCUMENTS file, never the bills file, which the day's
          totals read row by row as sales (BOOKS v2, 2026-09-29). */
-      appendLine(want === 'R' ? F.docs(today()) : F.bills(today()), rec);
+      appendRow(want === 'R' ? F.docs : F.bills, rec);
       appendLine(F.queue, { no: rec.no, at: rec.at, kind: rec.kind, chitBody: chitBody });
       drain().catch(() => {});
       return json(res, 200, { ok: true, bill: rec, today: todayTotals() });
@@ -1334,7 +1335,7 @@ const server = http.createServer(async (req, res) => {
       const kind = d.kind === 'despatch' ? 'despatch' : 'receipt';
       const doc = Object.assign({ no: nextNumberOf(kind === 'receipt' ? 'GRN' : 'DC'), at: new Date().toISOString(),
                                   till: tillCfg.id, catalogue_version: snapshot && snapshot.version }, d, { kind });
-      appendLine(F.docs(today()), doc);
+      appendRow(F.docs, doc);
       appendLine(F.queue, { no: doc.no, at: doc.at, doc: doc });
       drain().catch(() => {});
       return json(res, 200, { ok: true, doc: doc });
@@ -1733,7 +1734,7 @@ const server = http.createServer(async (req, res) => {
          exist. summaryKeys() is the one. [[feedback-no-duplicate-functions]] */
       const rows = summaryKeys(period).slice(-limit).map((k) => readSummary(period, k)).filter(Boolean).reverse();
       /* ⚠️ `today` is NOT in there — it is not summarised yet, and saying so is the honest shape */
-      return json(res, 200, { period, rows, today: period === 'day' ? { key: today(), totals: rollup.totals(readLines(F.bills(today()))), open: true } : null,
+      return json(res, 200, { period, rows, today: period === 'day' ? { key: today(), totals: rollup.totals(rowsOfDay(F.bills, today())), open: true } : null,
                               state: summaryState() });
     }
 
@@ -1762,15 +1763,7 @@ const server = http.createServer(async (req, res) => {
        * files — offline, no server. A return against a bill rung at 23:58 must be possible at 00:01; today-only
        * made the counter say the bill was "not on this counter any more", which was untrue.
        */
-      const days = Math.min(Number(url.searchParams.get('days')) || 0, 365);
-      if (days > 1) {
-        const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
-        const all = [];
-        daysOnDisk().filter((d) => d >= since).forEach((d) => { readLines(F.bills(d)).forEach((b) => all.push(b)); });
-        all.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-        return json(res, 200, { days: days, bills: all });
-      }
-      return json(res, 200, { day: today(), bills: readLines(F.bills(today())).slice(-50).reverse(), totals: todayTotals() });
+      return json(res, 200, billsAnswer(Math.min(Number(url.searchParams.get('days')) || 0, 365)));
     }
 
     if (req.method === 'POST' && url.pathname === '/api/bill') {
@@ -1780,7 +1773,7 @@ const server = http.createServer(async (req, res) => {
       /* ⚠️ THE NUMBER FIRST, THEN THE FILE, THEN THE QUEUE — in that order, so a crash can cost a gap but never a duplicate. */
       const bill = Object.assign({ no: nextNumber(), at: new Date().toISOString(), till: tillCfg.id,
                                    catalogue_version: snapshot && snapshot.version }, b);
-      appendLine(F.bills(today()), bill);
+      appendRow(F.bills, bill);
       appendLine(F.queue, bill);
       drain().catch(() => {});                              /* try at once; if the line is down the queue keeps it */
       return json(res, 200, { ok: true, bill: bill, today: todayTotals() });
