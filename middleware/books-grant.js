@@ -94,15 +94,15 @@ const adviserReadsExtra = (path) => EXTRA_TESTS.some((item) => item.test.test(pa
  * The auditor never reaches any of these (GRANT_HELD_BACK and read_only stand), and the party doors stay the owner's (BOOKS_FOR_NOT_HERE).
  */
 const ADVISER_BANK_READS = new Set(['GET /api/books/bank/log', 'GET /api/books/bank/rail', 'GET /api/books/bank/answers', 'GET /api/books/bank/rules', 'GET /api/books/bank/statement-files'/* the box's list; its file download (:id) is the auditor list's own GRANT_READS pattern, which the adviser reads too */]);
-const ADVISER_BANK_WRITES = new Set(['POST /api/books/bank/marks', 'POST /api/books/bank/rules', 'POST /api/books/bank/statements', 'POST /api/books/events', 'POST /api/books/payments']);
-const { bankEventBody, bankLineBody } = require('../lib/books-bank-body'); /* BB-P1-2: the ONE bank-body test (kinds, foreign keys, the bank: ref) */
+const ADVISER_BANK_WRITES = new Set(['POST /api/books/bank/marks', 'POST /api/books/bank/rules', 'POST /api/books/bank/statements', 'POST /api/books/events', 'POST /api/books/events/batch', 'POST /api/books/payments']); /* FIN-206: the batch is on this list ONLY together with its own body test in bankWriteBody */
+const { bankEventBody, bankLineBody, bankBatchLines } = require('../lib/books-bank-body'); /* BB-P1-2: the ONE bank-body test (kinds, foreign keys, the bank: ref) */
 const noSlash = (path) => (path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path);
 const bankRoute = (set, req) => set.has(req.method + ' ' + noSlash(fullPathOf(req)));
 const bankRead = (req) => bankRoute(ADVISER_BANK_READS, req);
 const bankWrite = (req) => bankRoute(ADVISER_BANK_WRITES, req);
 /**
- * BB-P1-2 · THE PROPOSE DOORS: under posting = owner_approves the firm's bank lines become PROPOSED entries (the owner's queue), never posts. A SEPARATE set from ADVISER_BANK_WRITES on purpose: the batch must never be a direct-write door
- * (a list has no top-level kind or ref, so the single-body test would pass it unseen). Each line of a batch passes bankEventBody; the batch body has no other key.
+ * BB-P1-2 · THE PROPOSE DOORS: under posting = owner_approves the firm's bank lines become PROPOSED entries (the owner's queue), never posts. A SEPARATE set from ADVISER_BANK_WRITES.
+ * A list has no top-level kind or ref, so the single-body test would pass it unseen: the batch is answered by proposeBodyOk (every line passes bankEventBody, the body has no other key) under BOTH sets.
  */
 const PROPOSE_DOORS = new Set(['POST /api/books/events', 'POST /api/books/events/batch']);
 const proposeDoor = (req) => bankRoute(PROPOSE_DOORS, req);
@@ -117,11 +117,10 @@ const MOVEIN_IMPORT_WORDS = "Your seat can check a client's move-in file (the dr
 const moveInImportDoor = (req) => req.method === 'POST' && noSlash(fullPathOf(req)).toLowerCase() === '/api/books/move-in/import';
 /** the adviser's request for the import: refused in words before any look (the import is the owner's until the held path, slice 3) */
 const heldImport = (req) => moveInImportDoor(req) && grants.roleOf(roleNamed(req)) === grants.ADVISER;
-const BATCH_MAX = 100;
 function proposeBodyOk(req) {
   const body = req.body || {};
   if (noSlash(fullPathOf(req)) !== '/api/books/events/batch') return bankEventBody(body);
-  return Object.keys(body).every((key) => key === 'events') && Array.isArray(body.events) && body.events.length >= 1 && body.events.length <= BATCH_MAX && body.events.every((line) => bankEventBody(line));
+  return Object.keys(body).every((key) => key === 'events') && bankBatchLines(body.events);
 }
 /** the bank page's payment body: an EXISTING party (never one to make), no cheque, no bill to settle against */
 function bankPaymentBody(body) {
@@ -132,6 +131,7 @@ function bankPaymentBody(body) {
 function bankWriteBody(req) {
   const door = noSlash(fullPathOf(req));
   if (door === '/api/books/bank/marks' || door === '/api/books/bank/statements' || door === '/api/books/bank/rules') return true;
+  if (door === '/api/books/events/batch') return proposeBodyOk(req); /* FIN-206: every line of the list, and nothing beside it */
   const body = req.body || {};
   if (!bankLineBody(body)) return false;
   if (door === '/api/books/payments') return bankPaymentBody(body);
@@ -328,7 +328,7 @@ async function runStamped(req, next, verdict) {
   /* the bank page's writes under an adviser_posts grant: the OWNER gates of POST /events read this flag (set here from the live grant row, never from the request) */
   if (verdict.grant.preset === grants.ADVISER && bankWrite(req) && require('../lib/access').canEdit(req.identity)) { /* a seat that cannot write is refused by the hat gate: no alert for a write that never happens */
     req.acting_bank_write = true;
-    await require('../lib/books-action').alertBankFirst(verdict.grant.grantor_entity, { identity_id: req.realIdentity.identity_id, name: req.realIdentity.display_name, firm_name: verdict.firm_name || null, grant_id: verdict.grant.grant_id }); /* the owner's record of the first bank write, before it is made */
+    if (verdict.grant.bank_propose !== true) await require('../lib/books-action').alertBankFirst(verdict.grant.grantor_entity, { identity_id: req.realIdentity.identity_id, name: req.realIdentity.display_name, firm_name: verdict.firm_name || null, grant_id: verdict.grant.grant_id }); /* the owner's record of the first bank write, before it is made */
   }
   markMoveInDry(req, verdict);
   markProposal(req, verdict);

@@ -473,6 +473,18 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bank-line-readd.realstack.cjs
+      - name: FIN-207 (26 Dec) · one bank line, one holder, whichever door - b971's claim table, its release, b971 run twice over a doubled line, and a firm's batch of 150 lines, real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          CB_OWNER_DB_URL: postgres://postgres:postgres@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: |
+          node tests/bank-line-once-doors.realstack.cjs
+          node tests/bank-line-claim.realstack.cjs
+          node tests/bank-line-backfill.realstack.cjs
+          node tests/firm-bank-batch.realstack.cjs
       - name: B947 RE-RUN (17 Dec) · the source_gen migration run again on a database that has it is a no-op, real Postgres
         env:
           API_BASE: http://127.0.0.1:3000

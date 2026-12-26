@@ -40,7 +40,7 @@ check('a declared seats object missing a seat is refused', matrix.problemsOf({ o
 check('allowedFor: staff edit means the editor level only', matrix.allowedFor(matrix.SEATS.EDITOR_NO_GRANT, 'staff', 'editor') && !matrix.allowedFor(matrix.SEATS.EDITOR_NO_GRANT, 'staff', 'viewer'));
 check('the live runner exists beside its comparison', fs.existsSync(path.join(__dirname, '..', 'tools', 'role-matrix-live.cjs')));
 
-const BANK_WRITES = /^POST \/(bank\/marks|bank\/rules|bank\/statements|events|payments)$/;
+const BANK_WRITES = /^POST \/(bank\/marks|bank\/rules|bank\/statements|events|events\/batch|payments)$/;
 let total = 0;
 Object.entries(AREAS).forEach(([area, mount]) => {
   const contract = require('../lib/' + area + '-contract');
