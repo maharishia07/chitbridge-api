@@ -16335,7 +16335,7 @@
   {
    "code": "ORDER_WITHDRAWN",
    "status": "409",
-   "title": "Order cancelled",
+   "title": "Order closed",
    "shopkeeper": "The order was cancelled or turned down, so it cannot be changed or agreed.",
    "hint": "Send a new order.",
    "owner_area": "rail",
