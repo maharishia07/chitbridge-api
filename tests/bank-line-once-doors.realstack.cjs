@@ -32,7 +32,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 54; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 58; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 500);
@@ -152,6 +152,15 @@ async function main() {
     ok('7 ONE live entry, bank 44.00 lower once', (await liveOf(M, lineRef(8))).length === 1 && before - (await bankBalance(M)) === 4400);
     const second = await prepare(lineRef(8));
     ok('7 and preparing it again is ACTION_REF_POSTED', !second.ok && second.e.code === 'ACTION_REF_POSTED', second.ok ? 'prepared' : second.e.code);
+
+    /* 7b — a proposal waits, the owner books the line by hand through the typed journal, then through the transfer door: each later accept is refused naming that entry */
+    for (const [n, byHand] of [[40, (ref) => call(own, 'POST', '/api/books/entries', journal(ref))], [41, (ref) => call(own, 'POST', '/api/books/contra', transferBody(ref))]]) {
+      const proposed = await prepare(lineRef(n));
+      const booked = await byHand(lineRef(n));
+      const tooLate = proposed.ok ? await accept(proposed.view) : { status: 0 };
+      ok('7b booked by hand (' + n + '), then the proposal accepted: 409 naming the entry', booked.status === 200 && tooLate.status === 409 && JSON.stringify(tooLate.body).includes(String(booked.body && booked.body.entry_no)), said(booked) + said(tooLate));
+      ok('7b (' + n + ') ONE live entry', (await liveOf(M, lineRef(n))).length === 1);
+    }
 
     /* 8, 9 — reversed frees the line, also for another kind; then the first kind again is refused */
     before = await bankBalance(M);
