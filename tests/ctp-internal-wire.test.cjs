@@ -151,6 +151,14 @@ function mintWith(transport, place) {
     });
   }
 
+  await t('RAIL-267: two receivers, both places dealt with: each is sent its copy', async () => {
+    const both = { r1: places.r1, r2: { local: false, installation_key: 'sit-grund', endpoint: 'https://grund.example/api/ctp/deliver' } };
+    let sent = 0;
+    const mint = mintWith({ send: async () => { sent++; return { accepted: true, status: 200 }; } }, { resolveAll: async (ids) => new Map(ids.map((i) => [String(i), both[String(i)] || { local: true }])) });
+    await mint.deliver('s1', 'chit-11', pair(['r1', 'r2']), {});
+    assert.strictEqual(sent, 2);
+  });
+
   await t('RAIL-99: an ordinary error is still not dressed up as a far-end refusal', async () => {
     assert.strictEqual(require(root('lib/knownerr')).known(new Error('boom')), null);
   });
