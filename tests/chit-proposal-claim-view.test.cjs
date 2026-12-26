@@ -174,7 +174,7 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
     assert.deepStrictEqual([shown.edits[0].line, shown.terms], [{ quantity: 8 }, { delivery_date: '2027-01-05' }]);
   });
   await check('a round that arrives may close only a round of its own chit and side', async () => {
-    const sale = { sender_entity_id: ME, purpose: 'order', business_json: {}, summary_json: {}, all_recipients: [{ entity_id: ME, role: 'sender' }, { entity_id: ONE, role: 'receiver' }] };
+    const sale = { sender_entity_id: ONE, purpose: 'order', business_json: {}, summary_json: {}, all_recipients: [{ entity_id: ONE, role: 'sender' }, { entity_id: ME, role: 'receiver' }] };
     let seen = null;
     db.query = async (sql, params) => {
       if (/FROM chit_header WHERE chit_id = \$1 AND entity_id = \$2/.test(sql)) return { rows: [sale], rowCount: 1 };
@@ -182,7 +182,7 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
       if (/^UPDATE chit_proposal SET status = \$3/.test(sql)) seen = { sql, params };
       return { rows: [], rowCount: 1 };
     };
-    await proposals.receive(ME, { identity_id: ONE }, CHIT, { proposal_id: PID, version: 'request', round: 3, replaces: TWO });
+    await proposals.receive(ME, { identity_id: ONE }, CHIT, { proposal_id: PID, version: 'request', round: 3, replaces: TWO, replaces_status: 'countered' });
     assert.ok(seen && /AND chit_id = \$5 AND \(from_entity_id = \$6\) = \$7$/.test(seen.sql), 'the close is not bound');
     assert.deepStrictEqual(seen.params.slice(4), [CHIT, ONE, false]);
     await assert.rejects(proposals.receive(ME, { identity_id: TWO }, CHIT, { proposal_id: PID, version: 'request', round: 4 }), (e) => e.code === 'PROPOSAL_NOT_YOURS');
