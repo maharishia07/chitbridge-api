@@ -14953,6 +14953,40 @@
    ]
   },
   {
+   "code": "EARLIER_CHANGED",
+   "status": "409",
+   "title": "Paper changed",
+   "shopkeeper": "This paper has changed since you saw it, so nothing was changed.",
+   "hint": "Look at the paper again, then decide.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Enter the paper again"
+   },
+   "owner_area": "compliance",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/governance/conformance",
+    "POST /api/governance/verify"
+   ]
+  },
+  {
+   "code": "PAPER_NOT_READ",
+   "status": "503",
+   "title": "Paper not read",
+   "shopkeeper": "The record could not be read just now, so nothing was changed.",
+   "hint": "Try again in a moment.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Enter the paper again"
+   },
+   "owner_area": "compliance",
+   "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/governance/conformance",
+    "POST /api/governance/verify"
+   ]
+  },
+  {
    "code": "NOTHING_TO_DO",
    "status": "400",
    "title": "Nothing to do",

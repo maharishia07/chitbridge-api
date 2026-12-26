@@ -17,7 +17,9 @@ const down = () => { throw Object.assign(new Error('the database is down'), { co
 let party = { customer: false, supplier: false }, held = false;
 stub('db', { query: handle.query, withEntity: async (entity, work) => work(handle) });
 stub('lib/logger', { info() {}, warn() {}, error() {}, debug() {}, fellBack() {} });
-stub('lib/schema', { hasTable: async () => held, hasColumn: async () => false });
+let lookupFails = false;
+/* as lib/schema: a failed lookup answers "no", unless the caller asks for the failure */
+stub('lib/schema', { hasTable: async (table, opts) => { if (!lookupFails) return held; if (opts && opts.strict) return down(); return false; }, hasColumn: async () => false });
 stub('lib/books-store', { partyOn: async () => party });
 stub('middleware/auth', { entityOf: (req) => req.entity });
 
@@ -59,6 +61,43 @@ async function it(name, work) { reset(); await work(); ran++; console.log('ok  '
     await assert.rejects(history.putBack('a', 'std', 'doc'), (e) => e.code === 'NOTHING_EARLIER');
     answer = down;
     await assert.rejects(history.putBack('a', 'std', 'doc'), /down/);
+    held = false;
+  });
+  /* one paper with its history, as the two tables answer: a save that keeps the row as it stood makes that the latest earlier record */
+  const T1 = '2026-12-26T01:00:00.000Z', T2 = '2026-12-26T02:00:00.000Z';
+  const shelf = (latest) => { let now = latest; return (sql) => { if (/INSERT INTO compliance_paper_history/.test(sql)) now = T2; return /^SELECT evidence_ref/.test(sql) ? { rows: [{ evidence_ref: 'N1', valid_until: '2027-01-31', status: 'gathered', verification: {}, replaced_at: new Date(now) }] } : { rows: [] }; }; };
+  const saves = () => asked.filter((one) => /INSERT INTO entity_compliance/.test(one.sql)).length;
+  const refusedAs = (status, code) => (e) => e.status === status && e.code === code;
+  await it('the same put-back twice is one change: the second names an earlier record that is no longer the latest', async () => {
+    held = true;
+    answer = shelf(T1);
+    await history.putBack('a', 'std', 'doc', T1);
+    await assert.rejects(history.putBack('a', 'std', 'doc', T1), refusedAs(409, 'EARLIER_CHANGED'));
+    assert.strictEqual(saves(), 1);
+    await assert.rejects(history.putBack('a', 'std', 'doc'), refusedAs(409, 'EARLIER_CHANGED')); /* nothing seen, nothing changed */
+    held = false;
+  });
+  await it('a record that moves between the look and the write is refused inside the write, with the paper\'s row held', async () => {
+    held = true;
+    let looks = 0;
+    answer = (sql) => (/^SELECT evidence_ref/.test(sql) ? { rows: [{ status: 'gathered', replaced_at: new Date(looks++ ? T2 : T1) }] } : { rows: [] });
+    await assert.rejects(history.putBack('a', 'std', 'doc', T1), refusedAs(409, 'EARLIER_CHANGED'));
+    assert.ok(asked.some((one) => /FOR UPDATE/.test(one.sql) && /FROM entity_compliance/.test(one.sql)), 'the row is held');
+    assert.strictEqual(saves(), 0);
+    held = false;
+  });
+  await it('a lookup that fails is not "no history table": the save and the put-back are refused and nothing is written', async () => {
+    lookupFails = true;
+    await assert.rejects(gatherDocument('a', { standard_key: 'std', doc_key: 'doc', evidence_ref: 'N2' }), refusedAs(503, 'PAPER_NOT_READ'));
+    await assert.rejects(history.putBack('a', 'std', 'doc', T1), refusedAs(503, 'PAPER_NOT_READ'));
+    assert.strictEqual(saves(), 0);
+    lookupFails = false;
+  });
+  await it('a put-back whose document cannot be proved just now changes nothing, never a record without its document', async () => {
+    held = true;
+    answer = (sql) => { if (/chit_status/.test(sql)) return down(); return /^SELECT evidence_ref/.test(sql) ? { rows: [{ evidence_ref: UUID, status: 'gathered', verification: {}, replaced_at: new Date(T1) }] } : { rows: [] }; };
+    await assert.rejects(history.putBack('a', 'std', 'doc', T1), refusedAs(503, 'PAPER_NOT_READ'));
+    assert.strictEqual(saves(), 0);
     held = false;
   });
   await it('a paper without its keys is refused before anything is asked', async () => {

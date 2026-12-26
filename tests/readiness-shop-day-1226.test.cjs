@@ -11,10 +11,10 @@ process.env.SHOP_CLOCK_ALLOW = '1';
 const assert = require('assert'), path = require('path');
 const stub = (name, exports) => { const file = require.resolve(path.join(__dirname, '..', name)); require.cache[file] = { id: file, filename: file, loaded: true, exports }; };
 
-let country = 'AU', lastDay = null;
+let country = 'AU', lastDay = null, held = { status: 'gathered', evidence_ref: null };
 const answer = async (sql) => {
   if (/FROM standard_document/.test(sql)) return { rows: [{ standard_key: 'S1', doc_key: 'D1', title: 'A licence', scope: 'entity', frequency: 'yearly', display_order: 1 }] };
-  if (/FROM entity_compliance/.test(sql)) return { rows: [{ standard_key: 'S1', doc_key: 'D1', status: 'gathered', evidence_ref: null, valid_until: lastDay, verification: {} }] };
+  if (/FROM entity_compliance/.test(sql)) return { rows: [{ standard_key: 'S1', doc_key: 'D1', status: held.status, evidence_ref: held.evidence_ref, valid_until: lastDay, verification: {} }] };
   if (/applicability/.test(sql)) return { rows: [{ standard_key: 'S1', applicability: {} }] };
   return { rows: [] };
 };
@@ -55,7 +55,24 @@ async function both() {
       }
     }
   }
+  /* CMP-64: an end date alone makes nothing held. [recorded as, its evidence, last day] → what sending takes and what readiness says */
+  country = 'AU';
+  clock.set('2026-12-26T02:00:00Z');
+  for (const [status, ref, until, want] of [['pending', null, '2027-01-25', ['pending', false]], ['declared', null, '2027-01-25', ['declared', false]], ['gathered', 'AB-12', '2027-01-25', ['expiring', true]], ['gathered', 'AB-12', '2026-12-25', ['expired', false]], ['pending', null, '2026-12-25', ['pending', false]], ['declared', null, '2026-12-25', ['declared', false]]]) {
+    held = { status, evidence_ref: ref };
+    lastDay = until;
+    try {
+      const got = await both();
+      assert.deepStrictEqual([got.sending, got.sent], want);
+      const folded = await require('../lib/folded-clearances')('e1'); /* what the buyer's copy of a chit gets */
+      assert.deepStrictEqual(folded ? folded.items.map((one) => one.doc) : [], want[1] ? ['D1'] : []);
+      console.log('ok  recorded ' + status + ', ' + (ref ? 'with' : 'no') + ' evidence, until ' + until + ' is ' + want[0]);
+    } catch (e) {
+      failed++;
+      console.log('FAIL recorded ' + status + ' until ' + until + ': ' + e.message);
+    }
+  }
   clock.reset();
-  console.log((4 - failed) + ' passed, ' + failed + ' failed');
+  console.log((10 - failed) + ' passed, ' + failed + ' failed');
   process.exitCode = failed ? 1 : 0;
 })().catch((e) => { console.error(e); process.exitCode = 1; });

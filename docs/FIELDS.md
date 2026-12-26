@@ -2267,4 +2267,5 @@ No new key. `XXX` (ISO 4217 "no currency") is refused in words by the major/mino
 | field | from | what | who writes | who reads |
 |---|---|---|---|---|
 | `compliance_paper_history.*` (entity_id · standard_key · doc_key · evidence_ref · valid_until · status · verification · gathered_at · replaced_at · replaced_by) | b974 | the paper's record as it stood before a save replaced it; insert-only | `lib/paper-history` through `readiness.gatherDocument` only | `GET /api/governance/readiness` `clearances[].earlier`, Risk & Compliance list, `POST /api/governance/compliance/restore` |
+| `register[].earlier_at` · `POST /compliance/restore` body `replaced_at` | GET /api/books/risk?list=compliance | when the latest earlier record was replaced (ISO, to the millisecond); the put-back names it, so a second press or another person's cannot undo it | `lib/paper-history` |
 

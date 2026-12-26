@@ -631,7 +631,7 @@ router.post('/compliance', auth, writeGate, ...checked('POST /compliance'), asyn
 router.post('/compliance/restore', auth, writeGate, ...checked('POST /compliance/restore'), async (req, res) => {
   try {
     const body = req.body || {};
-    await require('../lib/paper-history').putBack(auth.entityOf(req), body.standard_key, body.doc_key);
+    await require('../lib/paper-history').putBack(auth.entityOf(req), body.standard_key, body.doc_key, body.replaced_at);
     res.json({ message: 'The earlier record is current again' });
   } catch (err) {
     problem(req, res, Object.assign(thrownAs(err, req, 'Not put back'), { legacy: {} })); /* a new door answers the Problem body alone: no older caller reads other keys */

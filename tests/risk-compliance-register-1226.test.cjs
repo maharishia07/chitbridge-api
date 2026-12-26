@@ -77,6 +77,27 @@ it('E: papers: no end date, 60 days left, ended yesterday, not given', async () 
   assert.deepStrictEqual(answer.counts, { in_order: 2, not_in_order: 1, not_looked: 1 });
 });
 
+it('E: an end date with no evidence: not looked at with its date beside it, in no good count and not "expired"; the same with evidence is in order, or not in order once past', async () => {
+  const answer = await ask(shop({ papers: { clearances: [paper('date only', { status: 'pending', valid_until: '2027-01-25' }), paper('date past', { status: 'pending', valid_until: '2026-12-01' }), paper('proved', { evidence_ref: 'AB-12', valid_until: '2027-01-25' }), paper('proved past', { status: 'expired', evidence_ref: 'AB-12', valid_until: '2026-12-01' })] } }));
+  const by = Object.fromEntries(answer.register.map((row) => [row.what, row]));
+  assert.deepStrictEqual([by['date only'].state, by['date only'].valid_until, by['date only'].paper, by['date only'].proof], ['not_looked', '2027-01-25', undefined, undefined]);
+  assert.deepStrictEqual([by['date past'].state, by['date past'].valid_until, by['date past'].paper], ['not_looked', '2026-12-01', undefined]);
+  assert.deepStrictEqual([by.proved.state, by.proved.paper, by['proved past'].state, by['proved past'].paper], ['in_order', 'renew_soon', 'not_in_order', 'expired']);
+  assert.deepStrictEqual(answer.counts, { in_order: 1, not_in_order: 1, not_looked: 2 });
+});
+
+/* a moment is the shop's own day: 3 Jan 08:00 in Sydney and in Auckland is 2 Jan on the server */
+it('a quarter closed and a paper checked on the morning of 3 January read 3 Jan in AU and in NZ; a date without a time does not move', async () => {
+  const day = (moment, zone) => require('../lib/shop-clock').bizDay(moment, zone);
+  for (const [country, moment] of [['AU', '2027-01-02T21:00:00Z'], ['NZ', '2027-01-02T19:00:00Z']]) {
+    const reads = shop({ returns: { overdue: [], next: null, closed: [period('Q2', '2027-02-28', { closed_at: moment })] }, papers: { clearances: [paper('checked', { verified_at: moment, valid_until: '2028-01-31', earlier: { valid_until: '2027-01-31', replaced_at: new Date(moment) } })] } });
+    const answer = await register(async (name) => reads[name], { asOf: '2027-01-03', currency: 'AUD', zone: { country }, day, report: () => {} });
+    const by = Object.fromEntries(answer.register.map((row) => [row.check, row]));
+    assert.deepStrictEqual([by.returns.proof.at, by.own_papers.proof.at, by.own_papers.earlier_at], ['2027-01-03', '2027-01-03', new Date(moment).toISOString()], country);
+    assert.deepStrictEqual([by.own_papers.valid_until, by.own_papers.earlier_until], ['2028-01-31', '2027-01-31'], country);
+  }
+});
+
 it('E: only what Trade ready counts as met is in order: a self-declaration and an unknown status are not; a chit id is never answered as proof', async () => {
   const chit = '11111111-2222-4333-8444-555555555555';
   const answer = await ask(shop({ papers: { clearances: [paper('declared', { status: 'declared' }), paper('junk', { status: 'approved by me', evidence_ref: 'x' }), paper('attached', { evidence_ref: chit }), paper('numbered', { evidence_ref: 'AB-12' })] } }));
