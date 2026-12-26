@@ -19,7 +19,7 @@ const { safeErr } = require('../lib/respond');
 const seatAbilities = require('../lib/seat-abilities'); const railActions = require('../lib/rail-actions'); // DRIFT 9b: assignOn = the one rule of who may follow a paper up // ⭐ R01 — the rail engine: GET's `actions` and every rail route's refusal, one rule
 const disputeAudience = require('../lib/dispute-audience'); // RAIL-187 — who receives a dispute message (the roster, or the chit when wide); the file route uses the same
 const disputeMay = require('../lib/dispute-may'); // T3-DISPUTES-ASSIST — may I raise / resolve: the answer GET returns and the resolve route refuses with
-const { moveStatus, ringStatus } = require('../lib/chit-move'); // the ONE status writer and the bell of a move (lifted out of this route, LEAN-PLAN §8 #3): PUT /:chit_id/status and goods-in call it
+const { moveStatus, ringStatus, closeOwnCancel } = require('../lib/chit-move'); // the ONE status writer and the bell of a move (lifted out of this route, LEAN-PLAN §8 #3): PUT /:chit_id/status and goods-in call it
 const { flagCancelRequested } = require('../lib/chits-cancel-flag'); // the flag on each recipient's copy that a cancel was requested (PUT /:chit_id/void)
 const { definersReady, crossing, crossingIn, postMessageCopies } = require('../lib/chit-crossing');
 const { postMessage } = require('../lib/message-post'); // the one message writer (chit thread and mark thread) // how a chit write reaches the other copies (lifted with moveStatus)
@@ -6963,7 +6963,7 @@ async function withdrawOwnCopies(db, req, entity_id, chit_id, actor, reason) {
        VALUES ($1, $2, 'voided', $3, $4, 'cancelled', $5)`,
     [chit_id, entity_id, req.identity.identity_id, req.identity.display_name, `Withdrawn: ${reason}`]
   ); // own timeline only
-  await require('../lib/chit-proposal').closeOpen(db, entity_id, chit_id, { id: req.identity.identity_id, name: req.identity.display_name }); /* ORD-107: the cancel closes my open round */
+  await closeOwnCancel(db, entity_id, chit_id, { id: req.identity.identity_id, name: req.identity.display_name, reason }); /* ORD-107: the cancel's time, and my open round closed */
   return { refused: null, moved, books: await require('../lib/books-hooks').chitWithdrawn(db, entity_id, chit_id, reason, req.identity.identity_id) }; // H3
 }
 // PUT /chits/:chit_id/void — recorded withdrawal by the SENDER; works after acceptance.
