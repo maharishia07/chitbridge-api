@@ -82,7 +82,7 @@ async function australia() {
   const oneA = async () => {
     const reply = await q('GET', '/returns');
     const box = ((reply.body && reply.body.boxes) || []).find((b) => b.code === '1A');
-    return box ? box.amount_minor : 'no 1A box: ' + reply.status + ' ' + JSON.stringify(reply.body).slice(0, 200);
+    return box ? box.amount_minor : 'no 1A box: ' + reply.status + ' ' + JSON.stringify(reply.body).slice(0, 600);
   };
 
   console.log('\n══ AU — a refund from the second bank account ══\n');
@@ -130,7 +130,9 @@ async function australia() {
   for (const [what, account] of refusals) {
     before = count();
     const reply = await send('f' + ++n, { against_ref: fifty(), paid_from: account });
-    ok('f ' + what + ' is refused in words, nothing posted', !!account && reply.status >= 400 && reply.status < 500 && JSON.stringify(reply.body).indexOf('BANK_ACCOUNT_INVALID') >= 0 && count() === before, account + ' → ' + reply.status + ' ' + JSON.stringify(reply.body).slice(0, 400));
+    /* Suspense is stopped one door earlier, by its own sentence (it is never keyed by hand); every other account by the account's one fit */
+    const word = what === 'Suspense' ? 'Suspense is not keyed by hand' : 'BANK_ACCOUNT_INVALID';
+    ok('f ' + what + ' is refused in words, nothing posted', !!account && reply.status >= 400 && reply.status < 500 && JSON.stringify(reply.body).indexOf(word) >= 0 && count() === before, account + ' → ' + reply.status + ' ' + JSON.stringify(reply.body).slice(0, 400));
     console.log('        said: ' + reply.status + ' ' + JSON.stringify(reply.body).slice(0, 260));
   }
 
@@ -161,14 +163,7 @@ async function australia() {
     eq('…Cr the card ledger', sorted(entry('card')), sorted([[returns, 4545, 0], [GST, 455, 0], [card.code, 0, 5000]]));
   }
 
-  const sold = (ref, extra) => q('POST', '/events', Object.assign({ kind: 'bank_customer_sale', date: DAY, amount: 50, party_id: CUST, sale_kind: 'gst_10', client_ref: ref }, extra));
-  const beforeSale = [moved(A), moved(B)];
-  const s1 = await sold('s1', { into: B });
-  ok('a customer sale into the second bank posts', s1.status === 200 && s1.body.ok, JSON.stringify(s1.body));
-  eq('…the second bank +50.00, the main bank not at all', [moved(B) - beforeSale[1], moved(A) - beforeSale[0]], [5000, 0]);
-  before = count();
-  const s2 = await sold('s2', { into: 'cash' });
-  ok('a customer sale into cash is refused in words', s2.status >= 400 && JSON.stringify(s2.body).indexOf('BANK_ACCOUNT_INVALID') >= 0 && count() === before, s2.status + ' ' + JSON.stringify(s2.body));
+  console.log('   j BAS 1A read before the refunds: ' + JSON.stringify(basBefore) + ' · after case a: ' + JSON.stringify(basAfter));
   S.R.close();
 }
 
@@ -193,6 +188,16 @@ async function india() {
   const cash = await send('i-cash', { paid_from: 'cash' });
   ok('i cash on a bank line is refused', cash.status >= 400 && count() === before, cash.status + ' ' + JSON.stringify(cash.body));
   eq('i the main bank never moved', moved(S.main.code), 0);
+
+  /* a customer sale with no invoice (a kind India books here; Australia has its own sale answer) goes INTO the account named */
+  const takes = (ref, extra) => q('POST', '/events', Object.assign({ kind: 'bank_customer_sale', date: DAY, amount: 118, party_id: CUST, sale_kind: 'gst_18', place_of_supply: '33', client_ref: ref }, extra));
+  const was = [moved(S.main.code), moved(B)];
+  const s1 = await takes('s1', { into: B });
+  ok('a customer sale into the second bank posts', s1.status === 200 && s1.body.ok, JSON.stringify(s1.body));
+  eq('…the second bank +118.00, the main bank not at all', [moved(B) - was[1], moved(S.main.code) - was[0]], [11800, 0]);
+  const held = count();
+  const s2 = await takes('s2', { into: 'cash' });
+  ok('a customer sale into cash is refused in words', s2.status >= 400 && JSON.stringify(s2.body).indexOf('BANK_ACCOUNT_INVALID') >= 0 && count() === held, s2.status + ' ' + JSON.stringify(s2.body));
   S.R.close();
 }
 
