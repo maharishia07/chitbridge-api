@@ -1231,7 +1231,7 @@
  ],
  "GET /api/books/dues|nothing-found": [
   200,
-  "bed202f5bfd02f03bb36cd3fcb97a62e11c01dab35e67b2508fd2c400e0deb90",
+  "39e1c6c7f23a1884a3d86571fa4a964e0fc0ece3e038bd76b22424accc707003",
   "a9ef8d6ef152178e10c04023d8417df722295f49de6a6f408a1d1e1ea5418270",
   8
  ],
@@ -7190,25 +7190,25 @@
  "POST /api/invoice/build|built-invoice": [
   200,
   "d64d2f3fc100e4c226af61169987316d278d46625860eeb2c666ea6d88a4a775",
-  "e5b85f413361f477bd354c7db794df77da205a0bd770b59b5ef75221db10fca7",
+  "a1a77039726c222d1d62afb899376d7298f3e1fb2958369acebb54262cf89fa4",
   7
  ],
  "POST /api/invoice/build|built-non-india-seller": [
   200,
   "4f219e19eed67fb43e58dfa390051cf7ab8cdfd25c1b8e77f928ef0b49abe567",
-  "863cee9528f339ace6a11c1d1eecee9eb19deecbd5ea44c829dbeed2f1028d11",
+  "65d6ff6d4a9eb33de3c3436c986a7696ae935bf977d3648abe49ad127927743c",
   8
  ],
  "POST /api/invoice/build|built-registration-never-said": [
   409,
   "2aa220e3cd1d59a1fa81ee63eee68cd1ac7336095e849be230e120c844ac2479",
-  "5fcd3b64adebde3860bf251abc55e2cf98d7fc62908fa42d79def69f54ea83fc",
+  "cab117e5ff5c0436c2f45776224b0cdac871dff3c29d7799e9317a727a133d24",
   7
  ],
  "POST /api/invoice/build|built-unregistered-seller": [
   200,
   "eae4abd950386aa3d9026842d366010b4233c26c0d5675474ac77a56bc043d18",
-  "267e6a00ae7e3a433e29f4bc33eb4e1364663f400f55e4d4ea470e9acc7f4cee",
+  "a0ae0c62c3e4bb2baf1987381d3decc6299ffba64ff830e5479154caa3004f1c",
   8
  ],
  "POST /api/invoice/build|db-fails": [
@@ -7220,7 +7220,7 @@
  "POST /api/invoice/build|db-fails-with-lines": [
   500,
   "81876e5c570224796397f13b5dd8852324ad9a35601158878074515cb51ca7a0",
-  "b0fa0002717e43ad153cd8398791f565f47ad621eb8d2f2fa0f5afff0308e09d",
+  "60f145320ee46ef313a455a5782fa73e92b1923b8b00dee2add942d2b243749c",
   3
  ],
  "POST /api/invoice/build|key-asks": [
@@ -7364,7 +7364,7 @@
  "POST /api/tax/rate|db-fails-with-lines": [
   500,
   "777eef2e691f512431bd4f84eec36ae9829e67ba65ad52fb77508a3334c18b9d",
-  "b0fa0002717e43ad153cd8398791f565f47ad621eb8d2f2fa0f5afff0308e09d",
+  "60f145320ee46ef313a455a5782fa73e92b1923b8b00dee2add942d2b243749c",
   3
  ],
  "POST /api/tax/rate|key-asks": [
@@ -7388,13 +7388,13 @@
  "POST /api/tax/rate|rated-lines": [
   200,
   "886eb5f4903c5e965c50a9fead420917e70ea6df0a8381569e9915f5ad5fd8de",
-  "d480fb8c0b0792fa29be60e7473a3936b04f64439e649b379dc6548e463dff56",
+  "30a28d237c0fc5f235be2a2428825ea1e734ab2c039d28a95d09f116aec701c8",
   5
  ],
  "POST /api/tax/rate|rated-lines-no-hsn": [
   200,
   "be749c99c00bdd9ed4e420852dc90c1681442a1e6334f57d967e4f1c954d08cf",
-  "de724ff0a5845b432af8c735ac3b2aae5b99324a6b8cb212357432bf4a046b9b",
+  "ecb26b0be6dc5615f30e742611dac81bfec678a9b9c24718623d97731d7717a4",
   6
  ],
  "POST /api/tax/rate|signed-out": [
