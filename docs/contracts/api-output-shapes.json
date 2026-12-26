@@ -5191,7 +5191,8 @@
           "follow_up_total": {},
           "needs": {},
           "aged_totals": {},
-          "side_groups": {}
+          "side_groups": {},
+          "side_net": {}
         },
         "additionalProperties": false
       },
