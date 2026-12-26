@@ -168,7 +168,7 @@ async function note({ country = 'IN', timezone, when, to = 1100, priceNoteModule
     const HOOKS = { DOCUMENTS: { invoice: { prefix: 'INV' } }, nextSequence: async () => 7, numberOf: ({ prefix, sequence }) => prefix + '-' + sequence, giveBackNumber: async () => {} };
     const seen = [];
     const run = async (zoneName) => {
-      const req = { body: { purpose: 'invoice', business_json: { till: { id: 'BANK' }, bank_line: 'bank:a1b2c3d4e5f60718293a4b5c-4' } } };
+      const req = { body: { purpose: 'invoice', business_json: { till: { id: 'BANK' }, bank_line: 'bank:a1b2c3d4e5f60718293a4b5c-4', customer: { party_id: 'p1' } } } };
       const step = rail.railNumberStep(async () => 'AU', async (...args) => void seen.push(args), HOOKS, async () => null, async () => zoneName);
       await step({ sender_id: 's1', client_ref: 'r5' }, req, { locals: {}, once() {} });
       return seen[seen.length - 1];
