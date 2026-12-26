@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 // @type: unit
 /**
  * readiness-shop-day-1226.test.cjs - a paper on its last day is judged the same when a chit is sent (lib/readiness resolveReadiness) and on the Compliance list (lib/compliance-register).

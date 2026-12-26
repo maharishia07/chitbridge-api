@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 // @type: unit
 /**
  * risk-compliance-register-1226.test.cjs - riskcomp's Sunday cases A to F and L (C:/dev/shots/riskcomp-1225/CASES-SUNDAY.md) by hand figures.
