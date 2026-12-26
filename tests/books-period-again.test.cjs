@@ -51,7 +51,7 @@ const steps = (out) => ({
   const newest = await again.replayRow(handle({ entries: [Object.assign({}, first)], marks: [second] }), 'shop', first.ref);
   assert.strictEqual(newest.tax_close.answer.still_to_pay_total_minor, 92000);
   assert.strictEqual(newest.entry_no, 'JV-1');
-  assert.ok(/Nothing new to set off/.test(newest.closed_note));
+  assert.ok(/Nothing new to set off/.test(newest.words.closed_note));
 
   assert.strictEqual(await again.closeIfAmended(handle({ entries: [Object.assign({}, first)] }), 'shop', SHOP, SPAN, 'owner', steps({})), null, 'no month opened as an amendment: nothing is closed again');
 
