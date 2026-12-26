@@ -30,6 +30,9 @@ const db = { query: async (text) => { texts[text.slice(0, 60)] = text; return { 
     ok(name + ': the window of entries first (OFFSET 0), their lines by ONE array read of the entry index', /OFFSET 0\)/.test(text) && /l\.entry_id = ANY\(ARRAY\(SELECT entry_id FROM win\)\)/.test(text));
     ok(name + ': no correlated EXISTS and no per-entry LATERAL over the shop\'s lines (RETURNS SPEED: on a book with no statistics yet each entry read every line, 15 s)', !/EXISTS \(SELECT 1 FROM journal_line/.test(text) && !/CROSS JOIN LATERAL/.test(text));
   }
+  /* SPD-63: a one-row id list that is CROSS JOINed to lines is re-worked once PER LINE unless it is materialised (4,421 ms against 384 on 41,894 lines) */
+  const plain = ['books-store.js', 'books-store-source-tax.js'].filter((file) => /\bids AS \(/.test(require('fs').readFileSync(path.join(__dirname, '..', 'lib', file), 'utf8')));
+  ok('every id list of the tax and day reads is MATERIALIZED', plain.length === 0);
   /* RETURNS SPEED: entryLines over a whole window (no page, no account, no party) reads its lines by one array read and joins the entry by its key */
   Object.keys(texts).forEach((k) => delete texts[k]);
   await S.entryLines(db, E, '2026-10-01', '2026-12-31', null, null);

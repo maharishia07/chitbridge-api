@@ -17,13 +17,13 @@ of file each thing is; this says what already does the job.
 | 218 | `answer` | `availability.js` | from March; then nearest. |
 | 194 | `money` | `bill-privacy.js` | the api's line money: |
 | 187 | `list` | `cap-flag.js` |  |
-| 182 | `withEntity` | `books-hooks.js` |  |
+| 183 | `withEntity` | `books-hooks.js` |  |
 | 175 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 174 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 172 | `entry` | `books-store.js` |  |
 | 162 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 159 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
-| 153 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
+| 155 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 152 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 148 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 146 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
@@ -44,18 +44,18 @@ of file each thing is; this says what already does the job.
 | 109 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 103 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 103 | `named` | `bank-rec-log.js` | W15-71: |
-| 101 | `items` | `books-store.js` | PERF1: |
+| 102 | `items` | `books-store.js` | PERF1: |
 | 100 | `lines` | `cart.js` |  |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 100 | `account` | `home-facts.js` | OMITTED: |
+| 97 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 97 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 97 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 96 | `body` | `books-acting.js` | a write's body: |
 | 96 | `money` | `cart.js` |  |
-| 96 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 96 | `posted` | `books-event-guard.js` | transaction (onSeen for a live entry, onRepost for a reversed bank line), and the look-alike warning was never |
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
-| 93 | `once` | `risk-view.js` | one read run once, however many checks ask it |
+| 94 | `once` | `risk-view.js` | one read run once, however many checks ask it |
 | 91 | `facts` | `bill-steps.js` | MY state_log — |
 | 91 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
@@ -103,14 +103,14 @@ of file each thing is; this says what already does the job.
 | 61 | `sentence` | `one-person.js` |  |
 | 61 | `names` | `shortcuts.js` |  |
 | 61 | `total` | `books-rcm-note.js` | a list of minor figures added, in one currency |
-| 61 | `mine` | `crm.js` | `opt.removedOk`: |
 | 60 | `card` | `accounts-page-states.js` | A CLASSIC SCRIPT, NOT A MODULE: |
+| 60 | `mine` | `crm.js` | `opt.removedOk`: |
 | 59 | `shown` | `country-compare.js` | one side's value for the line: |
 | 59 | `status` | `books-backfill.js` | read: |
+| 59 | `gate` | `country-setup.js` | gate(h, entity): |
 | 59 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 59 | `hold` | `orders.js` |  |
 | 58 | `shop` | `page-live.js` |  |
-| 58 | `gate` | `country-setup.js` | gate(h, entity): |
 | 57 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 57 | `order` | `cap-iddocs.js` | the document schemes in display order, cut to the ones this country's catalogue offers (all of them until the  |
 | 57 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
@@ -191,6 +191,7 @@ of file each thing is; this says what already does the job.
 | 39 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 39 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 39 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
+| 39 | `heads` | `tax-lines.js` | The heads, summed. |
 | 39 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 38 | `settings` | `chart-draw-calendar.js` | the options with every default filled in |
 | 38 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
@@ -198,7 +199,6 @@ of file each thing is; this says what already does the job.
 | 38 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 38 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
-| 38 | `heads` | `tax-lines.js` | The heads, summed. |
 | 38 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 37 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
