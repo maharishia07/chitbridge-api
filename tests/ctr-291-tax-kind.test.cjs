@@ -95,7 +95,9 @@ const unregistered = { Country: 'AU', RegType: 'unregistered' };
 ok('a registered seller, one 0% line with a price: the shelf is read for its reason', () => assert.strictEqual(services.needsShelf(zero, AU), true));
 ok('an unregistered seller, one 0% line with rate and price: nothing is read', () => assert.strictEqual(services.needsShelf(zero, unregistered), false));
 ok('an unregistered seller, a line with no price: the shelf is read, as before', () => assert.strictEqual(services.needsShelf([{ gst_rate: 0 }], unregistered), true));
-ok('a rated line with a price reads nothing', () => assert.strictEqual(services.needsShelf([{ gst_rate: 10, listPrice: 11 }], AU), false));
+/* chargesTax is three-valued: null = nobody said the registration. It reads none here, like not charging; the route has already asked (409, askedShopOf) before this for the shop itself */
+ok('a seller whose registration nobody said: nothing is read for a priced 0% line', () => assert.strictEqual(services.needsShelf(zero, { Country: 'AU', RegType: 'unknown' }), false));
+ok('a rated line with a price reads nothing',() => assert.strictEqual(services.needsShelf([{ gst_rate: 10, listPrice: 11 }], AU), false));
 
 console.log('\n  ' + n + ' ok, ' + failed + ' failed');
 process.exitCode = failed ? 1 : 0;
