@@ -72,12 +72,12 @@ ok('without cost rights the five quantities stay');
   const { owedRows, billsOfOrder } = require('../lib/order-billing');
   const adds = await owedRows('E1', 'O1', 'B-1');
   await assert.rejects(adds(reads([])), (e) => e.status === 409 && e.refused === true && e.body.code === 'BILL_NOT_RECORDED');
-  const rows = await (await owedRows('E1', 'O1', 'B-1'))(reads([{ chit_id: 'C1', no: 'B-1', till_id: 'T1', line_items: [{ item_id: 'soap', quantity: 4, unit: 'piece', price: 11 }] }]));
+  const rows = await (await owedRows('E1', 'O1', 'B-1'))(reads([{ chit_id: 'C1', order_id: 'O1', no: 'B-1', till_id: 'T1', line_items: [{ item_id: 'soap', quantity: 4, unit: 'piece', price: 11 }] }]));
   assert.deepStrictEqual([rows.length, rows[0].quantity, rows[0].client_ref], [1, 4, 'billed:B-1']);
   ok('a bill not yet arrived is refused and waits; once there it adds what it billed, once per bill number');
 
   /* a credit note for all 10 units of bill B-1 (till T1). The fake answers the note read by the house rule on the values the caller asks with: by the bill's id, or, only for a note with no id, by number on the bill's own till */
-  const tenOnT1 = [{ chit_id: 'C1', no: 'B-1', till_id: 'T1', line_items: [{ item_id: 'soap', quantity: 10, unit: 'piece', price: 11 }] }];
+  const tenOnT1 = [{ chit_id: 'C1', order_id: 'O1', no: 'B-1', till_id: 'T1', line_items: [{ item_id: 'soap', quantity: 10, unit: 'piece', price: 11 }] }];
   const leftAfter = async (note) => {
     const asked = [];
     const db = {
