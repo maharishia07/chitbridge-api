@@ -47,7 +47,8 @@ const WORLDS = [
   { id: 'db-fails', setup: { db: 'fail' } },
   { id: 'nothing-found', setup: {} }
 ];
-const scene = (route, id, expect, setup, body) => ({ route, id, expect, setup, body, after: true });
+/* `live` is said in every scene: the world keeps a key the next scene does not name */
+const scene = (route, id, expect, setup, body) => ({ route, id, expect, setup: Object.assign({ live: false }, setup), body, after: true });
 const EXTRAS = [
   scene(DOOR, 'test-server-test-shop', 200, { sqlRows: TEST_SHOP }),
   scene(DOOR, 'test-server-real-shop', 404, { sqlRows: REAL_SHOP }),
