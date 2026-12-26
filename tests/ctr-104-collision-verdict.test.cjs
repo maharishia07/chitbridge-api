@@ -21,7 +21,6 @@ const sandbox = {
   problem: (req, res, spec) => { sent.push({ kind: 'problem', spec }); return 'problem'; },
   /* the one database-bound step (CTR-204 same number, different sale) has its own proof; here a retry has no differing sale */
   replayOtherSale: async () => null,
-  require: () => ({ keptMark: async () => ({}) }), /* ORD-107: a replay reads the mark kept on the bill (lib/order-bill-gate), proved there; here the bill has none */
   said: (body, code) => ({ body, code }),
   res: { status(n) { this.code = n; return this; }, json(b) { sent.push({ kind: 'json', code: this.code, body: b }); return 'json'; } }
 };
