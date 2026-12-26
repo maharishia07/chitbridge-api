@@ -98,6 +98,13 @@ const bill = (X, party, day, no, amount) => X.B.postEntry(X.db, SHOP, { type: 's
   const seatOwner = await Needs.partyNeeds(quiet, 'shop', asShop, { pack: {}, cur: 'AUD', supplier: false }, asBills);
   const seatAuditor = await Needs.partyNeeds(quiet, 'shop', { identity: { identity_id: 'shop', acting_preset: 'auditor' }, acting_for_grant: 'g1', realIdentity: { identity_id: 'firm', display_name: 'Firm', parent_entity_id: 'firm' } }, { pack: {}, cur: 'AUD', supplier: false }, asBills);
   ok('partyNeeds marks: an override counts the same for the owner and the auditor seat (M0, M1 = overridden), the party row says 2', same(seatOwner.reasons.get('M0'), ['overridden']) && same(seatOwner.reasons.get('M1'), ['overridden']) && same([...seatOwner.reasons], [...seatAuditor.reasons]) && seatOwner.by_party.get('P1').overridden === 2, JSON.stringify([...seatOwner.reasons]));
+  /* FIN-126: the reason a seat can ACT on, both seats, the override first and last in the list; undo turnOf's skip and the owner's overdue bill loses its Pay again */
+  const auditorReq = { identity: { identity_id: 'shop', acting_preset: 'auditor' }, acting_for_grant: 'g1', realIdentity: { identity_id: 'firm', display_name: 'Firm', parent_entity_id: 'firm' } };
+  const Door = require(path.join(H.API, 'lib', 'mark-door')), ownerChecks = Mark.seatChecks('acc.audit', Door.ctxOf(asShop)), auditorChecks = Mark.seatChecks('acc.audit', Door.ctxOf(auditorReq));
+  ok('turnOf: the auditor is the seat that checks, the owner is not', auditorChecks === true && ownerChecks === false, JSON.stringify({ auditorChecks, ownerChecks }));
+  ok('turnOf: overridden + overdue: the owner gets overdue and Pay, the auditor gets overridden and Accept', same(Needs.turnOf(['overridden', 'overdue'], ownerChecks), { why: 'overdue', action: 'pay' }) && same(Needs.turnOf(['overridden', 'overdue'], auditorChecks), { why: 'overridden', action: 'accept' }));
+  ok('turnOf: disputed + overridden: the dispute comes first for both seats', same(Needs.turnOf(['disputed', 'overridden'], ownerChecks), { why: 'disputed', action: 'answer' }) && same(Needs.turnOf(['disputed', 'overridden'], auditorChecks), { why: 'disputed', action: 'answer' }));
+  ok('turnOf: only overridden: nothing for the owner to press, Accept for the auditor; no reason at all = none for both', same(Needs.turnOf(['overridden'], ownerChecks), { why: null, action: null }) && same(Needs.turnOf(['overridden'], auditorChecks), { why: 'overridden', action: 'accept' }) && same(Needs.turnOf([], ownerChecks), { why: null, action: null }) && same(Needs.turnOf([], auditorChecks), { why: null, action: null }));
   Mark.marksFor = async () => { throw new Error('marks down'); };
   const marksDown = await Needs.partyNeeds(quiet, 'shop', asShop, { pack: {}, cur: 'AUD', supplier: false }, asBills);
   ok('partyNeeds marks: a marks read that fails leaves the list counted without them', same(marksDown.reasons.get('M0'), []));
@@ -141,6 +148,12 @@ const bill = (X, party, day, no, amount) => X.B.postEntry(X.db, SHOP, { type: 's
     ok('why: a chip on the party row filters to the bills with THAT reason (overdue: 2 of 3; held: none)', why.total === 2 && (await q('GET', '/party/' + RAVI + '/bills?side=customer&why=held')).body.total === 0);
     const none = (await q('GET', '/party/' + MEERA + '/bills?side=customer&tab=needs')).body;
     ok('tabs: a party with nothing wrong has an empty Needs you and its one clean bill folded', none.total === 0 && none.counts.in_order === 1, JSON.stringify(none.counts));
+    /* FIN-126 through the route, on the owner's seat: every open bill carries an override; the two late ones keep Pay, the third has no button, and the reasons and the counts still say it */
+    Needs.openMarks = async (h, e, req, from, to, ids) => ids.map((id) => ({ subject_id: String(id), class: 'clear', kind: 'overridden' }));
+    const over = (await q('GET', '/party/' + RAVI + '/bills?side=customer&tab=open')).body;
+    Needs.openMarks = realMarks;
+    ok('override: the owner keeps Pay on the 2 late bills and has no button on the third', over.bills.filter((b) => b.why === 'overdue' && b.action === 'pay').length === 2 && over.bills.filter((b) => b.why === null && b.action === null).length === 1, JSON.stringify(over.bills.map((b) => [b.why, b.action])));
+    ok('override: all 3 bills still name it and are counted under Needs you', over.bills.every((b) => b.reasons.includes('overridden')) && over.counts.needs === 3, JSON.stringify([over.counts, over.bills.map((b) => b.reasons)]));
     const old = (await q('GET', '/party/' + RAVI + '/bills?side=customer')).body;
     ok('compat: no tab asked = the open bills as before', old.total === 3 && old.tab === null);
 
