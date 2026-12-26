@@ -4819,15 +4819,19 @@ router.post('/:chit_id/deliver-lines', auth, ...checked('POST /:chit_id/deliver-
       const deliverVerdict = railActions.canDeliver({ held: !!_mineCopy }, viewer);
       if (!deliverVerdict.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(deliverVerdict)));
     }
+    const billed = require('../lib/order-billing').billedNo(req.body); /* refused before anything of this call is written */
     const useSaid = await deliverUse(req, entity_id, chit_id);
     /* ⭐⭐ ON A BILL, GOODS-IN IS MY OWN STEP (lib/bill-privacy): recorded on my copy only, and its line is written at my bill
        folder's level — never replicated into, or announced to, the other shop */
     const _bill = !!(_mineCopy && billPrivacy.isBill(_mineCopy, entity_id));
-    const out = await deliverline.record(entity_id, chit_id, req.body.rows || req.body, {
+    /* { billed: <bill no> }: the counter says it billed this order, and the server works out what that adds to "delivered" */
+    const rows = billed ? await require('../lib/order-billing').owedRows(entity_id, chit_id, billed) : req.body.rows || req.body;
+    const out = await deliverline.record(entity_id, chit_id, rows, {
       actor_id: req.identity.identity_id,
       actor_name: req.identity.display_name,
       private: _bill
     });
+    if (!out.delivered.length) return res.json({ ok: true, delivered: [] }); /* billed, and nothing more had to leave */
     /* H6 — a replay of rows already recorded is answered with the first result and does not announce, advance or accept again */
     if (out.delivered.length && out.delivered.every((row) => row.replayed)) return res.json({ ok: out.ok, delivered: out.delivered, replayed: true });
     await deliverAnnounce(req, entity_id, chit_id, out, _mineCopy, _bill);
@@ -6344,10 +6348,10 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
     let itemLabel = null;
     try {
       const rawLines = chitDetail.rows[0]?.line_items;
-      const li = rawLines ? (typeof rawLines === 'string' ? JSON.parse(rawLines) : rawLines) : [];
-      if (Array.isArray(li) && li.length) {
+      const lineItems = rawLines ? (typeof rawLines === 'string' ? JSON.parse(rawLines) : rawLines) : [];
+      if (Array.isArray(lineItems) && lineItems.length) {
         itemLabel =
-          li
+          lineItems
             .map((item) => item.particulars || item.product)
             .filter(Boolean)
             .join(', ') || null;
