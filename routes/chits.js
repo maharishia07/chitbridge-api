@@ -4830,7 +4830,7 @@ router.post('/:chit_id/deliver-lines', auth, ...checked('POST /:chit_id/deliver-
       actor_name: req.identity.display_name,
       private: _bill
     });
-    if (!out.delivered.length) return res.json({ ok: true, delivered: [] }); /* billed, and nothing more had to leave */
+    if (!out.delivered.length) return res.json(Object.assign({ ok: true, delivered: [] }, out.skipped && { skipped: out.skipped })); /* billed, and nothing more had to leave; skipped = why it never will (ORD-109) */
     /* H6 — a replay of rows already recorded is answered with the first result and does not announce, advance or accept again */
     if (out.delivered.length && out.delivered.every((row) => row.replayed)) return res.json({ ok: out.ok, delivered: out.delivered, replayed: true });
     await deliverAnnounce(req, entity_id, chit_id, out, _mineCopy, _bill);
