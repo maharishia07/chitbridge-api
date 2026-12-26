@@ -1,6 +1,8 @@
 /* app/till-send.js - HOW THE BROWSER COUNTER SENDS A BILL OR NOTE, a part of the till page (till.html) kept in its own file to hold the page's size row (ORD-107, 2026-12-27).
  *
  * OWNS      cbSendWithClock: the one send of POST /api/chits/send from a browser, with the counter's clock (X-Counter-Now)
+ * OWNER     09-counter
+ * FLOW      CloudHost.drain → cbSendWithClock → POST /api/chits/send with the clock → (threw) once more without → answered: clock off for 30 minutes
  * CALLED BY till.html's CloudHost.drain; loaded by <script src="/app/till-send.js"> before the page's main script. Missing: the page sends as it always did.
  * CARD      09-counter/offline-queue-and-replay
  *
