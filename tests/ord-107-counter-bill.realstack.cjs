@@ -133,6 +133,28 @@ async function outcome(chit, qty, madeAt, now, no) {
     const none = await j('/api/chits/' + after + '/deliver-lines', { method: 'POST', token: seller.token, body: { billed: late.bill.number } });
     expect(none.status === 200 && none.b.delivered.length === 0, 'marked: ' + none.status + ' ' + JSON.stringify(none.b).slice(0, 200));
   });
+  await kase('C9', 'a despatch note\'s rows go by the note: not there yet waits, made before the cancel is written, made after moves nothing', async () => {
+    const note = async (chit, no, madeAt) => {
+      const body = { recipients: [{ self: true, name: 'self' }], purpose: 'delivery_note', subject: 'Despatched ' + no, manual_subject: 'Despatched ' + no, client_ref: no,
+        business_json: { doc: 'despatch', doc_no: no, doc_at: madeAt, till: { id: 'C1' }, against: { chit_id: chit } }, line_items: [{ particulars: RICE.name, quantity: 4, unit: 'kg' }] };
+      ok(await send({ body }, ago(0)), 'the note ' + no);
+    };
+    const rows = async (chit, no) => {
+      const line = (await pg.query('SELECT line_id::text AS id FROM chit_line WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [chit, seller.entity])).rows[0];
+      return j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { rows: [{ line_id: line.id, quantity: 4, client_ref: no + '/moved:0', reference: no }] } });
+    };
+    const chit = await ordered();
+    await cancelledAnHourAgo(chit);
+    const early = 'DN/' + RUN + '-1', late = 'DN/' + RUN + '-2';
+    const waiting = await rows(chit, early);
+    expect(waiting.status === 409 && waiting.b.code === 'BILL_NOT_RECORDED', 'before the note: ' + waiting.status + ' ' + JSON.stringify(waiting.b).slice(0, 160));
+    await note(chit, early, ago(2 * HOUR));
+    const taken = await rows(chit, early);
+    expect(taken.status === 200 && taken.b.delivered.length === 1, 'made before: ' + taken.status + ' ' + JSON.stringify(taken.b).slice(0, 160));
+    await note(chit, late, ago(0));
+    const none = await rows(chit, late);
+    expect(none.status === 200 && none.b.delivered.length === 0 && none.b.warnings[0].code === 'DELIVERY_ORDER_CANCELLED', 'made after: ' + none.status + ' ' + JSON.stringify(none.b).slice(0, 160));
+  });
   await pg.end();
   finish('ORD-107 3b');
 })().catch((e) => { console.error(e); process.exit(1); });
