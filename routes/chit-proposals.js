@@ -41,7 +41,7 @@ function meantRefusal(err) {
 /** the Problem spec of whatever a door caught: a refusal the library meant, in its words and its registered code; anything else is a fault (logged with the request id, said safely) */
 function specOf(req, err, label) {
   const meant = meantRefusal(err);
-  if (meant) return { status: err.status, ...said({ error: meant.error, message: err.message, code: err.code }, meant.registered) };
+  if (meant) return { status: err.status, ...said({ error: meant.error, message: err.message, code: err.code, hint: err.body && err.body.hint }, meant.registered) };
   console.error(label + ':', err && err.message);
   return failed(err, req, label);
 }
@@ -61,18 +61,13 @@ async function costHidden(req) {
   return (await withEntity(entity_id, (db) => costWrite.sideOf(db, entity_id, req.params.chit_id))) !== 'sell';
 }
 
-/** such a reader may not ask or agree a price: `lines` are the ones asked, or the round's own edits */
-async function refusePrices(req, lines) {
-  if (!(await costHidden(req))) return;
-  const entity_id = auth.entityOf(req);
-  await withEntity(entity_id, (db) => costWrite.refuseRoundPrices(db, entity_id, req.params.chit_id, lines));
-}
+/** such a reader may not ask or agree a price: `lines` are the ones asked, or the round's own edits; `round` is the one being agreed */
+const refusePrices = (req, lines, round) => costWrite.refuseBlindRound(req, auth.entityOf(req), req.params.chit_id, lines, round);
 
-/** the edits of the round a decision names, read from my own copy */
-async function editsOf(req) {
+/** the round a decision names, read from my own copy */
+async function roundOf(req) {
   const found = await proposals.list(auth.entityOf(req), req.params.chit_id);
-  const round = found && (found.proposals || []).find((item) => item.proposal_id === req.params.proposal_id);
-  return round ? round.edits : [];
+  return found && (found.proposals || []).find((item) => item.proposal_id === req.params.proposal_id);
 }
 
 /** the schema check of one door (its own operation in lib/chit-proposals-contract.js), as a list to spread after the gates */
@@ -105,7 +100,8 @@ router.post('/:chit_id/proposals', auth, mayAct, ...checked('POST /:chit_id/prop
 function decisionDoor(decision) {
   return async function decide(req, res) {
     try {
-      if (decision === 'accept') await refusePrices(req, await editsOf(req));
+      const round = decision === 'accept' && (await roundOf(req));
+      if (round) await refusePrices(req, round.edits, round);
       res.json(await proposals.decide(auth.entityOf(req), req.params.chit_id, req.params.proposal_id, decision, whoOf(req), (req.body || {}).note));
     } catch (err) {
       problem(req, res, specOf(req, err, 'Decision failed'));

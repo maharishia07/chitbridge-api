@@ -15,7 +15,7 @@ const { DB, j, ok, pause, kase, expect, order, freshShop, finish } = H;
 const RUN = 'o107' + (Date.now() % 1e9).toString(36).padStart(6, '0');
 const RICE = { name: 'Rice ' + RUN, unit: 'kg', price: 100 };
 
-let pg, buyer, seller, serial = 0;
+let pg, buyer, seller, seatName, serial = 0;
 
 const idOf = (r) => r.b.chit_id || (r.b.chit && r.b.chit.chit_id);
 const values = async (chit) => (await pg.query('SELECT total_value::numeric AS v FROM chit_detail WHERE chit_id = $1', [chit])).rows.map((r) => Number(r.v));
@@ -197,6 +197,8 @@ const lines = async (chit, action) => (await pg.query('SELECT count(*)::int AS n
     await pause(500);
     const refused = await j('/api/chits/' + chit + '/proposals', { method: 'POST', token: seller.token, body: priced(90) });
     expect(refused.status === 409 && /several suppliers/.test(said(refused)), 'wanted 409 naming several suppliers, got ' + said(refused));
+    const terms = await j('/api/chits/' + chit + '/proposals', { method: 'POST', token: seller.token, body: { terms: { date: '2027-01-05' } } });
+    expect(terms.status === 409 && terms.b.code === 'PROPOSAL_SEVERAL_SUPPLIERS', 'a terms round: ' + said(terms));
     expect((await rounds(chit)).length === 0, 'a round was written');
   });
   await kase('S1','a seat without the cost right reads no price of a round and agrees none; a quantity alone it may agree', async () => {
@@ -205,7 +207,8 @@ const lines = async (chit, action) => (await pg.query('SELECT count(*)::int AS n
     const tag = 'seat1';
     const person = ok(await j('/api/actors', { method: 'POST', token: buyer.token, body: { display_name: 'Seat', actor_key: tag, email: RUN + tag + '@test.chitbridge', access_level: 'editor', whole_entity: true, can_see_costs: false } }), 'add the seat').b;
     ok(await j('/api/actors/' + person.actor.identity_id, { method: 'PATCH', token: buyer.token, body: { access_level: 'editor', can_see_costs: false } }), 'the owner takes the cost right away');
-    const seat = ok(await j('/api/actors/login',{ method: 'POST', body: { username: person.actor.login_format, otp: H.ENTITY_OTP } }), 'first sign-in').b.token;
+    seatName = person.actor.login_format;
+    const seat = ok(await j('/api/actors/login', { method: 'POST', body: { username: seatName, otp: H.ENTITY_OTP } }), 'first sign-in').b.token;
     const q = await quoted();
     const read = await j('/api/chits/' + q.chit + '/proposals', { token: seat });
     expect(read.status === 200 && !/"(price|total|net|gross)":\s*\d/.test(JSON.stringify(read.b)) && !/(^|\D)(90|720)(\D|$)/.test(JSON.stringify(read.b.proposals.map((round) => [round.money, round.edits]))), 'the seat read ' + JSON.stringify(read.b).slice(0, 300));
@@ -216,6 +219,36 @@ const lines = async (chit, action) => (await pg.query('SELECT count(*)::int AS n
     const fewer = ok(await j('/api/chits/' + q.chit + '/proposals', { method: 'POST', token: seller.token, body: { lines: [{ line_index: 0, price: 100, quantity: 6 }] } }), 'a round of quantity alone').b;
     const agreed = await j('/api/chits/' + q.chit + '/proposals/' + fewer.proposal_id + '/accept', { method: 'POST', token: seat, body: {} });
     expect(agreed.status === 200, 'agreeing a quantity: ' + said(agreed));
+  });
+  /* the next cases ask the same seat of S1's pair of shops at the other doors */
+  const seatIn = async () => ok(await j('/api/actors/login', { method: 'POST', body: { username: seatName, otp: H.ENTITY_OTP } }), 'the seat signs in').b.token;
+  const kept = async (chit) => (await rounds(chit)).length;
+  const ruled = (r) => expect(r.status === 403 && r.b.code === 'COST_BLIND', 'wanted 403 COST_BLIND, got ' + said(r));
+  await kase('S2', 'the cost rule holds for a price asked in words, on a new round and on a counter', async () => {
+    const seat = await seatIn(), q = await quoted(), before = await kept(q.chit);
+    const asking = { lines: [{ line_index: 0, quantity: 8, requested_price: '90' }] };
+    ruled(await j('/api/chits/' + q.chit + '/proposals', { method: 'POST', token: seat, body: asking }));
+    ruled(await j('/api/chits/' + q.chit + '/proposals/' + q.id + '/counter', { method: 'POST', token: seat, body: asking }));
+    expect((await kept(q.chit)) === before, 'a round was written');
+    ok(await j('/api/chits/' + q.chit + '/proposals/' + q.id + '/counter', { method: 'POST', token: buyer.token, body: asking }), 'the owner asks the same');
+  });
+  await kase('S3', 'a quantity and a note alone pass the cost rule', async () => {
+    const seat = await seatIn(), q = await quoted();
+    ok(await j('/api/chits/' + q.chit + '/proposals/' + q.id + '/counter', { method: 'POST', token: seat, body: { lines: [{ line_index: 0, quantity: 5, note: 'fewer' }], note: 'fewer please' } }), 'the seat asks fewer');
+  });
+  await kase('S4', 'free words on a round are left out for the seat', async () => {
+    const seat = await seatIn(), q = await quoted();
+    ok(await j('/api/chits/' + q.chit + '/proposals', { method: 'POST', token: seller.token, body: { lines: [{ line_index: 0, price: 90, quantity: 8, reason: 'ninety: 90' }], note: 'we can do 90' } }), 'a round with words');
+    const read = await j('/api/chits/' + q.chit + '/proposals', { token: seat });
+    expect(read.status === 200 && !/we can do|ninety/.test(JSON.stringify(read.b)), 'the seat read the words');
+    const own = await j('/api/chits/' + q.chit + '/proposals', { token: buyer.token });
+    expect(/we can do/.test(JSON.stringify(own.b)), 'the owner no longer reads the words');
+  });
+  await kase('S5', 'a change sent to the amend door is judged by the same rule before a round is made', async () => {
+    const seat = await seatIn(), q = await quoted(), before = await kept(q.chit);
+    const line = (await pg.query('SELECT line_id::text AS id FROM chit_line WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [q.chit, buyer.entity])).rows[0];
+    ruled(await j('/api/chits/' + q.chit + '/amend', { method: 'POST', token: seat, body: { edits: [{ line_index: 0, line_id: line.id, line: { particulars: RICE.name, quantity: 8, unit: 'kg', price: 70 }, reason_code: 'rate_agreed' }] } }));
+    expect((await kept(q.chit)) === before, 'a round was written');
   });
   await pg.end();
   finish('ORD-107');

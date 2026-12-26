@@ -5060,10 +5060,11 @@ async function proposeAmendment(entity_id, chit_id, edits, req) {
 async function answeredAsProposal(req, res, { entity_id, chit_id, edits }) {
   let proposed;
   try {
+    await costWrite.refuseBlindRound(req, entity_id, chit_id, edits); /* the cost right first: a change to a round is judged before it is made */
     proposed = await proposeAmendment(entity_id, chit_id, edits, req);
   } catch (err) {
     if (!(err && err.refused)) throw err;
-    problem(req, res, { status: err.status, ...said({ error: 'Not done', message: err.message, code: err.code }, err.code) });
+    problem(req, res, { status: err.status, ...said(err.body || { error: 'Not done', message: err.message, code: err.code }, err.code) });
     return true;
   }
   if (!proposed) return false;

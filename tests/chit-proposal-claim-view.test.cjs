@@ -21,6 +21,7 @@ const db = {
 require.cache[root('db')] = { exports: { withEntity: async (_id, run) => run(db), onEntity: async (_id, given, run) => run(given || db), query: db.query } };
 require.cache[root('lib/schema')] = { exports: { hasTable: async () => state.table } };
 const claim = require('../lib/chit-proposal-claim');
+const proposals = require('../lib/chit-proposal');
 const view = require('../lib/chit-proposal-view');
 
 let passed = 0, failed = 0;
@@ -85,6 +86,33 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
     state.table = false;
     assert.strictEqual(await claim.closeOpen(db, BUYER, 'c1', {}), 0);
     assert.strictEqual(state.sql.length, 0);
+  });
+  await check('a mark left behind reads as waiting again only when the list says it has lapsed', () => {
+    const held = row({ decided_at: 'then' });
+    assert.deepStrictEqual([true, false].map((lapsed) => view.viewOf(held, BUYER, { proposal_id: 'p2' }, () => true, lapsed).awaiting_me), [true, false]);
+  });
+  /* rounds left open from before, on an order that went to two suppliers: the stand-in answers that order's copy */
+  const [ME, ONE, TWO, CHIT, PID] = ['1', '2', '3', '4', '5'].map((d) => d.repeat(8) + '-' + d.repeat(4) + '-4' + d.repeat(3) + '-8' + d.repeat(3) + '-' + d.repeat(12));
+  const header = { sender_entity_id: ME, purpose: 'order', business_json: { deal_type: 'rfq' }, summary_json: {}, all_recipients: [{ entity_id: ME, role: 'sender' }, { entity_id: ONE, role: 'receiver' }, { entity_id: TWO, role: 'receiver' }] };
+  const old = { proposal_id: PID, chit_id: CHIT, entity_id: ME, round: 2, kind: 'pro_forma', status: 'proposed', from_entity_id: ME, edits: [] };
+  const answers = db.query;
+  const standIn = async (sql, params) => {
+    if (/FROM chit_header WHERE chit_id = \$1 AND entity_id = \$2/.test(sql)) return { rows: [header], rowCount: 1 };
+    if (/FROM chit_detail WHERE chit_id = \$1 AND entity_id = \$2/.test(sql)) return { rows: [{ line_items: [] }], rowCount: 1 };
+    if (/FROM chit_proposal WHERE/.test(sql)) return { rows: [old], rowCount: 1 };
+    return answers(sql, params);
+  };
+  await check('a round left open on an order to several suppliers cannot be agreed: refused in words', async () => {
+    db.query = standIn;
+    await assert.rejects(proposals.decide(ME, CHIT, PID, 'accept', { name: 'x' }), (e) => e.status === 409 && e.code === 'PROPOSAL_SEVERAL_SUPPLIERS');
+    db.query = answers;
+  });
+  await check('a round arriving for an order to several suppliers is refused and nothing is kept', async () => {
+    db.query = standIn;
+    state.sql = [];
+    await assert.rejects(proposals.receive(ME, { identity_id: ONE }, CHIT, { proposal_id: PID, version: 'request', round: 3 }), (e) => e.code === 'PROPOSAL_SEVERAL_SUPPLIERS');
+    assert.ok(!state.sql.some((q) => /^INSERT INTO chit_proposal/.test(q.sql)));
+    db.query = answers;
   });
   console.log('\n   ' + passed + ' checks passed, ' + failed + ' failed');
   process.exitCode = failed ? 1 : 0;
