@@ -246,7 +246,7 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
   const carriedBill = (total, taxable, inside) => ({ _cb: { price_includes_tax: inside }, ItemList: [], ValDtls: { AssVal: taxable, TotInvVal: total } });
   /* the bill's own line: 8 x 100.00 at 10 %, as the send stores it; the supplier is registered in AU. OPS-136 works the bill out again from exactly these */
   const RATED = { particulars: 'Rice', quantity: 8, unit: 'kg', price: 100, gst_rate: 10 };
-  const party = (id, more) => Object.assign({ identity_id: id, display_name: 'Shop', country: 'AU', gstn: '51824753556', policy_flags: {} }, more);
+  const party = (id, more) => Object.assign({ identity_id: id, display_name: 'Shop', country: 'AU', gstn: '12345679016', policy_flags: {} }, more);
   const PARTIES = [party(SELLER), party(BUYER)];
   let readable = PARTIES, partyReads = 0;
   const shopRow = dbModule.query;
