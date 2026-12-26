@@ -37,5 +37,7 @@ const ask = async () => {
   res = await ask();
   assert.strictEqual(res.code, 404, 'the live posture: 404 even for a shop marked is_test');
   assert.strictEqual(reads, 0, 'and nothing is read');
-  console.log('  ✓ 3 cases passed');
+  const rows = [{ source_ref: 'manual:bank:abc:1' }, { source_ref: 'pay:9', pay_ref: 'bank:abc:2' }, { source_ref: 'manual:bank:abc:1' }, { source_ref: 'chit:5', chit_ref: 'bank:abc:3' }, { source_ref: 'manual:bank:abc:9' }];
+  assert.deepStrictEqual(router.countRefs(rows, ['bank:abc:1', 'bank:abc:2', 'bank:abc:3', 'bank:abc:4']), { books: 3, twice: 1 }, 'three of the four asked are in, one of them twice; a line not asked is not counted');
+  console.log('  ✓ 4 cases passed');
 })().catch((e) => { console.log('  ✗ ' + e.message); process.exit(1); });
