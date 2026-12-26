@@ -5,8 +5,8 @@
   "routes": 741,
   "no_does": 3,
   "not_started": 0,
-  "partial": 1,
-  "meets": 740,
+  "partial": 0,
+  "meets": 741,
   "columns": {
    "strict_input": {
     "applies": 384,
@@ -9336,11 +9336,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "ee9828e71446176f"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-26 · S · api #2181 9a6d8e1cb stage2 RE-SIGN (hash 1206b1f35045fbdd -> ee9828e71446176f): read the diff from develop 559123a57 of lib/books-dues.js (sideNets, pageExtras), lib/dues-view.js (blindAggregates), lib/books-contract.js, the output shape, the examples, the FIELDS rows, the cases and the web callers on web origin/develop 2ef18ea0b. duesRoute in routes/books.js is unchanged. One additive answer key, side_net: per side owed, paid ahead and net in minor units in the answer currency, each in the sense of its own side, from the side_groups heads; a side not read is null; the whole key is null for a cost-blind answer that hides a row, and absent with the ledger off, as side_groups is. No input, status or gate change. DEBIT_NOTE_WHICH_LINE joins the 422 question mapper; its register sentence is plain and this read cannot raise it. No web caller reads side_net yet. The 13 machine columns read true in the committed register row at this head. The hash was read from that row, not computed here; nothing was run.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js",
