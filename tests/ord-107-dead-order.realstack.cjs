@@ -5,7 +5,7 @@
  * Before (verify-1225, real doors): the buyer cancels an order, the supplier's bill naming it goes through (200) and stands at the buyer as pending; Agree on a round of a cancelled quote moves the money 800 -> 720; Agree twice at once answers 200 and 500; Agree and No at once both answer 200.
  * Hand figures: order 8 kg x 100.00 = 800.00; round at 90.00 = 720.00.
  *   B1 cancel, nothing delivered, then the bill -> 409 in words with the day of the cancel; the buyer holds no bill.
- *   B2 3 of 8 delivered, cancel, bill for 8 -> 409; bill for 3 -> 200; a second bill for 3 -> 409 (nothing delivered is left).
+ *   B2 4 of 8 delivered, cancel, bill for 8 -> 409; bill for 4 -> 200; a second bill for 4 -> 409 (nothing delivered is left).
  *   A1 cancel, then Agree on the open round -> 409; both copies stay 800.00.
  *   A2 Agree twice at once -> one 200, one 409; 720.00 on both copies.
  *   A3 Agree and No at once -> one 200, one 409; both copies hold what the winner said.
@@ -17,7 +17,7 @@ const H = require('./lib/truth-harness.cjs');
 const { DB, j, ok, pause, kase, expect, order, invoice, freshShop, finish } = H;
 const RUN = 'o107' + (Date.now() % 1e9).toString(36).padStart(6, '0');
 const RICE = { name: 'Rice ' + RUN, unit: 'kg', price: 100 };
-const today = () => String(new Date().getDate());
+const today = () => new Date().toLocaleDateString('en-GB', { day: '2-digit', timeZone: 'Asia/Kolkata' }); /* the day of the cancel, on the IN shop's clock */
 
 let pg, buyer, seller, serial = 0;
 
@@ -41,7 +41,15 @@ async function cancelled(chit) {
   ok(await j('/api/chits/' + chit + '/void', { method: 'PUT', token: buyer.token, body: { reason: 'not needed' } }), 'cancel');
   ok(await j('/api/chits/' + chit + '/status', { method: 'PUT', token: seller.token, body: { status: 'cancelled' } }), 'the supplier confirms');
 }
-const billFor = (chit, qty) => send(seller, invoice(RUN + '-B' + (serial += 1), [[RICE, qty]], { to: { bridge: buyer.bridge, name: buyer.name }, against: chit }));
+const billFor = (chit, qty, no) => send(seller, invoice(no || RUN + '-B' + (serial += 1), [[RICE, qty]], { to: { bridge: buyer.bridge, name: buyer.name }, against: chit }));
+/** the seller's receivable (1300) in minor units, after the books settle */
+async function owedToSeller() {
+  await pause(3500);
+  const r = ok(await j('/api/books/trial-balance?asOf=2099-12-31', { token: seller.token }), 'trial balance').b;
+  return (r.rows || []).filter((row) => String(row.code) === '1300').reduce((sum, row) => sum + (row.dr_minor || 0) - (row.cr_minor || 0), 0);
+}
+/** what the Bill it list offers of this order: the quantities still to bill */
+const offered = async (chit) => (ok(await j('/api/till/tasks?kind=despatch', { token: seller.token }), 'Bill it list').b.tasks || []).filter((task) => task.chit_id === chit).flatMap((task) => task.lines.map((line) => line.remaining));
 async function delivered(chit, qty) {
   const line = (await pg.query('SELECT line_id::text AS id FROM chit_line WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [chit, seller.entity])).rows[0];
   ok(await j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { rows: [{ line_id: line.id, quantity: qty }] } }), 'deliver ' + qty);
@@ -60,6 +68,7 @@ const refusedForCancel = (r) => expect(r.status === 409 && /cancel|withdr/i.test
   await pg.connect();
   buyer = await freshShop(RUN + 'b', 'Cancel buyer', { tax: { registered: false } });
   seller = await freshShop(RUN + 's', 'Cancel seller', { tax: { registered: false } });
+  ok(await j('/api/books/enable', { method: 'POST', token: seller.token, body: { walkin_grain: 'bill' } }), 'books on');
 
   await kase('B1', 'a bill naming a cancelled order, nothing delivered, is refused', async () => {
     const chit = await ordered();
@@ -67,17 +76,24 @@ const refusedForCancel = (r) => expect(r.status === 409 && /cancel|withdr/i.test
     const r = await billFor(chit, 8);
     refusedForCancel(r);
     expect((await bills(chit)) === 0, 'the buyer holds a bill');
+    expect((await owedToSeller()) === 0, 'the refused bill was posted: owed ' + (await owedToSeller()));
+    expect((await offered(chit)).length === 0, 'the Bill it list still offers ' + (await offered(chit)).join());
     return said(r);
   });
   await kase('B2', 'after a part delivery, only what was delivered before the cancel is billed', async () => {
     const chit = await ordered();
-    await delivered(chit, 3);
+    await delivered(chit, 4);
     await cancelled(chit);
-    refusedForCancel(await billFor(chit, 8));
-    const three = await billFor(chit, 3);
-    expect(three.status === 200, 'the delivered 3 kg were refused: ' + said(three));
-    refusedForCancel(await billFor(chit, 3));
-    return 'billed 3';
+    expect((await offered(chit)).join() === '4', 'the Bill it list offers ' + (await offered(chit)).join() + ', wanted the 4 delivered');
+    const before = await owedToSeller(), no = RUN + '-part';
+    refusedForCancel(await billFor(chit, 8, no));
+    const four = await billFor(chit, 4, no); /* the refused bill used no number */
+    expect(four.status === 200, 'the delivered 4 kg were refused: ' + said(four));
+    const posted = (await owedToSeller()) - before;
+    expect(posted === 40000, 'the bill for 4 posted ' + posted + ', wanted 40000 (400.00)');
+    refusedForCancel(await billFor(chit, 4));
+    expect((await offered(chit)).length === 0, 'billed in full and still offered');
+    return 'billed 4, posted 400.00';
   });
   await kase('A1', 'Agree on a round of a cancelled quote is refused and no money moves', async () => {
     const q = await quoted();
