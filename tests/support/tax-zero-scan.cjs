@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 /** the tax-touching files: every non-adopted lib/routes file whose NAME says tax, plus the files that carry a tax figure through (named by the lane) */
-const NAMED = ['lib/services.js', 'lib/catalogue-view.js', 'lib/books-hooks.js', 'lib/till-match.js', 'lib/books-return-split.js'];
+const NAMED = ['lib/services.js', 'lib/catalogue-view.js', 'lib/books-hooks.js', 'lib/till-match.js', 'lib/books-return-split.js', 'lib/rate-as-at.js'];
 function taxFiles(root) {
   const out = [];
   for (const dir of ['lib', 'routes']) {

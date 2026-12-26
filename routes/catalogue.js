@@ -142,7 +142,7 @@ function checkOrderLines(rawItems) {
   if (!Array.isArray(rawItems) || !rawItems.length) throw _422('Order is empty');
   if (rawItems.length > 200) throw _422('Too many line items — max 200 per order'); // F6: bound the line count
   if (rawItems.some((line) => line === null || typeof line !== 'object' || Array.isArray(line))) throw _422('Each line must be an item to order');
-}
+} /** a customer's order lines, priced and taxed again from the shop's own catalogue for the shop: what the customer sent as a price or a rate is not taken */
 async function repriceAgainstCatalogue(entity_id, rawItems, oi) {
   checkOrderLines(rawItems);
   // B1 RLS: prices come from the shop's PUBLIC catalogue (public order flow) -> withEntity(null) = no tenant
@@ -240,7 +240,7 @@ async function repriceAgainstCatalogue(entity_id, rawItems, oi) {
    * can carry a rate; until then it carries none, which is honest.
    */
   const withTax = (line, item_data) =>
-    taxCtx ? taxSlab.applyToLine(line, taxSlab.resolve({ item_data, face: taxCtx.face, slabs: taxCtx.slabs, categories: taxCtx.categories, asOf: shopClock.today(taxCtx.zone) })) : line;
+    taxCtx ? taxSlab.applyToLine(line, require('../lib/rate-as-at').refuseNotYet(taxSlab.resolve({ item_data, face: taxCtx.face, slabs: taxCtx.slabs, categories: taxCtx.categories, asOf: shopClock.today(taxCtx.zone) }))) : line;
   // Finish map (reference catalogue) — resolve the shop's VISIBLE adoptions → norm(name) -> {price, combos, source}.
   // Priced from the adoption commercials, SERVER-side (never the customer). Empty if the shop has no finishes.
   const finishMap = new Map(); // STONE 3: keyed 'source|name' so same-named finishes from DIFFERENT brands don't collide

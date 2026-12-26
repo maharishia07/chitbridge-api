@@ -60,7 +60,10 @@ const one = (s) => String(s).replace(/\s+/g, ' ').trim();
     t('no progress (chit_line not migrated) → the frozen lines, unchanged', live(CH, frozen, null) === frozen);
   }
   t('work-rows measures against the same live lines', /liveLines/.test(src('lib/work-rows.js')));
-  t('billed-with-movement stays open while quantity is left (O1 server half)', /nothingMoved && \(despatched\.has\(String\(h\.chit_id\)\) \|\| billed\.has\(String\(h\.chit_id\)\)\)/.test(src('lib/open-orders.js')));
+  /* ORD-101: the rule has its own name now, so it is run instead of read. The expectation is the old one: once goods have moved, what is left decides, not the bill */
+  const billedO1 = new Set(['O1']), none = new Set();
+  t('billed-with-movement stays open while quantity is left (O1 server half)', openOrders.nothingOwed([{ moved: 3, remaining: 5 }], 'O1', none, billedO1) === false);
+  t('billed with nothing moved is not listed (the delivery write has not landed yet)', openOrders.nothingOwed([{ moved: 0, remaining: 8 }], 'O1', none, billedO1) === true);
 
   console.log('\n— O4 · accepted, then rejected: the purchase is reversed —');
   const store = require(path.join(API, 'lib', 'books-store')), asked4 = [];

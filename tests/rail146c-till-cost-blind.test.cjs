@@ -44,9 +44,9 @@ const SECRET_FIG = Object.entries(FIG).filter(([k]) => k !== 'sold').flatMap(([,
 const leaked = (raw) => SECRET_FIG.filter((s) => new RegExp('(^|[^0-9.])' + s.replace('.', '\\.') + '([^0-9]|$)').test(raw));
 const noLeak = (label, body) => { const raw = JSON.stringify(body); t(label + ' | whole-body scan: no ₹, no planted figure', [/₹/.test(raw), leaked(raw)], [false, []]); };
 /** every money figure the OWNER's answer holds (a rate, a *_total, the gap, a landed) as text: the blind body must hold none of them */
-const MONEY_KEY = /^(rate|price|landed|goods|extras|money_gap|ordered_total|received_total|invoiced_total|total)$/;
+const MONEY_KEY = /^(rate|price|landed|goods|extras|money_gap|ordered_total|received_total|invoiced_total|invoiced_before_tax|total)$/;
 const figuresOf = (v, out = new Set()) => { if (v && typeof v === 'object') Object.keys(v).forEach((k) => (MONEY_KEY.test(k) && typeof v[k] === 'number' && v[k] !== 0 ? shapes(v[k]).forEach((s) => out.add(s)) : figuresOf(v[k], out))); return out; };
-const moneyKeys = (v) => (v && typeof v === 'object' ? Object.keys(v).flatMap((k) => (/^(rate|ordered_total|received_total|invoiced_total|money_gap|landed|reason|invoiced_from)$/.test(k) && v[k] != null ? [k] : moneyKeys(v[k]))) : []);
+const moneyKeys = (v) => (v && typeof v === 'object' ? Object.keys(v).flatMap((k) => (/^(rate|ordered_total|received_total|invoiced_total|invoiced_before_tax|money_gap|landed|reason|invoiced_from)$/.test(k) && v[k] != null ? [k] : moneyKeys(v[k]))) : []);
 const hasFig = (raw, set) => [...set].filter((s) => new RegExp('(^|[^0-9.])' + s.replace('.', '\\.') + '([^0-9]|$)').test(raw));
 
 /** raw JSON: an OWN key named __proto__ (Object.assign would set the prototype instead) */

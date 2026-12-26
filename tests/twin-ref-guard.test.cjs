@@ -53,6 +53,7 @@ for (const f of fs.readdirSync(wfDir).filter((x) => /\.ya?ml$/.test(x))) {
     if (/^\s*#/.test(l)) return;
     if (/ls-remote[^|]*--heads/.test(l)) { bad++; console.log(`✗ ${f}:${i + 1} probes a twin by hand; call tools/twin-ref.sh`); }
     if (/ref=(main|develop)"/.test(l) && /GITHUB_OUTPUT/.test(l)) { bad++; console.log(`✗ ${f}:${i + 1} literal ref=main/develop fallback; the base ref comes first (tools/twin-ref.sh)`); }
+    if (/^\s*ref:.*github\.(base_ref|ref_name|head_ref)/.test(l)) { bad++; console.log(`✗ ${f}:${i + 1} a checkout ref reads the branch name directly; a twin branch is then missed (tools/twin-ref.sh chooses)`); }
     if (/twin-ref\.sh/.test(l)) probes++;
   });
 }

@@ -61,4 +61,25 @@ t('POST /chits/send runs the check after the money is settled and before the inv
   assert.ok(steps.indexOf('sendMoney,') > 0 && steps.indexOf('sendMoney,') < steps.indexOf('sendPartCurrency,') && steps.indexOf('sendPartCurrency,') < steps.indexOf('sendIssued,'));
 });
 
+t('CUR-1: a correction is read on the replacement line and on the edit itself, a money value in price too; the words are the order\'s, 409 CURRENCY_MISMATCH', () => {
+  const named = cells.lineCellsOf([{ line: null }, { line: { price: 5 } }, { line: { price: 5, currency: 'usd' } }, { line: { price: { amount: 5, currency: 'EUR' } } }, { price: 5, currency: 'GBP' }, null]);
+  assert.deepStrictEqual(named.map((cell) => cell.field + '=' + cell.currency), ['lines[2].currency=USD', 'lines[3].currency=EUR', 'lines[4].currency=GBP']);
+  const e = refused(() => cells.assertSame(named, 'INR', 'order'));
+  assert.strictEqual(e.status, 409); assert.strictEqual(e.code, 'CURRENCY_MISMATCH');
+  assert.strictEqual(e.message, 'This order is in INR, and one price says USD. A correction cannot change the currency. Leave the currency out, or send a new order.');
+  assert.strictEqual(cells.assertSame(cells.lineCellsOf([{ line: { price: 5, currency: 'INR' } }]), 'INR', 'order'), true);
+});
+t('CUR-1: a priced round refuses a line in another currency as a refusal the proposals door says (refused), and takes its own', () => {
+  const e = refused(() => cells.assertRound([{ price: 5 }, { price: 6, line: { currency: 'USD' } }], 'INR'));
+  assert.strictEqual(e.refused, true); assert.strictEqual(e.status, 409); assert.strictEqual(e.code, 'CURRENCY_MISMATCH'); assert.strictEqual(e.field, 'lines[1].currency');
+  assert.strictEqual(cells.assertRound([{ price: 5, currency: 'inr' }], 'INR'), true);
+});
+t('CUR-1: the amend door asks before a correction can become a round, and hands the order\'s own currency to that round', () => {
+  const source = require('../tools/chits-files.cjs').read(path.join(__dirname, '..'));
+  const door = source.slice(source.indexOf("router.post('/:chit_id/amend'"));
+  assert.ok(door.indexOf('refuseOtherMoney(') > 0 && door.indexOf('refuseOtherMoney(') < door.indexOf('answeredAsProposal('));
+  const round = source.slice(source.indexOf('async function proposeAmendment('), source.indexOf('async function answeredAsProposal('));
+  assert.ok(/currency_code: await currencyCells\.currencyOfChit\(entity_id, chit_id\)/.test(round));
+});
+
 console.log('\n' + pass + ' checks passed');
