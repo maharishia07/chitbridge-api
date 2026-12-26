@@ -64,6 +64,12 @@ const boom = async () => { throw new Error('read failed'); };
   await ok('a failed cash read is failed, not "never short"', async () => {
     assert.strictEqual(kind(await view({ cash: boom }), 'cash').state, 'failed');
   });
+  await ok('the return day is still said when the cash or the dues read failed, and the answer says it is not whole', async () => {
+    for (const lost of [{ cash: boom }, { dues: boom }]) {
+      const out = await view(lost);
+      assert.deepStrictEqual([out.summary.next_date, out.summary.complete], ['2027-02-28', false]);
+    }
+  });
   await ok('cash and the summary name what is not counted', async () => {
     const out = await view();
     assert.deepStrictEqual(kind(out, 'cash').not_counted, ['wages', 'super']);
@@ -72,6 +78,7 @@ const boom = async () => { throw new Error('read failed'); };
   await ok('a late return carries no amount', async () => {
     const one = kind(await view(), 'compliance').items.find((item) => item.rule === 'return_overdue');
     assert.ok(one && !Object.keys(one).some((key) => /_minor$/.test(key)));
+    assert.strictEqual(one.period, '2026-Q1'); /* the screen opens that period, not only the list */
   });
   await ok('a key says the rule, the subject and the facts: it changes when the amount changes', async () => {
     assert.strictEqual(kind(await view(), 'credit').items[0].key, 'credit|late|A|440000|2026-11-01');
@@ -108,6 +115,7 @@ const boom = async () => { throw new Error('read failed'); };
     const got = await credit(rows);
     assert.strictEqual(got.amount_minor, 250000);
     assert.strictEqual(got.groups.find((one) => one.rule === '31_60').count, 250);
+    assert.strictEqual(got.late_count, 250, 'the kind says how many customers are late, the Dues count itself');
   });
   await ok('one customer 100.00 at 70 days and 50.00 at 10 days: over 60 days, 1 customer, 150.00; up to 30 days, none', async () => {
     const rows = [late('X', 15000, 'd61_90')];
@@ -254,6 +262,13 @@ const boom = async () => { throw new Error('read failed'); };
     for (const one of out.kinds) for (const key of Object.keys(one)) assert.ok(key in RISK_KIND.properties, 'kind key ' + key);
     for (const key of Object.keys(out.summary)) assert.ok(key in RISK_SUMMARY.properties, 'summary key ' + key);
     assert.ok(typeof prune === 'function');
+  });
+  await ok('the overview\'s may_read_risk reaches the page: the output allow-list of GET /overview keeps it', () => {
+    const { prune } = require(path.join(__dirname, '..', 'lib', 'output-allowlist'));
+    const { schema } = require(path.join(__dirname, '..', 'docs', 'contracts', 'api-output-shapes.json')).routes['GET /api/books/overview'];
+    assert.strictEqual(schema.additionalProperties, false, 'the list is closed, so an unnamed key would be dropped');
+    const out = prune(schema, { may_read_risk: true, side_groups: { rcv: { count: 1, total_minor: 5 } } });
+    assert.deepStrictEqual([out.dropped.join(), out.value.may_read_risk, out.value.side_groups.rcv.total_minor], ['', true, 5]);
   });
   await ok('GUARD: the risk files gather only: no money or day arithmetic, no database call of their own', () => {
     const banned = [/\.query\(/, /sumMinor|addMinor|\.reduce\(|\bMath\./, /getTime\(|86400|\bnew Date\(/, /_(minor|late)\b\s*[+\-*/]=?[^/*]/, /[+\-*/]\s*\w+(\.\w+)*_minor\b/];
