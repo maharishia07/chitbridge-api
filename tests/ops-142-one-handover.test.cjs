@@ -24,7 +24,7 @@ const note = (no, qty, against) => ({ chit_id: no, purpose: 'delivery_note', bus
 const returned = (no, qty) => ({ chit_id: no, purpose: 'credit_note', business_json: { doc: 'credit_note', doc_no: no, against: { chit_id: 'B1' } }, line_items: [line(qty)], live: true });
 
 function shop() {
-  const world = { papers: [{ chit_id: ORDER, purpose: 'order', business_json: {}, line_items: [Object.assign(line(8), { line_id: 'o1' })], live: true }], rows: [], moves: [], locks: [] };
+  const world = { papers: [{ chit_id: ORDER, purpose: 'order', business_json: {}, line_items: [Object.assign(line(8), { line_id: 'o1' })], live: true }], rows: [], moves: [], locks: [], amendments: [] };
   world.db = {
     query: async (sql, params) => {
       if (/^SELECT COALESCE\(NULLIF\(business_json/.test(sql)) {
@@ -32,6 +32,7 @@ function shop() {
         return { rows: paper ? [{ root: ((paper.business_json.order || {}).from) || paper.chit_id }] : [] };
       }
       if (/AS live/.test(sql)) return { rows: world.papers };
+      if (/FROM chit_line_amendment/.test(sql)) return { rows: world.amendments };
       if (/FROM chit_line_delivery/.test(sql)) return { rows: world.rows };
       if (/FROM stock_movement/.test(sql)) return { rows: world.moves.filter((move) => move.reason === 'sale' && params[1].includes(move.ref)).map((move) => ({ ref: move.ref, item_id: move.item_id, unit: move.unit, qty: move.qty })) };
       if (/pg_advisory_xact_lock/.test(sql)) world.locks.push(params[0]);
@@ -78,7 +79,15 @@ const rows = (no, qty) => (world) => world.rowsFor(no, qty);
     ['one bill replayed by two tills', 16, [send(bill('B1', 4)), send(bill('B1', 4))]],
     ['the sweep posts one paper of the family again', 16, [send(note('n1', 4)), send(bill('B1', 4)), send(note('n1', 4))]],
     ['a bill withdrawn and issued again is one exit', 16, [send(bill('B1', 4)), async (world) => { world.papers[1].live = false; }, send(bill('B2', 4))]],
-    ['note 4, then Bill it twice, 4 each: the second row still posts', 8, [send(note('n1', 4)), send(bill('B1', 4)), rows('B1', 4), send(bill('B2', 4)), rows('B2', 4)]],
+    ['note 4, then Bill it twice, 4 each: rows never pass what was ordered', 12, [send(note('n1', 4)), send(bill('B1', 4)), rows('B1', 4), send(bill('B2', 4)), rows('B2', 4)]],
+    ['note 4, bill, note 4, bill, both bills with rows', 12, [send(note('n1', 4)), send(bill('B1', 4)), rows('B1', 4), send(note('n2', 4)), send(bill('B2', 4)), rows('B2', 4)]],
+    ['note 4, then Bill it the rest', 12, [send(note('n1', 4)), send(bill('B1', 4)), rows('B1', 4)]],
+    ['Bill it twice, 2 each, after a note of 4: the second row still posts', 12, [send(note('n1', 4)), send(bill('B1', 2)), rows('B1', 2), send(bill('B2', 2)), rows('B2', 2)]],
+    ['note 8, then Bill it', 12, [send(note('n1', 8)), send(bill('B1', 8)), rows('B1', 8)]],
+    ['more sent by note than ordered: the notes count', 10, [send(note('n1', 10)), send(bill('B1', 4)), rows('B1', 4)]],
+    ['the order line changed to 6: the rows stop at 6', 14, [async (world) => { world.amendments.push({ line_index: 0, seq: 1, line: Object.assign(line(6), { line_id: 'o1' }) }); }, send(note('n1', 4)), send(bill('B1', 4)), rows('B1', 4)]],
+    ['the order line withdrawn: the rows add nothing to the note', 16, [async (world) => { world.amendments.push({ line_index: 0, seq: 1, line: null }); }, send(note('n1', 4)), send(bill('B1', 4)), rows('B1', 4)]],
+    ['no order paper found: note and bill as before', 16, [async (world) => { world.papers.shift(); }, send(note('n1', 4)), send(bill('B1', 4))]],
     ['note 4, bill 4, return 4', 20, [send(note('n1', 4)), send(bill('B1', 4)), send(returned('R1', 4))]],
     ['note 4, return 4, note 4: the return does not enter what has left', 16, [send(note('n1', 4)), send(returned('R1', 4)), send(note('n2', 4))]],
     ['note 3, then a bill of two lines, 3 and 1: only 1 more leaves', 16, [send(note('n1', 3)), send(bill('B1', 3, { line_items: [line(3), line(1)] }))]],
