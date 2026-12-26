@@ -128,7 +128,18 @@ const owes = (r, minor) => expect(r.status === 200 && Number(r.b.still_to_pay_to
       owes(again, 3000);
       expect((await entries(pg, shop)) === before, 'nothing set off twice: ' + said(again));
       expect((await balance(pg, shop, 'gst_paid')) === 0, 'input ledger ' + (await balance(pg, shop, 'gst_paid')));
-      return said(again);
+      /* the whole way back: August was opened so that July could be, so it is closed again too; until then its months stand open */
+      expect((await balance(pg, shop, 'gst_collected')) === -17000, 'books owe 170.00: ' + (await balance(pg, shop, 'gst_collected')));
+      expect((await monthStatus(pg, shop, 1)) !== 'open' && (await monthStatus(pg, shop, 2)) === 'open', 'half way: July locked, August open');
+      await pay(shop, jul, 3000, '2026-08-31');
+      const later = await close(shop, aug);
+      owes(later, 14000);
+      expect(/Closed again/.test(later.b.closed_note || ''), said(later));
+      expect((await entries(pg, shop)) === before + 1, 'only the payment was written');
+      expect((await monthStatus(pg, shop, 2)) !== 'open', 'August locked again');
+      owes(await close(shop, jul), 0);
+      expect((await balance(pg, shop, 'gst_collected')) === -14000 && (await balance(pg, shop, 'gst_paid')) === 0, 'books after the payment');
+      return said(later);
     });
     await kase('CA-E', 'a period holding a surplus is refused in words and nothing is written', async () => {
       const { shop, q1, first } = await closedQuarter(pg, 'e', 150000);
