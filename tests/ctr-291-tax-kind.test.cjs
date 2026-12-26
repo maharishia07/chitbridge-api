@@ -89,5 +89,13 @@ ok('the snapshot says its row shape', () => {
   assert(fs.readFileSync(path.join(__dirname, '..', 'routes', 'till.js'), 'utf8').includes("row_shape: require('../lib/till-row').ROW_SHAPE"));
 });
 
+/* POST /api/tax/compute: the tax shelf is read for a 0% line only when the seller charges tax */
+const zero = [{ gst_rate: 0, listPrice: 10 }];
+const unregistered = { Country: 'AU', RegType: 'unregistered' };
+ok('a registered seller, one 0% line with a price: the shelf is read for its reason', () => assert.strictEqual(services.needsShelf(zero, AU), true));
+ok('an unregistered seller, one 0% line with rate and price: nothing is read', () => assert.strictEqual(services.needsShelf(zero, unregistered), false));
+ok('an unregistered seller, a line with no price: the shelf is read, as before', () => assert.strictEqual(services.needsShelf([{ gst_rate: 0 }], unregistered), true));
+ok('a rated line with a price reads nothing', () => assert.strictEqual(services.needsShelf([{ gst_rate: 10, listPrice: 11 }], AU), false));
+
 console.log('\n  ' + n + ' ok, ' + failed + ' failed');
 process.exitCode = failed ? 1 : 0;

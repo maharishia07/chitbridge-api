@@ -254,7 +254,7 @@ router.post('/rate', auth, auth.requireScope('tax'), ...checked('POST /rate'), a
  *   G1 · `money` is tax.moneyOf (the summary_json.money shape: by_rate · heads · currency_code), `pack` is regulation.status of the seller's
  *        country (id + version, or the code and sentence when there is none). No country → 422 NO_COUNTRY, a country with no pack → 422 NO_COUNTRY_PACK (CTRY-94): tax is never worked out on a guess.
  * Who may call: a signed-in session of the shop, or the shop's API key with scope `tax` (or `services`). Trips: 2 (identities, shelf) — the shelf
- * is read only when a line needs a rate or a price.
+ * is read only when a line needs a rate, a price, or (a seller who charges tax) the reason for its 0%.
  */
 // @does Lines with items, quantities and prices (signed-in, tax scope) -> we work out the tax on each line from the shop's catalogue and country -> the tax per line and the totals.
 router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /compute'), async (req, res) => {
@@ -269,8 +269,7 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
     const seller = services.party(body.seller, shop.party);
     const regulationStatus = regulation.status(seller.Country);
     if (/^NO_COUNTRY/.test(regulationStatus.code)) return refuse(req, res, 422, regulationStatus.code, countryWords(regulationStatus.code, regulationStatus.why, regulationStatus.country)); /* CTRY-94: a country with no pack is refused in the engine's words, not taxed as India */
-    const needShelf = lines.some((item) => item.gst_rate == null || Number(item.gst_rate) === 0 || item.listPrice == null); /* CTR-291: a 0% line reads its reason */
-    const shelf = needShelf ? await services.shelfOf(entity_id) : null;
+    const shelf = services.needsShelf(lines, seller) ? await services.shelfOf(entity_id) : null; /* CTR-291: a charging seller's 0% line reads its reason */
     const pricing = priceLines(lines, shelf);
     if (pricing.refusal) return refuse(req, res, ...pricing.refusal);
     const rated = shelf ? services.rateLines(lines, shelf) : lines;

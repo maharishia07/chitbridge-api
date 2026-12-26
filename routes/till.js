@@ -2423,7 +2423,7 @@ router.post('/rate', auth, reasonHasNoSlab, ...checked('POST /rate'), async (req
     const entity_id = auth.entityOf(req);
     const asked = await rateAsked(entity_id, req), { item_id } = asked;
     if (asked.bad) return refuseBad(req, res, asked.bad);
-    const shelf = await taxShelf.readShelf(entity_id, shelfDeps(), { withItems: false });
+    const shelf = asked.kind ? null : await taxShelf.readShelf(entity_id, shelfDeps(), { withItems: false }); /* CTR-291: the shelf holds the slabs; a 0% reason is in the pack */
     const registration = await countrySetup.registrationOfShop(entity_id); /* CTR-170: the ONE reader, before the transaction (its own RLS read) */
     const out = await withEntity(entity_id, (db) => setRateOnce(db, entity_id, shelf, asked, registration));
     /* the refusals, in the pack's word for its tax (never "GST" in code), the caller's values never echoed (Q19) */
