@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+// @type: unit
+// @guard
+'use strict';
+/**
+ * ops-142-one-handover.test.cjs - OPS-142: one handover takes stock out once, however many papers name it.
+ *
+ * OWNS      the cases over lib/stock-handover, with lib/stock-from-chit's own reading of each paper: the netting, the family read, the delivery rows written for a bill. Stock 20, order 8;
+ *           the figure in each case is the stock left, worked by hand.
+ * CALLED BY CI. No database, no network: a stand-in that keeps papers, rows and movements and answers the helper's reads.
+ * CARD      13-inventory-stock-and-traceability/on-hand-and-movements
+ * Run: node tests/ops-142-one-handover.test.cjs
+ */
+const { ok, done } = require('./lib/cat-proof-kit.cjs');
+const handover = require('../lib/stock-handover');
+const fromChit = require('../lib/stock-from-chit');
+
+const ORDER = 'order-1';
+const ITEM = 'item-rice';
+const line = (qty, unit) => ({ line_id: 'l' + qty, particulars: 'Rice', quantity: qty, unit: unit || 'kg', item_data: { item_id: ITEM } });
+const bill = (no, qty, over) => Object.assign({ chit_id: no, purpose: 'order', business_json: { bill_no: no, order: { from: ORDER } }, line_items: [line(qty)], live: true }, over || {});
+const note = (no, qty, against) => ({ chit_id: no, purpose: 'delivery_note', business_json: { doc: 'despatch', doc_no: no, against: { chit_id: against || ORDER } }, line_items: [line(qty)], live: true });
+const returned = (qty) => qty;
+
+function shop() {
+  const world = { papers: [{ chit_id: ORDER, purpose: 'order', business_json: {}, line_items: [Object.assign(line(8), { line_id: 'o1' })], live: true }], rows: [], moves: [] };
+  world.db = {
+    query: async (sql, params) => {
+      if (/^SELECT COALESCE\(NULLIF\(business_json/.test(sql)) {
+        const paper = world.papers.find((one) => one.chit_id === params[1]);
+        return { rows: paper ? [{ root: ((paper.business_json.order || {}).from) || paper.chit_id }] : [] };
+      }
+      if (/AS live/.test(sql)) return { rows: world.papers };
+      if (/FROM chit_line_delivery/.test(sql)) return { rows: world.rows };
+      if (/FROM stock_movement/.test(sql)) return { rows: world.moves.filter((move) => params[1].includes(move.ref)).map((move) => ({ item_id: move.item_id, unit: move.unit, qty: move.qty })) };
+      return { rows: [] };
+    }
+  };
+  world.post = async (wanted) => {
+    const out = await handover.netMoves(world.db, 'me', wanted);
+    for (const move of out.filter((one) => !one.skip)) {
+      if (!world.moves.some((kept) => kept.ref === move.ref && kept.line_ref === move.line_ref)) world.moves.push({ ref: move.ref, line_ref: move.line_ref, item_id: move.item_id, unit: move.unit, qty: move.qty });
+    }
+    return out;
+  };
+  world.send = async (paper) => {
+    if (!world.papers.some((one) => one.chit_id === paper.chit_id)) world.papers.push(paper);
+    return world.post(fromChit.movementsFor(paper));
+  };
+  /* "Bill it": the rows are recorded on the order AFTER the bill has posted */
+  world.rowsFor = async (no, qty) => {
+    world.rows.push({ delivery_id: 'd' + world.rows.length, line_id: 'o1', quantity: qty, unit: 'kg', client_ref: 'billed:' + no });
+    return world.post(handover.rowMovements(ORDER, world.rows, world.papers[0]));
+  };
+  world.left = (back) => 20 - world.moves.reduce((sum, move) => sum + move.qty, 0) + returned(back || 0);
+  return world;
+}
+
+async function left(steps, back) {
+  const world = shop();
+  for (const step of steps) await step(world);
+  return world.left(back);
+}
+const send = (paper) => (world) => world.send(paper);
+const rows = (no, qty) => (world) => world.rowsFor(no, qty);
+
+(async () => {
+  const cases = [
+    ['note 4, then a bill from outside for the other 4 (stock left 16: the bill covers the same 4)', 16, [send(note('n1', 4)), send(bill('B1', 4))]],
+    ['Bill it 4 handed over, then a note for the other 4', 12, [send(bill('B1', 4)), rows('B1', 4), send(note('n1', 4))]],
+    ['an app bill 4 without rows, then its note 4', 16, [send(bill('B1', 4)), send(note('n1', 4))]],
+    ['note 4, then bill 8', 12, [send(note('n1', 4)), send(bill('B1', 8))]],
+    ['note 4, bill 4, note 4, bill 4', 12, [send(note('n1', 4)), send(bill('B1', 4)), send(note('n2', 4)), send(bill('B2', 4))]],
+    ['note 8 against bill 4', 12, [send(bill('B1', 4)), send(note('n1', 8, 'B1'))]],
+    ['the rows of Bill it arrive after a later note', 12, [send(bill('B1', 4)), send(note('n1', 4)), rows('B1', 4)]],
+    ['one bill replayed by two tills', 16, [send(bill('B1', 4)), send(bill('B1', 4))]],
+    ['the sweep posts one paper of the family again', 16, [send(note('n1', 4)), send(bill('B1', 4)), send(note('n1', 4))]],
+    ['a bill withdrawn and issued again is one exit', 16, [send(bill('B1', 4)), async (world) => { world.papers[1].live = false; }, send(bill('B2', 4))]]
+  ];
+  for (const [words, expected, steps] of cases) {
+    const found = await left(steps);
+    ok(words + ': ' + expected, found === expected, 'left ' + found);
+  }
+  const world = shop();
+  await world.send(note('n1', 4));
+  const other = await world.send(Object.assign(bill('B1', 2), { line_items: [line(2, 'bag')] }));
+  ok('fail-closed: a line in another unit is skipped by name, never added',other[0].skip === true && other[0].code === 'other_unit', JSON.stringify(other[0]));
+  const alone = fromChit.movementsFor({ chit_id: 'x', purpose: 'order', business_json: { bill_no: 'C1' }, line_items: [line(3)] });
+  ok('a bill naming no order is posted as it came, with no read', (await handover.netMoves({ query: async () => { throw new Error('read'); } }, 'me', alone)) === alone);
+  done();
+})();
