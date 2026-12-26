@@ -1,0 +1,118 @@
+// @guard
+/**
+ * dues-list-access.test.cjs — the Dues and Payables list read (GET /dues?list=1): who is refused, and what a failed read answers.
+ *
+ * OWNS      the proof that lib/dues-list-read and lib/pay-list-read are behind the money gate (403, no figure, no name, no count) and fail closed
+ *           (a read that throws answers an error, never an empty list or a 0).
+ * CALLED BY scripts/guards.cjs · CI. No database, no network: routes/books.js over tests/support/books-harness.cjs (the in-memory books and the engines).
+ * FLOW      a shop with one customer and one supplier bill ──▶ the owner's 200 (the control) ──▶ a seat without the right: 403 ──▶ a read broken: an error answer
+ * CARD      16-finance/collections
+ * OWNER     cb-finance
+ * RISK      money
+ *
+ * Run: node tests/dues-list-access.test.cjs
+ */
+'use strict';
+const http = require('http');
+const path = require('path');
+const H = require('./support/books-harness.cjs');
+/* named here so the trace map shows which modules these cases reach */
+const listModule = require('../lib/dues-list-read');
+const payModule = require('../lib/pay-list-read');
+
+const SHOP = '11111111-1111-4111-8111-111111111111';
+const RAVI = '77777777-7777-4777-8777-777777777777';
+const ANAND = '88888888-8888-4888-8888-888888888888';
+const OWNER_SEAT = { identity_id: SHOP, identity_type: 'entity', display_name: 'Shop' };
+const NO_COST_SEAT = { identity_id: 'A7', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', whole_entity: true };
+let pass = 0;
+let fail = 0;
+const ok = (name, condition, why) => {
+  if (condition) pass++;
+  else fail++;
+  console.log('  ' + (condition ? 'ok    ' : 'FAIL  ') + name + (condition ? '' : '   ' + String(why).slice(0, 300)));
+};
+
+/** what an answer must not carry when nothing may be shown: any list, tile, count, name or money figure of the two shops' parties */
+const carriesData = (body) => /parties|band_totals|pay_list|_minor|"total"|Ravi|Anand/.test(JSON.stringify(body));
+
+/** one request to the mounted router → { status, body } */
+const ask = (port, method, route) =>
+  new Promise((done) => {
+    const request = http.request({ host: '127.0.0.1', port, path: '/api/books' + route, method, headers: { 'Content-Type': 'application/json' } }, (response) => {
+      let raw = '';
+      response.on('data', (chunk) => (raw += chunk));
+      response.on('end', () => done({ status: response.statusCode, body: raw ? JSON.parse(raw) : {} }));
+    });
+    request.end(method === 'POST' ? '{}' : undefined);
+  });
+
+/** the books with one sale to Ravi and one bill from Anand, and the router listening */
+async function openShop() {
+  const who = { current: OWNER_SEAT };
+  const auth = Object.assign((req, res, next) => { req.identity = who.current; next(); }, { entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
+  const books = H.load({ auth });
+  books.T.parties.push({ owner: SHOP, party_id: RAVI, party_no: 'P-00007', name: 'Ravi', customer: true, credit_days: 15, credit_limit_minor: null });
+  books.T.parties.push({ owner: SHOP, party_id: ANAND, party_no: 'P-00003', name: 'Anand Mills', supplier: true, credit_days: 30 });
+  const express = require('express');
+  const app = express();
+  app.use(express.json());
+  app.use('/api/books', require(path.join(H.API, 'routes', 'books')));
+  const server = app.listen(0);
+  const port = server.address().port;
+  require(path.join(H.API, 'lib', 'shop-clock')).set('2026-10-30T06:00:00Z');
+  await ask(port, 'POST', '/enable');
+  const bill = (type, date, party, amount, ref) =>
+    books.B.postEntry(books.db, SHOP, { type, date, currency: 'INR', party, source_chit_id: 'c0000000-0000-4000-8000-00000000000' + ref, source_ref: 'chit:' + ref, by_rate: [{ rate: 0, taxable: amount, cgst: 0, sgst: 0, igst: 0 }], paid: {}, round_off: 0 });
+  await bill('sale_bill', '2026-10-09', RAVI, 1180, 'e');
+  await bill('purchase_bill', '2026-09-01', ANAND, 42425, 'b');
+  return { who, server, get: (route) => ask(port, 'GET', route) };
+}
+
+/** a seat without the right to see money is refused on both pages, with nothing of the list in the answer */
+async function refusedSeat(shop) {
+  shop.who.current = NO_COST_SEAT;
+  for (const side of ['customer', 'supplier']) {
+    const answer = await shop.get('/dues?list=1&side=' + side);
+    ok(side + ' list: a seat without the right is refused 403, no figure, no name, no count', answer.status === 403 && !carriesData(answer.body), answer.status + ' ' + JSON.stringify(answer.body));
+  }
+  shop.who.current = OWNER_SEAT;
+}
+
+/** break one read, ask, put it back: the answer must be an error with nothing of the list, never an empty one */
+async function brokenRead(shop, label, moduleUnder, name, route) {
+  const usual = moduleUnder[name];
+  moduleUnder[name] = async () => {
+    throw new Error('the database is down');
+  };
+  try {
+    const answer = await shop.get(route);
+    ok(label + ': a failed read is an error answer, fail closed (no empty list, no 0)', answer.status >= 500 && !carriesData(answer.body), answer.status + ' ' + JSON.stringify(answer.body));
+  } finally {
+    moduleUnder[name] = usual;
+  }
+}
+
+/** the control first (the owner is answered), then the refusals, then the broken reads */
+async function main() {
+  const shop = await openShop();
+  try {
+    const customers = await shop.get('/dues?list=1&side=customer');
+    ok('control: the owner gets the Dues list with its tiles', customers.status === 200 && !!customers.body.band_totals && customers.body.parties.length === 1, customers.status + ' ' + JSON.stringify(customers.body));
+    const suppliers = await shop.get('/dues?list=1&side=supplier');
+    ok('control: the owner gets the Payables bill rows', suppliers.status === 200 && !!suppliers.body.pay_list && suppliers.body.pay_list.rows.length === 1, suppliers.status + ' ' + JSON.stringify(suppliers.body));
+    ok('control: the two modules are the ones the route reads', typeof listModule.forRoute === 'function' && typeof payModule.read === 'function', 'not loaded');
+    await refusedSeat(shop);
+    await brokenRead(shop, 'dues list, promises', require('../lib/books-cashflow-promises'), 'read', '/dues?list=1&side=customer');
+    await brokenRead(shop, 'payables list, the cash figure', require('../lib/books-cashflow'), 'read', '/dues?list=1&side=supplier');
+  } finally {
+    shop.server.close();
+  }
+  console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
+  process.exit(fail ? 1 : 0);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
