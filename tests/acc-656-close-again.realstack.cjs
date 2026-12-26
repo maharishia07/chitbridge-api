@@ -22,7 +22,7 @@ let serial = 0;
 /** one journal: output > 0 = GST collected (negative: a credit note), paid > 0 = GST paid on a purchase */
 async function gst(shop, date, output, paid) {
   const { code } = shop,
-    lines = output > 0 ? [{ code: code.cash, dr_minor: output }, { code: code.gst_collected, cr_minor: output }] : output < 0 ? [{ code: code.gst_collected, dr_minor: -output }, { code: code.cash, cr_minor: -output }] : [{ code: code.gst_paid, dr_minor: paid }, { code: code.cash, cr_minor: paid }];
+    lines = output > 0 ? [{ code: code.cash, dr_minor: output }, { code: code.gst_collected, cr_minor: output }] : output < 0 ? [{ code: code.gst_collected, dr_minor: -output }, { code: code.cash, cr_minor: -output }] : paid < 0 ? [{ code: code.cash, dr_minor: -paid }, { code: code.gst_paid, cr_minor: -paid }] : [{ code: code.gst_paid, dr_minor: paid }, { code: code.cash, cr_minor: paid }]; /* paid < 0: a supplier credit note */
   serial += 1;
   ok(await j('/api/books/events', { method: 'POST', token: shop.token, body: { event: { kind: 'journal', narration: 'GST ' + serial, date, lines, client_ref: RUN + '-' + serial } } }), 'journal ' + serial);
 }
@@ -102,7 +102,16 @@ const owes = (r, minor) => expect(r.status === 200 && Number(r.b.still_to_pay_to
       owes(await close(shop, q1), 78000);
       return said(again);
     });
-    await kase('CA-C', 'sales credit note: no new entry, 720.00 owed', async () => {
+    await kase('CA-B2', 'a supplier credit note in a later quarter nobody has closed does not lower the set-off: 40.00, 780.00 owed', async () => {
+      const { shop, q1 } = await closedQuarter(pg, 'n');
+      await open(shop, 3);
+      await gst(shop, '2026-09-20', 0, 4000);
+      await gst(shop, '2026-10-02', 0, -500);
+      const again = await close(shop, q1);
+      owes(again, 78000);
+      return said(again);
+    });
+    await kase('CA-C','sales credit note: no new entry, 720.00 owed', async () => {
       const { shop, q1 } = await closedQuarter(pg, 'c');
       await open(shop, 3);
       await gst(shop, '2026-09-20', -10000, 0);

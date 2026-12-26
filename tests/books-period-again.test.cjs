@@ -65,6 +65,10 @@ const steps = (out) => ({
   assert.deepStrictEqual(answer.utilised, [{ amount_minor: 50000 }], 'what the whole period has set off');
   assert.ok(answer.closed_note && answer.locked.length === 1);
 
+  const unread = Object.assign(steps({ utilised: [] }), { closeFigures: async () => ({ named: { ok: false, note: 'x' }, setOff: { utilised: [], event: {} }, out: {}, position: null }) });
+  await assert.rejects(() => again.closeIfAmended(handle({ entries: [Object.assign({}, first)], opened: true }), 'shop', SHOP, SPAN, 'owner', unread), /could not be read.*Try again/);
+  assert.strictEqual(written.length, 1, 'payments unread: nothing written');
+
   ready = false;
   assert.strictEqual(await again.closeIfAmended(handle({ entries: [Object.assign({}, first)], opened: true }), 'shop', SHOP, SPAN, 'owner', steps({})), null, 'no carried-figure column: nothing is closed again');
   console.log('books-period-again: ok');
