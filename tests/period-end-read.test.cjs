@@ -27,7 +27,8 @@ const facts = (more) => Object.assign({
 
 const answer = View.view(facts());
 const month = (key) => answer.months.find((item) => item.month === '2026-' + key);
-ok('the summary', answer.summary === '3 months done, 2 are waiting, Dec 26 still runs', answer.summary);
+/* the words changed on the coordinator's word, 26 Dec: the month in full with its year, a dot between the parts */
+ok('the summary', answer.summary === '3 months done · 2 months are waiting · December 2026 still runs', answer.summary);
 ok('July to September are done', ['07', '08', '09'].every((key) => month(key).state === 'done' && month(key).next === 'Done' && !month(key).steps.length), answer.months.map((item) => item.state));
 ok('October waits, late since 21 Nov 26', month('10').state === 'waiting' && month('10').tax.state === 'late' && month('10').tax.words === 'late, was due 21 Nov 26', month('10').tax);
 ok('October says no statement and 37 sales without tax kind', month('10').bank.state === 'no_statement' && month('10').clear_up.words === '37 sales without tax kind' && month('10').entries === 37, month('10'));
