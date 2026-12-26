@@ -120,6 +120,56 @@ const moved = async (chit) => (await one(chit)).tasks[0].lines[0].moved;
     const r = await post(chit, { billed: no });
     expect(r.status === 200 && r.b.ok === true && r.b.delivered.length === 0 && warned(r) === 'DELIVERY_ORDER_CANCELLED' && r.b.warnings[0].field === 'billed', JSON.stringify(r.b));
   });
+  const values = async (chit) => (await pg.query('SELECT total_value::numeric AS v FROM chit_detail WHERE chit_id = $1', [chit])).rows.map((r) => Number(r.v));
+  const sellerSays = async (chit, status) => ok(await j('/api/chits/' + chit + '/status', { method: 'PUT', token: seller.token, body: { status } }), 'the supplier says ' + status);
+  const price = (chit) => j('/api/chits/' + chit + '/proposals', { method: 'POST', token: seller.token, body: { lines: [{ line_index: 0, price: 90, quantity: 8 }] } });
+  const refusedAs = (r, word) => expect(r.status === 409 && new RegExp(word, 'i').test(r.b.message || r.b.detail || ''), 'wanted 409 "' + word + '", got ' + said(r));
+  const toReceive = async (chit) => {
+    const answer = ok(await j('/api/till/tasks?kind=receive', { token: buyer.token }), 'to receive').b;
+    return { listed: answer.tasks.some((task) => task.chit_id === chit), count: answer.count };
+  };
+
+  await kase('T6', 'Agree on a quote the buyer cancelled and the supplier has not yet confirmed: refused, no money moves', async () => {
+    const no = RUN + '-' + (serial += 1);
+    const body = order(no, [[RICE, 8]], { to: { bridge: seller.bridge, name: seller.name } });
+    body.business_json.deal_type = 'rfq';
+    const chit = idOf(ok(await j('/api/chits/send', { method: 'POST', token: buyer.token, body }), 'quote request'));
+    await pause(500);
+    const round = ok(await price(chit), 'round').b;
+    await cancel(chit);
+    refusedAs(await j('/api/chits/' + chit + '/proposals/' + (round.proposal_id || round.proposal.proposal_id) + '/accept', { method: 'POST', token: buyer.token, body: {} }), 'cancelled');
+    const now = await values(chit);
+    expect(now.length === 2 && now.every((v) => v === 800), 'the copies say ' + now.join(' and '));
+  });
+  await kase('T7', 'the supplier cancels: the order leaves both lists and takes no new price', async () => {
+    const chit = await ordered([[RICE, 8]]);
+    expect((await toReceive(chit)).listed, 'not on the buyer’s list before');
+    await sellerSays(chit, 'cancelled');
+    expect(!(await toReceive(chit)).listed, 'still on the buyer’s list');
+    expect(!(await tasks('kind=despatch')).tasks.some((task) => task.chit_id === chit), 'still on the supplier’s list');
+    refusedAs(await price(chit), 'cancelled');
+  });
+  await kase('T8', 'a turned-down order is called turned down, in its message and its title', async () => {
+    const chit = await ordered([[RICE, 8]]);
+    await sellerSays(chit, 'rejected');
+    const r = await price(chit);
+    refusedAs(r, 'turned down');
+    expect(!/cancel/i.test((r.b.title || '') + ' ' + (r.b.message || r.b.detail || '')), 'it says cancelled: ' + JSON.stringify({ title: r.b.title, message: r.b.message || r.b.detail }));
+  });
+  await kase('T9', 'the receive list and its count drop the order the supplier turned down', async () => {
+    const chit = await ordered([[RICE, 8]]);
+    const before = await toReceive(chit);
+    await sellerSays(chit, 'rejected');
+    const after = await toReceive(chit);
+    expect(before.listed && !after.listed && before.count - after.count === 1, JSON.stringify({ before, after }));
+  });
+  await kase('T10', 'the catalogue price is not applied to a cancelled order, not only not previewed', async () => {
+    const chit = await ordered([[RICE, 8]]);
+    await cancel(chit);
+    await sellerSays(chit, 'cancelled');
+    refusedAs(await j('/api/chits/' + chit + '/reprice', { method: 'POST', token: seller.token, body: { preview: false } }), 'cancelled');
+    expect((await values(chit)).every((v) => v === 800), 'money moved');
+  });
   await pg.end();
   finish('ORD-107 3a');
 })().catch((e) => { console.error(e); process.exit(1); });
