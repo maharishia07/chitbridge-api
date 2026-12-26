@@ -2238,30 +2238,7 @@ async function governedLineageOf(sender_id) {
   }
   return governed;
 }
-// ── ORDER-BINDING: fold the sender's HELD clearances into the chit (per-copy snapshot, FROZEN). The buyer sees, on
-//    THIS order, exactly the supplier's clearances met + their assurance rung; later changes never alter this copy.
-//    Best-effort — never blocks the send. ──
-async function foldedClearancesOf(sender_id) {
-  let folded_clearances = null;
-  try {
-    const readiness = await require('../lib/readiness').resolveReadiness(sender_id);
-    const held = (readiness.clearances || [])
-      .filter((item) => item.status === 'gathered' || item.status === 'expiring')
-      .map((item) => ({
-        standard: item.standard,
-        doc: item.doc,
-        title: item.title,
-        rung: item.rung,
-        valid_until: item.valid_until || null,
-        verified_at: item.verified_at || null,
-        verified_by: item.verified_by || null
-      }));
-    if (held.length) folded_clearances = { folded_at: new Date().toISOString(), items: held };
-  } catch (e) {
-    cbLog.fellBack('chits: the helper failed — carried on without it', e); /* best-effort */
-  }
-  return folded_clearances;
-}
+const foldedClearancesOf = require('../lib/folded-clearances'); /* ORDER-BINDING: the sender's held clearances, frozen onto the chit */
 // ── COMMERCIAL COVER fold — a trade order (one that carries clearances) also freezes its commercial-cover FRAMEWORK
 //    onto the buyer's copy: payment/transit/currency/credit cover by risk, and which is already evidenced on-rail
 //    (e.g. performance risk = the supplier's on-rail track record). Framework, not a secured instrument — honest.

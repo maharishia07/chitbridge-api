@@ -64,6 +64,8 @@ async function both() {
     try {
       const got = await both();
       assert.deepStrictEqual([got.sending, got.sent], want);
+      const folded = await require('../lib/folded-clearances')('e1'); /* what the buyer's copy of a chit gets */
+      assert.deepStrictEqual(folded ? folded.items.map((one) => one.doc) : [], want[1] ? ['D1'] : []);
       console.log('ok  recorded ' + status + ', ' + (ref ? 'with' : 'no') + ' evidence, until ' + until + ' is ' + want[0]);
     } catch (e) {
       failed++;
