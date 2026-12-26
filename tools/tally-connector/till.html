@@ -10523,29 +10523,6 @@ function dayReportHTML(bills, booksTax){
   var notes = dayRepFoot(bills, n);
   return head + '<div class="drbody">' + summary + pay + rate + byKind + items + billsT + backT + expT + notes + '</div>';
 }
-/** the day report's head: the shop, the day, the counter, who printed it and when, and the print buttons */
-function dayRepHead(){
-  /* ⚠️ W1 (2026-10-12): a `var hhmm = function…` lived here (T1) — hoisted, it shadowed the page's hhmm() as undefined for the
-     whole report, so the first bill threw "hhmm is not a function" (till-returns-faults). The page's hhmm() is the one clock. */
-  var day = bizDayStart();
-  return '<header class="drhead">'
-    + '<div class="drtitle"><h1>' + esc(counterName()) + ' — sales for the day</h1>'
-    + '<div class="drsub">' + esc(day.toDateString())
-    + ' · ' + esc(ls.get('cb_till_counter', 'Counter'))
-    + (WHO && WHO.name ? ' · ' + esc(WHO.name) : '')
-    + ' · printed ' + esc(hhmm(Date.now())) + '</div></div>'
-    /* ⚠️ THE CONTROLS ARE MARKED norip SO THEY DO NOT APPEAR ON THE PAPER */
-    + '<div class="dracts norip">'
-    /**
-     * ⭐ ONE COUNTER, ONE PRINTER — the slip is the default because it is the one plugged in ([TILL-101]).
-     * A4 stays for the shopkeeper who wants a sheet, and says which way up.
-     */
-    + '<button class="pri" data-testid="till-dayreport-print" onclick="dayRepPrint(\'slip\')" data-cbsid="CTR004-B44">Print · 72mm slip</button>'
-    + '<button data-testid="till-dayreport-print-a4" onclick="dayRepPrint(\'portrait\')" data-cbsid="CTR004-B45">A4 portrait</button>'
-    + '<button data-testid="till-dayreport-print-land" onclick="dayRepPrint(\'landscape\')" data-cbsid="CTR004-B46">A4 landscape</button>'
-    + '<button data-testid="till-dayreport-close" onclick="dayReportClose()" data-cbsid="CTR004-B47">Close</button>'
-    + '</div></header>';
-}
 function dayReportClose(){ var d = document.getElementById('dayrep'); if (d && d.open) d.close(); }
 /** one action row, the same shape in every section */
 function menuOpRow(op){

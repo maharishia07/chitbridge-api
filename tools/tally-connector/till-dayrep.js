@@ -4,7 +4,7 @@
  * OWNER     cb-counter (the till)
  * RISK      money (the day's takings as the owner reads them)
  * OWNS      dayRepCount · dayRepTaxOf · dayRepRows (+ dayRepAddKinds · dayRepAddLines · dayRepAddRates · dayRepAddPays) · dayRepTable · dayRepSummary · dayRepOutByHow · dayRepSumOf ·
- *           dayRepPayTable · dayRepRateTable · dayRepKindTable · dayRepItemsTable · dayRepBillsTable · dayRepReturnsTable · dayRepExpensesTable · dayRepBusiestHour · dayRepFoot · dayReport · dayRepPrint (open and print the sheet)
+ *           dayRepPayTable · dayRepRateTable · dayRepKindTable · dayRepItemsTable · dayRepBillsTable · dayRepReturnsTable · dayRepExpensesTable · dayRepBusiestHour · dayRepFoot · dayRepHead · dayReport · dayRepPrint (open and print the sheet)
  * CALLED BY till.html's dayReportHTML (the day report, [TILL-40]); loaded by <script src="/app/till-dayrep.js"> after the engines and before the page's main script
  * FLOW      the day's stored bills ──▶ dayRepRows (sums as issued) ──▶ the tables ──▶ dayReportHTML lays them out ──▶ screen or paper
  * CARD      02-counter-till/day-report
@@ -308,4 +308,27 @@ function dayRepPrint(how){
        paper" — honouring it here means the buttons cannot end up printed, and there is one convention. */
     + '.norip{display:none!important}'
     + fold, src.innerHTML);
+}
+/** the day report's head: the shop, the day, the counter, who printed it and when, and the print buttons */
+function dayRepHead(){
+  /* ⚠️ W1 (2026-10-12): a `var hhmm = function…` lived here (T1) — hoisted, it shadowed the page's hhmm() as undefined for the
+     whole report, so the first bill threw "hhmm is not a function" (till-returns-faults). The page's hhmm() is the one clock. */
+  var day = bizDayStart();
+  return '<header class="drhead">'
+    + '<div class="drtitle"><h1>' + esc(counterName()) + ' — sales for the day</h1>'
+    + '<div class="drsub">' + esc(day.toDateString())
+    + ' · ' + esc(ls.get('cb_till_counter', 'Counter'))
+    + (WHO && WHO.name ? ' · ' + esc(WHO.name) : '')
+    + ' · printed ' + esc(hhmm(Date.now())) + '</div></div>'
+    /* ⚠️ THE CONTROLS ARE MARKED norip SO THEY DO NOT APPEAR ON THE PAPER */
+    + '<div class="dracts norip">'
+    /**
+     * ⭐ ONE COUNTER, ONE PRINTER — the slip is the default because it is the one plugged in ([TILL-101]).
+     * A4 stays for the shopkeeper who wants a sheet, and says which way up.
+     */
+    + '<button class="pri" data-testid="till-dayreport-print" onclick="dayRepPrint(\'slip\')" data-cbsid="CTR004-B44">Print · 72mm slip</button>'
+    + '<button data-testid="till-dayreport-print-a4" onclick="dayRepPrint(\'portrait\')" data-cbsid="CTR004-B45">A4 portrait</button>'
+    + '<button data-testid="till-dayreport-print-land" onclick="dayRepPrint(\'landscape\')" data-cbsid="CTR004-B46">A4 landscape</button>'
+    + '<button data-testid="till-dayreport-close" onclick="dayReportClose()" data-cbsid="CTR004-B47">Close</button>'
+    + '</div></header>';
 }
