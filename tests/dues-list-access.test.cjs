@@ -16,9 +16,6 @@
 const http = require('http');
 const path = require('path');
 const H = require('./support/books-harness.cjs');
-/* named here so the trace map shows which modules these cases reach */
-const listModule = require('../lib/dues-list-read');
-const payModule = require('../lib/pay-list-read');
 
 const SHOP = '11111111-1111-4111-8111-111111111111';
 const RAVI = '77777777-7777-4777-8777-777777777777';
@@ -101,7 +98,8 @@ async function main() {
     ok('control: the owner gets the Dues list with its tiles', customers.status === 200 && !!customers.body.band_totals && customers.body.parties.length === 1, customers.status + ' ' + JSON.stringify(customers.body));
     const suppliers = await shop.get('/dues?list=1&side=supplier');
     ok('control: the owner gets the Payables bill rows', suppliers.status === 200 && !!suppliers.body.pay_list && suppliers.body.pay_list.rows.length === 1, suppliers.status + ' ' + JSON.stringify(suppliers.body));
-    ok('control: the two modules are the ones the route reads', typeof listModule.forRoute === 'function' && typeof payModule.read === 'function', 'not loaded');
+    /* required only now: the harness replaces the books modules when it loads, and these two must be the route's own copies */
+    ok('control: the two modules are the ones the route reads', typeof require('../lib/dues-list-read').forRoute === 'function' && typeof require('../lib/pay-list-read').read === 'function', 'not loaded');
     await refusedSeat(shop);
     await brokenRead(shop, 'dues list, promises', require('../lib/books-cashflow-promises'), 'read', '/dues?list=1&side=customer');
     await brokenRead(shop, 'payables list, the cash figure', require('../lib/books-cashflow'), 'read', '/dues?list=1&side=supplier');
