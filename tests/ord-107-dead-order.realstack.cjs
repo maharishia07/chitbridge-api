@@ -107,7 +107,8 @@ async function quoted() {
   await kase('D2', 'Change on a cancelled order that is no quote is refused by the record itself', async () => {
     const chit = await ordered();
     await cancelled(chit);
-    closed(await j('/api/chits/' + chit + '/amend', { method: 'POST', token: seller.token, body: { edits: [{ line_index: 0, line: null, reason_code: 'other', reason: 'not coming' }] } }));
+    /* the same quantity and price: no money moves, so only the record's own question stands in the way (a money change on an order's figures is turned away earlier as "already invoiced") */
+    closed(await j('/api/chits/' + chit + '/amend', { method: 'POST', token: seller.token, body: { edits: [{ line_index: 0, line: { particulars: RICE.name + ' new bag', unit: 'kg', quantity: 8, price: 100 }, reason_code: 'other', reason: 'renamed' }] } }));
     expect((await values(chit)).every((v) => v === 800), 'money moved');
   });
   await kase('H1', 'two receivers, one turns the order down: the other still delivers and still sees it', async () => {
