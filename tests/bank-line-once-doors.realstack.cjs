@@ -32,7 +32,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 61;/* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 63;/* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 500);
@@ -213,6 +213,21 @@ async function main() {
     ok('14 the waiting sale then posting is refused in words naming that entry', !!late21 && late21.code === 'EVENT_REF_REUSED' && late21.message.includes(String((meanwhile.body || {}).entry_no)), late21 && late21.message);
     const other21 = await anotherSale(lineRef(21));
     ok('14 and a new sale of that line is 409 BANK_LINE_TAKEN naming the income entry', !!other21 && other21.code === 'BANK_LINE_TAKEN' && other21.message.includes(String((meanwhile.body || {}).entry_no)), other21 && other21.message);
+    /* 14w — the same through the real posting hook: it does not fail silently, it stands in the Waiting list with the words. Only the bill's tax copy is stood in for (the chit is a seeded one). */
+    const chit5 = await sale(lineRef(25), lineRef(25));
+    const first25 = await event(eventBody('other_income', lineRef(25)));
+    const taxCopy = require(path.join(API, 'lib', 'tax-copy'));
+    const real = { copyOf: taxCopy.copyOf, entryFor: taxCopy.entryFor };
+    const billedAt = new Date().toISOString();
+    taxCopy.copyOf = async () => ({ chit_id: chit5, purpose: 'order', currency_code: 'AUD', created_at: billedAt,
+      business_json: { bill_no: 'BANK-0005', till: { id: 'BANK' }, billed_at: billedAt, bank_line: lineRef(25), customer: { party_id: S.id, name: S.name }, payment: { parts: [{ how: 'Card', amount: 10.03 }] } } });
+    taxCopy.entryFor = async () => ({ sells: true, invoice: { currency: 'AUD', _cb: { scheme: 'GST' }, ItemList: [{ GstRt: 10, AssAmt: 9.12, CgstAmt: 0, SgstAmt: 0, IgstAmt: 0, TaxAmt: 0.91, CesAmt: 0 }], ValDtls: { TotInvVal: 10.03 } } });
+    let swept;
+    try { swept = await require(path.join(API, 'lib', 'books-hooks.js')).postChit(M.id, chit5, {}); } finally { Object.assign(taxCopy, real); }
+    const health = await call(own, 'GET', '/api/books/health');
+    const row = (((health.body || {}).waiting) || []).find((item) => item.chit_id === chit5);
+    ok('14w the sale whose line was taken is queued, not posted', !!swept && swept.queued === true, JSON.stringify(swept));
+    ok('14w and it stands in the Waiting list with the reason, naming the entry', !!row && String(row.reason).includes('already in the books as entry ' + (first25.body || {}).entry_no), JSON.stringify([health.status, row || (health.body || {}).waiting, swept]));
     const chit4 = await sale(lineRef(24), lineRef(24));
     const twice = await anotherSale(lineRef(24));
     ok('14 one sale waiting: a second sale of the line is 409 BANK_LINE_TAKEN', !!twice && twice.code === 'BANK_LINE_TAKEN', twice && twice.message);
