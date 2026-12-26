@@ -3,6 +3,7 @@
  * tests/firm-bank-batch.test.cjs — FIN-206: what an adviser firm may send as a BATCH of bank lines, asked of the access check itself (middleware/books-grant bankWriteBody).
  * The decoy (a good bank line's fields at the TOP of the body, a journal inside `events`) passes a single-body test; the route posts what is inside. Red before the batch had its own body test.
  */
+// @guard
 const test = require('node:test');
 const assert = require('node:assert');
 const { bankWriteBody, proposeBodyOk, listedFor } = require('../middleware/books-grant');
@@ -29,7 +30,7 @@ test('a list of bank lines is what a firm may write, the same test as a proposal
   assert.ok(listedFor('adviser', good));
 });
 test('a server run asks the same verdict with no request: a journal in the list or a seat that cannot write never reaches the books', async () => {
-  const { firmBatchOutcome } = require('../lib/books-grant');
+  const { firmBatchOutcome } = require('../lib/books-grant-batch');
   const person = { identity: { identity_id: 'p', identity_type: 'entity', parent_entity_id: null }, owner: true };
   assert.strictEqual(await firmBatchOutcome(null, null, person, [line(1), journal]), 'not_listed');
   assert.strictEqual(await firmBatchOutcome(null, null, { identity: { identity_id: 'q', identity_type: 'actor', parent_entity_id: 'p', access_level: 'commenter' } }, [line(1)]), 'read_only');
