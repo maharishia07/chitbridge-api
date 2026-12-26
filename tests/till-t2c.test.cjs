@@ -24,8 +24,11 @@ ok('M162: /api/till/tasks hands the till the line_id the line has in chit_line (
   assert(!ROUTE.includes('line_id: l.line_id || null'));
 });
 ok('M129b: an order with a despatch note against it and no movement written is not open - one read for all orders', () => {
-  /* ORD-101: the rule under its own name, nothingOwed(lines, orderId, despatched, billed) */
-  assert(ROUTE.includes("business_json->>'doc' = 'despatch'") && ROUTE.includes('despatched.has(orderId)') && ROUTE.includes('nothingOwed(lines, String(h.chit_id), despatched, billed)'));
+  /* ORD-101: the rule has its own name now, so it is run instead of read. The expectation is the old one: a note with no movement written closes it; no note and no bill leaves it open */
+  const { nothingOwed } = require('../lib/open-orders'), unmoved = [{ moved: 0, remaining: 8 }], none = new Set();
+  assert(ROUTE.includes("business_json->>'doc' = 'despatch'"));
+  assert.strictEqual(nothingOwed(unmoved, 'O1', new Set(['O1']), none), true);
+  assert.strictEqual(nothingOwed(unmoved, 'O1', none, none), false);
   assert.strictEqual((ROUTE.match(/business_json->'against'->>'chit_id' = ANY/g) || []).length, 1);
 });
 ok('M160: billing an order sets the Dine-in / Takeaway / Delivery chip to the order\'s', () => {
