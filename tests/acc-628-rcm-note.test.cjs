@@ -151,8 +151,9 @@ async function emirates() {
   if (!S) return false;
   const from = S.mark();
   await S.bill('a-full', [carriage(10000, 5)], AE_SELLER, AE_BUYER);
-  await S.note('a-full', [line(10000, 5)]);
+  const out = await S.note('a-full', [line(10000, 5)]);
   const books = S.moved(from);
+  console.log('   said: ' + JSON.stringify(out).slice(0, 300) + ' · lines: ' + JSON.stringify(S.X.T.lines.slice(from).map((row) => [row.code, Number(row.dr_minor) - Number(row.cr_minor)])));
   eq('AE full note: supplier, reverse-charge VAT, input, reverse-charge purchases, purchase returns all 0', [books.creditors, books.rcm_vat, books.input_vat, books.purchases_reverse_charge, books.purchase_returns], [0, 0, 0, 0, 0]);
   return true;
 }
