@@ -34,8 +34,11 @@ async function cancelledAnHourAgo(chit) {
 }
 /** the cancel's time is my own history line, else the status row of whoever cancelled: both are made an hour old */
 async function aged(chit) {
-  await pg.query("UPDATE state_log SET created_at = now() - interval '1 hour' WHERE chit_id = $1 AND (action = 'voided' OR new_status = 'cancelled')", [chit]);
-  await pg.query("UPDATE chit_status SET updated_at = now() - interval '1 hour' WHERE chit_id = $1 AND current_status = 'cancelled'", [chit]);
+  await pg.query('BEGIN');
+  await pg.query('SET LOCAL session_replication_role = replica'); /* the test database only: history is append-only, so an hour ago is written with the triggers off */
+  await pg.query("UPDATE state_log SET created_at = now() - interval '1 hour' WHERE chit_id = $1 AND (action = 'voided' OR new_status IN ('cancelled', 'rejected'))", [chit]);
+  await pg.query("UPDATE chit_status SET updated_at = now() - interval '1 hour' WHERE chit_id = $1 AND current_status IN ('cancelled', 'rejected')", [chit]);
+  await pg.query('COMMIT');
 }
 async function deliver(chit, qty) {
   const line = (await pg.query('SELECT line_id::text AS id FROM chit_line WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [chit, seller.entity])).rows[0];
@@ -115,9 +118,9 @@ async function outcome(chit, qty, madeAt, now, no) {
     ok(await j('/api/chits/send', { method: 'POST', token: seller.token, body: note }), 'the return');
     expect((await outcome(chit, 4, ago(0), ago(0))).is === 'copy', 'the right bill was marked');
   });
-  await kase('C7', 'an order cancelled through the status door is judged the same way', async () => {
+  await kase('C7', 'an order I turned down at the status door is judged the same way', async () => {
     const chit = await ordered();
-    ok(await j('/api/chits/' + chit + '/status', { method: 'PUT', token: buyer.token, body: { status: 'cancelled' } }), 'cancel by status');
+    ok(await j('/api/chits/' + chit + '/status', { method: 'PUT', token: seller.token, body: { status: 'rejected', reason: 'out of stock' } }), 'turned down');
     await aged(chit);
     expect((await outcome(chit, 8, ago(0), ago(0))).is === 'marked', 'the buyer got a copy');
   });
