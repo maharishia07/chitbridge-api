@@ -525,7 +525,7 @@ router.get('/calls', auth, noKey, ...checked('GET /calls'), async (req, res) => 
     problem(req, res, crmFault(e, req));
   }
 });
-/** Body { outcome, after?: today|tomorrow|3days, due_at?: YYYY-MM-DD, amount_minor? (Will pay) }. 201 { interaction, followup, stage, suggest } */
+/** Body { outcome, after?: today|tomorrow|3days, due_at?: YYYY-MM-DD }. 201 { interaction, followup, stage, suggest } */
 // @does A party id and a call outcome in -> we log the call and set the next follow-up and stage it suggests -> the interaction, follow-up, stage and suggestion.
 router.post('/parties/:id/outcome', auth, noKey, ...checked('POST /parties/:id/outcome'), async (req, res) => {
   try {
