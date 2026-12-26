@@ -7,7 +7,7 @@
  *   B  late purchase GST 40.00       → new set-off 40.00, owes 780.00.
  *   C  sales credit note GST 100.00  → no new entry, owes 720.00.
  *   D  (monthly) July's input all used by August's close → July closed again sets off nothing; the input ledger never goes below 0.
- *   E  1,500.00 paid before the close (180.00 held in advance) → closing again is refused in words, nothing written.
+ *   E  820.00 paid, then a credit note GST 100.00 → closed again, 100.00 held in advance; opened once more → refused in words, nothing written.
  * Run: API_BASE=http://127.0.0.1:<port> TRUTH_DB=<owner url> node tests/acc-656-close-again.realstack.cjs   (a named SIT box)
  */
 const { Client } = require('pg');
@@ -142,10 +142,15 @@ const owes = (r, minor) => expect(r.status === 200 && Number(r.b.still_to_pay_to
       return said(later);
     });
     await kase('CA-E', 'a period holding a surplus is refused in words and nothing is written', async () => {
-      const { shop, q1, first } = await closedQuarter(pg, 'e', 150000);
-      expect(first.surplus_entry_no, 'the first close held a surplus: ' + JSON.stringify(first).slice(0, 400));
+      const { shop, q1 } = await closedQuarter(pg, 'e');
+      await pay(shop, q1, 82000, '2026-10-05'); /* AU refuses a payment above what is owed, so a surplus comes from the figure going DOWN after the payment */
       await open(shop, 3);
-      await gst(shop, '2026-09-20', 10000, 0);
+      await gst(shop, '2026-09-20', -10000, 0);
+      const held = await close(shop, q1);
+      owes(held, 0);
+      expect(held.b.surplus_entry_no, 'the 100.00 paid too much is held in advance: ' + said(held));
+      await open(shop, 3);
+      await gst(shop, '2026-09-21', 5000, 0);
       const before = await entries(pg, shop);
       const again = await close(shop, q1);
       expect(again.status >= 400 && /paid in advance/.test(JSON.stringify(again.b)), said(again));
