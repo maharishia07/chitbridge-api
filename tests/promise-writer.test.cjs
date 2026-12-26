@@ -1,3 +1,4 @@
+// @guard
 /**
  * promise-writer.test.cjs — the ONE writer of a promise (lib/crm-followups create): a newer promise closes the open one first; a plain follow-up touches none.
  * Pure: a recording handle. Run: node tests/promise-writer.test.cjs

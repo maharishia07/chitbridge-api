@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/todo-page-order.test.cjs — what the To do page is told on each row (lib/books-todo-order.js inWorkOrder): its group, the day it is by and how far that day is, late first.
  * The late customers carry no day (their items are only the first few of them); a row with no due day carries none.

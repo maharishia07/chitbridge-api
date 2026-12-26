@@ -45,6 +45,12 @@ const ASOF = '2026-10-12';
   const GST_OCT20 = { payable_minor: 500000, form: 'GSTR-3B', short: 'GST', due_date: '2026-10-20', why: null };   /* the words and the date are read()'s (returnDueFor): project() dates nothing itself */
   const r1 = CF.project(base);
   ok('opening = cash + bank, every row today first, 7 rows', r1.opening_minor === 5000000 && r1.series.length === 7 && r1.series[0].date === ASOF && r1.to === '2026-10-18', JSON.stringify([r1.opening_minor, r1.series.length, r1.to]));
+  /* 60 and 90 days: the longer views are views, and a later return is named by its day, never counted */
+  const far = CF.project(Object.assign({}, base, { days: 90, gst: Object.assign({}, GST_OCT20, { later_due: ['2026-11-20', '2026-12-20', '2027-02-20'] }) }));
+  ok('90 days: 90 rows; the later due days inside them are named, the one past the end is not', far.series.length === 90 && JSON.stringify(far.gst.later_due) === '["2026-11-20","2026-12-20"]', JSON.stringify([far.series.length, far.gst.later_due]));
+  ok('a later due day adds nothing to the figures', far.closing_minor === CF.project(Object.assign({}, base, { days: 90, gst: GST_OCT20 })).closing_minor);
+  const RETURNS = require('../lib/books-cashflow-return');
+  ok('India: the due days after the one held, the 20th of each month, inside 90 days', JSON.stringify(RETURNS.laterDueDays({ id: 'IN' }, ASOF, {}, '2026-10-20')) === '["2026-11-20","2026-12-20"]', JSON.stringify(RETURNS.laterDueDays({ id: 'IN' }, ASOF, {}, '2026-10-20')));
   /* promises, by hand: cash ₹100.00, a ₹500.00 bill to pay on day 5 (17 Oct), ₹1,000.00 overdue from Sri. A follow-up with no amount is not a promise (the store answers only amounts) */
   const shortBase = Object.assign({}, base, { opening: [{ role: 'cash', code: '1400', name: 'Cash', balance_minor: 10000 }],
     receivable_items: [bill('SB-9', SRI, 'receivable', 100000, '2026-09-01', '2026-09-30')], payable_items: [bill('PB-9', KUMAR, 'payable', 50000, '2026-10-01', '2026-10-17')] });

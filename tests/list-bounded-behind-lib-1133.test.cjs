@@ -37,9 +37,9 @@ check('overview: a fixed-shape summary, bounded at the 12 month bars (lib/books-
   assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 12, 12, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
-check('cashflow: one row per day of the horizon, 7 unasked and 30 at most (lib/books-cashflow HORIZONS), no causes (3 Dec)', () => {
+check('cashflow: one row per day of the horizon, 7 unasked and 90 at most (lib/books-cashflow HORIZONS), no causes (3 Dec)', () => {
   const f = facts('/api/books/cashflow');
-  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 7, 30, 'bounded']);
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 7, 90, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
 check('every claim still holds its proof text in the lib (the claim cannot outlive the paging)', () => {
