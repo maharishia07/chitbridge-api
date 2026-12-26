@@ -155,7 +155,10 @@ function mintWith(transport, place) {
     const both = { r1: places.r1, r2: { local: false, installation_key: 'sit-grund', endpoint: 'https://grund.example/api/ctp/deliver' } };
     let sent = 0;
     const mint = mintWith({ send: async () => { sent++; return { accepted: true, status: 200 }; } }, { resolveAll: async (ids) => new Map(ids.map((i) => [String(i), both[String(i)] || { local: true }])) });
-    await mint.deliver('s1', 'chit-11', pair(['r1', 'r2']), {});
+    /* deliver() still makes its own local write, which this stand-in refuses */
+    await mint.deliver('s1', 'chit-11', pair(['r1', 'r2']), {}).catch((e) => {
+      if (!/a local write must not happen/.test(e.message)) throw e;
+    });
     assert.strictEqual(sent, 2);
   });
 

@@ -7521,6 +7521,22 @@
    ]
   },
   {
+   "code": "CTP_PARTY_UNLISTED",
+   "status": "503",
+   "title": "Cannot be taken yet",
+   "shopkeeper": "The other installation has that business marked somewhere it does not list, so nothing was taken.",
+   "hint": "Ask the person who looks after that installation to check where the business is listed.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "ctp",
+   "since": "2026-12-27",
+   "raised_by": [
+    "POST /api/ctp/deliver"
+   ]
+  },
+  {
    "code": "CTP_PEER_HOSTED_HERE",
    "status": "409",
    "title": "Installation is hosted here",

@@ -4,6 +4,7 @@ One line per deprecation (API-STANDARD S13, S28): date, route, replacement, suns
 
 | Date | Route | Change | Replacement | Sunset |
 | --- | --- | --- | --- | --- |
+| 2026-12-27 | POST /api/ctp/deliver · POST /api/chits/:chit_id/proposals · /amend | RAIL-276: when where a party is hosted cannot be read just now, the answer is 503 and nothing is written (`CTP_TRY_LATER` on deliver, `CTP_UNRESOLVABLE` on the order doors); new 503 `CTP_PARTY_UNLISTED` when the sending business is marked on an installation not listed here (the sender counts that try) | try again | n/a (status and code of a failure) |
 | 2026-12-26 | GET /health · POST /api/ctp/query (`certificate`) | RAIL-243, additive: `/health` gains `membership_renew_soon` (boolean or null); the certificate question may renew the certificate before it answers, and the sentence for an ended certificate is new | none | n/a |
 | 2026-12-26 | every /api/books route | SPD-68: a books read the database stops at its time limit answers 503 `STATEMENT_TIMEOUT` with "try again" in words (it was 500 `INTERNAL`); the other errors answer as before | try again | n/a (status and code of one failure) |
 | 2026-12-26 | GET and POST /api/chits/:chit_id/proposals (accept, reject, counter) · POST /api/chits/:chit_id/amend | ORD-107: a price round follows the shop's cost rule (`cost_hidden: true`, `money: null`; 403 COST_BLIND); an answer is taken once; new 409 PROPOSAL_SEVERAL_SUPPLIERS | - | - |

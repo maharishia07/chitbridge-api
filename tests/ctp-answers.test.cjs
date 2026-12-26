@@ -79,6 +79,7 @@ const refused = (status, code) => ({ accepted: false, status, why: 'refused', fa
   const UNTOLD = async () => ({ local: true, resolved: false });
   const HERE = async () => ({ local: true });
   book.resolve = UNTOLD;
+  book.stampedHere = async () => false;
   await t('sending while the place cannot be read: held, not counted, not final', ROW('status', { status: 'accepted' }), taken(), (state, w) => {
     assert.deepStrictEqual([state, w.p[2]], ['still', 0], String(w.p[3]));
   });
@@ -128,6 +129,7 @@ const refused = (status, code) => ({ accepted: false, status, why: 'refused', fa
   const stub = [{ identity_id: '22222222-2222-4222-8222-222222222222', display_name: 'AU Shop' }];
   REPLY = (sql) => (/FROM identities WHERE bridge_id = \$1/.test(sql) ? stub : []);
   book.resolve = UNTOLD;
+  book.stampedHere = async () => false;
   await also('arriving while the sender cannot be placed: 503 try later, not a refusal for good', async () => {
     const out = await arriving();
     assert.deepStrictEqual([out.status, out.code], [503, 'CTP_TRY_LATER']);
@@ -136,6 +138,51 @@ const refused = (status, code) => ({ accepted: false, status, why: 'refused', fa
   await also('a sender that really is on another server than it says keeps its 409', async () => {
     const out = await arriving();
     assert.deepStrictEqual([out.status, out.code], [409, 'CTP_EVENT_PARTY_MISMATCH']);
+  });
+
+  /* the sender is elsewhere and this side is a recipient: the sender is marked as the sender */
+  const me = '11111111-1111-4111-8111-111111111111';
+  const onChit = 'c0000000-0000-4000-8000-0000000000c1';
+  const theirs = [{ sender_entity_bridge_id: 'CBAU00001B', all_recipients: [{ bridge_id: 'CBAU00001B' }, { bridge_id: 'CBME00001A' }, { bridge_id: 'CBNZ00001C' }] }];
+  const both = other.concat([{ identity_id: '33333333-3333-4333-8333-333333333333', bridge_id: 'CBNZ00001C', display_name: 'NZ Shop' }]);
+  const threeSides = (sql) => (/FROM chit_header WHERE chit_id/.test(sql) ? theirs : /FROM identities WHERE bridge_id = ANY/.test(sql) ? both : /coalesce\(max\(seq\)/.test(sql) ? [{ seq: 1 }] : []);
+  REPLY = threeSides;
+  book.resolve = async () => ({ local: false, installation_key: 'sit-au' });
+  await also('a cancel confirmed by a recipient goes to the sender only', async () => {
+    await ret.onCancelConfirmed(me, onChit, { by_name: 'me' });
+    assert.deepStrictEqual(queued().map((row) => row.p[6]), [['CBAU00001B']]);
+  });
+  await also('the sender’s shadow row is the sender’s: the sent copy', async () => {
+    await ret.ensureShadows(me, onChit);
+    assert.deepStrictEqual(writes.filter((w) => /^INSERT INTO chit_status/.test(w.sql)).map((w) => w.p[3]), ['sent', 'received']);
+  });
+  book.resolve = UNTOLD;
+  book.stampedHere = async () => false;
+  await also('two parties with their address open are two parties, not one installation', async () => {
+    await ret.onAttachment(me, { chit_id: onChit, attachment_id: MSG, name: 'a.pdf', mime: 'application/pdf', size: 1, sha256: 'a'.repeat(64) });
+    assert.deepStrictEqual(queued()[0] && queued()[0].p[6], ['CBAU00001B', 'CBNZ00001C']);
+  });
+  /* RAIL-277: parties that are only open are "not known", so a door that writes asks to try again */
+  await also('a domestic order whose parties cannot be placed: try again, nothing written; once they can, it is changed directly', async () => {
+    const proposals = require(root('lib/chit-proposal'));
+    await assert.rejects(proposals.dealOrRefuse(me, onChit, {}), (e) => e.status === 503);
+    assert.strictEqual(await proposals.usesRfq(me, onChit, { deal_type: 'rfq' }), true);
+    book.resolve = HERE;
+    book.stampedHere = async () => true;
+    assert.strictEqual(await proposals.dealOrRefuse(me, onChit, {}), false);
+  });
+  const hoursOld = (hours) => Object.assign(ROW('message', {}), { created_at: new Date(Date.now() - hours * 3600e3).toISOString() });
+  book.resolve = UNTOLD;
+  book.stampedHere = async () => false;
+  await t('a try that is not counted waits longer the older the row is', hoursOld(1), taken(), (state, w) => assert.deepStrictEqual([w.p[2], w.p[4]], [0, '900']));
+  await t('and a new row waits the first pause', hoursOld(0), taken(), (state, w) => assert.strictEqual(w.p[4], '30'));
+  book.resolve = async () => ({ local: true, resolved: false, installation_key: 'sit-xx' });
+  await t('a party marked on an installation that has no row here: the try is counted', ROW('message', {}), taken(), (state, w) => assert.deepStrictEqual([state, w.p[2]], ['still', 1], String(w.p[3])));
+  await t('and ends, in words, when the tries are spent', Object.assign(ROW('message', {}), { attempts: 39 }), taken(), (state, w) => assert.ok(state === 'failed' && /sit-xx/.test(w.p[3]), String(w.p[3])));
+  REPLY = (sql) => (/FROM identities WHERE bridge_id = \$1/.test(sql) ? stub : []);
+  await also('arriving from such a party: an answer of its own, which the sender counts', async () => {
+    const out = await arriving();
+    assert.deepStrictEqual([out.status, out.code], [503, 'CTP_PARTY_UNLISTED']);
   });
   REPLY = () => [];
   book.resolve = THERE;
