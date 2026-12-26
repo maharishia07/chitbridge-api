@@ -47,6 +47,7 @@ function fakeDB() {
     get: async (k) => { await tick(); return kv[k] === undefined ? undefined : JSON.parse(JSON.stringify(kv[k])); },
     set: async (k, v) => { await tick(); kv[k] = JSON.parse(JSON.stringify(v)); },
     put: async (store, row) => { await tick(); stores[store][row.no] = JSON.parse(JSON.stringify(row)); },
+    edit: async (store, key, change) => { await tick(); const row = stores[store][key] && JSON.parse(JSON.stringify(stores[store][key])); if (!row || change(row) === false) return null; stores[store][key] = row; return JSON.parse(JSON.stringify(row)); },
     del: async (store, key) => { await tick(); delete stores[store][key]; },
     all: async (store) => { await tick(); return Object.keys(stores[store]).sort().map((k) => stores[store][k]); },
     allRaw: async (store) => { await tick(); return Object.keys(stores[store]).sort().map((k) => stores[store][k]); },

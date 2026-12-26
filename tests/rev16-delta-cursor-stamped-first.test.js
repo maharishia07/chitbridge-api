@@ -113,6 +113,18 @@ ok('⭐⭐ following the cursor delivers all 11 rows — none skipped at a part 
   'received ' + got.size + ' of ' + ROWS.length + ' in ' + parts + ' parts');
 ok('a delta that fits is one part, cursor null (readAt stands)', deltaPage(ROWS.slice(0, 2), 3).cursor === null && deltaPage(ROWS.slice(0, 2), 3).more === false);
 
+/* ⭐ CTR-291: the merged count does not add up and the whole read FAILS → the refresh fails and the stored copy stays; the half copy is never kept */
+const wholeSrc = till.match(/async function wholeWhenDue\(snap, have\)\{[\s\S]*?\n\}/);
+ok('⭐ the till master has wholeWhenDue, and refresh() waits for it BEFORE it stores the copy', !!wholeSrc &&
+  till.indexOf('snap = await wholeWhenDue.call(this, snap, have);') > 0 && till.indexOf('snap = await wholeWhenDue.call(this, snap, have);') < till.indexOf("await DB.set('snapshot', snap);"));
+partsDone = Promise.resolve(partsDone).then(async () => {
+  const whole = new Function('fetchBy', 'snapParts', 'SLOW', 'cbQuiet', wholeSrc[0] + '; return wholeWhenDue;')(async () => { throw new Error('line dropped'); }, async (s) => s, 1, () => {});
+  const store = { api: 'http://x', auth: () => ({}) };
+  const failed = await whole.call(store, { delta: true, total: 3, items: [{ item_id: 'a' }, { item_id: 'b' }] }, { items: [{ item_id: 'a' }] }).then(() => null, (e) => e.message);
+  ok('⭐ count mismatch and the whole read fails: the read REJECTS, so nothing after it is stored and the old copy stays', failed === 'line dropped', String(failed));
+  const kept = await whole.call(store, { delta: true, row_shape: 2, total: 1, items: [{ item_id: 'a' }] }, { row_shape: 1, items: [] });
+  ok('a gained key whose whole read fails: the delta is kept under the OLD mark, so it is asked again', kept.row_shape === 1 && kept.items.length === 1, JSON.stringify(kept));
+});
 Promise.resolve(partsDone).then(() => {
   console.log('\n' + (fail ? '✗ ' + fail + ' failed' : '✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
   process.exit(fail ? 1 : 0);

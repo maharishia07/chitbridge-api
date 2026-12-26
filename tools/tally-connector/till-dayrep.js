@@ -4,7 +4,7 @@
  * OWNER     cb-counter (the till)
  * RISK      money (the day's takings as the owner reads them)
  * OWNS      dayRepCount · dayRepTaxOf · dayRepRows (+ dayRepAddKinds · dayRepAddLines · dayRepAddRates · dayRepAddPays) · dayRepTable · dayRepSummary · dayRepOutByHow · dayRepSumOf ·
- *           dayRepPayTable · dayRepRateTable · dayRepKindTable · dayRepItemsTable · dayRepBillsTable · dayRepReturnsTable · dayRepExpensesTable · dayRepBusiestHour · dayRepFoot
+ *           dayRepPayTable · dayRepRateTable · dayRepKindTable · dayRepItemsTable · dayRepBillsTable · dayRepReturnsTable · dayRepExpensesTable · dayRepBusiestHour · dayRepFoot · dayReport · dayRepPrint (open and print the sheet)
  * CALLED BY till.html's dayReportHTML (the day report, [TILL-40]); loaded by <script src="/app/till-dayrep.js"> after the engines and before the page's main script
  * FLOW      the day's stored bills ──▶ dayRepRows (sums as issued) ──▶ the tables ──▶ dayReportHTML lays them out ──▶ screen or paper
  * CARD      02-counter-till/day-report
@@ -256,4 +256,56 @@ function dayRepFoot(bills, saleCount){
         + ':00–' + String((Number(busiest) + 1) % 24).padStart(2, '0') + ':00</div>' : '')
     + '<div class="drwarn">This counter counts what was SOLD; it does not hold stock figures.</div>'
     + '</footer>';
+}
+/** the day report opens at once with what the counter holds, then repaints as the day’s bills and the books’ tax arrive; dayReportClose() is its lid, in the page */
+async function dayReport(){
+  var d = document.getElementById('dayrep'); if (!d) return;
+  d.innerHTML = dayReportHTML(TODAY_BILLS || [], null);
+  if (d.showModal && !d.open) d.showModal();
+  /* the read lands a moment later; the sheet is already up, and repaints itself in place */
+  var bills = await todayBills();
+  d.innerHTML = dayReportHTML(bills || [], null);
+  /* DRIFT RC4: the books' day tax lands last (a call to the shop); the sheet repaints once with it. No answer = the sheet stays as drawn, its tax labelled */
+  try { var booksTax = (HOST && HOST.dayTax) ? await HOST.dayTax() : null; if (booksTax) d.innerHTML = dayReportHTML(bills || [], booksTax); } catch (e) { cbQuiet('dayReport:tax', e); }
+}
+/**
+ * ── ⭐⭐ THE DAY'S REPORT, ON THE COUNTER'S OWN PRINTER ([TILL-101]) ───────────────────────
+ *
+ * Three sizes, one report. The slip FOLDS every row rather than dropping a column — a printed figure that is
+ * missing is worse than one that took a second line.
+ * ⚠️ A BLOCKED POP-UP MUST NOT LOSE THE REPORT, the same guard printSlip() carries: fall back to the page's
+ * own print rather than silently doing nothing.
+ */
+function dayRepPrint(how){
+  var src = document.getElementById('dayrep');
+  if (!src) { window.print(); return; }
+  var slip = (how === 'slip');
+  var page = slip ? '@page{size:72mm auto;margin:0}'
+                  : '@page{size:A4 ' + (how === 'landscape' ? 'landscape' : 'portrait') + ';margin:12mm}';
+  /**
+   * ⚠️⚠️ ON 72mm A TABLE OF SEVEN COLUMNS IS UNREADABLE, so each row becomes two: what was sold, then what
+   * it came to. `display:block` on the cells does the folding — no second renderer, so the slip can never
+   * show different figures from the screen.
+   */
+  var fold = !slip ? '' : [
+    'table,thead,tbody,tr,th,td{display:block;width:auto}',
+    'thead{display:none}',                                  /* the labels move onto each cell instead */
+    'tr{border-bottom:1px dashed #999;padding:1.5mm 0}',
+    'td{padding:0;text-align:left!important}',
+    'td:before{content:attr(data-h) " ";color:#555;font-size:.85em}',
+    'td:first-child:before{content:""}',
+    'td:first-child{font-weight:700}',
+  ].join('');
+  printDoc(((S && S.shop && S.shop.name) || 'Today') + ' — today', page
+    + 'body{margin:0;padding:' + (slip ? '2mm' : '0') + ';font:' + (slip ? '11px' : '12px')
+    + ' ui-monospace,SFMono-Regular,Menlo,monospace;color:#000}'
+    + 'table{border-collapse:collapse;width:100%}'
+    + 'th,td{padding:2px 4px;border-bottom:1px solid #ccc}'
+    + 'th{text-align:left;font-size:.9em}'
+    + '.num,td.num{text-align:right;font-variant-numeric:tabular-nums}'
+    + 'h3{margin:6px 0 3px;font-size:1em}'
+    /* ⭐ THE REPORT ALREADY MARKS ITS OWN CONTROLS. `norip` is this page's existing word for "not on the
+       paper" — honouring it here means the buttons cannot end up printed, and there is one convention. */
+    + '.norip{display:none!important}'
+    + fold, src.innerHTML);
 }

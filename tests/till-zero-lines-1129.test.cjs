@@ -94,7 +94,7 @@ console.log('\n== ZERO-REASON (1129): the till asks for the reason of a 0% line 
     const pack = R.packFor(country);
     const context = { shopPack: () => pack, shopTax: () => ({ charges }), schemeWord: () => (country === 'AE' ? 'VAT' : 'GST'), CART: [] };
     vm.createContext(context);
-    vm.runInContext(['packKinds', 'lineKindOf', 'zeroNoReasonLines', 'zeroNoReasonNames', 'noZeroReasonWords'].map(sourceOf).join('\n'), context);
+    vm.runInContext(['packKinds', 'lineKindOf', 'zeroNoReasonLines', 'zeroNoReasonNames', 'kindWord', 'zeroKinds', 'rateMay', 'zeroReasonMay', 'noZeroReasonWords'].map(sourceOf).join('\n'), context);
     return context;
   };
   const ind = ctx('IN', true), uae = ctx('AE', true), off = ctx('IN', false);
