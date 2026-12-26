@@ -92,7 +92,7 @@ const withEntity = async (entity_id, fn) => fn({
     if (/FROM stock_movement[\s\S]*ref = ANY/.test(sql)) {
       const [entity_id, refs] = args;
       return { rows: MOVES.filter((m) => m.entity_id === entity_id && m.reason === 'sale'
-                                      && (refs || []).indexOf(m.ref) >= 0).map((m) => ({ item_id: m.item_id, unit: m.unit, qty: -m.qty })) };
+                                      && (refs || []).indexOf(m.ref) >= 0).map((m) => ({ ref: m.ref, item_id: m.item_id, unit: m.unit, qty: -m.qty })) };
     }
     /* OPS-80: what one sale line already took, batch by batch — issue() asks before it plans */
     if (/AS lot, qty FROM stock_movement/.test(sql)) {
