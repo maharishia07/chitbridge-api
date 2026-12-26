@@ -22,6 +22,7 @@ const registrationView = require('../lib/registration-grant-view');
 const taxIdDoor = require('../lib/tax-id-door'); /* CTR-182: only the owner changes the shop's tax number */
 const { writeGate } = require('../lib/access'); /* TRADE-SRV1 G8: a trade write is the owner's or an editor's — the server says why not */
 const platformroot = require('../lib/platformroot'); /* W1-SET: the ONE platform-role door (create · re-attest · register a source) */
+const { mayReadPassport, writeMintExceptions } = require('../lib/governance-doors'); /* who may read a passport; the exceptions written at a mint */
 const checked = contract.checked; // the schema check of one route (its operation in lib/governance-contract.js), spread after its gates
 
 /** the platform door as a gate: a shop's login is refused 403 NOT_PLATFORM before anything is read or checked */
@@ -83,13 +84,6 @@ router.get('/entities/:id', auth, ...checked('GET /entities/:id'), async (req, r
  * and this request makes the shop it writes for, so the new id is bound for the rest of the transaction (the step routes/catalogue.js:1632 takes);
  * until b778 runs the binding changes nothing.
  */
-async function writeMintExceptions(client, newId, exceptions) {
-  await client.query(`SELECT set_config('app.current_entity', $1, true)`, [String(newId)]);
-  for (const ex of exceptions) {
-    await client.query(`INSERT INTO governance_exceptions (entity_id, klass, key, detail) VALUES ($1,$2,$3,$4)`, [newId, ex.klass, ex.key, ex.detail]);
-  }
-}
-
 // ── POST /api/governance/entities — governed create (the platform role only: lib/platformroot.refuseUnlessPlatform) ──
 // Transactional: the identity row + its Class-C exceptions commit together.
 // @does A name, e-mail, plan and overrides in, platform operators only -> we create a governed shop and its exceptions together -> the new shop.
@@ -563,14 +557,6 @@ router.get('/ai-skills', auth, async (req, res) => {
     problem(req, res, faultOf(err, req, 'AI skills failed'));
   }
 });
-
-/** may this caller read that entity's readiness passport — its own, or a party on the caller's customer or supplier list (lib/books-store partyOn, the one party test) */
-async function mayReadPassport(req, entity_id) {
-  const callerId = auth.entityOf(req);
-  if (String(callerId) === String(entity_id)) return true;
-  const on = await withEntity(callerId, (db) => require('../lib/books-store').partyOn(db, callerId, entity_id));
-  return Boolean(on.customer || on.supplier);
-}
 
 // GET /api/governance/readiness/:bridge_id — a COUNTERPARTY's shareable readiness passport (feeds the buyer "trade
 // confidence" view). Status + validity only — never raw evidence contents. SEC-92: only the owner or a shop that lists it as a party.
