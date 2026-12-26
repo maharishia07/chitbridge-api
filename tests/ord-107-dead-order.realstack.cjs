@@ -36,9 +36,11 @@ async function ordered(quote) {
   await pause(500);
   return chit;
 }
+/** the buyer cancels (the supplier's copy stays as it was until it confirms) */
+const withdrawn = async (chit) => ok(await j('/api/chits/' + chit + '/void', { method: 'PUT', token: buyer.token, body: { reason: 'not needed' } }), 'cancel');
 /** the buyer cancels, the supplier confirms */
 async function cancelled(chit) {
-  ok(await j('/api/chits/' + chit + '/void', { method: 'PUT', token: buyer.token, body: { reason: 'not needed' } }), 'cancel');
+  await withdrawn(chit);
   ok(await j('/api/chits/' + chit + '/status', { method: 'PUT', token: seller.token, body: { status: 'cancelled' } }), 'the supplier confirms');
 }
 const billFor = (chit, qty, no) => send(seller, invoice(no || RUN + '-B' + (serial += 1), [[RICE, qty]], { to: { bridge: buyer.bridge, name: buyer.name }, against: chit }));
@@ -83,7 +85,7 @@ const refusedForCancel = (r) => expect(r.status === 409 && /cancel|withdr/i.test
   await kase('B2', 'after a part delivery, only what was delivered before the cancel is billed', async () => {
     const chit = await ordered();
     await delivered(chit, 4);
-    await cancelled(chit);
+    await withdrawn(chit);
     expect((await offered(chit)).join() === '4', 'the Bill it list offers ' + (await offered(chit)).join() + ', wanted the 4 delivered');
     const before = await owedToSeller(), no = RUN + '-part';
     refusedForCancel(await billFor(chit, 8, no));
@@ -95,7 +97,26 @@ const refusedForCancel = (r) => expect(r.status === 409 && /cancel|withdr/i.test
     expect((await offered(chit)).length === 0, 'billed in full and still offered');
     return 'billed 4, posted 400.00';
   });
-  await kase('A1', 'Agree on a round of a cancelled quote is refused and no money moves', async () => {
+  await kase('B3', 'the Bill it list after a cancel offers what was delivered and not billed: 8 of 8 gives 8, 4 of 8 gives 4', async () => {
+    const seen = [];
+    for (const qty of [8, 4]) {
+      const chit = await ordered();
+      await delivered(chit, qty);
+      await withdrawn(chit);
+      seen.push((await offered(chit)).join() || 'nothing');
+    }
+    expect(seen.join('/') === '8/4', 'offered ' + seen.join('/'));
+    return seen.join('/');
+  });
+  await kase('B4', 'a counter bill passes as before (its own rule comes with the counter)', async () => {
+    const chit = await ordered();
+    await cancelled(chit);
+    const body = invoice('C1/' + (Date.now() % 1e6), [[RICE, 8]], { to: { bridge: buyer.bridge, name: buyer.name }, against: chit });
+    body.business_json.till = { id: 'C1', name: 'Counter 1', host: 'browser' };
+    const r = await send(seller, body);
+    expect(r.status === 200, 'refused: ' + said(r));
+  });
+  await kase('A1','Agree on a round of a cancelled quote is refused and no money moves', async () => {
     const q = await quoted();
     await cancelled(q.chit);
     const r = await answer(q, 'accept');
