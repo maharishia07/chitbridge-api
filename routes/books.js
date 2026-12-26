@@ -736,7 +736,7 @@ const duesRoute = (idsOnly) => async (req, res) => {
     const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(listed ? listed.rows : whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
     const cut = Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after);
-    res.json(Object.assign({}, whole, cut, listed ? { band_totals: listed.tiles, parties: await listed.contacts(cut.parties) } : {}));
+    res.json(Object.assign({}, whole, cut, listed ? { band_totals: listed.tiles, parties: await listed.contacts(cut.parties), ...(await listed.payList(req)) } : {}));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
