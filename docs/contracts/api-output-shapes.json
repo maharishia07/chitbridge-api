@@ -5380,7 +5380,10 @@
           "needs": {},
           "aged_totals": {},
           "side_groups": {},
-          "side_net": {}
+          "side_net": {},
+          "band_totals": {},
+          "pay_list": {},
+          "cost_hidden": {}
         },
         "additionalProperties": false
       },

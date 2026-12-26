@@ -2227,15 +2227,14 @@ No new key. `XXX` (ISO 4217 "no currency") is refused in words by the major/mino
 | Route | Key | Meaning |
 |---|---|---|
 | `GET /api/books/dues?list=1` (each customer `parties[]` row) | `late_minor` · `days_late` · `late_band` · `not_due_minor` | integer · integer or null (nothing late) · `not_due` \| `d0_30` \| `d31_60` \| `over60` · integer. DERIVED from the row's own `follow_up` bands (lib/dues-list-read): a bill due today is not late; the band is that of the OLDEST late bill and the amount the whole of what is late |
-| `GET /api/books/dues?list=1` (top level) | `band_totals` | `{ not_due, d0_30, d31_60, over60 }` each `{ count, minor }` over every customer who owes, never one page; a customer counts once |
+| `GET /api/books/dues?list=1` (top level) | `band_totals` | `{ not_due, d0_30, d31_60, over60, late }` each `{ count, minor }` over every customer who owes, never one page; a customer counts once; `late` is every late customer together. `null` when costs are hidden |
 | `GET /api/books/dues?list=1` (each `parties[]` of the page) | `last_contact` · `promise` · `next_step` | `{ kind, day }` or null · `{ day, amount_minor }` still promised, or null · `{ step: wait \| call \| remind, day? }` or null (lib/dues-list-read nextStep). The three keys are ABSENT for the auditor and for a firm reading through a grant |
 | `GET /api/books/dues?list=1&q=` (each customer row) | `bill_nos` | array of the numbers of the open bills, on every `list=1` read and on a search: the one search box finds a bill by its number |
-| `GET /api/books/dues?list=1&side=supplier` (top level) | `pay_list` · `cost_hidden` | `{ money_minor (bank AND drawer: "Money today"), bank_minor, drawer_minor, overdraft_words, cheques_counted, total_minor, tiles {late,week,month,later: {count,minor}}, rows[] (kind, ref, party_id, name, bill_no or cheque_no, due_date, amount_minor, tile, after_minor), rows_total, limit, more, next, held[] }`; rows are one page (`pay_limit` 100, at most 200; `pay_after` = the last `next`), every figure is over all rows. A seat without costs gets `cost_hidden: true` and no `pay_list` |
+| `GET /api/books/dues?list=1&side=supplier` (top level) | `pay_list` · `cost_hidden` | `{ money_minor (bank AND drawer: "Money today"), bank_minor, drawer_minor, overdraft_words, cheques_counted, total_minor, tiles {late,week,month,later: {count,minor}}, rows[] (kind, ref, party_id, name, bill_no or cheque_no, due_date, amount_minor, tile, after_minor), rows_total, limit, more, next, held[] }`; rows are one page (`pay_limit` 100, at most 200; `pay_after` = the last `next`), every figure is over all rows. A seat without costs gets `cost_hidden: true` and no `pay_list`; a seat without `collections` gets neither key |
 | `GET /api/books/overview` | `may_read_risk` | boolean: true only for the owner and the shop's own accountant with cost rights; the page asks GET /risk only then |
 | `GET /api/books/overview` (a seat without costs) | `side_groups.pay` · `side_groups.adv` | null: the supplier side is not read, never 0 |
 | `GET /api/crm/calls?amounts=1` | `outcomes[]` | "Will pay" is listed only for a page that says it can ask for an amount |
-| `POST /api/crm/calls/:party_id/outcome` (reply) | `promise` | `{ day, amount_minor, currency }` when the promise was kept; else `promise_note` |
-| `GET /api/crm/calls` (each `outcomes[]`) · `POST /api/crm/parties/:id/outcome` (body) | `money` · `amount_minor` | `true` for "Will pay": the outcome asks an amount · integer minor units promised, stored as `party_followup.promise_minor` (b970) |
+| `POST /api/crm/parties/:id/outcome` (reply) | `promise` | `{ day, amount_minor, currency }` when the promise was kept; else `promise_note` |
 
 ## "Will pay" (structure-1225, 2026-12-26)
 

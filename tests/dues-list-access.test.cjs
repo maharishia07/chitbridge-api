@@ -110,6 +110,14 @@ async function followUpSeats(shop) {
   shop.who.grant = false;
 }
 
+/** a band asked without list=1 cuts nothing, so it is refused on both routes: "select all" would otherwise take every match */
+async function bandNeedsList(shop) {
+  for (const route of ['/dues?side=customer&band=over60', '/dues/ids?side=customer&band=over60']) {
+    const answer = await shop.get(route);
+    ok(route.split('?')[0] + ': band without list=1 is refused 400 in words', answer.status === 400 && /band needs list=1/.test(JSON.stringify(answer.body)) && !carriesData(answer.body), answer.status + ' ' + JSON.stringify(answer.body));
+  }
+}
+
 /** break one read, ask, put it back: the answer must be an error with nothing of the list, never an empty one */
 async function brokenRead(shop, label, moduleUnder, name, route) {
   const usual = moduleUnder[name];
@@ -139,6 +147,7 @@ async function main() {
     await brokenRead(shop, 'dues list, promises', require('../lib/books-cashflow-promises'), 'read', '/dues?list=1&side=customer');
     await brokenRead(shop, 'payables list, the cash figure', require('../lib/books-cashflow'), 'read', '/dues?list=1&side=supplier');
     await badPages(shop);
+    await bandNeedsList(shop);
     await paidAhead(shop);
   } finally {
     shop.server.close();
