@@ -83,5 +83,5 @@ const refused409 = (e) => e.status === 409 && e.code === gate.CODE;
     await send(counterBill('2026-12-01T12:00:00Z'));
   });
   console.log('\norder-bill-gate: ' + passed + ' pass · ' + failed + ' fail');
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
 })();
