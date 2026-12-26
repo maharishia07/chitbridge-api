@@ -26,7 +26,6 @@ const store = require(path.join(API, 'lib', 'books-store.js'));
 const { postEventsBatch } = require(path.join(API, 'lib', 'books-events-batch.js'));
 const RUN = 'sp' + (Date.now() % 1e10).toString(36);
 const day = shopToday();
-const LIMIT_MS = { 2000: 2000, 11000: 5000 };
 let made = 0;
 const eventsOf = (n) => Array.from({ length: n }, () => { made++; return { kind: 'expense', class: 'rent', paid_from: 'bank', date: day, amount_minor: 1100, client_ref: 'bank:' + RUN + ':' + made }; });
 /* the statement as it was before SPD-67, kept here only to compare answers */
@@ -80,18 +79,28 @@ async function main() {
   const bank = (await owner.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' ORDER BY code LIMIT 1", [entity])).rows[0].code;
   const reads = ['/trial-balance', '/bs', '/pl', '/daybook', '/ledger/' + bank, '/overview', '/cashflow', '/todo', '/attention', '/dues', '/risk', '/returns'];
 
-  for (const size of [2000, 11000]) {
-    await addTo(size);
+  const screens = async (label, limit) => {
     for (const route of reads) {
       const answer = await call('GET', route);
-      console.log('MEASURE lines ' + size + ' ' + route.replace(bank, ':bank') + ': ' + answer.status + ' in ' + answer.ms + ' ms' + (answer.status >= 300 ? ' ' + answer.text.slice(0, 160) : ''));
-      await check(size + ' lines, counted before this shop had any: ' + route.replace(bank, ':bank') + ' answers inside ' + LIMIT_MS[size] + ' ms', () => { assert.ok(answer.status < 500, 'status ' + answer.status); assert.ok(answer.ms < LIMIT_MS[size], answer.ms + ' ms'); });
+      const name = label + ' ' + route.replace(bank, ':bank');
+      console.log('MEASURE ' + name + ': ' + answer.status + ' in ' + answer.ms + ' ms' + (answer.status >= 300 ? ' ' + answer.text.slice(0, 80) : ''));
+      await check(name + ' answers inside ' + limit + ' ms', () => { assert.ok(answer.status < 500, 'status ' + answer.status); assert.ok(answer.ms < limit, answer.ms + ' ms'); });
     }
-  }
+  };
+  await addTo(2000);
+  await screens('2,000 lines', 2000);
+  const ids = (await owner.query('SELECT entry_id FROM journal_entry WHERE entity_id = $1 ORDER BY entry_no', [entity])).rows.map((r) => r.entry_id);
+  const reverse = (id) => withEntity(entity, (h) => books.reverseEntry(h, entity, id, { reason: 'case', by: entity }));
+  for (const id of ids) await reverse(id);
+  await reverse(ids[0]).catch((e) => console.log('MEASURE a second reversal refused: ' + String(e.message).slice(0, 80)));
+  await screens('2,000 lines and their 2,000 reversals', 2000);
+  await addTo(11000 - 4000);
+  await screens('11,000 lines with 2,000 reversed', 5000);
+  for (const t of ['journal_entry', 'journal_line', 'ledger_account', 'account_balance']) await owner.query('ANALYZE ' + t);
 
   let sql = '', args = [];
   const rows = await withEntity(entity, (h) => store.ledgerLines({ query: (text, values) => { sql = text; args = values; return h.query(text, values); } }, entity, '2000-01-01', '2099-01-01', null));
-  await check('ledgerLines answers row for row what the old statement answered (' + rows.length + ' rows)', async () => {
+  await check('ledgerLines answers row for row what the old statement answered, the first reversal kept (' + rows.length + ' rows)', async () => {
     const before = (await withEntity(entity, (h) => h.query(OLD, args))).rows;
     assert.strictEqual(before.length, rows.length);
     assert.strictEqual(JSON.stringify(rows), JSON.stringify(before));
