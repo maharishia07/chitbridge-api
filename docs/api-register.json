@@ -8381,7 +8381,7 @@
      "kind": "list",
      "mode": "none",
      "default": 7,
-     "max": 90,
+     "max": 30,
      "unasked": "bounded",
      "via": "proven behind a lib: the series is one row per day of the horizon: 7 when nothing is asked, 30 at most (any other ?days is a 400 BOOKS_BAD_REQUEST)"
     }
