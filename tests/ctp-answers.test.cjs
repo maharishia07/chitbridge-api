@@ -114,7 +114,10 @@ const refused = (status, code) => ({ accepted: false, status, why: 'refused', fa
     const out = await ask();
     assert.deepStrictEqual([out.queued, queued().length, queued()[0] && queued()[0].p[7]], [1, 1, ['?']], JSON.stringify(out));
   });
-  await also('a proposal door, which has no row to wait with, is refused in words', () => assert.rejects(ret.crosses('11111111-1111-4111-8111-111111111111', 'c0000000-0000-4000-8000-0000000000c1'), (e) => e.status === 503 && e.code === 'CTP_TRY_LATER'));
+  await also('the deal still counts as crossing, so a round is not taken for a local one', async () => {
+    const parties = await ret.remoteParties('11111111-1111-4111-8111-111111111111', 'c0000000-0000-4000-8000-0000000000c1');
+    assert.deepStrictEqual(parties.map((party) => party.open), [true]);
+  });
   book.stampedHere = async () => true;
   await also('a party stamped as hosted here gets no row when the lookup fails', async () => assert.deepStrictEqual([(await ask()).queued, queued().length], [0, 0]));
   book.remoteInstallations = async () => new Map();
