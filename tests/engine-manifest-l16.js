@@ -94,6 +94,7 @@ const INFRA = [
   'crm-timeline-rows.js',
   'crm-timeline-ledger.js', /* R8-03: the party timeline's ledger rows, read from the statement's own journal lines (books-store.ledgerLines); a read and a fold, no rule of its own */
   'ctp-guards.js',
+  'netrenew.js', /* RAIL-243: when a network certificate is renewed, held back or left to a person, beside netmember and netsync (plumbing of the network's own certificates, no rule of a shop's) */
   'definitions-guards.js',
   'entities-me.js',
   'entities-me-read.js', /* GET /me in sections (columns probe, the row, seat, capabilities, preferences, visibility cap, includes), lifted out of routes/entities.js: reads and returns the answer, no rule of its own */
@@ -227,4 +228,5 @@ PENDING.push('dues-list-read.js'); /* Dues page: tile and late sums over the row
 ENGINE.push('delivery-rows.js'); /* ORD-101: the row checks moved out of deliverline.js (ENGINE_OTHER), the parent's class, behaviour unchanged */
 PENDING.push('order-billing.js'); /* ORD-101: what of a sale order is billed, what is left and what a saved bill adds to delivered, in quantities: a rule over the order's own lines; cb-capability says whether it moves to an engine */
 INFRA.push('order-left.js'); /* ORD-107: which orders of a list are closed and what of a closed one is still unbilled; asks rail-status and order-billing, no rule of its own */
+ENGINE.push('chit-proposal-claim.js', 'chit-proposal-view.js'); /* ORD-107: split out of chit-proposal.js (ENGINE_OTHER) for its size, the parent's class: the one answer to a round, and the reader's view of it */
 module.exports = { INFRA, PENDING, ENGINE };

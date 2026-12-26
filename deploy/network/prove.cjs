@@ -21,7 +21,7 @@ const save = () => fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
 
 async function call(alias, method, path, body, extra) {
   const s = state[alias];
-  const headers = Object.assign({ 'Content-Type': 'application/json' }, s && s.token ? { Authorization: 'Bearer ' + s.token } : {}, extra || {});
+  const headers = Object.assign({ 'Content-Type': 'application/json', 'x-device-id': 'prove-' + alias }, s && s.token ? { Authorization: 'Bearer ' + s.token } : {}, extra || {});
   const res = await fetch('https://' + (s ? s.host : alias) + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   const text = await res.text();
   let json = null;
