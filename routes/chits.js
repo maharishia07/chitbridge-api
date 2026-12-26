@@ -5046,7 +5046,7 @@ router.post('/:chit_id/assign-lines', auth, ...checked('POST /:chit_id/assign-li
 async function proposeAmendment(entity_id, chit_id, edits, req) {
   if (!(await schema.hasTable('chit_proposal'))) return null; /* b796 not run: an amendment is direct, as it always was */
   if (!(await require('../lib/chit-proposal').usesRfq(entity_id, chit_id))) return null; /* a domestic chit that was not made a proposal deal is amended directly, exactly as before 25 Oct (DECISIONS 14:10) */
-  const lines = edits.map((item) => ({ line_index: item.line_index, line_id: item.line_id, line: item.line === undefined ? undefined : item.line, price: item.line && item.line.price, quantity: item.line && item.line.quantity, requested_price: item.line && item.line.price, remove: item.line === null, note: item.reason || null }));
+  const lines = edits.map((item) => ({ line_index: item.line_index, line_id: item.line_id, line: currencyCells.withoutCurrency(item.line), price: item.line && item.line.price, quantity: item.line && item.line.quantity, requested_price: item.line && item.line.price, remove: item.line === null, note: item.reason || null }));
   return require('../lib/chit-proposal').propose(entity_id, chit_id, { lines, note: null, currency_code: await currencyCells.currencyOfChit(entity_id, chit_id) /* CUR-1: a correction keeps the order's currency, never the seller's own */ }, { id: req.identity.identity_id, name: req.identity.display_name });
 }
 /**
@@ -5067,11 +5067,6 @@ async function answeredAsProposal(req, res, { entity_id, chit_id, edits }) {
   return true;
 }
 
-/** CUR-1: a correction that names another currency than the order's is refused (409 CURRENCY_MISMATCH), never dropped without a word; the order is read only when an edit names one */
-async function refuseOtherMoney(entity_id, chit_id, edits) {
-  const named = currencyCells.lineCellsOf(edits);
-  if (named.length) currencyCells.assertSame(named, await currencyCells.currencyOfChit(entity_id, chit_id), 'order');
-}
 /** the edits an amend body carries: { edits: [...] }, or the array (or one edit) as the body itself */
 const editsOf = (body) => [].concat(body.edits || body).filter(Boolean);
 
@@ -5157,7 +5152,7 @@ router.post('/:chit_id/amend', auth, ...checked('POST /:chit_id/amend'), async (
     if (!verdict.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(verdict)));
 
     const edits = editsOf(req.body);
-    await refuseOtherMoney(entity_id, chit_id, edits); /* CUR-1: before it can become a round */
+    await currencyCells.refuseOtherMoney(entity_id, chit_id, edits); /* CUR-1: before it can become a round */
     if (await answeredAsProposal(req, res, { entity_id, chit_id, edits })) return;
     await invoiceIssued.refuseMoneyAmend(entity_id, chit_id, edits); /* ACC-192: an issued invoice's money is never amended; a credit or debit note is the way */
     const out = await costWrite.recordAmend(req, entity_id, chit_id, edits, { /* RAIL-147: amend.record behind the cost door (lib/cost-write); the owner's call and answer as before */
