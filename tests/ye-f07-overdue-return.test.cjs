@@ -14,7 +14,8 @@ const R = require(path.join(__dirname, '..', 'lib', 'return-overdue.js'));
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 const ends = ['07-31', '08-31', '09-30', '10-31', '11-30', '12-31', '01-31', '02-28', '03-31', '04-30', '05-31', '06-30'];
-const year = (fy, firstYear, status) => ends.map((e, i) => ({ fiscal_year: fy, period: i + 1, end_date: (i < 6 ? firstYear : firstYear + 1) + '-' + e, status }));
+/* ACC-648: a hard-locked year here means a CLOSED year, so it carries the words the year close writes; a lock with no close's words is a lock by hand and closes nothing */
+const year = (fy, firstYear, status) => ends.map((e, i) => ({ fiscal_year: fy, period: i + 1, end_date: (i < 6 ? firstYear : firstYear + 1) + '-' + e, status, reason: status === 'hard_locked' ? 'Year close ' + fy : null }));
 const AU = { country: 'AU', fy_start_month: 7, functional_currency: 'AUD', enabled: true };
 const today = '2026-11-21';
 const elm = P.basOf(AU, today, year('2025-26', 2025, 'hard_locked').concat(year('2026-27', 2026, 'open')));
