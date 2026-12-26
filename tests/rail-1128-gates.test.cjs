@@ -250,7 +250,7 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
     return { rows: readable.filter((row) => params[0].includes(row.identity_id)), rowCount: readable.length };
   };
   const taxedWorld = (rate, came, orderInside, total, taxable, billInside, billed) => {
-    agreedWorld([sentLine('L1', 'Rice', 8, rate)], { L1: live(came, 8, rate) }, [billed || RATED], total);
+    agreedWorld([Object.assign(sentLine('L1', 'Rice', 8, rate), { gst_rate: 10 })], { L1: live(came, 8, rate) }, [billed || RATED], total);
     if (orderInside !== null) WORLD.order.business_json.invoice = carriedBill(8 * rate, 8 * rate, orderInside);
     if (billInside === undefined) return;
     WORLD.invoice.business_json = { bill_no: 'INV-9', order: { from: PO }, invoice: carriedBill(total, taxable, billInside) };
@@ -306,7 +306,15 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
   readable = PARTIES;
   partyReads = 0;
   now = await matchNow();
-  t('e  800 + 80 at 10 % passes, with ONE read of the parties', now.goods_gap === 0 && now.invoiced_before_tax === 800 && partyReads === 1, seen(now) + ' reads ' + partyReads);
+  t('e  800 + 80 at 10 % passes, with ONE read of the identities (the registrations come one after another)', now.goods_gap === 0 && now.invoiced_before_tax === 800 && partyReads === 1, seen(now) + ' reads ' + partyReads);
+  taxedWorld(100, 8, false, 1024, 800, false, Object.assign({}, RATED, { gst_rate: 28 }));
+  await byTotal('g  28 % on the bill where the order says 10 %: 800 + 224 adds up, and is still too much', 224);
+  taxedWorld(100, 8, false, 880, 800, false, Object.assign({}, RATED, { particulars: 'Rice, long grain' }));
+  t('h  a bill line the order does not name: compared by its total', !('invoiced_before_tax' in (await matchNow())));
+  taxedWorld(100, 8, false, 800, 800, false, Object.assign({}, RATED, { gst_rate: 0 }));
+  partyReads = 0;
+  await matchNow();
+  t('i  a bill without tax: nothing is read, its total is the same figure', partyReads === 0 && (await heldNow()) === null, String(partyReads));
   taxedWorld(110, 8, true, 880, 800, true);
   partyReads = 0;
   await matchNow();
