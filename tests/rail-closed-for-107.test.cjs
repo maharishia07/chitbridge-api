@@ -26,21 +26,22 @@ assert.strictEqual(by(self, me), null, 'the received copy is judged when I hold 
 /* lib/order-left: the lists. Hand figures: 8 kg ordered at 100.00, 4 delivered, so a closed order has 4 left to bill, and 0 once a bill of 4 is there */
 const orderLeft = require('../lib/order-left');
 const party = (chit_id, entity_id, current_status) => ({ chit_id, sender_entity_id: them, entity_id, current_status, display_name: entity_id, my_received: 'accepted' });
-assert.deepStrictEqual([...orderLeft.closedFrom([party('A', them, 'cancelled'), party('A', me, 'accepted'), party('B', them, 'pending'), party('B', me, 'accepted')], me)], ['A']);
-assert.deepStrictEqual([...orderLeft.closedFrom([], me)], [], 'no party read, nothing closed');
+const ids = (found) => [...found.keys()];
+assert.deepStrictEqual(ids(orderLeft.closedFrom([party('A', them, 'cancelled'), party('A', me, 'accepted'), party('B', them, 'pending'), party('B', me, 'accepted')], me)), ['A']);
+assert.deepStrictEqual(ids(orderLeft.closedFrom([], me)), [], 'no party read, nothing closed');
 
 require('../lib/deliverline').progressMany = async () => new Map([['A', new Map([['L1', { delivered: 4, ordered: 8 }]])]]);
 const held = (bills) => ({
-  query: async (sql) => ({ rows: /AS till_id, d\.line_items/.test(sql) ? bills : /credit_note|pg_advisory/.test(sql) ? [] : [{ line_items: [{ line_id: 'L1', item_id: 'rice', quantity: 8, unit: 'kg', price: 100 }] }] })
+  query: async (sql) => ({ rows: /AS till_id, d\.line_items/.test(sql) ? bills : /credit_note|pg_advisory/.test(sql) ? [] : [{ chit_id: 'A', line_items: [{ line_id: 'L1', item_id: 'rice', quantity: 8, unit: 'kg', price: 100 }] }] })
 });
 const rest = async (bills) => ((await orderLeft.closedLeft(held(bills), me, new Set(['A']))).get('A') || []).map((line) => [line.ordered, line.remaining]);
 
 (async () => {
   assert.deepStrictEqual(await rest([]), [[4, 4]], 'delivered and not billed stays');
-  assert.deepStrictEqual(await rest([{ chit_id: 'C1', no: 'B-1', till_id: 'T1', line_items: [{ item_id: 'rice', quantity: 4, unit: 'kg', price: 100 }] }]), [], 'billed in full: nothing left');
+  assert.deepStrictEqual(await rest([{ chit_id: 'C1', order_id: 'A', no: 'B-1', till_id: 'T1', line_items: [{ item_id: 'rice', quantity: 4, unit: 'kg', price: 100 }] }]), [], 'billed in full: nothing left');
   /* a row whose parties were not read closes nothing; one carrying them is judged */
-  assert.deepStrictEqual([...orderLeft.closedOf([{ parties: null }, {}], me, 'despatch')], []);
-  assert.deepStrictEqual([...orderLeft.closedOf([{ parties: [party('A', them, 'cancelled'), party('A', me, 'accepted')] }], me, 'despatch')], ['A']);
+  assert.deepStrictEqual(ids(orderLeft.closedOf([{ parties: null }, {}], me, 'despatch')), []);
+  assert.deepStrictEqual(ids(orderLeft.closedOf([{ parties: [party('A', them, 'cancelled'), party('A', me, 'accepted')] }], me, 'despatch')), ['A']);
   console.log('rail-closed-for-107: 12 checks ok');
 })().catch((failure) => {
   console.error(failure);
