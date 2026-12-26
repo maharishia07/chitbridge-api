@@ -171,4 +171,4 @@ ok('guard: the typed note asks it before any tax question', /books-rcm-note'\)\.
   if (!(await india())) return console.log('   SKIP: no engines source');
   await emirates();
   done();
-})().catch((failure) => { console.log('   CRASH ' + (failure && failure.stack)); process.exit(1); });
+})().catch((failure) => { console.log('   CRASH ' + (failure && failure.stack)); process.exitCode = 1; });
