@@ -55,6 +55,27 @@ t('a rate with no version today refuses the line in words', 'refused', 'refused'
 t('the shelf carries today’s rate and the one that takes over', [shelf('2026-12-26').slabs.get('s1').rate, shelf('2026-12-26').slabs.get('s1').next], [10, { effective_from: '2027-01-01', rate: 15, cess: 0 }]);
 t('on the start day there is no further one', shelf('2027-01-01').slabs.get('s1').next, undefined);
 
+/* cess: none stated is 0; a figure is read; words that are no number are not known and refuse the bill, never 0 */
+const cessRow = (cess) => {
+  const version = saved(1, 10, D1);
+  if (cess !== undefined) version.rules.cess = cess;
+  const later = saved(2, 15, D26, '2027-01-01');
+  if (cess !== undefined) later.rules.cess = cess;
+  return { definition_id: 's1', kind: 'tax', name: 'GST 10%', rules: later.rules, history: [version, later] };
+};
+const cessNext = (cess) => shelf('2026-12-26', [cessRow(cess)]).slabs.get('s1').next;
+t('a rate that states no cess: cess 0', cessNext(undefined), { effective_from: '2027-01-01', rate: 15, cess: 0 });
+t('cess "12" is 12', cessNext('12'), { effective_from: '2027-01-01', rate: 15, cess: 12 });
+t('cess "abc" is not known, never 0', cessNext('abc'), { effective_from: '2027-01-01', rate: 15, cess: null, cess_unreadable: true });
+const unread = taxLines.decorate([{ item_id: 'p1', qty: 1, unit_price: 100 }], shelf('2026-12-26', [cessRow('abc')]));
+t('cess "abc": the line says it could not be read', unread[0].cess_unreadable, true);
+const status = require('../lib/tax-line-status');
+assert.throws(
+  () => status.refuseUnavailable(status.lineTaxStatusOf({ _cb: {}, ItemList: [{ GstRt: 10 }] }, unread), unread, 'invoice'),
+  (e) => e.code === 'TAX_LINE_UNAVAILABLE' && e.reason === 'cess_rate_unreadable' && e.status === 422
+);
+t('cess "abc": the bill is refused', 'refused', 'refused');
+
 /* a note: the bill's rate, never today's; and the day a document is dated */
 const note = [{ item_id: 'p1', qty: 1 }];
 const billRows = [{ item_id: 'p1', gst_rate: 10 }];
