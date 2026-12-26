@@ -419,6 +419,7 @@ app.use('/api/integrations', serviceLimiter(), require('./routes/integrations'))
 app.use('/api/till', serviceLimiter(), require('./routes/till')); //   the counter's whole world in one call (TILL-SPEC-2026-09-07)   //   the home of connectors: catalogue · download · heartbeat · status
 app.use('/api', require('./routes/openapi')); //   /api/openapi.json — one contract for all of them
 app.use('/api/counters', require('./routes/counters'));
+app.use('/api/shop-days', require('./routes/shop-days')); // REQ-SHOP-HOLIDAYS: the shop's own holidays, closed, busy and special days (b975)
 app.use('/api/quick-keys', require('./routes/quick-keys')); // Level 1 quick-key groups, back-office only (b262, 2026-09-18)
 app.use('/api/network-offers', require('./routes/network-offers')); // a brand releases offers to its stores; a store takes them or not   // the shop's counters as standing identities — open / close / one PC at a time
 app.use('/api/signin', require('./routes/signin-provider')); // SEC-112 P0: GET /providers · /provider/:key/start · /provider/:key/callback (before routes/signin.js: it never answers these paths)
