@@ -60,7 +60,8 @@ const one = (s) => String(s).replace(/\s+/g, ' ').trim();
     t('no progress (chit_line not migrated) → the frozen lines, unchanged', live(CH, frozen, null) === frozen);
   }
   t('work-rows measures against the same live lines', /liveLines/.test(src('lib/work-rows.js')));
-  t('billed-with-movement stays open while quantity is left (O1 server half)', /nothingMoved && \(despatched\.has\(String\(h\.chit_id\)\) \|\| billed\.has\(String\(h\.chit_id\)\)\)/.test(src('lib/open-orders.js')));
+  /* ORD-101: the same rule under its own name, nothingOwed(lines, orderId, despatched, billed) */
+  t('billed-with-movement stays open while quantity is left (O1 server half)', /nothingMoved && \(despatched\.has\(orderId\) \|\| billed\.has\(orderId\)\)/.test(src('lib/open-orders.js')) && /if \(nothingOwed\(lines, String\(h\.chit_id\), despatched, billed\)\) continue;/.test(src('lib/open-orders.js')));
 
   console.log('\n— O4 · accepted, then rejected: the purchase is reversed —');
   const store = require(path.join(API, 'lib', 'books-store')), asked4 = [];
