@@ -32,7 +32,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 58; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 61;/* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 500);
@@ -203,25 +203,34 @@ async function main() {
       await withEntity(M.id, (h) => h.query("INSERT INTO chit_header (chit_id, entity_id, sender_entity_id, sender_entity_bridge_id, sender_entity_display_name, direction, role, business_json) VALUES ($1, $2, $2, $3, $4, 'sent', 'Act', $5::jsonb)", [chit, M.id, M.bridgeId, M.name, JSON.stringify({ bank_line: ref, client_ref: clientRef, till: { id: 'BANK' }, customer: { party_id: S.id } })]));
       return chit;
     };
+    /* ⚠️ CHANGED 26 Dec, OPEN UNTIL SLICE 2: only the sale door reads the shop's bills (that read made a money-in entry 6 to 14 times slower at 20,000 bills), so a books door does not see a bank sale, waiting or posted */
+    const postSale = (chitId, ref) => require(path.join(API, 'lib', 'books.js')).postEntry(null, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'The sale as posted', lines: [{ account: bankCode, dr: 44 }, { account: spentCode, cr: 44 }], source_ref: 'chit:' + chitId, bank_ref: ref });
+    const anotherSale = (ref) => withEntity(M.id, (h) => gate.judge(h, { sender_id: M.id, client_ref: 'another', business_json: { bank_line: ref } })).then(() => null, (e) => e);
     const chit = await sale(lineRef(21), lineRef(21));
-    const waiting = await event(eventBody('other_income', lineRef(21)));
-    ok('14 a sale of the line not yet in the books: the same line as other income is 409', waiting.status === 409 && waiting.body.code === 'EVENT_REF_REUSED', said(waiting));
-    ok('14 the sale asking again under its own reference is not stopped by itself', (await gate.bankLineTaken(M.id, lineRef(21), lineRef(21))) === null);
-    await withEntity(M.id, (h) => h.query("INSERT INTO chit_status (chit_id, entity_id, current_status, direction) VALUES ($1, $2, 'cancelled', 'sent')", [chit, M.id]));
-    const freed = await event(eventBody('other_income', lineRef(21)));
-    ok('14 the sale cancelled with nothing posted for it: the line is free again', freed.status === 200 && !freed.body.duplicate, said(freed));
-    const refusedSale = await withEntity(M.id, (h) => gate.judge(h, { sender_id: M.id, client_ref: 'another', business_json: { bank_line: lineRef(21) } })).then(() => null, (e) => e);
-    ok('14 then a sale of that line is 409 BANK_LINE_TAKEN naming the income entry', !!refusedSale && refusedSale.code === 'BANK_LINE_TAKEN' && refusedSale.message.includes(String((freed.body || {}).entry_no)), refusedSale && refusedSale.message);
+    const meanwhile = await event(eventBody('other_income', lineRef(21)));
+    ok('14 OPEN: a sale of the line waits, the same line as other income still posts', meanwhile.status === 200 && !meanwhile.body.duplicate, said(meanwhile));
+    const late21 = await postSale(chit, lineRef(21)).then(() => null, (e) => e);
+    ok('14 the waiting sale then posting is refused in words naming that entry', !!late21 && late21.code === 'EVENT_REF_REUSED' && late21.message.includes(String((meanwhile.body || {}).entry_no)), late21 && late21.message);
+    const other21 = await anotherSale(lineRef(21));
+    ok('14 and a new sale of that line is 409 BANK_LINE_TAKEN naming the income entry', !!other21 && other21.code === 'BANK_LINE_TAKEN' && other21.message.includes(String((meanwhile.body || {}).entry_no)), other21 && other21.message);
+    const chit4 = await sale(lineRef(24), lineRef(24));
+    const twice = await anotherSale(lineRef(24));
+    ok('14 one sale waiting: a second sale of the line is 409 BANK_LINE_TAKEN', !!twice && twice.code === 'BANK_LINE_TAKEN', twice && twice.message);
+    ok('14 the sale asking again under its own reference is not stopped by itself', (await gate.bankLineTaken(M.id, lineRef(24), lineRef(24))) === null);
+    await withEntity(M.id, (h) => h.query("INSERT INTO chit_status (chit_id, entity_id, current_status, direction) VALUES ($1, $2, 'cancelled', 'sent')", [chit4, M.id]));
+    ok('14 the sale cancelled with nothing posted for it: the line is free for a sale', (await anotherSale(lineRef(24))) === null);
     const chit2 = await sale(lineRef(22), lineRef(22));
-    await require(path.join(API, 'lib', 'books.js')).postEntry(null, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'The sale as posted', lines: [{ account: bankCode, dr: 44 }, { account: spentCode, cr: 44 }], source_ref: 'chit:' + chit2, bank_ref: lineRef(22) });
+    const soldEntry = await postSale(chit2, lineRef(22));
+    const soldNo = String((soldEntry || {}).entry_no);
+    const second22 = await anotherSale(lineRef(22));
+    ok('14 the sale in the books: a second sale is 409 naming its entry', !!second22 && second22.code === 'BANK_LINE_TAKEN' && second22.message.includes(soldNo), second22 && second22.message);
     const afterSale = await event(eventBody('other_income', lineRef(22)));
-    ok('14 the sale in the books: the same line as other income is 409 naming it', afterSale.status === 409 && afterSale.body.code === 'EVENT_REF_REUSED' && !!afterSale.body.entry_no, said(afterSale));
+    ok('14 OPEN: the same line as other income still posts after the sale', afterSale.status === 200 && !afterSale.body.duplicate, said(afterSale));
 
-    /* 16 — a bill not yet in the books holds its line against a refund; only a kind that takes money out skips the bills (a sale is money in) */
+    /* 16 — only the sale door reads the bills */
     await sale(lineRef(23), lineRef(23));
-    const readFor = (kind) => withEntity(M.id, (h) => require(path.join(API, 'lib', 'bank-source-ref.js')).liveEntryOfBankLine(h, M.id, lineRef(23), { source_ref: 'ev:' + kind + ':' + lineRef(23) }));
-    ok('16 a sales refund reads the bills as before', (await readFor('bank_sales_return')) !== null);
-    ok('16 an expense, money out, does not read them', (await readFor('expense')) === null);
+    ok('16 the sale door sees a waiting sale', (await gate.bankLineTaken(M.id, lineRef(23), 'another')) !== null);
+    ok('16 a books door does not read the bills', (await withEntity(M.id, (h) => require(path.join(API, 'lib', 'bank-source-ref.js')).liveEntryOfBankLine(h, M.id, lineRef(23), { source_ref: 'ev:other_income:' + lineRef(23) }))) === null);
 
     /* 17 — two tabs (bankp2, 25 Dec): Accept in one, "+ Entry" for the same bank line in the other, one after the other and at the same moment */
     const plusEntry = (ref) => ({ event: 'expense', client_ref: ref, class: 'rent', amount_minor: 4400, date: day, paid_from: 'bank' });
