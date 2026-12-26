@@ -7455,7 +7455,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1101,
-   "hash": "803c556d97f614bc",
+   "hash": "32bbad9aaa8151a0",
    "does": "A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.",
    "errors": {
     "count": 1,
@@ -7567,7 +7567,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-26 · S · api #2177 16205235e (hash moved 803c556d97f614bc -> 32bbad9aaa8151a0): read the handler, lib/books-readers.js, lib/rail byLevel/say and the test diff. One token changed: may.ask.say is rail.say(word), was R.say with no R (500). Who reads: signed-in owner, in-house accountant, live grant, shop auditor (whole entity and cost view); plain staff 403 OWNER_ONLY, a key refused. A viewer or commenter who passes gets 200 with may.ask {ok:false, why:read_only|comment_only, say: one of two fixed sentences}; nothing internal. web-api.json already lists may.ask.why and say as optional. 13 of 13 columns true. Follow-up: api-output-shapes.json may.ask lists only ok (the refused answer was never recorded); closed from recordings, so the keys are kept, but each such answer is counted and logged until the branch is recorded. PRIOR: cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
