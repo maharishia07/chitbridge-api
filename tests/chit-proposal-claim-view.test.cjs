@@ -1,0 +1,89 @@
+'use strict';
+/**
+ * tests/chit-proposal-claim-view.test.cjs - lib/chit-proposal-claim.js and lib/chit-proposal-view.js, each rule on its own, with a stand-in database (no server, no Postgres).
+ * OWNER     cb-rail
+ * OWNS      the cases: the words of a row · waiting for me · one answer claims a round, the second is refused · a closed or missing table writes nothing
+ */
+const assert = require('assert');
+const path = require('path');
+
+const root = (file) => require.resolve(path.join(__dirname, '..', file));
+const state = { claimed: 1, table: true, sql: [], entities: [] };
+const db = {
+  query: async (sql, params) => {
+    state.sql.push({ sql: String(sql), params: params || [] });
+    if (/set_config/.test(sql)) state.entities.push(params[0]);
+    return { rows: [], rowCount: /^UPDATE chit_proposal/.test(sql) ? state.claimed : 1 };
+  }
+};
+require.cache[root('db')] = { exports: { withEntity: async (_id, run) => run(db), onEntity: async (_id, given, run) => run(given || db), query: db.query } };
+require.cache[root('lib/schema')] = { exports: { hasTable: async () => state.table } };
+const claim = require('../lib/chit-proposal-claim');
+const view = require('../lib/chit-proposal-view');
+
+let passed = 0, failed = 0;
+async function check(name, run) {
+  Object.assign(state, { claimed: 1, table: true, sql: [], entities: [] });
+  try {
+    await run();
+    passed += 1;
+    console.log('   ok   ' + name);
+  } catch (e) {
+    failed += 1;
+    console.log('   FAIL ' + name + '\n        ' + e.message);
+  }
+}
+const SELLER = 'a', BUYER = 'b';
+const copy = { header: { sender_entity_id: BUYER } };
+const row = (more) => Object.assign({ proposal_id: 'p2', round: 2, kind: 'pro_forma', status: 'proposed', from_entity_id: SELLER, summary: { money: { total: 1 } } }, more);
+const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' && e.message === claim.ANSWERED;
+
+(async () => {
+  await check('each status and kind has its words; a status nobody knows reads Replaced', () =>
+    assert.deepStrictEqual(
+      [row(), row({ kind: 'change' }), row({ status: 'accepted' }), row({ status: 'rejected' }), row({ status: 'superseded' })].map(view.labelOf),
+      ['Quotation', 'Change proposed', 'Pro-forma agreed', 'Change rejected', 'Replaced']
+    ));
+  await check('a round waits for me only when it is open, from the other side, the newest and put to me', () => {
+    const newest = { proposal_id: 'p2' };
+    const waits = (held, addressed, mine = BUYER) => view.viewOf(held, mine, newest, () => addressed).awaiting_me;
+    assert.deepStrictEqual([waits(row(), true), waits(row(), false), waits(row(), true, SELLER), waits(row({ status: 'rejected' }), true), waits(row({ decided_at: 'now' }), true), waits(row({ proposal_id: 'p1' }), true)], [true, false, false, false, false, false]);
+  });
+  await check('the claim is on the sender copy when it is here, else on the lowest id', () => assert.deepStrictEqual([claim.firstCopyOf([SELLER, BUYER], copy), claim.firstCopyOf(['d', 'c'], copy)], [BUYER, 'c']));
+  await check('one answer claims the round and every copy is written under its own binding, the sender first', async () => {
+    const written = [];
+    await claim.oneDecision([SELLER, BUYER], copy, row(), 'accepted', { name: 'x' }, async (_db, id) => written.push(id));
+    assert.deepStrictEqual([written, state.entities], [[BUYER, SELLER], [BUYER, SELLER]]);
+  });
+  await check('a second answer takes no row: refused 409 in words and nothing is written', async () => {
+    state.claimed = 0;
+    let wrote = false;
+    await assert.rejects(claim.oneDecision([SELLER, BUYER], copy, row(), 'accepted', {}, async () => (wrote = true)), refusedClosed);
+    assert.strictEqual(wrote, false);
+  });
+  await check('a rejection is refused while somebody is accepting the round', async () => {
+    await claim.oneDecision([BUYER], copy, row(), 'rejected', {}, async () => {});
+    assert.ok(/AND decided_at IS NULL$/.test(state.sql[0].sql));
+  });
+  await check('a write that fails leaves the transaction failed: the refusal reaches the caller', () => assert.rejects(claim.oneDecision([BUYER], copy, row(), 'accepted', {}, async () => { throw new Error('the database is down'); }), /down/));
+  await check('a waiting mark that finds the round already answered is refused', async () => {
+    state.claimed = 0;
+    await assert.rejects(claim.markAwaiting(BUYER, 'p2', 'x'), refusedClosed);
+  });
+  await check('a cancel closes my open round and writes one history line', async () => {
+    assert.strictEqual(await claim.closeOpen(db, BUYER, 'c1', { name: 'x' }), 1);
+    assert.strictEqual(state.sql.filter((q) => /^INSERT INTO state_log/.test(q.sql)).length, 1);
+  });
+  await check('no open round: nothing is closed and no history line', async () => {
+    state.claimed = 0;
+    assert.strictEqual(await claim.closeOpen(db, BUYER, 'c1', {}), 0);
+    assert.strictEqual(state.sql.length, 1);
+  });
+  await check('an installation with no rounds table is closed to rounds: the database is not written', async () => {
+    state.table = false;
+    assert.strictEqual(await claim.closeOpen(db, BUYER, 'c1', {}), 0);
+    assert.strictEqual(state.sql.length, 0);
+  });
+  console.log('\n   ' + passed + ' checks passed, ' + failed + ' failed');
+  process.exit(failed ? 1 : 0);
+})();
