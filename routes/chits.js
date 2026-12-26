@@ -6425,10 +6425,10 @@ router.put(
     // B3: the resolution message posts in the ENTITY name (the acting actor stays as provenance in the timeline).
     let entityName = display_name;
     if (req.identity.parent_entity_id) {
-      const _e = await boundRead(query, entity_id, 'SELECT display_name FROM identities WHERE identity_id = $1', [entity_id]).catch(
+      const asEntity = await boundRead(query, entity_id, 'SELECT display_name FROM identities WHERE identity_id = $1', [entity_id]).catch(
         cbLog.orElse('chits PUT /:chit_id/disputes/:dispute_id/resolve: the read failed — answered with none', { rows: [] })
       );
-      if (_e.rows[0] && _e.rows[0].display_name) entityName = _e.rows[0].display_name;
+      if (asEntity.rows[0] && asEntity.rows[0].display_name) entityName = asEntity.rows[0].display_name;
     }
 
     try {
