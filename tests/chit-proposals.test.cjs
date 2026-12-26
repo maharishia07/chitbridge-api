@@ -683,35 +683,6 @@ const call = (method, url, id, body) =>
     assert.strictEqual(list.proposals.find((r) => r.round === 3).label, 'Terms agreed');
     assert.strictEqual(list.proposals.find((r) => r.round === 3).money, null);
   });
-  await t('RAIL-275: after terms agreed across two installations, a priced round can still be accepted (the two copies are not stale against each other)', async () => {
-    const { A, B } = twoInstallations();
-    const terms = await as(A, () => proposals.propose(BUY, CH, { terms: { date: '2026-11-03' } }, BUYER));
-    await ship(A, B);
-    await as(B, () => proposals.decide(SELL, CH, terms.proposal_id, 'accept', SELLER));
-    await new Promise((done) => setTimeout(done, 1100)); /* the confirmation arrives over a second after the agreement, as between two servers */
-    await ship(B, A);
-    await ship(A, B);
-    assert.strictEqual(B.header[SELL].business_json.agreed.round, 2, 'agreed on the seller');
-    assert.strictEqual(A.header[BUY].business_json.agreed.round, 2, 'agreed on the buyer');
-    const round = await as(B, () => proposals.propose(SELL, CH, price([{ line_id: L1, price: 95 }]), SELLER));
-    await ship(B, A);
-    const done = await as(A, () => proposals.decide(BUY, CH, round.proposal_id, 'accept', BUYER));
-    assert.ok(done && done.status, 'the buyer can accept it');
-  });
-  await t('RAIL-275: a round that was already open, remembered the earlier way, can still be accepted', async () => {
-    const { A, B } = twoInstallations();
-    const terms = await as(A, () => proposals.propose(BUY, CH, { terms: { date: '2026-11-03' } }, BUYER));
-    await ship(A, B);
-    await as(B, () => proposals.decide(SELL, CH, terms.proposal_id, 'accept', SELLER));
-    await ship(B, A);
-    await ship(A, B);
-    const round = await as(B, () => proposals.propose(SELL, CH, price([{ line_id: L1, price: 95 }]), SELLER));
-    await ship(B, A);
-    const copy = await as(A, () => proposals.readCopy(BUY, CH));
-    rowsOf(A, BUY).find((r) => r.proposal_id === round.proposal_id).base_hash = proposals.baseHashOf(copy, true);
-    const done = await as(A, () => proposals.decide(BUY, CH, round.proposal_id, 'accept', BUYER));
-    assert.ok(done && done.status);
-  });
   await t('a money-free round can be rejected, an empty one is refused in words, and a stale one (the terms changed meanwhile) is refused', async () => {
     const { A, B } = twoInstallations();
     for (const w of [A, B]) for (const h of Object.values(w.header)) h.purpose = 'task';

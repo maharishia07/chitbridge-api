@@ -200,6 +200,20 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
     const none = { query: async () => ({ rows: [], rowCount: 0 }) };
     await assert.rejects(rule.refuseRoundPrices(none, ME, CHIT, [{ line_index: 0, line: {}, price: 90 }]), (e) => e.status === 403);
   });
+  /* RAIL-275: each side stamps the agreed terms with its own time and names, seconds or minutes apart */
+  const sideWith = (agreed) => ({ header: { business_json: { agreed } }, live: [] });
+  const stamped = (more) => Object.assign({ round: 2, terms: { date: '2026-11-03' }, by: 'Buyer', agreed_with: 'Seller', at: '2026-11-03T10:00:00.000Z' }, more);
+  await check('the same agreed terms stamped a second apart give one fingerprint; other terms give another', () => {
+    const mine = proposals.baseHashOf(sideWith(stamped()));
+    assert.strictEqual(proposals.baseHashOf(sideWith(stamped({ at: '2026-11-03T10:00:01.200Z', by: 'B', agreed_with: 'S' }))), mine);
+    assert.notStrictEqual(proposals.baseHashOf(sideWith(stamped({ terms: { date: '2026-11-04' } }))), mine);
+    assert.notStrictEqual(proposals.baseHashOf(sideWith(stamped({ round: 3 }))), mine);
+  });
+  await check('a round left open with the earlier fingerprint (the whole record) can still be agreed', () => {
+    const side = sideWith(stamped());
+    assert.notStrictEqual(proposals.baseHashOf(side, true), proposals.baseHashOf(side));
+    assert.strictEqual(proposals.baseHashOf(sideWith(stamped()), true), proposals.baseHashOf(side, true));
+  });
   console.log('\n   ' + passed + ' checks passed, ' + failed + ' failed');
   process.exitCode = failed ? 1 : 0;
 })();
