@@ -116,6 +116,14 @@ for (const change of clockDays) {
   });
 }
 
+/* the country's zone, AU here and IN below, comes from the shop; the day functions sit in printer.js, a file an older counter fetches */
+test('the day function reads the shop zone it is given (AU)', () => {
+  /* MIN country-bill: a bill's day in the shop's country */
+  const days = require('../tools/tally-connector/printer.js').dayFiles({ currentSnapshot: () => ({ shop: { timezone: 'Australia/Sydney' } }) });
+  assert.strictEqual(days.shopDay(NINE.at), '2026-10-01');
+  assert.strictEqual(days.shopDay('2026-09-30T13:59:00.000Z'), '2026-09-30', 'one minute before the shop midnight');
+});
+
 test('India: a bill at 05:00 is that day, not the day before', async (t) => {
   const early = { no: 'B9', at: '2026-09-30T23:30:00.000Z', total: 10, payments: [] };
   const pc = await shop(t, Object.assign({ 'bills-2026-09-30.jsonl': [early] }, inZone('Asia/Kolkata')));

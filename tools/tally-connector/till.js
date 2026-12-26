@@ -310,7 +310,7 @@ function removeSentFromQueue(sentRaw) {
 }
 /* the shop's day, the day files and the day summaries live in printer.js, a file every older counter already fetches (CTR-303) */
 const { shopDay, today, dayShifted, rowsOfDay, appendRow, rowsByDay, summariesHolding, unsummed, daysOnDisk, summaryKeys, billsAnswer, filesDue } =
-  printer.dayFiles({ DIR, F, log, rollup, readLines, appendLine, readSummary, queuedDays, todayTotals, currentSnapshot: () => snapshot });
+  printer.dayFiles({ DIR, paths: F, log, rollup, readLines, appendLine, readSummary, queuedDays, todayTotals, currentSnapshot: () => snapshot });
 
 /**
  * ⭐ THE NUMBER. India's GST wants a series that is continuous within a financial year and unique to the shop; a till that is offline

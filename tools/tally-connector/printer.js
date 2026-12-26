@@ -170,7 +170,7 @@ function list(cb) {
   ps('Get-Printer | Select-Object Name,DriverName,PortName,PrinterStatus | ConvertTo-Json -Compress', (err, out) => {
     if (err) return cb(null, { printers: [], why: String(err.message || err).slice(0, 200) });
     let rows = [];
-    try { const j = JSON.parse(String(out || '[]').trim() || '[]'); rows = Array.isArray(j) ? j : [j]; } catch (_) { rows = []; }
+    try { const j = JSON.parse(String(out || '[]').trim() || '[]'); rows = Array.isArray(j) ? j : [j]; } catch (e) { console.warn('the printer list could not be read: ' + e.message); rows = []; }
     const looksThermal = (r) => /tm-|thermal|receipt|pos-?\d|epson|star |bixolon|rongta|tvs |80mm|58mm/i.test(String(r.Name) + ' ' + String(r.DriverName));
     cb(null, { printers: rows.map((r) => ({ name: r.Name, driver: r.DriverName, port: r.PortName, status: r.PrinterStatus, thermal: looksThermal(r) })) });
   });
@@ -208,7 +208,7 @@ function sendRaw(printer, buf, cb) {
   try { fs.writeFileSync(file, buf); } catch (e) { return cb(e); }
   const script = "Add-Type -TypeDefinition @'\n" + RAW_CS + "\n'@ ; [CBRaw]::Send('" + String(printer).replace(/'/g, "''") + "','" + file.replace(/'/g, "''") + "')";
   ps(script, (err, out, errOut) => {
-    try { fs.unlinkSync(file); } catch (_) {}
+    try { fs.unlinkSync(file); } catch (e) { console.warn('the printed slip file could not be removed: ' + e.message); }
     if (err) return cb(new Error(String((errOut || err.message || '')).split('\n')[0].slice(0, 200)));
     cb(null, { ok: true });
   });
@@ -239,8 +239,13 @@ function testPage(shop, opts) {
  * ── THE DAY'S FILES ── not printing: this file is here because a counter that updates itself fetches only the files its OLD
  * list names, and this one is small. It takes what it needs from till.js and hands the day functions back.
  */
-function dayFiles(kit) {
-const { DIR, F, log, rollup, readLines, appendLine, readSummary, queuedDays, todayTotals } = kit;
+/* what till.js hands over once, at boot: its data folder, its file names and its readers */
+let DIR, dayPaths, log, rollup, readLines, appendLine, readSummary, queuedDays, todayTotals, currentSnapshot;
+/** → the day functions below, working on till.js's own files */
+function dayFiles(given) {
+  ({ DIR, paths: dayPaths, log, rollup, readLines, appendLine, readSummary, queuedDays, todayTotals, currentSnapshot } = given);
+  return { shopDay, today, dayShifted, rowsOfDay, appendRow, rowsByDay, summariesHolding, unsummed, daysOnDisk, summaryKeys, billsAnswer, filesDue };
+}
 
 /** the YYYY-MM-DD of a moment in an IANA zone (none named = this PC's), the twin of the page's dayInZone (till.html); '' for no moment or a zone Intl refuses */
 function dayInZone(moment, zone) {
@@ -270,7 +275,7 @@ function newDayFormat(zone) {
  * The zone is read the way the page reads it (shopTz): the shop's own, else its pack's single zone, else this PC's.
  */
 function shopZone() {
-  const snapshot = kit.currentSnapshot();
+  const snapshot = currentSnapshot();
   const shop = (snapshot && snapshot.shop) || {};
   return shop.timezone || (shop.country ? packZone(shop.country) : undefined);
 }
@@ -279,7 +284,7 @@ const PACK_ZONES = new Map();
 function packZone(country) {
   if (!PACK_ZONES.has(country)) {
     /* no tax engine cached yet: this PC's zone, and asked again next time */
-    if (!fs.existsSync(F.engine('tax'))) return undefined;
+    if (!fs.existsSync(dayPaths.engine('tax'))) return undefined;
     PACK_ZONES.set(country, readPackZone(country));
   }
   return PACK_ZONES.get(country);
@@ -287,7 +292,7 @@ function packZone(country) {
 function readPackZone(country) {
   try {
     const page = {}; page.window = page;
-    require('vm').runInNewContext(fs.readFileSync(F.engine('tax'), 'utf8'), page);
+    require('vm').runInNewContext(fs.readFileSync(dayPaths.engine('tax'), 'utf8'), page);
     const pack = page.CBRegulation.packFor(country);
     return pack && pack.timeZones && pack.timeZones.length === 1 ? pack.timeZones[0] : undefined;
   } catch (e) { log('the pack zone of ' + country + ' could not be read, so this PC\'s zone is used: ' + e.message); return undefined; }
@@ -303,7 +308,7 @@ const today = () => shopDay(Date.now());
 const dayShifted = (day, by) => new Date(Date.parse(day + 'T00:00:00Z') + by * 86400000).toISOString().slice(0, 10);
 /**
  * The rows of one shop day. A file written before CTR-303 is named by the UTC day, one day either side at most: the three are
- * read and each row is placed by its own time. No file is renamed or rewritten. `file` is F.bills or F.docs.
+ * read and each row is placed by its own time. No file is renamed or rewritten. `file` is dayPaths.bills or dayPaths.docs.
  */
 function rowsOfDay(file, day) {
   return [-1, 0, 1].flatMap((by) => {
@@ -350,9 +355,10 @@ function unsummed(day, rows) {
  * directly, and that equality is the only thing that makes purging safe.
  */
 function daysOnDisk() {
+  if (!fs.existsSync(DIR)) return [];
   try {
     return fs.readdirSync(DIR).map((n) => (/^bills-(\d{4}-\d{2}-\d{2})\.jsonl$/.exec(n) || [])[1]).filter(Boolean).sort();
-  } catch (_) { return []; }
+  } catch (e) { log('the day files could not be listed: ' + e.message); return []; }
 }
 /**
  * ⭐ WHICH PERIODS ARE ALREADY SUMMARISED ON DISK ([TILL-184]). daysOnDisk() reads the BILLS; a year is folded
@@ -360,30 +366,28 @@ function daysOnDisk() {
  * what makes the record survive a purge.
  */
 function summaryKeys(period) {
+  if (!fs.existsSync(dayPaths.summaryDir())) return [];
   try {
     const re = new RegExp('^' + period + '-(.+)\\.json$');
-    /* ⚠️ F.summaryDir(), not a second path.join of the same folder — the two would drift the day the folder moves */
-    return fs.readdirSync(F.summaryDir())
+    /* ⚠️ dayPaths.summaryDir(), not a second path.join of the same folder — the two would drift the day the folder moves */
+    return fs.readdirSync(dayPaths.summaryDir())
       .map((n) => (re.exec(n) || [])[1]).filter(Boolean).sort();
-  } catch (_) { return []; }
+  } catch (e) { log('the summaries could not be listed: ' + e.message); return []; }
 }
 /** GET /api/bills: every row of today with its totals, or of the last `days` shop days; newest first */
 function billsAnswer(days) {
   const newest = (rows) => rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  if (days <= 1) return { day: today(), bills: newest(rowsOfDay(F.bills, today())), totals: todayTotals() };
+  if (days <= 1) return { day: today(), bills: newest(rowsOfDay(dayPaths.bills, today())), totals: todayTotals() };
   const since = dayShifted(today(), -days);   /* calendar days: a clock change makes one 23 or 25 hours long */
   const names = daysOnDisk().filter((name) => name >= dayShifted(since, -1));
-  return { days, bills: newest([...rowsByDay(F.bills, names)].filter(([day]) => day >= since).flatMap(([, rows]) => rows)) };
+  return { days, bills: newest([...rowsByDay(dayPaths.bills, names)].filter(([day]) => day >= since).flatMap(([, rows]) => rows)) };
 }
 /** the file names (bills or documents) old enough to go: every row in BOTH files of the name belongs to a day that is due */
 function filesDue(plan) {
-  const bills = rowsByDay(F.bills, daysOnDisk()), queued = queuedDays(), due = new Set(plan.due);
+  const bills = rowsByDay(dayPaths.bills, daysOnDisk()), queued = queuedDays(), due = new Set(plan.due);
   const free = (day) => due.has(day) || (!bills.has(day) && day < plan.cutoff && !queued.has(day));
   return daysOnDisk().filter((name) => name < plan.cutoff
-    && readLines(F.bills(name)).concat(readLines(F.docs(name))).every((row) => free(shopDay(row.at) || name)));
-}
-
-return { shopDay, today, dayShifted, rowsOfDay, appendRow, rowsByDay, summariesHolding, unsummed, daysOnDisk, summaryKeys, billsAnswer, filesDue };
+    && readLines(dayPaths.bills(name)).concat(readLines(dayPaths.docs(name))).every((row) => free(shopDay(row.at) || name)));
 }
 
 module.exports = { dayFiles, list, print, testPage, slipBytes, sendRaw, widthOf, pair, wrap };
