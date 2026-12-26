@@ -2218,3 +2218,10 @@ No new key. `XXX` (ISO 4217 "no currency") is refused in words by the major/mino
 | `GET /api/books/dues?list=1` (each `parties[]` of the page) | `last_contact` · `promise` · `next_step` | `{ kind, day }` or null · `{ day, amount_minor }` still promised, or null · `{ step: wait \| call \| remind, day? }` or null (lib/dues-list-read nextStep) |
 | `GET /api/books/dues?list=1&q=` (each customer row) | `bill_nos` | array of the numbers of the open bills, present only when a search was asked: the one search box finds a bill by its number |
 | `GET /api/crm/calls` (each `outcomes[]`) · `POST /api/crm/parties/:id/outcome` (body) | `money` · `amount_minor` | `true` for "Will pay": the outcome asks an amount · integer minor units promised, stored as `party_followup.promise_minor` (b970) |
+
+## "Will pay" (structure-1225, 2026-12-26)
+
+| Route | Key | Meaning |
+|---|---|---|
+| `GET /api/crm/calls` (each `outcomes[]`) · `POST /api/crm/parties/:id/outcome` (body) | `money` · `amount_minor` | `true` for "Will pay": the outcome asks an amount · integer minor units promised, kept as `party_followup.promise_minor` · `promise_currency` · `promise_day` (b970) |
+| `POST /api/crm/parties/:id/outcome` | `promise_note` | string, only when the reminder saved and the promise could not be kept (before b970, or Accounts off) |
