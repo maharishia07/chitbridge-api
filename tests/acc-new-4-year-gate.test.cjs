@@ -174,7 +174,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   eq('ACC-657 the way out: open the newest hard-locked month with a reason, Close the quarter again, it reads closed', [unlocked.status, reclosed.status, await seen()], [200, 200, [false, true]]);
   /* -- ACC-657: a year closed or declared on the owner's word, then reopened. The year's words replace the close's, so each marked month says whether the tax close still stood -- */
   const lockRest = async () => { for (let month = 4; month <= 12; month++) await q('POST', '/periods/' + FY + '/' + month + '/lock', { reason: 'Month checked' }); };
-  const after = async (id) => {
+  const afterReopen = async (id) => {
     const reopen = await q('POST', '/year/' + FY + '/reopen', { reason: 'late correction' });
     return [reopen.status, month3(id).status !== 'open', (await seen())[1]];
   };
@@ -182,20 +182,20 @@ const call = (port, method, p, body) => new Promise((done) => {
   await nilClosed(D1, 'Seaforth Grocer');
   await lockRest();
   const declared = await q('POST', '/year/' + FY + '/close', { returns_lodged: true });
-  eq('ACC-657 never opened, year closed on the declaration (another quarter open), reopened: closed again', [declared.status].concat(await after(D1)), [200, 200, true, true]);
+  eq('ACC-657 never opened, year closed on the declaration (another quarter open), reopened: closed again', [declared.status].concat(await afterReopen(D1)), [200, 200, true, true]);
   const D2 = 'aaaaaaaa-ffff-4111-8111-111111111111';
   await nilClosed(D2, 'Balgowlah Grocer');
   for (const code of CODES.slice(1)) await q('POST', '/gst/close', { period: code, client_ref: D2 + code });
   const shutYear = await q('POST', '/year/' + FY + '/close', {});
   const said = await q('POST', '/year/' + FY + '/close', { returns_lodged: true });
-  eq('ACC-657 never opened, year closed, the declaration said later, reopened: closed again', [shutYear.status, said.body.declared].concat(await after(D2)), [200, true, 200, true, true]);
+  eq('ACC-657 never opened, year closed, the declaration said later, reopened: closed again', [shutYear.status, said.body.declared].concat(await afterReopen(D2)), [200, true, 200, true, true]);
   const D3 = 'bbbbbbbb-aaaa-4111-8111-111111111111';
   await nilClosed(D3, 'Clontarf Grocer');
   await q('POST', '/periods/' + FY + '/3/unlock', { reason: 'a late sale', amend_tax: true });
   await q('POST', '/periods/' + FY + '/3/lock', { reason: 'Checked by hand' });
   await lockRest();
   const lodged = await q('POST', '/year/' + FY + '/close', { returns_lodged: true });
-  eq('ACC-657 opened before the declaration, reopened: the quarter stays open', [lodged.status].concat(await after(D3)), [200, 200, false, false]);
+  eq('ACC-657 opened before the declaration, reopened: the quarter stays open', [lodged.status].concat(await afterReopen(D3)), [200, 200, false, false]);
   WHO = owner(AU2, 'Manly Grocer');
   const july =() => X.T.periods.find((p) => p.entity_id === AU2 && p.fiscal_year === FY && Number(p.period) === 1);
   const refused = await q('POST', '/year/' + FY + '/close', {});
