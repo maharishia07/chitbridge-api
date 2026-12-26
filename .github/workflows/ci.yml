@@ -377,7 +377,7 @@ jobs:
     #      after the writes. Known gaps live in tests/isolation-s41.expected.json (each filed); anything new, or a gap that healed, fails the job.
     name: integration (S41 · cross-shop isolation, real Postgres + RLS)
     runs-on: ubuntu-latest
-    timeout-minutes: 40   # 26 Dec: 19-22 min on every PR, develop run 51964253779 was cancelled at 25 with no red test. 13 Dec: raised from 15 for the same creep; the split into two jobs is QA-255
+    timeout-minutes: 40   # 26 Dec: 19-22 min on every PR, develop run 51964253779 was cancelled at 25 with no red test (one checkout took 215 s). 13 Dec: raised from 15 for the same creep; the split into two jobs is QA-234
     services:
       postgres:
         image: postgres:16
