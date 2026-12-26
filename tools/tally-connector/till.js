@@ -636,6 +636,8 @@ function noteWhyNot(e) {
   if (w.fatal && !QUEUE_SAID) { QUEUE_SAID = true; log('the queue cannot be sent: ' + w.say); }
   return w.online;
 }
+/* ORD-107: every bill and note goes with the counter's "now", read on the clock that stamped billed_at, so the server can tell when it was made */
+const sendChit = (body) => cb.call('POST', '/api/chits/send', body, undefined, { 'X-Counter-Now': new Date().toISOString() });
 let draining = false, drainAt = 0;
 async function drain() {
   if (draining) {
@@ -667,7 +669,7 @@ async function drain() {
          * has not is the exact failure this rollup exists to make visible. [[feedback-check-after-the-wire]]
          */
         if (bill.summary) {
-          const rs = await cb.call('POST', '/api/chits/send', rollup.chitOf(bill.summary));
+          const rs = await sendChit(rollup.chitOf(bill.summary));
           const cur = readSummary(bill.summary.period, bill.summary.key) || bill.summary;
           cur.synced_at = new Date().toISOString();
           cur.chit_ref = (rs && (rs.chit_id || (rs.chit && rs.chit.chit_id))) || cur.chit_ref || null;
@@ -682,13 +684,13 @@ async function drain() {
          * its number, so a second send after a timeout is answered with the chit it already made.
          */
         if (bill.chitBody) {
-          const rc = await cb.call('POST', '/api/chits/send', bill.chitBody);
+          const rc = await sendChit(bill.chitBody);
           log((({ expense: 'expense ', payment: 'payment received ' })[bill.kind] || 'credit note ') + bill.no + ' → ' + (rc && rc.duplicate ? 'already recorded' : 'recorded'));
           online = true;
           continue;
         }
         if (bill.doc) {
-          const r0 = await cb.call('POST', '/api/chits/send', chitOfDoc(bill.doc));
+          const r0 = await sendChit(chitOfDoc(bill.doc));
           log((bill.doc.kind === 'receipt' ? 'receipt ' : 'despatch ') + bill.no + ' → ' + (r0 && r0.duplicate ? 'already recorded' : 'recorded'));
           const moves = movesOfDoc(bill.doc);
           if (moves) {
@@ -699,7 +701,7 @@ async function drain() {
           online = true;
           continue;
         }
-        const r = await cb.call('POST', '/api/chits/send', chitOf(bill));
+        const r = await sendChit(chitOf(bill));
         const id = r && (r.chit_id || (r.chit && r.chit.chit_id));
         log('bill ' + bill.no + ' → ' + (r && r.duplicate ? 'already recorded' : 'recorded') + (id ? ' (' + String(id).slice(0, 8) + ')' : ''));
         await postPointsFor(bill);

@@ -5976,7 +5976,7 @@ var CloudHost = {
              identical to a hung one, and the cure for a hung one is a second drain over the top of this one. */
           this._busyAt = Date.now();
           var r = await fetchBy(url, { method:'POST',
-            headers: this.auth(this.idemHeaders(url.slice(this.api.length), payload, { 'Content-Type':'application/json' })), body: JSON.stringify(payload) });
+            headers: this.auth(this.idemHeaders(url.slice(this.api.length), payload, { 'Content-Type':'application/json', 'X-Counter-Now': new Date().toISOString() /* ORD-107: the counter's clock at the moment of sending */ })), body: JSON.stringify(payload) });
           if (r.ok) {
             await drainRecordSent(r, bill);   /* the receipt, the number check, the one-sided word: see drainRecordSent */
             await DB.del('queue', bill.no); sent++;
@@ -6283,7 +6283,7 @@ var ENGINE_V = null;
  * ⭐ M08 — WHICH BUILD OF THIS PAGE IS RUNNING. vendor-till.cjs copies this line's value into engine/versions.json
  * as `page`; pageStale() compares the two once the line is up. Bump it with every change to this file.
  */
-var TILL_BUILD = '2026-12-26.ctr298';
+var TILL_BUILD = '2026-12-26.ord107';
 /**
  * ⭐⭐ THE PAGE CHECKS ITS OWN VERSION (SPEC-iam-build §10 risk 8). A phone on a stale cached till.html keeps the old
  * loop until it reloads — the service worker is network-first, but an installed app that is never closed never
