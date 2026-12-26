@@ -69,7 +69,6 @@
   "GET /api/books/pl",
   "GET /api/books/recurring",
   "GET /api/books/returns",
-  "GET /api/books/risk",
   "GET /api/books/suspense/items",
   "GET /api/books/terms",
   "GET /api/books/todo",
@@ -1080,19 +1079,6 @@
    "exercised": false
   },
   "GET /api/books/returns": {
-   "0": {
-    "trips": 1
-   },
-   "10": {
-    "trips": 1
-   },
-   "100": {
-    "trips": 1
-   },
-   "grows": false,
-   "exercised": false
-  },
-  "GET /api/books/risk": {
    "0": {
     "trips": 1
    },
