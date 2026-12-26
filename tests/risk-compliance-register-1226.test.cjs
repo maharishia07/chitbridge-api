@@ -98,6 +98,18 @@ it('the papers and the entries with no receipt are read only when the list is as
   }
 });
 
+it('a paper counts three ways: the shop holds it, the shop has said it applies, or the standard names a condition that fits; with no condition it proves nothing', async () => {
+  const readiness = require('../lib/readiness');
+  const standards = [{ standard_key: 'quality', applicability: {} }, { standard_key: 'au-chem', applicability: { destination: ['AU'] } }, { standard_key: 'eu-only', applicability: { destination: ['EU'] } }];
+  Object.assign(require('../lib/profile'), { getProfile: async () => ({ sectors: ['retail'] }) });
+  Object.assign(require('../lib/govresolve'), { sectorsOrTrade: (declared) => declared, verticalOf: async () => null });
+  Object.assign(readiness, { originOf: async () => 'AU', verticalCategories: async () => [], activeStandards: async () => standards,
+    resolveReadiness: async () => ({ clearances: [{ standard: 'quality', doc: 'held', status: 'gathered' }, { standard: 'quality', doc: 'said', status: 'declared' }, { standard: 'au-chem', doc: 'fits', status: 'pending' }, { standard: 'quality', doc: 'manual', status: 'pending' }, { standard: 'eu-only', doc: 'abroad', status: 'pending' }] }) });
+  const read = await require('../lib/readiness-applies').papersFor('shop');
+  assert.deepStrictEqual(read.clearances.filter((one) => !one.other).map((one) => one.doc), ['held', 'said', 'fits']);
+  assert.deepStrictEqual((await ask(shop({ papers: read }))).counts, { in_order: 1, not_in_order: 0, not_looked: 2 });
+});
+
 it('F: a country whose returns are not followed, a shop not registered, a shop with no papers: nothing is called in order', async () => {
   for (const returns of [null, { unregistered: true }]) {
     const answer = await ask(shop({ returns }));
