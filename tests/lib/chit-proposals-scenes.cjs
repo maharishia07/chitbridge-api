@@ -40,6 +40,7 @@ function copyRows(owner, options) {
       return { rows: found, rowCount: found.length };
     }
     if (/SELECT bridge_id, display_name FROM identities WHERE identity_id = \$1/.test(sql)) return { rows: [{ bridge_id: 'CBTEST0001', display_name: 'Test shop' }], rowCount: 1 };
+    if (/^UPDATE chit_proposal SET/.test(sql)) return { rows: [], rowCount: 1 }; /* ORD-107: a round is claimed by a write that says how many rows it took */
     return migrated(sql);
   };
 }

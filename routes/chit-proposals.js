@@ -21,6 +21,9 @@ const { said, failed } = require('../lib/chits-contract');
 const contract = require('../lib/chit-proposals-contract');
 const railActions = require('../lib/rail-actions');
 const proposals = require('../lib/chit-proposal');
+const cost = require('../lib/cost');
+const costWrite = require('../lib/cost-write');
+const { withEntity } = require('../db');
 
 const whoOf = (req) => ({ id: req.identity.identity_id, name: req.identity.display_name });
 const NOBODY_TO_PROPOSE_TO = { error: 'Nobody to propose to', message: 'This chit has no other party, so there is nothing to propose: change it directly.', code: 'PROPOSAL_NO_COUNTERPARTY' };
@@ -38,7 +41,7 @@ function meantRefusal(err) {
 /** the Problem spec of whatever a door caught: a refusal the library meant, in its words and its registered code; anything else is a fault (logged with the request id, said safely) */
 function specOf(req, err, label) {
   const meant = meantRefusal(err);
-  if (meant) return { status: err.status, ...said({ error: meant.error, message: err.message, code: err.code }, meant.registered) };
+  if (meant) return { status: err.status, ...said({ error: meant.error, message: err.message, code: err.code, hint: err.body && err.body.hint }, meant.registered) };
   console.error(label + ':', err && err.message);
   return failed(err, req, label);
 }
@@ -51,15 +54,31 @@ function mayAct(req, res, next) {
 }
 mayAct.addsStatuses = [403]; /* tools/api-register.cjs reads the status a gate answers from here */
 
+/** does this reader lack the cost right on a chit that is its cost (a purchase, or a side not known)? */
+async function costHidden(req) {
+  const entity_id = auth.entityOf(req);
+  if (!(await cost.isCostBlind(req, entity_id))) return false;
+  return (await withEntity(entity_id, (db) => costWrite.sideOf(db, entity_id, req.params.chit_id))) !== 'sell';
+}
+
+/** such a reader may not ask or agree a price: `lines` are the ones asked, or the round's own edits; `round` is the one being agreed */
+const refusePrices = (req, lines, round) => costWrite.refuseBlindRound(req, auth.entityOf(req), req.params.chit_id, lines, round);
+
+/** the round a decision names, read from my own copy */
+async function roundOf(req) {
+  const found = await proposals.list(auth.entityOf(req), req.params.chit_id, { raw: true });
+  return found && (found.proposals || []).find((item) => item.proposal_id === req.params.proposal_id);
+}
+
 /** the schema check of one door (its own operation in lib/chit-proposals-contract.js), as a list to spread after the gates */
 const checked = (route) => contract.checked(route);
 
 // @does A chit id in -> we read the change proposals made on it -> the proposals, or 404.
 router.get('/:chit_id/proposals', auth, mayAct, ...checked('GET /:chit_id/proposals'), async (req, res) => {
   try {
-    const out = await proposals.list(auth.entityOf(req), req.params.chit_id);
+    const out = await proposals.list(auth.entityOf(req), req.params.chit_id, { raw: true });
     if (!out) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found' }, 'NOT_FOUND') });
-    res.json(out);
+    res.json((await costHidden(req)) ? Object.assign({}, out, { proposals: out.proposals.map(costWrite.hideRound) }) : out); /* raw above, hidden here: the side is read after the list */
   } catch (err) {
     problem(req, res, specOf(req, err, 'Proposals could not be read'));
   }
@@ -68,9 +87,10 @@ router.get('/:chit_id/proposals', auth, mayAct, ...checked('GET /:chit_id/propos
 // @does A chit id and proposed changes in -> we send a proposal to the other party -> the proposal, or 409 if there is nobody to propose to.
 router.post('/:chit_id/proposals', auth, mayAct, ...checked('POST /:chit_id/proposals'), async (req, res) => {
   try {
+    await refusePrices(req, (req.body || {}).lines);
     const out = await proposals.propose(auth.entityOf(req), req.params.chit_id, req.body || {}, whoOf(req));
     if (!out) return problem(req, res, { status: 409, ...said(NOBODY_TO_PROPOSE_TO, 'PROPOSAL_NO_COUNTERPARTY') });
-    res.json(out);
+    res.json(await costWrite.blindAnswer(req, auth.entityOf(req), req.params.chit_id, out));
   } catch (err) {
     problem(req, res, specOf(req, err, 'Proposal failed'));
   }
@@ -80,6 +100,8 @@ router.post('/:chit_id/proposals', auth, mayAct, ...checked('POST /:chit_id/prop
 function decisionDoor(decision) {
   return async function decide(req, res) {
     try {
+      const round = decision === 'accept' && (await costHidden(req)) && (await roundOf(req)); /* the round is read only for a reader the cost rule judges */
+      if (round) await refusePrices(req, round.edits, round);
       res.json(await proposals.decide(auth.entityOf(req), req.params.chit_id, req.params.proposal_id, decision, whoOf(req), (req.body || {}).note));
     } catch (err) {
       problem(req, res, specOf(req, err, 'Decision failed'));
@@ -94,9 +116,10 @@ router.post('/:chit_id/proposals/:proposal_id/reject', auth, mayAct, ...checked(
 // @does A proposal id and new terms in -> we answer it with a counter-proposal to the other party -> the new proposal, or 409 if there is nobody to ask.
 router.post('/:chit_id/proposals/:proposal_id/counter', auth, mayAct, ...checked('POST /:chit_id/proposals/:proposal_id/counter'), async (req, res) => {
   try {
+    await refusePrices(req, (req.body || {}).lines);
     const out = await proposals.propose(auth.entityOf(req), req.params.chit_id, Object.assign({}, req.body || {}, { counter_of: req.params.proposal_id }), whoOf(req));
     if (!out) return problem(req, res, { status: 409, ...said(NOBODY_TO_ASK, 'PROPOSAL_NO_COUNTERPARTY') });
-    res.json(out);
+    res.json(await costWrite.blindAnswer(req, auth.entityOf(req), req.params.chit_id, out));
   } catch (err) {
     problem(req, res, specOf(req, err, 'Counter-proposal failed'));
   }

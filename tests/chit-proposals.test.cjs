@@ -82,16 +82,13 @@ function rowsFor(sql, p) {
     w.props.filter((r) => r.entity_id === p[0] && r.proposal_id === p[1] && r.status === 'proposed').forEach((r) => Object.assign(r, { status: p[2], decided_by: p[3] }));
     return [];
   }
-  /* R3-02: an acceptance that waits for the proposer's confirmation is marked on the decider's own row */
-  if (/^UPDATE chit_proposal SET decided_at = now\(\), decided_by = \$3 WHERE entity_id = \$1 AND proposal_id = \$2 AND status = 'proposed'/.test(s)) {
-    w.props.filter((r) => r.entity_id === p[0] && r.proposal_id === p[1] && r.status === 'proposed').forEach((r) => Object.assign(r, { decided_at: new Date().toISOString(), decided_by: p[2] }));
-    return [];
-  }
-  /* the acceptance taken back or released: the round is open again on the decider's row */
-  if (/^UPDATE chit_proposal SET decided_at = NULL, decided_by = NULL WHERE entity_id = \$1 AND proposal_id = \$2 AND status = 'proposed'/.test(s)) {
-    w.props.filter((r) => r.entity_id === p[0] && r.proposal_id === p[1] && r.status === 'proposed').forEach((r) => Object.assign(r, { decided_at: null, decided_by: null }));
-    return [];
-  }
+  /* the writes on an open round answer the rows they took (R3-02 waiting mark and release; RAIL-269 a decision claims first and whoever takes none is refused) */
+  const open = () => w.props.filter((r) => r.entity_id === p[0] && r.proposal_id === p[1] && r.status === 'proposed' && !(/AND decided_at IS NULL$/.test(s) && r.decided_at));
+  const write = (to) => clone(open().map((r) => Object.assign(r, to)));
+  if (/^UPDATE chit_proposal SET decided_at = now\(\), decided_by = \$3 WHERE entity_id = \$1 AND proposal_id = \$2 AND status = 'proposed'/.test(s)) return write({ decided_at: new Date().toISOString(), decided_by: p[2] });
+  if (/^UPDATE chit_proposal SET decided_at = now\(\) WHERE entity_id = \$1 AND proposal_id = \$2 AND status = 'proposed'/.test(s)) return clone(open());
+  if (/^UPDATE chit_proposal SET decided_at = NULL, decided_by = NULL WHERE entity_id = \$1 AND proposal_id = \$2 AND status = 'proposed'/.test(s)) return write({ decided_at: null, decided_by: null });
+  if (/^UPDATE chit_proposal SET status = 'rejected'/.test(s)) return write({ status: 'rejected', decided_by: p[2] });
   if (/^UPDATE chit_proposal SET status = 'accepted'/.test(s)) {
     w.props.filter((r) => r.entity_id === p[0] && r.chit_id === p[1] && r.proposal_id === p[2] && r.status === 'proposed').forEach((r) => Object.assign(r, { status: 'accepted', decided_by: p[3] }));
     return [];
@@ -375,10 +372,10 @@ const call = (method, url, id, body) =>
     assert.strictEqual(w.header[BUY].business_json.invoice, undefined, 'nothing is agreed yet');
     assert.strictEqual(w.header[BUY].summary_json.money.provisional, true);
     assert.strictEqual(w.amend.length, 0);
-    const list = await as(w, () => proposals.list(BUY, CH));
+    const list = await as(w, () => proposals.list(BUY, CH, { raw: true }));
     assert.strictEqual(list.proposals[0].awaiting_me, true);
     assert.strictEqual(list.proposals[0].label, 'Quotation');
-    const mine = await as(w, () => proposals.list(SELL, CH));
+    const mine = await as(w, () => proposals.list(SELL, CH, { raw: true }));
     assert.strictEqual(mine.proposals[0].awaiting_me, false);
   });
   await t('the buyer COUNTERS (round 3): a request in text and numbers, never priced, the tax engine untouched; the seller prices round 4; the buyer accepts: both copies switch, byte for byte', async () => {
@@ -412,7 +409,7 @@ const call = (method, url, id, body) =>
       assert.deepStrictEqual(chain, [[0, 90, 12], [1, 22, 5]], 'both copies hold the accepted lines');
       assert.strictEqual(rowsOf(w, entity).find((r) => r.proposal_id === round4.proposal_id).status, 'accepted');
     }
-    const list = await as(w, () => proposals.list(BUY, CH));
+    const list = await as(w, () => proposals.list(BUY, CH, { raw: true }));
     assert.strictEqual(list.proposals.find((r) => r.round === 4).label, 'Pro-forma agreed');
     assert.ok(w.log.filter((x) => x.entity === BUY).some((x) => x.action === 'proposal_accepted'), 'every round is in the timeline');
   });
@@ -426,7 +423,7 @@ const call = (method, url, id, body) =>
     assert.deepStrictEqual(w.header[BUY], header);
     assert.strictEqual(w.amend.length, 0);
     assert.ok(w.log.some((x) => x.action === 'proposal_rejected' && x.entity === SELL));
-    const list = await as(w, () => proposals.list(SELL, CH));
+    const list = await as(w, () => proposals.list(SELL, CH, { raw: true }));
     assert.strictEqual(list.proposals[0].label, 'Change rejected');
   });
   await t('a round that has been replaced, answered or whose lines moved is refused in words — a stale accept never goes through', async () => {
@@ -541,7 +538,7 @@ const call = (method, url, id, body) =>
   await t('the chit carries both countries; every round before acceptance is a quotation priced under the seller’s rules, with the buyer’s duty and taxes not included; the accepted round is the pro-forma', async () => {
     const { A, B } = twoInstallations();
     const round2 = await as(B, () => proposals.propose(SELL, CH, price([{ line_id: L1, price: 95 }]), SELLER));
-    const list = await as(B, () => proposals.list(SELL, CH));
+    const list = await as(B, () => proposals.list(SELL, CH, { raw: true }));
     assert.deepStrictEqual(
       { document: list.proposals[0].jurisdiction.document, seller_country: list.proposals[0].jurisdiction.seller_country, buyer_country: list.proposals[0].jurisdiction.buyer_country, duty: list.proposals[0].jurisdiction.buyer_duty_and_taxes, currency: list.proposals[0].jurisdiction.seller_currency },
       { document: 'quotation', seller_country: 'AU', buyer_country: 'IN', duty: 'not_included', currency: 'AUD' }
@@ -682,7 +679,7 @@ const call = (method, url, id, body) =>
       assert.strictEqual(rowsOf(w, entity).find((r) => r.round === 3).status, 'accepted');
     }
     assert.strictEqual(JSON.stringify(A.header[BUY].business_json.agreed.terms), JSON.stringify(B.header[SELL].business_json.agreed.terms));
-    const list = await as(A, () => proposals.list(BUY, CH));
+    const list = await as(A, () => proposals.list(BUY, CH, { raw: true }));
     assert.strictEqual(list.proposals.find((r) => r.round === 3).label, 'Terms agreed');
     assert.strictEqual(list.proposals.find((r) => r.round === 3).money, null);
   });
@@ -1046,8 +1043,8 @@ const call = (method, url, id, body) =>
     const w = withLocalCc();
     const r2 = await as(w, () => proposals.propose(SELL, CH, price([{ line_id: L1, price: 95 }]), SELLER));
     assert.strictEqual(rowsOf(w, CCL).length, 1, 'the CC holds a row of the round');
-    assert.strictEqual((await as(w, () => proposals.list(CCL, CH))).proposals[0].awaiting_me, false, 'the screen does not offer it to the CC');
-    assert.strictEqual((await as(w, () => proposals.list(BUY, CH))).proposals[0].awaiting_me, true, 'the buyer is offered it');
+    assert.strictEqual((await as(w, () => proposals.list(CCL, CH, { raw: true }))).proposals[0].awaiting_me, false, 'the screen does not offer it to the CC');
+    assert.strictEqual((await as(w, () => proposals.list(BUY, CH, { raw: true }))).proposals[0].awaiting_me, true, 'the buyer is offered it');
     const cc = { id: CCL, name: CC_NAME };
     for (const decision of ['accept', 'reject']) await assert.rejects(as(w, () => proposals.decide(CCL, CH, r2.proposal_id, decision, cc)), NOT_YOURS, decision);
     await assert.rejects(as(w, () => proposals.propose(CCL, CH, { lines: [{ line_id: L1, requested_price: '1' }] }, cc)), NOT_YOURS, 'counter');
@@ -1138,10 +1135,10 @@ const call = (method, url, id, body) =>
     const q = await as(B2, () => proposals.propose(SELL, CH, price([{ line_id: L1, price: 95 }]), SELLER));
     await shipHead(B2, A2);
     await as(A2, () => proposals.decide(BUY, CH, q.proposal_id, 'accept', BUYER));
-    assert.strictEqual((await as(A2, () => proposals.list(BUY, CH))).proposals[0].awaiting_me, false, 'waiting: not offered');
+    assert.strictEqual((await as(A2, () => proposals.list(BUY, CH, { raw: true }))).proposals[0].awaiting_me, false, 'waiting: not offered');
     rowsOf(B2, SELL)[0].status = 'superseded';
     assert.ok(refusedAs(await shipHead(A2, B2)));
-    assert.strictEqual((await as(A2, () => proposals.list(BUY, CH))).proposals[0].awaiting_me, true, 'released: offered again');
+    assert.strictEqual((await as(A2, () => proposals.list(BUY, CH, { raw: true }))).proposals[0].awaiting_me, true, 'released: offered again');
   });
   await t('R3-02 (awaiting): while an acceptance waits it cannot be rejected, countered or replaced here; accept again sends it again; after the wait it can be taken back', async () => {
     const { A, B } = twoInstallations();
@@ -1159,7 +1156,7 @@ const call = (method, url, id, body) =>
     const back = await as(A, () => proposals.decide(BUY, CH, r2.proposal_id, 'reject', BUYER));
     assert.strictEqual(back.status, 'withdrawn');
     assert.ok(/took your acceptance back/.test(back.words));
-    assert.strictEqual((await as(A, () => proposals.list(BUY, CH))).proposals[0].awaiting_me, true, 'the round is open again');
+    assert.strictEqual((await as(A, () => proposals.list(BUY, CH, { raw: true }))).proposals[0].awaiting_me, true, 'the round is open again');
     assert.strictEqual(A.header[BUY].business_json.invoice, undefined, 'nothing was applied');
   });
   await t('R3-02: a reject that crosses a newer round is refused back too; a repeat of an outcome already held is still acknowledged', async () => {

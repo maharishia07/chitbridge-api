@@ -21,7 +21,7 @@ const query = async (sql) => {
   const s = sql.replace(/\s+/g, ' ');
   if (/INSERT INTO chit_line_amendment/.test(s)) written.push(1);
   const rows = /FROM chit_proposal/.test(s) ? [round] : /FROM chit_header/.test(s) ? [head()] : /FROM chit_detail/.test(s) ? [{ line_items: [{ line_id: LINE, particulars: 'Rice', quantity: 8, unit: 'kg', price: 100 }] }] : [];
-  return { rows, rowCount: rows.length };
+  return { rows, rowCount: /^UPDATE chit_proposal SET/.test(s) ? 1 : rows.length }; /* the claim on an open round takes its row */
 };
 const tx = { query };
 const db = require.resolve('../db');
