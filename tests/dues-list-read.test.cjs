@@ -29,6 +29,7 @@ ok('a supplier alone has no late figures', by.s.late_band === undefined);
 const tiles = R.tilesOf(rows, 'INR');
 ok('tiles: not due 100.00 (one customer with nothing late) · up to 30 two customers 250.00 · 31 to 60 none · over 60 one, 700.00',
   tiles.not_due.minor === 10000 && tiles.not_due.count === 1 && tiles.d0_30.count === 2 && tiles.d0_30.minor === 25000 && tiles.d31_60.count === 0 && tiles.d31_60.minor === 0 && tiles.over60.count === 1 && tiles.over60.minor === 70000, JSON.stringify(tiles));
+ok('late in all: three customers, 950.00', tiles.late.count === 3 && tiles.late.minor === 95000, JSON.stringify(tiles.late));
 ok('a pressed tile shows its own customers only', R.ofBand(rows, 'over60').map((row) => row.party_id).join() === 'b' && R.ofBand(rows, undefined).length === 5);
 
 const step = (days_late, promise, last_day) => R.nextStep({ days_late, promise, last_day }, ASOF);
