@@ -26,14 +26,16 @@ async function open(req) {
   return !!(found.rows[0] && found.rows[0].is_test === true);
 }
 
-async function troubleDoor(req, res, next) {
+/** the lock, before any check of the input: a locked door answers one thing, whatever is sent */
+async function lock(req, res, next) {
   try {
-    if (!(await open(req))) return notThere(req, res);
-    return res.json({ ok: true });
+    return (await open(req)) ? next() : notThere(req, res);
   } catch (failure) {
     return next(failure);
   }
 }
+
+const troubleDoor = (req, res) => res.json({ ok: true });
 
 /** the live entries (not reversed, not reversals) that came from a bank line, with the three places the line's ref is kept */
 const FROM_BANK = `SELECT je.source_ref, bp.client_ref AS pay_ref, ch.business_json ->> 'bank_line' AS chit_ref
@@ -57,7 +59,6 @@ function countRefs(rows, refs) {
 
 async function troubleCount(req, res, next) {
   try {
-    if (!(await open(req))) return notThere(req, res);
     const entity = auth.entityOf(req);
     const found = await withEntity(entity, (db) => db.query(FROM_BANK, [entity]));
     return res.json(countRefs(found.rows, req.body && req.body.refs));
@@ -67,11 +68,9 @@ async function troubleCount(req, res, next) {
 }
 
 // @does Nothing in -> only on a test server, for a shop marked for tests -> ok true, else 404.
-router.get('/trouble', auth, ...contract.checked('GET /trouble'), troubleDoor);
+router.get('/trouble', auth, lock, ...contract.checked('GET /trouble'), troubleDoor);
 // @does A list of bank line refs in -> the same lock -> how many of them are in the books and how many twice.
-router.post('/trouble/count', auth, ...contract.checked('POST /trouble/count'), troubleCount);
+router.post('/trouble/count', auth, lock, ...contract.checked('POST /trouble/count'), troubleCount);
 
-router.troubleDoor = troubleDoor;
-router.countRefs = countRefs;
 router.openapi = { paths: contract.pathsOf(), schemas: {} };
 module.exports = router;

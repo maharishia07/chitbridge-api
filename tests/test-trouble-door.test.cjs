@@ -1,43 +1,95 @@
+#!/usr/bin/env node
+// @type: contract
 /**
- * test-trouble-door.test.cjs — GET /api/test/trouble answers 200 only on a test server for a test shop; with the live posture it is 404 even for a shop marked is_test.
- * Run: node tests/test-trouble-door.test.cjs
+ * test-trouble-door.test.cjs — the two routes of the trouble maker's server lock (routes/test-trouble.js): they answer only on a test server for a shop marked for tests;
+ * with the live posture they are 404 even for such a shop. Over the stand-in world of tests/lib/problem-world.cjs; no database, no network.
+ * CALLED BY scripts/guards.cjs · CI.
+ * CARD      28-platform-and-operations/api-standard
+ *
+ *   node tests/test-trouble-door.test.cjs            check
+ *   node tests/test-trouble-door.test.cjs --write    check, then record these routes' rows of docs/contracts/api-error-tests.json and api-hardening-evidence-areas.json
  */
 'use strict';
-const assert = require('assert');
 const path = require('path');
-const Module = require('module');
+const fs = require('fs');
+const { harness, answering, firstOf, sameValue } = require('./lib/problem-world.cjs');
+const ALLOW = require('./lib/allowlist-world.cjs');
 
-const root = path.join(__dirname, '..');
-let posture = true, shopIsTest = true, reads = 0;
-const stand = (file, exports) => {
-  const full = require.resolve(path.join(root, file));
-  require.cache[full] = Object.assign(new Module(full), { exports, loaded: true, filename: full });
-};
-const auth = (req, res, next) => next();
-auth.entityOf = () => 'shop-1';
-stand('middleware/auth', auth);
-stand('db', { query: async () => { reads++; return { rows: [{ is_test: shopIsTest }] }; } });
-stand('lib/fault-switch', { postureIsTest: () => posture });
-const router = require(path.join(root, 'routes', 'test-trouble'));
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
+process.env.NODE_ENV = 'test';
+process.env.DATABASE_URL = '';
+const HERE = path.join(__dirname, '..');
+const MOUNT = '/api/test';
+const DOOR = 'GET ' + MOUNT + '/trouble';
+const COUNT = 'POST ' + MOUNT + '/trouble/count';
+const EVIDENCE_FILE = path.join(HERE, 'docs', 'contracts', 'api-hardening-evidence-areas.json');
+const TESTED_FILE = path.join(HERE, 'docs', 'contracts', 'api-error-tests.json');
 
-const ask = async () => {
-  const res = { code: 200, body: null, locals: {}, status(n) { this.code = n; return this; }, set() {}, getHeader() {}, json(b) { this.body = b; return this; } };
-  await router.troubleDoor({ headers: {}, originalUrl: '/api/test/trouble' }, res, (e) => { throw e; });
-  return res;
-};
+const lab = harness({
+  here: HERE,
+  mounts: [MOUNT],
+  routeFiles: { [MOUNT]: 'routes/test-trouble.js' },
+  legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
+  inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out'
+});
+const { check } = lab;
+
+const TEST_SHOP = answering(/is_test/, [{ is_test: true }]);
+const REAL_SHOP = answering(/is_test/, [{ is_test: false }]);
+const ENTRIES = answering(/FROM journal_entry/, [
+  { source_ref: 'manual:bank:abc:1' }, { source_ref: 'pay:9', pay_ref: 'bank:abc:2' }, { source_ref: 'manual:bank:abc:1' },
+  { source_ref: 'chit:5', chit_ref: 'bank:abc:3' }, { source_ref: 'manual:bank:abc:9' }
+]);
+const ASKED = { refs: ['bank:abc:1', 'bank:abc:2', 'bank:abc:3', 'bank:abc:4'] };
+/* every scene is `after: true`: these routes are new, nothing was frozen for them */
+const WORLDS = [
+  { id: 'signed-out', setup: { realAuth: true } },
+  { id: 'db-fails', setup: { db: 'fail' } },
+  { id: 'nothing-found', setup: {} }
+];
+const scene = (route, id, expect, setup, body) => ({ route, id, expect, setup, body, after: true });
+const EXTRAS = [
+  scene(DOOR, 'test-server-test-shop', 200, { sqlRows: TEST_SHOP }),
+  scene(DOOR, 'test-server-real-shop', 404, { sqlRows: REAL_SHOP }),
+  scene(DOOR, 'live-posture-test-shop', 404, { sqlRows: TEST_SHOP, live: true }),
+  scene(COUNT, 'counted', 200, { sqlRows: firstOf(TEST_SHOP, ENTRIES) }, ASKED),
+  scene(COUNT, 'live-posture-test-shop', 404, { sqlRows: TEST_SHOP, live: true }, ASKED),
+  scene(COUNT, 'live-posture-empty-body', 404, { sqlRows: TEST_SHOP, live: true }, {}),
+  scene(COUNT, 'no-refs', 422, { sqlRows: TEST_SHOP }, {}),
+  scene(COUNT, 'a-key-it-does-not-know', 422, { sqlRows: TEST_SHOP }, { refs: [], other: 1 })
+];
 
 (async () => {
-  let res = await ask();
-  assert.strictEqual(res.code, 200, 'a test server, a test shop');
-  assert.deepStrictEqual(res.body, { ok: true });
-  shopIsTest = false;
-  res = await ask();
-  assert.strictEqual(res.code, 404, 'a test server, a real shop');
-  shopIsTest = true; posture = false; reads = 0;
-  res = await ask();
-  assert.strictEqual(res.code, 404, 'the live posture: 404 even for a shop marked is_test');
-  assert.strictEqual(reads, 0, 'and nothing is read');
-  const rows = [{ source_ref: 'manual:bank:abc:1' }, { source_ref: 'pay:9', pay_ref: 'bank:abc:2' }, { source_ref: 'manual:bank:abc:1' }, { source_ref: 'chit:5', chit_ref: 'bank:abc:3' }, { source_ref: 'manual:bank:abc:9' }];
-  assert.deepStrictEqual(router.countRefs(rows, ['bank:abc:1', 'bank:abc:2', 'bank:abc:3', 'bank:abc:4']), { books: 3, twice: 1 }, 'three of the four asked are in, one of them twice; a line not asked is not counted');
-  console.log('  ✓ 4 cases passed');
-})().catch((e) => { console.log('  ✗ ' + e.message); process.exit(1); });
+  lab.installStubs();
+  const faults = require.resolve(path.join(HERE, 'lib', 'fault-switch'));
+  require.cache[faults] = { id: faults, filename: faults, loaded: true, exports: { postureIsTest: () => !lab.world.live } };
+  const router = require(path.join(HERE, 'routes', 'test-trouble.js'));
+  const contract = require(path.join(HERE, 'lib', 'test-trouble-contract.js')).TEST_TROUBLE;
+  const app = lab.appOf([{ mount: MOUNT, router }]);
+  const { fromError } = require(path.join(HERE, 'lib', 'problem'));
+  app.use((err, req, res, next) => fromError(req, res, err, { error: 'Server error', message: 'Something went wrong' }));
+  const server = app.listen(0);
+  const recording = {};
+  const scenarios = lab.scenariosOf(lab.routesOf(router, MOUNT), WORLDS, EXTRAS).map((one) => Object.assign({ after: true }, one));
+  const tested = await lab.checkRoutes(server.address().port, scenarios, recording, contract.allowedStatuses(), () => ({}));
+  server.close();
+
+  const counted = recording[COUNT + '|counted'];
+  check('three of the four asked are in the books, one of them twice; a line not asked is not counted', sameValue(counted.body, { books: 3, twice: 1 }), counted.body);
+  check('the live posture reads nothing from the database', recording[DOOR + '|live-posture-test-shop'].statements === 0 && recording[COUNT + '|live-posture-test-shop'].statements === 0);
+
+  const allowHeld = ALLOW.checkAllowList(recording, contract.OPERATIONS, check);
+  const coverage = lab.coverageOf(tested);
+  const onDisk = JSON.parse(fs.readFileSync(TESTED_FILE, 'utf8'));
+  if (lab.argv.includes('--write')) {
+    const merged = Object.assign(onDisk, coverage);
+    fs.writeFileSync(TESTED_FILE, JSON.stringify(Object.fromEntries(Object.keys(merged).sort().map((route) => [route, merged[route]])), null, 1) + '\n');
+    ALLOW.writeEvidence(EVIDENCE_FILE, lab.mine, allowHeld);
+  } else {
+    const mine = Object.fromEntries(Object.keys(onDisk).filter(lab.mine).sort().map((route) => [route, onDisk[route]]));
+    check('docs/contracts/api-hardening-evidence-areas.json says output_allowlist for exactly the routes whose success answers held closed here', sameValue(ALLOW.evidenceOf(EVIDENCE_FILE, lab.mine), allowHeld), allowHeld);
+    check('docs/contracts/api-error-tests.json lists exactly the statuses these scenarios cover for these routes', sameValue(mine, coverage), coverage);
+  }
+  console.log('\n  ' + lab.count.passed + ' checks, ' + lab.count.failed + ' failed');
+  process.exit(lab.count.failed ? 1 : 0);
+})();
