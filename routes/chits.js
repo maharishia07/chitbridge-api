@@ -6169,8 +6169,8 @@ router.post(
       const partyIds = await disputeParties(entity_id, chit_id, scope, askedPartyIds(selParties, scope === 'targeted' ? target_entity_id : null));
       const partyNames = {};
       if (partyIds.length) {
-        const nm = await query(`SELECT identity_id, display_name FROM identities WHERE identity_id = ANY($1::uuid[])`, [partyIds]);
-        nm.rows.forEach((item) => {
+        const named = await query(`SELECT identity_id, display_name FROM identities WHERE identity_id = ANY($1::uuid[])`, [partyIds]);
+        named.rows.forEach((item) => {
           partyNames[item.identity_id] = item.display_name;
         });
       }
