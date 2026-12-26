@@ -20,6 +20,7 @@ const Start = require('../lib/books-start');
 const Remit = require('../lib/books-remit-heads');
 const CashReturn = require('../lib/books-cashflow-return');
 const Still = require('../lib/books-still-owed');
+const Closed = require('../lib/books-closed-state');
 
 const SHOP = { country: 'AU', functional_currency: 'AUD' };
 const PACK = Books.packOf(SHOP);
@@ -99,7 +100,19 @@ const it = async (name, run) => {
     fresh({ named: { nov: { gst: 100000 } } });
     assert.strictEqual((await CashReturn.returnPeriodFigure({}, 'e1', SHOP, '2026-11-10')).payable_minor, 50000);
   });
-  await it('when the payments naming a period cannot be read, the return figure stands', async () => {
+  await it('the To do bounds the whole list before keeping the closed: Oct closed 1,000.00, Nov open 1,500.00, 1,000.00 paid naming no period = no Oct row', async () => {
+    fresh({ closed: ['oct'] });
+    const figure = CashReturn.returnPeriodFigure,
+      held = Periods.gstPayableAt;
+    CashReturn.returnPeriodFigure = async (db, entity, settings, asOf) => (asOf === TODAY ? { payable_minor: 0, start: DECEMBER } : figure(db, entity, settings, asOf));
+    Periods.gstPayableAt = async () => ({ payable_minor: 150000, why: null });
+    assert.deepStrictEqual(await Still.closedUnpaidToday({}, 'e1', SHOP, PACK, TODAY), []);
+    Periods.gstPayableAt = async () => ({ payable_minor: 250000, why: null });
+    assert.deepStrictEqual(short(await Still.closedUnpaidToday({}, 'e1', SHOP, PACK, TODAY)), [['oct', 100000]]);
+    CashReturn.returnPeriodFigure = figure;
+    Periods.gstPayableAt = held;
+  });
+  await it('when the payments naming a period cannot be read, the return figure stands, never 0', async () => {
     fresh({ named: { oct: { gst: 100000 } }, readable: false });
     assert.deepStrictEqual(short(await list()), [['oct', 100000], ['nov', 150000]]);
   });
@@ -120,6 +133,24 @@ const it = async (name, run) => {
     assert.strictEqual(await Still.gstStillToPay({}, 'e1', AE, Books.packOf(AE), month, TODAY), 50000);
     Store.entries = async () => [Object.assign({}, paid, { event_type: 'gst_payment' })];
     assert.strictEqual(await Still.gstStillToPay({}, 'e1', SHOP, PACK, month, TODAY), 0);
+  });
+  await it('the closed card of a period says the figure the To do says (two closed periods, Oct paid by name): Nov 1,500.00, Oct nil; nothing paid = Nov 1,500.00 and all periods 2,500.00', async () => {
+    Periods.gstPayableAt = async () => ({ payable_minor: books.ledger, why: null });
+    const figure = CashReturn.returnPeriodFigure;
+    CashReturn.returnPeriodFigure = async (db, entity, settings, asOf) => (asOf === TODAY ? { payable_minor: 0, start: DECEMBER } : figure(db, entity, settings, asOf));
+    const deps = { closeSpan: Periods.closeSpan, namedPayments: Periods.namedPayments, gstStillOwed: async () => null, today: () => TODAY };
+    const card = (item) => Closed.closedStateOf(deps, {}, 'e1', SHOP, {}, { state: 'set_off', period: item.period, start: item.start }, { payable_minor: books.gst[item.period] });
+    fresh({ closed: ['oct', 'nov'], named: { oct: { gst: 100000 } }, ledger: 150000 });
+    const rows = await Still.closedUnpaidToday({}, 'e1', SHOP, PACK, TODAY);
+    assert.deepStrictEqual(short(rows), [['nov', 150000]]);
+    assert.strictEqual((await card(NOV)).still_to_pay_minor, rows[0].payable_minor);
+    assert.strictEqual((await card(NOV)).still_all_periods_minor, undefined);
+    assert.strictEqual((await card(OCT)).still_to_pay_minor, 0);
+    fresh({ closed: ['oct', 'nov'], ledger: 250000 });
+    const nothing = await card(NOV);
+    assert.deepStrictEqual([nothing.still_to_pay_minor, nothing.still_all_periods_minor], [150000, 250000]);
+    assert.strictEqual(await Closed.closedStateOf(deps, {}, 'e1', SHOP, { [Closed.FIGURE_ONLY]: true }, { state: 'set_off', period: 'nov', start: NOV.start }, {}), null);
+    CashReturn.returnPeriodFigure = figure;
   });
   console.log(pass + ' passed');
 })().catch((error) => {
