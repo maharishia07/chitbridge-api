@@ -278,7 +278,7 @@ router.get('/readiness', auth, ...checked('GET /readiness'), async (req, res) =>
     const R = require('../lib/readiness');
     const out = req.query.destination
       ? await R.resolveForDestination(entity_id, String(req.query.destination), req.query.vertical, req.query.origin)
-      : await R.resolveReadiness(entity_id);
+      : await R.resolveReadiness(entity_id, { earlier: true });
     /* G8: what this login may do here — the server answers, the screen greys a refused button WITH the sentence */
     const mayHere = require('../lib/access').mayWrite(req);
     /* S34: every key either branch (the entity's own standards, or a destination) can carry is named; a key the branch does not carry is undefined, and JSON leaves it out */
