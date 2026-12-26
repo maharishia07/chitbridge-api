@@ -98,7 +98,8 @@ const BUDGET = {
   'lib/schedule.js': 1,
   /* 'lib/supply-store.js' — was KNOWN DEBT here (2 round trips per purchase line); batched 2026-09-28 (ensureMany + one
      last-cost UPDATE), so it has none left and its budget is gone. The stock postings stay per line: order-dependent. */
-  'routes/governance.js': 1,
+  /* 27 Dec 2026: the SAME loop, moved with its one INSERT (a row per exception, inside the one transaction) out of routes/governance.js, which now counts 0 */
+  'lib/governance-doors.js': 1,
   /* routes/products.js — clean since CAT-W1 (14 Oct): the import and the stock feed write through catalogue-write.patchItems, once */
   'lib/storage.js': 2,
   /**

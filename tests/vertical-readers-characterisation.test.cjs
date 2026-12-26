@@ -77,7 +77,9 @@ ok('routes/adopt.js receiverOf reads through the resolver, not entity_profile', 
 });
 ok('profile and kyb judge sectorsOrTrade, not the raw list; stocked uses tradeWordsOf (one helper, two callers)', () => {
   assert.ok(/govresolve\.sectorsOrTrade\(profile\.sectors/.test(code('lib/profile.js')));
-  assert.ok(/govresolve\.sectorsOrTrade\(declared/.test(code('lib/kyb.js')));
+  assert.ok(/require\('\.\/readiness-applies'\)\.appliesTest\(/.test(code('lib/kyb.js'))); /* kyb asks the one applicability helper ... */
+  assert.ok(/govresolve\.sectorsOrTrade\(declared/.test(code('lib/readiness-applies.js'))); /* ... and that helper is the trade reader, shared with the Compliance list */
+  assert.ok(!/FROM entity_profile|sectorsOrTrade\(profile/.test(code('lib/kyb.js') + code('lib/readiness-applies.js')));
   assert.ok(/govresolve\.tradeWordsOf\(read\.trade\)/.test(code('lib/stocked.js')));
 });
 
