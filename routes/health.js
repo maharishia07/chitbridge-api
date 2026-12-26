@@ -14,11 +14,23 @@ const router = express.Router();
 /** B6: true when a required file is missing, an adopted engine drifted from its pin, or a connector that is set up is down (not set up is a choice, not a fault) */
 const degradedOf = (caps, connectors, db) => db === 'down' || caps.missing > 0 || caps.engine_drift > 0 || connectors.down > 0;
 
+/** what a read on this page is given: 2 s, then the page answers without it (the host asks "are you alive" here) */
+const within2s = (work) => Promise.race([work, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 2000).unref())]);
+
+/** RAIL-243: whether the certificate should be renewed soon; null when the database is not well or does not answer in time */
+function renewSoon(db) {
+  if (db !== 'ok') return null;
+  return within2s(require('../lib/netrenew').ownRenewSoon()).catch((failure) => {
+    log.fellBack('health: the certificate was not read in time', failure, 'debug');
+    return null;
+  });
+}
+
 /** E07: one `SELECT 1`, given 2 s — db 'ok' under DB_SLOW_MS, 'slow' over it, 'down' when it fails or never answers → { db, db_ms }. The status stays 200 either way: this says how the database is, it does not take the API out of rotation. */
 async function probeDb() {
   try {
     const askedAt = Date.now();
-    await Promise.race([require('../db').query('SELECT 1'), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 2000).unref())]);
+    await within2s(require('../db').query('SELECT 1'));
     const db_ms = Date.now() - askedAt;
     return { db: db_ms > require('../lib/dbwatch').slowMs() ? 'slow' : 'ok', db_ms };
   } catch (failure) {
@@ -49,7 +61,7 @@ router.get('/', ...HEALTH.checked('GET /'), async (req, res, next) => {
       /* ACC-206 B: support tickets this process raised for a money mismatch since boot (lib/money-check) — cb-health reads it daily; anything above 0 is our defect to find */
       money_mismatch: require('../lib/money-check').count(), ...require('../lib/send-money').absentCounts() /* CTR-246: send_bridge_absent · send_heads_absent — bills passed from an old till build; 0 for 14 days → the check tightens */, ...require('../lib/books-reconcile').health() /* ACC-266: books_unposted · books_unposted_oldest_s · books_reconcile_age_s · swallow counters */,
       /* RAIL-243: true when this network member's certificate has a quarter of its life or less left, or none counts (renewal is failing); false otherwise; null: not a member. */
-      membership_renew_soon: await require('../lib/netrenew').ownRenewSoon(db),
+      membership_renew_soon: await renewSoon(db),
       /* S34: keys the output allow-list would drop (OUTPUT_ALLOWLIST=report, the default) or dropped (enforce) since boot — Athi switches production to enforce after 7 days at 0 */
       output_dropped: require('../lib/output-allowlist').droppedCount(),
       /* K-SEC PR A: tokens with no jti since boot — minted · customer_minted · used · refused, and whether LEGACY_TOKEN_REFUSE is on.

@@ -185,7 +185,8 @@ const active = (cert) => ({ cert, status: 'active' });
 
   /* ── renew soon, as /health says it ── */
   const member = (role, cert) => {
-    sqls.length = 0; process.env.INSTALLATION_KEY = 'au-1'; net._reset(); keys._reset();
+    sqls.length = 0; process.env.INSTALLATION_KEY = 'au-1'; net._reset(); keys._reset(); renew._reset();
+    Object.assign(process.env, { CB_MASTER_DOMAIN: 'master.example.com', CB_MASTER_INSTALLATION: 'master-1', CB_MASTER_KEY: MASTER.public_key });
     answers = (s) => {
       if (/to_jsonb\(i\) ->> 'network_role'/.test(s)) return [{ network_role: role }];
       if (/^SELECT cert FROM membership_certificate/.test(s)) return cert ? [{ cert }] : [];
@@ -195,6 +196,12 @@ const active = (cert) => ({ cert, status: 'active' });
   member('standalone', null);
   t('not a member: nothing said', (await renew.ownRenewSoon()) === null);
   member('member', certWith(25.5));
+  delete process.env.CB_MASTER_KEY;
+  t('a member with no master pinned: yes, whatever its certificate says', (await renew.ownRenewSoon()) === true);
+  member('standalone', null);
+  delete process.env.CB_MASTER_KEY;
+  t('no member and nothing pinned: nothing said', (await renew.ownRenewSoon()) === null);
+  member('member', certWith(25.5));
   t('a member with time left: no', (await renew.ownRenewSoon()) === false);
   t('a suspended or revoked certificate does not count', sqls.some((x) => /serial NOT IN \(SELECT serial FROM network_revoked\)/.test(x.s)));
   member('member', certWith(5));
@@ -203,6 +210,27 @@ const active = (cert) => ({ cert, status: 'active' });
   t('a member with none that counts: yes', (await renew.ownRenewSoon()) === true);
   member('member', certWith(-2));
   t('an ended one: yes', (await renew.ownRenewSoon()) === true);
+  member('member', certWith(5));
+  await renew.ownRenewSoon();
+  const certReads = () => sqls.filter((x) => /^SELECT cert FROM membership_certificate/.test(x.s)).length;
+  await renew.ownRenewSoon();
+  t('asked again within a minute: read once', certReads() === 1, String(certReads()));
+
+  /* ── /health never waits for it ── */
+  const health = h.app('/health', require(path.join(API, 'routes', 'health')));
+  const real = renew.ownRenewSoon;
+  member('member', certWith(5));
+  await h.run(health, { method: 'GET', url: '/health', identity: {}, ctx: {} }); /* warm: the page's first call loads its modules, slow on a small server */
+  renew.ownRenewSoon = () => new Promise(() => {});
+  member('member', certWith(5));
+  const askedAt = Date.now();
+  let res2 = await h.run(health, { method: 'GET', url: '/health', identity: {}, ctx: {} });
+  t('a read that never answers: 200 with null, inside the limit', res2.status === 200 && res2.body.membership_renew_soon === null && Date.now() - askedAt < 4000, JSON.stringify(res2.body));
+  renew.ownRenewSoon = real;
+  member('member', certWith(5));
+  res2 = await h.run(health, { method: 'GET', url: '/health', identity: {}, ctx: {} });
+  t('a read that answers is on the page', res2.body.membership_renew_soon === true, JSON.stringify(res2.body));
+
   answers = () => { throw new Error('the database went away'); };
   let thrown = null;
   await renew.warnOwn().catch((e) => { thrown = e; });

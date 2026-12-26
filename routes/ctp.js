@@ -563,15 +563,15 @@ router.post('/query', ctpLimiter, schemaValidate(QUERY_OPERATION, QUERY_REFUSAL)
 
     const key = await askerKeyFor(q, askerKey, peer);
     if (key.refusal) return refuse(key.refusal);
-    const askerPublic = key.pk;
+    const pk = key.pk;
     const opened = ctpquery.open(q, {
-      verify: (hash, sig, who) => who === askerKey && keys.verifyWith(askerPublic.public_key, hash, sig)
+      verify: (hash, sig, who) => who === askerKey && keys.verifyWith(pk.public_key, hash, sig)
     });
     if (!opened.ok) return refuse({ status: 403, code: 'CTP_QUERY_REFUSED', why: opened.why });
     const ask = opened.ask;
-    const networkRefused = await networkRefusal(q, ask, askerKey, peer, askerPublic);
+    const networkRefused = await networkRefusal(q, ask, askerKey, peer, pk);
     if (networkRefused) return refuse(networkRefused);
-    if (ctpquery.NETWORK_WANTS.includes(ask.want)) return res.json(await netmember.answer(ask, askerKey, askerPublic.public_key));
+    if (ctpquery.NETWORK_WANTS.includes(ask.want)) return res.json(await netmember.answer(ask, askerKey, pk.public_key));
     if (ask.want === 'resolve') return res.json(await answerResolve(ask));
     /* RAIL-106: a file on a chit, to a party of that chit only (lib/ctpreturn attachmentFor decides who is a party) */
     if (ask.want === 'attachment') return res.json(await returnPath.attachmentFor(askerKey, ask));
