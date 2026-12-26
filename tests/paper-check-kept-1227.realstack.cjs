@@ -38,4 +38,4 @@ const stub = (name, exports) => { const file = require.resolve(path.join(__dirna
   }
   await client.end();
   console.log(ran + ' passed');
-})().catch((e) => { console.log('FAIL ' + e.message); process.exit(1); });
+})().catch((e) => { console.log('FAIL ' + e.message); process.exitCode = 1; });

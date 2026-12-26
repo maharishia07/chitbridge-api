@@ -57,5 +57,5 @@ async function both() {
   }
   clock.reset();
   console.log((4 - failed) + ' passed, ' + failed + ' failed');
-  process.exit(failed ? 1 : 0);
-})().catch((e) => { console.error(e); process.exit(1); });
+  process.exitCode = failed ? 1 : 0;
+})().catch((e) => { console.error(e); process.exitCode = 1; });

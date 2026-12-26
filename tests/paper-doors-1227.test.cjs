@@ -84,4 +84,4 @@ async function it(name, work) { reset(); await work(); ran++; console.log('ok  '
     assert.strictEqual(rows.length, 1);
   });
   console.log(ran + ' passed');
-})().catch((e) => { console.log('FAIL ' + e.message); process.exit(1); });
+})().catch((e) => { console.log('FAIL ' + e.message); process.exitCode = 1; });

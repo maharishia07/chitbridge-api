@@ -102,5 +102,5 @@ it('L: entries with no file or no source are one count, not looked at; none, no 
     try { await run(); ran++; console.log('ok  ' + name); } catch (error) { failed++; console.log('XX  ' + name + '\n' + (error.stack || error).toString().split('\n').slice(0, 8).join('\n')); }
   }
   console.log(ran + ' passed, ' + failed + ' failed');
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
 })();
