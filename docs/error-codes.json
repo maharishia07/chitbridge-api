@@ -6575,6 +6575,7 @@
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
     "POST /api/chits/:chit_id/reprice",
     "POST /api/chits/send",
     "POST /api/combo-templates/:id/push",
@@ -7807,6 +7808,7 @@
     "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/proposals",
     "GET /api/entities/routing/preview",
     "GET /health",
     "POST /api/books/backfill",
@@ -14238,7 +14240,9 @@
    "raised_by": [
     "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
     "POST /api/chits/send"
    ]
   },
@@ -16327,7 +16331,9 @@
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/:chit_id/proposals",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
     "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",
@@ -19100,6 +19106,7 @@
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
     "POST /api/ctp/deliver"
    ]
   },
@@ -19300,7 +19307,9 @@
     "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/proposals",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
     "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",
@@ -22586,7 +22595,9 @@
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/:chit_id/proposals",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
     "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",

@@ -84,6 +84,16 @@ const ownerOf = async (answers) => {
     assert.strictEqual(practice.returnFactsOf({ setting: null }), null);
     assert.strictEqual(practice.returnFactsOf(null), null);
   });
+  await ok('ACC-657: a nil-close marker counts for the firm only while nothing was opened since', async () => {
+    const answers = { registration: 'regular', frequency: 'monthly' };
+    const july = (await ownerOf(answers))[0].period;
+    const firmLate = (rows) => practice.shape(Object.assign(firmRow(answers), { close_refs: ['nil:gstclose:BAS:' + july], month_rows: rows }), GRANT, null, today, null).bas.overdue.n;
+    const julyAs = (change) => FY27.map((row) => (Number(row.period) === 1 ? Object.assign({}, row, change) : row));
+    assert.strictEqual(firmLate(julyAs({ status: 'open', reason: null })), 5, 'opened again: late');
+    assert.strictEqual(firmLate(julyAs({ status: 'soft_locked', reason: 'Tax period closed — July' })), 4, 'as the close left it');
+    assert.strictEqual(firmLate(julyAs({ status: 'hard_locked', reason: 'Checked by hand' })), 5, 'hard locked by hand, the close words gone: reads open');
+    assert.strictEqual(firmLate(FY27.filter((row) => Number(row.period) !== 1)), 4, 'no month row for July: nothing was opened');
+  });
   await ok('NZ and AE: the firm\'s next date is the pack\'s period table with the held answer, never the answer for no period', async () => {
     const R = lib('return-overdue.js');
     for (const [country, period] of [['NZ', '2-monthly-A'], ['NZ', '6-monthly'], ['AE', 'quarterly-B']]) {
