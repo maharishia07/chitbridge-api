@@ -100,7 +100,7 @@ router.post('/:chit_id/proposals', auth, mayAct, ...checked('POST /:chit_id/prop
 function decisionDoor(decision) {
   return async function decide(req, res) {
     try {
-      const round = decision === 'accept' && (await roundOf(req));
+      const round = decision === 'accept' && (await costHidden(req)) && (await roundOf(req)); /* the round is read only for a reader the cost rule judges */
       if (round) await refusePrices(req, round.edits, round);
       res.json(await proposals.decide(auth.entityOf(req), req.params.chit_id, req.params.proposal_id, decision, whoOf(req), (req.body || {}).note));
     } catch (err) {
