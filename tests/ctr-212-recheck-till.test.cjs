@@ -36,7 +36,7 @@ function fnText(src, sig) {
   return src.slice(at, end + 2);
 }
 const LIFT = ['var QUIET_MAX = 200, QUIET = [];', 'function cbQuiet(', 'function billMoney(', 'function stateOfTaxId(', 'function billWhen(', 'function billStopMoney(', 'function noDayMoney(', 'function dayInZone(', 'function tzOpt(', 'function shopTz(', 'function shopOwnTz(', 'function shopPack(', 'function docCountry(', 'function shopDayOf(', 'function bandWordsOf(', 'function stampBands(', 'function moneyOf(', 'function noCountryMoney(', 'function moneyStop(', 'function walkInNote(',
-  'function taxIncluded(', 'function taxInputOf(', 'function rowDataOf(', 'function itemQty(', 'function custGroupsNow(', 'function lineOf(', 'function pricedUnitOf(', 'function lineCategoriesOf(', 'function pricedAt(', 'function price(', 'function priceCartLine(', 'function stampTaxRate(',
+  'function taxIncluded(', 'function taxInputOf(', 'function rowDataOf(', 'function itemQty(', 'function custGroupsNow(', 'function lineOf(', 'function pricedUnitOf(', 'function lineCategoriesOf(', 'function pricedAt(', 'function price(', 'function evaluateBill(', 'function redemptionOf(', 'function rwRedemption(', 'function priceCartLine(', 'function stampRedeemed(', 'function withoutPointsParts(', 'function stampTaxRate(',
   'var RECHECK_FIELDS', 'function recheckSetting(', 'function parkHoursOf(', 'function parkedTooLong(', 'function cartParkedAt(', 'function recheckDue(', 'async function recheckRead(',
   'function recheckGone(', 'function recheckContext(', 'function recheckRateOf(', 'function recheckBaseOf(', 'function recheckLineChange(', 'function recheckPriceMove(', 'function recheckRateMove(', 'function recheckUnitMove(', 'function recheckChanges(', 'function recheckRefresh(',
   'function recheckApply(', 'function recheckTotal(', 'function recheckTrial(', 'function recheckWords(', 'async function recheckAsk(', 'async function recheckKeep(', 'function recheckStamp(',
@@ -60,7 +60,7 @@ function counter(o) {
     CART: (world.cart || [line()]).map((c) => Object.assign({}, c)), BILL_DELIVERY: null,
     packSplitsByState: () => true, shopTax: () => ({ charges: true, kind: 'tax' }), shopCur: () => 'INR', custKnown: () => null, schemeWord: () => 'GST',
     modAdd: () => 0, netKey: (k) => k, EV: null,
-    paintCartRow: () => true, paintCart() {}, paintTotals() {}, paintQuick() {}, paintHits() {}, paintDayPill() {}, draftSave() {},
+    paintCartRow: () => true, paintCart() {}, paintTotals() {}, paintQuick() {}, paintHits() {}, paintDayPill() {}, draftSave() {}, RW: {}, rwLook() {},
     toastLine(t) { world.note = t; }, lineUp: () => world.line,
     sure: async (message, okWord, title, cancelWord) => { world.asked.push({ message, okWord, title, cancelWord }); return world.sure.length ? world.sure.shift() : true; },
     ownerPinAsk: async () => { world.pinAsked = (world.pinAsked || 0) + 1; return world.pin ? { by: { id: 'owner-1', name: 'Athi' } } : null; },

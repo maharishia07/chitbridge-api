@@ -9,10 +9,9 @@
  * and observe a refusal — the refusal happens in a type, before anything reaches a screen. This is exactly the
  * class the board marks `n/a` for manual, and it is why the only honest cover is a guard.
  *
- * ⭐⭐ THE RULE IT PROTECTS, IN ATHI'S OWN WORDS: *"encashing is a TENDER, not a discount"* (2026-09-09). A
- * discount would restate the taxable value of a bill and take the tax off twice. A tender is HOW you pay. So a
- * point must never enter an arithmetic that produces a total — and the guarding is done by SHAPE, not by a
- * symbol, because a symbol is a string and strings concatenate.
+ * ⭐⭐ THE RULE IT PROTECTS: a point is not money. Since 24 Dec 2026 redeeming points is a DISCOUNT on the sale (the money it takes off is worked out
+ * by lib/rewards.js and the offers engine, never here), and a POINTS value must still never enter an arithmetic that produces a total. The guarding
+ * is done by SHAPE, not by a symbol, because a symbol is a string and strings concatenate.
  *
  *     money   { amount: 3290, currency: 'INR' }
  *     points  { points: 500,  programme: 'Shop points' }

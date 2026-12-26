@@ -9652,7 +9652,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT h.chit_id, h.business_json->'till'->>'id' AS till_id, h.business_json->>'billed_at' AS billed_at, h.summary_json, d.line_items FROM chit_header h LEFT JOIN chit_detail d ON d.chit_id = h.chit_id AND d.entity_id = h.entity_id WHERE h.entity_id = $1 AND h.sender_entity_id = $1 AND h.business_json->>'client_ref' = $2 ORDER BY h.created_at LIMIT 1",
+    "sql": "SELECT h.chit_id, h.business_json->'till'->>'id' AS till_id, h.business_json->>'billed_at' AS billed_at, h.summary_json, h.business_json->'redemption' AS redemption, d.line_items FROM chit_header h LEFT JOIN chit_detail d ON d.chit_id = h.chit_id AND d.entity_id = h.entity_id WHERE h.entity_id = $1 AND h.sender_entity_id = $1 AND h.business_json->>'client_ref' = $2 ORDER BY h.created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/0041"
@@ -18840,7 +18840,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT h.chit_id, h.business_json->'till'->>'id' AS till_id, h.business_json->>'billed_at' AS billed_at, h.summary_json, d.line_items FROM chit_header h LEFT JOIN chit_detail d ON d.chit_id = h.chit_id AND d.entity_id = h.entity_id WHERE h.entity_id = $1 AND h.sender_entity_id = $1 AND h.business_json->>'client_ref' = $2 ORDER BY h.created_at LIMIT 1",
+    "sql": "SELECT h.chit_id, h.business_json->'till'->>'id' AS till_id, h.business_json->>'billed_at' AS billed_at, h.summary_json, h.business_json->'redemption' AS redemption, d.line_items FROM chit_header h LEFT JOIN chit_detail d ON d.chit_id = h.chit_id AND d.entity_id = h.entity_id WHERE h.entity_id = $1 AND h.sender_entity_id = $1 AND h.business_json->>'client_ref' = $2 ORDER BY h.created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/0050"

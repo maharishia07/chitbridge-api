@@ -50,7 +50,8 @@ const S = { enabled: true, walkin_grain: 'day', country: 'IN', functional_curren
     const far = K.classify(bill({ payment: { parts: [{ how: 'Cash', amount: 150 }] } }));
     eq('payments that differ from the invoice by more than a rupee are queued, not forced', far.kind, 'queue');
     const pts = K.classify(bill({ payment: { parts: [{ how: 'Points', amount: 118 }] } }));
-    eq('a tender with no ledger (Points) is queued and named', [pts.kind, /Points/.test(pts.why)], ['queue', true]);
+    /* points-1224: points are a discount now, never a payment; a bill saved the old way waits with its own code (the points-discount books test) */
+    eq('an OLD bill paid by a Points tender is queued with the code POINTS_TENDER_OLD, never a ledger', [pts.kind, pts.code, /with points/.test(pts.why)], ['queue', 'POINTS_TENDER_OLD', true]);
   } else console.log('   SKIP the granularity checks: ' + X.src.why);
 
   const cess = K.classify({ chit: { chit_id: 'c2', created_at: '2026-09-29T05:00:00Z', purpose: 'order', business_json: { bill_no: 'x', till: { id: 'C1' }, payment: { parts: [{ how: 'Cash', amount: 130 }] } } },
