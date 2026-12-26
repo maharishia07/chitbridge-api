@@ -5190,6 +5190,7 @@
            "what": {},
            "form": {},
            "label": {},
+           "period": {},
            "days_left": {}
           },
           "additionalProperties": false
