@@ -36,7 +36,7 @@ async function check(name, run) {
 }
 const CLOSED = { status: 'cancelled', by: 'other', at: '2026-12-01T10:00:00Z' };
 const bill = (more) => Object.assign({ purpose: 'invoice', sender_id: 'me', business_json: { order: { from: ORDER }, bill_no: 'C1/1' }, line_items: [{ quantity: 9 }] }, more);
-const counterBill = (billedAt) => bill({ business_json: { order: { from: ORDER }, bill_no: 'C1/1', till: { id: 'C1' }, billed_at: billedAt } });
+const counterBill = (billedAt) => bill({ fromCounter: true, business_json: { order: { from: ORDER }, bill_no: 'C1/1', till: { id: 'C1' }, billed_at: billedAt } });
 const options = { counterNow: '2026-12-02T00:00:00Z', arrival: Date.parse('2026-12-02T00:00:00Z') };
 const refused409 = (e) => e.status === 409 && e.code === gate.CODE;
 
@@ -78,9 +78,12 @@ const refused409 = (e) => e.status === 409 && e.code === gate.CODE;
   });
   await check('fail closed: a read that fails stops an app bill; a counter bill goes on as before', async () => {
     state.fail = true;
-    const send = (chit) => gate.sendStep(chit, { get: () => options.counterNow });
+    const send = (chit, till) => gate.sendStep(chit, { get: () => options.counterNow, till });
     await assert.rejects(send(bill()), /read failed/);
-    await send(counterBill('2026-12-01T12:00:00Z'));
+    await assert.rejects(send(counterBill('2026-12-01T12:00:00Z'), { kind: 'person', counter: null, key: null }), /read failed/); /* a till written in the body is no counter */
+    await send(counterBill('2026-12-01T12:00:00Z'), { counter: 'C1' });
+    await send(counterBill('2026-12-01T12:00:00Z'), { key: { scopes: ['till'] } });
+    await assert.rejects(send(counterBill('2026-12-01T12:00:00Z'), { key: { scopes: ['till', 'connector'] } }), /read failed/);
   });
   console.log('\norder-bill-gate: ' + passed + ' pass · ' + failed + ' fail');
   process.exitCode = failed ? 1 : 0;

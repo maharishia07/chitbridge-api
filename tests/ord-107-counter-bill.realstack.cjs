@@ -17,7 +17,7 @@ const RUN = 'o3b' + (Date.now() % 1e9).toString(36).padStart(6, '0');
 const RICE = { name: 'Rice ' + RUN, unit: 'kg', price: 100 };
 const HOUR = 3600 * 1000, DAY = 24 * HOUR;
 
-let pg, buyer, seller, serial = 0;
+let pg, buyer, seller, counterKey, serial = 0;
 
 const idOf = (r) => r.b.chit_id || (r.b.chit && r.b.chit.chit_id);
 const ago = (ms) => new Date(Date.now() - ms).toISOString();
@@ -48,11 +48,14 @@ async function deliver(chit, qty) {
 function counterBill(chit, qty, madeAt, now, no) {
   const number = no || 'C1/' + RUN + (serial += 1);
   const body = invoice(number, [[RICE, qty]], { to: { bridge: buyer.bridge, name: buyer.name }, against: chit, billedAt: madeAt });
+  body.purpose = 'order'; /* a counter's bill is an order it numbered (lib/chits-till-send), to a listed customer it names */
   body.business_json.till = { id: 'C1', name: 'Counter 1', host: 'browser' };
+  body.business_json.customer = { entity_id: buyer.entity, name: buyer.name };
   return { number, body };
 }
-async function send(bill, now) {
-  const reply = await raw('/api/chits/send', seller.token, { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, now && { 'x-counter-now': now }), body: JSON.stringify(bill.body) });
+/** bills go with the counter's own key; `token` is another sender's */
+async function send(bill, now, token = counterKey) {
+  const reply = await raw('/api/chits/send', token, { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, now && { 'x-counter-now': now }), body: JSON.stringify(bill.body) });
   return { status: reply.status, b: await reply.json().catch(() => ({})) };
 }
 const buyerHolds = async (number) => (await pg.query("SELECT count(*)::int AS n FROM chit_header WHERE entity_id = $1 AND business_json ->> 'bill_no' = $2", [buyer.entity, number])).rows[0].n === 1;
@@ -72,6 +75,8 @@ async function outcome(chit, qty, madeAt, now, no) {
   await pg.connect();
   buyer = await freshShop(RUN + 'b', 'Counter buyer', { tax: { registered: false } });
   seller = await freshShop(RUN + 's', 'Counter seller', { tax: { registered: false } });
+  ok(await j('/api/relationships/customers', { method: 'POST', token: seller.token, body: { handle: buyer.bridge } }), 'the buyer is a listed customer');
+  counterKey = ok(await j('/api/keys', { method: 'POST', token: seller.token, body: { name: 'Counter ' + RUN, scopes: ['till'], days: 1 } }), 'counter key').b.key;
 
   await kase('C1', 'made before the cancel, 8 of 8 with nothing delivered: the buyer gets the copy', async () => {
     const chit = await ordered();
@@ -141,7 +146,7 @@ async function outcome(chit, qty, madeAt, now, no) {
     const note = async (chit, no, madeAt) => {
       const body = { recipients: [{ self: true, name: 'self' }], purpose: 'delivery_note', subject: 'Despatched ' + no, manual_subject: 'Despatched ' + no, client_ref: no,
         business_json: { doc: 'despatch', doc_no: no, doc_at: madeAt, till: { id: 'C1' }, against: { chit_id: chit } }, line_items: [{ particulars: RICE.name, quantity: 4, unit: 'kg' }] };
-      ok(await send({ body }, ago(0)), 'the note ' + no);
+      ok(await send({ body }, ago(0), seller.token), 'the note ' + no);
     };
     const rows = async (chit, no) => {
       const line = (await pg.query('SELECT line_id::text AS id FROM chit_line WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [chit, seller.entity])).rows[0];
@@ -162,9 +167,11 @@ async function outcome(chit, qty, madeAt, now, no) {
   /** an app bill: no counter on it, sent through the same door */
   const appBill = (chit, qty, more) => {
     const bill = counterBill(chit, qty, ago(0));
+    bill.body.purpose = 'invoice';
     delete bill.body.business_json.till;
+    delete bill.body.business_json.customer;
     if (more) more(bill.body);
-    return send(bill, null);
+    return send(bill, null, seller.token);
   };
   const billsNaming = async (chit) => (await pg.query("SELECT count(*)::int AS n FROM chit_header WHERE entity_id = $1 AND sender_entity_id = $1 AND business_json -> 'order' ->> 'from' = $2", [seller.entity, chit])).rows[0].n;
   const closedWith4 = async () => {
@@ -191,16 +198,26 @@ async function outcome(chit, qty, madeAt, now, no) {
     const again = await appBill(chit, 4, unnumbered);
     expect(again.status === 409 && again.b.code === 'ORDER_WITHDRAWN', said(again));
   });
-  await kase('C13', 'the mark is read on THIS order’s bill: an older order’s marked bill with the same number drops nothing', async () => {
+  await kase('C13', 'the mark is read on THIS order’s bill: an older order’s marked counter bill with the same number as my app bill drops nothing', async () => {
     const older = await ordered();
     await cancelledAnHourAgo(older);
     const marked = await outcome(older, 8, ago(0), ago(0));
-    const chit = await ordered();
+    const chit = await ordered(), no = 'INV/' + RUN + '-7';
+    const sent = await send({ body: invoice(no, [[RICE, 8]], { to: { bridge: buyer.bridge, name: buyer.name }, against: chit }) }, null, seller.token);
+    expect(sent.status === 200, 'the app bill: ' + said(sent));
     await cancelledAnHourAgo(chit);
-    const mine = await outcome(chit, 8, ago(2 * HOUR), ago(0));
-    await pg.query("UPDATE chit_header SET business_json = jsonb_set(business_json, '{bill_no}', to_jsonb($3::text)) WHERE entity_id = $1 AND chit_id = $2", [seller.entity, marked.chit_id, mine.bill.number]); /* the test database: two years' numbers meeting */
-    const r = await j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { billed: mine.bill.number } });
+    /* b907 keeps a counter number single among counter bills; an app bill has no counter, so the two may share one (another year's, or typed by hand) */
+    await pg.query("UPDATE chit_header SET business_json = jsonb_set(business_json, '{bill_no}', to_jsonb($3::text)) WHERE entity_id = $1 AND chit_id = $2", [seller.entity, marked.chit_id, no]);
+    const r = await j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { billed: no } });
     expect(r.status === 200 && r.b.delivered.length === 1 && Number(r.b.delivered[0].quantity) === 8, said(r));
+  });
+  await kase('C15', 'an app caller who writes a till into the body is no counter: refused', async () => {
+    const chit = await closedWith4();
+    const bill = counterBill(chit, 8, ago(2 * HOUR));
+    bill.body.purpose = 'invoice';
+    delete bill.body.business_json.customer;
+    const r = await send(bill, ago(0), seller.token);
+    expect(r.status === 409 && r.b.code === 'ORDER_WITHDRAWN' && (await billsNaming(chit)) === 0, said(r));
   });
   await kase('C14', 'a note is this order’s note: an older order’s note with the same number does not answer for it', async () => {
     const older = await ordered(), chit = await ordered(), no = 'DN/' + RUN + '-9';
