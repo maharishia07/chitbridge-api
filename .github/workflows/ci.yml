@@ -246,6 +246,8 @@ jobs:
           node tools/api-register.cjs
           # API-1 (1 Dec): raised_by in docs/error-codes.json is derived from api-register.json, so it is written AFTER the register (a feature PR carries only its own code rows)
           node tools/error-codes.cjs --write
+          # QA-251 (26 Dec): derived from the register too; without it develop's committed list stood at an old limit and every batch/* run went red on it
+          node tools/paged-reads-routes.cjs
           node tools/api-ratchet.cjs --write || echo "ratchet --write refused (it never raises a count); left as committed"
           node tools/hand-file-fix.cjs --fix signoffs readability || echo "hand-file-fix refused (a duplicate key with two different lines needs a person)"
       - name: Commit them when they changed (a push race is retried; a refusal only warns)

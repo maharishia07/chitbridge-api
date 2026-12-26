@@ -111,7 +111,7 @@
    "path": "/api/books/cashflow",
    "mode": "none",
    "default": 7,
-   "max": 30,
+   "max": 90,
    "unasked": "bounded"
   },
   {
