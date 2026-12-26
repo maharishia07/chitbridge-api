@@ -38,7 +38,13 @@ const db = { query: async (text) => { texts[text.slice(0, 60)] = text; return { 
   ok('entryLines (whole window): no date test on the joined entry (it would restart the plan at the entry date index)', !/AND h\.posting_date >= \$2::date/.test(whole.slice(whole.indexOf('FROM ln l'))));
   Object.keys(texts).forEach((k) => delete texts[k]);
   await S.entryLines(db, E, '2026-10-01', '2026-12-31', null, null, { limit: 10 });
-  ok('entryLines (a page): unchanged, the lines first', !/WITH win AS/.test(Object.values(texts)[0] || ''));
+  const shapeOf = () => { const text = Object.values(texts)[0] || ''; return { text, body: text.slice(text.indexOf('FROM ln l')) }; };
+  ok('entryLines (a page): a window too, its ids first and their lines by one array read (ACC-645)', /l\.entry_id = ANY\(ARRAY\(SELECT entry_id FROM win\)\)/.test(shapeOf().text) && /ln l JOIN journal_entry h/.test(shapeOf().text) && !/AND h\.posting_date >= \$2::date/.test(shapeOf().body));
+  for (const [name, account, party] of [['one account, no page', E, null], ['one party, no page (the statement)', null, E]]) {
+    Object.keys(texts).forEach((k) => delete texts[k]);
+    await S.entryLines(db, E, '2026-10-01', '2026-12-31', account, party);
+    ok('entryLines (' + name + '): a window too, the account filter read once inside it', /h\.entry_id = ANY\(ARRAY\(SELECT q\.entry_id FROM journal_line q/.test(shapeOf().text) && /l\.entry_id = ANY\(ARRAY\(SELECT entry_id FROM win\)\)/.test(shapeOf().text));
+  }
   /* SPEED (laneSpeedBooks, 5 Dec): a payment posted from a bank line is matched through ONE small set read once (bank_pay); the table joined with 'pay:' || payment_id on its other side was scanned whole once per line (sit-grund, 6,710 lines: 1.4 of 2.3 s) */
   ok('entryLines (whole window): the bank payments are read once as bank_pay and the lines match them by hash', /WITH bank_pay AS MATERIALIZED \(SELECT payment_id, client_ref FROM books_payment WHERE entity_id = \$1 AND client_ref LIKE 'bank:%'\)/.test(whole) && /LEFT JOIN bank_pay pay ON h\.source_ref LIKE 'pay:%'/.test(whole));
   ok('entryLines (whole window): books_payment is never joined to each line', !/LEFT JOIN books_payment pay/.test(whole));

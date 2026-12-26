@@ -133,7 +133,33 @@ const said = (rows) => rows.map((row) => [row.entry_id, row.entry_no, row.line_n
           console.log('MEASURE ' + size + ' · ' + name + ': ' + line);
         };
         for (const [name, account, party, page] of asks) await timed(name, async (handle) => (await Store.entryPage(handle, big.entity, FROM, TO, account, party, page)).rows.length);
-        await timed('the sums of the range (ledgerLinesSql, not changed)', async (handle) => { await Store.pageSums(handle, big.entity, FROM, TO, cash, null, null, false); });
+        await timed('the sums of the range (pageSums, not changed)', async (handle) => { await Store.pageSums(handle, big.entity, FROM, TO, cash, null, null, false); });
+        await timed('the month bands (monthSums, not changed)', async (handle) => (await require('../lib/books-store-sql').monthSums(handle, big.entity, FROM, TO, cash, null, false)).length);
+        await timed('unpaged, the whole account (no ?limit)', async (handle) => (await Store.entryLines(handle, big.entity, FROM, TO, cash, null)).length);
+        await timed('unpaged, one party (the statement)', async (handle) => (await Store.entryLines(handle, big.entity, FROM, TO, null, big.entity)).length);
+        for (const [name, path] of [['GET ledger, a page', '/api/books/ledger/cash?from=' + FROM + '&to=' + TO + '&limit=100'], ['GET day book, a page', '/api/books/daybook?from=' + FROM + '&to=' + TO + '&limit=100']]) {
+          const say = async () => { const at = Date.now(), answer = await j(path, { token: big.token }); console.log('MEASURE ' + size + ' · ' + name + ': ' + (Date.now() - at) + ' ms, status ' + answer.status); };
+          await say();
+          if (size === 2000) { /* every statement of this one call, with its time, into the server's log */
+            await pg.query('ALTER SYSTEM SET log_min_duration_statement = 20'); await pg.query('SELECT pg_reload_conf()'); await pg.query("SELECT 'MARK begin " + name + "', pg_sleep(0.3)");
+            await say();
+            await pg.query("SELECT 'MARK end " + name + "', pg_sleep(0.3)"); await pg.query('ALTER SYSTEM RESET log_min_duration_statement'); await pg.query('SELECT pg_reload_conf()');
+          }
+        }
+      }
+    }
+    if (process.env.MEASURE_HUGE) {
+      const huge = await bulkShop(pg, 'h', 100000); /* 100,000 lines on the one account */
+      const cash = await accountOf(pg, huge.entity, 'cash');
+      for (const state of ['stale', 'analysed']) {
+        if (state === 'analysed') for (const table of TABLES) await pg.query('ANALYZE ' + table);
+        for (const [name, page] of [['first page', { limit: 100 }], ['late page', { limit: 100, page: 999 }]]) {
+          await withEntity(huge.entity, async (handle) => {
+            await handle.query("SET LOCAL statement_timeout = '30s'");
+            const at = Date.now(), got = await Store.entryPage(handle, huge.entity, FROM, TO, cash, null, page);
+            console.log('MEASURE 100000 ' + state + ' · ' + name + ': ' + (Date.now() - at) + ' ms, ' + got.rows.length + ' rows');
+          }).catch((failure) => console.log('MEASURE 100000 ' + state + ' · ' + name + ': over 30 s or failed (' + String(failure.code || failure.message).slice(0, 40) + ')'));
+        }
       }
     }
   } finally {
