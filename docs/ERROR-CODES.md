@@ -332,6 +332,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CTP_SENDER_NOT_THEIRS | 403 | Sender not theirs to name | The chit names a sender that does not belong to the installation that signed it. | The sending installation may only send for its own businesses. | - | ctp | 2026-10-28 |
 | CTP_SENDER_UNCHECKABLE | 503 | Sender cannot be checked | We could not check whose business the sender is, so we did not take the chit. | Try again later. | - | ctp | 2026-10-28 |
 | CTP_STORE_FAILED | 500 | Could not store the chit | This installation could not store the chit just now. | Try again later; it was not written. | - | ctp | 2026-10-23 |
+| CTP_TRY_LATER | 503 | Try again later | That could not be checked just now, so nothing was decided. | Try again in a moment. | none ~ Tell support the code | ctp | 2026-12-27 |
 | CTP_UNKNOWN_QUESTION | 400 | Unknown question | This installation does not answer that question. | Ask to resolve a business or for its catalogue. | - | ctp | 2026-10-23 |
 | CTP_UNREACHABLE | 502 | The other installation did not answer | We could not reach the other business's system, so nothing was sent or saved. | Send it again when they are back. | none ~ Tell support the code | ctp | 2026-10-25 |
 | CTP_UNRESOLVABLE | 503 | Could not reach the other side | We could not find where one party of this chit is kept, so nothing was written. | Try again in a moment. | none ~ Tell support the code | ctp | 2026-11-12 |
