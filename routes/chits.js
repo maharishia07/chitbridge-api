@@ -4382,14 +4382,14 @@ router.post('/:chit_id/reprice', auth, ...checked('POST /:chit_id/reprice'), asy
     const opts = await costWrite.repriceOpts(req, entity_id, chit_id, { line_ids: ids, only_unpriced: !!req.body.only_unpriced }); /* RAIL-147: a cost-blind co-assist is refused on a cost-side chit (preview too); the options of everyone else are as before */
     /* S34: lib/reprice preview answers the first five keys; apply() adds `applied` (how many amendments it wrote) */
     if (req.body.preview) {
-      const previewed = await reprice.plan(entity_id, chit_id, opts);
-      return res.json({ has_catalogue: previewed.has_catalogue, will_price: previewed.will_price, needs_price: previewed.needs_price, unchanged: previewed.unchanged, totals: previewed.totals });
+      const previewed = await reprice.preview(entity_id, chit_id, opts);
+      return res.json({ has_catalogue: previewed.has_catalogue, will_price: previewed.will_price, needs_price: previewed.needs_price, unchanged: previewed.unchanged, totals: previewed.totals, money: previewed.money });
     }
     const priced = await reprice.apply(entity_id, chit_id, opts, {
       actor_id: req.identity.identity_id,
       actor_name: req.identity.display_name
     });
-    res.json({ has_catalogue: priced.has_catalogue, will_price: priced.will_price, needs_price: priced.needs_price, unchanged: priced.unchanged, totals: priced.totals, applied: priced.applied });
+    res.json({ has_catalogue: priced.has_catalogue, will_price: priced.will_price, needs_price: priced.needs_price, unchanged: priced.unchanged, totals: priced.totals, applied: priced.applied, money: priced.money });
   } catch (err) {
     cbLog.error('chits/reprice failed', { id: req.id, chit_id: req.params.chit_id, err: err.message });
     problem(req, res, faultOf(err, req, 'Reprice failed', { words: true })); /* API-6 (SIT 25 Oct): the library's own 400 reaches the person */
