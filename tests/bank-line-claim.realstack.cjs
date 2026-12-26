@@ -29,7 +29,7 @@ const fakeAuth = async (req, res, next) => {
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 19; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 20; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 500);
@@ -92,13 +92,17 @@ async function main() {
 
     /* 3 — a waiting bank sale holds its line against a books door, and its own posting may pass */
     const sale = crypto.randomUUID();
+    await withEntity(M.id, (h) => h.query("INSERT INTO chit_header (chit_id, entity_id, sender_entity_id, sender_entity_bridge_id, sender_entity_display_name, direction, role, business_json) VALUES ($1, $2, $2, $3, $4, 'sent', 'Act', $5::jsonb)", [sale, M.id, M.bridgeId, M.name, JSON.stringify({ bank_line: lineRef(3), client_ref: 'k-' + RUN, till: { id: 'BANK' } })])); /* the bill the send writes with the claim: its own key is how a replay is known */
     ok('a sale claims at send', (await claimAs(M, lineRef(3), { chit_id: sale }, { client_ref: 'k-' + RUN })) === null);
     const blocked = await event(M, lineRef(3));
     ok('a books door sees the waiting sale and says so', blocked.status === 409 && /sale of yours waiting/.test(JSON.stringify(blocked.body)), said(blocked));
     ok('the sale’s own posting is not a conflict, and writes no second claim', (await claimAs(M, lineRef(3), { entry_id: crypto.randomUUID() }, { source_ref: 'chit:' + sale })) === null && (await claims(M, lineRef(3)))[0].chit_id === sale);
     ok('the sale’s replay under its own key passes', (await claimAs(M, lineRef(3), { chit_id: crypto.randomUUID() }, { client_ref: 'k-' + RUN })) === null);
+    await withEntity(M.id, (h) => h.query("INSERT INTO chit_status (chit_id, entity_id, current_status, direction) VALUES ($1, $2, 'cancelled', 'sent')", [sale, M.id]));
+    const freed = await event(M, lineRef(3));
+    ok('the sale cancelled with nothing posted: its claim is given up to the next asker', freed.status === 200 && (await claims(M, lineRef(3)))[0].entry_id === freed.body.entry_id, said(freed));
 
-    /* 4 — two rows of one transaction are one claim; another shop's line is another line */
+    /* 4— two rows of one transaction are one claim; another shop's line is another line */
     const both = await withEntity(M.id, async (h) => {
       const claim = require(path.join(API, 'lib', 'bank-line-claim.js')).claim;
       return [await claim(h, M.id, lineRef(4), { entry_id: crypto.randomUUID() }, {}), await claim(h, M.id, lineRef(4), { entry_id: crypto.randomUUID() }, {})];

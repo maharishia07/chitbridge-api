@@ -205,7 +205,7 @@ async function main() {
     };
     /* ⚠️ CHANGED 26 Dec, OPEN UNTIL SLICE 2: only the sale door reads the shop's bills (that read made a money-in entry 6 to 14 times slower at 20,000 bills), so a books door does not see a bank sale, waiting or posted */
     const postSale = (chitId, ref) => require(path.join(API, 'lib', 'books.js')).postEntry(null, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'The sale as posted', lines: [{ account: bankCode, dr: 44 }, { account: spentCode, cr: 44 }], source_ref: 'chit:' + chitId, bank_ref: ref });
-    const anotherSale = (ref) => withEntity(M.id, (h) => gate.judge(h, { sender_id: M.id, client_ref: 'another', business_json: { bank_line: ref } })).then(() => null, (e) => e);
+    const anotherSale = (ref) => withEntity(M.id, (h) => gate.judge(h, { sender_id: M.id, chit_id: crypto.randomUUID(), client_ref: 'another', business_json: { bank_line: ref } })).then(() => null, (e) => e);
     const chit = await sale(lineRef(21), lineRef(21));
     const meanwhile = await event(eventBody('other_income', lineRef(21)));
     ok('14 OPEN: a sale of the line waits, the same line as other income still posts', meanwhile.status === 200 && !meanwhile.body.duplicate, said(meanwhile));
