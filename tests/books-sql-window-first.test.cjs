@@ -37,12 +37,14 @@ const db = { query: async (text) => { texts[text.slice(0, 60)] = text; return { 
   Object.keys(texts).forEach((k) => delete texts[k]);
   await S.entryLines(db, E, '2026-10-01', '2026-12-31', null, null);
   const whole = Object.values(texts)[0] || '';
-  ok('entryLines (whole window): its lines by one array read, joined to the entries of the window', /l\.entry_id = ANY\(ARRAY\(SELECT entry_id FROM win\)\)/.test(whole) && /ln l JOIN win h ON h\.entry_id = l\.entry_id/.test(whole));
+  /* SPD-67: each line reads its entry by the key. A join of the lines to the window's own set (two materialised sets, no index) is walked lines x entries: that form must fail here. */
+  const byKey = (text) => /FROM ln l JOIN LATERAL \(SELECT h\.\*[^]*?FROM journal_entry h [^]*?WHERE h\.entry_id = l\.entry_id OFFSET 0\) h ON true/.test(text) && !/JOIN win\b/.test(text);
+  ok('entryLines (whole window): its lines by one array read, each line reads its entry by the key, never a join to the window set', /l\.entry_id = ANY\(ARRAY\(SELECT entry_id FROM win\)\)/.test(whole) && byKey(whole));
   ok('entryLines (whole window): no date test on the joined entry (it would restart the plan at the entry date index)', !/AND h\.posting_date >= \$2::date/.test(whole.slice(whole.indexOf('FROM ln l'))));
   Object.keys(texts).forEach((k) => delete texts[k]);
   await S.entryLines(db, E, '2026-10-01', '2026-12-31', null, null, { limit: 10 });
   const shapeOf = () => { const text = Object.values(texts)[0] || ''; return { text, body: text.slice(text.indexOf('FROM ln l')) }; };
-  ok('entryLines (a page): a window too, its ids first and their lines by one array read (ACC-645)', /l\.entry_id = ANY\(ARRAY\(SELECT entry_id FROM win\)\)/.test(shapeOf().text) && /ln l JOIN win h ON h\.entry_id/.test(shapeOf().text) && !/AND h\.posting_date >= \$2::date/.test(shapeOf().body));
+  ok('entryLines (a page): a window too, its ids first and their lines by one array read (ACC-645)', /l\.entry_id = ANY\(ARRAY\(SELECT entry_id FROM win\)\)/.test(shapeOf().text) && byKey(shapeOf().text) && !/AND h\.posting_date >= \$2::date/.test(shapeOf().body));
   for (const [name, account, party] of [['one account, no page', E, null], ['one party, no page (the statement)', null, E]]) {
     Object.keys(texts).forEach((k) => delete texts[k]);
     await S.entryLines(db, E, '2026-10-01', '2026-12-31', account, party);
@@ -61,7 +63,7 @@ const db = { query: async (text) => { texts[text.slice(0, 60)] = text; return { 
     Object.keys(texts).forEach((k) => delete texts[k]);
     await S.ledgerLines(db, E, '2026-10-01', '2026-12-31', party);
     const text = Object.values(texts)[0] || '';
-    ok('ledgerLines (' + name + '): the entries first, their lines by one array read, joined back to the entries', /OFFSET 0\)/.test(text) && /l\.entry_id = ANY\(ARRAY\(SELECT entry_id FROM win\)\)/.test(text) && /FROM ln l JOIN win h/.test(text));
+    ok('ledgerLines (' + name + '): the entries first, their lines by one array read, each line reads its entry by the key', /OFFSET 0\)/.test(text) && /l\.entry_id = ANY\(ARRAY\(SELECT entry_id FROM win\)\)/.test(text) && byKey(text));
   }
   /* SPEED (laneSpeedBooks, 5 Dec): a payment posted from a bank line is matched through ONE small set read once (bank_pay); the table joined with 'pay:' || payment_id on its other side was scanned whole once per line (sit-grund, 6,710 lines: 1.4 of 2.3 s) */
   ok('entryLines (whole window): the bank payments are read once as bank_pay and the lines match them by hash', /WITH bank_pay AS MATERIALIZED \(SELECT payment_id, client_ref FROM books_payment WHERE entity_id = \$1 AND client_ref LIKE 'bank:%'\)/.test(whole) && /LEFT JOIN bank_pay pay ON h\.source_ref LIKE 'pay:%'/.test(whole));
