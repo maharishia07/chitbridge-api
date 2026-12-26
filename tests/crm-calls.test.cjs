@@ -28,7 +28,6 @@ const MEM = [];
 let stmts = [];
 D.pre = async (sql, p) => {
   stmts.push(sql);
-  if (state.books && /FROM books_setting/.test(sql)) return { rows: [{ country: 'IN', enabled: true, functional_currency: 'INR' }] };
   if (/^SELECT to_regclass\(\$1\)/.test(sql)) return { rows: [{ ok: true }] };   /* R4: the call desk asks the consent gate — no consent rows here = no objection */
   if (/FROM party_contact_pref\s+WHERE owner_entity_id/.test(sql)) return { rows: [] };
   if (/^SELECT DISTINCT ON \(party_id, channel, purpose\)/.test(sql)) return { rows: [] };
@@ -128,8 +127,9 @@ const post = (id, body) => t.post('/parties/' + id + '/outcome', body);
     r = await post('not-an-id', { outcome: 'interested' }); assert.strictEqual(r.status, 400);
   });
   await ita('will pay with Accounts on: the reply says the promise kept, its day and amount, and no note', async () => {
-    state.books = true;
-    const r = await post(P(2), { outcome: 'will_pay', due_at: day(3), amount_minor: 50000 }); state.books = false;
+    const Store = require('../lib/books-store'), usual = Store.setting; /* the stub's setting carries no currency: a shop with Accounts on has one */
+    Store.setting = async () => ({ enabled: true, country: 'IN', functional_currency: 'INR' });
+    const r = await post(P(2), { outcome: 'will_pay', due_at: day(3), amount_minor: 50000 }); Store.setting = usual;
     assert.strictEqual(r.status, 201, JSON.stringify(r.body));
     assert.deepStrictEqual(r.body.promise, { day: day(3), amount_minor: 50000, currency: 'INR' }, JSON.stringify(r.body)); assert.ok(!('promise_note' in r.body));
   });
