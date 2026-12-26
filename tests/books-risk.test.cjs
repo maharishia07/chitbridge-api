@@ -48,6 +48,7 @@ const boom = async () => { throw new Error('read failed'); };
     const points = kind(out, 'compliance').items.concat(kind(out, 'compliance').groups).filter((one) => one.rule === 'privacy_request' && one.date);
     for (const one of points) assert.deepStrictEqual([one.date, one.late], ['2026-12-27', false]);
     assert.strictEqual(out.summary.next_date, '2027-02-28', 'the summary names no privacy day: a request has no screen of its own yet');
+    assert.strictEqual(out.summary.next.days_left, 64, '26 Dec to 28 Feb, by hand: 5 + 31 + 28');
   });
   await ok('more open privacy requests than were read: the group counts them all, and the next date is still the return', async () => {
     const out = await view({ privacy: async () => ({ total: 51, late: 1, requests: [{ request_id: 'r1', due_at: '2026-12-20T00:00:00.000Z' }] }) });

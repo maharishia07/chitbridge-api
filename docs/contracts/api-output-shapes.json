@@ -5189,7 +5189,8 @@
            "date": {},
            "what": {},
            "form": {},
-           "label": {}
+           "label": {},
+           "days_left": {}
           },
           "additionalProperties": false
          },
