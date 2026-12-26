@@ -23098,6 +23098,14 @@
           "limit"
         ],
         "properties": {
+          "state": {
+            "type": "string"
+          },
+          "bills": {
+            "type": "array",
+            "items": {}
+          },
+          "closed": {},
           "kind": {
             "type": "string"
           },

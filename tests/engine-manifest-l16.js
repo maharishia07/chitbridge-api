@@ -181,7 +181,9 @@ const PENDING = [
   'books-opening.js',
   'books-report-period.js',
   'books-return-split.js',
-  'books-statement-notes.js'
+  'books-statement-notes.js',
+  'rate-as-at.js', /* CAT-363: which saved version of a tax rate is in force on a day; a dating rule that may belong in the tax-slab engine (cb-capability decides) */
+  'books-rcm-note.js' /* ACC-628: the share of a note on a reverse-charge bill, worked from what the bill booked; money arithmetic that may belong in the books engine (cb-capability and cb-accounting decide) */
 ];
 /* ENGINE: adopted from chitbridge-engines, written only by tools/adopt.cjs; reg-timing (the filing dates of a country's returns) arrives with the engines release that carries engines #150, as a need of tax-packs */
 INFRA.push('books-card-clearing.js'); /* batch auditor-1129b (cb-capability): the FIFO age of card takings not yet settled, a reading aid on the Bank home, no rule */
@@ -221,4 +223,6 @@ ENGINE.push('reg-au-v1022.js'); /* engines v1.177.0: AU pack 1.0.22 (the BAS rea
 PENDING.push('pay-list-read.js'); /* Payables page: a running figure and tile sums over datedSide's bills and written cheques, through MoneyOps; cb-capability's call whether it moves to an engine */
 PENDING.push('books-cashflow-promises.js'); /* what a customer promised to pay, less what was paid after: an engine question for cb-capability, like the other netting reads */
 PENDING.push('dues-list-read.js'); /* Dues page: tile and late sums over the rows' own ageing, through MoneyOps; same question */
+ENGINE.push('delivery-rows.js'); /* ORD-101: the row checks moved out of deliverline.js (ENGINE_OTHER), the parent's class, behaviour unchanged */
+PENDING.push('order-billing.js'); /* ORD-101: what of a sale order is billed, what is left and what a saved bill adds to delivered, in quantities: a rule over the order's own lines; cb-capability says whether it moves to an engine */
 module.exports = { INFRA, PENDING, ENGINE };

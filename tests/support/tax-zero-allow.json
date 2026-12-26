@@ -62,12 +62,6 @@
    "reason": "SAFE: orders the ledgers of a return box by size for display; an absent amount sorts last, no figure is filed from it"
   },
   {
-   "file": "lib/catalogue-view.js",
-   "kind": "zero",
-   "text": "return resolved && resolved.rate != null && !resolved.cess_unreadable ? { rate: resolved.rate, cess:",
-   "reason": "SAFE: the storefront cess of a slab with a known rate; an unreadable declared cess returns null (cess_unreadable), an absent cess is no cess"
-  },
-  {
    "file": "lib/services.js",
    "kind": "zero",
    "text": "cess_rate: num(item.cess_rate) || 0",
