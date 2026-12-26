@@ -222,4 +222,6 @@ INFRA.push('till-rate.js'); /* CTR-291: what POST /api/till/rate writes on one p
 ENGINE.push('risk-view.js','books-risk-route.js'); /* 25 Dec REQ-RISK-COMPLIANCE: gathers the reads that own each figure (its only roll-ups are a late count and the earliest date), and its door */
 ENGINE.push('reg-au-v1022.js'); /* engines v1.177.0: AU pack 1.0.22 (the BAS reads W1 / W2 from pay runs for periods from 2026-07-01), adopted */
 ENGINE.push('delivery-rows.js'); /* ORD-101: the row checks moved out of deliverline.js (ENGINE_OTHER), the parent's class, behaviour unchanged */
-PENDING.push('order-billing.js'); /* ORD-101: what of a sale order is billed, what is left and what a saved bill adds to delivered, in quantities: a rule over the order's own lines; cb-capability says whether it moves to an engine */module.exports = { INFRA, PENDING, ENGINE };
+PENDING.push('order-billing.js'); /* ORD-101: what of a sale order is billed, what is left and what a saved bill adds to delivered, in quantities: a rule over the order's own lines; cb-capability says whether it moves to an engine */
+INFRA.push('shelf-need.js'); /* CTR-291: whether pricing a quote's lines reads the tax shelf (a read gate asked by routes/tax.js); who charges tax is tax-shelf.chargesTax's answer */
+module.exports = { INFRA, PENDING, ENGINE };
