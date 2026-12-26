@@ -3134,6 +3134,7 @@
       "key": "no_answer",
       "label": "No answer",
       "ask": false,
+      "money": false,
       "presets": [
        "today"
       ],
