@@ -160,4 +160,4 @@ async function stepTwo() {
     assert.deepStrictEqual(lines.map((line) => [line.price, line.list_price, line.total, line.currency]), [[90, 90, undefined, undefined], [100, 100, undefined, undefined]]);
   });
 }
-stepTwo().then(() => console.log('\n' + pass + ' checks passed')).catch((e) => { console.error(e); process.exit(1); });
+stepTwo().then(() => console.log('\n' + pass + ' checks passed')).catch((e) => { console.error(e); process.exitCode = 1; });
