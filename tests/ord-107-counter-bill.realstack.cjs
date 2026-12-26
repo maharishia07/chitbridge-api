@@ -51,6 +51,7 @@ function counterBill(chit, qty, madeAt, now, no) {
   body.purpose = 'order'; /* a counter's bill is an order it numbered (lib/chits-till-send), to a listed customer it names */
   body.business_json.till = { id: 'C1', name: 'Counter 1', host: 'browser' };
   body.business_json.customer = { entity_id: buyer.entity, name: buyer.name };
+  body.recipients[0].entity_id = buyer.entity;
   return { number, body };
 }
 /** bills go with the counter's own key; `token` is another sender's */
