@@ -36,7 +36,7 @@ const carriesData = (body) => /parties|band_totals|pay_list|_minor|"total"|Ravi|
 /** one request to the mounted router → { status, body } */
 const ask = (port, method, route, body) =>
   new Promise((done) => {
-    const request = http.request({ host: '127.0.0.1', port, path: '/api/books' + route, method, headers: { 'Content-Type': 'application/json' } }, (response) => {
+    const request = http.request({ host: '127.0.0.1', port, path: '/api/books' + route, method, headers: Object.assign({ 'Content-Type': 'application/json' }, body && body.client_ref ? { 'Idempotency-Key': body.client_ref } : {}) }, (response) => {
       let raw = '';
       response.on('data', (chunk) => (raw += chunk));
       response.on('end', () => done({ status: response.statusCode, body: raw ? JSON.parse(raw) : {} }));
