@@ -66,7 +66,7 @@ ok('without cost rights the five quantities stay');
   require('../lib/deliverline').progressMany = async () => new Map();
   const reads = (bills) => ({
     query: async (sql) => ({
-      rows: /pg_advisory|credit_note/.test(sql) ? [] : /AS till_id, d\.line_items/.test(sql) ? bills : [{ business_json: {}, line_items: [{ line_id: 'L1', item_id: 'soap', quantity: 10, unit: 'piece', price: 11 }] }]
+      rows: /pg_advisory|credit_note|AS order_id FROM chit_header/.test(sql) ? [] /* no bill stands under the number (ORD-109) */ : /AS till_id, d\.line_items/.test(sql) ? bills : [{ business_json: {}, line_items: [{ line_id: 'L1', item_id: 'soap', quantity: 10, unit: 'piece', price: 11 }] }]
     })
   });
   const { owedRows, billsOfOrder } = require('../lib/order-billing');
