@@ -14291,6 +14291,22 @@
    ]
   },
   {
+   "code": "NOTHING_EARLIER",
+   "status": "409",
+   "title": "Nothing earlier",
+   "shopkeeper": "There is no earlier record of this paper, so nothing was changed.",
+   "hint": "Keep the record as it stands, or enter it again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Enter the paper again"
+   },
+   "owner_area": "compliance",
+   "since": "2026-12-26",
+   "raised_by": [
+    "POST /api/governance/compliance/restore"
+   ]
+  },
+  {
    "code": "NOTHING_TO_DO",
    "status": "400",
    "title": "Nothing to do",

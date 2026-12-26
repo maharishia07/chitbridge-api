@@ -14,7 +14,7 @@ async function ok(name, run) {
 }
 
 const Dues = require(path.join(__dirname, '..', 'lib', 'books-dues'));
-const late = (id, minor, worst, side = 'customer') => ({ party_id: id, name: id, side, balance_minor: minor, oldest_due: '2026-11-01', needs: { overdue_minor: minor }, follow_up: side === 'customer' ? { worst } : undefined });
+const late = (id, minor, worst, side = 'customer') => ({ party_id: id, name: id, side, balance_minor: minor, oldest_due: '2026-11-01', needs: { overdue_minor: minor }, follow_up: side === 'customer' ? { worst, [worst]: minor } : undefined });
 const reads = (over = {}) => Object.assign({
   /* the hand case: customer A with three late bills (one row), customer B with one, supplier C with two late bills of ours, one BAS, one privacy request = 5 */
   dues: async () => ({ rows: [late('A', 440000, 'd31_60'), late('B', 120000, 'd0_30'), late('C', 90000, null, 'supplier')], noTaxInvoice: 8 }),
@@ -117,10 +117,14 @@ const boom = async () => { throw new Error('read failed'); };
     assert.strictEqual(got.groups.find((one) => one.rule === '31_60').count, 250);
     assert.strictEqual(got.late_count, 250, 'the kind says how many customers are late, the Dues count itself');
   });
-  await ok('one customer 100.00 at 70 days and 50.00 at 10 days: over 60 days, 1 customer, 150.00; up to 30 days, none', async () => {
-    const rows = [late('X', 15000, 'd61_90')];
+  await ok('one customer 50.00 at 45 days and 10.00 at 10 days: money by each bill\'s age (the Dues boxes), the customer counted once, by the oldest', async () => {
+    const rows = [Object.assign(late('X', 6000, 'd31_60'), { follow_up: { worst: 'd31_60', d0_30: 1000, d31_60: 5000 } })];
     assert.deepStrictEqual(Dues.listOf(rows, { late: 'up_to_30' }), []);
-    assert.deepStrictEqual((await credit(rows)).groups.map((one) => [one.rule, one.count, one.amount_minor]), [['over_60', 1, 15000]]);
+    const got = await credit(rows);
+    assert.deepStrictEqual(got.groups.map((one) => [one.rule, one.count, one.amount_minor]), [['31_60', 1, 5000], ['up_to_30', 0, 1000]]);
+    const boxes = Dues.agedTotals(rows, ['debtors'], 'AUD').customer; /* what the Dues page and How we are doing draw */
+    assert.deepStrictEqual([boxes.d31_60, boxes.d0_30], [5000, 1000]);
+    assert.strictEqual(got.amount_minor, 6000);
   });
   await ok('all bands together = everything late in Dues', async () => {
     const rows = [late('a', 15000, 'd90_plus'), late('b', 500, 'd0_30'), late('c', 700, 'd31_60')];

@@ -22,6 +22,7 @@ const registrationView = require('../lib/registration-grant-view');
 const taxIdDoor = require('../lib/tax-id-door'); /* CTR-182: only the owner changes the shop's tax number */
 const { writeGate } = require('../lib/access'); /* TRADE-SRV1 G8: a trade write is the owner's or an editor's — the server says why not */
 const platformroot = require('../lib/platformroot'); /* W1-SET: the ONE platform-role door (create · re-attest · register a source) */
+const { mayReadPassport, writeMintExceptions } = require('../lib/governance-doors'); /* who may read a passport; the exceptions written at a mint */
 const checked = contract.checked; // the schema check of one route (its operation in lib/governance-contract.js), spread after its gates
 
 /** the platform door as a gate: a shop's login is refused 403 NOT_PLATFORM before anything is read or checked */
@@ -83,13 +84,6 @@ router.get('/entities/:id', auth, ...checked('GET /entities/:id'), async (req, r
  * and this request makes the shop it writes for, so the new id is bound for the rest of the transaction (the step routes/catalogue.js:1632 takes);
  * until b778 runs the binding changes nothing.
  */
-async function writeMintExceptions(client, newId, exceptions) {
-  await client.query(`SELECT set_config('app.current_entity', $1, true)`, [String(newId)]);
-  for (const ex of exceptions) {
-    await client.query(`INSERT INTO governance_exceptions (entity_id, klass, key, detail) VALUES ($1,$2,$3,$4)`, [newId, ex.klass, ex.key, ex.detail]);
-  }
-}
-
 // ── POST /api/governance/entities — governed create (the platform role only: lib/platformroot.refuseUnlessPlatform) ──
 // Transactional: the identity row + its Class-C exceptions commit together.
 // @does A name, e-mail, plan and overrides in, platform operators only -> we create a governed shop and its exceptions together -> the new shop.
@@ -118,7 +112,7 @@ router.post('/entities', auth, platformGate, ...checked('POST /entities'), async
     }
 
     const out = await withTransaction(async (client) => {
-      const ins = await client.query(
+      const inserted = await client.query(
         `INSERT INTO identities
            (bridge_id, display_name, email, identity_type, status,
             governed_by, constitution_version, params_override, plan, entity_kind, country)
@@ -126,7 +120,7 @@ router.post('/entities', auth, platformGate, ...checked('POST /entities'), async
          RETURNING identity_id`,
         [genBridge(), display_name, email, stamp.governed_by, stamp.constitution_version, JSON.stringify(stamp.params_override), plan]
       );
-      const newId = ins.rows[0].identity_id;
+      const newId = inserted.rows[0].identity_id;
       await writeMintExceptions(client, newId, stamp.exceptions);
       return { id: newId };
     });
@@ -284,7 +278,7 @@ router.get('/readiness', auth, ...checked('GET /readiness'), async (req, res) =>
     const R = require('../lib/readiness');
     const out = req.query.destination
       ? await R.resolveForDestination(entity_id, String(req.query.destination), req.query.vertical, req.query.origin)
-      : await R.resolveReadiness(entity_id);
+      : await R.resolveReadiness(entity_id, { earlier: true });
     /* G8: what this login may do here — the server answers, the screen greys a refused button WITH the sentence */
     const mayHere = require('../lib/access').mayWrite(req);
     /* S34: every key either branch (the entity's own standards, or a destination) can carry is named; a key the branch does not carry is undefined, and JSON leaves it out */
@@ -564,14 +558,6 @@ router.get('/ai-skills', auth, async (req, res) => {
   }
 });
 
-/** may this caller read that entity's readiness passport — its own, or a party on the caller's customer or supplier list (lib/books-store partyOn, the one party test) */
-async function mayReadPassport(req, entity_id) {
-  const callerId = auth.entityOf(req);
-  if (String(callerId) === String(entity_id)) return true;
-  const on = await withEntity(callerId, (db) => require('../lib/books-store').partyOn(db, callerId, entity_id));
-  return Boolean(on.customer || on.supplier);
-}
-
 // GET /api/governance/readiness/:bridge_id — a COUNTERPARTY's shareable readiness passport (feeds the buyer "trade
 // confidence" view). Status + validity only — never raw evidence contents. SEC-92: only the owner or a shop that lists it as a party.
 // @does A counterparty bridge id or user id in -> we read that party's shareable readiness passport, status and validity only, if it is you or lists you -> the passport.
@@ -608,7 +594,7 @@ router.get('/readiness/:bridge_id', auth, ...checked('GET /readiness/:bridge_id'
     const isOwnRow = String(auth.entityOf(req)) === String(r.rows[0].identity_id);
     const shown = isOwnRow
       ? rd
-      : Object.assign({}, rd, { clearances: (rd.clearances || []).map((clearance) => Object.assign({}, clearance, { evidence_ref: null })) });
+      : Object.assign({}, rd, { clearances: (rd.clearances || []).map((clearance) => Object.assign({}, clearance, { evidence_ref: null, earlier: undefined })) }); /* CMP-62: what the paper said before is its owner's */
     /* S34: the passport is the entity's own readiness answer (standards · clearances · summary) beside the supplier and the facts */
     res.json({ supplier: { bridge_id: r.rows[0].bridge_id, user_id: r.rows[0].user_id, display_name: r.rows[0].display_name }, facts, standards: shown.standards, clearances: shown.clearances, summary: shown.summary });
   } catch (err) {
@@ -637,6 +623,18 @@ router.post('/compliance', auth, writeGate, ...checked('POST /compliance'), asyn
     res.json({ message: String(body.evidence_ref || '').trim() ? 'Clearance gathered' : 'Recorded with no evidence, so it does not count as met until you add some', total: sum.total, met: sum.met, pending: sum.pending, expiring: sum.expiring, expired: sum.expired, ready: sum.ready, percent: sum.percent, verified: sum.verified, attested: sum.attested, documented: sum.documented });
   } catch (err) {
     problem(req, res, thrownAs(err, req, 'Gather failed')); /* a 4xx shows the library's own words (respond.refusalWords) */
+  }
+});
+
+// POST /api/governance/compliance/restore — PUT THE EARLIER ONE BACK (CMP-62): the record a paper had before its last change is current again.
+// @does A standard and document in -> we make the paper's earlier record current again, keeping the one it replaces -> a confirmation (owner or editor).
+router.post('/compliance/restore', auth, writeGate, ...checked('POST /compliance/restore'), async (req, res) => {
+  try {
+    const body = req.body || {};
+    await require('../lib/paper-history').putBack(auth.entityOf(req), body.standard_key, body.doc_key);
+    res.json({ message: 'The earlier record is current again' });
+  } catch (err) {
+    problem(req, res, thrownAs(err, req, 'Not put back'));
   }
 });
 

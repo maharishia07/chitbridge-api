@@ -122,6 +122,17 @@ function create() {
       return { lines: got.length, total_minor: got.reduce((sum, l) => sum + Number(l.cr_minor || 0) - Number(l.dr_minor || 0), 0) };
     },
     /* supply kind: the catalogue's 0% slabs with no kind and the items with a bare 0% (a test stands rows in: T.kindless = { slabs: [{ id, name }], items: n }) */
+    async zeroRateSalesByMonth(db, e, from, to, role, currency) {
+      const months = {};
+      for (const h of T.entries.filter((x) => x.entity_id === e && x.posting_date >= from && x.posting_date <= to && !x.reverses_entry_id && !T.entries.some((y) => y.entity_id === e && y.reverses_entry_id === x.entry_id))) {
+        for (const l of h.lines.filter((line) => line.currency === currency && /^0+([.]0+)?$/.test(String(line.tax_rate)) && (T.accounts.find((a) => a.account_id === line.account_id) || {}).role === role)) {
+          const month = String(h.posting_date).slice(0, 7), held = months[month] || (months[month] = { month, lines: 0, total_minor: 0 });
+          held.lines += 1;
+          held.total_minor += Number(l.cr_minor || 0) - Number(l.dr_minor || 0);
+        }
+      }
+      return Object.values(months);
+    },
     async zeroRateKindless(db, e) {
       const held = (T.kindless && T.kindless[e]) || { slabs: [], items: 0 };
       return { slabs: held.slabs.slice(0, 50), slab_count: held.slabs.length, item_count: held.items };
