@@ -25,7 +25,7 @@ function grab(name) {
   /* a one-line function ends on its own line */
   return /\}\s*$/.test(SRC.slice(i + 1, one)) && !/\{\s*$/.test(SRC.slice(i + 1, one)) ? SRC.slice(i + 1, one) : SRC.slice(i + 1, j + 2);
 }
-const BODY = ['retPriorOf', 'retReducedBefore', 'retCustomerOwes', 'retOwedRefusal', 'retOwedFor', 'retHowOptions', 'retPlan', 'retConfirm', 'retCustomerName', 'retPaidBy', 'retPaidSet', 'retIsOther', 'retOtherMay', 'billHow']
+const BODY = ['retPriorOf', 'retCardShort', 'retReducedBefore', 'retCustomerOwes', 'retOwedRefusal', 'retOwedFor', 'retHowOptions', 'retPlan', 'retConfirm', 'retCustomerName', 'retPaidBy', 'retPaidSet', 'retIsOther', 'retOtherMay', 'billHow']
   .map(grab).join('\n') + '\nreturn { retOwedFor, retHowOptions, retPlan, retConfirm, billHow, setPrior: function(p){ RET_PRIOR = p; }, setHow: function(h){ RET_HOW = h; }, said: said };';
 
 /** one counter: the customers the snapshot holds, whether the Ledger is on, what the cashier is told and answers */
