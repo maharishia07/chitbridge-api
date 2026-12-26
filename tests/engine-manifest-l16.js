@@ -221,4 +221,6 @@ ENGINE.push('reg-au-v1022.js'); /* engines v1.177.0: AU pack 1.0.22 (the BAS rea
 PENDING.push('pay-list-read.js'); /* Payables page: a running figure and tile sums over datedSide's bills and written cheques, through MoneyOps; cb-capability's call whether it moves to an engine */
 PENDING.push('books-cashflow-promises.js'); /* what a customer promised to pay, less what was paid after: an engine question for cb-capability, like the other netting reads */
 PENDING.push('dues-list-read.js'); /* Dues page: tile and late sums over the rows' own ageing, through MoneyOps; same question */
+ENGINE.push('books-period-end.js', 'books-period-end-route.js', 'books-periods-read.js'); /* 26 Dec Period end: gathers the reads that own each fact; counts only, no amount */
+INFRA.push('period-end-contract.js'); /* the closed keys of the Period end answer: schema only */
 module.exports = { INFRA, PENDING, ENGINE };
