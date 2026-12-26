@@ -38,7 +38,7 @@ const day = (back) => shopDayAt(-back, 'Australia/Sydney');
   }
   for (let n = 0; n < 5; n++) await sale(await customer('Not due ' + n), 100, 1);
   const two = await customer('Two');
-  await sale(two, 100, 100);
+  await sale(two, 100, 75); /* terms 30 days: 45 days late; the next one 10 days late */
   await sale(two, 50, 40);
   console.log('seeded 2,007 bills in ' + Math.round((Date.now() - built) / 1000) + ' s');
 
@@ -58,8 +58,8 @@ const day = (back) => shopDayAt(-back, 'Australia/Sydney');
     expect(got.parties.length === 100, 'page ' + got.parties.length);
     expect(got.total_minor === 315000, 'total_minor ' + got.total_minor);
   });
-  await kase('LF-2', 'the bands: 31_60 = 250 / 250000, over_60 = 1 / 15000, up_to_30 none', async () => {
-    for (const [band, count, total] of [['31_60', 250, 250000], ['over_60', 1, 15000], ['up_to_30', 0, 0]]) {
+  await kase('LF-2', 'the list by oldest bill: 31_60 = 251 / 265000, none over 60 or up to 30', async () => {
+    for (const [band, count, total] of [['31_60', 251, 265000], ['over_60', 0, 0], ['up_to_30', 0, 0]]) {
       const got = (await j(base + '&late=' + band, { token: shop.token })).b;
       expect(got.late_count === count && got.late_total_minor === total, band + ': ' + got.late_count + ' / ' + got.late_total_minor);
     }
@@ -73,16 +73,23 @@ const day = (back) => shopDayAt(-back, 'Australia/Sydney');
     const credit = got.kinds.find((one) => one.key === 'credit');
     const groups = credit.groups.filter((one) => ['over_60', '31_60', 'up_to_30'].includes(one.rule)).map((one) => [one.rule, one.count, one.amount_minor]);
     expect(credit.amount_minor === 265000, 'credit ' + credit.amount_minor);
-    expect(JSON.stringify(groups) === JSON.stringify([['over_60', 1, 15000], ['31_60', 250, 250000]]), JSON.stringify(groups));
+    expect(JSON.stringify(groups) === JSON.stringify([['31_60', 251, 260000], ['up_to_30', 0, 5000]]), JSON.stringify(groups));
     expect(got.summary.complete === true, 'checks ' + JSON.stringify(got.kinds.map((one) => one.checks)));
   });
-  await kase('LF-5', 'every late figure of the risk answer is the Dues list\'s own for the same filter', async () => {
+  await kase('LF-5', 'customers as the Dues list filters them; money by age as the Dues page and How we are doing draw it', async () => {
     const credit = (await j('/api/books/risk', { token: shop.token })).b.kinds.find((one) => one.key === 'credit');
     const dues = async (band) => (await j(base + '&late=' + band, { token: shop.token })).b;
+    const page = (await j(base, { token: shop.token })).b;
+    const pageBoxes = page.follow_up_total, doingBoxes = page.aged_totals.customer; /* Dues page chips; How we are doing card */
+    const money = (boxes) => ({ over_60: boxes.d61_90 + boxes.d90_plus, '31_60': boxes.d31_60, up_to_30: boxes.d0_30 });
+    let sum = 0;
     for (const one of credit.groups.filter((group) => ['over_60', '31_60', 'up_to_30'].includes(group.rule))) {
       const list = await dues(one.rule);
-      expect(one.count === list.late_count && one.amount_minor === list.late_total_minor, one.rule + ': risk ' + one.count + ' / ' + one.amount_minor + ', dues ' + list.late_count + ' / ' + list.late_total_minor);
+      expect(one.count === list.late_count, one.rule + ': risk counts ' + one.count + ', the list ' + list.late_count);
+      expect(one.amount_minor === money(pageBoxes)[one.rule] && one.amount_minor === money(doingBoxes)[one.rule], one.rule + ': risk ' + one.amount_minor + ', dues page ' + money(pageBoxes)[one.rule] + ', how we are doing ' + money(doingBoxes)[one.rule]);
+      sum += one.amount_minor;
     }
+    expect(sum === credit.amount_minor, 'the boxes come to ' + sum + ', late in all ' + credit.amount_minor);
     const all = await dues('any');
     expect(credit.amount_minor === all.late_total_minor, 'credit ' + credit.amount_minor + ', dues ' + all.late_total_minor);
   });
