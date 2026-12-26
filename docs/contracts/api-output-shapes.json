@@ -22924,6 +22924,9 @@
           "offers"
         ],
         "properties": {
+          "row_shape": {
+            "type": "integer"
+          },
           "at": {
             "type": "string"
           },
@@ -33050,10 +33053,19 @@
             "type": "string"
           },
           "slab_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
             "type": "string"
           },
           "rate": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "changed": {
             "type": "boolean"

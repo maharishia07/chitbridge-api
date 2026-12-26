@@ -413,22 +413,16 @@ function healthNote() {
 /**
  * ── ⭐⭐⭐ WHY A CALL DID NOT WORK, AND WHETHER THE LINE IS THE REASON ([TILL-117]) ──────────────
  *
- * A counter said *"offline (… 403 This key is not scoped…)"* and a person went looking at their network. The
- * server had answered in a fifth of a second to say the key was the wrong kind.
+ * A counter said *"offline (… 403 This key is not scoped…)"* and a person went looking at their network. The server had answered in a fifth of a second to say the key was the wrong kind.
  *
- * ⚠️ THE TEST IS WHETHER AN ANSWER CAME BACK. `e.status` means the server replied — so the line is UP, and
- * the counter must not mark itself offline, because that is what makes the pill, the page and the queue all
- * behave as though there were no network.
- * ⚠⚠ AND A 401/403 NEVER FIXES ITSELF. Retrying a wrong key for ever is the silent version of this bug, so
- * it is named with the thing to do, not merely reported.
+ * ⚠️ THE TEST IS WHETHER AN ANSWER CAME BACK. `e.status` means the server replied — so the line is UP, and the counter must not mark itself offline, because that is what makes the pill, the page and the queue all behave as though there were no network.
+ * ⚠⚠ AND A 401/403 NEVER FIXES ITSELF. Retrying a wrong key for ever is the silent version of this bug, so it is named with the thing to do, not merely reported.
  */
 function whyNot(e) {
   const msg = (e && e.message) || 'it did not work', st = e && e.status;
   if (st === 401 || st === 403) {
     /**
-     * ⚠️⚠️⚠️ A 401 IS NOT ONE THING, AND GUESSING COSTS A DAY ([TILL-131]). This used to answer "wrong
-     * scope, mint a till key" to every refusal — including COUNTER_CLOSED, where the scope is perfectly
-     * correct and minting another key fixes nothing. Ten bills sat unsent behind that advice.
+     * ⚠️⚠️⚠️ A 401 IS NOT ONE THING, AND GUESSING COSTS A DAY ([TILL-131]). This used to answer "wrong scope, mint a till key" to every refusal — including COUNTER_CLOSED, where the scope is perfectly correct and minting another key fixes nothing. Ten bills sat unsent behind that advice.
      * ⭐ THE SERVER ALREADY SAID THE TRUE THING. core.js attaches the parsed body; use its words.
      */
     const code = (e && e.body && e.body.code) || null;
@@ -452,13 +446,22 @@ function whyNot(e) {
   return { online: false, fatal: false, say: 'offline (' + msg + ') — billing continues from the copy on disk' };
 }
 
+const overHeld = (full, rows) => (full.more ? Object.assign(full, { items: [...new Map((rows || []).concat(full.items || []).map((i) => [i.item_id, i])).values()] }) : full);   /* a capped whole read (20,000 rows) goes over the held list */
+/** CTR-291: a server whose rows gained a key is read whole, once; a failed read keeps the old mark, so it is asked again */
+async function healed(snap, held) {
+  if (!held || !snap.delta || !snap.row_shape || snap.row_shape === held.row_shape) return snap;
+  const full = await cb.call('GET', '/api/till/snapshot').catch((e) => log('the whole shop could not be read yet: ' + e.message));
+  return full && full.shop && !full.delta ? overHeld(full, snap.items) : Object.assign(snap, { row_shape: held.row_shape });
+}
+
+/** read what changed, keep the engines and the kit current; false when the server could not be used */
 async function refresh() {
   try {
     /* ⭐ only what changed since we last looked (2026-09-08) — a 10,000-item shop must not travel every fifteen minutes */
     const since = (snapshot && snapshot.at) ? '?since=' + encodeURIComponent(snapshot.at) : '';
     /* ⭐ and which engine releases this PC bills with — the server keeps it on this counter's key (keys.claimTill) */
     const eng = engineQuery();
-    const snap = await cb.call('GET', '/api/till/snapshot' + since + (eng ? (since ? '&' : '?') + eng : ''));
+    let snap = await cb.call('GET', '/api/till/snapshot' + since + (eng ? (since ? '&' : '?') + eng : ''));
     if (snap && snap.shop) {
       if (snap.delta && snapshot && Array.isArray(snapshot.items)) {
         const byId = new Map(snapshot.items.map((i) => [i.item_id, i]));
@@ -468,14 +471,14 @@ async function refresh() {
         snap.items = [...byId.values()];
         if (touched) log('the shop changed: ' + (snap.items || []).length + ' items now (' + touched + ' touched)');
       }
+      snap = await healed(snap, snapshot);
       const changed = !snapshot || snapshot.version !== snap.version;
       snapshot = snap; writeJSON(F.snapshot, snap);
       online = true;
       if (changed && !snap.delta) log('the shop was re-read: ' + (snap.items || []).length + ' items, ' + (snap.offers || []).length + ' offer(s), version ' + snap.version);
     }
-    /* the engines, cached beside the snapshot — the till prices with the same code the server does.
-       ⚠️ CB.call parses JSON and hands back { raw } when the body is not JSON, which is exactly what a .js file is. */
-    /* ⚠️ EVERY engine the page loads (ENGINE_NAMES) — it was four of thirteen until 2026-09-17 */
+    /* the engines, cached beside the snapshot — the till prices with the same code the server does. ⚠️ CB.call parses JSON and hands back { raw } when the body is not JSON, which is exactly what a .js file is.
+       ⚠️ EVERY engine the page loads (ENGINE_NAMES) — it was four of thirteen until 2026-09-17 */
     for (const [name, file] of ENGINE_NAMES.map((n) => [n, F.engine(n)])) {
       try { const r = await cb.call('GET', '/api/till/engine/' + name); const js = (r && typeof r.raw === 'string') ? r.raw : '';
         if (js.length > 500) fs.writeFileSync(file, js); }
@@ -505,13 +508,9 @@ async function refresh() {
 /**
  * ── ⚠️⚠️ THE FLAG THAT WEDGED THE QUEUE ────────────────────────────────────────────────────────────────────────
  *
- * `draining` was cleared after the loop, and `cb.call` had no deadline. A stalled connection left the await
- * pending for ever, so the loop never ended, so the flag was never cleared — and this agent never sent another
- * bill until it was restarted. Silently: nothing threw, nothing was logged, it was simply still waiting.
+ * `draining` was cleared after the loop, and `cb.call` had no deadline. A stalled connection left the await pending for ever, so the loop never ended, so the flag was never cleared — and this agent never sent another bill until it was restarted. Silently: nothing threw, nothing was logged, it was simply still waiting.
  *
- * ⭐ Two changes, and both are needed. The deadline in core.js means the ordinary stall now ends in a throw the
- * catch below already handles. The `finally` and the watchdog mean that whatever a deadline cannot cover — a
- * bug in here, an await that resolves never for some other reason — costs one cycle rather than the day's takings.
+ * ⭐ Two changes, and both are needed. The deadline in core.js means the ordinary stall now ends in a throw the catch below already handles. The `finally` and the watchdog mean that whatever a deadline cannot cover — a bug in here, an await that resolves never for some other reason — costs one cycle rather than the day's takings.
  */
 /** the body of the points post: what the bill earned, taken from the bill as it stands */
 function pointsBody(bill) {

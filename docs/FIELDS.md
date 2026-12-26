@@ -2259,3 +2259,10 @@ No new key. `XXX` (ISO 4217 "no currency") is refused in words by the major/mino
 |---|---|---|
 | `GET /api/crm/calls` (each `outcomes[]`) · `POST /api/crm/parties/:id/outcome` (body) | `money` · `amount_minor` | `true` for "Will pay": the outcome asks an amount · integer minor units promised, kept as `party_followup.promise_minor` · `promise_currency` · `promise_day` (b970) |
 | `POST /api/crm/parties/:id/outcome` | `promise_note` | string, only when the reminder saved and the promise could not be kept (before b970, or Accounts off) |
+
+## CTR-291 · a 0% reason set at the counter (2026-12-26)
+
+| Route | Key | Meaning |
+|---|---|---|
+| `GET /api/till/snapshot` | `row_shape` | integer: the shape of the product rows this server sends. A counter whose kept copy has another value reads the whole list once. Read by till.html `wholeWhenDue` |
+| `POST /api/till/rate` (body and reply) | `kind` | string: one of the country pack's 0% reasons (for Australia `gst_free`, `input_taxed`), sent in place of `slab_id`; written on the product as its `tax_kind`. The reply then has `slab_id: null` |

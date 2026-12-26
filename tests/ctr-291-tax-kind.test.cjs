@@ -7,6 +7,7 @@
  * FLOW      item_data → lib/till-row taxFactsOf → routes/till row → lib/till-contract RECHECK_ITEM_KEYS · lib/services rateLines → computeTax → the invoice's _cb.kinds
  * CARD      13-commerce-counter-storefront-orders/README
  * The kinds are the shop pack's own words: AU gst_free, input_taxed · AE zero_rated, exempt · IN nil, exempt. Nobody said = null, never invented.
+ * MIN fail-closed: lib/till-rate refuses a write when in doubt (no registration, no tax, nothing picked); the cases are in till-rate-repeat-press and till-rate-door.
  */
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = '';
@@ -70,6 +71,34 @@ ok('invoice build: a line with no reason anywhere names none', () => {
   const inv = services.computeTax({ seller: AU, buyer: {}, lines: services.rateLines([line({ item_id: 'f2', name: 'Plain' })], bare), priceIncludesTax: true });
   assert.doesNotMatch(JSON.stringify((inv._cb && inv._cb.kinds) || []), /gst_free|input_taxed/);
 });
+
+/* POST /api/till/rate with a reason: the words and the patch */
+const rate = require('../lib/till-rate');
+ok('the body takes a reason or a slab, never neither', () => {
+  assert.strictEqual(rate.rateBodyOf({ body: { item_id: 'a', kind: 'gst_free' } }).missing, null);
+  assert.strictEqual(rate.rateBodyOf({ body: { item_id: 'a' } }).missing, 'slab_id required');
+});
+ok('the answer says the pack\'s word', () => {
+  const a = rate.rateAnswer({ kind: 'gst_free', kindName: 'GST-free', name: 'Apples', changed: true });
+  assert.strictEqual(a.words, 'Apples is now GST-free.');
+  assert.strictEqual(a.rate, 0);
+  assert.strictEqual(a.slab_id, null);
+});
+ok('the snapshot says its row shape', () => {
+  assert.strictEqual(tillRow.ROW_SHAPE, 2);
+  assert(fs.readFileSync(path.join(__dirname, '..', 'routes', 'till.js'), 'utf8').includes("row_shape: require('../lib/till-row').ROW_SHAPE"));
+});
+
+/* POST /api/tax/compute: the tax shelf is read for a 0% line only when the seller charges tax */
+const { needsShelf } = require('../lib/shelf-need');
+const zero = [{ gst_rate: 0, listPrice: 10 }];
+const unregistered = { Country: 'AU', RegType: 'unregistered' };
+ok('a registered seller, one 0% line with a price: the shelf is read for its reason', () => assert.strictEqual(needsShelf(zero, AU), true));
+ok('an unregistered seller, one 0% line with rate and price: nothing is read', () => assert.strictEqual(needsShelf(zero, unregistered), false));
+ok('an unregistered seller, a line with no price: the shelf is read, as before', () => assert.strictEqual(needsShelf([{ gst_rate: 0 }], unregistered), true));
+/* chargesTax is three-valued: null = nobody said the registration. It reads none here, like not charging; the route has already asked (409, askedShopOf) before this for the shop itself */
+ok('a seller whose registration nobody said: nothing is read for a priced 0% line', () => assert.strictEqual(needsShelf(zero, { Country: 'AU', RegType: 'unknown' }), false));
+ok('a rated line with a price reads nothing', () => assert.strictEqual(needsShelf([{ gst_rate: 10, listPrice: 11 }], AU), false));
 
 console.log('\n  ' + n + ' ok, ' + failed + ' failed');
 process.exitCode = failed ? 1 : 0;

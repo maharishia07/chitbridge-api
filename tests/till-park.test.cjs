@@ -461,7 +461,6 @@ const it = async (name, fn) => { n++; try { await fn(); console.log('  ok   ' + 
       stuckReport: ['closed', 'the catch prints the frozen words in the report'],
       unparkSame: ['closed', 'a parked copy simply stays; its delete would reject anyway'],
       waitingNow: ['gated', 'falls back to queueCount(), which counts a frozen counter'],
-      drainRecordSent: ['closed', 'called only by drain, which stops first when frozen; a receipt that cannot be written leaves the bill reading not confirmed, never lost (moved out of drain whole, CTR-243)'],
       staleAskSoon: ['checked'], staleDecide: ['checked'], leaseHeld: ['checked']
     };
     const bad = [];

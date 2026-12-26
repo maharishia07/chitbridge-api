@@ -38,7 +38,7 @@ check('the summary row carries the label when the figure is the counter\'s own',
   assert.ok(ctx.dayRepSummary({ bills: [], count: 1, qty: 1, total: 105, saved: 0, taxable: 100, tax: 5, taxLabel: 'Tax (whole shop, all counters, from the books)' }).indexOf('not yet synced') < 0);
 });
 check('GUARD: dayReportHTML takes the headline tax from dayRepTaxOf, and the old reduce is only its fallback input', () => {
-  const body = page.slice(page.indexOf('function dayReportHTML('), page.indexOf('function dayRepHead('));
+  const body = page.slice(page.indexOf('function dayReportHTML('), page.indexOf('function dayReportClose('));
   assert.ok(/dayRepTaxOf\(/.test(body), 'the headline tax must go through dayRepTaxOf');
   assert.ok(!/var tax = bills\.reduce/.test(body), 'the headline tax must not be a sum of the bills again');
   assert.ok(/tax: tax, taxLabel: taxSet\.label/.test(body), 'the summary must carry the label');
