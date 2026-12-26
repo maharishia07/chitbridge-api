@@ -99,6 +99,24 @@ const call = (port, method, p, body) => new Promise((done) => {
   DAY = '2027-01-10';
   const a3 = await q('GET', '/year/' + AEFY + '/status');
   ok('AE no TRN: no return_open (it files no VAT201)', !returnOpen(a3.body), JSON.stringify(a3.body.refusals));
+  /* -- ACC-648: a month hard locked by hand before the year close. The close without the declaration is still refused and leaves it; with it, the month is closed with the year and keeps the words typed -- */
+  const AU2 = 'aaaaaaaa-7777-4111-8111-111111111111';
+  X.T.identities.push({ identity_id: AU2, gstn: '12345679016', display_name: 'Manly Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
+  WHO = owner(AU2, 'Manly Grocer');
+  DAY = '2026-07-20';
+  await X.store.saveSetting(X.db, AU2, { enabled: false, country: 'AU' });
+  ok('AU2: the ledger is on', (await q('POST', '/enable', {})).body.ok === true);
+  await X.store.lowerStart(X.db, AU2, '2026-07-20T00:00:00Z');
+  DAY = '2027-07-10';
+  const locked = await q('POST', '/periods/' + FY + '/1/lock', { reason: 'Shelf count done', hard: true });
+  ok('AU2: July hard locked by hand', locked.status === 200, JSON.stringify(locked.body));
+  for (let month = 2; month <= 12; month++) await q('POST', '/periods/' + FY + '/' + month + '/lock', { reason: 'Month checked' }); /* a year closes only with every month locked */
+  const july = () => X.T.periods.find((p) => p.entity_id === AU2 && p.fiscal_year === FY && Number(p.period) === 1);
+  const refused = await q('POST', '/year/' + FY + '/close', {});
+  eq('AU2: without the declaration the close is refused and July keeps only its own words', [refused.status, refused.body.code, july().reason], [422, 'PERIOD_RETURN_OPEN', 'Shelf count done']);
+  const closedNow = await q('POST', '/year/' + FY + '/close', { returns_lodged: true });
+  ok('AU2: with the declaration the year closes', closedNow.status === 200 && closedNow.body.ok === true, JSON.stringify(closedNow.body));
+  eq('AU2: July carries the year close words, the words typed behind, the declaration last', july().reason, 'Year close ' + FY + ' (locked by hand before: Shelf count done) — returns lodged outside the books');
   srv.close();
   console.log('\n' + (fail ? '  FAILED ' + fail : '  passed ' + pass) + ' of ' + (pass + fail) + ' checks\n');
   process.exit(fail ? 1 : 0);
