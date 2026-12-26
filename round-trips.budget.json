@@ -2247,6 +2247,14 @@
       "fired": true,
       "status": 200
     },
+    "GET /api/test/trouble": {
+      "file": "test-trouble.js",
+      "trips": 1,
+      "wire": 1,
+      "fired": true,
+      "status": 200,
+      "basis": "statements counted over the stand-in world, the door's own scenes, 26 Dec"
+    },
     "GET /api/testing/cases": {
       "file": "testing.js",
       "trips": 1,
@@ -4944,6 +4952,14 @@
       "fired": true,
       "status": 200,
       "basis": "live from sit-in 2026-11-06"
+    },
+    "POST /api/test/trouble/count": {
+      "file": "test-trouble.js",
+      "trips": 2,
+      "wire": 2,
+      "fired": true,
+      "status": 200,
+      "basis": "statements counted over the stand-in world, the door's own scenes, 26 Dec"
     },
     "POST /api/testing/cases/close": {
       "file": "testing.js",
