@@ -7630,7 +7630,7 @@
    "hint": "Use the shop’s own money, or leave the currency out; an amount is never converted.",
    "fix": {
     "action": "fix-field",
-    "label": "Use the shop's own money"
+    "label": "Use this document's currency"
    },
    "owner_area": "chits",
    "since": "2026-11-09",
