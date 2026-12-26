@@ -40,8 +40,9 @@ ok('item8: with Q1 overdue the checked count FOLLOWS Q1, label and window from t
   const overdue = practice.oldestOverdueOf(require('../lib/books').packOf(setting), '2026-11-28', rows);
   assert.strictEqual(follows.label, overdue.label, 'the count and the Due cell name the SAME period');
   assert.notStrictEqual(follows.start, '2026-10-01', 'not the calendar quarter');
-  const closed = rows.map((row) => Object.assign({}, row, { status: row.period <= 3 ? 'hard_locked' : 'open' }));
-  assert.strictEqual(practice.checkedPeriodOf(setting, '2026-10-01', '2026-11-28', closed).follows, 'quarter', 'nothing overdue: the calendar quarter');
+  const locked = (reason) => rows.map((row) => Object.assign({}, row, row.period <= 3 ? { status: 'hard_locked', reason } : { status: 'open' }));
+  assert.strictEqual(practice.checkedPeriodOf(setting, '2026-10-01', '2026-11-28', locked('Year close FY27')).follows, 'quarter', 'nothing overdue: the calendar quarter');
+  assert.strictEqual(practice.checkedPeriodOf(setting, '2026-10-01', '2026-11-28', locked(null)).follows, 'overdue', 'ACC-648: locked by hand is not closed, Q1 stays overdue');
   const shaped = practice.shape({ setting, month_rows: rows, quarter_start: '2026-10-01', entries_checked: 2, entries_of: 3, checked_period: follows }, { granted_at: null, expires_at: null }, null, '2026-11-28', null);
   assert.strictEqual(shaped.checked.period.label, shaped.bas.overdue.label, 'the row: count label = overdue label');
 });
