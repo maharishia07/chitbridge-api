@@ -93,7 +93,7 @@ async function main() {
     const Books = require(path.join(API, 'lib', 'books'));
     const setting = await withEntity(M.id, (h) => Books.settingOf(h, M.id));
     const november = require(path.join(API, 'lib', 'books-period')).periodsOfYear(Books.packOf(setting), '2026-27', 'monthly').periods.find((item) => item.start === '2026-11-01');
-    const closed = await call(own, 'POST', '/api/books/gst/close', { fy: '2026-27', period: november.period });
+    const closed = await call(own, 'POST', '/api/books/gst/close', { fy: '2026-27', period: november.period, frequency: 'monthly' }); /* the period list is asked monthly or it is the quarterly one */
     ok('November\'s BAS closes', closed.status === 200, [november.period, closed]);
     const nov = monthOf(await read(), '2026-11');
     const lockStep = (nov.steps || []).find((item) => item.key === 'lock');
