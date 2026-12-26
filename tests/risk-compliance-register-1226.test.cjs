@@ -87,6 +87,17 @@ it('E: only what Trade ready counts as met is in order: a self-declaration and a
   assert.ok(!JSON.stringify(answer).includes(chit), 'the chit id is answered somewhere');
 });
 
+it('the papers and the entries with no receipt are read only when the list is asked for', async () => {
+  const { view } = require('../lib/risk-view');
+  for (const [list, asked] of [[false, false], [true, true]]) {
+    const names = new Set();
+    const reads = new Proxy({}, { get: (target, name) => async () => { names.add(name); throw new Error('not here'); } });
+    const answer = await view({ asOf: TODAY, currency: 'AUD', reads, report: () => {}, list });
+    assert.deepStrictEqual([names.has('papers'), names.has('evidence')], [asked, asked]);
+    assert.strictEqual('register' in answer.kinds.find((one) => one.key === 'compliance'), list);
+  }
+});
+
 it('F: a country whose returns are not followed, a shop not registered, a shop with no papers: nothing is called in order', async () => {
   for (const returns of [null, { unregistered: true }]) {
     const answer = await ask(shop({ returns }));
