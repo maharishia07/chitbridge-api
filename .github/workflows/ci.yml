@@ -774,6 +774,10 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/dues-late-filter.realstack.cjs
+      - name: A paper's registry check stays on the number it was made on (CMP-62) · the one write of a paper on real Postgres
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+        run: node tests/paper-check-kept-1227.realstack.cjs
       - name: Due date, five readers (crm-finance P1-1) · one supplier debt carries ONE due date and no "no terms" on Dues, Payables and Cash; CRM and Home may not contradict; real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000

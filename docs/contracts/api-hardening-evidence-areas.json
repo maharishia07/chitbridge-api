@@ -2374,6 +2374,9 @@
    "junk_fuzz": true,
    "bfla_role_check": true
   },
+  "POST /api/governance/compliance/restore": {
+   "bfla_role_check": true
+  },
   "POST /api/governance/conformance": {
    "output_allowlist": true,
    "junk_fuzz": true

@@ -607,6 +607,9 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | NOTE_NUMBER_INVALID | 409 | Note number not allowed | The note number would not fit this country’s rule for a document number, so no note was issued. Tell us; the note prefix needs a change. | Tell us; we change the note prefix. | none ~ Tell support the code | accounting | 2026-11-08 |
 | NOTHING_TO_DO | 400 | Nothing to do | Say who to add or remove. | Pick at least one customer. | action:fix-field ~ Pick at least one customer | crm | 2026-10-23 |
 | NOTHING_TO_UPDATE | 400 | Nothing to update | Nothing was sent to change. | Fill in at least one field. | - | actors | 2026-10-23 |
+| NOTHING_EARLIER | 409 | Nothing earlier | There is no earlier record of this paper, so nothing was changed. | Keep the record as it stands, or enter it again. | action:fix-field ~ Enter the paper again | compliance | 2026-12-26 |
+| EARLIER_CHANGED | 409 | Paper changed | This paper has changed since you saw it, so nothing was changed. | Look at the paper again, then decide. | action:fix-field ~ Enter the paper again | compliance | 2026-10-23 |
+| PAPER_NOT_READ | 503 | Paper not read | The record could not be read just now, so nothing was changed. | Try again in a moment. | action:fix-field ~ Enter the paper again | compliance | 2026-10-23 |
 | NOTIF_DISMISS_NOT_MIGRATED | 503 | Activity clearing update pending | The Activity clear-out arrives after the next update. Activity stays as it is. | Try again after the next update. | - | notifications | 2026-11-07 |
 | NOTIF_NOTHING_TO_CLEAR | 400 | Nothing to clear | There is nothing chosen to clear. | Pick an item to clear, or choose clear all. | - | notifications | 2026-10-23 |
 | NOTIF_SEEN_NOT_MIGRATED | 503 | Unread count update pending | The notification badge reset arrives after the next update. The badge stays as it is. | Try again after the next update. | - | notifications | 2026-11-07 |

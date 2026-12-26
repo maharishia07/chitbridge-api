@@ -5322,6 +5322,69 @@
            "items": {
             "type": "string"
            }
+          },
+          "register": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "key",
+             "check",
+             "what",
+             "state",
+             "coming"
+            ],
+            "properties": {
+             "key": {},
+             "check": {},
+             "what": {},
+             "period": {},
+             "period_key": {},
+             "due": {},
+             "state": {},
+             "coming": {},
+             "days": {},
+             "count": {},
+             "valid_until": {},
+             "days_left": {},
+             "paper": {},
+             "screen": {},
+             "earlier": {},
+             "earlier_until": {},
+             "other": {},
+             "proof": {
+              "type": [
+               "object",
+               "null"
+              ],
+              "properties": {
+               "what": {},
+               "at": {},
+               "by": {}
+              },
+              "additionalProperties": false
+             },
+             "earlier_at": {}
+            },
+            "additionalProperties": false
+           }
+          },
+          "counts": {
+           "type": "object",
+           "required": [
+            "in_order",
+            "not_in_order",
+            "not_looked"
+           ],
+           "properties": {
+            "in_order": {},
+            "not_in_order": {},
+            "not_looked": {}
+           },
+           "additionalProperties": false
+          },
+          "more_older": {
+           "type": "boolean"
           }
          },
          "additionalProperties": false

@@ -2238,30 +2238,7 @@ async function governedLineageOf(sender_id) {
   }
   return governed;
 }
-// ── ORDER-BINDING: fold the sender's HELD clearances into the chit (per-copy snapshot, FROZEN). The buyer sees, on
-//    THIS order, exactly the supplier's clearances met + their assurance rung; later changes never alter this copy.
-//    Best-effort — never blocks the send. ──
-async function foldedClearancesOf(sender_id) {
-  let folded_clearances = null;
-  try {
-    const readiness = await require('../lib/readiness').resolveReadiness(sender_id);
-    const held = (readiness.clearances || [])
-      .filter((item) => item.status === 'gathered' || item.status === 'expiring')
-      .map((item) => ({
-        standard: item.standard,
-        doc: item.doc,
-        title: item.title,
-        rung: item.rung,
-        valid_until: item.valid_until || null,
-        verified_at: item.verified_at || null,
-        verified_by: item.verified_by || null
-      }));
-    if (held.length) folded_clearances = { folded_at: new Date().toISOString(), items: held };
-  } catch (e) {
-    cbLog.fellBack('chits: the helper failed — carried on without it', e); /* best-effort */
-  }
-  return folded_clearances;
-}
+const foldedClearancesOf = require('../lib/folded-clearances'); /* ORDER-BINDING: the sender's held clearances, frozen onto the chit */
 // ── COMMERCIAL COVER fold — a trade order (one that carries clearances) also freezes its commercial-cover FRAMEWORK
 //    onto the buyer's copy: payment/transit/currency/credit cover by risk, and which is already evidenced on-rail
 //    (e.g. performance risk = the supplier's on-rail track record). Framework, not a secured instrument — honest.
@@ -6157,7 +6134,7 @@ router.post(
       }
 
       // 5. duplicate guard (raiser + category + same target + open) — per-copy: read the raiser's OWN dispute copies.
-      const dup = await withEntity(entity_id, (db) =>
+      const alreadyOpen = await withEntity(entity_id, (db) =>
         db.query(
           `SELECT dispute_id FROM chit_disputes
           WHERE chit_id=$1 AND entity_id=$2 AND raised_by_entity_id=$2 AND status='open' AND category=$3
@@ -6165,7 +6142,7 @@ router.post(
           [chit_id, entity_id, category, scope === 'targeted' ? target_entity_id : null]
         )
       );
-      if (dup.rows.length) return problem(req, res, { status: 400, ...said({ error: 'Dispute exists', message: `You already have an open ${category} dispute here` }, 'DISPUTE_EXISTS') });
+      if (alreadyOpen.rows.length) return problem(req, res, { status: 400, ...said({ error: 'Dispute exists', message: `You already have an open ${category} dispute here` }, 'DISPUTE_EXISTS') });
 
       // 5b. D4 — resolve the involved parties (multi-select checklist). Falls back to the single
       //     target for back-compat. Raiser + parties form the roster; each party carries its own status.
