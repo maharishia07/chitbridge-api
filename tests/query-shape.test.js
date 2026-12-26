@@ -113,6 +113,7 @@ const BUDGET = {
   'lib/books-nightly.js': 1,   // c054fdae: one read per CLOSED DAY (three days), not per item
   'lib/books-store.js': 2,     // c054fdae: REAL, DEFERRED to cb-accounting: addBalances (ON CONFLICT accumulation per balance key) and insertItems (20 columns) are ledger writes, a few per entry; batching changes money-posting SQL, so it is Athi/cb-accounting's call
   'lib/chit-proposal.js': 1,   // cd4e0d9d: a guard read per LOCAL COPY, each under that copy's own RLS context
+  'lib/chit-proposal-claim.js': 1,   // RAIL-269: oneDecision binds and writes each LOCAL COPY in turn inside ONE transaction: each copy sits behind its own RLS context, so the loop is the isolation
   'lib/crm-calls.js': 1,       // 18aaa566: counter artefact: queue() is ONE statement (its own comment); the text counter sees a for-word above it
   'lib/crm-followups.js': 1,   // 39551015: the nightly sweep reads each SHOP under that shop's RLS context
   'lib/finance-terms.js': 1,   // 0752406a: one change-log row per CHANGED key (a few) before the single UPDATE

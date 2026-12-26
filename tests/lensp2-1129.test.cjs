@@ -1,7 +1,7 @@
 /**
  * tests/lensp2-1129.test.cjs — LENS pass 2 (1129): four P2s from walks/reviews/VERIFY-lens-*.md "Pass 2".
  *   1  db inlineLiteral: a negative number is parenthesised, so `a -$1` is never `a --5` (an SQL comment); -5, -0.5, -0, and the string "--x"
- *   2  chit-proposal applyVersion: amendments + agreed money + closed rounds + timeline row are ONE transaction; a throw mid-way leaves nothing
+ *   2  chit-proposal accept: amendments + agreed money + closed rounds + timeline row are ONE transaction; a throw mid-way leaves nothing
  *   3  reward-store settle: same ref (idempotency key) with another spend is refused in words (409), the same spend still replays
  *   4  counters-store noteBill: the counter's period never moves back on a late-clocked replay of an older period
  * Run: node tests/lensp2-1129.test.cjs   (offline, no database)
@@ -22,6 +22,9 @@ const t = async (name, fn) => {
 /* ── the fake database: a transaction that rolls back on a throw ─────────────────────────────────────────── */
 const world = { ops: [], failOn: null, counter: null, ledger: [] };
 let txCount = 0;
+/* one order of one buyer to one seller, both held in this database, and the seller's open round on it */
+const HEADER = { sender_entity_id: 'buyer', purpose: 'order', business_json: {}, summary_json: {}, all_recipients: [{ entity_id: 'buyer', role: 'sender' }, { entity_id: 'seller', role: 'receiver' }] };
+const ROW = { kind: 'change', round: 2, proposal_id: 'p1', status: 'proposed', from_entity_id: 'seller', from_name: 'Seller', edits: [{ line_index: 0, line: { price: 90 } }], invoice: { x: 1 }, summary: { total_value: 90 } };
 async function fakeWithEntity(_id, fn) {
   const mark = world.ops.length;
   const me = ++txCount;
@@ -37,7 +40,10 @@ async function fakeWithEntity(_id, fn) {
         return { rows: Object.keys(sums).map((why) => ({ why, points: sums[why] })) };
       }
       if (/FROM identities/.test(s)) return { rows: [{ c: world.counter }] };
-      return { rows: [] };
+      if (/FROM chit_header/.test(s)) return { rows: [HEADER] };
+      if (/FROM chit_detail/.test(s)) return { rows: [{ line_items: [] }] };
+      if (/FROM chit_proposal WHERE/.test(s)) return { rows: [ROW], rowCount: 1 };
+      return { rows: [], rowCount: /^UPDATE chit_proposal SET/.test(s) ? 1 : 0 };
     }
   };
   try { return await fn(tx); }
@@ -59,33 +65,40 @@ const stub = (file, exp) => { const id = require.resolve(root(file)); require.ca
     assert.strictEqual(dbReal.inlineSql("SELECT '--keep' , $1", [-2]), "SELECT '--keep' , (-2)");
   });
 
-  /* 2 ── applyVersion is one transaction ───────────────────────────────────────────────────────────────── */
+  /* 2 ── an accept is one transaction ───────────────────────────────────────────────────────────────── */
   stub('db/index.js', { query: async () => ({ rows: [] }), withEntity: fakeWithEntity, withTransaction: (fn) => fakeWithEntity(null, fn), onEntity: async (i, d, fn) => (d ? fn(d) : fakeWithEntity(i, fn)), readBatch: async () => ({}), trySavepoint: async (d, fn, fb) => { try { return await fn(d); } catch (_) { return fb; } }, inlineSql: dbReal.inlineSql });
   const amend = require(root('lib/amend'));
   /* the stand-in for amend.record keeps its real contract: the caller's `inside` step runs INSIDE the one transaction (RAIL-147) */
   amend.record = async (entity, chit, edits, who, inside = async (_c, prepared) => prepared) => fakeWithEntity(entity, async (db) => { await inside(db, edits); await db.query('INSERT INTO chit_line_amendment'); return { amendments: edits }; });
+  amend.guard = async () => undefined;
+  amend.prepare = (edits) => edits;
   require(root('lib/invoice-issued')).isIssued = async () => false;
+  require(root('lib/schema')).hasTable = async () => true;
+  require(root('lib/rail-status')).refuseClosed = async () => undefined;
+  require(root('lib/ctpaddress')).resolve = async () => ({ local: true });
+  require(root('lib/ctpreturn')).onProposalDecided = async () => null;
   const proposals = require(root('lib/chit-proposal'));
-  const ROW = { kind: 'change', round: 2, proposal_id: 'p1', from_entity_id: 'seller', from_name: 'Seller', edits: [{ line_index: 0, line: { price: 90 } }], invoice: { x: 1 }, summary: { total_value: 90 } };
+  ROW.base_hash = proposals.baseHashOf({ header: HEADER, live: [] });
+  const accept = () => proposals.decide('buyer', 'c1', 'p1', 'accept', { name: 'Buyer' });
   await t('2 accept: a throw on the LAST step leaves nothing (no amended lines, old total, round still open)', async () => {
     world.ops.length = 0; world.failOn = /INSERT INTO state_log/;
-    await assert.rejects(() => proposals.applyVersion('buyer', 'c1', ROW, { name: 'Buyer' }), /injected/);
+    await assert.rejects(() => accept(), /injected/);
     world.failOn = null;
     assert.deepStrictEqual(world.ops.map((o) => o.sql), [], 'nothing of the accept survives: ' + JSON.stringify(world.ops));
   });
   await t('2 accept: a throw mid-way (closing the rounds) leaves nothing either', async () => {
     world.ops.length = 0; world.failOn = /UPDATE chit_proposal SET status = 'accepted'/;
-    await assert.rejects(() => proposals.applyVersion('buyer', 'c1', ROW, { name: 'Buyer' }), /injected/);
+    await assert.rejects(() => accept(), /injected/);
     world.failOn = null;
     assert.deepStrictEqual(world.ops, []);
   });
   await t('2 accept: success writes the amendment, money, rounds and timeline row in ONE transaction', async () => {
     world.ops.length = 0;
-    await proposals.applyVersion('buyer', 'c1', ROW, { name: 'Buyer' });
+    await accept();
     const kinds = world.ops.map((o) => o.sql);
     assert.ok(kinds.some((k) => /chit_line_amendment/.test(k)) && kinds.some((k) => /UPDATE chit_header/.test(k)) && kinds.some((k) => /state_log/.test(k)), JSON.stringify(kinds));
     const writes = world.ops.filter((o) => !/^s*SELECT/i.test(o.sql) && !/chit_line_amendment/.test(o.sql)); /* the amendment row goes through amend.record, which JOINS the caller's handle (LV-04, givenDb): proved by the source line below; this stub cannot tell a joined handle from a new one */
-    assert.ok(/amend.record([^;]*undefined, db)/.test(require('fs').readFileSync(root('lib/chit-proposal.js'), 'utf8')), 'applyVersion hands amend.record its own handle'); /* fold 1129: a read before the transaction opens is not a write; every WRITE is in the one */
+    assert.ok(/amend.record([^;]*undefined, db)/.test(require('fs').readFileSync(root('lib/chit-proposal.js'), 'utf8')), 'an accept hands amend.record its own handle'); /* fold 1129: a read before the transaction opens is not a write; every WRITE is in the one */
     assert.ok(writes.length >= 4, 'the writes: ' + writes.length);
     assert.strictEqual(new Set(writes.map((o) => o.tx)).size, 1, 'one transaction for every write: ' + JSON.stringify(writes.map((o) => o.tx + ':' + o.sql.slice(0, 40))));
   });

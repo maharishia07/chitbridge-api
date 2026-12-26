@@ -226,4 +226,5 @@ PENDING.push('dues-list-read.js'); /* Dues page: tile and late sums over the row
 ENGINE.push('delivery-rows.js'); /* ORD-101: the row checks moved out of deliverline.js (ENGINE_OTHER), the parent's class, behaviour unchanged */
 PENDING.push('order-billing.js'); /* ORD-101: what of a sale order is billed, what is left and what a saved bill adds to delivered, in quantities: a rule over the order's own lines; cb-capability says whether it moves to an engine */
 INFRA.push('order-left.js'); /* ORD-107: which orders of a list are closed and what of a closed one is still unbilled; asks rail-status and order-billing, no rule of its own */
+ENGINE.push('chit-proposal-claim.js', 'chit-proposal-view.js'); /* ORD-107: split out of chit-proposal.js (ENGINE_OTHER) for its size, the parent's class: the one answer to a round, and the reader's view of it */
 module.exports = { INFRA, PENDING, ENGINE };
