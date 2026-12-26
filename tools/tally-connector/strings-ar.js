@@ -1213,6 +1213,8 @@
     'Closed — prepared, not lodged': 'مُقفل — مُعدّ، غير مُقدَّم',
     'overdue': 'متأخر',
     'Overdue': 'متأخر',
+    'late': 'متأخر',
+    'Late': 'متأخر',
     'Return late': 'الإقرار متأخر',
     'Closed on {day} by {name}': 'أُقفلت في {day} بواسطة {name}',
     'Closed on {day}': 'أُقفلت في {day}',
@@ -1371,7 +1373,12 @@
     'Record a sale': 'تسجيل بيع',
     'Platform': 'المنصة',
     'Match': 'المطابقة',
-    'Online': 'متصل'
+    'Online': 'متصل',
+    '{count} customer has bills in more than one age\u0005one': '{count} عميل لديه فواتير في أكثر من عمر',
+    '{count} customer has bills in more than one age\u0005two': '{count} عميلان لديهما فواتير في أكثر من عمر',
+    '{count} customer has bills in more than one age\u0005few': '{count} عملاء لديهم فواتير في أكثر من عمر',
+    '{count} customer has bills in more than one age\u0005many': '{count} عميلاً لديهم فواتير في أكثر من عمر',
+    '{count} customer has bills in more than one age\u0005other': '{count} عميل لديهم فواتير في أكثر من عمر'
   };
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) target[k] = pack[k];
   try {

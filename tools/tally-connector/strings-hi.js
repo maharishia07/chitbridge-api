@@ -1106,6 +1106,8 @@
     'Closed — prepared, not lodged': 'बंद — तैयार, दाखिल नहीं किया गया',
     'overdue': 'अतिदेय',
     'Overdue': 'अतिदेय',
+    'late': 'अतिदेय',
+    'Late': 'अतिदेय',
     'Return late': 'रिटर्न की समय-सीमा निकल गई',
     'Closed on {day} by {name}': '{day} को {name} ने बंद किया',
     'Closed on {day}': '{day} को बंद किया',
@@ -1232,7 +1234,9 @@
     '{a} unexplained': '{a} अस्पष्ट',
     '{n} older statements kept': '{n} पुराने विवरण रखे गए',
     'Status icon': 'स्थिति आइकन',
-    'Bank statement band': 'बैंक विवरण पट्टी', 'List row': 'सूची की पंक्ति'
+    'Bank statement band': 'बैंक विवरण पट्टी', 'List row': 'सूची की पंक्ति',
+    '{count} customer has bills in more than one age\u0005one': '{count} ग्राहक के बिल एक से अधिक अवधि में हैं',
+    '{count} customer has bills in more than one age\u0005other': '{count} ग्राहकों के बिल एक से अधिक अवधि में हैं'
   };
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) target[k] = pack[k];
   try {
