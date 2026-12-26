@@ -187,7 +187,19 @@ const lines = async (chit, action) => (await pg.query('SELECT count(*)::int AS n
     ok(await answer({ chit: q.chit, id: next.proposal_id }, 'accept'), 'agree the new round');
     expect((await values(q.chit)).every((v) => v === 760), 'the new round is 8 x 95');
   });
-  await kase('S1', 'a seat without the cost right reads no price of a round and agrees none; a quantity alone it may agree', async () => {
+  await kase('M1', 'a quote request to two suppliers takes no priced round, said in plain words', async () => {
+    const second = await freshShop(RUN + 'v', 'Other seller', { tax: { registered: false } });
+    const no = RUN + '-' + (serial += 1);
+    const body = order(no, [[RICE, 8]], { to: { bridge: seller.bridge, name: seller.name } });
+    body.business_json.deal_type = 'rfq';
+    body.recipients.push({ bridge_id: second.bridge, display_name: second.name, kind: 'to' });
+    const chit = idOf(ok(await j('/api/chits/send', { method: 'POST', token: buyer.token, body }), 'order to two'));
+    await pause(500);
+    const refused = await j('/api/chits/' + chit + '/proposals', { method: 'POST', token: seller.token, body: priced(90) });
+    expect(refused.status === 409 && /several suppliers/.test(said(refused)), 'wanted 409 naming several suppliers, got ' + said(refused));
+    expect((await rounds(chit)).length === 0, 'a round was written');
+  });
+  await kase('S1','a seat without the cost right reads no price of a round and agrees none; a quantity alone it may agree', async () => {
     buyer = await freshShop(RUN + 'c', 'Seat buyer', { tax: { registered: false } }); /* a pair of its own: the case is about an order to one supplier */
     seller = await freshShop(RUN + 'u', 'Seat seller', { tax: { registered: false } });
     const tag = 'seat1';
