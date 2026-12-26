@@ -5955,6 +5955,9 @@
               }
             }
           },
+          "may_read_risk": {
+            "type": "boolean"
+          },
           "cost_hidden": {
             "type": "boolean"
           }
