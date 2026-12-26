@@ -140,7 +140,7 @@ const boom = async () => { throw new Error('read failed'); };
     assert.strictEqual(Dues.lateHead(Dues.listOf([both], { late: 'any' }), { late: 'any' }, 'AUD').late_total_minor, 500);
   });
   await ok('a seat without costs: the late total is hidden wherever total_minor is', () => {
-    assert.deepStrictEqual(Dues.lateHead([late('a', 1, 'd0_30')], { late: 'any' }, 'AUD', true), { late_count: null, late_total_minor: null, age_count: null, age_total_minor: null });
+    assert.deepStrictEqual(Dues.lateHead([late('a', 1, 'd0_30')], { late: 'any' }, 'AUD', true), { late_count: null, late_total_minor: null, age_total_minor: null });
   });
   await ok('cash below zero today is the Operations row only; the forecast makes no second point', async () => {
     const out = await view({ cash: async () => ({ days: 30, opening_minor: -100, shortfall: { date: '2026-12-25', short_minor: 100 } }) });
