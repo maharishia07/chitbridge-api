@@ -222,4 +222,5 @@ ENGINE.push('risk-view.js', 'books-risk-route.js'); /* 25 Dec REQ-RISK-COMPLIANC
 ENGINE.push('reg-au-v1022.js'); /* engines v1.177.0: AU pack 1.0.22 (the BAS reads W1 / W2 from pay runs for periods from 2026-07-01), adopted */
 ENGINE.push('delivery-rows.js'); /* ORD-101: the row checks moved out of deliverline.js (ENGINE_OTHER), the parent's class, behaviour unchanged */
 PENDING.push('order-billing.js'); /* ORD-101: what of a sale order is billed, what is left and what a saved bill adds to delivered, in quantities: a rule over the order's own lines; cb-capability says whether it moves to an engine */
+INFRA.push('order-left.js'); /* ORD-107: which orders of a list are closed and what of a closed one is still unbilled; asks rail-status and order-billing, no rule of its own */
 module.exports = { INFRA, PENDING, ENGINE };
