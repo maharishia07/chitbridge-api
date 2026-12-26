@@ -191,21 +191,68 @@ const boom = async () => { throw new Error('read failed'); };
   await ok('the door refuses a seat that may not see costs (403 COST_BLIND), the counter too, and lets the owner through', async () => {
     const mount = require(path.join(__dirname, '..', 'lib', 'books-risk-route'));
     const Cost = require(path.join(__dirname, '..', 'lib', 'cost'));
-    let gate;
+    const REPORT_SAY = require('fs').readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8').match(/const REPORT_COST_BLIND_SAY = '([^']+)'/)[1];
+    let gate, words = null;
     const pass = (req, res, next) => next();
-    mount({ get: (...handlers) => { gate = handlers[4]; } }, { auth: pass, noKey: pass, ownerOrAccountant: pass, on: pass,declaresStatuses: () => pass, checked: () => [], ctx: () => 'e', problem: (req, res, refusal) => res.refused(refusal) });
+    mount({ get: (...handlers) => { gate = handlers[4]; } }, { auth: pass, noKey: pass, ownerOrAccountant: pass, on: pass,declaresStatuses: () => pass, checked: () => [], ctx: () => 'e', costBlindSay: REPORT_SAY, problem: (req, res, refusal) => res.refused(refusal) });
     const ask = async (req, blind) => {
       const was = Cost.isCostBlind;
       Cost.isCostBlind = async () => blind;
       try {
         let said = null;
-        await gate(req, { refused: (refusal) => { said = refusal.code; } }, () => { said = 'through'; });
+        await gate(req, { refused: (refusal) => { said = refusal.code; words = refusal.detail; } }, () => { said = 'through'; });
         return said;
       } finally { Cost.isCostBlind = was; }
     };
     assert.strictEqual(await ask({}, false), 'through');
     assert.strictEqual(await ask({}, true), 'COST_BLIND');
+    assert.strictEqual(words, 'Your access does not include costs and margins, so this report is hidden.', 'the words of a report, never of the bank statements');
     assert.strictEqual(await ask({ identity: { identity_type: 'actor', parent_entity_id: 'e', hat: 'cashier' } }, false), 'OWNER_ONLY');
+  });
+  await ok('the real mount hands the report words in, and no reader of ?asOf=', () => {
+    const line = require('fs').readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8').split('\n').find((one) => one.startsWith("require('../lib/books-risk-route')"));
+    assert.ok(/costBlindSay: REPORT_COST_BLIND_SAY/.test(line) && !/agedAt/.test(line), line);
+  });
+  await ok('the day is always the shop\'s today, in the shop\'s zone: a past day and a word in ?asOf= change nothing', async () => {
+    const mount = require(path.join(__dirname, '..', 'lib', 'books-risk-route'));
+    const Clock = require(path.join(__dirname, '..', 'lib', 'shop-clock'));
+    const was = { view: RiskView.view, today: Clock.today }, zones = [];
+    let answer;
+    const pass = (req, res, next) => next();
+    mount({ get: (...handlers) => { answer = handlers[handlers.length - 1]; } }, { auth: pass, noKey: pass, ownerOrAccountant: pass, on: pass, declaresStatuses: () => pass, checked: () => [], ctx: () => 'e', curOf: () => 'AUD', withEntity: async () => null, refusalOf: (err) => ({ detail: err.message }), problem: (req, res, refusal) => res.json({ refused: refusal.detail }) });
+    Clock.today = (zone) => { zones.push(zone); return '2026-12-26'; };
+    RiskView.view = async (asked) => ({ as_of: asked.asOf });
+    try {
+      const books = { country: 'AU' };
+      for (const query of [{}, { asOf: '2026-01-01' }, { asOf: 'abc' }]) {
+        let sent = null;
+        await answer({ query, books }, { json: (body) => { sent = body; } });
+        assert.deepStrictEqual(sent, { as_of: '2026-12-26' }, JSON.stringify(query));
+      }
+      assert.deepStrictEqual(zones, [books, books, books]);
+    } finally { RiskView.view = was.view; Clock.today = was.today; }
+  });
+  await ok('a country whose return the books do not follow: returns are not looked at, never "nothing late"', async () => {
+    const out = await view({ returns: async () => null });
+    const compliance = kind(out, 'compliance');
+    assert.strictEqual(compliance.checks.find((one) => one.key === 'returns').state, 'not_looked');
+    assert.ok(!compliance.groups.some((one) => one.rule === 'return_overdue'));
+    assert.deepStrictEqual([out.summary.complete, out.summary.next, out.summary.next_date], [false, null, null]);
+    assert.deepStrictEqual(out.summary.short, { minor: 170000, date: '2027-01-02', window_days: 30 }, 'the shortfall still stands');
+  });
+  await ok('the door asks the returns read in Australia only; the Emirates and India answer "not looked at" without a read', async () => {
+    const mount = require(path.join(__dirname, '..', 'lib', 'books-risk-route'));
+    const was = RiskView.view, pass = (req, res, next) => next(), read = Symbol('read');
+    let answer;
+    mount({ get: (...handlers) => { answer = handlers[handlers.length - 1]; } }, { auth: pass, noKey: pass, ownerOrAccountant: pass, on: pass, declaresStatuses: () => pass, checked: () => [], ctx: () => 'e', curOf: () => 'AUD', withEntity: async () => read, refusalOf: (err) => ({ detail: err.message }), problem: (req, res, refusal) => res.json({ refused: refusal.detail }) });
+    RiskView.view = (asked) => asked.reads.returns();
+    try {
+      for (const [country, expected] of [['AU', read], ['AE', null], ['IN', null]]) {
+        let sent;
+        await answer({ query: {}, books: { country } }, { json: (body) => { sent = body; } });
+        assert.strictEqual(sent, expected, country);
+      }
+    } finally { RiskView.view = was; }
   });
   await ok('the answer carries no key the contract does not name', async () => {
     const { prune } = require(path.join(__dirname, '..', 'lib', 'output-allowlist'));
