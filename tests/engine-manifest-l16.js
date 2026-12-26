@@ -170,6 +170,7 @@ const INFRA = [
   'tax-ledger-page.js', /* ACC-291 (14 Dec 2026): one page of the tax ledger's rows, after the month is summed; slices a list, no tax rule */
   'books-movein-floor.js', /* MOVEIN-GAP-1 (16 Dec 2026): keeps the day after the last moved-in journal (one UPDATE, GREATEST); no posting or tax rule (INFRA) */
   'books-store-start.js', /* MOVEIN-PAST-YEAR-1 (16 Dec 2026): the SQL of a move-in's start day (facts of the window, live_from kept once) and the chit-purpose filter; no posting or tax rule (INFRA) */
+  'bank-line-claim.js', /* FIN-207 (b971): the database holds one claim per bank line; no figure, no posting rule (INFRA) */
   'books-store-locks.js', /* moved out of books-store.js (20 Nov): hasTrading read, fx-rate and source_ref advisory locks, no posting rule (INFRA) */
   'practice-switch-audit.js', /* H-h1 (20 Nov): the access_events row of a moved practice switch, no posting or tax rule (INFRA) */
   'signin-ask-cap.js', /* gorilla 20 Nov: the per-account send cap on the sign-in code request, a limiter, no rule of the books (INFRA) */
@@ -229,4 +230,5 @@ PENDING.push('order-billing.js'); /* ORD-101: what of a sale order is billed, wh
 INFRA.push('order-left.js'); /* ORD-107: which orders of a list are closed and what of a closed one is still unbilled; asks rail-status and order-billing, no rule of its own */
 ENGINE.push('chit-proposal-claim.js', 'chit-proposal-view.js'); /* ORD-107: split out of chit-proposal.js (ENGINE_OTHER) for its size, the parent's class: the one answer to a round, and the reader's view of it */
 PENDING.push('stock-handover.js'); /* OPS-142: what of an order has already left, by quantity, over stock-from-chit's own reading of each paper; cb-capability says whether it moves to an engine */
+PENDING.push('order-bill-gate.js'); /* ORD-107 step 3b: the verdict on a bill of a closed order (the time first, then the quantity); cb-capability says whether it moves to an engine */
 module.exports = { INFRA, PENDING, ENGINE };
