@@ -1,5 +1,6 @@
 /*
- * OWNS      printing the slip on paper: finding the thermal printer and sending it ESC/POS bytes
+ * OWNS      printing the slip on paper: finding the thermal printer and sending it ESC/POS bytes. Also dayFiles(): the shop's day and the day files of till.js
+ *            (CTR-303) - here because an older counter's update list already fetches this file
  * CALLED BY tools/tally-connector/till.js, tests/printer.test.js
  * FLOW      till.js hands it the slip, it builds the bytes and sends them to the chosen printer
  * CARD      23-connectors-and-integrations/tally-connector
@@ -169,7 +170,7 @@ function list(cb) {
   ps('Get-Printer | Select-Object Name,DriverName,PortName,PrinterStatus | ConvertTo-Json -Compress', (err, out) => {
     if (err) return cb(null, { printers: [], why: String(err.message || err).slice(0, 200) });
     let rows = [];
-    try { const j = JSON.parse(String(out || '[]').trim() || '[]'); rows = Array.isArray(j) ? j : [j]; } catch (_) { rows = []; }
+    try { const j = JSON.parse(String(out || '[]').trim() || '[]'); rows = Array.isArray(j) ? j : [j]; } catch (e) { console.warn('the printer list could not be read: ' + e.message); rows = []; }
     const looksThermal = (r) => /tm-|thermal|receipt|pos-?\d|epson|star |bixolon|rongta|tvs |80mm|58mm/i.test(String(r.Name) + ' ' + String(r.DriverName));
     cb(null, { printers: rows.map((r) => ({ name: r.Name, driver: r.DriverName, port: r.PortName, status: r.PrinterStatus, thermal: looksThermal(r) })) });
   });
@@ -207,7 +208,7 @@ function sendRaw(printer, buf, cb) {
   try { fs.writeFileSync(file, buf); } catch (e) { return cb(e); }
   const script = "Add-Type -TypeDefinition @'\n" + RAW_CS + "\n'@ ; [CBRaw]::Send('" + String(printer).replace(/'/g, "''") + "','" + file.replace(/'/g, "''") + "')";
   ps(script, (err, out, errOut) => {
-    try { fs.unlinkSync(file); } catch (_) {}
+    try { fs.unlinkSync(file); } catch (e) { console.warn('the printed slip file could not be removed: ' + e.message); }
     if (err) return cb(new Error(String((errOut || err.message || '')).split('\n')[0].slice(0, 200)));
     cb(null, { ok: true });
   });
@@ -234,4 +235,203 @@ function testPage(shop, opts) {
   }, shop || { name: 'Test print', address: String(w) + ' characters wide' }, opts);
 }
 
-module.exports = { list, print, testPage, slipBytes, sendRaw, widthOf, pair, wrap };
+/**
+ * ── THE DAY'S FILES ── not printing: this file is here because a counter that updates itself fetches only the files its OLD
+ * list names, and this one is small. It takes what it needs from till.js and hands the day functions back.
+ */
+/* what till.js hands over once, at boot: its data folder, its file names and its readers */
+let DIR, dayPaths, log, rollup, readLines, appendLine, readSummary, queuedDays, todayTotals, currentSnapshot;
+/** → the day functions below, working on till.js's own files */
+function dayFiles(given) {
+  ({ DIR, paths: dayPaths, log, rollup, readLines, appendLine, readSummary, queuedDays, todayTotals, currentSnapshot } = given);
+  return { shopDay, today, dayShifted, rowsOfDay, appendRow, rowsByDay, summariesHolding, unsummed, daysOnDisk, summaryKeys, billsAnswer, filesDue, namesToRoll };
+}
+
+/** the YYYY-MM-DD of a moment in an IANA zone (none named = this PC's), the twin of the page's dayInZone (till.html); '' for no moment or a zone Intl refuses */
+function dayInZone(moment, zone) {
+  const at = new Date(moment);
+  if (isNaN(at)) return '';
+  const parts = {}, format = dayFormat(zone);
+  if (!format) return '';
+  format.formatToParts(at).forEach((part) => { parts[part.type] = part.value; });
+  return parts.year + '-' + parts.month + '-' + parts.day;
+}
+/** one formatter a zone: the roll-up asks this for every bill on disk */
+const DAY_FORMATS = new Map();
+function dayFormat(zone) {
+  if (!DAY_FORMATS.has(zone)) DAY_FORMATS.set(zone, newDayFormat(zone));
+  return DAY_FORMATS.get(zone);
+}
+/** null for a zone Intl refuses, said once */
+function newDayFormat(zone) {
+  const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+  if (zone) options.timeZone = zone;
+  try { return new Intl.DateTimeFormat('en-US', options); }
+  catch (e) { console.warn('the time zone ' + zone + ' is not known here, so this PC\'s own day is used: ' + e.message); return null; }
+}
+
+/**
+ * ── THE SHOP'S DAY (CTR-303) ── never the UTC day: in Sydney that turns at 10:00 or 11:00, so a report left the morning out.
+ * The zone is read the way the page reads it (shopTz): the shop's own, else its pack's single zone, else this PC's.
+ */
+function shopZone() {
+  const snapshot = currentSnapshot();
+  const shop = (snapshot && snapshot.shop) || {};
+  return shop.timezone || (shop.country ? packZone(shop.country) : undefined);
+}
+/** the pack's zone when the country has one only, read from the tax engine this PC cached — a browser file, so it is given a window */
+const PACK_ZONES = new Map();
+let taxEngineAskedAt = 0;
+function packZone(country) {
+  if (!PACK_ZONES.has(country)) {
+    /* no tax engine cached yet: this PC's zone, and asked again a minute later - not once a bill */
+    if (Date.now() - taxEngineAskedAt < 60000) return undefined;
+    if (!fs.existsSync(dayPaths.engine('tax'))) { taxEngineAskedAt = Date.now(); return undefined; }
+    PACK_ZONES.set(country, readPackZone(country));
+  }
+  return PACK_ZONES.get(country);
+}
+function readPackZone(country) {
+  try {
+    const page = {}; page.window = page;
+    require('vm').runInNewContext(fs.readFileSync(dayPaths.engine('tax'), 'utf8'), page);
+    const pack = page.CBRegulation.packFor(country);
+    return pack && pack.timeZones && pack.timeZones.length === 1 ? pack.timeZones[0] : undefined;
+  } catch (e) { log('the pack zone of ' + country + ' could not be read, so this PC\'s zone is used: ' + e.message); return undefined; }
+}
+/** one answer a quarter hour and zone: every zone's midnight falls on a quarter hour, and formatting each bill's time was the slow part */
+const QUARTER_DAYS = new Map();
+/** the shop's day of a moment, '' for no moment */
+function shopDay(at) {
+  const zone = shopZone(), moment = new Date(at);
+  if (isNaN(moment)) return '';
+  const key = zone + '|' + Math.floor(moment.getTime() / 900000);
+  if (!QUARTER_DAYS.has(key)) QUARTER_DAYS.set(key, dayOfMoment(moment, zone));
+  return QUARTER_DAYS.get(key);
+}
+function dayOfMoment(moment, zone) {
+  const zoned = dayInZone(moment, zone) || dayInZone(moment);
+  if (zoned) return zoned;
+  const pad = (n) => String(n).padStart(2, '0');
+  return moment.getFullYear() + '-' + pad(moment.getMonth() + 1) + '-' + pad(moment.getDate());
+}
+const today = () => shopDay(Date.now());
+const dayShifted = (day, by) => new Date(Date.parse(day + 'T00:00:00Z') + by * 86400000).toISOString().slice(0, 10);
+/**
+ * The rows of one shop day. A file written before CTR-303 is named by the UTC day, one day either side at most: the three are
+ * read and each row is placed by its own time. No file is renamed or rewritten. `file` is dayPaths.bills or dayPaths.docs.
+ */
+function rowsOfDay(file, day) {
+  return [-1, 0, 1].flatMap((by) => {
+    const name = dayShifted(day, by), path = file(name);
+    if (holdsNone(path, day)) return [];
+    return dayRows(path, name).filter(([held]) => held === day).map(([, row]) => row);
+  });
+}
+/* the shop days each file held when it was last parsed: a file without the day asked for is not parsed again until it changes */
+const HELD = new Map();
+const stampOf = (path) => { const state = fs.statSync(path, { throwIfNoEntry: false }); return (state ? state.size + '/' + state.mtimeMs : 'none') + '/' + shopZone(); };
+function holdsNone(path, day) {
+  const held = HELD.get(path);
+  return !!held && !held.days.has(day) && held.stamp === stampOf(path);
+}
+/** every row of a file with its shop day (the file's name for a row without a time) → [[day, row]] */
+function dayRows(path, name) {
+  const stamp = stampOf(path), rows = readLines(path).map((row) => [shopDay(row.at) || name, row]);
+  HELD.set(path, { stamp, days: new Set(rows.map(([day]) => day)) });
+  return rows;
+}
+/** a row is filed under the shop day of its own time */
+function appendRow(file, row) { appendLine(file(shopDay(row.at) || today()), row); }
+/** every row of these files under its shop day → Map(day → rows) */
+function rowsByDay(file, names) {
+  const out = new Map();
+  names.forEach((name) => dayRows(file(name), name).forEach(([day, row]) => {
+    if (!out.has(day)) out.set(day, []);
+    out.get(day).push(row);
+  }));
+  return out;
+}
+/** the day summaries, of this day and its neighbours, that already hold a bill of `rows` */
+function summariesHolding(day, rows) {
+  const near = [-1, 0, 1].map((by) => readSummary('day', dayShifted(day, by))).filter(Boolean);
+  return near.filter((sum) => rows.some((row) => (sum.bill_nos || []).includes(row.no)));
+}
+/** the rows of a day that no written day summary holds yet: a number summed under the old UTC day is never summed again */
+function unsummed(day, rows) {
+  const held = new Set(summariesHolding(day, rows).flatMap((sum) => sum.bill_nos));
+  return rows.filter((row) => !(row.no && held.has(row.no)));
+}
+
+/**
+ * ── ⭐⭐⭐ THE ROLLUP: DAY → WEEK → MONTH ([TILL-122]) ───────────────────────────────
+ *
+ * Athi: *"assuming we are summarising once per day, we have to set the status that summarised … each week
+ * summarise day chit to week chit. summarise, summarise month chit, so we will have 365 chit per year, if we
+ * want to check trend on weekly basis we have 52 chit, monthly trend we can look at 12 chit, that is all."*
+ *
+ * ⚠️⚠️ ONLY A CLOSED PERIOD IS EVER SUMMARISED. A summary of today would change after it was published, and
+ * once the bills behind it are gone nobody could correct it. rollup.isClosed decides, against a clock passed
+ * in, so the boundary is testable rather than whatever the machine believes at the time.
+ *
+ * ⚠️ AND IT IS FOLDED, NOT RE-READ. A week is built from its seven DAY summaries, which is the whole reason
+ * the daily detail can eventually go — tests/rollup.test.js holds fold() equal to summarising the bills
+ * directly, and that equality is the only thing that makes purging safe.
+ */
+function daysOnDisk() {
+  if (!fs.existsSync(DIR)) return [];
+  try {
+    return fs.readdirSync(DIR).map((n) => (/^bills-(\d{4}-\d{2}-\d{2})\.jsonl$/.exec(n) || [])[1]).filter(Boolean).sort();
+  } catch (e) { log('the day files could not be listed: ' + e.message); return []; }
+}
+/**
+ * ⭐ WHICH PERIODS ARE ALREADY SUMMARISED ON DISK ([TILL-184]). daysOnDisk() reads the BILLS; a year is folded
+ * from months long after those bills are gone, so it has to read the summary folder instead — which is exactly
+ * what makes the record survive a purge.
+ */
+function summaryKeys(period) {
+  if (!fs.existsSync(dayPaths.summaryDir())) return [];
+  try {
+    const re = new RegExp('^' + period + '-(.+)\\.json$');
+    /* ⚠️ dayPaths.summaryDir(), not a second path.join of the same folder — the two would drift the day the folder moves */
+    return fs.readdirSync(dayPaths.summaryDir())
+      .map((n) => (re.exec(n) || [])[1]).filter(Boolean).sort();
+  } catch (e) { log('the summaries could not be listed: ' + e.message); return []; }
+}
+/** the shop day of the last bill in a file, from its last bytes only */
+function lastDayOfFile(name) {
+  const file = dayPaths.bills(name), size = fs.statSync(file).size, tail = Buffer.alloc(Math.min(size, 65536));
+  const handle = fs.openSync(file, 'r');
+  try { fs.readSync(handle, tail, 0, tail.length, size - tail.length); } finally { fs.closeSync(handle); }
+  const last = tail.toString('utf8').trimEnd().split('\n').pop();
+  try { return shopDay(JSON.parse(last).at) || name; } catch (e) { log('the last bill of ' + name + ' could not be read: ' + e.message); return dayShifted(name, 1); }
+}
+/**
+ * The files the roll-up must read: a day without its summary, or a file (named by the old UTC day) whose last bill belongs to a
+ * next day without one - each with its neighbours. A summed day's file is not opened again, as before CTR-303.
+ */
+function namesToRoll() {
+  const names = daysOnDisk(), onDisk = new Set(names);
+  /* a file named today or later holds no day that is closed and not also reachable tomorrow, when its name is past: not opened for itself */
+  const before = today(), summed = new Set(summaryKeys('day'));   /* the next day is asked by name only: one summary read a day, as before */
+  const open = names.filter((name) => name < before && (!readSummary('day', name) || (!summed.has(dayShifted(name, 1)) && lastDayOfFile(name) > name)));
+  return [...new Set(open.flatMap((name) => [-1, 0, 1].map((by) => dayShifted(name, by))))].filter((name) => onDisk.has(name)).sort();
+}
+/** GET /api/bills: every row of today with its totals, or of the last `days` shop days; newest first */
+function billsAnswer(days) {
+  const newest = (rows) => rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  if (days <= 1) return { day: today(), bills: newest(rowsOfDay(dayPaths.bills, today())), totals: todayTotals() };
+  const since = dayShifted(today(), -days);   /* calendar days: a clock change makes one 23 or 25 hours long */
+  const names = daysOnDisk().filter((name) => name >= dayShifted(since, -1));
+  return { days, bills: newest([...rowsByDay(dayPaths.bills, names)].filter(([day]) => day >= since).flatMap(([, rows]) => rows)) };
+}
+/** the file names (bills or documents) old enough to go: every row in BOTH files of the name belongs to a day that is due */
+function filesDue(plan) {
+  const old = daysOnDisk().filter((name) => name < plan.cutoff);
+  if (!old.length) return [];   /* nothing past the floor: neither the bills nor the queue is read */
+  const bills = rowsByDay(dayPaths.bills, old), queued = queuedDays(), due = new Set(plan.due);
+  const free = (day) => due.has(day) || (!bills.has(day) && day < plan.cutoff && !queued.has(day));
+  return old.filter((name) => readLines(dayPaths.bills(name)).concat(readLines(dayPaths.docs(name))).every((row) => free(shopDay(row.at) || name)));
+}
+
+module.exports = { dayFiles, list, print, testPage, slipBytes, sendRaw, widthOf, pair, wrap };
