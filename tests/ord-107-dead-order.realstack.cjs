@@ -250,6 +250,13 @@ const lines = async (chit, action) => (await pg.query('SELECT count(*)::int AS n
     ruled(await j('/api/chits/' + q.chit + '/amend', { method: 'POST', token: seat, body: { edits: [{ line_index: 0, line_id: line.id, line: { particulars: RICE.name, quantity: 8, unit: 'kg', price: 70 }, reason_code: 'rate_agreed' }] } }));
     expect((await kept(q.chit)) === before, 'a round was written');
   });
+  await kase('S6', 'a round with no edit in another currency is not agreed by the seat; the owner may', async () => {
+    const seat = await seatIn(), q = await quoted();
+    const other = ok(await j('/api/chits/' + q.chit + '/proposals', { method: 'POST', token: seller.token, body: { lines: [], currency_code: 'USD', note: 'in dollars' } }), 'a round in another currency').b;
+    ruled(await j('/api/chits/' + q.chit + '/proposals/' + other.proposal_id + '/accept', { method: 'POST', token: seat, body: {} }));
+    expect((await values(q.chit)).every((v) => v === 800), 'money moved');
+    ok(await j('/api/chits/' + q.chit + '/proposals/' + other.proposal_id + '/accept', { method: 'POST', token: buyer.token, body: {} }), 'the owner agrees the same');
+  });
   await pg.end();
   finish('ORD-107');
 })().catch((e) => { console.error(e); process.exit(1); });

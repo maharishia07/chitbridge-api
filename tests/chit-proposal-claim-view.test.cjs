@@ -130,6 +130,25 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
     await judge({ currency_code: 'INR', money: { total: 800 } });
     await judge(undefined);
   });
+  await check('a note round accepted from another server is claimed before any note: a round just closed leaves no note', async () => {
+    const issued = [];
+    require('../lib/price-note').issue = async () => issued.push(1);
+    require('../lib/price-note').refuseNotPayer = () => undefined;
+    require('../lib/invoice-issued').isIssued = async () => true;
+    require('../lib/rail-status').refuseClosed = async () => undefined;
+    const sale = { sender_entity_id: ONE, purpose: 'order', business_json: {}, summary_json: {}, all_recipients: [{ entity_id: ONE, role: 'sender' }, { entity_id: ME, role: 'receiver' }] };
+    const round = { proposal_id: PID, chit_id: CHIT, entity_id: ME, round: 2, kind: 'change', status: 'proposed', from_entity_id: ME, edits: [{ line_index: 0, line: { price: 90 } }], invoice: { total: 90 }, summary: { total_value: 90, money: { total: 90 } } };
+    db.query = async (sql, params) => {
+      if (/FROM chit_header WHERE chit_id = \$1 AND entity_id = \$2/.test(sql)) return { rows: [sale], rowCount: 1 };
+      if (/FROM chit_detail WHERE chit_id = \$1 AND entity_id = \$2/.test(sql)) return { rows: [{ line_items: [] }], rowCount: 1 };
+      if (/FROM chit_proposal WHERE/.test(sql)) return { rows: [round], rowCount: 1 };
+      if (/^UPDATE chit_proposal SET decided_at = now\(\), decided_by/.test(sql)) return { rows: [], rowCount: 0 };
+      return answers(sql, params);
+    };
+    await assert.rejects(proposals.receiveDecision(ME, { identity_id: ONE, display_name: 'x' }, CHIT, { proposal_id: PID, decision: 'accept' }), (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED');
+    assert.strictEqual(issued.length, 0, 'a note was issued');
+    db.query = answers;
+  });
   console.log('\n   ' + passed + ' checks passed, ' + failed + ' failed');
   process.exitCode = failed ? 1 : 0;
 })();
