@@ -379,7 +379,7 @@ it('the browser files a payment received in its own list — never the bills sto
 });
 it('the shop PC files a payment received with the day\'s documents — never the bills file', () => {
   assert.ok(/doc\.kind === 'payment' \? 'R'/.test(PROG), '/api/record no longer knows a payment');
-  assert.ok(/appendLine\(want === 'R' \? F\.docs\(today\(\)\) : F\.bills\(today\(\)\), rec\)/.test(PROG), 'a payment may land in the bills file');
+  /* WHERE the row lands is asked of the running program: tests/till-agent-old-update.test.cjs records a payment and reads both files (CTR-303) */
   assert.ok(/payment: function\(p\)\{ return this\.record\('R'[\s\S]{0,80}chitOfPayment\)/.test(PAGE), 'AgentHost does not build with chitOfPayment');
 });
 it('a receipt number cannot take the shape of a sale number (tag first, for a kind the engine does not know)', () => {
