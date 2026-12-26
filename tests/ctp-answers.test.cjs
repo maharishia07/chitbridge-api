@@ -16,9 +16,11 @@ process.env.INSTALLATION_KEY = 'sit-in';
 const root = (p) => path.join(__dirname, '..', p);
 
 let writes = [];
+let REPLY = () => [];
 const run = async (sql, p) => {
   writes.push({ sql: String(sql).replace(/\s+/g, ' ').trim(), p: p || [] });
-  return { rows: [], rowCount: 0 };
+  const rows = REPLY(String(sql), p || []);
+  return { rows, rowCount: rows.length };
 };
 const db = require(root('db'));
 db.query = run;
@@ -71,7 +73,72 @@ const refused = (status, code) => ({ accepted: false, status, why: 'refused', fa
     await t(code + ' can never pass: final at the first try', ROW('attachment', {}), refused(http, code), (state) => assert.strictEqual(state, 'failed'));
   for (const [code, http] of [['CTP_MEMBERSHIP_LAPSED', 403], ['CTP_EVENT_NO_CHIT', 404], ['CTP_EVENT_NOT_YET', 404], ['CTP_EVENT_CHANGE_NOT_APPLIED', 503]])
     await t(code + ' (' + http + ') can pass later: tried again', ROW('message', {}), refused(http, code), (state) => assert.strictEqual(state, 'still'));
-  await t('a refused message takes its file with it', ROW('message', { message_id: MSG }), refused(400, 'CTP_EVENT_BAD'), () => {
+  /* RAIL-276: "could not tell where that business is" is neither "here" nor "no longer elsewhere" */
+  const book = require(root('lib/ctpaddress'));
+  const THERE = book.resolve;
+  const UNTOLD = async () => ({ local: true, resolved: false });
+  const HERE = async () => ({ local: true });
+  book.resolve = UNTOLD;
+  await t('sending while the place cannot be read: held, not counted, not final', ROW('status', { status: 'accepted' }), taken(), (state, w) => {
+    assert.deepStrictEqual([state, w.p[2]], ['still', 0], String(w.p[3]));
+  });
+  book.resolve = HERE;
+  await t('a business that really moved here: the row ends, as before', ROW('message', {}), taken(), (state) => assert.strictEqual(state, 'failed'));
+  await t('a row queued with its address open whose party turns out to be here: closed quietly', Object.assign(ROW('message', {}), { to_installation_key: '?' }), null, (state, w) => {
+    assert.deepStrictEqual([state, w.p[3]], ['accepted', null]);
+  });
+
+  const header = [{ sender_entity_bridge_id: 'CBME00001A', all_recipients: [{ bridge_id: 'CBME00001A' }, { bridge_id: 'CBAU00001B' }] }];
+  const other = [{ identity_id: '22222222-2222-4222-8222-222222222222', bridge_id: 'CBAU00001B', display_name: 'AU Shop' }];
+  REPLY = (sql) => (/FROM chit_header WHERE chit_id/.test(sql) ? header : /FROM identities WHERE bridge_id = ANY/.test(sql) ? other : /coalesce\(max\(seq\)/.test(sql) ? [{ seq: 1 }] : []);
+  require(root('lib/schema')).hasTable = async () => true;
+  const KNOWN = book.remoteInstallations;
+  const elsewhere = new Map([['sit-au', { endpoint: 'https://au.example.com' }]]);
+  const queued = () => writes.filter((w) => /^INSERT INTO ctp_event_out/.test(w.sql));
+  const ask = () => ret.onCancelRequested('11111111-1111-4111-8111-111111111111', 'c0000000-0000-4000-8000-0000000000c1', { by_name: 'me', reason: 'x' });
+  const also = async (name, run2) => {
+    writes = [];
+    try {
+      await run2();
+      pass++;
+      console.log('   ok   ' + name);
+    } catch (e) {
+      fail++;
+      console.log('   FAIL ' + name + '\n          ' + e.message);
+    }
+  };
+  book.remoteInstallations = async () => elsewhere;
+  book.resolve = UNTOLD;
+  book.stampedHere = async () => false;
+  await also('queueing while the place cannot be read: the row is written with its address open, never left out', async () => {
+    const out = await ask();
+    assert.deepStrictEqual([out.queued, queued().length, queued()[0] && queued()[0].p[7]], [1, 1, ['?']], JSON.stringify(out));
+  });
+  await also('a proposal door, which has no row to wait with, is refused in words', () => assert.rejects(ret.crosses('11111111-1111-4111-8111-111111111111', 'c0000000-0000-4000-8000-0000000000c1'), (e) => e.status === 503 && e.code === 'CTP_TRY_LATER'));
+  book.stampedHere = async () => true;
+  await also('a party stamped as hosted here gets no row when the lookup fails', async () => assert.deepStrictEqual([(await ask()).queued, queued().length], [0, 0]));
+  book.remoteInstallations = async () => new Map();
+  await also('a shop that deals only here: no row and no look-up of the chit', async () => assert.deepStrictEqual([(await ask()).queued, writes.length], [0, 0]));
+
+  book.remoteInstallations = async () => elsewhere;
+  const arriving = () => ret.apply({ chit_id: 'c0000000-0000-4000-8000-0000000000c1', from: { bridge_id: 'CBAU00001B', installation_key: 'sit-au' }, to: { identity_id: '11111111-1111-4111-8111-111111111111' }, event: { kind: 'cancel_request', seq: 1, by_name: 'x', at: new Date().toISOString() } });
+  const stub = [{ identity_id: '22222222-2222-4222-8222-222222222222', display_name: 'AU Shop' }];
+  REPLY = (sql) => (/FROM identities WHERE bridge_id = \$1/.test(sql) ? stub : []);
+  book.resolve = UNTOLD;
+  await also('arriving while the sender cannot be placed: 503 try later, not a refusal for good', async () => {
+    const out = await arriving();
+    assert.deepStrictEqual([out.status, out.code], [503, 'CTP_TRY_LATER']);
+  });
+  book.resolve = async () => ({ local: false, installation_key: 'sit-nz' });
+  await also('a sender that really is on another server than it says keeps its 409', async () => {
+    const out = await arriving();
+    assert.deepStrictEqual([out.status, out.code], [409, 'CTP_EVENT_PARTY_MISMATCH']);
+  });
+  REPLY = () => [];
+  book.resolve = THERE;
+  book.remoteInstallations = KNOWN;
+
+  await t('a refused message takes its file with it',ROW('message', { message_id: MSG }), refused(400, 'CTP_EVENT_BAD'), () => {
     const drop = writes.find((w) => /event->>\$4 = \$5/.test(w.sql));
     assert.ok(drop && drop.p[2].join() === 'attachment' && drop.p[3] === 'message_id' && drop.p[4] === MSG, JSON.stringify(writes.map((w) => w.sql)));
   });
