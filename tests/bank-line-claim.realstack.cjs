@@ -29,7 +29,7 @@ const fakeAuth = async (req, res, next) => {
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 14; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 19; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 500);
@@ -108,6 +108,32 @@ async function main() {
     ok('the same line of another shop is free', other.status === 200 && (await claims(N, lineRef(2))).length === 1, said(other));
     const edit = await withEntity(M.id, (h) => h.query('UPDATE books_bank_line SET made_at = now() WHERE entity_id = $1', [M.id])).then(() => 'edited').catch((e) => e.code);
     ok('the app cannot edit a claim', edit === '42501', edit);
+
+    /* 5 — the release trigger's other two branches: the reversed entry came from a sale's chit, or from a payment */
+    const reverse = (entryId) => call(M.own, 'POST', '/api/books/entries/' + entryId + '/reverse', { reason: 'test reversal' });
+    const chart = await withEntity(M.id, (h) => h.query("SELECT code, role FROM ledger_account WHERE entity_id = $1 AND role IN ('bank', 'cash')", [M.id])).then((r) => r.rows);
+    const codeOf = (role) => chart.find((row) => row.role === role).code;
+    const soldChit = crypto.randomUUID();
+    await claimAs(M, lineRef(5), { chit_id: soldChit }, {});
+    const sold = await require(path.join(API, 'lib', 'books.js')).postEntry(null, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'The sale as posted', lines: [{ account: codeOf('bank'), dr: 44 }, { account: codeOf('cash'), cr: 44 }], source_ref: 'chit:' + soldChit, bank_ref: lineRef(5) });
+    ok('the sale posts on its own claim', !!sold && sold.ok !== false && (await claims(M, lineRef(5)))[0].chit_id === soldChit, JSON.stringify(sold));
+    const unsold = await reverse(sold.entry_id);
+    ok('reversing an entry that came from a chit releases the sale’s claim', unsold.status === 200 && (await claims(M, lineRef(5))).length === 0, said(unsold));
+    const party = await withEntity(M.id, (h) => h.query('INSERT INTO supplier_list (owner_entity_id, supplier_entity_id, nickname) VALUES ($1, $2, $3) RETURNING supplier_entity_id', [M.id, N.id, 'Supplier N'])).then((r) => r.rows[0].supplier_entity_id);
+    const paid = await call(M.own, 'POST', '/api/books/payments', { party_id: party, direction: 'out', amount_minor: 4400, mode: 'bank', received_at: day, reference: lineRef(6), client_ref: lineRef(6), allocate: 'none' });
+    /* a claim held by the payment itself, as b971's backfill writes one for a payment with no entry */
+    await withEntity(M.id, async (h) => {
+      await h.query('DELETE FROM books_bank_line WHERE entity_id = $1 AND bank_line = $2', [M.id, lineRef(6)]);
+      await h.query('INSERT INTO books_bank_line (entity_id, bank_line, payment_id) VALUES ($1, $2, $3)', [M.id, lineRef(6), paid.body.payment.payment_id]);
+    });
+    const unpaid = await reverse(paid.body.posted.entry_id);
+    ok('reversing a payment’s entry releases the payment’s claim', paid.status === 200 && unpaid.status === 200 && (await claims(M, lineRef(6))).length === 0, said(paid) + said(unpaid));
+
+    /* 6 — a reversal is not itself reversed, and asking leaves the line's next claim alone */
+    const next = await event(M, lineRef(6));
+    const undo = await reverse(unpaid.body.entry_id);
+    ok('a reversal of a reversal is refused', next.status === 200 && undo.status >= 400 && undo.status < 500, said(next) + said(undo));
+    ok('and the line stays claimed by its new entry', (await claims(M, lineRef(6)))[0].entry_id === next.body.posted.entry_id, JSON.stringify(await claims(M, lineRef(6))));
   } finally {
     server.close();
   }

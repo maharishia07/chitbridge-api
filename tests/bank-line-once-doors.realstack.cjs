@@ -240,7 +240,9 @@ async function main() {
     const second22 = await anotherSale(lineRef(22));
     ok('14 the sale in the books: a second sale is 409 naming its entry', !!second22 && second22.code === 'BANK_LINE_TAKEN' && second22.message.includes(soldNo), second22 && second22.message);
     const afterSale = await event(eventBody('other_income', lineRef(22)));
-    ok('14 OPEN: the same line as other income still posts after the sale', afterSale.status === 200 && !afterSale.body.duplicate, said(afterSale));
+    /* with b971's table the sale's posting claimed the line, so this is closed; without it, open as slice 1 left it */
+    const held = (await query("SELECT to_regclass('public.books_bank_line') IS NOT NULL AS there")).rows[0].there;
+    ok(held ? '14 the same line as other income is refused after the sale' : '14 OPEN: the same line as other income still posts after the sale', held ? afterSale.status === 409 && afterSale.body.code === 'EVENT_REF_REUSED' : afterSale.status === 200 && !afterSale.body.duplicate, said(afterSale));
 
     /* 16 — only the sale door reads the bills */
     await sale(lineRef(23), lineRef(23));
