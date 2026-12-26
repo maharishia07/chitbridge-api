@@ -109,15 +109,16 @@ test('CUR-1: a correction that newly names another currency is refused; the curr
   const real = db.withEntity;
   const reads = [];
   /* an order in AUD whose first line still carries the INR it was sent with; the second line names none */
-  db.withEntity = async (_id, fn) => fn({ query: async (sql) => (reads.push(sql), { rows: [/line_items/.test(sql) ? { line_items: [{ currency: 'INR' }, {}] } : { currency_code: 'AUD' }] }) });
+  db.withEntity = async (_id, fn) => fn({ query: async (sql) => (reads.push(sql), { rows: [/line_items/.test(sql) ? { line_items: [{ currency: 'INR', price: 100 }, {}] } : { currency_code: 'AUD' }] }) });
   const edit = (line_index, line) => ({ line_index, line: Object.assign({ particulars: 'Pump', quantity: 2, price: 100 }, line) });
   try {
     await cells.refuseOtherMoney('E1', 'C1', [edit(0, {}), { line_index: 1, line: null }]);
     assert.equal(reads.length, 0); // no edit names a currency: nothing is read
-    await cells.refuseOtherMoney('E1', 'C1', [edit(0, { currency: 'INR' })]); // the echo
+    await cells.refuseOtherMoney('E1', 'C1', [edit(0, { currency: 'INR' })]); // the echo: the stored code beside the stored price, only the quantity is new
     await cells.refuseOtherMoney('E1', 'C1', [edit(1, { currency: 'AUD' })]); // the order's own
     const wrong = (e) => e.status === 409 && e.code === 'CURRENCY_MISMATCH' && /This order is in AUD, and one price says USD/.test(e.message);
     await assert.rejects(cells.refuseOtherMoney('E1', 'C1', [edit(0, { currency: 'INR' }), edit(1, { currency: 'USD' })]), wrong);
+    await assert.rejects(cells.refuseOtherMoney('E1', 'C1', [edit(0, { currency: 'INR', price: 90 })]), /This order is in AUD, and one price says INR/); // a new price in the old currency is a statement
     await assert.rejects(cells.refuseOtherMoney('E1', 'C1', [edit(0, { price: { amount: 100, currency: 'USD' } })]), wrong);
   } finally {
     db.withEntity = real;
