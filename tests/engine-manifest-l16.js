@@ -94,6 +94,7 @@ const INFRA = [
   'crm-timeline-rows.js',
   'crm-timeline-ledger.js', /* R8-03: the party timeline's ledger rows, read from the statement's own journal lines (books-store.ledgerLines); a read and a fold, no rule of its own */
   'ctp-guards.js',
+  'netrenew.js', /* RAIL-243: when a network certificate is renewed, held back or left to a person, beside netmember and netsync (plumbing of the network's own certificates, no rule of a shop's) */
   'definitions-guards.js',
   'entities-me.js',
   'entities-me-read.js', /* GET /me in sections (columns probe, the row, seat, capabilities, preferences, visibility cap, includes), lifted out of routes/entities.js: reads and returns the answer, no rule of its own */
