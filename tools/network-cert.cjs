@@ -36,11 +36,14 @@ const need = (value, what) => {
   return value;
 };
 
+/** every remote member the master knows, with the state of its newest certificate */
 async function listMembers() {
   const members = await query(
     `SELECT i.installation_key, i.domain, i.country, i.network_role, i.root_handle, i.active,
             (SELECT count(*)::int FROM registry_entry e WHERE e.installation_key = i.installation_key) AS entities,
             (SELECT c.status || ' to ' || c.not_after::text FROM membership_certificate c WHERE c.installation_key = i.installation_key ORDER BY c.issued_at DESC LIMIT 1) AS certificate,
+            (SELECT CASE WHEN c.status = 'active' AND c.not_after <= now() THEN 'ended: issue or revoke it by hand' END FROM membership_certificate c WHERE c.installation_key = i.installation_key
+              ORDER BY c.issued_at DESC LIMIT 1) AS needs_a_person,
             (SELECT k.last_seq FROM registry_cursor k WHERE k.installation_key = i.installation_key) AS pulled_to
        FROM installation i WHERE NOT i.hosted_locally ORDER BY i.installation_key`
   );
