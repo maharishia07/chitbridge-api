@@ -40,8 +40,9 @@ const caught = (fn) => { try { fn(); return null; } catch (e) { return e; } };
   const chits = P.read('routes/chits.js');
   const answers = [];
   const cells = P.load('lib/currency-cells.js');
-  const door = new Function('require', 'problem', 'said', P.lift(chits, 'sendPartCurrency') + '\nreturn sendPartCurrency;')(
-    (id) => (/currency-cells/.test(id) ? cells : {}), (req, res, body) => { answers.push(body); return 'refused'; }, (body) => body);
+  /* CUR-1: routes/chits.js holds lib/currency-cells at the top of the file, so the lifted step is handed it by that name */
+  const door = new Function('currencyCells', 'problem', 'said', P.lift(chits, 'sendPartCurrency') + '\nreturn sendPartCurrency;')(
+    cells, (req, res, body) => { answers.push(body); return 'refused'; }, (body) => body);
   const res = { locals: {} };
   const bill = { business_json: { payment: { currency: 'USD', amount: 100 } }, line_items: [{ qty: 1, price: 100 }], currency_code: 'INR' };
   const out = await door(bill, {}, res);
