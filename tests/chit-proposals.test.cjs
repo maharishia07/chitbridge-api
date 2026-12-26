@@ -942,7 +942,7 @@ const call = (method, url, id, body) =>
     const rail = require(root('lib/rail-status'));
     const real = rail.refuseClosed;
     rail.refuseClosed = async () => {
-      if (CUR === world) throw Object.assign(new Error('This order was cancelled.'), { status: 409, code: 'ORDER_WITHDRAWN' });
+      if (CUR === world) throw Object.assign(new Error('This order was cancelled.'), { status: 409, refused: true, code: 'ORDER_WITHDRAWN', title: 'Order cancelled' });
     };
     try {
       return await fn();
