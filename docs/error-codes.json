@@ -16297,6 +16297,22 @@
    ]
   },
   {
+   "code": "ORDER_WITHDRAWN",
+   "status": "409",
+   "title": "Order cancelled",
+   "shopkeeper": "The order was cancelled or turned down, so it cannot be changed or agreed.",
+   "hint": "Send a new order.",
+   "owner_area": "rail",
+   "since": "2026-12-26",
+   "raised_by": [
+    "POST /api/chits/:chit_id/amend",
+    "POST /api/chits/:chit_id/reprice",
+    "POST /api/chits/:chit_id/proposals",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/counter"
+   ]
+  },
+  {
    "code": "ORIGIN_NOT_ALLOWED",
    "status": "403",
    "title": "Origin not allowed",
