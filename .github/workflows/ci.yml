@@ -718,6 +718,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-ledger-months.realstack.cjs
+      - name: A books page right after a bulk add · 2,000 entries not yet analysed, the Ledger and Day book pages answer in seconds and give the old statement's rows (26 Dec, the bank ledger's 500)
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-page-after-bulk.realstack.cjs
       - name: ACC-CASH-WAIT-1 · AU CASH basis, a purchase over A$82.50 with no tax invoice waits for it in the BAS and in the close (two carried totals), the invoice later is claimed in the period that holds today, a month closed before the fix is not claimed twice, real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
