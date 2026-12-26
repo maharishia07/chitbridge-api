@@ -12,7 +12,7 @@ const again = require(path.join(__dirname, '..', 'lib', 'books-period-again'));
 const SHOP = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney' };
 const SPAN = { key: 'BAS:2026-Q1', start: '2026-07-01', end: '2026-09-30', label: 'Jul-Sep 2026', fields: {} };
 const first = { ref: 'gstclose:BAS:2026-Q1', entry_id: 'e1', entry_no: 'JV-1', at: '2026-10-05T00:00:00Z', carry: { answer: { utilised: [{ amount_minor: 50000 }], still_to_pay_total_minor: 82000 } } };
-const second = { row_id: 'gstclose:BAS:2026-Q1:again1', at: '2026-10-20T00:00:00Z', new: JSON.stringify({ answer: { utilised: [{ amount_minor: 50000 }], still_to_pay_total_minor: 92000 } }) };
+const second = { ref:'gstclose:BAS:2026-Q1:again1', at: '2026-10-20T00:00:00Z', new: JSON.stringify({ answer: { utilised: [{ amount_minor: 50000 }], still_to_pay_total_minor: 92000 } }) };
 const written = [];
 let ready = true;
 store.taxColumnsReady = async () => ({ close: ready, period: ready });
