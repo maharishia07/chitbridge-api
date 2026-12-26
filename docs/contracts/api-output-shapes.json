@@ -5282,6 +5282,7 @@
              "screen": {},
              "form": {},
              "label": {},
+             "period": {},
              "days_late": {},
              "late": {}
             },
@@ -5307,6 +5308,7 @@
              "screen": {},
              "form": {},
              "label": {},
+             "period": {},
              "days_late": {},
              "late": {}
             },
@@ -5314,6 +5316,7 @@
            }
           },
           "amount_minor": {},
+          "late_count": {},
           "not_counted": {
            "type": "array",
            "items": {
