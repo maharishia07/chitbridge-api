@@ -17,7 +17,7 @@ of file each thing is; this says what already does the job.
 | 218 | `answer` | `availability.js` | from March; then nearest. |
 | 194 | `money` | `bill-privacy.js` | the api's line money: |
 | 187 | `list` | `cap-flag.js` |  |
-| 181 | `withEntity` | `books-hooks.js` |  |
+| 182 | `withEntity` | `books-hooks.js` |  |
 | 175 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 174 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 172 | `entry` | `books-store.js` |  |
@@ -48,12 +48,12 @@ of file each thing is; this says what already does the job.
 | 100 | `lines` | `cart.js` |  |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 100 | `account` | `home-facts.js` | OMITTED: |
+| 97 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 97 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 96 | `body` | `books-acting.js` | a write's body: |
 | 96 | `money` | `cart.js` |  |
 | 96 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 96 | `posted` | `books-event-guard.js` | transaction (onSeen for a live entry, onRepost for a reversed bank line), and the look-alike warning was never |
-| 95 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
 | 93 | `once` | `risk-view.js` | one read run once, however many checks ask it |
 | 91 | `facts` | `bill-steps.js` | MY state_log — |
@@ -161,12 +161,12 @@ of file each thing is; this says what already does the job.
 | 43 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 43 | `control` | `chart-draw-control.js` | CBDraw.control(points, opts) → HTML string ('' when there is no payment) |
 | 43 | `more` | `lab-kit.js` | idKey: |
+| 43 | `plan` | `books-missed-years.js` |  |
 | 43 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 43 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 43 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 43 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 42 | `figures` | `bank-demo.js` |  |
-| 42 | `plan` | `books-missed-years.js` |  |
 | 42 | `chart` | `fx-rates.js` |  |
 | 42 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 42 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
