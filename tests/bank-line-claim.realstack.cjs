@@ -74,10 +74,10 @@ async function main() {
     /* 1 — a posting claims its line; a reversal releases it; it can be booked again */
     const first = await event(M, lineRef(1));
     const held = await claims(M, lineRef(1));
-    ok('a posting claims its line for its own entry', first.status === 200 && held.length === 1 && held[0].entry_id === first.body.posted.entry_id, said(first) + JSON.stringify(held));
+    ok('a posting claims its line for its own entry', first.status === 200 && held.length === 1 && held[0].entry_id === first.body.entry_id, said(first) + JSON.stringify(held));
     const replay = await event(M, lineRef(1));
     ok('the same press again is the same entry, not a refusal', replay.status === 200 && (await claims(M, lineRef(1))).length === 1, said(replay));
-    const back = await call(M.own, 'POST', '/api/books/entries/' + first.body.posted.entry_id + '/reverse', { reason: 'test reversal' });
+    const back = await call(M.own, 'POST', '/api/books/entries/' + first.body.entry_id + '/reverse', { reason: 'test reversal' });
     ok('a reversal releases the claim (the database does it)', back.status === 200 && (await claims(M, lineRef(1))).length === 0, said(back));
     const manual = await call(M.own, 'POST', '/api/books/contra', { from: 'bank', to: 'cash', amount_minor: 4400, date: day, client_ref: lineRef(1) });
     ok('and the line can be booked again, claimed anew', manual.status === 200 && (await claims(M, lineRef(1))).length === 1, said(manual));
@@ -133,7 +133,7 @@ async function main() {
     const next = await event(M, lineRef(6));
     const undo = await reverse(unpaid.body.entry_id);
     ok('a reversal of a reversal is refused', next.status === 200 && undo.status >= 400 && undo.status < 500, said(next) + said(undo));
-    ok('and the line stays claimed by its new entry', (await claims(M, lineRef(6)))[0].entry_id === next.body.posted.entry_id, JSON.stringify(await claims(M, lineRef(6))));
+    ok('and the line stays claimed by its new entry', (await claims(M, lineRef(6)))[0].entry_id === next.body.entry_id, JSON.stringify(await claims(M, lineRef(6))));
   } finally {
     server.close();
   }

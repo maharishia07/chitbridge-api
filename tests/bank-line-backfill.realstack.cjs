@@ -93,7 +93,7 @@ async function main() {
     ok('run again: the same list, the same one claim', second.length === 1 && JSON.stringify(await claims()) === JSON.stringify(held), JSON.stringify(second));
 
     /* what the list says to do */
-    const later = (again.body.posted || {}).entry_id;
+    const later = again.body.entry_id;
     const back = await call(own, 'POST', '/api/books/entries/' + later + '/reverse', { reason: 'booked twice' });
     const third = await run();
     ok('the later entry reversed: the list is empty and the sale still holds the line', back.status === 200 && !!sold && third.length === 0 && (await claims()).length === 1, said(back) + JSON.stringify(third));
