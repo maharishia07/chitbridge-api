@@ -74,7 +74,7 @@ class CB {
    */
   async call(method, urlPath, body, ms, extra) {
     const abort = new AbortController();
-    const to = setTimeout(() => abort.abort(), ms || 120000);
+    const to = setTimeout(() => { try { abort.abort(); } catch (_) {} }, ms || 120000);
     let result;
     try {
       result = await fetch(this.api + urlPath, { method, signal: abort.signal, headers: Object.assign({ 'X-Api-Key': this.key, 'Content-Type': 'application/json' }, extra || {}), body: body ? JSON.stringify(body) : undefined });
@@ -490,29 +490,6 @@ async function kitUpdate({ cb, dir, log, live, staged }) {
  * ⚠️ THE CONNECTOR STILL REFUSES. index.js syncs in the background with nobody watching: it has no way to ask
  * for a key and nothing to show, so for it a keyless config remains a hard stop. A counter has a screen.
  */
-/** the YYYY-MM-DD of a moment in an IANA zone (none named = this PC's), the twin of the page's dayInZone (till.html); '' for no moment or a zone Intl refuses */
-function dayInZone(moment, zone) {
-  const at = new Date(moment);
-  if (isNaN(at)) return '';
-  const parts = {}, format = dayFormat(zone);
-  if (!format) return '';
-  format.formatToParts(at).forEach((part) => { parts[part.type] = part.value; });
-  return parts.year + '-' + parts.month + '-' + parts.day;
-}
-/** one formatter a zone: the roll-up asks this for every bill on disk */
-const DAY_FORMATS = new Map();
-function dayFormat(zone) {
-  if (!DAY_FORMATS.has(zone)) DAY_FORMATS.set(zone, newDayFormat(zone));
-  return DAY_FORMATS.get(zone);
-}
-/** null for a zone Intl refuses, said once */
-function newDayFormat(zone) {
-  const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
-  if (zone) options.timeZone = zone;
-  try { return new Intl.DateTimeFormat('en-US', options); }
-  catch (e) { console.warn('the time zone ' + zone + ' is not known here, so this PC\'s own day is used: ' + e.message); return null; }
-}
-
 function loadConfig(file, opts) {
   const cfg = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!cfg.api) throw new Error('config needs api');
@@ -520,4 +497,4 @@ function loadConfig(file, opts) {
   cfg.receipts = cfg.receipts || path.join(path.dirname(file), 'receipts.jsonl');
   return cfg;
 }
-module.exports = { dayInZone, kitUpdate, booksGate, ownsStream, pushPurchase, syncPurchases, purchaseOf, pushReceipt, paymentOf, counts, syncStock, syncProfile, CB, Receipts, syncProducts, evaluate, pushOrder, catchUp, watchOrders, orderOf, b2bOf, loadConfig, hashOf };
+module.exports = { kitUpdate, booksGate, ownsStream, pushPurchase, syncPurchases, purchaseOf, pushReceipt, paymentOf, counts, syncStock, syncProfile, CB, Receipts, syncProducts, evaluate, pushOrder, catchUp, watchOrders, orderOf, b2bOf, loadConfig, hashOf };
