@@ -244,6 +244,8 @@ const INFRA_LIBS = [
   'api-keys.js', 'counters-store.js',
   /* API-4 sweep: the contract of the ledger, tax and invoice routes (their OpenAPI operations and the words of their refusals) and the kit that builds an area's operations — the contract of a door, not a rule of the platform. (2026-10-23) */
   'contract-kit.js',
+  /* REQ-SHOP-HOLIDAYS: a shop's own list of days (database plumbing of one table) and the contract of its three doors; no money, tax or rule of the platform. (2026-12-27) */
+  'shop-days.js', 'shop-days-contract.js',
   /* API-1 output allow-list (S34): the filter that keeps a success answer to the keys its closed schema lists — HTTP plumbing, not a rule of the platform. (2026-10-23) */
   'output-allowlist.js',
   'books-contract.js', 'books-narration.js', 'books-statement-line.js' /* one party-statement line, moved out of routes/books.js: shapes a row, decides no money */, /* AU R8: a narration said in words, one reader over the store's bill numbers; infra, no platform rule */
