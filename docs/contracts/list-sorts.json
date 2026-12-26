@@ -45,6 +45,14 @@
           "field": "balance_minor",
           "kind": "number"
         },
+        "late_minor": {
+          "field": "late_minor",
+          "kind": "number"
+        },
+        "days_late": {
+          "field": "days_late",
+          "kind": "number"
+        },
         "party_no": {
           "field": "party_no",
           "kind": "text"

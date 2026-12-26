@@ -732,9 +732,11 @@ const duesRoute = (idsOnly) => async (req, res) => {
     const whole = await forReader(req, entity, {
         currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req), notItemised), ...(tbControl ? { tb_control: tbControl } : {})
       });
-    const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
+    const listed = req.query.list === '1' ? require('../lib/dues-list-read').page(entity, whole, { asOf, currency: curOf(req), band: req.query.band }) : null; /* the customers-who-owe page: late amount, band, tiles, contact and next step */
+    const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(listed ? listed.rows : whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
-    res.json(Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after)));
+    const cut = Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after);
+    res.json(Object.assign({}, whole, cut, listed ? { band_totals: listed.tiles, parties: await listed.contacts(cut.parties) } : {}));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
