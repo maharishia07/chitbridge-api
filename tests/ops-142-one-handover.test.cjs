@@ -15,6 +15,7 @@ const { ok, done } = require('./lib/cat-proof-kit.cjs');
 const handover = require('../lib/stock-handover');
 const fromChit = require('../lib/stock-from-chit');
 const sweep = require('../lib/stock-sweep');
+const oversell = require('../lib/stock-oversell');
 
 /* a chit's id as the server gives one: a name that is no id names no order */
 const uid = (name) => '00000000-0000-4000-8000-' + Buffer.from(name).toString('hex').padStart(12, '0').slice(-12);
@@ -35,6 +36,7 @@ function shop() {
         const paper = world.papers.find((one) => one.chit_id === params[1]);
         return { rows: paper ? [{ root: ((paper.business_json.order || {}).from) || paper.chit_id }] : [] };
       }
+      if (/AS live/.test(sql) && world.unreadable) { world.unreadable = false; throw new Error('the family read timed out'); }
       if (/AS live/.test(sql)) return { rows: world.papers };
       if (/FROM chit_line_amendment/.test(sql)) return { rows: world.amendments };
       if (/FROM chit_line_delivery/.test(sql)) return { rows: world.rows };
@@ -116,6 +118,32 @@ const rows = (no, qty) => (world) => world.rowsFor(no, qty);
   ok('note, bill, sweep: 0 open', afterNote === 0, 'open ' + afterNote);
   const lost = await count('shop-b', [async (world) => { world.papers.push(bill('B1', 4)); }], bill('B1', 4));
   ok('a bill whose post was lost: 1 open', lost === 1, 'open ' + lost);
+
+  /* a failed family read, once */
+  const failing = shop();
+  failing.unreadable = true;
+  const refused = await failing.send(bill('B1', 4)).then(() => false, () => true);
+  failing.open = [bill('B1', 4)];
+  const openNow = async (name) => (await sweep.countGaps(name, (_shop, work) => work(failing.db), 30)).n;
+  const counted = await openNow('shop-c');
+  ok('fail-closed: the read fails for a counter bill: nothing posted, 1 open', refused && failing.left() === 20 && counted === 1, 'left ' + failing.left() + ', open ' + counted);
+  await failing.send(bill('B1', 4));
+  const after = await openNow('shop-d');
+  ok('the next pass posts it right: 0 open', failing.left() === 16 && after === 0, 'left ' + failing.left() + ', open ' + after);
+  failing.unreadable = true;
+  await failing.send(note('n1', 4));
+  ok('the read fails for a despatch note: posted as it came', failing.left() === 12, 'left ' + failing.left());
+
+  const billed = shop();
+  await billed.send(note('n1', 4));
+  await billed.send(bill('B1', 4));
+  billed.unreadable = true; /* read, these rows would post 4 more; posted as they came, the same */
+  await billed.rowsFor('B1', 4);
+  ok('the read fails for delivery rows: they post nothing', billed.left() === 16, 'left ' + billed.left());
+  const asked = shop();
+  asked.unreadable = true;
+  const answer = await oversell.refusalOf('shop-e', bill('B1', 4), { withEntity: (_shop, work) => work(asked.db), flagOf: async () => 'block', onHand: async () => ({ [ITEM]: { qty: 20 } }) });
+  ok('a failed read never stops a send: the shelf check answers from the bill as read', answer === null, JSON.stringify(answer));
 
   const locked = shop();
   await locked.send(bill('B1', 4));
