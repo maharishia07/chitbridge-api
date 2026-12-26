@@ -15804,12 +15804,16 @@
    "code": "ORDER_WITHDRAWN",
    "status": "409",
    "title": "Order cancelled",
-   "shopkeeper": "The order was cancelled, so only what was delivered before that day can still be billed.",
-   "hint": "Bill what was delivered, or ask the buyer to send the order again.",
+   "shopkeeper": "The order was cancelled or turned down, so it cannot be changed or agreed.",
+   "hint": "Send a new order.",
    "owner_area": "rail",
    "since": "2026-12-26",
    "raised_by": [
-    "POST /api/chits/send"
+    "POST /api/chits/:chit_id/amend",
+    "POST /api/chits/:chit_id/reprice",
+    "POST /api/chits/:chit_id/proposals",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/counter"
    ]
   },
   {

@@ -659,7 +659,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | OPTED_OUT | 403 | Opted out | They asked not to be messaged on this channel. | Use another way, or leave them. | none ~ Use another way | crm | 2026-10-23 |
 | ORDER_EMPTY | 400 | Order is empty | The order has nothing in it. | Add something to the cart and send it again. | - | catalogue | 2026-10-23 |
 | ORDER_REJECTED | 409/422 | Order not accepted | The shop could not take this order as it is — the reason says which item. | Change that item and send the order again. | - | catalogue | 2026-10-23 |
-| ORDER_WITHDRAWN | 409 | Order cancelled | The order was cancelled, so only what was delivered before that day can still be billed. | Bill what was delivered, or ask the buyer to send the order again. | - | rail | 2026-12-26 |
+| ORDER_WITHDRAWN | 409 | Order cancelled | The order was cancelled or turned down, so it cannot be changed or agreed. | Send a new order. | - | rail | 2026-12-26 |
 | ORIGIN_NOT_ALLOWED | 403 | Origin not allowed | This address is not allowed to call the service. | Use the shop app, or ask us to allow your address. | - | platform | 2026-10-22 |
 | OTP_EXPIRED | 400/429 | Otp expired | That code has expired. | Ask for a new code. | - | iddoc-verify | 2026-10-22 |
 | OTP_LOCKED | 400/429 | Otp locked | Too many wrong codes were typed. | Ask for a new code. | - | iddoc-verify | 2026-10-22 |
