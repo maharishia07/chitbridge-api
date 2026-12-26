@@ -34,7 +34,8 @@ ok('October waits, late since 21 Nov 26', month('10').state === 'waiting' && mon
 ok('October says no statement and 37 sales without tax kind', month('10').bank.state === 'no_statement' && month('10').clear_up.words === '37 sales without tax kind' && month('10').entries === 37, month('10'));
 ok('October has four steps in order, the first is now', month('10').steps.map((item) => item.key + ':' + item.state).join() === 'clear_up:now,bank:later,tax:later,lock:later' && month('10').next === '4 steps', month('10').steps);
 ok('clear up opens the BAS page; with no return read here, the Day book', month('10').steps[0].action.view === 'gstclose' && View.view(facts({ tax: null })).months.find((item) => item.month === '2026-10').steps[0].action.view === 'daybook', month('10').steps[0]);
-ok('the lock waits for steps 1 and 3, never for the bank', month('10').steps[3].blocked_why === 'After steps 1 and 3' && month('10').steps[3].detail === 'No bank statement was added for this month', month('10').steps[3]);
+/* the words changed on the coordinator's word, 26 Dec: while the return is not lodged the Lock step says what locking would do */
+ok('the lock waits for the BAS, in words, never for the bank', month('10').steps[3].blocked_why === 'Lodge the BAS first; a locked month cannot be lodged' &&month('10').steps[3].detail === 'No bank statement was added for this month', month('10').steps[3]);
 ok('November is later, late since 21 Dec 26, and says the door\'s own words', month('11').state === 'later' && month('11').next === 'after Oct 26' && month('11').tax.words === 'late, was due 21 Dec 26' && month('11').steps.find((item) => item.key === 'lock').blocked_why === 'Lock October 2026 first.', month('11'));
 ok('December runs, due 21 Jan 27', month('12').state === 'running' && month('12').next === 'still runs' && month('12').tax.words === 'due 21 Jan 27' && !month('12').steps.length, month('12'));
 ok('no amount leaves', !/_minor/.test(JSON.stringify(answer)));
@@ -60,6 +61,11 @@ ok('failed reads: the steps stay open and say not known', october.steps.filter((
 const quarter = View.view(facts({ tax: { owes: true, short: 'BAS', start: '2026-07-01', periods: [{ start: '2026-10-01', end: '2026-12-31', due: '2027-02-28', closed: false }] } }));
 const oct = quarter.months.find((item) => item.month === '2026-10');
 ok('quarter: span on the month, no tax step in October', oct.tax.span.label === 'Oct 26 to Dec 26' && !oct.steps.some((item) => item.key === 'tax'), oct);
+
+/* a month locked before its BAS was lodged: the close door refuses every later one, so the later step opens that month again */
+const stuckPeriods = periods(6).map((item, at) => Object.assign({ locked_unlodged: at === 0 }, item));
+const held = View.view(facts({ tax: { owes: true, short: 'BAS', start: '2026-07-01', periods: stuckPeriods } })).months.find((item) => item.month === '2026-10').steps.find((item) => item.key === 'tax');
+ok('the later BAS step names the locked month and opens it again', held.blocked_why === 'July 2026 was locked before its BAS was lodged. Open it again to lodge it.' && held.action.view === 'lock' && held.action.params.month === '2026-07', held);
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
