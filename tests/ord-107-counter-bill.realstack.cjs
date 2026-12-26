@@ -241,6 +241,30 @@ async function outcome(chit, qty, madeAt, now, no) {
     const r = await j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { rows: [{ line_id: line.id, quantity: 4, client_ref: no + '/moved:0', reference: no }] } });
     expect(r.status === 200 && r.b.delivered.length === 0 && r.b.warnings[0].code === 'DELIVERY_ORDER_CANCELLED', said(r));
   });
+  await kase('C18', 'the same paper sent again, with the clock and without it (the answer was lost): one chit, one stock movement', async () => {
+    const made = ok(await j('/api/products', { method: 'POST', token: seller.token, body: { item_data: { name: 'Sold ' + RUN, unit: 'kg', price: 100 } } }), 'product').b;
+    const item = made.item_id || (made.item && made.item.item_id) || (made.product && made.product.item_id);
+    expect(item, 'no product id: ' + JSON.stringify(made).slice(0, 200));
+    const counted = async () => (await pg.query('SELECT (SELECT count(*) FROM chit_header WHERE entity_id = ANY($1::uuid[]))::int AS chits, (SELECT count(*) FROM stock_movement WHERE entity_id = $2)::int AS moves', [[seller.entity, buyer.entity], seller.entity])).rows[0];
+    const sale = counterBill(await ordered(), 2, ago(0), ago(0));
+    sale.body.line_items[0].item_id = item;
+    const note = { body: { recipients: [{ self: true, name: 'self' }], purpose: 'delivery_note', subject: 'Despatched ' + RUN + '-18', manual_subject: 'Despatched ' + RUN + '-18', client_ref: 'DN/' + RUN + '-18',
+      business_json: { doc: 'despatch', doc_no: 'DN/' + RUN + '-18', doc_at: ago(0), till: { id: 'C1' } }, line_items: [{ particulars: RICE.name, quantity: 1, unit: 'kg' }] } };
+    const shift = { body: { recipients: [{ self: true, name: 'self' }], purpose: 'general', subject: 'Shift ' + RUN, manual_subject: 'Shift ' + RUN, client_ref: 'SHIFT/C1/' + RUN,
+      business_json: { shift: { till: 'C1', from: ago(HOUR), to: ago(0), by: { name: 'Counter' } }, till: { id: 'C1' } }, line_items: [] } };
+    for (const [what, paper] of [['the bill', sale], ['the despatch note', note], ['the hand-over', shift]]) {
+      const before = await counted();
+      const first = await send(paper, ago(0));
+      await pause(700);
+      const once = await counted();
+      const plain = await send(paper, null), timed = await send(paper, ago(0));
+      await pause(700);
+      const after = await counted();
+      expect(first.status === 200 && plain.status === 200 && timed.status === 200 && idOf(plain) === idOf(first) && idOf(timed) === idOf(first), what + ': ' + [first, plain, timed].map(said).join(' | '));
+      expect(once.chits > before.chits && after.chits === once.chits && after.moves === once.moves, what + ': ' + JSON.stringify([before, once, after]));
+      if (what === 'the bill') expect(once.moves === before.moves + 1, 'the sale moved no stock, so nothing is proved: ' + JSON.stringify([before, once]));
+    }
+  });
   /* LAST: from here this browser is a counter, and every case above sends its app papers from a browser that is none */
   await kase('C17', 'an enrolled browser is a real counter: its bill above what may be billed is kept, not refused, and marked', async () => {
     const chit = await closedWith4();

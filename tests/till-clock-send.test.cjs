@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+// @type: unit
+// @guard
+'use strict';
+/**
+ * till-clock-send.test.cjs - ORD-107: the counter sends its clock, and a server that cannot take the header never stops a sale.
+ *
+ * OWNS      the proof over the counter's OWN send (CloudHost.sendWithClock lifted out of tools/tally-connector/till.html)
+ * CALLED BY CI. No database, no network, no browser.
+ * CARD      09-counter/offline-queue-and-replay
+ * Run: node tests/till-clock-send.test.cjs
+ */
+const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+const PAGE = fs.readFileSync(path.join(__dirname, '..', 'tools', 'tally-connector', 'till.html'), 'utf8').replace(/\r\n/g, '\n');
+const at = PAGE.indexOf('\nvar CloudHost = {');
+const HOST_SOURCE = PAGE.slice(at, PAGE.indexOf('\n};\n', at) + 4);
+const API = 'https://api.example';
+
+/** a server: `takesClock` false = the browser's preflight refuses the header; down = no answer; loseAnswer = it arrives and the answer is lost, once */
+function counter() {
+  const server = { takesClock: true, down: false, loseAnswer: false, status: 200, arrived: [], tries: [] };
+  let now = 1000000;
+  const fetchBy = async (url, init) => {
+    const clock = 'X-Counter-Now' in init.headers;
+    server.tries.push(clock);
+    if (server.down || (clock && !server.takesClock)) throw new TypeError('Failed to fetch');
+    server.arrived.push(init.body);
+    if (server.loseAnswer) { server.loseAnswer = false; throw new TypeError('Failed to fetch'); }
+    return { status: server.status, ok: server.status === 200 };
+  };
+  const context = { fetchBy, cbQuiet: () => {}, Date: class extends Date { static now() { return now; } }, Object, JSON };
+  vm.createContext(context);
+  vm.runInContext(HOST_SOURCE, context);
+  const host = vm.runInContext('CloudHost', context);
+  host.api = API;
+  const send = (ref, route = '/api/chits/send') => {
+    server.tries.length = 0;
+    return host.sendWithClock(API + route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'bill ' + ref }, ref ? { client_ref: ref } : {});
+  };
+  return { server, send, later: (minutes) => { now += minutes * 60 * 1000; } };
+}
+
+let passed = 0, failed = 0;
+const check = async (name, run) => { try { await run(); passed++; console.log('  ok   ' + name); } catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + e.message); } };
+
+(async () => {
+  await check('a new server: one try, with the clock', async () => {
+    const c = counter();
+    await c.send('A1');
+    assert.deepStrictEqual(c.server.tries, [true]);
+  });
+  await check('an older server: every send goes through, without the header from the second one on, and it is tried again after half an hour', async () => {
+    const c = counter();
+    c.server.takesClock = false;
+    await c.send('A1');
+    assert.deepStrictEqual(c.server.tries, [true, false]);
+    await c.send('A2');
+    assert.deepStrictEqual(c.server.tries, [false]);
+    c.later(31);
+    c.server.takesClock = true;
+    await c.send('A3');
+    assert.deepStrictEqual(c.server.tries, [true]);
+    assert.strictEqual(c.server.arrived.length, 3);
+  });
+  await check('a step back in the middle of the day: the next bill still goes', async () => {
+    const c = counter();
+    await c.send('A1');
+    c.server.takesClock = false;
+    await c.send('A2');
+    assert.deepStrictEqual(c.server.tries, [true, false]);
+    assert.strictEqual(c.server.arrived.length, 2);
+  });
+  await check('line down: one extra try, the send fails as before, and the clock stays on', async () => {
+    const c = counter();
+    c.server.down = true;
+    await assert.rejects(c.send('A1'), /Failed to fetch/);
+    assert.deepStrictEqual(c.server.tries, [true, false]);
+    c.server.down = false;
+    await c.send('A1');
+    assert.deepStrictEqual(c.server.tries, [true]);
+  });
+  await check('the answer lost: the second send is the same body', async () => {
+    const c = counter();
+    c.server.loseAnswer = true;
+    await c.send('A1');
+    assert.deepStrictEqual(c.server.arrived, ['bill A1', 'bill A1']);
+  });
+  await check('an answer of any status is never repeated', async () => {
+    const c = counter();
+    for (const status of [400, 403, 409, 500, 503]) {
+      c.server.status = status;
+      assert.strictEqual((await c.send('A1')).status, status);
+      assert.deepStrictEqual(c.server.tries, [true]);
+    }
+  });
+  await check('no client_ref, or another route: sent once, as before', async () => {
+    const c = counter();
+    await c.send('');
+    assert.deepStrictEqual(c.server.tries, [false]);
+    await c.send('A1', '/api/chits/x/deliver-lines');
+    assert.deepStrictEqual(c.server.tries, [false]);
+  });
+  console.log('\ntill-clock-send: ' + passed + ' pass · ' + failed + ' fail');
+  process.exitCode = failed ? 1 : 0;
+})();

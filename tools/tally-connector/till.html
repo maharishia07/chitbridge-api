@@ -5388,6 +5388,21 @@ var CloudHost = {
     else if (this.key) h['X-Api-Key'] = this.key;
     return h;
   },
+  /** ⭐ ORD-107: a bill or note goes with the counter's clock (X-Counter-Now), so the server can tell when it was made. An older server refuses that header before
+   *  anything leaves this browser (the preflight), so a send that THREW, never one that was answered, is made once more without it; the same body, and its client_ref
+   *  makes a second arrival the first one's answer. Only when the second is answered is the clock left off, for half an hour. A send with no client_ref goes as before. */
+  clockOffUntil: 0,
+  sendWithClock: async function(url, init, payload){
+    if (url !== this.api + '/api/chits/send' || !payload.client_ref || Date.now() < this.clockOffUntil) return fetchBy(url, init);
+    var timed = Object.assign({}, init, { headers: Object.assign({ 'X-Counter-Now': new Date().toISOString() }, init.headers) });
+    try { return await fetchBy(url, timed); }
+    catch (e) {
+      cbQuiet('sendWithClock:1', e);
+      var plain = await fetchBy(url, init);
+      this.clockOffUntil = Date.now() + 30 * 60 * 1000;
+      return plain;
+    }
+  },
   /**
    * ⚠️ A BROWSER COUNTER HAS NO SUMMARY FOLDER, so it asks the shop — and gets something BETTER: the server's
    * fold is across every counter, which is the one thing no single till can compute. The two answers differ in
@@ -5975,8 +5990,8 @@ var CloudHost = {
           /* ⭐⭐ PROGRESS, NOT START — see the note on the watchdog above. Without this line a long queue looks
              identical to a hung one, and the cure for a hung one is a second drain over the top of this one. */
           this._busyAt = Date.now();
-          var r = await fetchBy(url, { method:'POST',
-            headers: this.auth(this.idemHeaders(url.slice(this.api.length), payload, { 'Content-Type':'application/json', 'X-Counter-Now': new Date().toISOString() /* ORD-107: the counter's clock at the moment of sending */ })), body: JSON.stringify(payload) });
+          var r = await this.sendWithClock(url, { method:'POST',
+            headers: this.auth(this.idemHeaders(url.slice(this.api.length), payload, { 'Content-Type':'application/json' })), body: JSON.stringify(payload) }, payload);
           if (r.ok) {
             await drainRecordSent(r, bill);   /* the receipt, the number check, the one-sided word: see drainRecordSent */
             await DB.del('queue', bill.no); sent++;
