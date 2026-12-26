@@ -131,6 +131,10 @@ async function it(name, work) { reset(); await work(); ran++; console.log('ok  '
     const got = await addCredential('a', { title: 'Village NOC', evidence_ref: UUID });
     assert.ok(/Please attach it again/.test(got.message) && got.added.title === 'Village NOC', JSON.stringify(got));
     assert.strictEqual((await addCredential('a', { title: 'Village NOC', evidence_ref: 'AB-12' })).message, undefined);
+    asked = [];
+    const bare = await addCredential('a', { title: 'Village NOC' });
+    assert.ok(/does not count as met/.test(bare.message), JSON.stringify(bare));
+    assert.strictEqual(asked.filter((one) => /INSERT INTO entity_compliance/.test(one.sql))[0].params[3], 'pending');
     const fault = require('../lib/kyb-contract').credentialFault(history.notRead(new Error('down')), {});
     assert.deepStrictEqual([fault.status, fault.code], [503, 'PAPER_NOT_READ']);
     assert.ok(/Try again/.test(fault.detail), fault.detail);

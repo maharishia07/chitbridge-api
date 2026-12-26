@@ -104,7 +104,7 @@ it('E: only what Trade ready counts as met is in order: a self-declaration and a
   const by = Object.fromEntries(answer.register.map((row) => [row.what, row]));
   assert.deepStrictEqual([by.declared.state, by.declared.paper, by.declared.proof], ['not_looked', 'declared', undefined]);
   assert.deepStrictEqual([by.junk.state, by.junk.proof], ['not_looked', undefined]);
-  assert.deepStrictEqual([by.attached.proof.what, by.numbered.proof.what], ['Document attached', 'AB-12']);
+  assert.deepStrictEqual([by.attached.proof.what, by.numbered.proof.what], ['Document attached', 'AB-12 (number given, no document)']);
   assert.ok(!JSON.stringify(answer).includes(chit), 'the chit id is answered somewhere');
 });
 
