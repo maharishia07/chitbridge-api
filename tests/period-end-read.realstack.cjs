@@ -91,7 +91,7 @@ async function main() {
     ok('November waits', monthOf(after, '2026-11').state === 'waiting', monthOf(after, '2026-11'));
     /* July to October were locked by hand before any BAS was lodged: the close door refuses November, so its step says so and opens July instead */
     const held = (monthOf(after, '2026-11').steps || []).find((item) => item.key === 'tax') || {};
-    ok('November\'s BAS step names July and opens it again', held.blocked_why === 'July 2026 was locked before its BAS was lodged. Open it again to lodge it.' && !!held.action && held.action.view === 'lock' && held.action.params.month === '2026-07', held);
+    ok('November\'s BAS step names July and the newest month to open first', held.blocked_why === 'July 2026 was locked before its BAS was lodged. Open October 2026 first, then each month back to July 2026, to lodge it.' && !!held.action && held.action.view === 'lock' && held.action.params.month === '2026-10', held);
     const Books = require(path.join(API, 'lib', 'books'));
     const setting = await withEntity(M.id, (h) => Books.settingOf(h, M.id));
     const table = require(path.join(API, 'lib', 'books-period')).periodsOfYear(Books.packOf(setting), '2026-27', 'monthly').periods;
@@ -100,7 +100,7 @@ async function main() {
     const refused = await lodge('2026-11-01');
     ok('and the close door does refuse it', refused.status === 409, refused);
     const opened = [];
-    for (const period of [1, 2, 3, 4]) opened.push((await call(own, 'POST', '/api/books/periods/2026-27/' + period + '/unlock', { reason: 'lodge the BAS first' })).status);
+    for (const period of [4, 3, 2, 1]) opened.push((await call(own, 'POST', '/api/books/periods/2026-27/' + period + '/unlock', { reason: 'lodge the BAS first' })).status);
     ok('July to October open again', opened.join() === '200,200,200,200', opened);
     const lodged = [];
     for (const start of ['2026-07-01', '2026-08-01', '2026-09-01', '2026-10-01', '2026-11-01']) lodged.push((await lodge(start)).status);
