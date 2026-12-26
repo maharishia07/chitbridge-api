@@ -1073,6 +1073,7 @@ INFRA_LIBS.push('doc-side.js', 'reconcile-answer.js'); /* REPORTS-DOC-DIRECTION-
 INFRA_LIBS.push('chit-document.js', 'books-reach.js'); /* FW-07 / FW-09 (18 Dec): chit-document = the one rule that a source chit IS its entry's document (a label and a count, over folder-inventory and chit-paid); books-reach = the newest entry's day (a date read). CB plumbing, no tax or money rule */
 INFRA_LIBS.push('books-class-as-at.js', 'books-reclass.js', 'books-store-reclass.js', 'books-store-source-tax.js'); /* MOVEIN-RECLASS-1: the one reader of a ledger's class as at a day, its write path and its SQL: remaps rows by date, decides no money rule (the engine's packWith still classifies) */
 const L16 = require('./engine-manifest-l16'); INFRA_LIBS.push(...L16.INFRA); PENDING_LIBS.push(...L16.PENDING); ENGINE_OTHER.push(...L16.ENGINE); /* the l16 build's lib files */
+INFRA_LIBS.push('books-dues-late.js', 'risk-view.js', 'risk-contract.js', 'books-risk-route.js'); /* REQ-RISK-COMPLIANCE: who is late on a list and in which band (moved out of books-dues, its reader), and the Risk page's gather, shape and route: reads over figures other modules own, no money or tax rule of their own */
 module.exports = { TIER_A, TIER_B, ALLOWED_FOR_ENGINE, ADOPTION_LIBS, INFRA_LIBS, ENGINE_OTHER, PENDING_LIBS,
   TILL_SHIPPABLE, TILL_CANDIDATES };
 INFRA_LIBS.push('entity-basis.js' /* biztype-1223: reads the declared legal form and says which basis it is and whether it takes drawings; a pack member decides, no rule here */);
