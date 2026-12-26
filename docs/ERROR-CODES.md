@@ -336,7 +336,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | TAX_NUMBER_AT_COUNTRY_SETUP | 422 | Tax number is set in Country setup | The business number is set in Country setup, not on this screen. | Open Country setup and change it there. | - | entities | 2026-12-16 |
 | CURRENCY_ENTITY_ONLY | 403 | Currency is the business’s | The currency your prices are written in belongs to the business. | Ask whoever runs the account to change it in Settings. | - | entities | 2026-10-22 |
 | CURRENCY_MALFORMED | varies | Not a currency code | That is not a currency code. | Use the three-letter code, like SGD. | - | govresolve | 2026-10-22 |
-| CURRENCY_MISMATCH | 409 | Wrong currency | One amount on this bill or entry is in a different money from the shop’s, so nothing was saved. | Use the shop’s own money, or leave the currency out; an amount is never converted. | action:fix-field ~ Use the shop's own money | chits | 2026-11-09 |
+| CURRENCY_MISMATCH | 409 | Wrong currency | One amount is in a different currency from this document or account, so nothing was saved. | Use the currency of this document or account, or leave the currency out; an amount is never converted. | action:fix-field ~ Use this document's currency | chits | 2026-11-09 |
 | CURRENCY_NEEDED | 400 | Statement currency needed | Say which currency this statement is in. Nothing is assumed. | Pick the currency and send it again. | action:fix-field ~ Pick the currency | books | 2026-11-17 |
 | CURRENCY_NOT_ALLOWED | varies | Currency not available | That currency is not available for this business. | Choose one of the currencies listed. | - | govresolve | 2026-10-22 |
 | CURRENCY_NOT_THE_LEDGERS | 422 | Wrong money for this ledger | This payment is in a different money from the ledger's. | Use the ledger's own money. | action:fix-field ~ Use the ledger's own money | books | 2026-10-23 |
@@ -583,6 +583,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | NAME_THE_PERSON | 400 | Name the person | Say who is away. | Pick the person. | - | actors | 2026-10-22 |
 | NEEDS_WHICH_ACCOUNT | 422 | Say which account | This bank payment names a supplier but no bill and no account, so nothing was posted. | Say what the payment was for, or pick the bill it settles, then send it again. | action:fix-field ~ Say what the payment was for | accounting | 2026-11-28 |
 | NEEDS_WHICH_BILL | 422 | Confirm which bill | This payment is the same amount as an open bill of theirs, so nothing was posted until you say which it is. | Use that bill, mark it a new expense, or pick an account, then send again. | action:fix-field ~ Say which bill it settles | accounting | 2026-11-28 |
+| NEED_AMOUNT | 400 | Amount needed | How much will they pay? | Type the amount promised. | action:fix-field ~ Type the amount | crm | 2026-12-26 |
 | NEED_DAY | 400 | Day needed | Say when to follow up. | Pick a day. | action:fix-field ~ Pick a day | crm | 2026-10-23 |
 | NETWORK_BAD_REQUEST | 400 | Network request not usable | What was sent to the network is missing something or cannot be used. | Read the sentence, fix it and try again. | - | network | 2026-10-23 |
 | NETWORK_NAME_TAKEN | 409 | Network name taken | One of these names was taken while the network was being built. Nothing was created. | Try again. | - | network | 2026-10-23 |
@@ -662,6 +663,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | OPTED_OUT | 403 | Opted out | They asked not to be messaged on this channel. | Use another way, or leave them. | none ~ Use another way | crm | 2026-10-23 |
 | ORDER_EMPTY | 400 | Order is empty | The order has nothing in it. | Add something to the cart and send it again. | - | catalogue | 2026-10-23 |
 | ORDER_REJECTED | 409/422 | Order not accepted | The shop could not take this order as it is — the reason says which item. | Change that item and send the order again. | - | catalogue | 2026-10-23 |
+| ORDER_WITHDRAWN | 409 | Order cancelled | The order was cancelled or turned down, so it cannot be changed or agreed. | Send a new order. | - | rail | 2026-12-26 |
 | ORIGIN_NOT_ALLOWED | 403 | Origin not allowed | This address is not allowed to call the service. | Use the shop app, or ask us to allow your address. | - | platform | 2026-10-22 |
 | OTP_EXPIRED | 400/429 | Otp expired | That code has expired. | Ask for a new code. | - | iddoc-verify | 2026-10-22 |
 | OTP_LOCKED | 400/429 | Otp locked | Too many wrong codes were typed. | Ask for a new code. | - | iddoc-verify | 2026-10-22 |

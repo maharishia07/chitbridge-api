@@ -33,7 +33,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   ok('cashflow days=7 answers 200 (the good case is unchanged)', cf.status === 200 && cf.body.days === 7, cf.status + ' ' + JSON.stringify(cf.body).slice(0, 120));
   for (const bad of ['abc', '-5', '14']) {
     const r = await g('/cashflow?days=' + bad);
-    ok('cashflow days=' + bad + ' -> 400 in words, not read as 7', r.status === 400 && /Pick 7 or 30 days/.test(String(r.body.error || r.body.message)), r.status + ' ' + JSON.stringify(r.body).slice(0, 140));
+    ok('cashflow days=' + bad + ' -> 400 in words, not read as 7', r.status === 400 && /Pick 7, 30, 60 or 90 days/.test(String(r.body.error || r.body.message)), r.status + ' ' + JSON.stringify(r.body).slice(0, 140));
   }
   const fut = await g('/cashflow?days=7&asOf=2099-01-01');
   ok('cashflow asOf 2099-01-01 answers as at the shop\'s today, not a future day with zero figures', fut.status === 200 && fut.body.asOf === today, fut.status + ' ' + fut.body.asOf + ' vs ' + today);

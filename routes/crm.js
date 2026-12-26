@@ -483,21 +483,21 @@ router.post('/leads', auth, noKey, ...checked('POST /leads'), async (req, res) =
       .replace(/\s+/g, ' ')
       .trim(); /* \s — the letter s was being replaced ("Esai" → "E ai"), found by the FX-L2C real walk */
     if (!name) throw bad('Give the lead a name.', 400, 'BAD_NAME');
-    const L = require('../lib/local-identity');
-    const parsedPhone = L.phoneOf(posted.phone); /* the one phone check (CRM-MINT1) */
+    const localIdentity = require('../lib/local-identity');
+    const parsedPhone = localIdentity.phoneOf(posted.phone); /* the one phone check (CRM-MINT1) */
     if (parsedPhone.bad) throw bad('That phone number does not look right.', 400, 'BAD_PHONE');
     const phone = parsedPhone.phone;
     const stage = posted.stage == null || posted.stage === '' ? 'lead' : String(posted.stage);
     if (M.LEAD_GROUPS.indexOf(stage) < 0) throw bad('That is not one of the stages.', 400, 'BAD_GROUP');
     await M.need();
     const out = await withEntity(owner, async (h) => {
-      const a = await L.addCustomer(h, owner, { name, phone, via: 'lead' }); /* ⭐ CRM-MINT1: the one add-customer */
-      if (a.refused) throw bad((a.refused.error && a.refused.error.message) || 'Could not add them.', a.refused.status || 400, 'MINT_REFUSED');
-      if (a.exists) throw bad(L.existsWords(a, 'That name is already on your list.'), 409, 'EXISTS');
-      const local = a.local,
-        party_no = a.party_no;
-      const m = await M.add(h, owner, { kind: 'lead_stage', item_id: local.identity_id, group: stage, by: byOf(req) });
-      return { local, party_no, since: crm.iso(m.at), restored: !!a.restored };
+      const added = await localIdentity.addCustomer(h, owner, { name, phone, via: 'lead' }); /* ⭐ CRM-MINT1: the one add-customer */
+      if (added.refused) throw bad((added.refused.error && added.refused.error.message) || 'Could not add them.', added.refused.status || 400, 'MINT_REFUSED');
+      if (added.exists) throw bad(localIdentity.existsWords(added, 'That name is already on your list.'), 409, 'EXISTS');
+      const local = added.local,
+        party_no = added.party_no;
+      const membership = await M.add(h, owner, { kind: 'lead_stage', item_id: local.identity_id, group: stage, by: byOf(req) });
+      return { local, party_no, since: crm.iso(membership.at), restored: !!added.restored };
     });
     /* S34: the new lead's keys named here, in the order they always went */
     res.status(201).json({
@@ -516,7 +516,7 @@ router.get('/calls', auth, noKey, ...checked('GET /calls'), async (req, res) => 
     const owner = ctx(req),
       page = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX); /* REQ-1133a: nothing asked = ONE page of 300 (the web asks page + limit and reads every page) */
     const queue = await withEntity(owner, (h) =>
-      require('../lib/crm-calls').queue(h, owner, { scope: req.query.scope === 'mine' ? 'mine' : 'all', me: byOf(req), page, write: crmMay(req).write })
+      require('../lib/crm-calls').queue(h, owner, { scope: req.query.scope === 'mine' ? 'mine' : 'all', me: byOf(req), page, write: crmMay(req).write, amounts: req.query.amounts === '1' })
     );
     /* S34: the pager's keys (capped and cap_note only when the page was cut short), then the call desk's own (lib/crm-calls queueAnswer) */
     // prettier-ignore
@@ -533,7 +533,8 @@ router.post('/parties/:id/outcome', auth, noKey, ...checked('POST /parties/:id/o
       id = idOf(req);
     const done = await withEntity(owner, (h) => require('../lib/crm-calls').outcome(h, owner, id, req.body, byOf(req)));
     /* S34: every key lib/crm-calls outcome answers (the rows under them are the library's, open and listed) */
-    res.status(201).json({ interaction: done.interaction, followup: done.followup, stage: done.stage, suggest: done.suggest });
+    const { interaction, followup, stage, suggest, promise, promise_note } = done;
+    res.status(201).json({ interaction, followup, stage, suggest, promise, promise_note }); /* a key that is not there is not sent */
   } catch (e) {
     problem(req, res, crmFault(e, req));
   }
