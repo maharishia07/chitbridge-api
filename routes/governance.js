@@ -608,7 +608,7 @@ router.get('/readiness/:bridge_id', auth, ...checked('GET /readiness/:bridge_id'
     const isOwnRow = String(auth.entityOf(req)) === String(r.rows[0].identity_id);
     const shown = isOwnRow
       ? rd
-      : Object.assign({}, rd, { clearances: (rd.clearances || []).map((clearance) => Object.assign({}, clearance, { evidence_ref: null })) });
+      : Object.assign({}, rd, { clearances: (rd.clearances || []).map((clearance) => Object.assign({}, clearance, { evidence_ref: null, earlier: undefined })) }); /* CMP-62: what the paper said before is its owner's */
     /* S34: the passport is the entity's own readiness answer (standards · clearances · summary) beside the supplier and the facts */
     res.json({ supplier: { bridge_id: r.rows[0].bridge_id, user_id: r.rows[0].user_id, display_name: r.rows[0].display_name }, facts, standards: shown.standards, clearances: shown.clearances, summary: shown.summary });
   } catch (err) {
