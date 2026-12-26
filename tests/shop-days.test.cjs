@@ -3,6 +3,7 @@
  * the refusal of a second add that differs only in "every year", the 500 cap, and a table that is not there yet. Pure: a stand-in database in memory.
  * Run: node tests/shop-days.test.cjs
  */
+// @guard
 'use strict';
 const assert = require('assert');
 const shopDays = require('../lib/shop-days');
