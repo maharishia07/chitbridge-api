@@ -62,7 +62,15 @@ const ASOF = '2026-10-12';
   const past = will(['2026-10-11', 40000]);
   ok('a promise whose day has passed counts nothing', past.in_minor === 0 && past.uncounted.overdue_in_minor === 100000, String(past.in_minor));
   const Promises = require(path.join(H.API, 'lib', 'books-cashflow-promises'));
-  ok('a stored row becomes a day in the shop zone and a number', JSON.stringify(Promises.rowsOf([{ party_id: SRI, due_at: '2026-10-15T18:30:00.000Z', amount_minor: '40000' }], 'Asia/Kolkata')) === JSON.stringify([{ party_id: SRI, due_day: '2026-10-16', amount_minor: 40000 }]));
+  const asked = { party_id: SRI, due_at: '2026-10-15T18:30:00.000Z', taken_at: '2026-10-10T05:00:00.000Z', amount_minor: '30000' };
+  const left = (...paid) => Promises.rowsOf({ promises: [asked], receipts: paid.map(([at, amount_minor]) => ({ party_id: SRI, at, amount_minor })) }, 'Asia/Kolkata', 'INR');
+  ok('a stored promise becomes a day in the shop zone and a number', JSON.stringify(left()) === JSON.stringify([{ party_id: SRI, due_day: '2026-10-16', amount_minor: 30000 }]), JSON.stringify(left()));
+  ok('promised ₹300.00, ₹100.00 paid after: ₹200.00 still promised', left(['2026-10-12T05:00:00.000Z', 10000])[0].amount_minor === 20000);
+  ok('paid ₹300.00 early: nothing still promised', left(['2026-10-12T05:00:00.000Z', 30000]).length === 0);
+  ok('paid ₹350.00: nothing, never below zero', left(['2026-10-12T05:00:00.000Z', 35000]).length === 0);
+  ok('money paid before the promise was taken does not use it up', left(['2026-10-09T05:00:00.000Z', 30000])[0].amount_minor === 30000);
+  const both = Promises.rowsOf({ promises: [asked, Object.assign({}, asked, { due_at: '2026-10-18T18:30:00.000Z', amount_minor: '20000' })], receipts: [{ party_id: SRI, at: '2026-10-12T05:00:00.000Z', amount_minor: 10000 }] }, 'Asia/Kolkata', 'INR');
+  ok('one payment is used once across two promises', both.map((item) => item.amount_minor).join() === '20000,20000', JSON.stringify(both));
   /* WALK2 W32: two named figures — the cash drawer and the bank/UPI side — that add up to the one opening */
   ok('W32: drawer ₹10,000.00 (role cash) · bank ₹40,000, summing to the opening', r1.drawer_minor === 1000000 && r1.bank_minor === 4000000 && r1.drawer_minor + r1.bank_minor === r1.opening_minor, JSON.stringify([r1.drawer_minor, r1.bank_minor]));
   /* CARDCASH (Athi 29 Nov): settlement channels (card 1520, UPI 1510 ...) are GROUPS apart: never in cash, always in in_transit[]; the owner may pick which join the HEADLINE (AU cafe: cash+bank 5,000,000, card 92,400) */
