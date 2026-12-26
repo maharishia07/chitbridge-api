@@ -6963,6 +6963,7 @@ async function withdrawOwnCopies(db, req, entity_id, chit_id, actor, reason) {
        VALUES ($1, $2, 'voided', $3, $4, 'cancelled', $5)`,
     [chit_id, entity_id, req.identity.identity_id, req.identity.display_name, `Withdrawn: ${reason}`]
   ); // own timeline only
+  await require('../lib/chit-proposal').closeOpen(db, entity_id, chit_id, { id: req.identity.identity_id, name: req.identity.display_name }); /* ORD-107: the cancel closes my open round */
   return { refused: null, moved, books: await require('../lib/books-hooks').chitWithdrawn(db, entity_id, chit_id, reason, req.identity.identity_id) }; // H3
 }
 // PUT /chits/:chit_id/void — recorded withdrawal by the SENDER; works after acceptance.
