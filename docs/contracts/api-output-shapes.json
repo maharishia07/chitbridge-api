@@ -16293,7 +16293,9 @@
               "null"
             ]
           },
-          "suggest": {}
+          "suggest": {},
+          "promise": {},
+          "promise_note": {}
         },
         "additionalProperties": false
       },

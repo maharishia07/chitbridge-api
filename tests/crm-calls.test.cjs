@@ -131,7 +131,7 @@ const post = (id, body) => t.post('/parties/' + id + '/outcome', body);
     state.books = true;
     const r = await post(P(2), { outcome: 'will_pay', due_at: day(3), amount_minor: 50000 }); state.books = false;
     assert.strictEqual(r.status, 201, JSON.stringify(r.body));
-    assert.deepStrictEqual(r.body.promise, { day: day(3), amount_minor: 50000, currency: 'INR' }); assert.ok(!('promise_note' in r.body));
+    assert.deepStrictEqual(r.body.promise, { day: day(3), amount_minor: 50000, currency: 'INR' }, JSON.stringify(r.body)); assert.ok(!('promise_note' in r.body));
   });
   await ita('will pay with no Accounts: the reminder saves, the reply carries no promise and says why in promise_note', async () => {
     const r = await post(P(2), { outcome: 'will_pay', due_at: day(3), amount_minor: 50000 }); assert.strictEqual(r.status, 201, JSON.stringify(r.body));
