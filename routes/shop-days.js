@@ -53,7 +53,7 @@ router.post('/', auth, noKey, ownerGate, declaresStatuses([409, 503]), ...contra
 router.delete('/:id', auth, noKey, ownerGate, ...contract.checked('DELETE /:id'), async (req, res) => {
   try {
     const id = String(req.params.id);
-    const removed = UUID.test(id) && (await shopDays.remove(withEntity, auth.entityOf(req), id));
+    const removed = UUID.test(id) && (await shopDays.remove(withEntity, auth.entityOf(req), id, req.identity.identity_id));
     if (!removed) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'No such day in your list.' });
     res.json({ removed: true });
   } catch (err) {

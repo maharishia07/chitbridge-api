@@ -8198,7 +8198,7 @@
    "code": "DAY_ALREADY_THERE",
    "status": "409",
    "title": "Day already listed",
-   "shopkeeper": "This day is already in your list the other way round.",
+   "shopkeeper": "This day is already in your list with a different every-year choice.",
    "hint": "Remove it, then add it again.",
    "owner_area": "finance",
    "since": "2026-12-27",

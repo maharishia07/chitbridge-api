@@ -26,8 +26,7 @@ const db = {
     }
     if (/^DELETE/.test(sql)) {
       const at = table.rows.findIndex((row) => row.id === params[1]);
-      if (at >= 0) table.rows.splice(at, 1);
-      return { rowCount: at >= 0 ? 1 : 0 };
+      return { rows: at >= 0 ? table.rows.splice(at, 1) : [] };
     }
     if (/lower\(name\)/.test(sql)) return { rows: table.rows.filter((row) => row.date === params[1] && row.kind === params[2] && row.name.toLowerCase() === params[3].toLowerCase()) };
     return { rows: table.rows.slice() };
@@ -38,6 +37,8 @@ const withEntity = async (entity, work) => {
   return work(db);
 };
 stub('db/index.js', { withEntity });
+const changes = []; /* what the one change writer (books_change_log) was handed */
+stub('lib/books-store.js', { logChange: async (handle, entity, change) => { changes.push(change); } });
 stub('middleware/auth.js', Object.assign((req, res, next) => next(), { entityOf: () => 'shop' }));
 stub('lib/problem.js', { problem: (req, res, body) => res.status(body.status).json({ code: body.code, detail: body.detail }) });
 
@@ -79,7 +80,10 @@ async function library() {
   assert.strictEqual(table.rows.length, 1);
   const other = await shopDays.addDay(withEntity, 'shop', { ...PONGAL, every_year: true }, 'me');
   assert.strictEqual(other.refused.code, 'DAY_ALREADY_THERE');
-  assert.ok(/only this year/.test(other.refused.detail));
+  assert.ok(/different every-year choice/.test(other.refused.detail));
+  assert.deepStrictEqual([changes.length, changes[0].field, changes[0].by], [1, 'added', 'me'], 'the add is recorded once; a replay and a refusal record nothing');
+  assert.strictEqual(shopDays.checkEntry({ ...PONGAL, name: 'Pon\u0000gal' }).entry.name, 'Pongal', 'a control character is dropped');
+  assert.strictEqual(shopDays.checkEntry({ ...PONGAL, name: '\u0000\u0007' }).code, 'DAY_NO_NAME', 'only control characters is no name');
   assert.strictEqual((await shopDays.addDay(withEntity, 'shop', { ...PONGAL, kind: 'busy' }, 'me')).added, true, 'a day may carry two entries');
   for (let index = table.rows.length; index < shopDays.MOST; index++) table.rows.push({ id: 'f' + index, date: '2030-01-01', name: 'n' + index, kind: 'busy', every_year: false });
   assert.strictEqual((await shopDays.addDay(withEntity, 'shop', { ...PONGAL, name: 'Another' }, 'me')).refused.code, 'DAY_LIST_FULL');
@@ -113,6 +117,8 @@ async function doors() {
   assert.strictEqual(table.rows.length, kept, 'nothing was stored for them');
   assert.strictEqual((await call('delete', '/:id', { params: { id: 'not-an-id' } })).code, 404);
   assert.strictEqual((await call('delete', '/:id', { params: { id: added.out.entry.id } })).out.removed, true);
+  const last = changes[changes.length - 1];
+  assert.deepStrictEqual([last.field, last.by, last.row_id, JSON.parse(last.old).name], ['removed', 'me', added.out.entry.id, 'Pongal'], 'the removal keeps who and what');
   table.fail = new Error('password=secret');
   const broken = await call('get', '/', {});
   assert.strictEqual(broken.code, 500);
