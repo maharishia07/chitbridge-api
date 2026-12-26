@@ -40,10 +40,10 @@ async function ask(url) {
   throw new Error('the program did not answer ' + url);
 }
 
-test('a counter that fetched its old list of files only starts the new program and answers the day', async (t) => {
+const startsWith = (label, leftBehind) => test(label, async (t) => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'till-old-update-'));
   for (const name of OLD_STAGED) {
-    fs.copyFileSync(path.join(KIT, name), path.join(folder, name + '.new'));
+    if (name !== leftBehind) fs.copyFileSync(path.join(KIT, name), path.join(folder, name + '.new'));
     /* what the older counter had: stand-ins that serve nothing, so only the fetched text can answer. till.js is the one that swaps */
     if (name === 'till.js') fs.copyFileSync(path.join(KIT, name), path.join(folder, name));
     else fs.writeFileSync(path.join(folder, name), "'use strict';\nmodule.exports = {};\n");
@@ -65,3 +65,7 @@ test('a counter that fetched its old list of files only starts the new program a
   assert.deepStrictEqual(day.bills, []);
   assert.deepStrictEqual(fs.readdirSync(folder).filter((name) => name.endsWith('.new')), [], 'every staged file was swapped in');
 });
+
+startsWith('a counter that fetched its old list of files only starts the new program and answers the day', null);
+/* the old updater fetches file by file: the new till.js with the old printer.js must still bill, on the old day */
+startsWith('printer.js did not arrive: the new program still starts and answers the day', 'printer.js');

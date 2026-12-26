@@ -310,7 +310,18 @@ function removeSentFromQueue(sentRaw) {
 }
 /* the shop's day, the day files and the day summaries live in printer.js, a file every older counter already fetches (CTR-303) */
 const { shopDay, today, dayShifted, rowsOfDay, appendRow, rowsByDay, summariesHolding, unsummed, daysOnDisk, summaryKeys, billsAnswer, filesDue } =
-  printer.dayFiles({ DIR, paths: F, log, rollup, readLines, appendLine, readSummary, queuedDays, todayTotals, currentSnapshot: () => snapshot });
+  (printer.dayFiles || utcDayFiles)({ DIR, paths: F, log, rollup, readLines, appendLine, readSummary, queuedDays, todayTotals, currentSnapshot: () => snapshot });
+
+/** printer.js did not arrive with this update: the counter goes on billing on the old UTC day, and says so, until a later start brings it */
+function utcDayFiles({ paths }) {
+  log('printer.js is older than this program: the day is the UTC day until the next update brings it');
+  const shopDay = (at) => (isNaN(new Date(at)) ? '' : new Date(at).toISOString().slice(0, 10)), today = () => shopDay(Date.now());
+  const names = () => fs.readdirSync(DIR).map((name) => (/^bills-(\d{4}-\d{2}-\d{2})\.jsonl$/.exec(name) || [])[1]).filter(Boolean).sort();
+  const rowsByDay = (fileOf, days) => new Map(days.map((day) => [day, readLines(fileOf(day))]));
+  const billsAnswer = () => ({ day: today(), bills: readLines(paths.bills(today())).reverse(), totals: todayTotals() });
+  return { shopDay, today, billsAnswer, rowsByDay, daysOnDisk: names, summaryKeys: () => [], unsummed: (day, rows) => rows, filesDue: (plan) => plan.due,
+    rowsOfDay: (fileOf, day) => readLines(fileOf(day)), appendRow: (fileOf, row) => appendLine(fileOf(shopDay(row.at) || today()), row) };
+}
 
 /**
  * ⭐ THE NUMBER. India's GST wants a series that is continuous within a financial year and unique to the shop; a till that is offline
