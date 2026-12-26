@@ -89,12 +89,23 @@ async function main() {
     const shut = monthOf(after, '2026-10');
     ok('October is done: locked, closed without a bank statement, by name', shut.state === 'done' && shut.lock.state === 'locked' && !!shut.lock.closed_without_statement && !!shut.lock.by && /^Closed without a bank statement, \d\d \w{3} \d\d$/.test((shut.note || {}).words || ''), shut);
     ok('November waits', monthOf(after, '2026-11').state === 'waiting', monthOf(after, '2026-11'));
-    /* closing a monthly BAS locks its month: the lock step then answers done, without the Lock button having been pressed */
+    /* July to October were locked by hand before any BAS was lodged: the close door refuses November, so its step says so and opens July instead */
+    const held = (monthOf(after, '2026-11').steps || []).find((item) => item.key === 'tax') || {};
+    ok('November\'s BAS step names July and the newest month to open first', held.blocked_why === 'July 2026 was locked before its BAS was lodged. Open October 2026 first, then each month back to July 2026, to lodge it.' && !!held.action && held.action.view === 'lock' && held.action.params.month === '2026-10', held);
     const Books = require(path.join(API, 'lib', 'books'));
     const setting = await withEntity(M.id, (h) => Books.settingOf(h, M.id));
-    const november = require(path.join(API, 'lib', 'books-period')).periodsOfYear(Books.packOf(setting), '2026-27', 'monthly').periods.find((item) => item.start === '2026-11-01');
-    const closed = await call(own, 'POST', '/api/books/gst/close', { fy: '2026-27', period: november.period, frequency: 'monthly' }); /* the period list is asked monthly or it is the quarterly one */
-    ok('November\'s BAS closes', closed.status === 200, [november.period, closed]);
+    const table = require(path.join(API, 'lib', 'books-period')).periodsOfYear(Books.packOf(setting), '2026-27', 'monthly').periods;
+    /* the period list is asked monthly or it is the quarterly one */
+    const lodge = (start) => call(own, 'POST', '/api/books/gst/close', { fy: '2026-27', period: table.find((item) => item.start === start).period, frequency: 'monthly' });
+    const refused = await lodge('2026-11-01');
+    ok('and the close door does refuse it', refused.status === 409, refused);
+    const opened = [];
+    for (const period of [4, 3, 2, 1]) opened.push((await call(own, 'POST', '/api/books/periods/2026-27/' + period + '/unlock', { reason: 'lodge the BAS first' })).status);
+    ok('July to October open again', opened.join() === '200,200,200,200', opened);
+    const lodged = [];
+    for (const start of ['2026-07-01', '2026-08-01', '2026-09-01', '2026-10-01', '2026-11-01']) lodged.push((await lodge(start)).status);
+    ok('July to November BAS lodged, oldest first', lodged.join() === '200,200,200,200,200', lodged);
+    /* closing a monthly BAS locks its month: the lock step then answers done, without the Lock button having been pressed */
     const nov = monthOf(await read(), '2026-11');
     const lockStep = (nov.steps || []).find((item) => item.key === 'lock');
     ok('after the close November is locked: done, or its lock step says done', nov.lock.state === 'locked' && (nov.state === 'done' || (lockStep && lockStep.state === 'done')) && nov.tax.state === 'closed', nov);

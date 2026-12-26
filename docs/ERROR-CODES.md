@@ -580,6 +580,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | NAME_THE_PERSON | 400 | Name the person | Say who is away. | Pick the person. | - | actors | 2026-10-22 |
 | NEEDS_WHICH_ACCOUNT | 422 | Say which account | This bank payment names a supplier but no bill and no account, so nothing was posted. | Say what the payment was for, or pick the bill it settles, then send it again. | action:fix-field ~ Say what the payment was for | accounting | 2026-11-28 |
 | NEEDS_WHICH_BILL | 422 | Confirm which bill | This payment is the same amount as an open bill of theirs, so nothing was posted until you say which it is. | Use that bill, mark it a new expense, or pick an account, then send again. | action:fix-field ~ Say which bill it settles | accounting | 2026-11-28 |
+| NEED_AMOUNT | 400 | Amount needed | How much will they pay? | Type the amount promised. | action:fix-field ~ Type the amount | crm | 2026-12-26 |
 | NEED_DAY | 400 | Day needed | Say when to follow up. | Pick a day. | action:fix-field ~ Pick a day | crm | 2026-10-23 |
 | NETWORK_BAD_REQUEST | 400 | Network request not usable | What was sent to the network is missing something or cannot be used. | Read the sentence, fix it and try again. | - | network | 2026-10-23 |
 | NETWORK_NAME_TAKEN | 409 | Network name taken | One of these names was taken while the network was being built. Nothing was created. | Try again. | - | network | 2026-10-23 |

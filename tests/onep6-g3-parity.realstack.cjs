@@ -52,10 +52,33 @@ const MAY = ['may']; /* the seat's OWN permission words (what it may write, with
 const SEAT_VERDICTS = {
   '/bank/statement-files': MAY, '/events': MAY, '/fx-rates': MAY, '/cheques': ['remind'], '/terms': ['may_set', 'why_not'], '/periods': ['lock', 'reopen']
 };
+/* Risk is for the owner and the shop's own accountant with cost rights, so /overview says may_read_risk false to both seats; follow-up (last contact, promise, next step) is the shop's own, never a firm's or the auditor's.
+ * Each is cut from the compare AND asserted by value in SEAT_SAYS below. */
+const FOLLOW_UP = ['last_contact', 'promise', 'next_step'];
+const RULED = { '/overview': ['may_read_risk'], '/dues': FOLLOW_UP };
 const DECLARED_CUTS = {
-  adviser: SEAT_VERDICTS,
-  auditor: Object.assign({}, SEAT_VERDICTS, { '/daybook': ['mark_actions'], '/ledger/:account': ['mark_actions'] }) /* the auditor MAY mark an entry, the owner may not: the marks bar is the seat's own tool (critic F5) */
+  adviser: Object.assign({}, SEAT_VERDICTS, RULED),
+  auditor: Object.assign({}, SEAT_VERDICTS, RULED, { '/daybook': ['mark_actions'], '/ledger/:account': ['mark_actions'] }) /* the auditor MAY mark an entry, the owner may not: the marks bar is the seat's own tool (critic F5) */
 };
+/** what a declared cut must be, asked of the route itself: → [what, is it so] for the owner's answer and one seat's */
+const SEAT_SAYS = {
+  '/overview': { query: '', says: (owner, seat) => [['may_read_risk is true for the owner, false for the seat', owner.body.may_read_risk === true && seat.body.may_read_risk === false], ['no follow-up key', noFollowUp(seat)]] },
+  /* the list the seats can open: they answer 200 with the parties, and not one follow-up key */
+  '/dues': {
+    query: '?list=1&side=customer',
+    says: (owner, seat) => {
+      const told = (res) => (res.body.parties || []).filter((party) => FOLLOW_UP.some((key) => key in party)).length;
+      return [['the owner is told contact, promise and next step, the seat no such key', told(owner) > 0 && seat.status === 200 && (seat.body.parties || []).length > 0 && told(seat) === 0]];
+    }
+  },
+  /* finance=1 is the collections view: the seats are refused it outright, so nothing is sent */
+  '/dues?list=1&finance=1&side=customer': { query: '', says: (owner, seat) => [['the owner has it, the seat is refused with no row and no follow-up key', owner.status === 200 && seat.status === 403 && noFollowUp(seat) && !seat.body.parties]] },
+  '/dues/ids': { query: '?list=1&side=customer', says: (owner, seat) => [['no follow-up key', noFollowUp(seat)]] },
+  '/todo': { query: '', says: (owner, seat) => [['no follow-up key', noFollowUp(seat)]] },
+  '/risk': { query: '', says: (owner, seat) => [['no follow-up key', noFollowUp(seat)]] }
+};
+/** not one of the follow-up keys anywhere in the answer, however deep */
+const noFollowUp = (res) => FOLLOW_UP.every((key) => !JSON.stringify(res.body || {}).includes('"' + key + '":'));
 /**
  * KNOWN FAILURES, each with its critic finding (PM/critic/ONEP-1-6-CRITIC-2026-11-28.md). Key: '<route>|<seat>' (every country) or '<route>|<seat>|<AU|AE|IN>'. The list may only shrink.
  */
@@ -291,8 +314,16 @@ async function oneShop(P, shop, people, results) {
   if (accepted.status !== 200) return;
   const rich = await richSeed(M, shop, accounts, cash);
   const subst = { account: cash, fy: rich.fy || String(new Date().getUTCFullYear()), party: rich.party, pack: rich.pack };
+  for (const [ruled, rule] of Object.entries(SEAT_SAYS)) {
+    const target = '/api/books' + ruled + rule.query;
+    const owner = await call(M.token, 'GET', target);
+    for (const seat of SEATS) {
+      const seatRes = await call((seat === 'auditor' ? people.u : people.a).token, 'GET', target, { member: M.id, role: seat });
+      for (const [what, so] of rule.says(owner, seatRes)) tally(shop.code + ' ' + ruled + ' · ' + seat + ': ' + what, so, JSON.stringify([owner.status, seatRes.status, seatRes.body]));
+    }
+  }
   for (const route of routes()) {
-    const target = '/api/books' + fill(route.pattern, subst) + (QUERY[route.pattern] ? QUERY[route.pattern](rich) : '');
+    const target ='/api/books' + fill(route.pattern, subst) + (QUERY[route.pattern] ? QUERY[route.pattern](rich) : '');
     const owner = await call(M.token, 'GET', target);
     for (const seat of SEATS) {
       const who = seat === 'auditor' ? people.u : people.a;

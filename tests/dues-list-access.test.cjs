@@ -34,20 +34,20 @@ const ok = (name, condition, why) => {
 const carriesData = (body) => /parties|band_totals|pay_list|_minor|"total"|Ravi|Anand/.test(JSON.stringify(body));
 
 /** one request to the mounted router → { status, body } */
-const ask = (port, method, route) =>
+const ask = (port, method, route, body) =>
   new Promise((done) => {
-    const request = http.request({ host: '127.0.0.1', port, path: '/api/books' + route, method, headers: { 'Content-Type': 'application/json' } }, (response) => {
+    const request = http.request({ host: '127.0.0.1', port, path: '/api/books' + route, method, headers: Object.assign({ 'Content-Type': 'application/json' }, body && body.client_ref ? { 'Idempotency-Key': body.client_ref } : {}) }, (response) => {
       let raw = '';
       response.on('data', (chunk) => (raw += chunk));
       response.on('end', () => done({ status: response.statusCode, body: raw ? JSON.parse(raw) : {} }));
     });
-    request.end(method === 'POST' ? '{}' : undefined);
+    request.end(method === 'POST' ? JSON.stringify(body || {}) : undefined);
   });
 
 /** the books with one sale to Ravi and one bill from Anand, and the router listening */
 async function openShop() {
   const who = { current: OWNER_SEAT };
-  const auth = Object.assign((req, res, next) => { req.identity = who.current; next(); }, { entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
+  const auth = Object.assign((req, res, next) => { req.identity = who.current; if (who.grant) req.acting_for_grant = true; next(); },{ entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
   const books = H.load({ auth });
   books.T.parties.push({ owner: SHOP, party_id: RAVI, party_no: 'P-00007', name: 'Ravi', customer: true, credit_days: 15, credit_limit_minor: null });
   books.T.parties.push({ owner: SHOP, party_id: ANAND, party_no: 'P-00003', name: 'Anand Mills', supplier: true, credit_days: 30 });
@@ -63,7 +63,30 @@ async function openShop() {
     books.B.postEntry(books.db, SHOP, { type, date, currency: 'INR', party, source_chit_id: 'c0000000-0000-4000-8000-00000000000' + ref, source_ref: 'chit:' + ref, by_rate: [{ rate: 0, taxable: amount, cgst: 0, sgst: 0, igst: 0 }], paid: {}, round_off: 0 });
   await bill('sale_bill', '2026-10-09', RAVI, 1180, 'e');
   await bill('purchase_bill', '2026-09-01', ANAND, 42425, 'b');
-  return { who, server, get: (route) => ask(port, 'GET', route) };
+  return { who, server, books, bill, get: (route) => ask(port, 'GET', route), post: (route, body) => ask(port, 'POST', route, body) };
+}
+
+/** the pay list's page word is a whole number of 0 or more; anything else is refused in words, never a wrong page */
+async function badPages(shop) {
+  for (const word of ['-5', 'abc', '1.5']) {
+    const answer = await shop.get('/dues?list=1&side=supplier&pay_after=' + word);
+    ok('pay_after=' + word + ' is refused, no row shown', answer.status >= 400 && answer.status < 500 && !carriesData(answer.body), answer.status + ' ' + JSON.stringify(answer.body));
+  }
+}
+
+/** a customer with 500.00 of bills (200.00 late, 300.00 not due) who has 400.00 paid ahead: the books set the advance against the oldest bills first */
+async function paidAhead(shop) {
+  const MEENA = '99999999-9999-4999-8999-999999999999';
+  shop.books.T.parties.push({ owner: SHOP, party_id: MEENA, party_no: 'P-00009', name: 'Meena', customer: true, credit_days: 15, credit_limit_minor: null });
+  await shop.bill('sale_bill', '2026-09-01', MEENA, 200, 'c');
+  await shop.bill('sale_bill', '2026-10-25', MEENA, 300, 'd');
+  const paid = await shop.post('/payments', { party_id: MEENA, direction: 'in', amount_minor: 40000, mode: 'cash', allocate: 'none', received_at: '2026-10-28', client_ref: 'ahead-1' });
+  const list = await shop.get('/dues?list=1&finance=1&side=customer');
+  const row = (list.body.parties || []).find((party) => party.party_id === MEENA) || {};
+  const said = JSON.stringify([paid.status, row.balance_minor, row.late_minor, row.not_due_minor, row.follow_up]);
+  console.log('  note  paid ahead row [payment, balance, late, not due, follow_up]: ' + said + ' ' + JSON.stringify(paid.body));
+  /* the books set money paid ahead against the oldest open bills first, so the 200.00 late bill is covered and 100.00 of the later one is still owed */
+  ok('paid ahead: balance 100.00, nothing late, 100.00 not due, never below zero', paid.status < 300 && row.balance_minor === 10000 && row.late_minor === 0 && row.not_due_minor === 10000, said);
 }
 
 /** a seat without the right to see money is refused on both pages, with nothing of the list in the answer */
@@ -74,6 +97,17 @@ async function refusedSeat(shop) {
     ok(side + ' list: a seat without the right is refused 403, no figure, no name, no count', answer.status === 403 && !carriesData(answer.body), answer.status + ' ' + JSON.stringify(answer.body));
   }
   shop.who.current = OWNER_SEAT;
+}
+
+/** the owner is told the last contact, the promise and the next step; a firm reading through a grant is not told them at all (the auditor seat: onep6-g3-parity) */
+async function followUpSeats(shop) {
+  const keys = ['last_contact', 'promise', 'next_step'];
+  const own = await shop.get('/dues?list=1&side=customer');
+  ok('owner: the row carries last contact, promise and next step', keys.every((key) => key in own.body.parties[0]), JSON.stringify(own.body.parties));
+  shop.who.grant = true;
+  const firm = await shop.get('/dues?list=1&side=customer');
+  ok('a firm with a grant: the list is answered, the three keys are not in it', firm.status === 200 && firm.body.parties.length === 1 && keys.every((key) => !(key in firm.body.parties[0])), firm.status + ' ' + JSON.stringify(firm.body));
+  shop.who.grant = false;
 }
 
 /** break one read, ask, put it back: the answer must be an error with nothing of the list, never an empty one */
@@ -100,9 +134,12 @@ async function main() {
     ok('control: the owner gets the Payables bill rows', suppliers.status === 200 && !!suppliers.body.pay_list && suppliers.body.pay_list.rows.length === 1, suppliers.status + ' ' + JSON.stringify(suppliers.body));
     /* required only now: the harness replaces the books modules when it loads, and these two must be the route's own copies */
     ok('control: the two modules are the ones the route reads', typeof require('../lib/dues-list-read').forRoute === 'function' && typeof require('../lib/pay-list-read').read === 'function', 'not loaded');
+    await followUpSeats(shop);
     await refusedSeat(shop);
     await brokenRead(shop, 'dues list, promises', require('../lib/books-cashflow-promises'), 'read', '/dues?list=1&side=customer');
     await brokenRead(shop, 'payables list, the cash figure', require('../lib/books-cashflow'), 'read', '/dues?list=1&side=supplier');
+    await badPages(shop);
+    await paidAhead(shop);
   } finally {
     shop.server.close();
   }

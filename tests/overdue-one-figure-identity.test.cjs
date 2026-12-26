@@ -51,7 +51,7 @@ const A_ITEMS = [
   bill('B3', B, '2026-11-01', '2026-11-01', 70000)   /* no terms, long overdue, nothing said: unpromised */
 ];
 const cheque = [{ payment_id: 'chq1', party_id: A, direction: 'in', amount_minor: 30000, cheque_no: '1', cheque_date: '2026-12-10', status: 'received' }];
-const promise = [{ party_id: A, due_day: '2026-12-08' }];
+const promise = [{ party_id: A, due_day: '2026-12-08', amount_minor: 100000 }]; /* a promise is a day AND an amount (FIN-251) */
 const a = both(A_ITEMS, cheque, promise);
 const chequeCover = 30000;
 ok('A: dues overdue = A1 + A3 + B1 + B3 = 240000 (hand: 100000+30000+40000+70000)', a.duesOverdue === 240000, String(a.duesOverdue));
