@@ -65,7 +65,7 @@ ok('refusal path: a side that is neither, and the late filter without the financ
   assert.strictEqual(Late.askRefusal(['creditors'], { late: 'any', side: 'supplier' }, true), 'The late filter is for customers.');
 });
 ok('fail closed: a seat without costs gets no count or total; a row with nothing about lateness is not late', () => {
-  assert.deepStrictEqual(Late.lateHead([row('a', 1, 'd0_30')], { late: 'any' }, 'AUD', true), { late_count: null, late_total_minor: null });
+  assert.deepStrictEqual(Late.lateHead([row('a', 1, 'd0_30')], { late: 'any' }, 'AUD', true), { late_count: null, late_total_minor: null, age_count: null, age_total_minor: null });
   assert.strictEqual(Late.lateBandOf({ party_id: 'x', side: 'customer' }), null);
 });
 ok('GUARD: the Dues list and Risk & Compliance ask this one place and work out no lateness of their own', () => {

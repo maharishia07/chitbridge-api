@@ -21,7 +21,7 @@ const { shopDayAt } = require('./lib/shop-day.cjs');
 
 let seq = 0;
 const chitId = () => '00000000-0000-4000-8000-' + String(Date.now() % 1e6).padStart(6, '0') + String(++seq).padStart(6, '0');
-const idOf = (r) => { const b = r.b || {}; const x = b.customer || b.supplier || b.vendor || b; return x.customer_identity_id || x.supplier_identity_id || x.identity_id || x.party_id || x.id; };
+const idOf = (r) => { const b = r.b || {}; const x = b.customer || b.supplier || b.vendor || b; return x.customer_identity_id || x.supplier_identity_id || x.supplier_entity_id || x.identity_id || x.party_id || x.id; };
 const day = (back) => shopDayAt(-back, 'Australia/Sydney');
 const BOXES = ['d0_30', 'd31_60', 'd61_90', 'd90_plus'];
 
