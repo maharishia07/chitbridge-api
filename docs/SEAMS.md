@@ -20,7 +20,7 @@ of file each thing is; this says what already does the job.
 | 185 | `withEntity` | `books-hooks.js` |  |
 | 178 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 175 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 173 | `entry` | `books-store.js` |  |
+| 174 | `entry` | `books-store.js` |  |
 | 162 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 162 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 156 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
