@@ -82,7 +82,7 @@ async function refused(M, name, first, second, ref, before) {
   const words = JSON.stringify(second.body || {});
   const no = first.body && ((first.body.posted && first.body.posted.entry_no) || first.body.entry_no);
   ok(name + ': the second is 409 EVENT_REF_REUSED naming ' + no + ', never duplicate:true', second.status === 409 && second.body && second.body.code === 'EVENT_REF_REUSED' && words.includes(String(no)), said(second));
-  ok(name + ': and it gives what a screen links to (entry_id, posting_date)', !!second.body && second.body.entry_id === first.body.entry_id && second.body.posting_date === day, said(second));
+  ok(name + ': and it gives what a screen links to (entry_id, posting_date)', !!second.body && second.body.entry_id === ((first.body.posted && first.body.posted.entry_id) || first.body.entry_id) && second.body.posting_date === day, said(first) + said(second));
   const live = await liveOf(M, ref);
   ok(name + ': ONE live entry, the bank 44.00 lower once', live.length === 1 && before - (await bankBalance(M)) === 4400, JSON.stringify([live, before - (await bankBalance(M))]));
 }
