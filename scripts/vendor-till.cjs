@@ -128,7 +128,7 @@ const wrapForBrowser = (file, global, deps) => {
     if (text.replace(/\/\*[\s\S]*?\*\//g, ' ').indexOf(call) < 0) throw new Error(file + ' does not ' + call + ' — the dep map is stale');
     text = text.split(call).join('window.' + deps[spec]);
   }
-  const NL = String.fromCharCode(10);
+  const NEWLINE = String.fromCharCode(10);
   /**
    * ⚠️⚠️ SCAN THE CODE, NOT THE COMMENTS. This read the raw source, so a header sentence that merely
    * MENTIONED a require by name failed the wrap of a module which requires nothing — lib/rollup.js, whose note
@@ -147,7 +147,7 @@ const wrapForBrowser = (file, global, deps) => {
         'Vendor that module too and name it in the dep map, or this engine is not liftable into a page.'
     );
   }
-  return GEN + '(function(){' + NL + text.replace(/module\.exports\s*=/, 'var EXPORTS =') + NL + 'window.' + global + ' = EXPORTS;' + NL + '})();' + NL;
+  return GEN + '(function(){' + NEWLINE + text.replace(/module\.exports\s*=/, 'var EXPORTS =') + NEWLINE + 'window.' + global + ' = EXPORTS;' + NEWLINE + '})();' + NEWLINE;
 };
 
 /**
@@ -158,15 +158,15 @@ const wrapForBrowser = (file, global, deps) => {
  * ⚠️ Run AFTER tools/adopt.cjs — the web engines are its output, this only reads them.
  */
 const VERSIONS = () => {
-  const dir = path.join(WEB, 'engine'),
+  const engineDir = path.join(WEB, 'engine'),
     out = {};
-  fs.readdirSync(dir)
+  fs.readdirSync(engineDir)
     .filter((item) => /\.js$/.test(item))
     .sort()
     .forEach((item) => {
-      const head = fs.readFileSync(path.join(dir, item), 'utf8').slice(0, 320);
-      const m = head.match(/ADOPTED from chitbridge-engines v(\d+\.\d+\.\d+)/);
-      out[item.replace(/\.js$/, '')] = m ? m[1] : 'unversioned';
+      const head = fs.readFileSync(path.join(engineDir, item), 'utf8').slice(0, 320);
+      const adopted = head.match(/ADOPTED from chitbridge-engines v(\d+\.\d+\.\d+)/);
+      out[item.replace(/\.js$/, '')] = adopted ? adopted[1] : 'unversioned';
     });
   /* ⭐ M08: the PAGE's own build, read off the master — till.html's pageStale() compares it with the copy it is running */
   const page = (norm(fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'till.html'), 'utf8')).match(/var TILL_BUILD = '([^']+)'/) || [])[1] || null;
@@ -405,6 +405,7 @@ const COPIES = () => [
   [null, path.join(WEB, 'till-icon.svg'), ICON]
 ];
 
+/** a file's text with LF line ends, so a Windows checkout compares equal */
 const norm = (text) => text.replace(/\r\n/g, '\n');
 /* a function body is read lazily: --kit-only must not touch the web's engines at all */
 const want = (from, body) => (body === 'copy' ? norm(fs.readFileSync(from, 'utf8')) : typeof body === 'function' ? body() : body);

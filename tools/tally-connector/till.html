@@ -5224,7 +5224,7 @@ function netPaint(){
     em.textContent = mins + ' min left';
   }, 30000);
 }
-
+/** whether a request may go out now, by what the line is set to (online, slow, off): the one gate fetchBy asks */
 function netGate(){
   var L = netIs();
   if (!L.ms && !L.drop) return Promise.resolve();
@@ -5958,7 +5958,7 @@ var CloudHost = {
         /* ⚠️⚠️ THE LAST GATE, AND THE ONE THAT COSTS MONEY. DB.all has already dropped foreign rows, but this is where a bill
            leaves the building under a key — so it is checked again here, against the key actually being used. A sale posted into
            another business's books is not a display bug, it is a wrong entry in somebody's accounts. */
-        if (OWNER && bill && bill._shop && String(bill._shop) !== String(OWNER)) {
+        if (OWNER && bill._shop && String(bill._shop) !== String(OWNER)) {
           FOREIGN++;
           /* ⚠️ SILENT UNTIL NOW. A row stamped for another shop is skipped for a very good reason, and the queue
              then never empties with nothing anywhere saying which rows are being passed over or why. */
@@ -6003,7 +6003,7 @@ var CloudHost = {
              * reason now travels with the bill and reaches the screen.
              */
             var said = '', code = '';
-            try { var j = await r.json(); said = (j && (j.message || j.error)) || ''; code = (j && j.code) || ''; } catch (e) { cbQuiet('drain:3', e); }
+            try { var answer = await r.json(); said = (answer && (answer.message || answer.error)) || ''; code = (answer && answer.code) || ''; } catch (e) { cbQuiet('drain:3', e); }
             /**
              * ⭐⭐⭐ A NUMBER ANOTHER COUNTER ALREADY USED IS RECORDED UNDER A NEW ONE (Athi, 2026-09-17, option a).
              * Retrying it as it is can never succeed — the number is taken. So the sale is given the next number
@@ -6020,15 +6020,15 @@ var CloudHost = {
           }
         } catch (e) {
           /* the line went mid-request; the queue keeps everything. Say WHICH failure it was. */
-          why = 'The line dropped while sending' + (bill && bill.no ? ' bill ' + bill.no : '') + '.';
+          why = 'The line dropped while sending' + (bill.no ? ' bill ' + bill.no : '') + '.';
           /**
            * ⚠ A DROPPED LINE IS A FAILED ATTEMPT TOO. Without this the row kept _tries at zero and was retried
            * flat-out every twenty seconds on exactly the connection that had just proved it could not carry it.
            */
           try {
-            if (bill) { bill._tries = (Number(bill._tries) || 0) + 1; bill._at = Date.now();
+            bill._tries = (Number(bill._tries) || 0) + 1; bill._at = Date.now();
                         bill._why = bill._why || 'the line dropped while sending';
-                        bill._nextAt = bill._at + qBackoff(bill._tries); await DB.put('queue', bill); }
+                        bill._nextAt = bill._at + qBackoff(bill._tries); await DB.put('queue', bill);
           } catch (e) { cbQuiet('drain:5', e); }
           break;
         }
@@ -19436,8 +19436,8 @@ function rwEarns(){
   var p = rwProg(); if (!p || !window.CBRewards) return 0;
   /* ⚠️ walk_in_earns is the shop's declaration, and the shop enforces it too — this only stops the counter
      promising something the shop will then decline to write. */
-  var h = RW.holder;
-  if (!h || (h.scheme === 'phone' && p.walk_in_earns === false)) return 0;
+  var holder = RW.holder;
+  if (!holder || (holder.scheme === 'phone' && p.walk_in_earns === false)) return 0;
   var m = billMoney();
   return CBRewards.earnedOn(p, { net:m.net, gross:m.gross, count:CART.length,
     lines: CART.map(function(c){ return { item_id:c.item_id, qty:c.qty, net:c.net, category:c.category }; }) });

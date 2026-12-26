@@ -91,6 +91,14 @@ const check = async (name, run) => { try { await run(); passed++; console.log(' 
       assert.deepStrictEqual(c.server.tries, [true]);
     }
   });
+  await check('any country (IN, AU, AE): the clock goes as one UTC instant, never a local date or format', async () => {
+    let sent = null;
+    const context = { fetchBy: async (url, init) => { sent = init.headers['X-Counter-Now']; return { ok: true }; }, cbQuiet: () => {}, Date, Object, JSON };
+    vm.createContext(context);
+    vm.runInContext(PART, context);
+    await context.cbSendWithClock(API + '/api/chits/send', { headers: {} }, { client_ref: 'A1' });
+    assert.ok(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(sent), String(sent));
+  });
   await check('no client_ref, or another route: sent once, as before', async () => {
     const c = counter();
     await c.send('');

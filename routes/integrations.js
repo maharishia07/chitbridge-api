@@ -285,9 +285,9 @@ router.get('/kit/*', auth, schemaValidate(KIT_FILE_OPERATION), (req, res) => {
 // @does A connector id in the address (public) -> we read its instruction document -> the document as markdown, or not found.
 router.get('/docs/:id', schemaValidate(DOCS_OPERATION), (req, res) => {
   try {
-    const c = CATALOGUE.find((x) => x.id === req.params.id);
-    if (!c) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: NOT_FOUND_SAID, legacy: { error: 'Not found' } });
-    const p = path.join(KIT, 'docs', c.id + '.md');
+    const connector = CATALOGUE.find((x) => x.id === req.params.id);
+    if (!connector) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: NOT_FOUND_SAID, legacy: { error: 'Not found' } });
+    const p = path.join(KIT, 'docs', connector.id + '.md');
     if (!fs.existsSync(p)) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: NOT_FOUND_SAID, legacy: { error: 'No document' } });
     const body = fs.readFileSync(p, 'utf8');
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
