@@ -210,7 +210,7 @@ const lines = async (chit, action) => (await pg.query('SELECT count(*)::int AS n
     const seat = seatToken = ok(await j('/api/actors/login', { method: 'POST', body: { username: person.actor.login_format, otp: H.ENTITY_OTP } }), 'first sign-in').b.token;
     const q = await quoted();
     const read = await j('/api/chits/' + q.chit + '/proposals', { token: seat });
-    expect(read.status === 200 && !/"(price|total|net|gross)":\s*\d/.test(JSON.stringify(read.b)) && !/(^|\D)(90|720)(\D|$)/.test(JSON.stringify(read.b.proposals.map((round) => [round.money, round.edits]))), 'the seat read ' + JSON.stringify(read.b).slice(0, 300));
+    expect(read.status === 200 && !/"(price|total|net|gross)":\s*\d/.test(JSON.stringify(read.b)) && !/:\s*"?(90|720)(\.0+)?"?\s*[,}\]]/.test( /* a figure as a value: an id may hold the same digits */JSON.stringify(read.b.proposals.map((round) => [round.money, round.edits]))), 'the seat read ' + JSON.stringify(read.b).slice(0, 300));
     const refused = await j('/api/chits/' + q.chit + '/proposals/' + q.id + '/accept', { method: 'POST', token: seat, body: {} });
     expect(refused.status === 403 && refused.b.code === 'COST_BLIND', 'agreeing a price: ' + said(refused));
     expect((await values(q.chit)).every((v) => v === 800), 'money moved');
