@@ -114,6 +114,22 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
     assert.ok(!state.sql.some((q) => /^INSERT INTO chit_proposal/.test(q.sql)));
     db.query = answers;
   });
+  await check('the sender may still say No to such a round', async () => {
+    require('../lib/ctpaddress').resolve = async () => ({ local: false });
+    require('../lib/ctpreturn').onProposalDecided = async () => null;
+    db.query = async (sql, params) => (/^UPDATE chit_proposal SET/.test(sql) ? { rows: [], rowCount: 1 } : standIn(sql, params));
+    assert.strictEqual((await proposals.decide(ME, CHIT, PID, 'reject', { name: 'x' })).status, 'rejected');
+    db.query = answers;
+  });
+  await check('the cost rule reads a round with no edit: another currency or a moved total is refused, the same money passes', async () => {
+    const rule = require('../lib/cost-write');
+    const held = { query: async (sql) => (/FROM chit_detail/.test(sql) ? { rows: [{ total_value: '800.00', currency_code: 'INR' }], rowCount: 1 } : { rows: [], rowCount: 0 }) };
+    const judge = (round) => rule.refuseRoundPrices(held, ME, CHIT, [], round);
+    await assert.rejects(judge({ currency_code: 'USD', money: { total: 800 } }), (e) => e.status === 403 && e.body.code === 'COST_BLIND');
+    await assert.rejects(judge({ currency_code: 'INR', money: { total: 700 } }), (e) => e.status === 403);
+    await judge({ currency_code: 'INR', money: { total: 800 } });
+    await judge(undefined);
+  });
   console.log('\n   ' + passed + ' checks passed, ' + failed + ' failed');
   process.exitCode = failed ? 1 : 0;
 })();
