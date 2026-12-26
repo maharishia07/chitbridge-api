@@ -1,9 +1,9 @@
 /**
  * till-dayrep-part.test.cjs — the day report's table builders (tools/tally-connector/till-dayrep.js) reach the counter on both hosts, and add up as issued.
- * OWNS      the part file's wiring (kit copy = web copy, served by the program, in the kit zip, on the offline service-worker shelf, loaded by the page before its main script) and its sums
+ * OWNS      the part file's wiring (served by the program, in the kit zip, on the offline service-worker shelf, loaded by the page before its main script) and its sums
  * CARD      02-counter-till/day-report
  * MIN       offline-sync-once · unit-per-rule
- * Offline: no database, no network. The web twin is read from CB_WEB_DIR (else ../chitbridge-web), as tests/till-vendor.test.js does.
+ * Offline: no database, no network. The web's service worker is read from CB_WEB_DIR (else ../chitbridge-web). The web copy of the part itself is held by web CI's till-copies job (vendor-till --check --web-only at the pinned api commit).
  */
 'use strict';
 const assert = require('assert');
@@ -21,7 +21,6 @@ const t = (name, fn) => { fn(); pass++; console.log('   ok   ' + name); };
 console.log('\n== till-dayrep · wiring (offline: the file must be on the shelf and in the kit) ==\n');
 const PART = 'tools/tally-connector/till-dayrep.js'; /* the whole path as one string: the trace reads it as "this test names the file" */
 const part = read(path.join(API, PART));
-t('the web copy is a byte copy of the kit master', () => assert.strictEqual(fs.existsSync(path.join(WEB, 'app', 'till-dayrep.js')) ? read(path.join(WEB, 'app', 'till-dayrep.js')) : '', part, 'run scripts/vendor-till.cjs'));
 t('the program serves it at the web\'s own path and refreshes it with the kit', () => {
   const prog = read(path.join(KIT, 'till.js'));
   assert.ok(/'\/app\/till-dayrep\.js': \['till-dayrep\.js'/.test(prog), 'till.js does not serve /app/till-dayrep.js');
