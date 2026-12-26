@@ -938,7 +938,7 @@
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) hindi[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-hi: a step of the word pack failed', failure); }
 })();
 
 /* The worklist screen — the busiest surface, and the least covered because app.html runs --safe. */
@@ -1238,7 +1238,7 @@
     '{count} customer has bills in more than one age\u0005one': '{count} ग्राहक के बिल एक से अधिक अवधि में हैं',
     '{count} customer has bills in more than one age\u0005other': '{count} ग्राहकों के बिल एक से अधिक अवधि में हैं'
   };
-  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) target[k] = pack[k];
+  for (var said in pack) if (Object.prototype.hasOwnProperty.call(pack, said)) target[said] = pack[said];
   try {
     if (typeof renderApp === 'function') renderApp();
   } catch (failure) {
