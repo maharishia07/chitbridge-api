@@ -2,6 +2,7 @@
  * tests/rail-1128-gates.test.cjs: batch 1128 rail fixes, each row with its figures (hand-computed in the comments).
  * M1 three-way match hold (+F7 match_tolerance_pct, L-F-07 goods gap, N5 minor-unit sums) · M3 buyer cancel of a paid bill · M8 rejected/cancelled never jump to completed
  * OPS-131 the match and the hold read the order as it stands now on the buyer's copy (corrected, removed, added lines), never as sent
+ * OPS-132 a taxed bill against goods at rates before tax is compared by the bill's own amount before tax
  * L-F-02 a credit note the buyer accepted is not withdrawn · M4 an unknown peer status word is a permanent refusal · M5/M7 the move's outbox row rides its transaction
  * Real statusGate / holdFor / matchOrders / stageStatus over a stub db (no database, no network). Mutation: RAIL1128_RAIL_STATUS=<a copy without the new refusals> turns this red.
  * Run: node tests/rail-1128-gates.test.cjs
@@ -227,6 +228,44 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
   deliverline.progress = async () => { throw new Error('the read failed'); };
   stop = await heldNow();
   t('i  what arrived cannot be read: HELD, never fine', !!stop && /billed 8 kg, received 0/.test(stop.lines[0]), JSON.stringify(stop && stop.lines));
+
+  console.log('\n== OPS-132: a bill with tax on top is compared before tax when the order\'s rates are before tax ==');
+  /* bill 8 x 100.00 + 10 % = 880.00, 800.00 before tax, as the send carries it (invoice + summary_json.money). Received in the app: no receipt, so no tax figure of our own. */
+  const carriedBill = (total, taxable, inside) => ({ _cb: { price_includes_tax: inside }, ItemList: [], ValDtls: { AssVal: taxable, TotInvVal: total } });
+  const taxedWorld = (rate, came, orderInside, total, taxable, billInside) => {
+    agreedWorld([sentLine('L1', 'Rice', 8, rate)], { L1: live(came, 8, rate) }, undefined, total);
+    if (orderInside !== null) WORLD.order.business_json.invoice = carriedBill(8 * rate, 8 * rate, orderInside);
+    if (billInside === undefined) return;
+    WORLD.invoice.business_json = { bill_no: 'INV-9', order: { from: PO }, invoice: carriedBill(total, taxable, billInside) };
+    WORLD.invoice.summary_json = { total_value: total, money: { total, taxable } };
+  };
+  taxedWorld(100, 8, false, 880, 800, false);
+  now = await matchNow();
+  t('a  before tax: 800 received, bill 800 + 80: gap 0, invoiced_total stays 880, invoiced_before_tax 800', now.goods_gap === 0 && now.invoiced_total === 880 && now.invoiced_before_tax === 800, seen(now));
+  t('a  the right bill is not held (it was: 880 - 800 = 80, 9.09 %)', (await heldNow()) === null);
+  taxedWorld(80, 8, false, 880, 800, false);
+  stop = await heldNow();
+  t('b  before tax: 640 received, bill 800 + 80: HELD, gap 160 and not 240', !!stop && stop.money.gap === 160 && stop.money.invoiced === 880, JSON.stringify(stop && stop.money));
+  t('b  the sentence names both figures', !!stop && stop.lines.some((words) => words.includes('the bill is 880 (800 before tax) but the goods received come to 640 (160 more)')), JSON.stringify(stop && stop.lines));
+  taxedWorld(110, 8, true, 880, 800, true);
+  t('c  tax inside the prices: 880 received, bill 880 (800 before tax): not held', (await heldNow()) === null);
+  t('c  and the answer carries no invoiced_before_tax key', !('invoiced_before_tax' in (await matchNow())));
+  taxedWorld(110, 8, true, 960, 872.73, true);
+  stop = await heldNow();
+  t('d  tax inside: 880 received, bill 960: HELD, 80 (before tax would say 872.73 and miss it)', !!stop && stop.money.gap === 80, JSON.stringify(stop && stop.money));
+  t('d  and that sentence says nothing about before tax', !!stop && !stop.lines.some((words) => words.includes('before tax')), JSON.stringify(stop && stop.lines));
+  taxedWorld(100, 8, null, 880, 800, false);
+  t('e  the order carries no invoice: the bill states the basis (before tax): not held', (await heldNow()) === null);
+  taxedWorld(100, 8, true, 880, 800, false);
+  t('f  the order says tax inside, the bill says before tax: the ORDER decides, 80 more: HELD', !!(await heldNow()));
+  taxedWorld(100, 8, false, 880);
+  t('g  a bill with a total only: compared by its total, HELD as before', !!(await heldNow()));
+  taxedWorld(100, 8, false, 800, 800, false);
+  t('h  a supplier not registered for tax: 800 and no tax: not held', (await heldNow()) === null);
+  taxedWorld(98, 8, false, 880, 800, false);
+  t('i  before tax: 784 received, 16 of 800 is exactly 2 %: not held', (await heldNow()) === null);
+  taxedWorld(97.99, 8, false, 880, 800, false);
+  t('i  783.92 received, 16.08 of 800 is above 2 %, although it is 1.83 % of 880: HELD', !!(await heldNow()));
 
   console.log('\n== M4: an unknown peer status word is refused for good ==');
   const bad = ctpReturn.checkShape({ kind: 'status', seq: 4, status: 'on_hold' });
