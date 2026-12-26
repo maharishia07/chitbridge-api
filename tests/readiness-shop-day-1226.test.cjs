@@ -72,7 +72,21 @@ async function both() {
       console.log('FAIL recorded ' + status + ' until ' + until + ': ' + e.message);
     }
   }
+  /* a buyer is never shown a paper that cannot be read: a met paper, then the same read failing, and the copy takes nothing and the send carries on */
+  held = { status: 'gathered', evidence_ref: 'AB-12' };
+  lastDay = '2027-01-25';
+  const read = Readiness.resolveReadiness;
+  try {
+    Readiness.resolveReadiness = async () => { throw new Error('the read is refused'); };
+    assert.strictEqual(await require('../lib/folded-clearances')('e1'), null);
+    console.log('ok  a failed read: nothing is folded onto the chit, and nothing is thrown at the send');
+  } catch (e) {
+    failed++;
+    console.log('FAIL a failed read: ' + e.message);
+  } finally {
+    Readiness.resolveReadiness = read;
+  }
   clock.reset();
-  console.log((10 - failed) + ' passed, ' + failed + ' failed');
+  console.log((11 - failed) + ' passed, ' + failed + ' failed');
   process.exitCode = failed ? 1 : 0;
 })().catch((e) => { console.error(e); process.exitCode = 1; });
