@@ -34,14 +34,14 @@ const ok = (name, condition, why) => {
 const carriesData = (body) => /parties|band_totals|pay_list|_minor|"total"|Ravi|Anand/.test(JSON.stringify(body));
 
 /** one request to the mounted router → { status, body } */
-const ask = (port, method, route) =>
+const ask = (port, method, route, body) =>
   new Promise((done) => {
     const request = http.request({ host: '127.0.0.1', port, path: '/api/books' + route, method, headers: { 'Content-Type': 'application/json' } }, (response) => {
       let raw = '';
       response.on('data', (chunk) => (raw += chunk));
       response.on('end', () => done({ status: response.statusCode, body: raw ? JSON.parse(raw) : {} }));
     });
-    request.end(method === 'POST' ? '{}' : undefined);
+    request.end(method === 'POST' ? JSON.stringify(body || {}) : undefined);
   });
 
 /** the books with one sale to Ravi and one bill from Anand, and the router listening */
@@ -63,7 +63,29 @@ async function openShop() {
     books.B.postEntry(books.db, SHOP, { type, date, currency: 'INR', party, source_chit_id: 'c0000000-0000-4000-8000-00000000000' + ref, source_ref: 'chit:' + ref, by_rate: [{ rate: 0, taxable: amount, cgst: 0, sgst: 0, igst: 0 }], paid: {}, round_off: 0 });
   await bill('sale_bill', '2026-10-09', RAVI, 1180, 'e');
   await bill('purchase_bill', '2026-09-01', ANAND, 42425, 'b');
-  return { who, server, get: (route) => ask(port, 'GET', route) };
+  return { who, server, books, bill, get: (route) => ask(port, 'GET', route), post: (route, body) => ask(port, 'POST', route, body) };
+}
+
+/** the pay list's page word is a whole number of 0 or more; anything else is refused in words, never a wrong page */
+async function badPages(shop) {
+  for (const word of ['-5', 'abc', '1.5']) {
+    const answer = await shop.get('/dues?list=1&side=supplier&pay_after=' + word);
+    ok('pay_after=' + word + ' is refused, no row shown', answer.status >= 400 && answer.status < 500 && !carriesData(answer.body), answer.status + ' ' + JSON.stringify(answer.body));
+  }
+}
+
+/** a customer with 500.00 of bills (200.00 late, 300.00 not due) who has 400.00 paid ahead: the late and not-due figures are the open bills' own, the advance is in the balance only */
+async function paidAhead(shop) {
+  const MEENA = '99999999-9999-4999-8999-999999999999';
+  shop.books.T.parties.push({ owner: SHOP, party_id: MEENA, party_no: 'P-00009', name: 'Meena', customer: true, credit_days: 15, credit_limit_minor: null });
+  await shop.bill('sale_bill', '2026-09-01', MEENA, 200, 'c');
+  await shop.bill('sale_bill', '2026-10-25', MEENA, 300, 'd');
+  const paid = await shop.post('/payments', { party_id: MEENA, direction: 'in', amount_minor: 40000, mode: 'cash', allocate: 'none', received_at: '2026-10-28', client_ref: 'ahead-1' });
+  const list = await shop.get('/dues?list=1&finance=1&side=customer');
+  const row = (list.body.parties || []).find((party) => party.party_id === MEENA) || {};
+  const said = JSON.stringify([paid.status, row.balance_minor, row.late_minor, row.not_due_minor, row.follow_up]);
+  console.log('  note  paid ahead row [payment, balance, late, not due, follow_up]: ' + said);
+  ok('paid ahead: balance 100.00, late 200.00, not due 300.00 (open bills less late, never below zero)', paid.status < 300 && row.balance_minor === 10000 && row.late_minor === 20000 && row.not_due_minor === 30000, said);
 }
 
 /** a seat without the right to see money is refused on both pages, with nothing of the list in the answer */
@@ -115,6 +137,8 @@ async function main() {
     await refusedSeat(shop);
     await brokenRead(shop, 'dues list, promises', require('../lib/books-cashflow-promises'), 'read', '/dues?list=1&side=customer');
     await brokenRead(shop, 'payables list, the cash figure', require('../lib/books-cashflow'), 'read', '/dues?list=1&side=supplier');
+    await badPages(shop);
+    await paidAhead(shop);
   } finally {
     shop.server.close();
   }
