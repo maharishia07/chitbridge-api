@@ -1236,7 +1236,21 @@
     'Status icon': 'स्थिति आइकन',
     'Bank statement band': 'बैंक विवरण पट्टी', 'List row': 'सूची की पंक्ति',
     '{count} customer has bills in more than one age\u0005one': '{count} ग्राहक के बिल एक से अधिक अवधि में हैं',
-    '{count} customer has bills in more than one age\u0005other': '{count} ग्राहकों के बिल एक से अधिक अवधि में हैं'
+    '{count} customer has bills in more than one age\u0005other': '{count} ग्राहकों के बिल एक से अधिक अवधि में हैं',
+    'Late customers, by age': 'देर करने वाले ग्राहक, अवधि के अनुसार',
+    'Customers': 'ग्राहक',
+    'Nobody is late': 'कोई देर से नहीं है',
+    'Not due yet': 'अभी देय नहीं',
+    'The next {n} days': 'अगले {n} दिन',
+    'Days ahead': 'आगे के दिन',
+    'Curve': 'रेखा',
+    'Table or curve': 'तालिका या रेखा',
+    'Wages and super count once entered.': 'वेतन और सुपर दर्ज होने पर ही गिने जाते हैं।',
+    'Cash short on {date}': '{date} को नकद की कमी',
+    'Call the largest late customer': 'सबसे बड़े देर वाले ग्राहक को फ़ोन करें',
+    'Returns and papers': 'रिटर्न और काग़ज़ात',
+    'Coming: {what}': 'आने वाला: {what}',
+    'Checked: returns, supplier tax invoices, privacy requests and your papers.': 'जाँचे गए: रिटर्न, आपूर्तिकर्ता के कर बिल, निजता अनुरोध और आपके काग़ज़ात।'
   };
   for (var said in pack) if (Object.prototype.hasOwnProperty.call(pack, said)) target[said] = pack[said];
   try {

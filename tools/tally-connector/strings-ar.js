@@ -1378,7 +1378,21 @@
     '{count} customer has bills in more than one age\u0005two': '{count} عميلان لديهما فواتير في أكثر من عمر',
     '{count} customer has bills in more than one age\u0005few': '{count} عملاء لديهم فواتير في أكثر من عمر',
     '{count} customer has bills in more than one age\u0005many': '{count} عميلاً لديهم فواتير في أكثر من عمر',
-    '{count} customer has bills in more than one age\u0005other': '{count} عميل لديهم فواتير في أكثر من عمر'
+    '{count} customer has bills in more than one age\u0005other': '{count} عميل لديهم فواتير في أكثر من عمر',
+    'Late customers, by age': 'العملاء المتأخرون حسب العمر',
+    'Customers': 'العملاء',
+    'Nobody is late': 'لا أحد متأخر',
+    'Not due yet': 'لم يستحق بعد',
+    'The next {n} days': 'الأيام {n} القادمة',
+    'Days ahead': 'الأيام القادمة',
+    'Curve': 'منحنى',
+    'Table or curve': 'جدول أو منحنى',
+    'Wages and super count once entered.': 'الأجور والتقاعد تُحتسب بعد إدخالها.',
+    'Cash short on {date}': 'نقص نقدي في {date}',
+    'Call the largest late customer': 'اتصل بأكبر عميل متأخر',
+    'Returns and papers': 'الإقرارات والأوراق',
+    'Coming: {what}': 'القادم: {what}',
+    'Checked: returns, supplier tax invoices, privacy requests and your papers.': 'تم فحص: الإقرارات وفواتير ضريبة الموردين وطلبات الخصوصية وأوراقك.'
   };
   for (var said in pack) if (Object.prototype.hasOwnProperty.call(pack, said)) target[said] = pack[said];
   try {
