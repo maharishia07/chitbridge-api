@@ -181,7 +181,9 @@ const PENDING = [
   'books-opening.js',
   'books-report-period.js',
   'books-return-split.js',
-  'books-statement-notes.js'
+  'books-statement-notes.js',
+  'rate-as-at.js', /* CAT-363: which saved version of a tax rate is in force on a day; a dating rule that may belong in the tax-slab engine (cb-capability decides) */
+  'books-rcm-note.js' /* ACC-628: the share of a note on a reverse-charge bill, worked from what the bill booked; money arithmetic that may belong in the books engine (cb-capability and cb-accounting decide) */
 ];
 /* ENGINE: adopted from chitbridge-engines, written only by tools/adopt.cjs; reg-timing (the filing dates of a country's returns) arrives with the engines release that carries engines #150, as a need of tax-packs */
 INFRA.push('books-card-clearing.js'); /* batch auditor-1129b (cb-capability): the FIFO age of card takings not yet settled, a reading aid on the Bank home, no rule */
@@ -220,4 +222,5 @@ ENGINE.push('risk-view.js', 'books-risk-route.js'); /* 25 Dec REQ-RISK-COMPLIANC
 ENGINE.push('reg-au-v1022.js'); /* engines v1.177.0: AU pack 1.0.22 (the BAS reads W1 / W2 from pay runs for periods from 2026-07-01), adopted */
 ENGINE.push('delivery-rows.js'); /* ORD-101: the row checks moved out of deliverline.js (ENGINE_OTHER), the parent's class, behaviour unchanged */
 PENDING.push('order-billing.js'); /* ORD-101: what of a sale order is billed, what is left and what a saved bill adds to delivered, in quantities: a rule over the order's own lines; cb-capability says whether it moves to an engine */
+INFRA.push('order-left.js'); /* ORD-107: which orders of a list are closed and what of a closed one is still unbilled; asks rail-status and order-billing, no rule of its own */
 module.exports = { INFRA, PENDING, ENGINE };
