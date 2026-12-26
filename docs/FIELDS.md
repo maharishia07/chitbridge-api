@@ -2038,6 +2038,14 @@ The five ride beside `items[]`. web `public/app/core.js` SIBS now lists them, so
 | GET /api/books/overview | `as_at` out · `asOf` in | INT-03 (4 Dec 2026): the day the whole read is at (`YYYY-MM-DD`): the `asOf` asked (the one as-at rule `agedAt`: a day that has happened), else the shop's today. `period`, `bars`, dues and `cash` are read at it, so a month-end read is month-end throughout and the card can say "as at". Read by: Overview (web cap-books-overview.js). |
 | GET /api/books/overview | `income.change_why` · `expenses.change_why` · `profit.change_why` | words, present only when `change_bp` is null because a side is partial (the books began inside the period or its comparison) |
 
+## The balance sheet against earlier days, side by side (ACC-562/563, 2026-12-25)
+
+| Route | Key | Meaning |
+|---|---|---|
+| GET /api/books/bs `assets[]` · `liabilities[]` · `equity[]` | `prior_month_minor` · `prior_year_minor` | what the ledger held on THIS side that day; 0 when it was nil or on the other side (there it has its own row); null when the day could not be read. A ledger nil today that held something then is listed with `amount_minor` 0 |
+| GET /api/books/bs, per ledger | `month_change_minor` · `month_change_bp` · `month_change_over` | against a month ago, by the rule of `change_*` (against a year ago); `_bp` null when the earlier figure is nil, the two stand on opposite sides of nil, or the ledger stands on two sides; keys left out when that day held no figures |
+| GET /api/books/bs `compare.month` · `compare.year` | `total_assets_change_minor` · `total_liabilities_change_minor` · `total_equity_change_minor` · `total_liab_equity_change_minor` · `net_assets_change_minor`, each with `_bp` | how each total moved since that day; left out before the books began |
+
 ## GET /api/books/may · `may` (FIELD-ACTION-MAY, REQ-ACTION-GRANT, docs PR #170, 30 Nov 2026)
 
 | Route / table | Key | Meaning |
