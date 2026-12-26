@@ -21,6 +21,7 @@ const Remit = require('../lib/books-remit-heads');
 const CashReturn = require('../lib/books-cashflow-return');
 const Still = require('../lib/books-still-owed');
 const Closed = require('../lib/books-closed-state');
+const Overpay = require('../lib/books-overpay');
 
 const SHOP = { country: 'AU', functional_currency: 'AUD' };
 const PACK = Books.packOf(SHOP);
@@ -150,6 +151,33 @@ const it = async (name, run) => {
     const nothing = await card(NOV);
     assert.deepStrictEqual([nothing.still_to_pay_minor, nothing.still_all_periods_minor], [150000, 250000]);
     assert.strictEqual(await Closed.closedStateOf(deps, {}, 'e1', SHOP, { [Closed.FIGURE_ONLY]: true }, { state: 'set_off', period: 'nov', start: NOV.start }, {}), null);
+    CashReturn.returnPeriodFigure = figure;
+  });
+  await it('the pay check reads the same figure: Nov paid by name while Oct is open cannot be paid again; Oct by name can; a nameless payment paid Oct first', async () => {
+    Periods.gstPayableAt = async () => ({ payable_minor: books.ledger, why: null });
+    const figure = CashReturn.returnPeriodFigure;
+    CashReturn.returnPeriodFigure = async (db, entity, settings, asOf) => (asOf === TODAY ? { payable_minor: 0, start: DECEMBER } : figure(db, entity, settings, asOf));
+    const deps = { namedPayments: Periods.namedPayments, gstStillOwed: async () => null, today: () => TODAY, taxReturn: Periods.taxReturn };
+    const refuse = (words) => Object.assign(new Error(words), { code: 'BOOKS_PAYMENT_OVER' });
+    /* running = what the close's own calculation says is owed (it carries an older period's unpaid tax) */
+    const pay = async (item, amount, running) => {
+      const span = { key: item.period, start: item.start };
+      const capped = await Closed.capToPeriod(deps, { handle: {}, entity: 'e1', shop: SHOP, span }, { heads: { gst_minor: running } }, refuse);
+      Overpay.checkAgainstOwed('refuse', capped.owed, { minor: { gst_minor: amount }, rcmMinor: {} }, 'AUD', capped.refuse);
+    };
+    fresh({ named: { nov: { gst: 150000 } }, ledger: 100000 });
+    await assert.rejects(pay(NOV, 100000, 100000), /You owe A\$0\.00.*That is what this period still owes/);
+    await pay(OCT, 100000, 100000);
+    fresh({ named: { nov: { gst: 150000 }, oct: { gst: 100000 } }, ledger: 0 });
+    await assert.rejects(pay(NOV, 100000, 100000), { code: 'BOOKS_PAYMENT_OVER' });
+    fresh({ ledger: 150000 });
+    await assert.rejects(pay(OCT, 100000, 100000), { code: 'BOOKS_PAYMENT_OVER' });
+    await pay(NOV, 150000, 250000);
+    await assert.rejects(pay(NOV, 150001, 250000), { code: 'BOOKS_PAYMENT_OVER' });
+    /* a pack that does not refuse never reaches the cap; a pack with several tax heads keeps the close's figures */
+    assert.strictEqual(Overpay.overpayOf(Books.packOf({ country: 'AE', functional_currency: 'AED' }), TODAY, refuse), 'allow');
+    const several = { heads: { cgst_minor: 5, sgst_minor: 5 } };
+    assert.strictEqual((await Closed.capToPeriod(deps, { handle: {}, entity: 'e1', shop: SHOP, span: { key: 'nov', start: NOV.start } }, several, refuse)).owed, several);
     CashReturn.returnPeriodFigure = figure;
   });
   console.log(pass + ' passed');
