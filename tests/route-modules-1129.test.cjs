@@ -49,6 +49,50 @@ test('a rail credit note with no counter object and no slip is refused from the 
 
 const lines = [{ line: 'cash', label: 'Cash', amount_minor: 500, accounts: [{ code: '1000', name: 'Till', amount_minor: 500, role: 'cash' }] }];
 
+const SIDE_NAMES = ['assets', 'liabilities', 'equity'];
+/* a sheet as books-bs-read hands it over: rows by side, each side's total = its own rows (the engine's), and `bs` for the held check */
+const sheetByRows = (rows) => {
+  const by = (side) => rows.filter((row) => row.side === side).map((row) => ({ code: row.code, name: 'Ledger ' + row.code, amount_minor: row.amount_minor }));
+  const sum = (side) => by(side).reduce((total, row) => total + row.amount_minor, 0);
+  return { assets: by('assets'), liabilities: by('liabilities'), equity: by('equity'), total_liabilities_minor: sum('liabilities'), total_equity_minor: sum('equity'), bs: { total_assets_minor: sum('assets') } };
+};
+/* many shops: each ledger is absent, or on one side with a figure, on each of the three days (a fixed stream, so a failure repeats) */
+const shops = (count) => {
+  let seed = 7;
+  const next = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  const day = () => sheetByRows(['1000', '1100', '2100', '2200', '3000', '3100'].flatMap((code) => (next(4) === 0 ? [] : [{ code, side: SIDE_NAMES[next(3)], amount_minor: next(5) === 0 ? 0 : next(200000) + 1 }])));
+  return Array.from({ length: count }, () => ({ now: day(), month: day(), year: day() }));
+};
+
+test('rule over 500 shops: on every side the rows of every column add up to that day\'s total, and the change column to the change of the totals', () => {
+  const sum = (rows, key) => rows.reduce((total, row) => total + (row[key] || 0), 0);
+  for (const { now, month, year } of shops(500)) {
+    for (const side of SIDE_NAMES) {
+      const rows = bsTagged(now, { month, year }, () => null, 'AUD', side);
+      const totalOf = (sheet) => sum(sheet[side], 'amount_minor');
+      assert.equal(sum(rows, 'amount_minor'), totalOf(now));
+      assert.equal(sum(rows, 'prior_month_minor'), totalOf(month));
+      assert.equal(sum(rows, 'prior_year_minor'), totalOf(year));
+      if (rows.some((row) => row.month_change_minor !== undefined)) assert.equal(sum(rows, 'month_change_minor'), totalOf(now) - totalOf(month));
+      if (rows.some((row) => row.change_minor !== undefined)) assert.equal(sum(rows, 'change_minor'), totalOf(now) - totalOf(year));
+    }
+  }
+});
+
+test('bank in credit 500.00 today and overdrawn 200.00 then stands twice, with no percent; the cafe of 26 Nov reads 176.00 and 1,481.00', () => {
+  const now = sheetByRows([{ code: '1100', side: 'assets', amount_minor: 50000 }]);
+  const then = sheetByRows([{ code: '1100', side: 'liabilities', amount_minor: 20000 }]);
+  const [asset] = bsTagged(now, { month: then }, () => null, 'AUD', 'assets');
+  const [owed] = bsTagged(now, { month: then }, () => null, 'AUD', 'liabilities');
+  assert.deepEqual([asset.amount_minor, asset.prior_month_minor, asset.month_change_minor, asset.month_change_bp], [50000, 0, 50000, null]);
+  assert.deepEqual([owed.amount_minor, owed.prior_month_minor, owed.month_change_minor, owed.month_change_bp], [0, 20000, -20000, null]);
+  const cafe = sheetByRows([{ code: '1000', side: 'assets', amount_minor: 17600 }, { code: '1100', side: 'liabilities', amount_minor: 148100 }]);
+  const today = sheetByRows([{ code: '1000', side: 'assets', amount_minor: 100 }, { code: '1100', side: 'assets', amount_minor: 900 }]);
+  const assets = bsTagged(today, { month: cafe }, () => null, 'AUD', 'assets'), owedThen = bsTagged(today, { month: cafe }, () => null, 'AUD', 'liabilities');
+  assert.equal(assets.reduce((total, row) => total + row.prior_month_minor, 0), 17600);
+  assert.deepEqual(owedThen.map((row) => [row.code, row.prior_month_minor]), [['1100', 148100]]);
+});
+
 test('flat lists each ledger under its head, and sideOf orders heads by the pack and names the profit line', () => {
   assert.deepEqual(flat(lines), [{ code: '1000', name: 'Till', amount_minor: 500, line: 'Cash', role: 'cash' }]);
   const side = sideOf([{ line: 'b', label: 'B', amount_minor: -5, accounts: [{ amount_minor: -5, role: 'profit_to_date' }] }, lines[0]], ['cash', 'b'], 'INR');
@@ -61,9 +105,29 @@ test('sched3 says it does not balance (fail closed) and by how much; bsTagged le
   const sheet = sched3({ assets: lines, liabilities: [] }, ['cash'], 'INR');
   assert.equal(sheet.balanced, false);
   assert.equal(sheet.difference_minor, 500);
-  const tagged = bsTagged([{ code: '1000', amount_minor: 500 }], {}, () => null, 'INR');
+  const tagged = bsTagged({ assets: [{ code: '1000', amount_minor: 500 }] }, {}, () => null, 'INR', 'assets');
   assert.equal(tagged[0].prior_month_minor, null);
   assert.equal(tagged[0].group, null);
+});
+
+/* ACC-562/563 by hand, AUD minor. A month ago the bank was 200.00 overdrawn (a liability) and a float held 100.00; today the bank holds 500.00, the float is nil. */
+const sheetOf = (assets, liabilities) => ({ assets, liabilities, equity: [], total_liabilities_minor: 0, total_equity_minor: 0, bs: { total_assets_minor: 1 } });
+const row = (code, amount_minor) => ({ code, name: code, amount_minor });
+const monthAgo = { month: sheetOf([row('1100', 10000)], [row('1000', 20000)]), year: null };
+
+test('a ledger that changed sides stands on each side where it stood: no sign is turned and no percent is made from the other side', () => {
+  const today = sheetOf([row('1000', 50000)], []),
+    assets = bsTagged(today, monthAgo, () => null, 'AUD', 'assets'),
+    liabilities = bsTagged(today, monthAgo, () => null, 'AUD', 'liabilities');
+  assert.deepEqual(assets.map((line) => [line.code, line.amount_minor, line.prior_month_minor, line.month_change_minor, line.month_change_bp]), [['1000', 50000, 0, 50000, null], ['1100', 0, 10000, -10000, -10000]]);
+  /* the old side of the bank shows no percent (the balance moved across); the float, truly nil today, keeps -100% */
+  assert.deepEqual(liabilities.map((line) => [line.code, line.amount_minor, line.prior_month_minor, line.month_change_minor, line.month_change_bp]), [['1000', 0, 20000, -20000, null]]);
+  assert.equal(assets[0].month_change_minor - liabilities[0].month_change_minor, 70000); /* net change of the one account over both rows: 700.00 */
+});
+
+test('profit that became a loss on the same side carries the change and no percent', () => {
+  const line = bsTagged({ equity: [row('3900', -5000)] }, { month: { ...sheetOf([], []), equity: [row('3900', 20000)] } }, () => null, 'AUD', 'equity')[0];
+  assert.deepEqual([line.month_change_minor, line.month_change_bp], [-25000, null]);
 });
 
 test('only an allowed file type is named, a media id must be a UUID, and LIKE characters are made plain (refusal)', () => {
