@@ -1,5 +1,7 @@
+// @type: unit
+// @guard
 'use strict';
-/** tests/rail-closed-for-107.test.cjs - ORD-107: the one rule "is this chit closed for me" (lib/rail-status closedAmong · judgedOnReceived). Pure, no database.
+/** tests/rail-closed-for-107.test.cjs - ORD-107: the one rule "is this chit closed for me" (lib/rail-status closedAmong · judgedOnReceived) and what a list does with it (lib/order-left). Fake reads, no database.
  *  CARD 01-rail-core-the-chit/status-the-one-status-writer */
 const assert = require('assert');
 const { closedAmong, judgedOnReceived } = require('../lib/rail-status');
@@ -21,4 +23,26 @@ assert.strictEqual(by([row(them, 'rejected'), row(me, 'pending')], me, { deliver
 const self = judgedOnReceived([row(me, 'cancelled'), row(me, 'pending')], me, 'pending');
 assert.strictEqual(by(self, me), null, 'the received copy is judged when I hold both');
 
-console.log('rail-closed-for-107: 6 checks ok');
+/* lib/order-left: the lists. Hand figures: 8 kg ordered at 100.00, 4 delivered, so a closed order has 4 left to bill, and 0 once a bill of 4 is there */
+const orderLeft = require('../lib/order-left');
+const party = (chit_id, entity_id, current_status) => ({ chit_id, sender_entity_id: them, entity_id, current_status, display_name: entity_id, my_received: 'accepted' });
+assert.deepStrictEqual([...orderLeft.closedFrom([party('A', them, 'cancelled'), party('A', me, 'accepted'), party('B', them, 'pending'), party('B', me, 'accepted')], me)], ['A']);
+assert.deepStrictEqual([...orderLeft.closedFrom([], me)], [], 'no party read, nothing closed');
+
+require('../lib/deliverline').progressMany = async () => new Map([['A', new Map([['L1', { delivered: 4, ordered: 8 }]])]]);
+const held = (bills) => ({
+  query: async (sql) => ({ rows: /AS till_id, d\.line_items/.test(sql) ? bills : /credit_note|pg_advisory/.test(sql) ? [] : [{ line_items: [{ line_id: 'L1', item_id: 'rice', quantity: 8, unit: 'kg', price: 100 }] }] })
+});
+const rest = async (bills) => ((await orderLeft.closedLeft(held(bills), me, new Set(['A']))).get('A') || []).map((line) => [line.ordered, line.remaining]);
+
+(async () => {
+  assert.deepStrictEqual(await rest([]), [[4, 4]], 'delivered and not billed stays');
+  assert.deepStrictEqual(await rest([{ chit_id: 'C1', no: 'B-1', till_id: 'T1', line_items: [{ item_id: 'rice', quantity: 4, unit: 'kg', price: 100 }] }]), [], 'billed in full: nothing left');
+  /* a failed read: the list shows as it did and never throws */
+  const dead = { query: async () => Promise.reject(new Error('no database')) };
+  assert.deepStrictEqual([...(await orderLeft.closedOf(dead, me, ['A'], 'despatch'))], []);
+  console.log('rail-closed-for-107: 11 checks ok');
+})().catch((failure) => {
+  console.error(failure);
+  process.exitCode = 1;
+});

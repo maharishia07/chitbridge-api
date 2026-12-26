@@ -15,7 +15,8 @@ const orderLine = (line_id, ordered, rate, moved = 0, item_id = 'soap', unit = '
 const bill = (quantity, price = 11, extra = {}) => ({ lines: [Object.assign({ item_data: { item_id: 'soap' }, quantity, unit: 'piece', price }, extra)] });
 const one = (ordered, moved, bills) => linesToBill([orderLine('L1', ordered, 11, moved)], bills);
 const say = (lines) => lines.map((l) => [l.billed, l.unbilled, l.billed_over, owedOf([l]).reduce((sum, r) => sum + r.quantity, 0)]);
-const ok = (name) => console.log('  ok  ' + name);
+let checks = 0;
+const ok = (name) => console.log('  ok  ' + ++checks + ' ' + name);
 
 /* [billed, unbilled, billed over, added to delivered] for 10 ordered */
 assert.deepStrictEqual(say(one(10, 4, [bill(10)])), [[10, 0, 0, 6]]);
@@ -47,21 +48,57 @@ ok('another unit is kept to be said, never subtracted');
 assert.strictEqual(creditedInFull([{ item_id: 'soap', quantity: 10 }], [{ item_id: 'soap', quantity: 4 }, { item_id: 'soap', quantity: 6 }]), true);
 assert.strictEqual(creditedInFull([{ item_id: 'soap', quantity: 10 }], [{ item_id: 'soap', quantity: 4 }]), false);
 ok('credited in full only when every quantity came back');
+
+/* the delivery door: `billed` alone, and never empty (an empty number would be answered "has not arrived yet" for ever) */
+const { billedNo } = require('../lib/order-billing');
+assert.deepStrictEqual([billedNo({ rows: [] }), billedNo([{ line_id: 'L1' }]), billedNo({ billed: ' B-1 ' })], [null, null, 'B-1']);
+for (const body of [{ billed: 'B-1', rows: [] }, { billed: '  ' }, { billed: '' }, { billed: null }, { billed: 7 }]) assert.throws(() => billedNo(body), (e) => e.status === 400);
+ok('billed beside rows, or empty, is refused 400');
+
+/* a seat without cost rights keeps the quantities of the one-order answer and loses the rate */
+const quantities = { delivered: 4, billed: 4, unbilled: 6, billed_over: 0, billed_other: [{ quantity: 1, unit: 'box' }] };
+const blind = require('../lib/cost-view').hideTaskCosts({ chit_id: 'O1', lines: [Object.assign({ line_id: 'L1', rate: 11 }, quantities)] }, 'buy');
+assert.deepStrictEqual(blind.lines[0], Object.assign({ line_id: 'L1' }, quantities));
+ok('without cost rights the five quantities stay');
 /* fail closed: a bill the server has not received records nothing and is refused with the counter's waiting code (fake reads, no database) */
 (async () => {
   require('../lib/select').rows = async () => [{ chit_id: 'O1', direction: 'received' }];
   require('../lib/deliverline').progressMany = async () => new Map();
   const reads = (bills) => ({
     query: async (sql) => ({
-      rows: /pg_advisory/.test(sql) ? [] : /AS no, d\.line_items/.test(sql) ? (/credit_note/.test(sql) ? [] : bills) : [{ business_json: {}, line_items: [{ line_id: 'L1', item_id: 'soap', quantity: 10, unit: 'piece', price: 11 }] }]
+      rows: /pg_advisory|credit_note/.test(sql) ? [] : /AS till_id, d\.line_items/.test(sql) ? bills : [{ business_json: {}, line_items: [{ line_id: 'L1', item_id: 'soap', quantity: 10, unit: 'piece', price: 11 }] }]
     })
   });
-  const { owedRows } = require('../lib/order-billing');
-  await assert.rejects(owedRows('E1', 'O1', 'B-1')(reads([])), (e) => e.status === 409 && e.refused === true && e.body.code === 'BILL_NOT_RECORDED');
-  const rows = await owedRows('E1', 'O1', 'B-1')(reads([{ chit_id: 'C1', no: 'B-1', line_items: [{ item_id: 'soap', quantity: 4, unit: 'piece', price: 11 }] }]));
+  const { owedRows, billsOfOrder } = require('../lib/order-billing');
+  const adds = await owedRows('E1', 'O1', 'B-1');
+  await assert.rejects(adds(reads([])), (e) => e.status === 409 && e.refused === true && e.body.code === 'BILL_NOT_RECORDED');
+  const rows = await (await owedRows('E1', 'O1', 'B-1'))(reads([{ chit_id: 'C1', no: 'B-1', till_id: 'T1', line_items: [{ item_id: 'soap', quantity: 4, unit: 'piece', price: 11 }] }]));
   assert.deepStrictEqual([rows.length, rows[0].quantity, rows[0].client_ref], [1, 4, 'billed:B-1']);
   ok('a bill not yet arrived is refused and waits; once there it adds what it billed, once per bill number');
-  console.log('order-billing: all passed');
+
+  /* a credit note for all 10 units of bill B-1 (till T1). The fake answers the note read by the house rule on the values the caller asks with: by the bill's id, or, only for a note with no id, by number on the bill's own till */
+  const tenOnT1 = [{ chit_id: 'C1', no: 'B-1', till_id: 'T1', line_items: [{ item_id: 'soap', quantity: 10, unit: 'piece', price: 11 }] }];
+  const leftAfter = async (note) => {
+    const asked = [];
+    const db = {
+      query: async (sql, params) => {
+        if (/DISTINCT ON \(h\.chit_id\)/.test(sql)) {
+          asked.push([params[1], params[2], params[5]]);
+          return { rows: note.against_id === params[1] || (!note.against_id && note.till === params[5] && note.bill_no === params[2]) ? [{ chit_id: 'N1' }] : [] };
+        }
+        if (/FROM chit_detail WHERE entity_id = \$1 AND chit_id = ANY/.test(sql)) return { rows: [{ chit_id: 'N1', line_items: tenOnT1[0].line_items }] };
+        return { rows: tenOnT1 };
+      }
+    };
+    const bills = await billsOfOrder(db, 'E1', 'O1');
+    assert.deepStrictEqual(asked, [['C1', 'B-1', 'T1']]);
+    return linesToBill([orderLine('L1', 10, 11, 10)], bills)[0].unbilled;
+  };
+  assert.strictEqual(await leftAfter({ against_id: 'C1' }), 10);
+  ok('a credit note naming the bill by id for all of it: 10 left to bill again');
+  assert.strictEqual(await leftAfter({ bill_no: 'B-1', till: 'T2' }), 0);
+  ok('the same bill number on another till changes nothing');
+  console.log('order-billing: ' + checks + ' checks passed');
 })().catch((failure) => {
   console.error(failure);
   process.exitCode = 1;
