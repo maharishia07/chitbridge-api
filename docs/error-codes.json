@@ -7623,6 +7623,27 @@
    ]
   },
   {
+   "code": "CURRENCY_CHANGE_NEEDS_PRICES",
+   "status": "409",
+   "title": "Another currency",
+   "shopkeeper": "This round is in another currency than the order, and part of the order would keep its old amounts, so nothing was changed.",
+   "hint": "Price in the order’s currency, or say the new one and give every line a new price. After an invoice, a payment or an entry in the books the currency stays.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Price every line"
+   },
+   "owner_area": "rail",
+   "since": "2026-12-26",
+   "raised_by": [
+    "POST /api/chits/:chit_id/amend",
+    "POST /api/chits/:chit_id/proposals",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
+    "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
+    "POST /api/ctp/deliver"
+   ]
+  },
+  {
    "code": "CURRENCY_MISMATCH",
    "status": "409",
    "title": "Wrong currency",

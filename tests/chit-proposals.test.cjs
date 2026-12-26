@@ -49,7 +49,7 @@ const B_BUY = 'CBBUY00001',
 /* ── the worlds ────────────────────────────────────────────────────────────────────────────────────────── */
 let CUR = null;
 let CLOCK = 0;
-const newWorld = (name, inst) => ({ name, inst, ident: {}, place: {}, header: {}, detail: {}, amend: [], lineIds: {}, props: [], log: [], out: [], inw: [], taxCalls: [] });
+const newWorld = (name, inst, currency) => ({ name, inst, currency: currency || 'INR', ident: {}, place: {}, header: {}, detail: {}, amend: [], lineIds: {}, props: [], log: [], out: [], inw: [], taxCalls: [] });
 const one = (s) => String(s).replace(/\s+/g, ' ').trim();
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
@@ -250,10 +250,10 @@ function copyOf(w, entity_id, recipients, senderId, senderBridge, extraBj) {
     sender_entity_bridge_id: senderBridge,
     purpose: 'order',
     business_json: Object.assign({}, extraBj || {}),
-    summary_json: { total_value: 1100, money: { gross: 1100, net: 1100, tax: null, total: null, provisional: true, currency_code: 'INR' } },
+    summary_json: { total_value: 1100, money: { gross: 1100, net: 1100, tax: null, total: null, provisional: true, currency_code: w.currency } },
     all_recipients: recipients
   };
-  w.detail[entity_id] = { line_items: clone(ITEMS), currency_code: 'INR', total_value: 1100 };
+  w.detail[entity_id] = { line_items: clone(ITEMS), currency_code: w.currency, total_value: 1100 };
   w.lineIds[entity_id] = [L1, L2];
 }
 const person = (id, bridge, name, country, currency) => ({ identity_id: id, bridge_id: bridge, display_name: name, country, currency, policy_flags: {}, gstn: null });
@@ -277,10 +277,10 @@ function oneInstallation(sellerCountry, opts) {
   CUR = w;
   return w;
 }
-/** TWO installations: A holds the buyer, B the seller; each holds a stub of the other */
-function twoInstallations(sellerCountry) {
-  const A = (WORLDS.A = newWorld('A', 'inst-A'));
-  const B = (WORLDS.B = newWorld('B', 'inst-B'));
+/** TWO installations: A holds the buyer, B the seller; each holds a stub of the other. The order is in the seller's currency, as the screen sends it (crossing R16); a case about another currency names it */
+function twoInstallations(sellerCountry, orderCurrency) {
+  const A = (WORLDS.A = newWorld('A', 'inst-A', orderCurrency || 'AUD'));
+  const B = (WORLDS.B = newWorld('B', 'inst-B', orderCurrency || 'AUD'));
   A.ident[BUY] = person(BUY, B_BUY, 'Chennai Stores', 'IN', 'INR');
   A.ident[SELL_STUB] = person(SELL_STUB, B_SELL, 'Sydney Spice', null, null);
   A.place[SELL_STUB] = { local: false, installation_key: 'inst-B', endpoint: 'https://b.example/api/ctp/deliver' };
@@ -456,8 +456,8 @@ const call = (method, url, id, body) =>
   });
   console.log('\n== B · two installations: the same flow through the return path ==\n');
   await t('the seller on B prices; the proposal travels; A holds it as issued; the buyer accepts on A; the decision travels; both copies are byte-identical and the buyer’s installation never ran a tax rule', async () => {
-    const { A, B } = twoInstallations();
-    const round2 = await as(B, () => proposals.propose(SELL, CH, price([{ line_id: L1, price: 95 }, { line_id: L2, price: 22 }]), SELLER));
+    const { A, B } = twoInstallations('AU', 'INR');
+    const round2 = await as(B, () => proposals.propose(SELL, CH, Object.assign(price([{ line_id: L1, price: 95 }, { line_id: L2, price: 22 }]), { currency_code: 'AUD' }), SELLER));
     assert.strictEqual(round2.round, 2);
     assert.strictEqual(B.out.filter((r) => r.kind === 'proposal').length, 1);
     assert.deepStrictEqual(A.props, []);
@@ -481,7 +481,7 @@ const call = (method, url, id, body) =>
     assert.strictEqual(JSON.stringify(A.header[BUY].business_json.invoice), JSON.stringify(B.header[SELL].business_json.invoice), 'ValDtls and all: byte for byte');
     assert.deepStrictEqual(A.header[BUY].summary_json.money, B.header[SELL].summary_json.money);
     assert.strictEqual(A.header[BUY].summary_json.money.currency_code, 'AUD', 'the seller’s currency on BOTH copies; nothing converted');
-    assert.strictEqual(A.detail[BUY].currency_code, 'AUD');
+    assert.deepStrictEqual([A.detail[BUY].currency_code, A.header[BUY].summary_json.currency_code], ['AUD', 'AUD'], 'CUR-1: the detail and the summary the lists read');
     assert.strictEqual(B.detail[SELL].currency_code, 'AUD');
     assert.deepStrictEqual(A.amend.map((x) => [x.line_index, x.line.price]), B.amend.map((x) => [x.line_index, x.line.price]));
     assert.strictEqual(A.taxCalls.length, 0, 'still none on A');
@@ -529,7 +529,7 @@ const call = (method, url, id, body) =>
   await t('a seller with no country: the round is REFUSED 503 MONEY_NOT_COMPUTED in the send words (Athi 2 Nov: refuse both); no row, no event, nothing to accept', async () => {
     const w = oneInstallation(null);
     await assert.rejects(
-      as(w, () => proposals.propose(SELL, CH, Object.assign(price([{ line_id: L1, price: 95 }]), { currency_code: 'sgd' }), SELLER)),
+      as(w, () => proposals.propose(SELL, CH, Object.assign(price([{ line_id: L1, price: 95 }, { line_id: L2, price: 22 }]), { currency_code: 'sgd' }), SELLER)),
       (e) => e.status === 503 && e.code === 'MONEY_NOT_COMPUTED' && /^The money could not be worked out: .*Try again; if it repeats, tell us\.$/.test(e.message)
     );
     assert.strictEqual(w.props.length, 0, 'no chit_proposal row');
