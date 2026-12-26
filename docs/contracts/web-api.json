@@ -2943,6 +2943,44 @@
        "fiscal_year": "2026-27"
       }
      ]
+    },
+    {
+     "kind": "return_overdue",
+     "by": "2026-09-15",
+     "days": -51,
+     "count": 1,
+     "amount_minor": 118000,
+     "currency": "INR",
+     "group": "late",
+     "words": "Ravi is 51 days late with ₹1,180.00 of the ₹1,180.00 owed. Ask for it.",
+     "action": {
+      "label": "Receivables",
+      "screen": "dues",
+      "call": "GET /api/books/dues?side=customer"
+     },
+     "items": [
+      {
+       "party_id": "22222222-2222-4222-8222-222222222222",
+       "name": "Ravi",
+       "overdue_minor": 118000,
+       "balance_minor": 118000,
+       "currency": "INR",
+       "due": "2026-09-15",
+       "days_late": 51,
+       "recurring_id": "66666666-6666-4666-8666-000000000001",
+       "auto": false,
+       "ref": "ELEC-8",
+       "posted_on": "2026-09-30",
+       "fy": "2026-27",
+       "period": 7,
+       "month": "2026-10",
+       "overdue": false,
+       "owed_minor": 9000,
+       "id": 1,
+       "chit_id": null,
+       "fiscal_year": "2026-27"
+      }
+     ]
     }
    ],
    "optional": [

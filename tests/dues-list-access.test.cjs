@@ -84,7 +84,7 @@ async function paidAhead(shop) {
   const list = await shop.get('/dues?list=1&finance=1&side=customer');
   const row = (list.body.parties || []).find((party) => party.party_id === MEENA) || {};
   const said = JSON.stringify([paid.status, row.balance_minor, row.late_minor, row.not_due_minor, row.follow_up]);
-  console.log('  note  paid ahead row [payment, balance, late, not due, follow_up]: ' + said);
+  console.log('  note  paid ahead row [payment, balance, late, not due, follow_up]: ' + said + ' ' + JSON.stringify(paid.body));
   ok('paid ahead: balance 100.00, late 200.00, not due 300.00 (open bills less late, never below zero)', paid.status < 300 && row.balance_minor === 10000 && row.late_minor === 20000 && row.not_due_minor === 30000, said);
 }
 

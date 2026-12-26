@@ -6958,6 +6958,9 @@
             "days": {
               "type": "number"
             },
+            "more_customers": {
+              "type": "number"
+            },
             "action": {
               "type": "object"
             },
