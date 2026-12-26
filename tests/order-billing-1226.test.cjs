@@ -48,6 +48,18 @@ ok('another unit is kept to be said, never subtracted');
 assert.strictEqual(creditedInFull([{ item_id: 'soap', quantity: 10 }], [{ item_id: 'soap', quantity: 4 }, { item_id: 'soap', quantity: 6 }]), true);
 assert.strictEqual(creditedInFull([{ item_id: 'soap', quantity: 10 }], [{ item_id: 'soap', quantity: 4 }]), false);
 ok('credited in full only when every quantity came back');
+
+/* the delivery door: `billed` alone, and never empty (an empty number would be answered "has not arrived yet" for ever) */
+const { billedNo } = require('../lib/order-billing');
+assert.deepStrictEqual([billedNo({ rows: [] }), billedNo([{ line_id: 'L1' }]), billedNo({ billed: ' B-1 ' })], [null, null, 'B-1']);
+for (const body of [{ billed: 'B-1', rows: [] }, { billed: '  ' }, { billed: '' }, { billed: null }, { billed: 7 }]) assert.throws(() => billedNo(body), (e) => e.status === 400);
+ok('billed beside rows, or empty, is refused 400');
+
+/* a seat without cost rights keeps the quantities of the one-order answer and loses the rate */
+const quantities = { delivered: 4, billed: 4, unbilled: 6, billed_over: 0, billed_other: [{ quantity: 1, unit: 'box' }] };
+const blind = require('../lib/cost-view').hideTaskCosts({ chit_id: 'O1', lines: [Object.assign({ line_id: 'L1', rate: 11 }, quantities)] }, 'buy');
+assert.deepStrictEqual(blind.lines[0], Object.assign({ line_id: 'L1' }, quantities));
+ok('without cost rights the five quantities stay');
 /* fail closed: a bill the server has not received records nothing and is refused with the counter's waiting code (fake reads, no database) */
 (async () => {
   require('../lib/select').rows = async () => [{ chit_id: 'O1', direction: 'received' }];
