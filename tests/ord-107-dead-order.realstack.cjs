@@ -99,10 +99,29 @@ async function quoted() {
     const chit = await ordered();
     ok(await deliver(chit, 4), 'deliver 4');
     await cancelled(chit);
+    const back = await deliver(chit, -1); /* the new part: develop refused this too */
+    expect(back.status === 200, 'goods coming back: ' + said(back));
     const more = await deliver(chit, 1);
     expect(more.status === 409 && /No delivery is recorded/.test(said(more)), 'another delivery: ' + said(more));
-    const back = await deliver(chit, -1);
-    expect(back.status === 200, 'goods coming back: ' + said(back));
+  });
+  await kase('D2', 'Change on a cancelled order that is no quote is refused by the record itself', async () => {
+    const chit = await ordered();
+    await cancelled(chit);
+    /* the same quantity and price: no money moves, so only the record's own question stands in the way (a money change on an order's figures is turned away earlier as "already invoiced") */
+    closed(await j('/api/chits/' + chit + '/amend', { method: 'POST', token: seller.token, body: { edits: [{ line_index: 0, line: { particulars: RICE.name + ' new bag', unit: 'kg', quantity: 8, price: 100 }, reason_code: 'other', reason: 'renamed' }] } }));
+    expect((await values(chit)).every((v) => v === 800), 'money moved');
+  });
+  await kase('H1', 'two receivers, one turns the order down: the other still delivers and still sees it', async () => {
+    const second = await freshShop(RUN + 't', 'Second seller', { tax: { registered: false } });
+    const no = RUN + '-' + (serial += 1);
+    const body = order(no, [[RICE, 8]], { to: { bridge: seller.bridge, name: seller.name } });
+    body.recipients.push({ bridge_id: second.bridge, display_name: second.name, kind: 'to' });
+    const chit = idOf(ok(await j('/api/chits/send', { method: 'POST', token: buyer.token, body }), 'order to two'));
+    await pause(500);
+    ok(await j('/api/chits/' + chit + '/status', { method: 'PUT', token: second.token, body: { status: 'rejected' } }), 'the second turns it down');
+    expect((await offered(chit)) === 1, 'the living order left the first one’s list');
+    const r = await deliver(chit, 4);
+    expect(r.status === 200, 'a living order refused: ' + said(r));
   });
   await pg.end();
   finish('ORD-107');
