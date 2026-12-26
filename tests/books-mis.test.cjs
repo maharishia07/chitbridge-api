@@ -50,6 +50,7 @@ const call = (port, p) => new Promise((done) => {
     const months = o.profit_by_month;
     const monthPl = await X.B.profitAndLoss(X.db, SHOP, months[11].from, months[11].to);
     ok('profit by month: 12 months, each equals that month\'s P&L', months.length === 12 && months[11].profit_minor === monthPl.profit_minor && months[11].income_minor === monthPl.total_income_minor, JSON.stringify(months[11]));
+    ok('expense by month: every month with books has income less expense equal to its profit, a month without them has none of the three, and this month\'s expense is its P&L\'s', months.every((m) => (m.profit_minor === null ? m.expense_minor === null && m.income_minor === null : m.income_minor - m.expense_minor === m.profit_minor)) && months[11].expense_minor === monthPl.total_expenses_minor && months.some((m) => m.expense_minor > 0), JSON.stringify(months.map((m) => [m.income_minor, m.expense_minor, m.profit_minor])));
     const wk = (await get('/overview?period=week')).body;
     ok('week = Monday to today, compared by the matching weekday of the same ISO week last year', wk.period.from === '2026-11-16' && wk.period.to === '2026-11-16' && wk.compare.how === 'week' && wk.compare.from === '2025-11-17', JSON.stringify([wk.period, wk.compare]));
     const mtd = (await get('/overview?period=mtd')).body, q = (await get('/overview?period=quarter')).body;
