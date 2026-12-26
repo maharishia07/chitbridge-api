@@ -2082,6 +2082,7 @@
      "from": "2026-04-01",
      "to": "2026-04-10"
     },
+    "may_read_risk": true,
     "cost_hidden": false,
     "sales": {
      "minor": null,
