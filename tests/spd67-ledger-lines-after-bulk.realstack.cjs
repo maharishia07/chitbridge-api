@@ -102,6 +102,8 @@ async function main() {
     });
   }
 
+  /* the old statement cannot finish on the uncounted shop (that was the fault): count first, the rows do not depend on it */
+  for (const t of ['journal_entry', 'journal_line', 'ledger_account', 'account_balance']) await owner.query('ANALYZE ' + t);
   let sql = '', args = [];
   const rows = await withEntity(entity, (h) => store.ledgerLines({ query: (text, values) => { sql = text; args = values; return h.query(text, values); } }, entity, '2000-01-01', '2099-01-01', null));
   await check('ledgerLines answers row for row what the old statement answered, the first reversal kept (' + rows.length + ' rows)', async () => {
