@@ -140,12 +140,12 @@ async function main() {
     ok('and the line stays claimed by its new entry', (await claims(M, lineRef(6)))[0].entry_id === next.body.entry_id, JSON.stringify(await claims(M, lineRef(6))));
 
     /* 7 — b971's backfill: a cheque that bounced before it cleared holds nothing; one presented again, as a new payment, keeps its claim. The migration's own two statements are run, as the app, for this shop. */
-    const cheque = (n, cheque_no) => call(M.own, 'POST', '/api/books/payments', { party_id: party, direction: 'out', amount_minor: 4400, mode: 'cheque', cheque_no, received_at: day, reference: lineRef(n), client_ref: lineRef(n), allocate: 'none' });
+    const cheque = (n, cheque_no, more) => call(M.own, 'POST', '/api/books/payments', Object.assign({ party_id: party, direction: 'out', amount_minor: 4400, mode: 'cheque', cheque_no, received_at: day, reference: lineRef(n), client_ref: lineRef(n), allocate: 'none' }, more));
     const step = (made, status) => call(M.own, 'POST', '/api/books/cheques/' + made.body.payment.payment_id + '/status', { status, date: day });
     const bouncedCheque = await cheque(9, '000801');
     await step(bouncedCheque, 'deposited');
     const bounce = await step(bouncedCheque, 'bounced');
-    const again = await cheque(11, '000801');
+    const again = await cheque(11, '000801', { acknowledge: ['same_again'] }); /* "Already paid?" answered yes, as the page does */
     const text = (file) => require('fs').readFileSync(path.join(API, 'migrations', file), 'utf8');
     const backfillOf = (sql) => sql.slice(sql.indexOf('CREATE TEMP TABLE _b971_holder AS'), sql.indexOf('DO $report$'));
     const backfill = backfillOf(text('b971_bank_line_claim.sql')), at = backfill.indexOf('INSERT INTO books_bank_line');
