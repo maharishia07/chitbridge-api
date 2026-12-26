@@ -4670,9 +4670,9 @@ router.post('/:chit_id/raida', auth, requireRegister('Failed to record it'), ...
     const out = await withEntity(entity_id, async (db) => {
       const mine = await db.query(`SELECT 1 FROM chit_header WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id]);
       if (!mine.rows.length) {
-        const e = new Error('Chit not found or you do not have access');
-        e.status = 404;
-        throw e;
+        const missing = new Error('Chit not found or you do not have access');
+        missing.status = 404;
+        throw missing;
       }
       /**
        * ⚠️⚠️ THE WHOLE ENTRY, NOT FOUR FIELDS. This forwarded kind · body · line_id · visibility and nothing
