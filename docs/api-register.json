@@ -9227,7 +9227,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 743,
-   "hash": "a890060a3ed8e734",
+   "hash": "746ea9cbc0368b80",
    "does": "Customer or supplier side, optionally the finance view, a search and a sort in -> we read who owes what by age (limits and interest for the owner only) -> one page of the dues list.",
    "errors": {
     "count": 1,
@@ -9336,7 +9336,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-2015-1220) 2026-12-20 PR#2016 e07daf8d2 stage2 RE-SIGN: read the diff of lib/books-dues.js (agedTotals, pageExtras, read), lib/books-mis.js duesBlock, lib/home-facts-finance.js cardFigures, routes/books.js duesRoute. Two keys added per side of aged_totals, not_itemised_minor (integer minor units, signed like the rows, 0 when none, never missing: the opening balance the old books named no party for, from unnamedNets, the card own reader) and books_minor (balance_minor + not_itemised_minor, via MoneyOps.addMinor); snake_case, FIELDS.md aged_totals row names both; a purchase-blind seat gets the whole supplier object through nullValues, so both new supplier keys are null with the keys kept; a side not asked for stays null. aged_totals is an OPEN node in api-output-shapes.json (dues {} , overview type object) so no shape change is needed and nothing is dropped; the web-api.json example lines sit after balance_minor in the order agedTotals assigns them (not generator-run on a box: logic read only). Same inputs validated, same status codes, no new problem() code; 13 of 13 columns true on the regenerated register. RE-SIGN 2026-12-21 PR#2031 32858089e (lane api-sign-2031): wages_owed is now LEFT OUT when the chart has no payroll ledger (not null; the earlier wording or null is superseded); lib/books-bs-read.js spreads wagesOwedKey, hash unmoved 9c92bde0c9f7e8f8 on the regenerated register; the answer schema lists wages_owed optional (not in required, so an absent key passes the closed allowlist), web-api.json lists it and its three keys optional, FIELDS.md says or absent; same inputs, statuses and codes; additive, backward_compatible true; 13 of 13 columns true, register --check 725 of 725. PRIOR: cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api 2026-12-26 FIN-250 stage2 re-sign: reviewed 246f0aec6; adds side_net (per side owed, paid ahead, net, from side_groups heads; null for a side not read and for a cost-blind reader); no input, status or error change",
     "lifecycle": "stable"
    },
    "status": "meets standard",
