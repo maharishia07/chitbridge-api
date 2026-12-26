@@ -55,25 +55,26 @@ const ASOF = '2026-10-12';
   ok('promise of ₹400.00 before day 5: no shortage, ₹600.00 stays not counted', !full.shortfall && full.in_minor === 40000 && full.uncounted.overdue_in_minor === 60000, JSON.stringify([full.lowest, full.uncounted]));
   const part = will(['2026-10-16', 30000]);
   ok('promise of ₹300.00: short ₹100.00', part.lowest.balance_minor === -10000 && part.uncounted.overdue_in_minor === 70000, JSON.stringify(part.lowest));
-  const two = will(['2026-10-16', 30000], ['2026-10-18', 20000]);
-  ok('two promises of one customer each count on their own day', two.lowest.balance_minor === -10000 && two.in_minor === 50000 && two.closing_minor === 10000 && two.uncounted.overdue_in_minor === 50000, JSON.stringify([two.lowest, two.closing_minor]));
+  /* a newer promise REPLACES the older (the writer closes it: promise-writer.test.cjs), so only the newer one is read */
+  const newer = will(['2026-10-18', 20000]);
+  ok('promise moved to ₹200.00 on the 18th: still ₹400.00 short on day 5, ₹200.00 comes in after', newer.lowest.balance_minor === -40000 && newer.in_minor === 20000 && newer.uncounted.overdue_in_minor === 80000, JSON.stringify([newer.lowest, newer.in_minor]));
   const more = will(['2026-10-16', 900000]);
   ok('a promise larger than the debt counts the debt only', more.in_minor === 100000 && more.uncounted.overdue_in_minor === 0, String(more.in_minor));
   const past = will(['2026-10-11', 40000]);
   ok('a promise whose day has passed counts nothing', past.in_minor === 0 && past.uncounted.overdue_in_minor === 100000, String(past.in_minor));
   const Promises = require(path.join(H.API, 'lib', 'books-cashflow-promises'));
-  const asked = { party_id: SRI, due_at: '2026-10-15T18:30:00.000Z', taken_at: '2026-10-10T05:00:00.000Z', amount_minor: '30000' };
-  const left = (...paid) => Promises.rowsOf({ promises: [asked], receipts: paid.map(([at, amount_minor]) => ({ party_id: SRI, at, amount_minor })) }, 'Asia/Kolkata', 'INR');
-  ok('a stored promise becomes a day in the shop zone and a number', JSON.stringify(left()) === JSON.stringify([{ party_id: SRI, due_day: '2026-10-16', amount_minor: 30000 }]), JSON.stringify(left()));
+  const asked = { party_id: SRI, day: '2026-10-16', taken_at: '2026-10-10T05:00:00.000Z', amount_minor: '30000' };
+  const left = (...paid) => Promises.rowsOf({ promises: [asked], receipts: paid.map(([at, amount_minor]) => ({ party_id: SRI, at, amount_minor })) }, 'INR');
+  ok('a stored promise becomes its promised day and a number', JSON.stringify(left()) === JSON.stringify([{ party_id: SRI, due_day: '2026-10-16', amount_minor: 30000 }]), JSON.stringify(left()));
   ok('promised ₹300.00, ₹100.00 paid after: ₹200.00 still promised', left(['2026-10-12T05:00:00.000Z', 10000])[0].amount_minor === 20000);
   ok('paid ₹300.00 early: nothing still promised', left(['2026-10-12T05:00:00.000Z', 30000]).length === 0);
   ok('paid ₹350.00: nothing, never below zero', left(['2026-10-12T05:00:00.000Z', 35000]).length === 0);
   ok('money paid before the promise was taken does not use it up', left(['2026-10-09T05:00:00.000Z', 30000])[0].amount_minor === 30000);
-  const both = Promises.rowsOf({ promises: [asked, Object.assign({}, asked, { due_at: '2026-10-18T18:30:00.000Z', amount_minor: '20000' })], receipts: [{ party_id: SRI, at: '2026-10-12T05:00:00.000Z', amount_minor: 10000 }] }, 'Asia/Kolkata', 'INR');
-  ok('one payment is used once across two promises', both.map((item) => item.amount_minor).join() === '20000,20000', JSON.stringify(both));
+  const both = Promises.rowsOf({ promises: [asked, Object.assign({}, asked, { day: '2026-10-19', amount_minor: '20000' })], receipts: [{ party_id: SRI, at: '2026-10-12T05:00:00.000Z', amount_minor: 10000 }] }, 'INR');
+  ok('should two be open, one payment is used once across them', both.map((item) => item.amount_minor).join() === '20000,20000', JSON.stringify(both));
   /* a cheque handed over after the promise is taken in like a payment: the forecast counts the cheque once, not the promise on top of it */
   const withCheque = (cheque, held) => CF.project(Object.assign({}, shortBase, { days: 30,
-    promises: Promises.rowsOf({ promises: [asked], receipts: [{ party_id: SRI, at: '2026-10-12T05:00:00.000Z', amount_minor: cheque }] }, 'Asia/Kolkata', 'INR'),
+    promises: Promises.rowsOf({ promises: [asked], receipts: [{ party_id: SRI, at: '2026-10-12T05:00:00.000Z', amount_minor: cheque }] }, 'INR'),
     cheques: held ? [{ payment_id: 'q1', party_id: SRI, direction: 'in', amount_minor: cheque, cheque_no: '1', cheque_date: '2026-10-20', status: 'received' }] : [] }));
   ok('cheque ₹300.00 on a ₹300.00 promise: ₹300.00 comes in, not ₹600.00', withCheque(30000, true).in_minor === 30000, String(withCheque(30000, true).in_minor));
   ok('cheque ₹200.00 on a ₹300.00 promise: ₹300.00 in all', withCheque(20000, true).in_minor === 30000, String(withCheque(20000, true).in_minor));

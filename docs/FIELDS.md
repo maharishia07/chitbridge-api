@@ -2208,3 +2208,10 @@ Additive: every old key and the default first page stay. One pager (lib/page-lim
 ## CUR-10 (2026-12-26) · no new response key
 
 No new key. `XXX` (ISO 4217 "no currency") is refused in words by the major/minor conversion (MONEY_CURRENCY_UNKNOWN).
+
+## "Will pay" (structure-1225, 2026-12-26)
+
+| Route | Key | Meaning |
+|---|---|---|
+| `GET /api/crm/calls` (each `outcomes[]`) · `POST /api/crm/parties/:id/outcome` (body) | `money` · `amount_minor` | `true` for "Will pay": the outcome asks an amount · integer minor units promised, kept as `party_followup.promise_minor` · `promise_currency` · `promise_day` (b970) |
+| `POST /api/crm/parties/:id/outcome` | `promise_note` | string, only when the reminder saved and the promise could not be kept (before b970, or Accounts off) |
