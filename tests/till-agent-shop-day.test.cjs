@@ -102,6 +102,20 @@ test('a day all of whose bills are already summed does not keep its week open', 
   assert.ok(pc.has('week-'), 'the week is summarised');
 });
 
+/* by hand: Sydney's clocks go forward on 04 Oct 2026 (a day of 23 hours) and back on 05 Apr 2026 (25 hours); 00:30 and 23:30 of each are that day */
+const clockDays = [
+  { day: '2026-10-04', first: '2026-10-03T14:30:00.000Z', last: '2026-10-04T12:30:00.000Z', next: '2026-10-04T13:30:00.000Z', nextDay: '2026-10-05' },
+  { day: '2026-04-05', first: '2026-04-04T13:30:00.000Z', last: '2026-04-05T13:30:00.000Z', next: '2026-04-05T14:30:00.000Z', nextDay: '2026-04-06' },
+];
+for (const change of clockDays) {
+  test('Sydney, the clocks change on ' + change.day + ': 00:30 and 23:30 are that day, 00:30 after it is the next', async (t) => {
+    const rows = [['C1', change.first], ['C2', change.last], ['C3', change.next]].map(([no, at]) => ({ no, at, total: 10, payments: [] }));
+    const pc = await shop(t, Object.assign({ ['bills-' + change.first.slice(0, 10) + '.jsonl']: [rows[0]], ['bills-' + change.day + '.jsonl']: rows.slice(1) }, inZone('Australia/Sydney')));
+    assert.deepStrictEqual(pc.read('day-' + change.day + '.json').bill_nos.slice().sort(), ['C1', 'C2']);
+    assert.deepStrictEqual(pc.read('day-' + change.nextDay + '.json').bill_nos, ['C3']);
+  });
+}
+
 test('India: a bill at 05:00 is that day, not the day before', async (t) => {
   const early = { no: 'B9', at: '2026-09-30T23:30:00.000Z', total: 10, payments: [] };
   const pc = await shop(t, Object.assign({ 'bills-2026-09-30.jsonl': [early] }, inZone('Asia/Kolkata')));

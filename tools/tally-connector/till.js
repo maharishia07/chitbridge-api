@@ -1009,7 +1009,7 @@ function summaryKeys(period) {
 function billsAnswer(days) {
   const newest = (rows) => rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
   if (days <= 1) return { day: today(), bills: newest(rowsOfDay(F.bills, today())), totals: todayTotals() };
-  const since = shopDay(Date.now() - days * 86400000);
+  const since = dayShifted(today(), -days);   /* calendar days: a clock change makes one 23 or 25 hours long */
   const names = daysOnDisk().filter((name) => name >= dayShifted(since, -1));
   return { days, bills: newest([...rowsByDay(F.bills, names)].filter(([day]) => day >= since).flatMap(([, rows]) => rows)) };
 }
