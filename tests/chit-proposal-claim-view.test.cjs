@@ -1,3 +1,5 @@
+// @type: unit
+// @guard
 'use strict';
 /**
  * tests/chit-proposal-claim-view.test.cjs - lib/chit-proposal-claim.js and lib/chit-proposal-view.js, each rule on its own, with a stand-in database (no server, no Postgres).
@@ -85,5 +87,5 @@ const refusedClosed = (e) => e.status === 409 && e.code === 'PROPOSAL_CLOSED' &&
     assert.strictEqual(state.sql.length, 0);
   });
   console.log('\n   ' + passed + ' checks passed, ' + failed + ' failed');
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
 })();
