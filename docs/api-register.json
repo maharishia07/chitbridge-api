@@ -63121,11 +63121,9 @@
    },
    "reads": [],
    "writes": [
-    "chit_detail",
-    "chit_header",
     "chit_proposal"
    ],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -63391,11 +63389,9 @@
    },
    "reads": [],
    "writes": [
-    "chit_detail",
-    "chit_header",
     "chit_proposal"
    ],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
