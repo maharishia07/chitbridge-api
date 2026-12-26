@@ -251,5 +251,5 @@ async function note({ country = 'IN', timezone, when, to = 1100, priceNoteModule
   });
 
   console.log('\nacc636-637-seller-day: ' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0; /* not exit(): output on a pipe is not cut */
 })();
