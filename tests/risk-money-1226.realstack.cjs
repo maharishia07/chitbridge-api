@@ -86,6 +86,12 @@ async function shopWith(key, creditDays) {
     const listed = (calendar.bills || []).map((bill) => [bill.due, bill.amount_minor, bill.late]);
     expect(JSON.stringify(listed) === JSON.stringify([[day(44), 10000, true], [day(0), 20000, false], [day(-10), 30000, false]]), JSON.stringify(listed));
     expect(calendar.total_minor === 100000, 'total ' + calendar.total_minor);
+    const ages = (calendar.bills || []).map((bill) => bill.age);
+    expect(JSON.stringify(ages) === JSON.stringify(['31_60', 'up_to_30', null]), 'ages ' + JSON.stringify(ages));
+    const totals = (back, minor) => ({ [day(back)]: minor, [day(back).slice(0, 7)]: minor });
+    const wanted = { late: totals(44, 10000), over_60: {}, '31_60': totals(44, 10000), up_to_30: totals(0, 20000) }; /* the window's day and month totals */
+    const flat = (sums) => JSON.stringify(Object.keys(sums || {}).sort().map((group) => [group, Object.keys(sums[group]).sort().map((key) => [key, sums[group][key]])]));
+    expect(flat(calendar.sums) === flat(wanted), 'sums ' + JSON.stringify(calendar.sums));
     const boxes = got.aged_totals.customer;
     expect(BOXES.reduce((sum, box) => sum + (boxes[box] || 0), 0) === 100000, 'boxes ' + JSON.stringify(boxes));
   });

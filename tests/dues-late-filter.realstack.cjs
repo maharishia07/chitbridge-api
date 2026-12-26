@@ -4,11 +4,12 @@
  * OWNER     cb-finance
  * RISK      money
  * Hand figures (written before any run, A$ minor units). Shop terms: 30 days. 250 customers, each 8 sales of 1.25 dated 75 days ago (45 days late) = 2,000 late bills, 1000 each, 250000 in all.
- * 5 customers, each one sale of 100.00 dated yesterday (not yet due). One customer "Two": 100.00 dated 100 days ago (70 late) and 50.00 dated 40 days ago (10 late) = 15000 late, band over 60.
+ * 5 customers, each one sale of 100.00 dated yesterday (not yet due). One customer "Two": 100.00 dated 75 days ago (45 late) and 50.00 dated 40 days ago (10 late) = 15000 late, oldest 31 to 60.
  *   LF-1 ?finance=1&side=customer&late=any: late_count 251, late_total_minor 265000, while the page of 100 holds fewer rows; total_minor keeps the whole set's 315000
- *   LF-2 late=31_60: 250 and 250000; late=over_60: 1 and 15000; late=up_to_30: 0 and 0
+ *   LF-2 a customer is counted once, by the oldest late bill: late=31_60: 251 and 265000; late=over_60 and up_to_30: 0 and 0
  *   LF-3 ?late= without finance=1 is refused (400)
- *   LF-4 GET /api/books/risk: credit 265000, the groups say over 60 days 1 / 15000 and 31 to 60 days 250 / 250000; every check read
+ *   LF-4 GET /api/books/risk: credit 265000; money by each bill's own age: 31 to 60 days 251 / 260000, up to 30 days 0 / 5000; every check read
+ *   LF-5 each group counts the customers the Dues list counts for it, and its money is that of the Dues page and How we are doing boxes
  * TIMES are printed (GET /dues without ?late=, with it, and /risk; median of 5), to compare with the same run on origin/develop.
  */
 const path = require('path');
