@@ -62,9 +62,9 @@ of file each thing is; this says what already does the job.
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 89 | `failed` | `service.js` | what every catch answers: |
 | 88 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
+| 88 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 88 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 87 | `name` | `role-names.js` | the one word for the role |
-| 87 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 86 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 86 | `sheet` | `books-ledger-window.js` | the one dialog of the window, made on the first press |
 | 86 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
@@ -136,9 +136,9 @@ of file each thing is; this says what already does the job.
 | 51 | `kept` | `cb-lock.js` | a kept value, or null |
 | 50 | `says` | `adopt.js` |  |
 | 50 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
+| 50 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 49 | `said` | `cap-books-focus.js` | a word as the screen's language says it |
 | 49 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
-| 49 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 48 | `modal` | `app.html` |  |
 | 48 | `note` | `books-ledger-window.js` | a short state of the window: |
 | 48 | `bkDate` | `cap-books.js` |  |
@@ -164,11 +164,11 @@ of file each thing is; this says what already does the job.
 | 43 | `control` | `chart-draw-control.js` | CBDraw.control(points, opts) → HTML string ('' when there is no payment) |
 | 43 | `table` | `state-pick.js` | the one state table, {} while the page has not loaded it |
 | 43 | `plan` | `books-missed-years.js` |  |
-| 43 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 43 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 43 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 43 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 42 | `figures` | `bank-demo.js` |  |
+| 42 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 42 | `chart` | `fx-rates.js` |  |
 | 42 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 42 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
