@@ -8,7 +8,7 @@
 --    the country pack's official lists (read only, never copied); party_followup and the compliance calendar (dated work, not days of the shop).
 -- WHAT IT IS. One row per entry: day, name (1 to 60), kind (holiday, closed, busy, special), every_year, who added it and when. A day may carry two entries.
 --    The same day, kind and name (spaces trimmed, any case) is one entry: a second or concurrent add returns the row already there.
--- THE READ IT SERVES. One shop's whole list (at most 500 rows, capped by lib/shop-days): the unique index starts with entity_id and serves it.
+-- THE READ IT SERVES. One shop's whole list (at most 500 rows, capped by lib/shop-days): the index (entity_id, day) serves it.
 -- ACCESS. RLS ENABLE + FORCE. cb_app: SELECT, INSERT, DELETE (an entry is taken back by removing it; no UPDATE). cb_backup: SELECT.
 -- WIPE · RETENTION. A wiped business takes its rows with it (entity_id → identities, ON DELETE CASCADE). Kept until the shop removes them.
 -- NO MONEY, NO DATE RULE. A legal due date never reads this list (H5); no entry, amount or lock moves when it changes.
@@ -39,6 +39,9 @@ ALTER TABLE shop_calendar_day ADD CONSTRAINT shop_calendar_day_kind CHECK (kind 
 ALTER TABLE shop_calendar_day DROP CONSTRAINT IF EXISTS shop_calendar_day_name;
 ALTER TABLE shop_calendar_day ADD CONSTRAINT shop_calendar_day_name CHECK (name = btrim(name) AND char_length(name) BETWEEN 1 AND 60);
 CREATE UNIQUE INDEX IF NOT EXISTS shop_calendar_day_one ON shop_calendar_day (entity_id, day, kind, lower(name));
+CREATE INDEX IF NOT EXISTS shop_calendar_day_entity ON shop_calendar_day (entity_id, day);
+ALTER TABLE shop_calendar_day DROP CONSTRAINT IF EXISTS shop_calendar_day_range;
+ALTER TABLE shop_calendar_day ADD CONSTRAINT shop_calendar_day_range CHECK (day BETWEEN '2000-01-01' AND '2100-12-31');
 
 ALTER TABLE shop_calendar_day ENABLE ROW LEVEL SECURITY;
 ALTER TABLE shop_calendar_day FORCE ROW LEVEL SECURITY;
