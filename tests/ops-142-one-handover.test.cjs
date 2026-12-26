@@ -14,19 +14,23 @@
 const { ok, done } = require('./lib/cat-proof-kit.cjs');
 const handover = require('../lib/stock-handover');
 const fromChit = require('../lib/stock-from-chit');
+const sweep = require('../lib/stock-sweep');
 
-const ORDER = 'order-1';
+/* a chit's id as the server gives one: a name that is no id names no order */
+const uid = (name) => '00000000-0000-4000-8000-' + Buffer.from(name).toString('hex').padStart(12, '0').slice(-12);
+const ORDER = uid('order');
 const ITEM = 'item-rice';
 const line = (qty, unit) => ({ line_id: 'l' + qty, particulars: 'Rice', quantity: qty, unit: unit || 'kg', item_data: { item_id: ITEM } });
-const bill = (no, qty, over) => Object.assign({ chit_id: no, purpose: 'order', business_json: { bill_no: no, order: { from: ORDER } }, line_items: [line(qty)], live: true }, over || {});
-const note = (no, qty, against) => ({ chit_id: no, purpose: 'delivery_note', business_json: { doc: 'despatch', doc_no: no, against: { chit_id: against || ORDER } }, line_items: [line(qty)], live: true });
+const bill = (no, qty, over) => Object.assign({ chit_id: uid(no), purpose: 'order', business_json: { bill_no: no, order: { from: ORDER } }, line_items: [line(qty)], live: true }, over || {});
+const note = (no, qty, against) => ({ chit_id: uid(no), purpose: 'delivery_note', business_json: { doc: 'despatch', doc_no: no, against: { chit_id: against ? uid(against) : ORDER } }, line_items: [line(qty)], live: true });
 /* a real return: a credit note against a bill, read by the post's own reader as goods coming back */
-const returned = (no, qty) => ({ chit_id: no, purpose: 'credit_note', business_json: { doc: 'credit_note', doc_no: no, against: { chit_id: 'B1' } }, line_items: [line(qty)], live: true });
+const returned = (no, qty) => ({ chit_id: uid(no), purpose: 'credit_note', business_json: { doc: 'credit_note', doc_no: no, against: { chit_id: uid('B1') } }, line_items: [line(qty)], live: true });
 
 function shop() {
   const world = { papers: [{ chit_id: ORDER, purpose: 'order', business_json: {}, line_items: [Object.assign(line(8), { line_id: 'o1' })], live: true }], rows: [], moves: [], locks: [], amendments: [] };
   world.db = {
     query: async (sql, params) => {
+      if (/FROM chit_header h JOIN chit_detail d/.test(sql)) return { rows: world.open || [] }; /* the sweep's count of bills with a line that has no movement */
       if (/^SELECT COALESCE\(NULLIF\(business_json/.test(sql)) {
         const paper = world.papers.find((one) => one.chit_id === params[1]);
         return { rows: paper ? [{ root: ((paper.business_json.order || {}).from) || paper.chit_id }] : [] };
@@ -101,6 +105,18 @@ const rows = (no, qty) => (world) => world.rowsFor(no, qty);
     const found = await left(steps);
     ok(words + ': ' + expected, found === expected, 'left ' + found);
   }
+  /* the sweep's open count: a bill whose goods a note already took out is no gap; a bill that never posted is one */
+  const count = async (shopName, steps, billed) => {
+    const world = shop();
+    for (const step of steps) await step(world);
+    world.open = [billed];
+    return (await sweep.countGaps(shopName, (_shop, work) => work(world.db), 30)).n;
+  };
+  const afterNote = await count('shop-a', [send(note('n1', 4)), send(bill('B1', 4))], bill('B1', 4));
+  ok('note, bill, sweep: 0 open', afterNote === 0, 'open ' + afterNote);
+  const lost = await count('shop-b', [async (world) => { world.papers.push(bill('B1', 4)); }], bill('B1', 4));
+  ok('a bill whose post was lost: 1 open', lost === 1, 'open ' + lost);
+
   const locked = shop();
   await locked.send(bill('B1', 4));
   await locked.send(note('n1', 4, 'B1'));

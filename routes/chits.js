@@ -3028,9 +3028,9 @@ async function sendStock(sendState, req, res) {
               duplicate: reply.duplicate,
               skipped: reply.skipped.length,
               failed: reply.failed,
-              /* STK-FIX1b: a REFUSED line (an unreadable batch or expiry) is named with its sentence and code — a count alone is silence */
+              /* STK-FIX1b, OPS-142: a REFUSED line (an unreadable batch or expiry, or another unit than the order's papers) is named with its sentence and code — a count alone is silence */
               refused: reply.skipped
-                .filter((item) => item.code === 'batch_unreadable' || item.code === 'expiry_unreadable')
+                .filter((item) => item.code === 'batch_unreadable' || item.code === 'expiry_unreadable' || item.code === 'other_unit')
                 .map((item) => ({ line_ref: item.line_ref, item_id: item.item_id, code: item.code, why: item.why }))
             });
           } catch (e) {
