@@ -60,6 +60,8 @@ async function closedQuarter(pg, tag, paid) {
   const first = ok(await close(shop, q1), 'first close').b;
   return { shop, q1, first };
 }
+/** the closed_state the return page reads for the period holding the day */
+const closedState = async (shop, frequency, day) => ok(await j('/api/books/returns?frequency=' + frequency + '&on=' + day, { token: shop.token }), frequency + ' return').b.closed_state || {};
 const owes = (r, minor) => expect(r.status === 200 && Number(r.b.still_to_pay_total_minor) === minor, 'hand still to pay ' + minor + ': ' + said(r));
 
 (async () => {
@@ -168,6 +170,32 @@ const owes = (r, minor) => expect(r.status === 200 && Number(r.b.still_to_pay_to
       const again = await close(shop, q1);
       owes(again, 92000);
       return said(again);
+    });
+    await kase('CA-G', 'ACC-667: a late entry in a closed quarter is said on the return, with close_again; closing again clears it', async () => {
+      const { shop, q1 } = await closedQuarter(pg, 'g');
+      const quiet = await closedState(shop, 'quarterly', '2026-08-15');
+      expect(!quiet.changed_since && !quiet.close_again, 'nothing to say right after the close: ' + JSON.stringify(quiet));
+      await open(shop, 3);
+      await gst(shop, '2026-09-20', 10000, 0);
+      const late = await closedState(shop, 'quarterly', '2026-08-15');
+      expect(Number(late.still_to_pay_minor) === 82000 && late.changed_since && Number(late.changed_since.tax_moved_minor) === 10000 && late.close_again === true, 'carried 820.00, changed by 100.00: ' + JSON.stringify(late));
+      owes(await close(shop, q1), 92000);
+      const after = await closedState(shop, 'quarterly', '2026-08-15');
+      expect(Number(after.still_to_pay_minor) === 92000 && !after.changed_since && !after.close_again, 'closed again: ' + JSON.stringify(after));
+      return JSON.stringify(late);
+    });
+    await kase('CA-H', 'ACC-666: a month whose still-to-pay holds the unpaid month before says how much of it', async () => {
+      const shop = await newShop(pg, 'h');
+      await gst(shop, '2026-07-10', 10000, 0);
+      await gst(shop, '2026-08-10', 5000, 0);
+      ok(await close(shop, await periodOn(shop, 'monthly', '2026-07-15')), 'July');
+      ok(await close(shop, await periodOn(shop, 'monthly', '2026-08-15')), 'August');
+      const aug = await closedState(shop, 'monthly', '2026-08-15');
+      expect(Number(aug.still_to_pay_minor) === 15000 && aug.earlier_unpaid && Number(aug.earlier_unpaid.minor) === 10000, 'August 150.00 of which July 100.00: ' + JSON.stringify(aug));
+      await pay(shop, await periodOn(shop, 'monthly', '2026-07-15'), 10000, '2026-08-20');
+      const july = await closedState(shop, 'monthly', '2026-07-15');
+      expect(Number(july.still_to_pay_minor) === 0 && !july.earlier_unpaid, 'July paid: ' + JSON.stringify(july));
+      return JSON.stringify(aug);
     });
   } finally {
     await pg.end();
