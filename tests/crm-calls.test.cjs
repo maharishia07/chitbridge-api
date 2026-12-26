@@ -73,7 +73,7 @@ const post = (id, body) => t.post('/parties/' + id + '/outcome', body);
     /* ASSIGN gaps: holders in the practice shape — the P(2) follow-up is held by E1 (named Ena); the untouched lead P(1) has no holder: [] = Unassigned */
     assert.deepStrictEqual(f.holders, [{ actor_id: 'E1', name: 'Ena' }]); assert.deepStrictEqual(r.body.calls.find((c) => c.party_id === P(1)).holders, []);
     assert.strictEqual(r.body.calls.find((c) => c.party_id === P(1)).new, true); assert.strictEqual(r.body.late, 1); assert.strictEqual(r.body.count, 3);
-    assert.deepStrictEqual(r.body.outcomes.map((o) => o.key), ['no_answer', 'call_back', 'interested', 'demo_booked', 'not_now', 'wrong_number']);
+    assert.deepStrictEqual(r.body.outcomes.map((o) => o.key), ['no_answer', 'call_back', 'will_pay', 'interested', 'demo_booked', 'not_now', 'wrong_number']);
     assert.ok(r.body.outcomes.every((o) => !('days' in o)), 'the web holds no days'); assert.deepStrictEqual(r.body.may, { ok: true, write: { may: true, code: null, why: null } });
     assert.strictEqual(r.body.total, 3); assert.strictEqual(r.body.page, 1); assert.strictEqual(r.body.limit, 300, 'REQ-1133a: nothing asked = ONE page of 300 (firstPageOf), never every row'); assert.strictEqual(r.body.shop_day, day(0));
   });
