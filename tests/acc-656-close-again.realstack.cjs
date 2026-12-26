@@ -152,6 +152,17 @@ const owes = (r, minor) => expect(r.status === 200 && Number(r.b.still_to_pay_to
       expect((await entries(pg, shop)) === before && (await monthStatus(pg, shop, 3)) === 'open', 'nothing written');
       return said(again);
     });
+    await kase('CA-F', 'a quarter month locked hard opens only as an amendment, by the reopen door too', async () => {
+      const { shop, q1 } = await closedQuarter(pg, 'f');
+      ok(await j('/api/books/periods/2026-27/3/lock', { method: 'POST', token: shop.token, body: { reason: 'accountant done', hard: true } }), 'hard lock');
+      const bare = await j('/api/books/periods/2026-27/3/reopen', { method: 'POST', token: shop.token, body: { reason: 'a late paper came' } });
+      expect(bare.status >= 400 && /amending that return/.test(JSON.stringify(bare.b)) && (await monthStatus(pg, shop, 3)) === 'hard_locked', said(bare));
+      await open(shop, 3);
+      await gst(shop, '2026-09-20', 10000, 0);
+      const again = await close(shop, q1);
+      owes(again, 92000);
+      return said(again);
+    });
   } finally {
     await pg.end();
   }
