@@ -11,7 +11,8 @@
 --    Release: the trigger below, on a reversing entry. A sale cancelled with nothing posted is released by the api when the line is asked for again.
 --    A line that posts two rows (a loan's principal and interest) has ONE claim; reversing the holder frees it while the sibling stays live, which the api's look still refuses.
 --    Not claimed by any door yet: an accepted match on the Bank page, and a loan EMI, asset, GST payment, write-off, returned cheque or pay-staff entry that carries no bank reference in its source_ref.
--- BACKFILL (below). The oldest live holder of each line gets the claim. A line booked twice already keeps BOTH entries; it is printed (NOTICE) for a person, who reverses the wrong one.
+-- BACKFILL (below). The oldest live holder of each line gets the claim. A line booked twice already keeps BOTH entries;
+--    the file ENDS with a list of those lines (empty = none). Reverse the LATER entry of each, then run this file again.
 -- PRIVACY. A line reference ('bank:<file fingerprint>-<line>') and ids; no name, no amount. RETENTION: the shop's life; it goes with the shop (cascade). RLS by shop.
 -- OWNER: lib/bank-line-claim.js · tests/bank-line-claim.realstack.cjs · cb-db for the gate (DB-79).
 -- ROLL BACK, then restart the api at once (it remembers that the table is there):
@@ -44,9 +45,6 @@ CREATE TABLE IF NOT EXISTS books_bank_line (
 );
 ALTER TABLE books_bank_line DROP CONSTRAINT IF EXISTS books_bank_line_entity_fkey;
 ALTER TABLE books_bank_line ADD CONSTRAINT books_bank_line_entity_fkey FOREIGN KEY (entity_id) REFERENCES identities (identity_id) ON DELETE CASCADE;
-CREATE INDEX IF NOT EXISTS books_bank_line_entry_ix ON books_bank_line (entity_id, entry_id) WHERE entry_id IS NOT NULL;
-CREATE INDEX IF NOT EXISTS books_bank_line_payment_ix ON books_bank_line (entity_id, payment_id) WHERE payment_id IS NOT NULL;
-CREATE INDEX IF NOT EXISTS books_bank_line_chit_ix ON books_bank_line (entity_id, chit_id) WHERE chit_id IS NOT NULL;
 
 ALTER TABLE books_bank_line ENABLE ROW LEVEL SECURITY;  ALTER TABLE books_bank_line FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS own_rows ON books_bank_line;
@@ -71,7 +69,8 @@ CREATE TRIGGER books_bank_line_release AFTER INSERT ON journal_entry FOR EACH RO
 -- the backfill: no entry may be written between the read and the claims
 LOCK TABLE journal_entry IN SHARE ROW EXCLUSIVE MODE;
 
-CREATE TEMP TABLE b971_holder ON COMMIT DROP AS
+DROP TABLE IF EXISTS pg_temp.b971_holder; /* kept past COMMIT for the list at the end */
+CREATE TEMP TABLE b971_holder AS
 WITH live AS (
   SELECT j.entity_id, j.entry_id, j.entry_no, j.posting_date, j.source_ref, j.created_at FROM journal_entry j
    WHERE j.reverses_entry_id IS NULL AND NOT EXISTS (SELECT 1 FROM journal_entry r WHERE r.entity_id = j.entity_id AND r.reverses_entry_id = j.entry_id)
@@ -125,3 +124,9 @@ END
 $report$;
 
 COMMIT;
+
+/* THE LIST A PERSON READS (read-only; the editor shows the last result, not the notices): lines booked more than once. No rows = none. */
+SELECT entity_id AS shop, bank_line AS line,
+       string_agg(COALESCE(entry_no, 'a sale or payment not in the books') || ' of ' || COALESCE(posting_date::text, '-'), ', ' ORDER BY created_at, entry_no) AS held_by_oldest_first,
+       'reverse the LATER entry, then run b971 again' AS what_to_do
+  FROM b971_holder GROUP BY entity_id, bank_line HAVING count(*) > 1 ORDER BY entity_id, bank_line;
