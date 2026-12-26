@@ -162,10 +162,14 @@ async function refusals(S, start) {
 
   /* a supplier's note that carries its own tax against such a bill: 1,000.00 + 180.00 must not reach the supplier as 2,180.00 */
   await start('b-taxed', [carriage(1000, 18)]);
-  const event = { type: 'purchase_return', party: SUPP, against_ref: 'b-taxed', source_ref: 'supplier-note:b-taxed', date: '2026-10-05', by_rate: [{ rate: 18, taxable: 1000, cgst: 90, sgst: 90 }] };
+  const registered = { Gstin: '33BBBBB0000B1Z4', LglNm: 'Example Transport', State: '33', Country: 'IN', RegType: 'regular' };
+  const theirs = require('../lib/tax-lines').invoiceFor({ lines: [goods(1000, 18)], seller: registered, buyer: IN_BUYER, currency: 'INR', chit_id: 'cn-taxed' }).invoice;
+  const verdict = require('../lib/books-hooks').classify({ chit: { chit_id: 'cn-taxed', created_at: '2026-10-05T05:00:00Z', purpose: 'credit_note', business_json: { against: { chit_id: 'b-taxed' } }, currency_code: 'INR' },
+    entry: { sells: false, seller: { entity_id: SUPP }, invoice: theirs }, setting: { enabled: true, walkin_grain: 'day', country: 'IN', functional_currency: 'INR' }, status: 'accepted' });
   before = S.mark();
   let said;
-  try { said = (await S.X.B.postEntry(S.X.db, SHOP, event)).code; } catch (failure) { said = failure.code; }
+  try { const answer = await S.X.B.postEntry(S.X.db, SHOP, verdict.event); said = answer.code || (answer.ok ? 'posted' : JSON.stringify(answer)); } catch (failure) { said = failure.code; console.log('     ' + failure.message); }
+  console.log('     the note, supplier debit: ' + S.moved(before).creditors);
   eq('IN a note carrying its own tax on a reverse-charge bill: refused, nothing posted', [said, S.mark() - before], ['DEBIT_NOTE_BILL_DIFFERS', 0]);
 
   await start('b-unread');
