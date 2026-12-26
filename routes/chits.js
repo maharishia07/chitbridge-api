@@ -85,6 +85,7 @@ const cost = require('../lib/cost');
 const { queueRows, BILL_NO_SEARCH_SQL } = require('../lib/dispute-may');
 const raida = require('../lib/raida'); // b182 — the register on a line
 const { requireRegister } = require('../lib/register-gate'); // RAIL-90 — the register is a per-shop capability: off for a shop that never used it
+const currencyCells = require('../lib/currency-cells'); /* CUR-1: the order's currency and the one refusal of another */
 const reprice = require('../lib/reprice'); // pull catalogue prices onto a chit — as AMENDMENTS, never a silent edit // ⚠️ b145 — PRIVATE + write-without-read; the gate is here, RLS cannot express it // ⚠️ b144 — per-line delivery. SHARED: replicated into every copy // ⚠️ b143 — who is doing which line. PRIVATE; never crosses to a counterparty
 const itemmatch = require('../lib/itemmatch'); // ⚠️ THE one matcher — same resolution the raise path used
 /* TAX ON THE CHIT (STUDY-gst-structure §6, 2026-09-04): the shelf that rates a line at send, the line rater, the freeze at completed. */
@@ -1670,9 +1671,8 @@ async function sendMoney(sendState, req, res) {
  * A cell that names no currency is the bill's own (the till sends none). Runs on the final currency (sendSeller / sendMoney have spoken), a draft included: a wrong cell is wrong.
  */
 async function sendPartCurrency(sendState, req, res) {
-  const cells = require('../lib/currency-cells');
   try {
-    cells.assertSame(cells.billCellsOf(sendState.business_json, sendState.line_items), sendState.currency_code);
+    currencyCells.assertSame(currencyCells.billCellsOf(sendState.business_json, sendState.line_items), sendState.currency_code);
   } catch (e) {
     if (e.code !== 'CURRENCY_MISMATCH') throw e;
     res.locals.code = 'CURRENCY_MISMATCH';
@@ -5047,7 +5047,7 @@ async function proposeAmendment(entity_id, chit_id, edits, req) {
   if (!(await schema.hasTable('chit_proposal'))) return null; /* b796 not run: an amendment is direct, as it always was */
   if (!(await require('../lib/chit-proposal').usesRfq(entity_id, chit_id))) return null; /* a domestic chit that was not made a proposal deal is amended directly, exactly as before 25 Oct (DECISIONS 14:10) */
   const lines = edits.map((item) => ({ line_index: item.line_index, line_id: item.line_id, line: item.line === undefined ? undefined : item.line, price: item.line && item.line.price, quantity: item.line && item.line.quantity, requested_price: item.line && item.line.price, remove: item.line === null, note: item.reason || null }));
-  return require('../lib/chit-proposal').propose(entity_id, chit_id, { lines, note: null }, { id: req.identity.identity_id, name: req.identity.display_name });
+  return require('../lib/chit-proposal').propose(entity_id, chit_id, { lines, note: null, currency_code: await currencyCells.currencyOfChit(entity_id, chit_id) /* CUR-1: a correction keeps the order's currency, never the seller's own */ }, { id: req.identity.identity_id, name: req.identity.display_name });
 }
 /**
  * ⭐ RAIL-106 (Athi, 25 Oct 11:15): an amendment is a change order. With another party on the chit it is PROPOSED (the seller prices it at the seller's installation; anyone else asks) and the agreed record
@@ -5067,6 +5067,11 @@ async function answeredAsProposal(req, res, { entity_id, chit_id, edits }) {
   return true;
 }
 
+/** CUR-1: a correction that names another currency than the order's is refused (409 CURRENCY_MISMATCH), never dropped without a word; the order is read only when an edit names one */
+async function refuseOtherMoney(entity_id, chit_id, edits) {
+  const named = currencyCells.lineCellsOf(edits);
+  if (named.length) currencyCells.assertSame(named, await currencyCells.currencyOfChit(entity_id, chit_id), 'order');
+}
 /** the edits an amend body carries: { edits: [...] }, or the array (or one edit) as the body itself */
 const editsOf = (body) => [].concat(body.edits || body).filter(Boolean);
 
@@ -5083,6 +5088,7 @@ function knownAmendSpec(err) {
   if (['LINE_DELIVERED', 'LINE_BELOW_DELIVERED', 'LINE_UNIT_LOCKED'].includes(err.code)) {
     return { status: 409, ...said({ error: 'Already delivered', message: err.message, code: err.code }, 'CHIT_CONFLICT') };
   }
+  if (err.code === 'CURRENCY_MISMATCH') return { status: 409, ...said({ error: 'Wrong currency', message: err.message, code: err.code, hint: 'Leave the currency out, or send a new order.' }, err.code) };
   if (err.code === 'INVOICE_MONEY_LOCKED') return { status: 409, ...said({ error: 'Already invoiced', message: err.message, code: err.code }, 'CHIT_CONFLICT') }; /* ACC-192: an issued invoice's money is changed by a credit or debit note */
   if (err.status === 400 && /^AMEND_/.test(String(err.code))) return { status: 400, ...said({ error: 'Failed to amend', message: err.message, code: err.code }, err.code) };
   return null;
@@ -5130,8 +5136,7 @@ async function amountTooLargeSpec(refusal, req) {
   if (!refusal || refusal.code !== 'CHIT_AMOUNT_TOO_LARGE') return null;
   let currency = null;
   try {
-    const row = await withEntity(entityId(req), (db) => db.query('SELECT currency_code FROM chit_detail WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [req.params.chit_id, entityId(req)]));
-    currency = (row.rows[0] && row.rows[0].currency_code) || null;
+    currency = await currencyCells.currencyOfChit(entityId(req), req.params.chit_id);
   } catch (err) {
     cbLog.warn('chits/amend: the chit currency was not read for the too-large refusal; it answers without one', { id: req.id, err: err.message });
   }
@@ -5152,6 +5157,7 @@ router.post('/:chit_id/amend', auth, ...checked('POST /:chit_id/amend'), async (
     if (!verdict.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(verdict)));
 
     const edits = editsOf(req.body);
+    await refuseOtherMoney(entity_id, chit_id, edits); /* CUR-1: before it can become a round */
     if (await answeredAsProposal(req, res, { entity_id, chit_id, edits })) return;
     await invoiceIssued.refuseMoneyAmend(entity_id, chit_id, edits); /* ACC-192: an issued invoice's money is never amended; a credit or debit note is the way */
     const out = await costWrite.recordAmend(req, entity_id, chit_id, edits, { /* RAIL-147: amend.record behind the cost door (lib/cost-write); the owner's call and answer as before */
