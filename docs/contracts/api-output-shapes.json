@@ -5282,6 +5282,7 @@
              "screen": {},
              "form": {},
              "label": {},
+             "period": {},
              "days_late": {},
              "late": {}
             },
@@ -5307,6 +5308,7 @@
              "screen": {},
              "form": {},
              "label": {},
+             "period": {},
              "days_late": {},
              "late": {}
             },
@@ -5314,6 +5316,7 @@
            }
           },
           "amount_minor": {},
+          "late_count": {},
           "not_counted": {
            "type": "array",
            "items": {
@@ -5376,7 +5379,11 @@
           "follow_up_total": {},
           "needs": {},
           "aged_totals": {},
-          "side_groups": {}
+          "side_groups": {},
+          "side_net": {},
+          "band_totals": {},
+          "pay_list": {},
+          "cost_hidden": {}
         },
         "additionalProperties": false
       },
@@ -5954,6 +5961,12 @@
                 "type": "number"
               }
             }
+          },
+          "side_groups": {
+            "type": "object"
+          },
+          "may_read_risk": {
+            "type": "boolean"
           },
           "cost_hidden": {
             "type": "boolean"
@@ -6938,6 +6951,18 @@
             },
             "words": {
               "type": "string"
+            },
+            "group": {
+              "type": "string"
+            },
+            "by": {
+              "type": "string"
+            },
+            "days": {
+              "type": "number"
+            },
+            "more_customers": {
+              "type": "number"
             },
             "action": {
               "type": "object"
@@ -16283,7 +16308,9 @@
               "null"
             ]
           },
-          "suggest": {}
+          "suggest": {},
+          "promise": {},
+          "promise_note": {}
         },
         "additionalProperties": false
       },
@@ -23071,6 +23098,14 @@
           "limit"
         ],
         "properties": {
+          "state": {
+            "type": "string"
+          },
+          "bills": {
+            "type": "array",
+            "items": {}
+          },
+          "closed": {},
           "kind": {
             "type": "string"
           },
