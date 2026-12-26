@@ -6851,6 +6851,18 @@
    ]
   },
   {
+   "code": "CREDIT_RATE_UNKNOWN",
+   "status": "409",
+   "title": "Bill rate not found",
+   "shopkeeper": "The tax rate on the bill could not be read, so the credit note was not made.",
+   "hint": "Make the credit note from the bill itself.",
+   "owner_area": "accounting",
+   "since": "2026-12-26",
+   "raised_by": [
+    "POST /api/chits/send"
+   ]
+  },
+  {
    "code": "CRM_BAD_REQUEST",
    "status": "422",
    "title": "Bad request",
@@ -20574,6 +20586,16 @@
    "raised_by": []
   },
   {
+   "code": "TAX_NOTE_LINE_UNTAXED",
+   "status": "422",
+   "title": "No tax on the bill line",
+   "shopkeeper": "A line carried no tax on its bill, so this note can't be made here yet. Nothing was saved.",
+   "hint": "Do not set a rate: that gives back tax that was never charged. If the bill was made at the counter, return it there.",
+   "owner_area": "accounting",
+   "since": "2026-12-26",
+   "raised_by": []
+  },
+  {
    "code": "TAX_NOT_CHARGEABLE",
    "status": "422",
    "title": "Tax not chargeable",
@@ -20613,6 +20635,22 @@
    "since": "2026-11-22",
    "raised_by": [
     "POST /api/chits/send"
+   ]
+  },
+  {
+   "code": "TAX_RATE_STARTS_LATER",
+   "status": "409",
+   "title": "No tax rate for today",
+   "shopkeeper": "An item has no tax rate for today, so this was not made. Nothing was saved.",
+   "hint": "The shop sets today’s rate in Setup, Taxes.",
+   "owner_area": "accounting",
+   "since": "2026-12-26",
+   "raised_by": [
+    "POST /api/catalogue/:bridge_id/order/confirm",
+    "POST /api/chits/send",
+    "POST /api/invoice/build",
+    "POST /api/tax/compute",
+    "POST /api/tax/rate"
    ]
   },
   {

@@ -1512,15 +1512,15 @@ async function sendSeller(sendState, req, res) {
     const shelf = await taxShelf.readShelf(
       sellerId,
       { withEntity, query, regionLayer: regional.regionLayer, getFace: (faceEntityId) => catalogueView.getFace({ entity_id: faceEntityId, withEntity }) },
-      { withItems: true }
+      { withItems: true, day: require('../lib/rate-as-at').dayOfDocument(business_json, purpose) }
     );
     if (shelf) {
-      const taxShelfOf = { items: shelf.items, slabs: shelf.slabs, categories: shelf.categories, face: shelf.face, zone: shelf.zone /* AE2-F-01: the shop's country, so a line's scheme is its pack's */ }; /* the Map, as the storefront passes it — see slabOf */
-      line_items = await require('../lib/default-tax-rate').stampTypedLines(sellerId, taxLines.decorate(line_items, taxShelfOf), blankRated.at, (text, params) => queryAs(sellerId, text, params)); /* TAXLINE-1132: a TYPED line (Compose: no catalogue item) takes the seller country's standard rate, like a new product */
+      const taxShelfOf = { items: shelf.items, slabs: shelf.slabs, categories: shelf.categories, face: shelf.face, zone: shelf.zone, day: shelf.day /* AE2-F-01: the shop's country, so a line's scheme is its pack's */ }; /* the Map, as the storefront passes it — see slabOf */
+      line_items = await require('../lib/rate-as-at').noteLines(line_items, { purpose, business_json, entity: sellerId, queryAs, today: (given) => require('../lib/default-tax-rate').stampTypedLines(sellerId, taxLines.decorate(given, taxShelfOf), blankRated.at, (text, params) => queryAs(sellerId, text, params)) }); /* TAXLINE-1132: a TYPED line (Compose: no catalogue item) takes the seller country's standard rate, like a new product */
       if (counterBill) ({ lines: line_items, changes: sendState.kindChanges } = counterKinds.stamp(line_items, taxShelfOf, { note: purpose === 'credit_note' })); /* AG-F-01: the catalogue's tax kind, not the till's */
     }
   } catch (e) {
-    if (e && e.code === taxShelf.UNREADABLE) throw e; /* TAX-01 r1: the shop's tax details unread = refused (503, TAX_SHELF_UNREADABLE), never a bill with no tax; the send door answers it through knownerr */
+    if (e && (e.refused || e.code === taxShelf.UNREADABLE)) throw e; /* CAT-363: a rate not yet in force, a note whose bill rate is unread */ /* TAX-01 r1: the shop's tax details unread = refused (503, TAX_SHELF_UNREADABLE), never a bill with no tax; the send door answers it through knownerr */
     cbLog.fellBack('chits: the read failed — carried on without it', e); /* rate-less lines are what every chit carried until tonight */
   }
   const unratedBlank = blankRated.at.filter((at) => line_items[at] && line_items[at].gst_rate == null && line_items[at].rate == null);
@@ -5242,26 +5242,26 @@ router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalo
        eventually get added together. */
     const money = require('../lib/money');
     /** a line item as the printed copy shows it: name, variant, unit and price */
-    const full = (it) => ({
-      name: it.name,
-      variant: it.variant || null,
-      unit: it.unit || null,
-      price: money.amountOf(it.price, { stored: true }),
-      currency: money.currencyOf(it.price, { stored: true }),
-      unit_size: it.unit_size || null,
-      label: it.name + (it.variant ? ' · ' + it.variant : ''),
-      key: it.key,
+    const full = (shelfItem) => ({
+      name: shelfItem.name,
+      variant: shelfItem.variant || null,
+      unit: shelfItem.unit || null,
+      price: money.amountOf(shelfItem.price, { stored: true }),
+      currency: money.currencyOf(shelfItem.price, { stored: true }),
+      unit_size: shelfItem.unit_size || null,
+      label: shelfItem.name + (shelfItem.variant ? ' · ' + shelfItem.variant : ''),
+      key: shelfItem.key,
       /* The durable identity, so a human pick stamps the same reference the matcher would have. Without it the
          one path where we are CERTAIN which item was meant would be the only one leaving no reference. */
-      item_id: it.item_id || null,
-      sku: it.sku || null,
+      item_id: shelfItem.item_id || null,
+      sku: shelfItem.sku || null,
       their_ref:
-        it.their_ref && typeof it.their_ref === 'object'
-          ? { system: String(it.their_ref.system || '').slice(0, 120), id: String(it.their_ref.id || '').slice(0, 120) }
+        shelfItem.their_ref && typeof shelfItem.their_ref === 'object'
+          ? { system: String(shelfItem.their_ref.system || '').slice(0, 120), id: String(shelfItem.their_ref.id || '').slice(0, 120) }
           : null /* the BUYER'S id for this line (Identifiers row) — travels so their side can match it */,
       /* the moment, so a human pick fixes the base exactly as the matcher does — one shape, three paths */
-      as_of: it.as_of || null,
-      hash: itemmatch.stampOf(it)
+      as_of: shelfItem.as_of || null,
+      hash: itemmatch.stampOf(shelfItem)
     });
 
     /* The matcher's shortlist, re-read from the catalogue so the picker shows the SAME row shape as everything
