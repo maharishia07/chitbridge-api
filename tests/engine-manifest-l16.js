@@ -228,4 +228,5 @@ ENGINE.push('delivery-rows.js'); /* ORD-101: the row checks moved out of deliver
 PENDING.push('order-billing.js'); /* ORD-101: what of a sale order is billed, what is left and what a saved bill adds to delivered, in quantities: a rule over the order's own lines; cb-capability says whether it moves to an engine */
 INFRA.push('order-left.js'); /* ORD-107: which orders of a list are closed and what of a closed one is still unbilled; asks rail-status and order-billing, no rule of its own */
 ENGINE.push('chit-proposal-claim.js', 'chit-proposal-view.js'); /* ORD-107: split out of chit-proposal.js (ENGINE_OTHER) for its size, the parent's class: the one answer to a round, and the reader's view of it */
+INFRA.push(...require('./engine-manifest-late').INFRA); /* the Compliance list's lib files (26 Dec), each with its reason there */
 module.exports = { INFRA, PENDING, ENGINE };
