@@ -533,7 +533,8 @@ router.post('/parties/:id/outcome', auth, noKey, ...checked('POST /parties/:id/o
       id = idOf(req);
     const done = await withEntity(owner, (h) => require('../lib/crm-calls').outcome(h, owner, id, req.body, byOf(req)));
     /* S34: every key lib/crm-calls outcome answers (the rows under them are the library's, open and listed) */
-    res.status(201).json({ interaction: done.interaction, followup: done.followup, stage: done.stage, suggest: done.suggest });
+    const { interaction, followup, stage, suggest, promise, promise_note } = done;
+    res.status(201).json({ interaction, followup, stage, suggest, promise, promise_note }); /* a key that is not there is not sent */
   } catch (e) {
     problem(req, res, crmFault(e, req));
   }

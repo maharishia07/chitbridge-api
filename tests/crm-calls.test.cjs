@@ -28,6 +28,7 @@ const MEM = [];
 let stmts = [];
 D.pre = async (sql, p) => {
   stmts.push(sql);
+  if (state.books && /FROM books_setting/.test(sql)) return { rows: [{ country: 'IN', enabled: true, functional_currency: 'INR' }] };
   if (/^SELECT to_regclass\(\$1\)/.test(sql)) return { rows: [{ ok: true }] };   /* R4: the call desk asks the consent gate — no consent rows here = no objection */
   if (/FROM party_contact_pref\s+WHERE owner_entity_id/.test(sql)) return { rows: [] };
   if (/^SELECT DISTINCT ON \(party_id, channel, purpose\)/.test(sql)) return { rows: [] };
@@ -125,6 +126,16 @@ const post = (id, body) => t.post('/parties/' + id + '/outcome', body);
     let r = await post(P(9), { outcome: 'interested' }); assert.strictEqual(r.status, 404);
     r = await post(P(1), { outcome: 'nope' }); assert.strictEqual(r.status, 400); assert.strictEqual(r.body.code, 'BAD_OUTCOME');
     r = await post('not-an-id', { outcome: 'interested' }); assert.strictEqual(r.status, 400);
+  });
+  await ita('will pay with Accounts on: the reply says the promise kept, its day and amount, and no note', async () => {
+    state.books = true;
+    const r = await post(P(2), { outcome: 'will_pay', due_at: day(3), amount_minor: 50000 }); state.books = false;
+    assert.strictEqual(r.status, 201, JSON.stringify(r.body));
+    assert.deepStrictEqual(r.body.promise, { day: day(3), amount_minor: 50000, currency: 'INR' }); assert.ok(!('promise_note' in r.body));
+  });
+  await ita('will pay with no Accounts: the reminder saves, the reply carries no promise and says why in promise_note', async () => {
+    const r = await post(P(2), { outcome: 'will_pay', due_at: day(3), amount_minor: 50000 }); assert.strictEqual(r.status, 201, JSON.stringify(r.body));
+    assert.ok(r.body.followup && !('promise' in r.body)); assert.strictEqual(r.body.promise_note, 'The reminder is saved. A promise needs Accounts switched on.');
   });
   /* the call desk's own table, as the web reads it: labels and picks, never the days; a wrong-number outcome has no next day */
   await ita('crm-calls publicTable: every outcome has key + label, the days never travel; nextDay: wrong_number → null', async () => {
