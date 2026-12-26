@@ -105,6 +105,7 @@ of file each thing is; this says what already does the job.
 | 60 | `mine` | `crm.js` | `opt.removedOk`: |
 | 59 | `shown` | `country-compare.js` | one side's value for the line: |
 | 59 | `status` | `books-backfill.js` | read: |
+| 59 | `total` | `books-rcm-note.js` | a list of minor figures added, in one currency |
 | 59 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 59 | `hold` | `orders.js` |  |
 | 58 | `shop` | `page-live.js` |  |
@@ -208,4 +209,3 @@ of file each thing is; this says what already does the job.
 | 36 | `cell` | `cap-payroll-summary.js` | var HEADS = ['Person', 'Gross', 'Tax withheld', 'Super', 'Take home']; |
 | 36 | `governance` | `home-facts.js` | governance — |
 | 36 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
-| 36 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |

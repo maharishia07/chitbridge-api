@@ -180,7 +180,8 @@ const PENDING = [
   'books-report-period.js',
   'books-return-split.js',
   'books-statement-notes.js',
-  'rate-as-at.js' /* CAT-363: which saved version of a tax rate is in force on a day; a dating rule that may belong in the tax-slab engine (cb-capability decides) */
+  'rate-as-at.js', /* CAT-363: which saved version of a tax rate is in force on a day; a dating rule that may belong in the tax-slab engine (cb-capability decides) */
+  'books-rcm-note.js' /* ACC-628: the share of a note on a reverse-charge bill, worked from what the bill booked; money arithmetic that may belong in the books engine (cb-capability and cb-accounting decide) */
 ];
 /* ENGINE: adopted from chitbridge-engines, written only by tools/adopt.cjs; reg-timing (the filing dates of a country's returns) arrives with the engines release that carries engines #150, as a need of tax-packs */
 INFRA.push('books-card-clearing.js'); /* batch auditor-1129b (cb-capability): the FIFO age of card takings not yet settled, a reading aid on the Bank home, no rule */
