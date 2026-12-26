@@ -28,6 +28,9 @@ const PAGED_IN = /\bIN \(\s*SELECT\b(?:(?!\bIN \()[^`]){0,600}?\bLIMIT \$\$?\{?/
 /** the statement as it was: the same text with the page's ids as an IN list */
 const asItWas = (sql) => sql.replace('h.entry_id = ANY(ARRAY(SELECT p.entry_id', 'h.entry_id IN (SELECT p.entry_id').replace(/(LIMIT \$\d+)\)\)/, '$1)');
 
+/** the same statement with the joined lines limited to the page's ids as well */
+const byLines = (sql) => { const ids = /h\.entry_id = ANY\((ARRAY\(SELECT p\.entry_id[\s\S]*?LIMIT \$\d+\))\)/.exec(sql); return ids ? sql.replace(ids[0], ids[0] + ' AND l.entry_id = ANY(' + ids[1] + ')') : sql; };
+
 /** `count` copies of the shop's one entry, in one transaction, by the database's owner */
 async function copies(pg, entity, from, count) {
   await pg.query('BEGIN');
@@ -122,16 +125,25 @@ async function caught(handle, entity, account, party, pg, from, to) {
       for (const size of [450, 2000, 10000]) {
         const big = await bulkShop(pg, 'm' + size, size);
         const account = (await pg.query(`SELECT account_id FROM ledger_account WHERE entity_id = $1 AND role = 'cash' LIMIT 1`, [big.entity])).rows[0].account_id;
-        for (const [name, acct] of [['ledger', account], ['day book', null]]) {
+        const late = { date: '2026-11-29', no: 'CL/999999' }; /* after every entry of the day before the last: the end of the account */
+        const asks = [['ledger, first page', account, { limit: 100 }], ['ledger, late page', account, { limit: 100, after: late }], ['ledger, newest first', account, { limit: 100, desc: true }], ['day book, first page', null, { limit: 100 }]];
+        for (const [name, acct, page] of asks) {
           const times = [];
-          for (const old of [false, true]) {
+          let asked = null;
+          for (const how of ['new', 'lines by id too', 'old']) {
             await withEntity(big.entity, async (handle) => {
               await handle.query("SET LOCAL statement_timeout = '20s'");
-              const spy = { query: async (sql, args) => { const at = Date.now(); const out = await handle.query(old ? asItWas(sql) : sql, args); times.push(Date.now() - at); return out; } };
-              await Store.entryLines(spy, big.entity, FROM, TO, acct, null, { limit: 100 });
-            }).catch((failure) => times.push('over 20 s (' + String(failure.code || failure.message).slice(0, 30) + ')'));
+              const spy = { query: async (sql, args) => { if (how === 'new') asked = { sql, args }; const text = how === 'old' ? asItWas(sql) : how === 'new' ? sql : byLines(sql); const at = Date.now(); const out = await handle.query(text, args); times.push(how + ' ' + (Date.now() - at) + ' ms, ' + out.rows.length + ' rows'); return out; } };
+              await Store.entryLines(spy, big.entity, FROM, TO, acct, null, page);
+            }).catch((failure) => times.push(how + ' over 20 s (' + String(failure.code || failure.message).slice(0, 30) + ')'));
           }
-          console.log('MEASURE ' + size + ' entries, ' + name + ', not analysed: new ' + times[0] + ' ms · old ' + times[1] + (typeof times[1] === 'number' ? ' ms' : ''));
+          console.log('MEASURE ' + size + ' entries, ' + name + ', not analysed: ' + times.join(' · '));
+          if (size === 10000 && name === 'ledger, first page') {
+            await withEntity(big.entity, async (handle) => {
+              const plan = (await handle.query('EXPLAIN (ANALYZE, BUFFERS) ' + asked.sql, asked.args)).rows.map((row) => row['QUERY PLAN']);
+              plan.filter((line, at) => at < 3 || /journal_line|loops=\d{3,}|Rows Removed|Execution Time/.test(line)).slice(0, 30).forEach((line) => console.log('PLAN ' + line.slice(0, 200)));
+            });
+          }
         }
       }
     }
