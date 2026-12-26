@@ -68,6 +68,8 @@ const held = View.view(facts({ tax: { owes: true, short: 'BAS', start: '2026-07-
 ok('the later BAS step names the locked month and the newest one to open first', held.blocked_why === 'July 2026 was locked before its BAS was lodged. Open September 2026 first, then each month back to July 2026, to lodge it.' && held.action.view === 'lock' && held.action.params.month === '2026-09', held);
 const alone = View.view(facts({ rows: [row(7, 15, locked), row(10, 37)], tax: { owes: true, short: 'BAS', start: '2026-07-01', periods: stuckPeriods } })).months.find((item) => item.month === '2026-10').steps.find((item) => item.key === 'tax');
 ok('nothing locked after it: open that month itself', alone.blocked_why === 'July 2026 was locked before its BAS was lodged. Open it again to lodge it.' && alone.action.params.month === '2026-07', alone);
+const old = View.view(facts({ tax: { owes: true, short: 'BAS', start: '2025-07-01', periods: periods(6), earlier: [{ end: '2026-06-30' }], lastLocked: '2026-09' } })).months.find((item) => item.month === '2026-10').steps.find((item) => item.key === 'tax');
+ok('a month of an earlier year stands in the way too, said with its year', old.blocked_why === 'June 2026 was locked before its BAS was lodged. Open September 2026 first, then each month back to June 2026, to lodge it.' && old.action.params.month === '2026-09', old);
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
