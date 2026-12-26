@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { rig, counter, SHOP, SUPP } = require('./support/books-manual-rig.cjs');
+const RCM = require('../lib/books-rcm-note');
 const { ok, eq, done } = counter();
 
 const IN_BUYER = { Gstin: '33AAAAA0000A1Z5', LglNm: 'Example Shop', State: '33', Pos: '33', Country: 'IN', RegType: 'regular' };
@@ -147,7 +148,37 @@ async function india() {
   const plain = S.mark();
   await S.note('b-plain', [line(2000, 0)]);
   eq('IN ordinary bill: unchanged, no reverse charge on the note', owed(S.moved(plain)), 0);
+  await refusals(S, start);
   return true;
+}
+
+/** the helper refuses in words and posts nothing: a bill it cannot match, and a bill it cannot read */
+async function refusals(S, start) {
+  await start('b-two-rates', [carriage(10000, 18), carriage(1000, 5)]);
+  S.unfreeze('b-two-rates');
+  let before = S.mark();
+  const unmatched = await S.note('b-two-rates', [line(2000, 18)]);
+  eq('IN two rates and no frozen invoice: refused as DEBIT_NOTE_BILL_DIFFERS, nothing posted', [unmatched.code, unmatched.message, S.mark() - before], ['DEBIT_NOTE_BILL_DIFFERS', RCM.DIFFERS, 0]);
+
+  await start('b-unread');
+  const taxCopy = require('../lib/tax-copy'), readCopy = taxCopy.copyOn;
+  taxCopy.copyOn = async () => { throw new Error('the chit could not be read'); };
+  before = S.mark();
+  const unread = await S.note('b-unread', [line(2000, 18)]);
+  taxCopy.copyOn = readCopy;
+  eq('IN the chit cannot be read: the note fails closed, nothing posted', [unread.answer, unread.message, S.mark() - before], [undefined, 'the chit could not be read', 0]);
+}
+
+/** the helper's own two doors, with no books behind them */
+async function ownRules() {
+  const others = [{ type: 'purchase', against_ref: 'b1', party: 'p1' }, { type: 'purchase_return', party: 'p1' }, { type: 'purchase_return', against_ref: 'b1' },
+    { type: 'purchase_return', against_ref: 'b1', party: 'p1', rcm_settled: true }];
+  const given = JSON.stringify(others);
+  for (const event of others) await RCM.settle(null, SHOP, {}, event); /* a null handle: any read would throw */
+  eq('settle: another event, no bill named, no supplier, or already settled: nothing is read and nothing rewritten', JSON.stringify(others), given);
+  const asked = RCM.askWhichLine({ currency: 'INR', lines: [{ ref: '0', name: 'Carriage', base: 1000000, rcm: true }, { ref: '1', name: 'Cartons', base: 100000, rcm: false }] });
+  eq('askWhichLine: the code, and each line says who charged its tax', [asked.code, asked.bills.map((choice) => /tax you pay yourself$/.test(choice.words)), /tax charged by the supplier$/.test(asked.bills[1].words)],
+    ['DEBIT_NOTE_WHICH_LINE', [true, false], true]);
 }
 
 async function emirates() {
@@ -170,5 +201,6 @@ ok('guard: the typed note asks it before any tax question', /books-rcm-note'\)\.
 (async () => {
   if (!(await india())) return console.log('   SKIP: no engines source');
   await emirates();
+  await ownRules();
   done();
 })().catch((failure) => { console.log('   CRASH ' + (failure && failure.stack)); process.exitCode = 1; });
