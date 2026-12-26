@@ -58,7 +58,7 @@ async function both() {
   /* CMP-64: an end date alone makes nothing held. [recorded as, its evidence, last day] → what sending takes and what readiness says */
   country = 'AU';
   clock.set('2026-12-26T02:00:00Z');
-  for (const [status, ref, until, want] of [['pending', null, '2027-01-25', ['pending', false]], ['declared', null, '2027-01-25', ['declared', false]], ['gathered', 'AB-12', '2027-01-25', ['expiring', true]], ['gathered', 'AB-12', '2026-12-25', ['expired', false]]]) {
+  for (const [status, ref, until, want] of [['pending', null, '2027-01-25', ['pending', false]], ['declared', null, '2027-01-25', ['declared', false]], ['gathered', 'AB-12', '2027-01-25', ['expiring', true]], ['gathered', 'AB-12', '2026-12-25', ['expired', false]], ['pending', null, '2026-12-25', ['pending', false]], ['declared', null, '2026-12-25', ['declared', false]]]) {
     held = { status, evidence_ref: ref };
     lastDay = until;
     try {
@@ -73,6 +73,6 @@ async function both() {
     }
   }
   clock.reset();
-  console.log((8 - failed) + ' passed, ' + failed + ' failed');
+  console.log((10 - failed) + ' passed, ' + failed + ' failed');
   process.exitCode = failed ? 1 : 0;
 })().catch((e) => { console.error(e); process.exitCode = 1; });

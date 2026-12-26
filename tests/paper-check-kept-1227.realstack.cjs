@@ -17,7 +17,10 @@ const stub = (name, exports) => { const file = require.resolve(path.join(__dirna
   await client.query(`CREATE TEMP TABLE entity_compliance (entity_id text, standard_key text, doc_key text, status text, evidence_ref text, valid_until date,
     verification jsonb NOT NULL DEFAULT '{}'::jsonb, gathered_at timestamptz DEFAULT now(), UNIQUE (entity_id, standard_key, doc_key))`);
   stub('db', { query: (sql, params) => client.query(sql, params), withEntity: async (entity, work) => work(client) });
-  stub('lib/schema', { hasTable: async () => false, hasColumn: async () => false });
+  await client.query(`CREATE TEMP TABLE compliance_paper_history (entity_id text, standard_key text, doc_key text, evidence_ref text, valid_until date, status text, verification jsonb, gathered_at timestamptz,
+    replaced_at timestamptz NOT NULL DEFAULT clock_timestamp(), replaced_by uuid)`);
+  let history = false;
+  stub('lib/schema', { hasTable: async () => history, hasColumn: async () => false });
   const { gatherDocument } = require('../lib/readiness');
 
   const save = (over) => gatherDocument('shop', Object.assign({ standard_key: 'std', doc_key: 'licence', valid_until: '2027-01-31' }, over));
@@ -36,6 +39,18 @@ const stub = (name, exports) => { const file = require.resolve(path.join(__dirna
     console.log('ok  ' + name);
     ran++;
   }
+  /* putting back: the caller names the earlier record it saw, so the same call twice is one change */
+  history = true;
+  const { putBack } = require('../lib/paper-history');
+  const latest = async () => (await client.query('SELECT replaced_at FROM compliance_paper_history ORDER BY replaced_at DESC LIMIT 1')).rows[0].replaced_at.toISOString();
+  await save({ evidence_ref: 'N3' });
+  const seen = await latest();
+  await putBack('shop', 'std', 'licence', seen);
+  assert.strictEqual((await held()).evidence_ref, 'N2', 'the earlier record is current again');
+  await assert.rejects(putBack('shop', 'std', 'licence', seen), (e) => e.status === 409 && e.code === 'EARLIER_CHANGED');
+  assert.strictEqual((await held()).evidence_ref, 'N2', 'the second press changes nothing');
+  console.log('ok  the same put-back twice is one change');
+  ran++;
   await client.end();
   console.log(ran + ' passed');
 })().catch((e) => { console.log('FAIL ' + e.message); process.exitCode = 1; });
