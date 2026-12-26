@@ -192,6 +192,12 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
   stop = await heldNow();
   t('e3 one Rice removed, another Rice live and overbilled: HELD on the live line', !!stop && /Rice: billed 5 kg, received 3 \(ordered 5\)/.test(stop.lines[0]), JSON.stringify(stop && stop.lines));
 
+  agreedWorld([RICE, sentLine('L3', 'Rice', 5, 100)], { L1: Object.assign({}, gone, { ordered: 8, price: 100 }), L3: live(5, 5, 100) }, [billLine('Rice', 5)], 500);
+  now = await matchNow();
+  const shown = now.lines.map((item) => [item.name, item.ordered, item.billed]);
+  t('e8 a live and a removed Rice, billed once: the live line is billed, nothing left over, the removed one is not billed', JSON.stringify(shown) === '[["Rice",5,5]]' && now.billed_unmatched === 0 && now.verdict === 'agreed', seen(now) + ' unmatched ' + now.billed_unmatched);
+  t('e8 and the right bill is not held', (await heldNow()) === null);
+
   const allGone = { L1: Object.assign({}, gone, { ordered: 8, price: 100 }), L2: gone };
   agreedWorld([RICE, DAL], allGone, undefined, 900);
   now = await matchNow(); stop = await heldNow();
