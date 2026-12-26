@@ -64,6 +64,12 @@ const boom = async () => { throw new Error('read failed'); };
   await ok('a failed cash read is failed, not "never short"', async () => {
     assert.strictEqual(kind(await view({ cash: boom }), 'cash').state, 'failed');
   });
+  await ok('the return day is still said when the cash or the dues read failed, and the answer says it is not whole', async () => {
+    for (const lost of [{ cash: boom }, { dues: boom }]) {
+      const out = await view(lost);
+      assert.deepStrictEqual([out.summary.next_date, out.summary.complete], ['2027-02-28', false]);
+    }
+  });
   await ok('cash and the summary name what is not counted', async () => {
     const out = await view();
     assert.deepStrictEqual(kind(out, 'cash').not_counted, ['wages', 'super']);
