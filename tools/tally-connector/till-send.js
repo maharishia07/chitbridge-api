@@ -17,7 +17,7 @@
 var cbClockOffUntil = 0;
 
 /** send with the counter's clock, so the server can tell when a paper was made. An older server refuses the header before anything leaves the browser (the preflight),
- *  so a send that THREW, never one that was answered, is made once more without it: the same body, and its client_ref makes a second arrival the first one's answer.
+ *  so a send that THREW, never one that was answered and never one our own time limit ended, is made once more without it: the same body, and its client_ref makes a second arrival the first one's answer.
  *  Only when the second is answered is the clock left off, for half an hour. Another route, or no client_ref, goes as before. */
 async function cbSendWithClock(url, init, payload) {
   if (!/\/api\/chits\/send$/.test(url) || !payload.client_ref || Date.now() < cbClockOffUntil) return fetchBy(url, init);
@@ -25,6 +25,7 @@ async function cbSendWithClock(url, init, payload) {
   try { return await fetchBy(url, timed); }
   catch (failure) {
     cbQuiet('cbSendWithClock:1', failure);
+    if (failure && failure.name === 'AbortError') throw failure;   /* our own time limit: a second wait would outlast drain's watchdog, and a slow line is no old server */
     var plain = await fetchBy(url, init);
     cbClockOffUntil = Date.now() + 30 * 60 * 1000;
     return plain;

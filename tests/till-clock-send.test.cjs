@@ -77,6 +77,21 @@ const check = async (name, run) => { try { await run(); passed++; console.log(' 
     await c.send('A1');
     assert.deepStrictEqual(c.server.tries, [true]);
   });
+  await check('our own time limit ended the first send: one try, thrown on, and the clock stays on', async () => {
+    let tries = 0;
+    const fetchBy = async (url, init) => {
+      tries++;
+      if (tries === 1) throw Object.assign(new Error('This operation was aborted'), { name: 'AbortError' });
+      return { ok: true, clock: 'X-Counter-Now' in init.headers };
+    };
+    const context = { fetchBy, cbQuiet: () => {}, Date, Object, JSON };
+    vm.createContext(context);
+    vm.runInContext(PART, context);
+    const send = () => context.cbSendWithClock(API + '/api/chits/send', { headers: {} }, { client_ref: 'A1' });
+    await assert.rejects(send(), /aborted/);
+    assert.strictEqual(tries, 1);
+    assert.strictEqual((await send()).clock, true);
+  });
   await check('the answer lost: the second send is the same body', async () => {
     const c = counter();
     c.server.loseAnswer = true;
