@@ -3,6 +3,7 @@
  * M1 three-way match hold (+F7 match_tolerance_pct, L-F-07 goods gap, N5 minor-unit sums) · M3 buyer cancel of a paid bill · M8 rejected/cancelled never jump to completed
  * OPS-131 the match and the hold read the order as it stands now on the buyer's copy (corrected, removed, added lines), never as sent
  * OPS-132 a taxed bill against goods at rates before tax is compared by the bill's own amount before tax
+ * OPS-136 only when the bill's total follows from its own lines and rates; else by its total, as before
  * L-F-02 a credit note the buyer accepted is not withdrawn · M4 an unknown peer status word is a permanent refusal · M5/M7 the move's outbox row rides its transaction
  * Real statusGate / holdFor / matchOrders / stageStatus over a stub db (no database, no network). Mutation: RAIL1128_RAIL_STATUS=<a copy without the new refusals> turns this red.
  * Run: node tests/rail-1128-gates.test.cjs
@@ -237,8 +238,19 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
   console.log('\n== OPS-132: a bill with tax on top is compared before tax when the order\'s rates are before tax ==');
   /* bill 8 x 100.00 + 10 % = 880.00, 800.00 before tax, as the send carries it (invoice + summary_json.money). Received in the app: no receipt, so no tax figure of our own. */
   const carriedBill = (total, taxable, inside) => ({ _cb: { price_includes_tax: inside }, ItemList: [], ValDtls: { AssVal: taxable, TotInvVal: total } });
-  const taxedWorld = (rate, came, orderInside, total, taxable, billInside) => {
-    agreedWorld([sentLine('L1', 'Rice', 8, rate)], { L1: live(came, 8, rate) }, undefined, total);
+  /* the bill's own line: 8 x 100.00 at 10 %, as the send stores it; the supplier is registered in AU. OPS-136 works the bill out again from exactly these */
+  const RATED = { particulars: 'Rice', quantity: 8, unit: 'kg', price: 100, gst_rate: 10 };
+  const party = (id, more) => Object.assign({ identity_id: id, display_name: 'Shop', country: 'AU', gstn: '51824753556', policy_flags: {} }, more);
+  const PARTIES = [party(SELLER), party(BUYER)];
+  let parties = PARTIES, partyReads = 0;
+  const shopRow = dbModule.query;
+  dbModule.query = async (text, params) => {
+    if (!/FROM identities WHERE identity_id = ANY/.test(text)) return shopRow(text, params);
+    partyReads++;
+    return { rows: parties.filter((row) => params[0].includes(row.identity_id)), rowCount: parties.length };
+  };
+  const taxedWorld = (rate, came, orderInside, total, taxable, billInside, billed) => {
+    agreedWorld([sentLine('L1', 'Rice', 8, rate)], { L1: live(came, 8, rate) }, [billed || RATED], total);
     if (orderInside !== null) WORLD.order.business_json.invoice = carriedBill(8 * rate, 8 * rate, orderInside);
     if (billInside === undefined) return;
     WORLD.invoice.business_json = { bill_no: 'INV-9', order: { from: PO }, invoice: carriedBill(total, taxable, billInside) };
@@ -268,12 +280,38 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
   taxedWorld(100, 8, false, 880, 0, false);
   now = await matchNow(); stop = await heldNow();
   t('g2 a bill that says 0 before tax (a missing figure): compared by its total, HELD, 80', !!stop && stop.money.gap === 80 && !('invoiced_before_tax' in now), JSON.stringify(stop && stop.money));
+  parties = [party(SELLER, { gstn: null, registration: 'unregistered' }), party(BUYER)];
   taxedWorld(100, 8, false, 800, 800, false);
   t('h  a supplier not registered for tax: 800 and no tax: not held', (await heldNow()) === null);
+  parties = PARTIES;
   taxedWorld(98, 8, false, 880, 800, false);
   t('i  before tax: 784 received, 16 of 800 is exactly 2 %: not held', (await heldNow()) === null);
   taxedWorld(97.99, 8, false, 880, 800, false);
   t('i  783.92 received, 16.08 of 800 is above 2 %, although it is 1.83 % of 880: HELD', !!(await heldNow()));
+
+  console.log('\n== OPS-136: a bill whose tax does not follow from its own lines and rates is compared by its total, as before OPS-132 ==');
+  const byTotal = async (label, gap) => {
+    now = await matchNow(); stop = await heldNow();
+    t(label + ': HELD, gap ' + gap + ', no invoiced_before_tax', !!stop && stop.money.gap === gap && !('invoiced_before_tax' in now), JSON.stringify(stop && stop.money));
+  };
+  taxedWorld(100, 8, false, 1300, 800, false);
+  await byTotal('a  800 + 500 "tax" on lines at 10 %', 500);
+  taxedWorld(100, 8, false, 880, 800, false, Object.assign({}, RATED, { gst_rate: undefined }));
+  await byTotal('b  800 + 80 with no rate on the line', 80);
+  taxedWorld(100, 8, false, 880, 700, false);
+  await byTotal('c  the bill says 700 before tax, its lines come to 800', 80);
+  taxedWorld(100, 8, false, 880, 800, false);
+  parties = [party(BUYER)];
+  await byTotal('d  the supplier cannot be read', 80);
+  parties = PARTIES;
+  partyReads = 0;
+  now = await matchNow();
+  t('e  800 + 80 at 10 % passes, with ONE read of the parties', now.goods_gap === 0 && now.invoiced_before_tax === 800 && partyReads === 1, seen(now) + ' reads ' + partyReads);
+  taxedWorld(110, 8, true, 880, 800, true);
+  partyReads = 0;
+  await matchNow();
+  t('f  tax inside the prices: the parties are not read at all', partyReads === 0, String(partyReads));
+  dbModule.query = shopRow;
 
   console.log('\n== M4: an unknown peer status word is refused for good ==');
   const bad = ctpReturn.checkShape({ kind: 'status', seq: 4, status: 'on_hold' });
