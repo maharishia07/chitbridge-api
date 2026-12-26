@@ -610,7 +610,7 @@ router.post('/compliance', auth, writeGate, ...checked('POST /compliance'), asyn
     const body = req.body || {};
     // T1 (reviewer 2026-07-13): a self-gathered document is at most `documented`/`declared`; the verification stamp is the PLATFORM's own attestation, NEVER accepted from the client here — only /verify may set it. Stripped.
     await require('../lib/clearance-gather').refuseUnknown(entity_id, body); // AR-F-06: an unknown standard is refused in words, nothing recorded
-    await require('../lib/readiness').gatherDocument(entity_id, {
+    const saved = await require('../lib/readiness').gatherDocument(entity_id, {
       standard_key: body.standard_key,
       doc_key: body.doc_key,
       evidence_ref: body.evidence_ref,
@@ -620,7 +620,7 @@ router.post('/compliance', auth, writeGate, ...checked('POST /compliance'), asyn
     const sum = (await require('../lib/readiness').resolveReadiness(entity_id)).summary;
     /* S34: the summary's ten keys, all named (lib/readiness.js summarize) */
     // prettier-ignore
-    res.json({ message: String(body.evidence_ref || '').trim() ? 'Clearance gathered' : 'Recorded with no evidence, so it does not count as met until you add some', total: sum.total, met: sum.met, pending: sum.pending, expiring: sum.expiring, expired: sum.expired, ready: sum.ready, percent: sum.percent, verified: sum.verified, attested: sum.attested, documented: sum.documented });
+    res.json({ message: require('../lib/clearance-gather').savedWords(saved, body.evidence_ref), total: sum.total, met: sum.met, pending: sum.pending, expiring: sum.expiring, expired: sum.expired, ready: sum.ready, percent: sum.percent, verified: sum.verified, attested: sum.attested, documented: sum.documented });
   } catch (err) {
     problem(req, res, thrownAs(err, req, 'Gather failed')); /* a 4xx shows the library's own words (respond.refusalWords) */
   }
@@ -631,8 +631,8 @@ router.post('/compliance', auth, writeGate, ...checked('POST /compliance'), asyn
 router.post('/compliance/restore', auth, writeGate, ...checked('POST /compliance/restore'), async (req, res) => {
   try {
     const body = req.body || {};
-    await require('../lib/paper-history').putBack(auth.entityOf(req), body.standard_key, body.doc_key, body.replaced_at);
-    res.json({ message: 'The earlier record is current again' });
+    const saved = await require('../lib/paper-history').putBack(auth.entityOf(req), body.standard_key, body.doc_key, body.replaced_at);
+    res.json({ message: require('../lib/clearance-gather').putBackWords(saved) });
   } catch (err) {
     problem(req, res, Object.assign(thrownAs(err, req, 'Not put back'), { legacy: {} })); /* a new door answers the Problem body alone: no older caller reads other keys */
   }

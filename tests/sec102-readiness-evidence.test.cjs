@@ -3,8 +3,8 @@
  * sec102-readiness-evidence.test.cjs — SEC-102: a clearance's evidence chit counts only when the ownership check RAN and found THIS shop's copy.
  * @type: contract
  *
- * OWNS      the unit proof of lib/readiness.js gatherDocument's evidence_ref check: an owned chit keeps the ref; no owned chit, or a check that FAILED (a database error),
- *           stores NULL, so rungOf() reads "declared", never "documented"; the check names the shop in the query (chit_id AND entity_id), not only through row security.
+ * OWNS      the unit proof of lib/readiness.js gatherDocument's evidence_ref check: an owned chit keeps the ref; no owned chit stores NULL with no met status; a check that
+ *           FAILED (a database error) refuses and writes nothing, so nothing ever reads "documented" on it; the check names the shop in the query (chit_id AND entity_id), not only through row security.
  * CALLED BY scripts/guards.cjs.
  * FLOW      stand-in db (require cache: ../db withEntity) → gatherDocument(...) → the parameters of the INSERT into entity_compliance → rungOf on what was stored
  * CARD      21-compliance-attestation-and-trade/functions/readiness
@@ -69,14 +69,15 @@ async function storedRef(ref) {
   check('premise: gatherDocument is exported', typeof readiness.gatherDocument === 'function');
 
   check('an owned chit keeps the ref (documented)', (await storedRef(OWNED_CHIT)) === OWNED_CHIT);
-  check('a chit this shop does not hold stores NULL (declared)', (await storedRef(FOREIGN_CHIT)) === null);
-  check('a check that FAILED stores NULL: fail closed, never "documented" on a check that did not run', (await storedRef(FAILING_CHIT)) === null);
+  check('a chit this shop does not hold stores NULL, and the paper has no standing (CMP-64)', (await storedRef(FOREIGN_CHIT)) === null && seen.inserts[0][3] === 'pending');
+  const refused = await storedRef(FAILING_CHIT).then(() => null, (err) => err);
+  check('a check that FAILED refuses the save and writes nothing: fail closed, the old record stands', Boolean(refused) && refused.status === 503 && refused.code === 'PAPER_NOT_READ' && seen.inserts.length === 0, refused && refused.message);
   check('the check names the shop in the query (chit_id AND entity_id), with the shop as $2', seen.checks.every((one) => /chit_id = \$1 AND entity_id = \$2/.test(one.text) && one.params[1] === SHOP), seen.checks.map((one) => one.text));
   check('a ref that is not a chit id is kept as text and never looked up (a paper reference, declared)', (await storedRef('INV-2026-001')) === 'INV-2026-001');
 
   const rung = (ref) => readiness.rungOf ? readiness.rungOf({ evidence_ref: ref, verification: {} }) : null;
   if (readiness.rungOf) {
-    check('rungOf: the NULL stored after a failed check reads "declared"', rung(null) === 'declared');
+    check('rungOf: the NULL stored for a foreign chit reads "declared"', rung(null) === 'declared');
     check('rungOf: an owned chit reads "documented"', rung(OWNED_CHIT) === 'documented');
   }
 
