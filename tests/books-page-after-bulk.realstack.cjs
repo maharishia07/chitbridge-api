@@ -88,9 +88,10 @@ async function caught(handle, entity, account, party, pg, from, to) {
       expect(one.status === 200 && one.body.next, 'ledger page: ' + one.status + ' in ' + one.ms + ' ms');
       const two = await read('/api/books/ledger/cash' + range + '&after=' + encodeURIComponent(one.body.next));
       const day = await read('/api/books/daybook' + range);
-      console.log('       time: ledger ' + one.ms + ' ms · next page ' + two.ms + ' ms · day book ' + day.ms + ' ms');
-      expect(two.status === 200 && day.status === 200, 'next page ' + two.status + ', day book ' + day.status);
-      expect(Math.max(one.ms, two.ms, day.ms) <= BUDGET_MS, 'too slow: ' + [one.ms, two.ms, day.ms].join(' · ') + ' ms');
+      const newest = await read('/api/books/ledger/cash' + range + '&order=desc');
+      console.log('       time: ledger ' + one.ms + ' ms · next page ' + two.ms + ' ms · newest first ' + newest.ms + ' ms · day book ' + day.ms + ' ms');
+      expect(two.status === 200 && day.status === 200 && newest.status === 200, 'next page ' + two.status + ', newest first ' + newest.status + ', day book ' + day.status);
+      expect(Math.max(one.ms, two.ms, newest.ms, day.ms) <= BUDGET_MS, 'too slow: ' + [one.ms, two.ms, newest.ms, day.ms].join(' · ') + ' ms');
     });
     for (const table of TABLES) await pg.query('ANALYZE ' + table); /* the old statement is only quick enough to compare once the planner knows the shop */
     await kase('PB-2', 'the same rows in the same order as the old statement: limit · after · newest first · party · date range · opening left out · page · none', async () => {
@@ -98,7 +99,9 @@ async function caught(handle, entity, account, party, pg, from, to) {
       const after = { date: '2026-11-10', no: 'CL/000100' };
       const asks = {
         'limit': [cash, null, { limit: 100 }], 'after': [cash, null, { limit: 100, after }], 'newest first': [cash, null, { limit: 50, desc: true }], 'newest first, after': [cash, null, { limit: 50, desc: true, after }],
-        'one party': [cash, shop.entity, { limit: 100 }], 'a date range': [cash, null, { limit: 100 }, '2026-11-01', '2026-11-05'], 'opening left out': [cash, null, { limit: 100, noOpening: true }],
+        'one party': [cash, shop.entity, { limit: 100 }], 'one party, newest first': [cash, shop.entity, { limit: 100, desc: true }], 'one party, after': [cash, shop.entity, { limit: 100, after }], 'one party, newest first, after, opening left out': [cash, shop.entity, { limit: 100, desc: true, after, noOpening: true }],
+        'a party and no account': [null, shop.entity, { limit: 100 }], 'no account, newest first': [null, null, { limit: 100, desc: true }],
+'a date range': [cash, null, { limit: 100 }, '2026-11-01', '2026-11-05'], 'opening left out': [cash, null, { limit: 100, noOpening: true }],
         'no account (the Day book)': [null, null, { limit: 100 }], 'no rows': [cash, null, { limit: 100 }, '2026-12-01', '2026-12-31']
       };
       const said = [];
