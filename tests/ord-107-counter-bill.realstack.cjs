@@ -268,7 +268,8 @@ async function outcome(chit, qty, madeAt, now, no) {
   /* LAST: from here this browser is a counter, and every case above sends its app papers from a browser that is none */
   await kase('C17', 'an enrolled browser is a real counter: its bill above what may be billed is kept, not refused, and marked', async () => {
     const chit = await closedWith4();
-    ok(await j('/api/till/enrol', { method: 'POST', token: seller.token, body: { name: 'Shop browser ' + RUN, takeover: true } }), 'enrol this browser');
+    const opened = ok(await j('/api/counters', { method: 'POST', token: seller.token, body: { name: 'Front ' + RUN } }), 'a counter of the shop').b;
+    ok(await j('/api/till/enrol', { method: 'POST', token: seller.token, body: { name: 'Shop browser ' + RUN, counter: (opened.counter || opened).id, takeover: true } }), 'enrol this browser');
     const bill = counterBill(chit, 8, ago(0), ago(0));
     const r = await send(bill, ago(0), seller.token);
     await pause(300);
