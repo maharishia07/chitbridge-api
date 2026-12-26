@@ -47,18 +47,67 @@ const guard = (b295.match(/FUNCTION books_payment_guard\(\)[\s\S]*?\$t\$;/) || [
 check('A2 books_payment_guard lets through only an UPDATE of the advice columns, and raises on everything else (DELETE too)',
   /IF TG_OP = 'UPDATE'\s+AND \(to_jsonb\(NEW\) - 'advice_chit_id' - 'advice_shared_at'\) = \(to_jsonb\(OLD\)/.test(guard) && /END IF;\s+RAISE EXCEPTION/.test(guard));
 
-/* no later migration drops a books trigger without putting one back, nor disables one */
+/* no later migration takes a books trigger away. Judged BY NAME: "ON public.journal_entry" is the same table as "ON journal_entry". The five *_insert_only triggers are put back whole (BEFORE UPDATE OR
+ * DELETE, FOR EACH ROW, their own function, no WHEN) after the last drop and wherever they are made; their two functions are not rewritten; any other books trigger dropped is made again under its name.
+ * A DROP whose name or table is not written out (format(), string joining) cannot be judged, so only a file listed here may (b925 remakes its own books_touch_ins and books_touch_upd; neither guards a row).
+ * NOT LOOKED FOR: DROP ... CASCADE, DROP TABLE, RENAME, session_replication_role, a function body built by format(). */
+const ONLY = BOOKS.map((t) => t + '_insert_only');
+const BUILT_DROPS = { 'b925_client_health_rollup.sql': 1 };
+const noComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/--[^\n]*/g, '');
+const fnOf = (t) => (t === 'books_payment' ? 'books_payment_guard' : 'books_insert_only');
+const DROP = /DROP\s+TRIGGER\s+(?:IF\s+EXISTS\s+)?(\w+)\s+ON\s+(?:ONLY\s+)?(?:public\.)?(\w+)(?![\w.%'"|])/gi;
+const whole = (t) => new RegExp('CREATE\\s+(?:OR\\s+REPLACE\\s+)?TRIGGER\\s+' + t + '_insert_only\\s+BEFORE\\s+(?:UPDATE\\s+OR\\s+DELETE|DELETE\\s+OR\\s+UPDATE)\\s+ON\\s+(?:public\\.)?' + t + '\\s+FOR\\s+EACH\\s+ROW\\s+EXECUTE\\s+(?:FUNCTION|PROCEDURE)\\s+(?:public\\.)?' + fnOf(t) + '\\s*\\(\\s*\\)', 'gi');
+function takenAway(file, sql) {
+  const found = [], s = noComments(sql);
+  for (const t of BOOKS) if (new RegExp('DISABLE TRIGGER[^;]*|ALTER TABLE ' + t + '\\s+DISABLE', 'i').test(s) && s.includes(t)) found.push(file + ' disables on ' + t);
+  const plain = [...s.matchAll(DROP)];
+  if ((s.match(/DROP\s+TRIGGER/gi) || []).length > plain.length && !BUILT_DROPS[file]) found.push(file + ' drops a trigger whose name or table is built at run time');
+  if (/(?:CREATE\s+(?:OR\s+REPLACE\s+)?|ALTER\s+)FUNCTION\s+(?:public\.)?(?:books_insert_only|books_payment_guard)\b/i.test(s)) found.push(file + ' rewrites the function that refuses a change');
+  for (const m of plain) {
+    const name = m[1].toLowerCase(), table = m[2].toLowerCase();
+    if (!BOOKS.includes(table) || ONLY.includes(name)) continue;
+    if (!new RegExp('CREATE\\s+(?:OR\\s+REPLACE\\s+)?(?:CONSTRAINT\\s+)?TRIGGER\\s+' + name + '\\b[^;]*?\\sON\\s+(?:public\\.)?' + table + '\\b', 'i').test(s.slice(m.index))) found.push(file + ' drops ' + name + ' on ' + table);
+  }
+  for (const t of BOOKS) {
+    const drops = plain.filter((m) => m[1].toLowerCase() === t + '_insert_only' && m[2].toLowerCase() === t);
+    if (drops.length && !whole(t).test(s.slice(drops[drops.length - 1].index))) found.push(file + ' drops ' + t + '_insert_only and does not put it back whole');
+    const made = (s.match(new RegExp('CREATE\\s+(?:OR\\s+REPLACE\\s+)?(?:CONSTRAINT\\s+)?TRIGGER\\s+' + t + '_insert_only\\b', 'gi')) || []).length;
+    if (made !== (s.match(whole(t)) || []).length) found.push(file + ' makes ' + t + '_insert_only in a weaker shape');
+  }
+  return found;
+}
 const migs = fs.readdirSync(path.join(ROOT, 'migrations')).filter((f) => /^b(\d+)/.test(f) && +/^b(\d+)/.exec(f)[1] > 273);
 const dropped = [];
-for (const f of migs) {
-  const s = read('migrations/' + f);
-  for (const t of BOOKS) {
-    if (new RegExp('DISABLE TRIGGER[^;]*|ALTER TABLE ' + t + '\\s+DISABLE', 'i').test(s) && s.includes(t)) dropped.push(f + ' disables on ' + t);
-    const drops = new RegExp('DROP TRIGGER IF EXISTS \\w+ ON ' + t, 'i').test(s), recreates = new RegExp('CREATE TRIGGER \\w+ BEFORE UPDATE OR DELETE ON ' + t, 'i').test(s);
-    if (drops && !recreates) dropped.push(f + ' drops on ' + t);
-  }
-}
+for (const f of migs) dropped.push(...takenAway(f, read('migrations/' + f)));
 check('A3 no later migration disables or drops a books trigger', dropped.length === 0, dropped.join(' · '));
+
+/* the A3 rule itself, on made-up texts: "pass" must find nothing, "fail" must find something */
+const DROPPED = 'DROP TRIGGER IF EXISTS journal_entry_insert_only ON journal_entry;';
+const PUT = 'CREATE TRIGGER journal_entry_insert_only BEFORE UPDATE OR DELETE ON journal_entry FOR EACH ROW EXECUTE FUNCTION books_insert_only();';
+const A3 = [
+  ['pass', 'b971 as written', read('migrations/b971_bank_line_claim.sql')],
+  ['pass', 'b904 as written', read('migrations/b904_journal_entry_must_balance.sql')],
+  ['pass', 'a drop in a comment', '-- ' + DROPPED + '\n/* ' + DROPPED + ' */'],
+  ['pass', 'dropped and put back whole, the other spelling', DROPPED + '\nCREATE TRIGGER journal_entry_insert_only BEFORE DELETE OR UPDATE ON public.journal_entry FOR EACH ROW EXECUTE FUNCTION public.books_insert_only();'],
+  ['fail', 'the insert-only trigger dropped', DROPPED],
+  ['fail', 'the same with public.', 'DROP TRIGGER IF EXISTS journal_entry_insert_only ON public.journal_entry;'],
+  ['fail', 'dropped, only another trigger made', DROPPED + '\nCREATE TRIGGER other_guard BEFORE UPDATE OR DELETE ON journal_entry FOR EACH ROW EXECUTE FUNCTION books_insert_only();'],
+  ['fail', 'made again AFTER INSERT', DROPPED + '\nCREATE TRIGGER journal_entry_insert_only AFTER INSERT ON journal_entry FOR EACH ROW EXECUTE FUNCTION books_insert_only();'],
+  ['fail', 'made again only in a comment', DROPPED + '\n-- ' + PUT],
+  ['fail', 'made again with a function that does nothing', DROPPED + '\n' + PUT.replace('books_insert_only()', 'do_nothing()')],
+  ['fail', 'made again WHEN (false)', DROPPED + '\n' + PUT.replace('FOR EACH ROW', 'FOR EACH ROW WHEN (false)')],
+  ['fail', 'replaced without a drop', 'CREATE OR REPLACE TRIGGER journal_entry_insert_only AFTER INSERT ON journal_entry FOR EACH ROW EXECUTE FUNCTION books_insert_only();'],
+  ['fail', 'the refusing function rewritten', 'CREATE OR REPLACE FUNCTION books_insert_only() RETURNS trigger LANGUAGE plpgsql AS $t$ BEGIN RETURN NEW; END $t$;'],
+  ['fail', 'dropped, put back, dropped again', DROPPED + '\n' + PUT + '\n' + DROPPED],
+  ['fail', 'another books trigger dropped and not made again', 'DROP TRIGGER IF EXISTS books_bank_line_release ON journal_entry;'],
+  ['fail', 'a drop built by format()', "EXECUTE format('DROP TRIGGER IF EXISTS x ON public.%I', t);"],
+];
+for (const [want, what, sql] of A3) {
+  const said = takenAway('made-up.sql', sql);
+  check('A3 ' + want + ': ' + what, want === 'pass' ? said.length === 0 : said.length > 0, said.join(' · '));
+}
+check('A3 pass: b925 as written, listed by its name', takenAway('b925_client_health_rollup.sql', read('migrations/b925_client_health_rollup.sql')).length === 0);
+check('A3 fail: the same text under another file name', takenAway('b999_other.sql', read('migrations/b925_client_health_rollup.sql')).length > 0);
 
 /* no runtime code can stand the triggers aside (only an owner/superuser could; cb_app owns none — b305 P4) */
 const RUNTIME = ['lib', 'routes', 'db', 'middleware', 'scripts', 'tools', 'server.js'];

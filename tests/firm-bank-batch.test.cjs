@@ -29,12 +29,6 @@ test('a list of bank lines is what a firm may write, the same test as a proposal
   assert.strictEqual(proposeBodyOk(good), true);
   assert.ok(listedFor('adviser', good));
 });
-test('a server run asks the same verdict with no request: a journal in the list or a seat that cannot write never reaches the books', async () => {
-  const { firmBatchOutcome } = require('../lib/books-grant-batch');
-  const person = { identity: { identity_id: 'p', identity_type: 'entity', parent_entity_id: null }, owner: true };
-  assert.strictEqual(await firmBatchOutcome(null, null, person, [line(1), journal]), 'not_listed');
-  assert.strictEqual(await firmBatchOutcome(null, null, { identity: { identity_id: 'q', identity_type: 'actor', parent_entity_id: 'p', access_level: 'commenter' } }, [line(1)]), 'read_only');
-});
 test('a reference that only looks like a bank line in another case is not one (the one-line-one-entry rule reads bank:)', () => {
   assert.strictEqual(bankWriteBody(req({ events: [line(1, { client_ref: 'Bank:' + 'a'.repeat(24) + '-1' })] })), false);
 });

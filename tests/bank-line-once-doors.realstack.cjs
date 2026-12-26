@@ -32,7 +32,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 63;/* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 65;/* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 500);
@@ -268,6 +268,25 @@ async function main() {
       if (both.map((x) => x.status).sort().join() === '200,409' && (await liveOf(M, ref)).length === 1) single++;
     }
     ok('17 accept and "+ Entry" at the same moment: 10 rounds of one 200 and one 409', single === 10, single + ' of 10');
+
+    /* 18 — two at the same moment: the line's lock is held by a transaction writing its entry while a sale of the line is being sent. The sale waits, then is refused BY THE LOCKED WRITE, and the answer a
+     * caller is sent (lib/knownerr) still names that entry. */
+    const atOnce = lineRef(300);
+    let locked;
+    const held18 = new Promise((resolve) => { locked = resolve; });
+    const writing = withEntity(M.id, async (h) => {
+      await require(path.join(API, 'lib', 'books-store-locks.js')).lockSourceRef(h, M.id, null, atOnce);
+      locked();
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      return require(path.join(API, 'lib', 'books.js')).postEntry(h, M.id, { type: 'manual', owner: true, date: day, currency: 'AUD', narration: 'Written while the sale waits', lines: [{ account: bankCode, dr: 44 }, { account: spentCode, cr: 44 }], source_ref: 'manual:' + atOnce });
+    });
+    await held18;
+    const lost = await anotherSale(atOnce); /* sent from outside the writing transaction: a connection of its own, which waits on the lock */
+    const race = { wrote: await writing };
+    const answer = lost ? require(path.join(API, 'lib', 'knownerr.js')).known(lost) : null;
+    ok('18 the sale that waited for the line is 409 BANK_LINE_TAKEN', !!answer && answer.status === 409 && answer.body.code === 'BANK_LINE_TAKEN', JSON.stringify([answer, race.wrote]));
+    ok('18 and its answer carries entry_id, entry_no, posting_date of the entry written meanwhile, and no other new key', !!answer && answer.body.entry_id === race.wrote.entry_id && answer.body.entry_no === race.wrote.entry_no && answer.body.posting_date === day
+      && Object.keys(answer.body).sort().join() === 'code,entry_id,entry_no,error,message,posting_date', JSON.stringify([answer, race.wrote]));
 
     /* 15 — the same reference in another business is another line */
     const N = await shopOf('n');

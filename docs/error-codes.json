@@ -2596,11 +2596,11 @@
    "code": "BANK_LINE_TAKEN",
    "status": "409",
    "title": "Bank line already used",
-   "shopkeeper": "This bank line already has a sale of yours, so a second one was not made.",
-   "hint": "Open the first sale instead of making another.",
+   "shopkeeper": "This bank line is already used, so a second sale was not made.",
+   "hint": "Open the first entry or sale.",
    "fix": {
     "action": "open-blocker",
-    "label": "Open the first sale"
+    "label": "Open the first entry or sale"
    },
    "owner_area": "chits",
    "since": "2026-12-05",
@@ -9138,8 +9138,8 @@
    "code": "EVENT_REF_REUSED",
    "status": "409",
    "title": "Reference already used",
-   "shopkeeper": "That reference is already in the books with different details, so nothing was posted this time.",
-   "hint": "Open the earlier record and check it first. Change it only if it is wrong. A bank line already added and then reversed cannot be added again from the bank page yet: record the payment under Receivables or Payables.",
+   "shopkeeper": "That reference or bank line is already used, so nothing was posted this time.",
+   "hint": "Open the earlier record and check it first. Change it only if it is wrong. A reversed bank line can be added again with the same details, except one recorded as a payment: record that one under Receivables or Payables.",
    "fix": {
     "action": "open-blocker",
     "label": "Check the earlier record"
