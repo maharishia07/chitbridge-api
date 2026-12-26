@@ -6454,8 +6454,8 @@ router.put(
       /* ⭐ N02 / I2 — the body's target_entity_id becomes the notice list below, so it must be a PARTY on this dispute's roster.
          The definer only checks chit membership; an unchecked id would hand an outsider "Dispute resolved — <category>: <note>". */
       if (targetParty) {
-        const ros = await withEntity(entity_id, (db) => db.query(`SELECT entity_id, role, status FROM chit_dispute_roster($1)`, [dispute_id]));
-        if (!ros.rows.some((item) => item.role === 'party' && String(item.entity_id) === String(targetParty))) {
+        const roster = await withEntity(entity_id, (db) => db.query(`SELECT entity_id, role, status FROM chit_dispute_roster($1)`, [dispute_id]));
+        if (!roster.rows.some((item) => item.role === 'party' && String(item.entity_id) === String(targetParty))) {
           return problem(req, res, { status: 400, ...said({ error: 'Invalid target', code: 'DISPUTE_TARGET_NOT_PARTY', message: 'That business is not a party to this dispute' }, 'CHIT_BAD_REQUEST') });
         }
       }
