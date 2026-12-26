@@ -37,12 +37,15 @@ ok('a buyer who rejected turned it down', /^The buyer turned this order down on 
 ok('my own cancel names no buyer', /^This order was cancelled on /.test(said('own', 'cancelled', null)), said('own', 'cancelled', null));
 ok('nothing delivered is said so', /Nothing was delivered/.test(said('sender', 'cancelled', null, [line({ moved: 0, left: 0 })])), '');
 
-ok('the delivered 4 are within', within([line()], [{ particulars: 'Rice', unit: 'kg', quantity: 4 }]), '');
-ok('5 are not', !within([line()], [{ particulars: 'Rice', unit: 'kg', quantity: 5 }]), '');
-ok('the same name in another unit is not', !within([line()], [{ particulars: 'Rice', unit: 'bag', quantity: 1 }]), '');
-ok('the line id is used before the name', within([line()], [{ line_id: 'l1', particulars: 'Basmati', quantity: 4 }]), '');
-ok('a charge-only bill is refused', !within([line()], [{ particulars: 'Delivery fee', unit: 'job', quantity: 1 }]) && !within([line()], []), '');
-ok('two bill lines of one name share what is left', !within([line()], [{ particulars: 'Rice', unit: 'kg', quantity: 3 }, { particulars: 'Rice', unit: 'kg', quantity: 3 }]), '');
+const rice = (quantity, over) => Object.assign({ particulars: 'Rice', unit: 'kg', quantity }, over);
+ok('the delivered 4 are within', within([line()], [], [rice(4)]), '');
+ok('5 are not', !within([line()], [], [rice(5)]), '');
+ok('nothing is left after the 4 are billed', !within([line()], [{ lines: [rice(4)] }], [rice(1)]), '');
+ok('a bill credited in full gives its quantity back', within([line()], [{ credited: true, lines: [rice(4)] }], [rice(4)]), '');
+ok('the same name in another unit is not', !within([line()], [], [rice(1, { unit: 'bag' })]), '');
+ok('the line id is used before the name', within([line()], [], [rice(4, { particulars: 'Basmati', order_line_id: 'l1' })]), '');
+ok('a charge-only bill is refused', !within([line()], [], [{ particulars: 'Delivery fee', unit: 'job', quantity: 1 }]) && !within([line()], [], []), '');
+ok('two bill lines of one name share what is left', !within([line()], [], [rice(3), rice(3)]), '');
 
 const who = (mine, theirs) => [{ entity_id: 'me', current_status: mine }, { entity_id: 'them', current_status: theirs }];
 ok('closed: the sender cancelled', closedAmong(who('accepted', 'cancelled'), 'them', 'me').by === 'sender', '');
