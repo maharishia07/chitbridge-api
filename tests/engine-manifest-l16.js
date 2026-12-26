@@ -225,4 +225,5 @@ PENDING.push('books-cashflow-promises.js'); /* what a customer promised to pay, 
 PENDING.push('dues-list-read.js'); /* Dues page: tile and late sums over the rows' own ageing, through MoneyOps; same question */
 ENGINE.push('delivery-rows.js'); /* ORD-101: the row checks moved out of deliverline.js (ENGINE_OTHER), the parent's class, behaviour unchanged */
 PENDING.push('order-billing.js'); /* ORD-101: what of a sale order is billed, what is left and what a saved bill adds to delivered, in quantities: a rule over the order's own lines; cb-capability says whether it moves to an engine */
+INFRA.push('order-left.js'); /* ORD-107: which orders of a list are closed and what of a closed one is still unbilled; asks rail-status and order-billing, no rule of its own */
 module.exports = { INFRA, PENDING, ENGINE };

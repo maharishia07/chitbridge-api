@@ -109,6 +109,7 @@ const { check, world } = lab;
   const fake = {
     query: async (sql) => {
       if (/FROM chit_line WHERE/.test(sql)) return { rows: [{ line_id: 'L1', unit: 'piece' }] };
+      if (/FROM chit_header WHERE/.test(sql)) return { rows: [{ sender_entity_id: 'me' }] }; /* ORD-107: the rail's closed question reads my copy's sender */
       if (/FROM chit_status/.test(sql)) return { rows: [{ current_status: mine }] };
       if (/chit_participants/.test(sql)) return { rows: [{ entity_id: 'me', current_status: mine }, { entity_id: 'them', current_status: theirs }] };
       return { rows: [], rowCount: 0 };
