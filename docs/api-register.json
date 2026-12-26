@@ -5,8 +5,8 @@
   "routes": 741,
   "no_does": 3,
   "not_started": 0,
-  "partial": 4,
-  "meets": 737,
+  "partial": 0,
+  "meets": 741,
   "columns": {
    "strict_input": {
     "applies": 384,
@@ -658,7 +658,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6591,
+   "line": 6587,
    "hash": "8b6269af3af81427",
    "does": "A chit id in -> we move your own copy to Trash if the rail allows it (never with a dispute open) and log it -> a confirmation, or the reason it is refused.",
    "errors": {
@@ -797,7 +797,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5498,
+   "line": 5494,
    "hash": "46e5ba719f495dec",
    "does": "A chit id in -> we clear the Mark-paid on your bill, close any payment still waiting for the books and name the books entry to reverse -> the cleared chit, or 404.",
    "errors": {
@@ -934,7 +934,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6860,
+   "line": 6856,
    "hash": "aed01235e1ea4bf9",
    "does": "A draft id in -> we permanently delete your own un-sent draft with its messages and attachments, never a real chit -> a confirmation, or the reason it is refused.",
    "errors": {
@@ -15749,7 +15749,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5232,
+   "line": 5228,
    "hash": "25e06fed09f85649",
    "does": "A chit id and search words in -> we read your catalogue so an amend can pick an item and its price with currency -> the items and best match, or has_catalogue false.",
    "errors": {
@@ -16013,8 +16013,8 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6330,
-   "hash": "5df3b80151a2ff02",
+   "line": 6326,
+   "hash": "497e1dbc6145e218",
    "does": "A chit id in -> we read your copy's disputes and line items and say what is wrong, who it concerns and how it is handled -> one diagnosis per dispute, or 404.",
    "errors": {
     "count": 0,
@@ -16118,11 +16118,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "5df3b80151a2ff02"
+    "signed_off_by_date": "cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved reviewed (identifier renames only (rls to readResult, hdr to chitHeader, det to chitDetail, raw to rawLines), checked token by token; status, codes, schema unchanged); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -16144,7 +16143,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6283,
+   "line": 6279,
    "hash": "7624b8be2d5edb4c",
    "does": "A chit id in -> we read your copies of its disputes and work out who a new dispute may name -> the disputes and those parties, or 404.",
    "errors": {
@@ -16285,7 +16284,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5859,
+   "line": 5855,
    "hash": "d1c7cdc23a9ffa27",
    "does": "A chit id and thread filter in -> we read your copies of its messages, internal, external or dispute -> the message thread, or 404 if you are not on the chit.",
    "errors": {
@@ -17087,7 +17086,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6493,
+   "line": 6489,
    "hash": "130ec3b7e37eeef2",
    "does": "Status, side, search words and paging in -> we list the disputes on your own copies across all chits, open ones by default -> a page of disputes.",
    "errors": {
@@ -42799,9 +42798,9 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 3963,
-   "hash": "a4707506666a6dd5",
-   "does": "Optional kind (despatch or receive), limit, or one order id in -> we list the open orders still to send or receive, hiding cost from those who may not see it -> the counter's tasks.",
+   "line": 3964,
+   "hash": "750f4ada473ad2b1",
+   "does": "Optional kind (despatch or receive) and limit in -> we list the open orders still to send or receive, hiding cost from those who may not see it -> the counter's tasks.",
    "errors": {
     "count": 0,
     "statuses": [
@@ -42897,11 +42896,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "a4707506666a6dd5"
+    "signed_off_by_date": "cb-api 2026-10-30 PR#571 stage2 re-sign (13 of 13, read against contract and cb-security notes)",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "till.html"
    ],
@@ -61719,7 +61717,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5145,
+   "line": 5141,
    "hash": "673f533181fb5c0c",
    "does": "A chit id and line corrections in -> we record them as amendments on your held copy, never changing an issued invoice's money -> the recorded amendment, or the reason it is refused.",
    "errors": {
@@ -61860,7 +61858,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6747,
+   "line": 6743,
    "hash": "d20837aa4859ec4f",
    "does": "A chit id in -> we hide your copy from inbox and sent, refused while a dispute is open -> a confirmation, or 404.",
    "errors": {
@@ -61999,7 +61997,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4995,
+   "line": 4991,
    "hash": "f2ab6e0f20e8f672",
    "does": "A chit id and per-line assignees in -> we record who does which line, private to you, and log it -> the assignments.",
    "errors": {
@@ -62136,7 +62134,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5547,
+   "line": 5543,
    "hash": "bb3cdd74b0866f6c",
    "does": "A chit id in -> we mark the chit as sent to your books and signal the books screen, for a signed-in person only -> ok and the request time.",
    "errors": {
@@ -62401,7 +62399,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
    "line": 4800,
-   "hash": "ae811bbb94fd800e",
+   "hash": "2de9f852dfe0f2bb",
    "does": "A chit id and delivered quantities per line in -> we record the delivery on every party's copy, a negative quantity correcting an earlier one -> the delivery record.",
    "errors": {
     "count": 0,
@@ -62507,11 +62505,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "ae811bbb94fd800e"
+    "signed_off_by_date": "cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-chit2.js",
     "cap-tasks.js",
@@ -62543,8 +62540,8 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6103,
-   "hash": "d98b42f6653d95af",
+   "line": 6099,
+   "hash": "a800065603a45195",
    "does": "A chit id, category and reason in -> we raise a dispute on a chit you hold, warning if it is already closed -> the new dispute.",
    "errors": {
     "count": 1,
@@ -62652,11 +62649,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "d98b42f6653d95af"
+    "signed_off_by_date": "cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html",
     "cap-crm-record.js",
@@ -62696,7 +62692,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5728,
+   "line": 5724,
    "hash": "11153dfb623d1d96",
    "does": "A chit id and message text in -> we post it to the chit thread, internal or external, read-only people may write internal only -> the posted message.",
    "errors": {
@@ -62835,7 +62831,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5465,
+   "line": 5461,
    "hash": "5e63a32afb42df92",
    "does": "A chit id with a payment reference in -> we mark your bill paid and post it to the books once per press -> the paid chit, or 409 if the bill was withdrawn.",
    "errors": {
@@ -64035,7 +64031,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6830,
+   "line": 6826,
    "hash": "8be18f42ce05cad0",
    "does": "A chit id in -> we bring your copy back from Trash and log it -> a confirmation, or 404.",
    "errors": {
@@ -64171,7 +64167,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6808,
+   "line": 6804,
    "hash": "ed5cf54ae4bb1bf2",
    "does": "A chit id in -> we put your archived copy back in inbox or sent -> a confirmation, or 404.",
    "errors": {
@@ -64306,7 +64302,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6789,
+   "line": 6785,
    "hash": "2fdd369694e6e116",
    "does": "A chit id in -> we mark your copy unread -> a confirmation, or 404.",
    "errors": {
@@ -64441,7 +64437,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 7025,
+   "line": 7021,
    "hash": "d19b76e595f35a71",
    "does": "Up to 200 chit ids and an actor in -> we assign them all to that person, honouring your assignment setting and their capacity, all or nothing -> the assigned counts.",
    "errors": {
@@ -95075,7 +95071,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6410,
+   "line": 6406,
    "hash": "ef34edb286eb53e7",
    "does": "A dispute id and resolution note in -> we let the shop that raised it resolve it, for one party or all, and post the note in its name -> the resolved dispute.",
    "errors": {
@@ -95217,7 +95213,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6637,
+   "line": 6633,
    "hash": "318b6e1fa44ca187",
    "does": "A chit id, a priority and a reason (urgent needs one) in -> we set your private queue priority, never shown to the other side -> the new priority.",
    "errors": {
@@ -95351,7 +95347,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6694,
+   "line": 6690,
    "hash": "2a4fe9a39ad56e94",
    "does": "A chit id and a priority flag in -> we set the customer priority once on every party's copy and lock it -> the flag, or 409 if already set.",
    "errors": {
@@ -95487,7 +95483,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6771,
+   "line": 6767,
    "hash": "e98258687776f959",
    "does": "A chit id in -> we toggle the star on your copy -> the new star state.",
    "errors": {
@@ -95621,7 +95617,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5592,
+   "line": 5588,
    "hash": "23e5cabc8b8d5f3f",
    "does": "A chit id, a new status and a note in -> we move your copy to that status if the rail allows and log it -> the updated status, or the reason it is refused.",
    "errors": {
@@ -95985,7 +95981,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6979,
+   "line": 6975,
    "hash": "ab40107dce95cc7e",
    "does": "A chit id and a reason in -> we withdraw your own copy as cancelled and ask each recipient to cancel, sender only -> a confirmation.",
    "errors": {
