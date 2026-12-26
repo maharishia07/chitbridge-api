@@ -3426,9 +3426,9 @@ router.get('/sent', auth, queryDay('date_from', 'date_to'), filtersReadable, ...
   try {
     const entity_id = entityId(req);
     /* PERF1: as the Inbox — a server-side maximum, keyset after page 1, the count on page 1 only */
-    const pg = listPage(req),
-      page = pg.page,
-      limit = pg.limit;
+    const paging = listPage(req),
+      page = paging.page,
+      limit = paging.limit;
     const q_search = (req.query.q || '').trim(), blind = await cost.isCostBlind(req, entity_id), ignored = costView.moneyParams(req, blind); /* RAIL-146: ONE cost read per request; a blind reader's amount filter and sort are taken off and named back */
 
     // search across the header data (subject, recipients, purpose). pg_trgm GIN index recommended at scale.
@@ -3478,7 +3478,7 @@ router.get('/sent', auth, queryDay('date_from', 'date_to'), filtersReadable, ...
 
     const next = afterOf(result.rows, limit, req);
     const total = countResult ? parseInt(countResult.rows[0].count) : null;
-    const pageCap = PAGE_LIMIT.capOf(pg, result.rows.length, total);
+    const pageCap = PAGE_LIMIT.capOf(paging, result.rows.length, total);
     /* S34: a chit is sentRow (the statement above, in its order); capped and cap_note only when the pager cut the page */
     res.json({ chits: costView.listRows(result.rows.map(withBillTotal), sentRow, { blind, shopId: entity_id, roles }), total, page, limit, next, capped: pageCap.capped, cap_note: pageCap.cap_note, cost_params_ignored: costView.ignoredField(ignored) });
   } catch (err) {
@@ -3494,8 +3494,8 @@ router.get('/folder', auth, queryDay('date_from', 'date_to'), filtersReadable, .
   try {
     const entity_id = entityId(req);
     /* always a page (the mailbox folders were never answered whole); LIM2: the one pager — before it ?limit=1000000 was obeyed here */
-    const pg = listPage(req),
-      { page, limit, offset } = pg;
+    const paging = listPage(req),
+      { page, limit, offset } = paging;
     const view = req.query.view || 'drafts';
     const q_search = (req.query.q || '').trim(), blind = await cost.isCostBlind(req, entity_id), ignored = costView.moneyParams(req, blind); /* RAIL-146: ONE cost read per request; a blind reader's amount filter and sort are taken off and named back */
 
@@ -3559,7 +3559,7 @@ router.get('/folder', auth, queryDay('date_from', 'date_to'), filtersReadable, .
     /* ⚠️ `view` was echoed back and dropped by the envelope; the pager reads total/page/limit. It was the
        caller's own query param travelling in a circle. */
     const total = parseInt(countResult.rows[0].count);
-    const pageCap = PAGE_LIMIT.capOf(pg, result.rows.length, total);
+    const pageCap = PAGE_LIMIT.capOf(paging, result.rows.length, total);
     /* S34: a chit is folderRow (the DISTINCT ON statement above, in its order); capped and cap_note only when the pager cut the page */
     res.json({ chits: costView.listRows(result.rows.map(withBillTotal), folderRow, { blind, shopId: entity_id, roles }), total, page, limit, capped: pageCap.capped, cap_note: pageCap.cap_note, cost_params_ignored: costView.ignoredField(ignored) });
   } catch (err) {
@@ -3693,9 +3693,9 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
     // Actors query their parent entity's inbox (chit_status is entity-keyed)
     const entity_id = entityId(req);
     /* PERF1: a server-side maximum (lib/page-limit — `?limit=1000000` was obeyed) · keyset after page 1 (`after`, below) · the COUNT on page 1 only */
-    const pg = listPage(req),
-      page = pg.page,
-      limit = pg.limit;
+    const paging = listPage(req),
+      page = paging.page,
+      limit = paging.limit;
     const status_filter = req.query.status || null;
     const q_search = (req.query.q || '').trim(), blind = await cost.isCostBlind(req, entity_id), ignored = costView.moneyParams(req, blind); /* RAIL-146: ONE cost read per request; a blind reader's amount filter and sort are taken off and named back */
 
@@ -3830,7 +3830,7 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
 
     const inboxNext = afterOf(result.rows, limit, req);
     const total = countResult ? parseInt(countResult.rows[0].count) : null; /* PERF1: counted on page 1; later pages say null and the pager keeps page 1's */
-    const pageCap = PAGE_LIMIT.capOf(pg, result.rows.length, total); /* W2-RAIL R2: a cut page says so — `capped` + `cap_note` (absent otherwise) */
+    const pageCap = PAGE_LIMIT.capOf(paging, result.rows.length, total); /* W2-RAIL R2: a cut page says so — `capped` + `cap_note` (absent otherwise) */
     /* S34: a chit is inboxRow (the statement above, in its order). Top-level total/page/limit mirror /sent so the web pager treats both lists the same; next is the ?after= of the next page (newest-first only; null on
        the last). ⚠️ the `pagination` object said the same three numbers a second time: two spellings of one fact is how they start disagreeing. */
     res.json({ chits: costView.listRows(result.rows.map(withBillTotal), inboxRow, { blind, shopId: entity_id, roles }), total, page, limit, next: inboxNext, capped: pageCap.capped, cap_note: pageCap.cap_note, cost_params_ignored: costView.ignoredField(ignored) });
@@ -5237,10 +5237,10 @@ router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalo
   try {
     const entity_id = entityId(req);
     const searchText = textOf(req.query.q);
-    const cat = await itemmatch.loadCatalogue(entity_id);
+    const catalogue = await itemmatch.loadCatalogue(entity_id);
     /* No catalogue is a normal state, not an error — the farmer sending "milk 10 l" has none, and the amend box
        must still work as free text. Saying so explicitly stops the UI inventing an empty picker. */
-    if (!cat.items.length) return res.json({ has_catalogue: false, items: [], match: null });
+    if (!catalogue.items.length) return res.json({ has_catalogue: false, items: [], match: null });
 
     /* ⚠️ A CATALOGUE PRICE IS {amount, currency}, NOT A NUMBER. Handing the raw object to the amend card meant
        picking an item set `price: {amount:100,…}` on the replacement line, which clean() then rejected as
@@ -5250,26 +5250,26 @@ router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalo
        eventually get added together. */
     const money = require('../lib/money');
     /** a line item as the printed copy shows it: name, variant, unit and price */
-    const full = (it) => ({
-      name: it.name,
-      variant: it.variant || null,
-      unit: it.unit || null,
-      price: money.amountOf(it.price, { stored: true }),
-      currency: money.currencyOf(it.price, { stored: true }),
-      unit_size: it.unit_size || null,
-      label: it.name + (it.variant ? ' · ' + it.variant : ''),
-      key: it.key,
+    const full = (entry) => ({
+      name: entry.name,
+      variant: entry.variant || null,
+      unit: entry.unit || null,
+      price: money.amountOf(entry.price, { stored: true }),
+      currency: money.currencyOf(entry.price, { stored: true }),
+      unit_size: entry.unit_size || null,
+      label: entry.name + (entry.variant ? ' · ' + entry.variant : ''),
+      key: entry.key,
       /* The durable identity, so a human pick stamps the same reference the matcher would have. Without it the
          one path where we are CERTAIN which item was meant would be the only one leaving no reference. */
-      item_id: it.item_id || null,
-      sku: it.sku || null,
+      item_id: entry.item_id || null,
+      sku: entry.sku || null,
       their_ref:
-        it.their_ref && typeof it.their_ref === 'object'
-          ? { system: String(it.their_ref.system || '').slice(0, 120), id: String(it.their_ref.id || '').slice(0, 120) }
+        entry.their_ref && typeof entry.their_ref === 'object'
+          ? { system: String(entry.their_ref.system || '').slice(0, 120), id: String(entry.their_ref.id || '').slice(0, 120) }
           : null /* the BUYER'S id for this line (Identifiers row) — travels so their side can match it */,
       /* the moment, so a human pick fixes the base exactly as the matcher does — one shape, three paths */
-      as_of: it.as_of || null,
-      hash: itemmatch.stampOf(it)
+      as_of: entry.as_of || null,
+      hash: itemmatch.stampOf(entry)
     });
 
     /* The matcher's shortlist, re-read from the catalogue so the picker shows the SAME row shape as everything
@@ -5277,22 +5277,22 @@ router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalo
     const shortlist = (nestedM) =>
       (nestedM.candidates || [])
         .map((item) => {
-          const it = cat.items.find((x) => x.key === item.key);
-          return it ? { ...full(it), status: item.status, status_text: item.status_text } : null;
+          const found = catalogue.items.find((x) => x.key === item.key);
+          return found ? { ...full(found), status: item.status, status_text: item.status_text } : null;
         })
         .filter(Boolean);
 
-    const m = searchText ? itemmatch.match(searchText, req.query.comment || '', cat) : null;
-    const normalizedQuery = itemmatch.norm(searchText), picks = overlayPicks(m, shortlist);
+    const matched = searchText ? itemmatch.match(searchText, req.query.comment || '', catalogue) : null;
+    const normalizedQuery = itemmatch.norm(searchText), picks = overlayPicks(matched, shortlist);
     const items = (
       normalizedQuery
-        ? cat.items.filter(
+        ? catalogue.items.filter(
             (item) =>
               itemmatch.norm(item.name).includes(normalizedQuery) ||
               normalizedQuery.includes(itemmatch.norm(item.name)) ||
               item.synonyms.some((entry) => entry.includes(normalizedQuery) || normalizedQuery.includes(entry))
           )
-        : cat.items
+        : catalogue.items
     )
       .slice(0, 200)
       .map(full);
@@ -5300,15 +5300,15 @@ router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalo
     res.json({
       has_catalogue: true,
       /* The whole list too (capped), because the match may be wrong — that is why a human is here. */
-      items: items.length ? items : cat.items.slice(0, 200).map(full),
+      items: items.length ? items : catalogue.items.slice(0, 200).map(full),
       match:
-        m && m.item
+        matched && matched.item
           ? {
-              ...full(m.item),
+              ...full(matched.item),
               /* ⚠️ SURFACED, NOT HIDDEN. "The catalogue has grades and your message named none" is the single most
            useful thing to tell someone who is about to confirm a line. */
-              ...(m.variant_unspecified ? { variant_unspecified: true, variants: m.variants } : {}),
-              ...(m.fuzzy ? { matched_by_spelling: true } : {})
+              ...(matched.variant_unspecified ? { variant_unspecified: true, variants: matched.variants } : {}),
+              ...(matched.fuzzy ? { matched_by_spelling: true } : {})
             }
           : null,
       /* ⚠️ THE SHORTLIST, NOT A COUNT. This returned `ambiguous: 2` — a number the screen could only print as
