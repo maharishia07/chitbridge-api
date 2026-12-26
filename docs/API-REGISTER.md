@@ -22,9 +22,9 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | DELETE | /api/books/recurring/:id | books | routes/books.js:2321 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | DELETE | /api/catalogue/:bridge_id/my-documents/:id | catalogue | routes/catalogue.js:1914 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
 | DELETE | /api/channels/:id | channels | routes/channels.js:147 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| DELETE | /api/chits/:chit_id | chits | routes/chits.js:6591 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| DELETE | /api/chits/:chit_id/payment | chits | routes/chits.js:5498 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| DELETE | /api/chits/:chit_id/purge | chits | routes/chits.js:6860 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| DELETE | /api/chits/:chit_id | chits | routes/chits.js:6595 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| DELETE | /api/chits/:chit_id/payment | chits | routes/chits.js:5502 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| DELETE | /api/chits/:chit_id/purge | chits | routes/chits.js:6864 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | DELETE | /api/combo-templates/:id | combo-templates | routes/combo-templates.js:265 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | DELETE | /api/connectors/:actorId | connectors | routes/connectors.js:998 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | DELETE | /api/crm/followups/:id | crm | routes/crm.js:444 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
@@ -135,17 +135,17 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | GET | /api/channels | channels | routes/channels.js:31 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/channels/outbound | channels | routes/channels.js:41 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/chits/:chit_id | chits | routes/chits.js:4009 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/chits/:chit_id/catalogue-overlay | chits | routes/chits.js:5232 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/chits/:chit_id/catalogue-overlay | chits | routes/chits.js:5236 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/chits/:chit_id/costs | chits | routes/chits.js:4429 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/chits/:chit_id/diagnosis | chits | routes/chits.js:6330 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/chits/:chit_id/disputes | chits | routes/chits.js:6283 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/chits/:chit_id/messages | chits | routes/chits.js:5859 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/chits/:chit_id/diagnosis | chits | routes/chits.js:6334 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/chits/:chit_id/disputes | chits | routes/chits.js:6287 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/chits/:chit_id/messages | chits | routes/chits.js:5863 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/chits/:chit_id/proposals | chits | routes/chit-proposals.js:58 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/chits/:chit_id/raida | chits | routes/chits.js:4649 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/chits/:chit_id/use | chits | routes/chits.js:4764 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/chits/:id/children | chits | routes/chits-trace.js:32 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/chits/:id/trace | chits | routes/chits-trace.js:64 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/chits/disputes/queue | chits | routes/chits.js:6493 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | no |
+| GET | /api/chits/disputes/queue | chits | routes/chits.js:6497 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | no |
 | GET | /api/chits/folder | chits | routes/chits.js:3493 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/chits/holds | chits | routes/chits-holds.js:33 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/chits/inbox | chits | routes/chits.js:3691 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
@@ -484,14 +484,14 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | POST | /api/channels/:id/template | channels | routes/channels.js:75 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/channels/:id/template-approve | channels | routes/channels.js:129 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
 | POST | /api/chits/:chit_id/amend | chits | routes/chits.js:5145 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/chits/:chit_id/archive | chits | routes/chits.js:6747 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/chits/:chit_id/archive | chits | routes/chits.js:6751 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/chits/:chit_id/assign-lines | chits | routes/chits.js:4995 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/chits/:chit_id/books-request | chits | routes/chits.js:5547 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/chits/:chit_id/books-request | chits | routes/chits.js:5551 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/chits/:chit_id/costs | chits | routes/chits.js:4410 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/chits/:chit_id/deliver-lines | chits | routes/chits.js:4800 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/chits/:chit_id/disputes | chits | routes/chits.js:6103 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/chits/:chit_id/messages | chits | routes/chits.js:5728 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/chits/:chit_id/payment | chits | routes/chits.js:5465 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/chits/:chit_id/disputes | chits | routes/chits.js:6107 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| POST | /api/chits/:chit_id/messages | chits | routes/chits.js:5732 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| POST | /api/chits/:chit_id/payment | chits | routes/chits.js:5469 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/chits/:chit_id/proposals | chits | routes/chit-proposals.js:69 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | POST | /api/chits/:chit_id/proposals/:proposal_id/accept | chits | routes/chit-proposals.js:90 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | POST | /api/chits/:chit_id/proposals/:proposal_id/counter | chits | routes/chit-proposals.js:95 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
@@ -500,10 +500,10 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | POST | /api/chits/:chit_id/raida/:raida_id/close | chits | routes/chits.js:4721 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/chits/:chit_id/raida/:raida_id/dispute | chits | routes/chits.js:4742 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/chits/:chit_id/reprice | chits | routes/chits.js:4370 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/chits/:chit_id/restore | chits | routes/chits.js:6830 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/chits/:chit_id/unarchive | chits | routes/chits.js:6808 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/chits/:chit_id/unread | chits | routes/chits.js:6789 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/chits/assign-bulk | chits | routes/chits.js:7025 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/chits/:chit_id/restore | chits | routes/chits.js:6834 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| POST | /api/chits/:chit_id/unarchive | chits | routes/chits.js:6812 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/chits/:chit_id/unread | chits | routes/chits.js:6793 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/chits/assign-bulk | chits | routes/chits.js:7029 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/chits/hand-over-all | chits | routes/chits-holds.js:53 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | yes | yes | yes | no | yes | no | yes |
 | POST | /api/chits/jobs/open | chits | routes/chits-jobs.js:36 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
 | POST | /api/chits/register/entries/:raida_id/accept | chits | routes/chits.js:4607 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
@@ -513,7 +513,7 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | POST | /api/chits/register/subjects/:subject_id/close | chits | routes/chits.js:4504 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/chits/register/subjects/:subject_id/entries | chits | routes/chits.js:4549 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/chits/register/templates | chits | routes/chits.js:4527 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/chits/send | chits | routes/chits.js:252 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/chits/send | chits | routes/chits.js:253 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/combo-templates | combo-templates | routes/combo-templates.js:84 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/combo-templates/:id/push | combo-templates | routes/combo-templates.js:220 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/connections/request | connections | routes/connections.js:27 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
@@ -732,13 +732,13 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | PUT | /api/assist/container | assist | routes/assist.js:450 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | no | no | yes |
 | PUT | /api/assist/region-override | assist | routes/assist.js:521 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | no | no | yes |
 | PUT | /api/catalogue-face | catalogue-face | routes/catalogue-face.js:77 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
-| PUT | /api/chits/:chit_id/disputes/:dispute_id/resolve | chits | routes/chits.js:6410 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
-| PUT | /api/chits/:chit_id/priority | chits | routes/chits.js:6637 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
-| PUT | /api/chits/:chit_id/priority-flag | chits | routes/chits.js:6694 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
-| PUT | /api/chits/:chit_id/star | chits | routes/chits.js:6771 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
-| PUT | /api/chits/:chit_id/status | chits | routes/chits.js:5592 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | no | no | yes |
+| PUT | /api/chits/:chit_id/disputes/:dispute_id/resolve | chits | routes/chits.js:6414 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
+| PUT | /api/chits/:chit_id/priority | chits | routes/chits.js:6641 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
+| PUT | /api/chits/:chit_id/priority-flag | chits | routes/chits.js:6698 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
+| PUT | /api/chits/:chit_id/star | chits | routes/chits.js:6775 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
+| PUT | /api/chits/:chit_id/status | chits | routes/chits.js:5596 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | no | no | yes |
 | PUT | /api/chits/:chit_id/use | chits | routes/chits.js:4788 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
-| PUT | /api/chits/:chit_id/void | chits | routes/chits.js:6979 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
+| PUT | /api/chits/:chit_id/void | chits | routes/chits.js:6983 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
 | PUT | /api/connections/:id/respond | connections | routes/connections.js:120 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
 | PUT | /api/definitions/:id | definitions | routes/definitions.js:348 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | PUT | /api/entities/populations/:code/desk | entities | routes/entities.js:1146 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
@@ -2348,9 +2348,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/chits/:chit_id/proposals/:proposal_id/accept** · chits · cb-rail · meets standard
 - does: A proposal id and an optional note in -> we accept the other side's proposal and apply it to the chit -> the decision recorded.
-- errors: 0 code(s) [-] · statuses 401, 403, 404, 422, 500 · money y (derived)
+- errors: 0 code(s) [-] · statuses 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 4; share cap-quotes.js 1/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): chit_detail, chit_header, chit_proposal · callers: cap-quotes.js · actions: -
+- reads (derived): - · writes (derived): chit_proposal · callers: cap-quotes.js · actions: -
 
 **POST /api/chits/:chit_id/proposals/:proposal_id/counter** · chits · cb-rail · meets standard
 - does: A proposal id and new terms in -> we answer it with a counter-proposal to the other party -> the new proposal, or 409 if there is nobody to ask.
@@ -2360,9 +2360,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/chits/:chit_id/proposals/:proposal_id/reject** · chits · cb-rail · meets standard
 - does: A proposal id and an optional note in -> we reject the other side's proposal and record why -> the decision recorded.
-- errors: 0 code(s) [-] · statuses 401, 403, 404, 422, 500 · money y (derived)
+- errors: 0 code(s) [-] · statuses 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 4; share cap-quotes.js 1/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): chit_detail, chit_header, chit_proposal · callers: cap-quotes.js · actions: -
+- reads (derived): - · writes (derived): chit_proposal · callers: cap-quotes.js · actions: -
 
 **POST /api/chits/:chit_id/raida** · chits · cb-rail · meets standard
 - does: A chit id and an entry in -> we record a risk, issue or other register entry on your chit or one of its lines -> the new entry.
