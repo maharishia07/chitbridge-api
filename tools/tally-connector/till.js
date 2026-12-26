@@ -1771,7 +1771,7 @@ const server = http.createServer(async (req, res) => {
         all.sort((a, b) => String(b.at).localeCompare(String(a.at)));
         return json(res, 200, { days: days, bills: all });
       }
-      return json(res, 200, { day: today(), bills: readLines(F.bills(today())).slice(-50).reverse(), totals: todayTotals() });
+      return json(res, 200, { day: today(), bills: readLines(F.bills(today())).reverse(), totals: todayTotals() });
     }
 
     if (req.method === 'POST' && url.pathname === '/api/bill') {
