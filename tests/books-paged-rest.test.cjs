@@ -85,7 +85,7 @@ const entriesOf = (db) => db.seen.filter((s) => !/row_number\(\)/.test(s.sql));
     const db = dbOf([{ posting_date: '2026-04-10', entry_no: 'SV/000003' }]);
     await Store.entryPage(db, ENT, '2026-04-01', '2026-04-30', ACC, null, { limit: 3, page: 2 });
     const lookup = db.seen.find((s) => /row_number\(\)/.test(s.sql));
-    assert.ok(/EXISTS \(SELECT 1 FROM journal_line q/.test(lookup.sql) && lookup.args[3] === ACC, 'the account filter is in the lookup');
+    assert.ok(/p\.entry_id = ANY\(ARRAY\(SELECT q\.entry_id FROM journal_line q/.test(lookup.sql) && lookup.args[3] === ACC, 'the account filter is in the lookup, read once'); /* ACC-645 */
   });
   await check('a page past the end has a cursor of the last entry, so it is empty, never page 1; an empty range has none', async () => {
     const past = dbOf([{ posting_date: '2026-04-30', entry_no: 'SV/000042' }]);
