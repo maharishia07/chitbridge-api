@@ -108,6 +108,7 @@ const boom = async () => { throw new Error('read failed'); };
     const got = await credit(rows);
     assert.strictEqual(got.amount_minor, 250000);
     assert.strictEqual(got.groups.find((one) => one.rule === '31_60').count, 250);
+    assert.strictEqual(got.late_count, 250, 'the kind says how many customers are late, the Dues count itself');
   });
   await ok('one customer 100.00 at 70 days and 50.00 at 10 days: over 60 days, 1 customer, 150.00; up to 30 days, none', async () => {
     const rows = [late('X', 15000, 'd61_90')];
