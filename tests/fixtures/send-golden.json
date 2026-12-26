@@ -226,7 +226,7 @@
    },
    {
     "via": "query",
-    "sql": "SELECT country, gstn FROM identities WHERE identity_id = $1",
+    "sql": "SELECT country, gstn, timezone FROM identities WHERE identity_id = $1",
     "params": [
      "SHOP"
     ]

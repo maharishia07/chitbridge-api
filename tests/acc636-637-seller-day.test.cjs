@@ -161,7 +161,33 @@ async function note({ country = 'IN', timezone, when, to = 1100, priceNoteModule
     for (const country of [undefined, null, '']) await rail.duplicateIn('s1', 'invoice', 'X', '2026-04-01', 'r4', country);
     assert.deepStrictEqual(asked.map((a) => a[3]), ['2026-04-01', '2026-04-01', '2026-04-01']);
     const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'rail-invoice-number.js'), 'utf8');
-    assert.strictEqual((source.match(/await lookup\([^;]*clientRef, country\)|await lookup\([^;]*sendState\.client_ref, country\)/g) || []).length, 2, 'both callers of the duplicate read pass the country');
+    assert.strictEqual((source.match(/await lookup\([^;]*(clientRef|sendState\.client_ref), zone \|\| country\)/g) || []).length, 2, 'both callers of the duplicate read pass the seller zone, else the country');
+  });
+  /* HAND: 30 June 14:30Z is 1 July 00:30 in Sydney (UTC+10) and 30 June 22:30 in Perth (UTC+8). The year starts 1 July: Sydney is in the year from 2026-07-01 (= 30 June 14:00Z), Perth still in the year from 2025-07-01 (= 30 June 2025 16:00Z) */
+  await t('the rail number step: a Perth seller beside a Sydney seller is each judged from their own year start; a typo zone reads the country zone', async () => {
+    const HOOKS = { DOCUMENTS: { invoice: { prefix: 'INV' } }, nextSequence: async () => 7, numberOf: ({ prefix, sequence }) => prefix + '-' + sequence, giveBackNumber: async () => {} };
+    const seen = [];
+    const run = async (zoneName) => {
+      const req = { body: { purpose: 'invoice', business_json: { till: { id: 'BANK' }, bank_line: 'bank:a1b2c3d4e5f60718293a4b5c-4' } } };
+      const step = rail.railNumberStep(async () => 'AU', async (...args) => void seen.push(args), HOOKS, async () => null, async () => zoneName);
+      await step({ sender_id: 's1', client_ref: 'r5' }, req, { locals: {}, once() {} });
+      return seen[seen.length - 1];
+    };
+    clock.set('2026-06-30T14:30:00Z');
+    try {
+      const sydney = await run('Australia/Sydney');
+      const perth = await run('Australia/Perth');
+      assert.deepStrictEqual([sydney[3], sydney[5]], ['2026-07-01', 'Australia/Sydney']);
+      assert.deepStrictEqual([perth[3], perth[5]], ['2025-07-01', 'Australia/Perth']);
+      asked.length = 0;
+      await rail.duplicateIn(...sydney);
+      await rail.duplicateIn(...perth);
+      assert.deepStrictEqual(asked.map((a) => a[3]), ['2026-06-30T14:00:00.000Z', '2025-06-30T16:00:00.000Z']);
+      const typo = await run('Australia/Pert');
+      assert.strictEqual(typo[5], 'AU', 'an unknown zone name falls back to the country');
+    } finally {
+      clock.reset();
+    }
   });
 
   console.log('\n== ACC-637 · the date on a note from a price change ==\n');
