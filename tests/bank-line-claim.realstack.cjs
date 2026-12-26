@@ -29,7 +29,7 @@ const fakeAuth = async (req, res, next) => {
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 20; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 24; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 500);
@@ -138,6 +138,28 @@ async function main() {
     const undo = await reverse(unpaid.body.entry_id);
     ok('a reversal of a reversal is refused', next.status === 200 && undo.status >= 400 && undo.status < 500, said(next) + said(undo));
     ok('and the line stays claimed by its new entry', (await claims(M, lineRef(6)))[0].entry_id === next.body.entry_id, JSON.stringify(await claims(M, lineRef(6))));
+
+    /* 7 — b971's backfill: a cheque that bounced before it cleared holds nothing; one presented again, as a new payment, keeps its claim. The migration's own two statements are run, as the app, for this shop. */
+    const cheque = (n, cheque_no) => call(M.own, 'POST', '/api/books/payments', { party_id: party, direction: 'out', amount_minor: 4400, mode: 'cheque', cheque_no, received_at: day, reference: lineRef(n), client_ref: lineRef(n), allocate: 'none' });
+    const step = (made, status) => call(M.own, 'POST', '/api/books/cheques/' + made.body.payment.payment_id + '/status', { status, date: day });
+    const bouncedCheque = await cheque(9, '000801');
+    await step(bouncedCheque, 'deposited');
+    const bounce = await step(bouncedCheque, 'bounced');
+    const again = await cheque(11, '000801');
+    const text = (file) => require('fs').readFileSync(path.join(API, 'migrations', file), 'utf8');
+    const backfillOf = (sql) => sql.slice(sql.indexOf('CREATE TEMP TABLE _b971_holder AS'), sql.indexOf('DO $report$'));
+    const backfill = backfillOf(text('b971_bank_line_claim.sql')), at = backfill.indexOf('INSERT INTO books_bank_line');
+    ok('the RUN copy carries the same backfill', at > 0 && backfill === backfillOf(text('RUN-2026-12-26-b971-bank-line-claim.sql')));
+    await withEntity(M.id, async (h) => {
+      await h.query('DELETE FROM books_bank_line WHERE entity_id = $1 AND bank_line = ANY($2::text[])', [M.id, [lineRef(9), lineRef(11)]]); /* as before b971 */
+      await h.query(backfill.slice(0, at));
+      await h.query(backfill.slice(at));
+      await h.query('DROP TABLE _b971_holder');
+    });
+    ok('a cheque bounced before clearing gets no claim from the backfill', bounce.status === 200 && (await claims(M, lineRef(9))).length === 0, said(bounce) + JSON.stringify(await claims(M, lineRef(9))));
+    const booked = await event(M, lineRef(9));
+    ok('and its line can be booked', booked.status === 200, said(booked));
+    ok('the same cheque presented again from another line keeps its claim', again.status === 200 && ((await claims(M, lineRef(11)))[0] || {}).payment_id === again.body.payment.payment_id, said(again) + JSON.stringify(await claims(M, lineRef(11))));
   } finally {
     server.close();
   }
