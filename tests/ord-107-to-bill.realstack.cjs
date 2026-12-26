@@ -202,6 +202,31 @@ const moved = async (chit) => (await one(chit)).tasks[0].lines[0].moved;
     const r = await post(chit, { rows: [row(4, no), row(2, other)] });
     expect(r.status === 200 && r.b.delivered.length === 1 && warned(r) === 'DELIVERY_ALREADY_BILLED' && (await moved(chit)) === 6, said(r) + ' ' + JSON.stringify(r.b.delivered));
   });
+  await kase('T15', 'the delivery of a turned-down order says "turned down"', async () => {
+    const chit = await ordered([[RICE, 5]]), no = nextNo();
+    const bill = await billFor(chit, [[RICE, 5]], no);
+    await withdrawBill(bill);
+    await sellerSays(chit, 'rejected');
+    const r = await post(chit, { billed: no });
+    expect(r.status === 200 && warned(r) === 'DELIVERY_ORDER_CANCELLED' && /turned down/.test(r.b.warnings[0].detail), said(r) + ' ' + JSON.stringify(r.b));
+  });
+  await kase('T16', 'a cancel the supplier has not confirmed: the bill made before it still marks its goods delivered', async () => {
+    const chit = await ordered([[RICE, 5]]), no = nextNo();
+    await billFor(chit, [[RICE, 3]], no);
+    await cancel(chit);
+    const r = await post(chit, { billed: no });
+    expect(r.status === 200 && r.b.delivered.length === 1 && (await moved(chit)) === 3, said(r) + ' ' + JSON.stringify(r.b));
+  });
+  await kase('T17', '{ billed } beside a line or a quantity is refused, nothing written', async () => {
+    const chit = await ordered([[RICE, 5]]), no = nextNo();
+    await billFor(chit, [[RICE, 2]], no);
+    const lineId = (await lineIds(chit))[0];
+    for (const extra of [{ line_id: lineId }, { quantity: 2 }, { rows: [{ line_id: lineId, quantity: 2 }] }]) {
+      const r = await post(chit, Object.assign({ billed: no }, extra));
+      expect(r.status === 400, JSON.stringify(Object.keys(extra)) + ' ' + said(r));
+    }
+    expect((await moved(chit)) === 0, 'something was written: ' + (await moved(chit)));
+  });
   await pg.end();
   finish('ORD-107 3a');
 })().catch((e) => { console.error(e); process.exit(1); });
