@@ -6,7 +6,7 @@
  *   made after it, within to_bill                              copy, no mark
  *   made after it, above to_bill                               no copy: the bill stays in the shop's books, marked one_sided { why, code: 'ORDER_WITHDRAWN' }
  * The server's clock wins: made = billed_at + (server time on arrival less the counter's X-Counter-Now). No header, a result in the future or within 2 minutes of the cancel = not certain.
- * Hand figures: 8 ordered at 100.00; 4 delivered gives to_bill 4 (400.00).
+ * Hand figures: 8 ordered at 100.00; 4 delivered gives to_bill 4.
  * Run: node tests/ord-107-counter-bill.realstack.cjs   (API_BASE / TRUTH_DB as tests/lib/truth-harness.cjs says; LOCAL OR A NAMED SIT BOX)
  * CARD 01-rail-core-the-chit/status-the-one-status-writer (ORD-107)
  */
@@ -130,7 +130,7 @@ async function outcome(chit, qty, madeAt, now, no) {
     await cancelledAnHourAgo(before);
     const early = await outcome(before, 8, ago(2 * HOUR), ago(0));
     const r = await j('/api/chits/' + before + '/deliver-lines', { method: 'POST', token: seller.token, body: { billed: early.bill.number } });
-    expect(r.status === 200 && r.b.delivered.length === 1, 'before the cancel: ' + r.status + ' ' + JSON.stringify(r.b).slice(0, 200));
+    expect(r.status === 200 && r.b.delivered.length === 1 && Number(r.b.delivered[0].quantity) === 8, 'before the cancel: ' + r.status + ' ' + JSON.stringify(r.b).slice(0, 200));
     const after = await ordered();
     await cancelledAnHourAgo(after);
     const late = await outcome(after, 8, ago(0), ago(0));
@@ -154,10 +154,64 @@ async function outcome(chit, qty, madeAt, now, no) {
     expect(waiting.status === 409 && waiting.b.code === 'BILL_NOT_RECORDED', 'before the note: ' + waiting.status + ' ' + JSON.stringify(waiting.b).slice(0, 160));
     await note(chit, early, ago(2 * HOUR));
     const taken = await rows(chit, early);
-    expect(taken.status === 200 && taken.b.delivered.length === 1, 'made before: ' + taken.status + ' ' + JSON.stringify(taken.b).slice(0, 160));
+    expect(taken.status === 200 && taken.b.delivered.length === 1 && Number(taken.b.delivered[0].quantity) === 4, 'made before: ' + taken.status + ' ' + JSON.stringify(taken.b).slice(0, 160));
     await note(chit, late, ago(0));
     const none = await rows(chit, late);
     expect(none.status === 200 && none.b.delivered.length === 0 && none.b.warnings[0].code === 'DELIVERY_ORDER_CANCELLED', 'made after: ' + none.status + ' ' + JSON.stringify(none.b).slice(0, 160));
+  });
+  /** an app bill: no counter on it, sent through the same door */
+  const appBill = (chit, qty, more) => {
+    const bill = counterBill(chit, qty, ago(0));
+    delete bill.body.business_json.till;
+    if (more) more(bill.body);
+    return send(bill, null);
+  };
+  const billsNaming = async (chit) => (await pg.query("SELECT count(*)::int AS n FROM chit_header WHERE entity_id = $1 AND sender_entity_id = $1 AND business_json -> 'order' ->> 'from' = $2", [seller.entity, chit])).rows[0].n;
+  const closedWith4 = async () => {
+    const chit = await ordered();
+    await deliver(chit, 4);
+    await cancelledAnHourAgo(chit);
+    return chit;
+  };
+  const said = (r) => r.status + ' ' + JSON.stringify(r.b).slice(0, 200);
+  await kase('C10', 'an app bill above what was delivered: 409 ORDER_WITHDRAWN through the send door, nothing written', async () => {
+    const chit = await closedWith4();
+    const r = await appBill(chit, 8);
+    expect(r.status === 409 && r.b.code === 'ORDER_WITHDRAWN' && (await billsNaming(chit)) === 0, said(r));
+  });
+  await kase('C11', 'two app bills for the same 4 at once: one is taken, one is refused', async () => {
+    const chit = await closedWith4();
+    const both = await Promise.all([appBill(chit, 4), appBill(chit, 4)]);
+    expect(both.map((r) => r.status).sort().join() === '200,409' && (await billsNaming(chit)) === 1, both.map(said).join(' | '));
+  });
+  await kase('C12', 'a bill with no number cannot bill the same 4 again and again', async () => {
+    const chit = await closedWith4();
+    const unnumbered = (body) => { delete body.business_json.bill_no; };
+    await appBill(chit, 4, unnumbered);
+    const again = await appBill(chit, 4, unnumbered);
+    expect(again.status === 409 && again.b.code === 'ORDER_WITHDRAWN', said(again));
+  });
+  await kase('C13', 'the mark is read on THIS order’s bill: an older order’s marked bill with the same number drops nothing', async () => {
+    const older = await ordered();
+    await cancelledAnHourAgo(older);
+    const marked = await outcome(older, 8, ago(0), ago(0));
+    const chit = await ordered();
+    await cancelledAnHourAgo(chit);
+    const mine = await outcome(chit, 8, ago(2 * HOUR), ago(0));
+    await pg.query("UPDATE chit_header SET business_json = jsonb_set(business_json, '{bill_no}', to_jsonb($3::text)) WHERE entity_id = $1 AND chit_id = $2", [seller.entity, marked.chit_id, mine.bill.number]); /* the test database: two years' numbers meeting */
+    const r = await j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { billed: mine.bill.number } });
+    expect(r.status === 200 && r.b.delivered.length === 1 && Number(r.b.delivered[0].quantity) === 8, said(r));
+  });
+  await kase('C14', 'a note is this order’s note: an older order’s note with the same number does not answer for it', async () => {
+    const older = await ordered(), chit = await ordered(), no = 'DN/' + RUN + '-9';
+    await cancelledAnHourAgo(older);
+    const body = { recipients: [{ self: true, name: 'self' }], purpose: 'delivery_note', subject: 'Despatched ' + no, manual_subject: 'Despatched ' + no, client_ref: no,
+      business_json: { doc: 'despatch', doc_no: no, doc_at: ago(0), till: { id: 'C1' }, against: { chit_id: older } }, line_items: [{ particulars: RICE.name, quantity: 4, unit: 'kg' }] };
+    ok(await send({ body }, ago(0)), 'the older note');
+    await cancelledAnHourAgo(chit);
+    const line = (await pg.query('SELECT line_id::text AS id FROM chit_line WHERE chit_id = $1 AND entity_id = $2 LIMIT 1', [chit, seller.entity])).rows[0];
+    const r = await j('/api/chits/' + chit + '/deliver-lines', { method: 'POST', token: seller.token, body: { rows: [{ line_id: line.id, quantity: 4, client_ref: no + '/moved:0', reference: no }] } });
+    expect(r.status === 409 && r.b.code === 'BILL_NOT_RECORDED', said(r));
   });
   await pg.end();
   finish('ORD-107 3b');
