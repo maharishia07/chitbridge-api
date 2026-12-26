@@ -64,5 +64,5 @@ const seats = require('../lib/seat-abilities');
   console.log('pay-list-read: ' + checks + ' checks passed');
 })().catch((failure) => {
   console.error(failure);
-  process.exit(1);
+  process.exitCode = 1;
 });
