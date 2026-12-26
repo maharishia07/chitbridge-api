@@ -98,7 +98,7 @@ const later = async () => {
   t('the same item at 10% and at 0%: neither is taken', asked({ gst_rate: 0 }), undefined);
   t('... at 10% with and without cess: neither', asked({ gst_rate: 10, cess_rate: 12 }), undefined);
   t('... at 10% and as a nil-rated kind: neither', asked({ nil_kind: 'exempt' }), undefined);
-  t('... at 10% twice: 10%', rateAsAt.creditLines(note, twice({ gst_rate: '10' }))[0].gst_rate, 10);
+  t('... at 10% twice: 10%', Number(rateAsAt.creditLines(note, twice({ gst_rate: '10' }))[0].gst_rate), 10);
   t('... at 10% and a line that says no tax at all: 10%', rateAsAt.creditLines(note, twice({}))[0].gst_rate, 10);
   await assert.rejects(() => rateAsAt.noteLines(note, { purpose: 'credit_note', business_json: { against: { chit_id: '11111111-1111-4111-8111-111111111111' } }, entity: 'e1', queryAs: async () => ({ rows: [{ lines: twice({ gst_rate: 0 }) }] }) }), (e) => e.code === rateAsAt.CREDIT_CODE);
   t('such a note line is refused in words', 'refused', 'refused');
