@@ -43575,8 +43575,8 @@
    "owner_area": "health",
    "owner_agent": "cb-platform",
    "file": "routes/health.js",
-   "line": 31,
-   "hash": "e6759d90016c86e4",
+   "line": 43,
+   "hash": "17ccfada9c288fc2",
    "does": "Nothing in -> we check that the database answers in time -> status with db ok, slow or down, always 200 (public).",
    "errors": {
     "count": 0,
@@ -43666,15 +43666,15 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-10 PR#1775 laneErrcap2-1210/api over e18cad63f + cb-api widening: diff origin/develop...e18cad63f read (lib/fault-switch.js, routes/health.js, server.js, lib/dev-otp.js, lib/test-taxid-switch.js). GET /health adds fault_switch:true ONLY while mayFault() holds (flag + CB_FAULT_KEY 16+ + a SIT or local env word + a test database host + no RAILWAY_ variable); kept, because a forgotten or active switch must be visible to a tester, it never carries the key, and it cannot be true in production (boot refuses). The answer schema is closed, so fault_switch is declared (optional boolean) in lib/plumbing-contract.js HEALTH_BODY and has its FIELDS row, which is why the hash moved again. The headers x-cb-fault and x-cb-fault-key (every route) are read only by faultMiddleware behind mayFault(): off by default, untouched requests elsewhere, key compared in constant time and never echoed, only 31 listed infrastructure codes, never /health, the answer is the register problem() body with registered codes; the two headers are documented in FIELDS.md and are CORS-allowed only while the switch is on. No business behaviour change; 13 columns pass",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-26 · S · api #2195 8958877a7 (hash moved e6759d90016c86e4 -> 17ccfada9c288fc2): gains membership_renew_soon (true, false or null), declared in the contract, FIELDS and API-CHANGELOG; the read is limited to 2 s, held for a minute, and answers null when it cannot tell; status stays 200 and every other key is unchanged. Read only: no test run here.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
-    "trips": 1,
-    "wire": 1,
+    "trips": 2,
+    "wire": 2,
     "screens": []
    },
    "measured": {
@@ -69823,7 +69823,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/ctp.js",
    "line": 550,
-   "hash": "071b074ee859b3a5",
+   "hash": "5ae57501959bd6b4",
    "does": "A CTP question naming the asking installation in -> we answer a resolve, catalogue, search, attachment or network question from what we hold, the catalogue only as an anonymous visitor would see it -> the answer or a named refusal (open door for a signed peer installation we are paired with, rate limited; a stranger installation gets nothing).",
    "errors": {
     "count": 6,
@@ -69943,7 +69943,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (coordinator, not the builder; written on Athi's word 17 Nov) 2026-11-17 next/shrink-api 31fb30ae: size split only — the handler or a helper it calls moved to a lib/ part, bodies identical, SQL text and statement order untouched, exports checked identical; behaviour proof on SIT by lane postsplit (hash c97f729a16051dfd -> 071b074ee859b3a5). Earlier: cb-api (independent reviewer, fresh, not the builder) 2026-11-11 PR#1114-1116 batch c4 stage2: PR#1116: only the measured trips budget moved (fired live line, shape stated); trips_budgeted true, 13 columns true; high ceiling noted for cb-speed",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-26 · S · api #2195 8958877a7 (hash moved 071b074ee859b3a5 -> 5ae57501959bd6b4): a local rename (ik to askerKey) and the proven key passed to the network answers; a member's certificate question may renew a due certificate before it answers; keys and statuses unchanged, the reason sentence for an ended certificate is new; FIELDS and API-CHANGELOG rows present. Read only: no test run here.",
     "lifecycle": "stable"
    },
    "status": "meets standard",

@@ -14,7 +14,7 @@ of file each thing is; this says what already does the job.
 | 281 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 251 | `words` | `variant.browser.js` |  |
 | 221 | `item` | `bank-band.js` |  |
-| 218 | `answer` | `availability.js` | from March; then nearest. |
+| 219 | `answer` | `availability.js` | from March; then nearest. |
 | 194 | `money` | `bill-privacy.js` | the api's line money: |
 | 188 | `list` | `cap-flag.js` |  |
 | 183 | `withEntity` | `books-hooks.js` |  |
@@ -79,8 +79,8 @@ of file each thing is; this says what already does the job.
 | 78 | `view` | `books-payables.js` | group: |
 | 76 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 76 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
+| 75 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 74 | `statement` | `books-practice.js` | SPECBAL G2: |
-| 74 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 73 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 73 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 71 | `shell` | `know-your-business-page.js` | draws the tab strip and the area under it, and puts the keyboard focus back on the tab that had it |
@@ -97,9 +97,9 @@ of file each thing is; this says what already does the job.
 | 64 | `rules` | `docnumber.js` | the rule set for a country — |
 | 63 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 63 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
+| 63 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 62 | `closeModal` | `app.html` |  |
 | 62 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
-| 62 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 61 | `sentence` | `one-person.js` |  |
 | 61 | `names` | `shortcuts.js` |  |
@@ -161,11 +161,11 @@ of file each thing is; this says what already does the job.
 | 44 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 44 | `step` | `cart.js` |  |
 | 44 | `more` | `lab-kit.js` | idKey: |
+| 44 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 43 | `control` | `chart-draw-control.js` | CBDraw.control(points, opts) → HTML string ('' when there is no payment) |
 | 43 | `table` | `state-pick.js` | the one state table, {} while the page has not loaded it |
 | 43 | `plan` | `books-missed-years.js` |  |
 | 43 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
-| 43 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 43 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 42 | `figures` | `bank-demo.js` |  |
 | 42 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
