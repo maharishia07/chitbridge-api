@@ -7740,6 +7740,22 @@
    ]
   },
   {
+   "code": "CTP_TRY_LATER",
+   "status": "503",
+   "title": "Try again later",
+   "shopkeeper": "That could not be checked just now, so nothing was decided.",
+   "hint": "Try again in a moment.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "ctp",
+   "since": "2026-12-27",
+   "raised_by": [
+    "POST /api/ctp/deliver"
+   ]
+  },
+  {
    "code": "CTP_UNKNOWN_QUESTION",
    "status": "400",
    "title": "Unknown question",
