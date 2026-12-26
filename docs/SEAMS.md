@@ -20,10 +20,10 @@ of file each thing is; this says what already does the job.
 | 183 | `withEntity` | `books-hooks.js` |  |
 | 177 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 174 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 172 | `entry` | `books-store.js` |  |
+| 173 | `entry` | `books-store.js` |  |
 | 162 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 160 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
-| 155 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
+| 156 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 154 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 150 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 146 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
