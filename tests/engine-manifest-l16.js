@@ -233,4 +233,8 @@ INFRA.push('order-left.js'); /* ORD-107: which orders of a list are closed and w
 ENGINE.push('chit-proposal-claim.js', 'chit-proposal-view.js'); /* ORD-107: split out of chit-proposal.js (ENGINE_OTHER) for its size, the parent's class: the one answer to a round, and the reader's view of it */
 INFRA.push(...require('./engine-manifest-late').INFRA); /* the Compliance list's lib files (26 Dec), each with its reason there */
 PENDING.push('order-bill-gate.js'); /* ORD-107 step 3b: the verdict on a bill of a closed order (the time first, then the quantity); cb-capability says whether it moves to an engine */
+ENGINE.push('books-credit-calendar.js'); /* GET /dues?by_day=1: the netted bills set on their due day, sums through MoneyOps; no database of its own */
+ENGINE.push('item-sales.js', 'risk-market.js'); /* Risk page: the one per-item sales read, and the Market rule (pure, money through the engine) */
+INFRA.push('books-grant-batch.js'); /* FIN-206: asks the same two tests a books door asks (bank lines only, the grant's outcome); no rule of its own */
+INFRA.push('test-trouble-contract.js'); /* the contract of GET /api/test/trouble: schema only */
 module.exports = { INFRA, PENDING, ENGINE };
