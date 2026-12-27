@@ -31,7 +31,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const COUNTRIES = [['AU', 'AUD', 'Australia/Sydney', 7], ['IN', 'INR', 'Asia/Kolkata', 4], ['AE', 'AED', 'Asia/Dubai', 1], ['NZ', 'NZD', 'Pacific/Auckland', 4]];
-const EACH = 19; /* the checks per country, counted: fewer ran = a failure */
+const EACH = 27; /* the checks per country, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 600);
@@ -137,6 +137,36 @@ async function country([code, currency, timezone, fy], n) {
   const last = ended ? String(ended.end_date).slice(0, 10) : today;
   const inLocked = await accept([pair({ ref: 'bank:' + fp + '-23', date: last, amount_minor: 8000 }, { ref: 'bank:' + fp + '-24', date: dayBefore(last, -2), amount_minor: 8000 })]);
   is('money that left in a locked month posts nothing', locked.status === 200 && inLocked.status === 200 && inLocked.body.done.length === 0 && /lock/i.test(((inLocked.body.refused || [])[0] || {}).why || '') && (await entries(M)) === posted, said(locked) + said(inLocked));
+
+  /* the OTHER side of a standing move answered as something else: asked, never posted unasked (else the bank holds it twice) */
+  const klass = (await call(M.own, 'GET', '/api/books/events')).body.picks.income_class[0].code;
+  const event = (body) => call(M.own, 'POST', '/api/books/events', body);
+  const day = dayBefore(today, 1);
+  const income = (no, amount, date) => ({ event: 'other_income', client_ref: 'bank:' + fp + '-' + no, class: klass, amount_minor: amount, date: date || day, into: savings });
+  const spend = (no, amount, more) => Object.assign({ event: 'expense', client_ref: 'bank:' + fp + '-' + no, class: 'rent', amount_minor: amount, date: day, paid_from: main.code }, more);
+  const typed = (amount) => event({ event: 'contra', client_ref: RUN + code + amount, from: main.code, to: savings, amount_minor: amount, date: day });
+  await typed(6100); /* no statement line yet: both sides free */
+  const held0 = await moneyIn(M, savings); /* 3,671.00 + 61.00 */
+  const paid0 = await moneyIn(M, main.code);
+  const asIncome = await event(income(31, 6100));
+  const found = ((asIncome.body && asIncome.body.existing) || [])[0] || {};
+  is('the arriving side answered as income is asked, naming the move', held0 === 373200 && asIncome.status === 409 && asIncome.body.code === 'BANK_TRANSFER_STANDS' && !!found.entry_id && found.from === main.code && found.to === savings && found.posting_date === day && (await moneyIn(M, savings)) === held0, said(asIncome));
+  const asExpense = await event(spend(32, 6100));
+  is('the leaving side answered as an expense is asked', asExpense.status === 409 && asExpense.body.code === 'BANK_TRANSFER_STANDS' && (await moneyIn(M, main.code)) === paid0, said(asExpense));
+  const batch = await call(M.own, 'POST', '/api/books/events/batch', { events: [income(33, 6100), income(34, 50)] });
+  is('a batch leaves that line waiting and posts the other', batch.status === 200 && batch.body.posted === 1 && batch.body.failed === 1 && /already in your books/.test(JSON.stringify(batch.body.results)) && (await moneyIn(M, savings)) === held0 + 50, said(batch));
+  const far = await event(income(35, 6100, dayBefore(today, 16)));
+  is('the same amount outside 14 days is plain income', far.status === 200 && (await moneyIn(M, savings)) === held0 + 6150, said(far));
+  const same = await event({ event: 'contra', client_ref: 'bank:' + fp + '-31', from: main.code, to: savings, amount_minor: 6100, date: day, line_account: savings, same_entry: found.entry_id });
+  is('"same transfer" takes the free side and posts nothing', same.status === 200 && same.body.duplicate === true && (await moneyIn(M, savings)) === held0 + 6150, said(same));
+  const next = await event(income(36, 6100));
+  is('a second equal line is then a normal line', next.status === 200 && (await moneyIn(M, savings)) === held0 + 12250, said(next));
+  const other = await event(spend(32, 6100, { another_than: [found.entry_id] }));
+  is('"another payment" posts the expense once', other.status === 200 && (await moneyIn(M, main.code)) === paid0 - 6100, said(other));
+  const gone = await typed(6200);
+  await call(M.own, 'POST', '/api/books/entries/' + gone.body.entry_id + '/reverse', { reason: 'typed by mistake', date: day });
+  const free = await event(income(37, 6200));
+  is('a reversed move stops nothing', free.status === 200 && (await moneyIn(M, savings)) === held0 + 18450, said(gone) + said(free));
 }
 
 /** the shop's own accountant: a manager who edits, holds the whole business and may not see costs */
