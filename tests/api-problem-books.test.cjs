@@ -386,6 +386,7 @@ const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
   X('gstr-month-words', 'GET /api/tax/gstr', 400, { setup: IN_SHOP, url: '/api/tax/gstr?month=abc' }),
   X('gstr-form-unknown', 'GET /api/tax/gstr', 400, { setup: IN_SHOP, url: '/api/tax/gstr?month=2026-10&form=gstr9' }),
   X('ledger-month-not-a-month', 'GET /api/tax/ledger', 400, { setup: IN_SHOP, url: '/api/tax/ledger?month=0001-01' }),
+  X('ledger-staff-asks', 'GET /api/tax/ledger', 403, { setup: Object.assign({ who: STAFF }, IN_SHOP), url: '/api/tax/ledger?month=2026-10' }),
   X('rated-lines-no-hsn', 'POST /api/tax/rate', 200, { setup: NO_GSTIN_SHOP, body: { lines: [{ name: 'tea', qty: 1 }] } }),
   X('computed-unregistered-seller', 'POST /api/tax/compute', 200, { setup: NO_GSTIN_SHOP, body: { lines: [{ name: 'tea', qty: 1, price: 10, gst_rate: 0 }] } }),
   X('computed-non-india-seller', 'POST /api/tax/compute', 200, { setup: AU_SHOP, body: { lines: [{ name: 'tea', qty: 1, price: 10, gst_rate: 10 }] } }),
