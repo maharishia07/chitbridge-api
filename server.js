@@ -345,7 +345,6 @@ const catalogueLimiter = rateLimit({
   message: { error: 'Too many requests', message: 'Too many attempts — please try again in a few minutes' }
 });
 app.use('/api/catalogue', catalogueLimiter);
-app.use('/api/client-invite', catalogueLimiter); /* NET-131: the client's doors need no sign-in (60 per 15 min per address) */
 
 // Assistant LLM proxy — rate-limit the tier-1 seam (blunts cost/abuse on a model-backed endpoint).
 // If this is hit too hard, the client simply falls through to its own library floor (no hard failure).
@@ -488,7 +487,6 @@ app.use('/api/books', require('./routes/books-may')); app.use('/api/books', requ
 app.use('/api/books', require('./routes/books-opening')); app.use('/api/books', require('./routes/books-events-batch')); app.use('/api/books', require('./routes/books-tax-invoice')); app.use('/api/books', require('./routes/books-suspense')); // l16: the opening balances page (preview · replace · the saved view · the year strip), beside routes/books.js
 app.use('/api/books', require('./routes/books-money')); app.use('/api/books', require('./routes/books-statement-count')); app.use('/api/books', require('./routes/books-evidence')); // FW2-03: a receipt beside an entry (routes/books-evidence.js) · ACC-206 B: closing an overridden sale's open item (the ledger's own gates, its own file)
 app.use('/api/flags', require('./routes/flags')); app.use('/api/marks', require('./routes/marks')); /* flags: PRIVATE BOOKMARKS AND NOTES, the callers own organisation only, never the books-grant front, never X-Books-For (b876) · marks: MARK & QUERY, a reviewer's marks and queries on a record (the auditor's marks on journal entries first); the books-grant front, two write doors */
-app.use('/api/client-drafts', require('./routes/client-drafts')); app.use('/api/client-invite', require('./routes/client-invite')); // NET-131: a firm adds a client who is not here yet
 app.use('/api/books-grants', require('./routes/books-grants')); app.use('/api/books-actions', require('./routes/books-actions')); // ACC-176: the member side of read-only access for its network parent (the auditor reads through /api/books with X-Books-For) · ACC-176b: maker-checker for an adviser firm in a store's books (the firm prepares and reviews, the owner accepts; the existing writers post)
 app.use('/api/facts', require('./routes/facts')); // N18 — what each Home card says (lib/home-facts.js): counts the server computes, never a cost value
 app.use('/api/work', require('./routes/work')); // TO1 — Tasks & Orders, read: the list, the sheet, the counts (lib/work-rows.js; engines `workflow`)

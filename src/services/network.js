@@ -246,10 +246,9 @@ async function requestConnect({ parentId, parentHandle, childBridgeId, childId, 
   return requestEdgeOn(pool, { parent, child, type, actor });
 }
 /** requestEdgeOn(client, { parent, child, type, actor }) → the asked edge, every check and the one insert on `client` (the pool, or a caller's own transaction) */
-async function requestEdgeOn(client, { parent, child, type, actor, bothLocal }) {
+async function requestEdgeOn(client, { parent, child, type, actor }) {
   _check('request', { actorId: actor.id, parentId: parent.id, childId: child.id });
-  /* bothLocal: a caller that made one end itself in this transaction and found the other when it saved; under row security one of the two identity rows cannot be read here (no edge yet), so the read would refuse */
-  if (!bothLocal) await refuseRemoteNodes([parent, child], client);
+  await refuseRemoteNodes([parent, child], client);
   if (type === TREE && (await hasLiveParent(child.id, client))) throw err(409, 'child already in a network (tree-only)', 'HAS_PARENT');
   if (type === TREE) await refuseCycle(client, parent, child);
   await _refuseOpenEdge(client, parent, child, type);

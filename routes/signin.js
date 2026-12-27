@@ -42,7 +42,6 @@ const sessions = require('../lib/person-session');
 const identityAuth = require('../lib/identity-auth');
 const ACTOR_PIN = identityAuth.pinRule('actor'); // OWNER-LOCK L20: the one PIN length rule (an actor signs in with 4 digits), never a bare 4 in a route
 const signinLookup = require('../lib/signin-lookup'); // SEC-184: the one pre-binding reader of identities (ops.signin_candidates)
-const { insertSignupContext } = require('../lib/signup-context'); // the one write of the sign-up evidence row
 const { boundRead } = require('../lib/bound-read'); // SEC-185: an identities row is read and written under its own binding
 const empCode = require('../lib/employee-code'); // SEC-106: the one issuer of a staff first code (a keyed hash is kept, never the code)
 const { SECRET_COLS, WITH_SECRET } = require('../lib/otp');
@@ -706,19 +705,26 @@ async function verify(req, res) {
               });
             }
           }
-          await insertSignupContext(query, {
-            identity_id: identity.identity_id,
-            country: cc,
-            currency: cur,
-            timezone: tz,
-            locale: typeof ctx.locale === 'string' ? ctx.locale.slice(0, 40) : null,
-            languages: langs,
-            device: ctx.device && typeof ctx.device === 'object' ? ctx.device : {},
-            ip: signupIp,
-            user_agent: String(req.headers['user-agent'] || '').slice(0, 400) || null,
-            agreed_at: agreed,
-            country_source: accepted ? accepted.source : null
-          });
+          /* ⚠️ NO `RETURNING`, NO later UPDATE: cb_app only APPENDS here (b265, one INSERT policy), so under forced RLS both were refused (42501) and the row was lost; country_source (b383) rides in the INSERT */
+          await query(
+            `INSERT INTO signup_context
+               (identity_id, claimed_country, claimed_currency, claimed_timezone, claimed_locale,
+                claimed_languages, device, ip, user_agent, agreed_at, country_source)
+             VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8, $9, $10, $11)`,
+            [
+              identity.identity_id,
+              cc,
+              cur,
+              tz,
+              typeof ctx.locale === 'string' ? ctx.locale.slice(0, 40) : null,
+              JSON.stringify(langs),
+              JSON.stringify(ctx.device && typeof ctx.device === 'object' ? ctx.device : {}),
+              signupIp,
+              String(req.headers['user-agent'] || '').slice(0, 400) || null,
+              agreed,
+              accepted ? accepted.source : null
+            ]
+          );
         }
       } catch (e) {
         /* ⚠️ STILL LOUD ON FAILURE: the sign-in continues, but a capture that drops what it captured says so */

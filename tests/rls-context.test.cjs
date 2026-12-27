@@ -145,7 +145,7 @@ const EXPECTED = {
   'lib/netsync.js:network_revoked': 'platform fact, no entity column; cb_app policy USING (true) (b790)',
   'lib/netsync.js:registry_cursor': 'platform fact, no entity column; cb_app policy USING (true) (b790)',
   'lib/netsync.js:registry_entry': 'platform fact, no entity column; cb_app policy USING (true) (b790)',
-  'lib/signup-context.js:signup_context': 'append-only audit row, written before the entity exists — b265 makes the table insert-only by design, not by context',
+  'routes/signin.js:signup_context': 'append-only audit row, written before the entity exists — b265 makes the table insert-only by design, not by context',
 };
 
 const offenders = [];
