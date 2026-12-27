@@ -33,7 +33,7 @@ const inText = (text) => TEXTS.some((s) => new RegExp('(^|[^0-9.,])' + s.replace
 const carried = (value, at = '') => {
   if (Array.isArray(value)) return value.flatMap((item) => carried(item, at + '[]'));
   if (value && typeof value === 'object') return Object.keys(value).flatMap((key) => carried(value[key], at ? at + '.' + key : key));
-  if (typeof value === 'number') return FIGURES.has(Math.abs(value)) || (/(^|\.)(amount|total|value)$/.test(at) && FIGURES.has(Math.round(Math.abs(value) * 100))) ? [at] : [];
+  if (typeof value === 'number') return FIGURES.has(Math.abs(value)) || FIGURES.has(Math.round(Math.abs(value) * 100)) ? [at] : [];
   return typeof value === 'string' && inText(value) ? [at] : [];
 };
 const keyPaths = (value, at = '') =>
@@ -144,6 +144,9 @@ async function asReader(reader) {
       const paths = variants[route] || (route.indexOf(':') < 0 ? [route, route + '?' + span] : []);
       for (const p of paths) answers[p.replace(/c0000000-[0-9a-f-]+|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}/g, (id) => (id === ANAND ? 'ANAND' : id === MILL ? 'MILL' : id === RAVI ? 'RAVI' : 'E' + entries.indexOf(id)))] = await q('GET', p);
     }
+    const card = require(path.join(H.API, 'lib', 'home-facts-finance'));
+    const helpers = { withEntity: (e, f) => f(X.db), notProvisioned: () => false, notStarted: (why) => ({ state: 'not_started', why }), plural: (n, w) => n + ' ' + w, toNumber: Number, neverUsed: () => 'ready' };
+    answers['home:accounts'] = { status: 200, body: JSON.parse(JSON.stringify(await card.financeCard({ entity: SHOP, req: { identity: who.current, headers: {}, query: {} } }, helpers))) };
     answers.$gets = gets;
     if (reader === 'acct') {
       answers.$doors = {};
@@ -179,7 +182,14 @@ function walk() {
   t('the owner\'s own doors stay refused', OWNERS.filter((route) => doors[route].status !== 403).map((route) => route + ' ' + doors[route].status), []);
   const served = Object.keys(owner).filter((p) => owner[p].status === 200);
   console.log('  note  not served by the in-memory books (not covered here): ' + JSON.stringify(Object.keys(owner).filter((p) => owner[p].status !== 200).map((p) => p + ' ' + owner[p].status)));
-  t('positive control: the owner reads purchase figures on the day book, dues, payables and the supplier ledger', ['/daybook?from=2026-04-01&to=2026-10-30', '/dues?side=supplier', '/dues?finance=1&side=supplier', '/ledger/creditors?from=2026-04-01&to=2026-10-30'].map((p) => !!owner[p] && carried(owner[p].body).length > 0), [true, true, true, true]);
+  t('positive control: the owner reads purchase figures on the day book, dues, payables and the supplier ledger', ['/daybook?from=2026-04-01&to=2026-10-30', '/dues?side=supplier', '/dues?finance=1&side=supplier', '/ledger/creditors?from=2026-04-01&to=2026-10-30', 'home:accounts'].map((p) => !!owner[p] && carried(owner[p].body).length > 0), [true, true, true, true, true]);
+  t('Home says the shop\'s owing is hidden, not zero', [mine['home:accounts'].body.figures.to_pay_minor, mine['home:accounts'].body.figures.cost_hidden], [null, true]);
+  /* two answers the in-memory books do not build */
+  const view = require('../lib/dues-view');
+  const page = view.blindDuesAnswer({ parties: [], payables: { total_minor: BUY }, aged_totals: { supplier: { d30_minor: BUY }, customer: { d30_minor: SELL } } });
+  t('a dues page with no purchase row still cuts its payables and supplier total', [carried(page), page.cost_hidden, page.aged_totals.customer.d30_minor], [[], true, SELL]);
+  const wait = view.blindBooks('waiting', { waiting: [{ id: 1, reason: 'short by ' + (BUY / 100).toFixed(2), short: { theirs_minor: BUY } }, { id: 2, reason: 'no supplier yet', short: null }] });
+  t('a waiting row that says an amount loses it, another keeps its reason', [carried(wait), wait.waiting[1].reason, wait.cost_hidden], [[], 'no supplier yet', true]);
   const leaks = {};
   Object.keys(mine).forEach((p) => {
     const found = [...new Set(carried(mine[p].body))];
@@ -195,7 +205,7 @@ function walk() {
     const have = new Set(keyPaths(theirs.body)),
       nulls = nullPaths(theirs.body);
     /* not the cut's doing and as before it: Home's overview and the payables' pay list have their own shorter form for this reader, and only the owner is offered the first month to lock */
-    if (p.indexOf('/overview') === 0) return;
+    if (p.indexOf('/overview') === 0 || p === 'home:accounts') return; /* the card leaves a line out when there is nothing to say */
     const gone = [...new Set(keyPaths(owner[p].body))].filter((key) => !/^\.(pay_list|periods\[\]\.lock\.first)/.test(key) && !have.has(key) &&!nulls.some((at) => key.startsWith(at + '.') || key.startsWith(at + '[]')));
     if (gone.length) {
       lost[p] = gone.slice(0, 6);
