@@ -3646,6 +3646,26 @@
    "mark_test": "tests/country-setup.test.cjs"
   },
   {
+   "code": "BOOKS_DRAFTS_NOT_SWITCHED_ON",
+   "status": "503",
+   "title": "Not switched on yet",
+   "shopkeeper": "Journal drafts are not switched on yet. Nothing was saved.",
+   "hint": "Try again later.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "network",
+   "since": "2026-12-27",
+   "raised_by": [
+    "DELETE /api/books-actions/drafts/:id",
+    "GET /api/books-actions/drafts",
+    "POST /api/books-actions/drafts",
+    "POST /api/books-actions/drafts/:id/send",
+    "PUT /api/books-actions/drafts/:id"
+   ]
+  },
+  {
    "code": "BOOKS_ENGINE",
    "status": "503",
    "title": "Ledger calculations unavailable",
@@ -9608,6 +9628,22 @@
    "since": "2026-10-23",
    "raised_by": [
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve"
+   ]
+  },
+  {
+   "code": "DRAFT_CHANGED",
+   "status": "409",
+   "title": "Changed by someone else",
+   "shopkeeper": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+   "hint": "Open the draft again.",
+   "fix": {
+    "none": true,
+    "label": "Open it again"
+   },
+   "owner_area": "network",
+   "since": "2026-12-27",
+   "raised_by": [
+    "PUT /api/books-actions/drafts/:id"
    ]
   },
   {

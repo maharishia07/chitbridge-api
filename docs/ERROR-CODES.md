@@ -143,6 +143,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BILL_WITHDRAWN | 409 | Bill already withdrawn | That bill was cancelled or rejected, so a credit note cannot be raised against it. | It was already reversed whole. Nothing more to do. | - | chits | 2026-11-13 |
 | BODY_TOO_LARGE | 413 | Too large | What you sent is too big to accept. | Send less at a time. | action:fix-field ~ Send less at a time | api | 2026-10-22 |
 | BOOKS_ACTION_NOT_SWITCHED_ON | 503 | Not switched on yet | Adviser actions are not switched on yet. | Try again later. | none ~ Tell support the code | network | 2026-11-14 |
+| BOOKS_DRAFTS_NOT_SWITCHED_ON | 503 | Not switched on yet | Journal drafts are not switched on yet. Nothing was saved. | Try again later. | none ~ Tell support the code | network | 2026-12-27 |
+| DRAFT_CHANGED | 409 | Changed by someone else | Somebody else saved this draft since you opened it. Open it again. Nothing was saved. | Open the draft again. | none ~ Open it again | network | 2026-12-27 |
 | BOOKS_BAD_REQUEST | 400 | Ledger needs an answer | The ledger needs one more answer before it can do that. | Read the question shown and answer it. | action:fix-field ~ Answer the question shown | books | 2026-10-22 |
 | BOOKS_BASELINE_NOT_MIGRATED | 503 | Marking not switched on | Marking a client as checked is not switched on yet. The count still works. | Try again after the update. | none ~ Tell support the code | network | 2026-11-17 |
 | BOOKS_BASELINE_SEEN_TO | 400 | Check point not valid | That check point is not valid. | Open the changed entries again, then press Mark as checked. | action:refresh ~ Open the changed entries again | network | 2026-11-17 |

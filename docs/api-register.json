@@ -14,11 +14,11 @@
    },
    "output_allowlist": {
     "applies": 755,
-    "failing": 12
+    "failing": 5
    },
    "foreign_id_404": {
     "applies": 231,
-    "failing": 4
+    "failing": 0
    },
    "idempotent_money_write": {
     "applies": 11,
@@ -77,7 +77,7 @@
   },
   "resource_cap_causes": {},
   "tolerant_outward": 26,
-  "output_allowlist_from_recordings": 197
+  "output_allowlist_from_recordings": 204
  },
  "machine_columns": [
   "schema_in",
@@ -261,7 +261,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
    "line": 141,
-   "hash": "34d02006ded4556e",
+   "hash": "f290bd741a2ac1b4",
    "does": "A draft id in -> we delete that draft; the books were never touched -> ok.",
    "errors": {
     "count": 3,
@@ -294,11 +294,11 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
-    "foreign_id_404": false,
+    "output_allowlist": true,
+    "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
     "trips_budgeted": true
@@ -323,6 +323,7 @@
     "auth middleware answers 401 in the old body",
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
     "bfla_role_check": true,
     "parameterised_query": true,
@@ -6096,7 +6097,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
    "line": 135,
-   "hash": "deae51af80491fc2",
+   "hash": "00d12b195f5593a8",
    "does": "Optionally a page and limit in -> we list the unfinished journals this person may see in this client's books -> one page with the total.",
    "errors": {
     "count": 3,
@@ -6129,10 +6130,10 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
@@ -6158,6 +6159,7 @@
     "auth middleware answers 401 in the old body",
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
     "bfla_role_check": true,
     "parameterised_query": true,
@@ -6501,7 +6503,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-grants.js",
    "line": 82,
-   "hash": "1e0e1fcf3770bb6c",
+   "hash": "ed699ca4657a7d9d",
    "does": "Optionally a state, page and limit in -> we read the manual journals of every client this firm may read, waiting first, then drafts and sent back, then posted, newest first; moved-in entries only when asked for (state=moved_in) -> one page of rows with a count per state, each in its client's currency, with no total of amounts (off unless CB_JOURNALS is on).",
    "errors": {
     "count": 4,
@@ -6535,10 +6537,10 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
@@ -6564,6 +6566,7 @@
     "auth middleware answers 401 in the old body",
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
     "bfla_role_check": true,
     "parameterised_query": true,
@@ -49969,7 +49972,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
    "line": 145,
-   "hash": "3bd972142e6e8dee",
+   "hash": "2692c193f38483b5",
    "does": "A waiting journal, the body hash and the total shown in -> a second named person of the firm posts it where the client lets the firm post -> the action and the entry numbered.",
    "errors": {
     "count": 3,
@@ -50003,11 +50006,11 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
-    "foreign_id_404": false,
+    "output_allowlist": true,
+    "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
     "trips_budgeted": true
@@ -50033,6 +50036,7 @@
     "auth middleware answers 401 in the old body",
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
     "bfla_role_check": true,
     "parameterised_query": true,
@@ -50384,7 +50388,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
    "line": 137,
-   "hash": "1f11fe423ffbcec1",
+   "hash": "f349aa38691261c3",
    "does": "A store and what was typed of a journal in -> we keep it as a draft, nothing is posted and no number is given -> the draft.",
    "errors": {
     "count": 3,
@@ -50417,10 +50421,10 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
@@ -50446,6 +50450,7 @@
     "auth middleware answers 401 in the old body",
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
     "bfla_role_check": true,
     "parameterised_query": true,
@@ -50517,7 +50522,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
    "line": 143,
-   "hash": "286b4ed44810c265",
+   "hash": "25fcc5f5b3f33ebc",
    "does": "A draft id in -> we prepare it as a journal waiting for a second person, and the draft goes with it -> the waiting action.",
    "errors": {
     "count": 3,
@@ -50551,11 +50556,11 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
-    "foreign_id_404": false,
+    "output_allowlist": true,
+    "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
     "trips_budgeted": true
@@ -50581,6 +50586,7 @@
     "auth middleware answers 401 in the old body",
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
     "bfla_role_check": true,
     "parameterised_query": true,
@@ -96598,7 +96604,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
    "line": 139,
-   "hash": "6b234876c0c25f61",
+   "hash": "67f83561f4897ec6",
    "does": "A draft id, the words typed and the updated_at that was read in -> we save the draft unless somebody saved it since -> the draft.",
    "errors": {
     "count": 3,
@@ -96632,11 +96638,11 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
-    "foreign_id_404": false,
+    "output_allowlist": true,
+    "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
     "trips_budgeted": true
@@ -96662,6 +96668,7 @@
     "auth middleware answers 401 in the old body",
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
     "bfla_role_check": true,
     "parameterised_query": true,

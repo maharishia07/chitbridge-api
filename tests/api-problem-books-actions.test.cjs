@@ -20,7 +20,7 @@
 'use strict';
 const path = require('path');
 const fs = require('fs');
-const { harness, OWNER, STAFF, SHOP, sameValue, answering, SECRET_SQL } = require('./lib/problem-world.cjs');
+const { harness, OWNER, STAFF, SHOP, sameValue, answering, raising, firstOf, SECRET_SQL } = require('./lib/problem-world.cjs');
 const allowlistWorld = require('./lib/allowlist-world.cjs');
 const FOREIGN = require('./lib/foreign-id-world.cjs');
 
@@ -97,6 +97,71 @@ const PAGE = stub({ actions: [VIEW()], total: 1, page: 1, limit: 25 });
 const RETURNED = stub(VIEW({ state: 'returned' }));
 const WARNED = [{ code: 'OUTSIDE_MONTH_BEING_WORKED', words: 'This entry is dated 2026-10-31, outside 2026-11.' }];
 const R = (name) => 'POST ' + MOUNT + name;
+
+/* ── ACC-676 · drafts and the second person: the REAL lib/books-journal-draft reads and writes a stand-in table, so its own choice of keys is what answers ── */
+const DRAFT_ID = ACTION_ID;
+const READ_AT = '2026-11-15T10:00:00.000Z';
+const SWITCH_ON = { CB_JOURNALS: 'on' };
+const DRAFT_ROW = { draft_id: DRAFT_ID, body: { narration: 'rent', date: '2026-11-15', lines: [] }, author_name: 'Test shop', updated_at: READ_AT, secret_note: 'a column no answer may carry' };
+const THERE = answering(/information_schema\.tables/, [{ '?column?': 1 }]);
+const DRAFT_TABLE = firstOf(THERE,
+  answering(/count\(\*\)::int AS n FROM books_journal_draft/, [{ n: 1 }]),
+  answering(/SELECT draft_id, body, author_name, updated_at FROM books_journal_draft/, [DRAFT_ROW]),
+  answering(/INSERT INTO books_journal_draft/, [DRAFT_ROW]),
+  answering(/SELECT updated_at FROM books_journal_draft/, [DRAFT_ROW]),
+  answering(/UPDATE books_journal_draft/, [DRAFT_ROW]),
+  answering(/DELETE FROM books_journal_draft/, [DRAFT_ROW]),
+  answering(/SELECT body FROM books_journal_draft/, [DRAFT_ROW]));
+const DRAFTS = MOUNT + '/drafts';
+const ONE_DRAFT = DRAFTS + '/' + DRAFT_ID;
+const SAVE = { updated_at: READ_AT, narration: 'rent', lines: [] };
+const NO_DRAFT_TABLE = stubFails('BOOKS_DRAFTS_NOT_SWITCHED_ON', 503, 'Journal drafts are not switched on yet. Nothing was saved.');
+/** a draft is kept in the client's own money, so the books' setting a draft scene reads names its country */
+const IN_BOOKS = { country: ON.country, ledger: { settingOf: stub({ enabled: true, currency: 'INR', country: 'IN' }) } };
+/** a draft scene: the owner, the switch on, the stand-in table (or the rows a scene gives) */
+const DRAFT = (id, route, status, more) => X(id, route, status, Object.assign(OWN(IN_BOOKS, { setup: { sqlRows: DRAFT_TABLE }, env: SWITCH_ON, url: DRAFTS, after: true }), more, more && more.patch ? { patch: Object.assign({}, IN_BOOKS, more.patch) } : {}));
+const G = (name) => 'GET ' + MOUNT + name;
+const P = (name) => 'PUT ' + MOUNT + name;
+const D = (name) => 'DELETE ' + MOUNT + name;
+const BROKEN_TABLE = { sqlRows: firstOf(THERE, raising(/books_journal_draft/, 'XX000')) };
+const NONE_THERE = { sqlRows: THERE };
+const DRAFT_SCENES = [
+  DRAFT('drafts-listed', G('/drafts'), 200),
+  DRAFT('drafts-switch-off', G('/drafts'), 404, { env: { CB_JOURNALS: null } }),
+  DRAFT('drafts-list-db-fails', G('/drafts'), 500, { setup: BROKEN_TABLE }),
+  DRAFT('drafts-list-no-table', G('/drafts'), 503, { patch: Object.assign({ drafts: { list: NO_DRAFT_TABLE } }, ON) }),
+  DRAFT('draft-kept', R('/drafts'), 201, { body: { narration: 'rent', date: '2026-11-15', lines: [] } }),
+  DRAFT('draft-switch-off', R('/drafts'), 404, { env: { CB_JOURNALS: null }, body: { lines: [] } }),
+  DRAFT('draft-keep-db-fails', R('/drafts'), 500, { setup: BROKEN_TABLE, body: { lines: [] } }),
+  DRAFT('draft-keep-no-table', R('/drafts'), 503, { patch: Object.assign({ drafts: { create: NO_DRAFT_TABLE } }, ON), body: { lines: [] } }),
+  DRAFT('draft-saved', P('/drafts/:id'), 200, { url: ONE_DRAFT, body: SAVE }),
+  DRAFT('draft-save-unknown', P('/drafts/:id'), 404, { url: ONE_DRAFT, body: SAVE, setup: NONE_THERE }),
+  DRAFT('draft-saved-by-another', P('/drafts/:id'), 409, { url: ONE_DRAFT, body: Object.assign({}, SAVE, { updated_at: '2026-11-15T09:00:00.000Z' }) }),
+  DRAFT('draft-save-db-fails', P('/drafts/:id'), 500, { url: ONE_DRAFT, body: SAVE, setup: BROKEN_TABLE }),
+  DRAFT('draft-save-no-table', P('/drafts/:id'), 503, { url: ONE_DRAFT, body: SAVE, patch: Object.assign({ drafts: { update: NO_DRAFT_TABLE } }, ON) }),
+  DRAFT('draft-removed', D('/drafts/:id'), 200, { url: ONE_DRAFT }),
+  DRAFT('draft-remove-unknown', D('/drafts/:id'), 404, { url: ONE_DRAFT, setup: NONE_THERE }),
+  DRAFT('draft-remove-db-fails', D('/drafts/:id'), 500, { url: ONE_DRAFT, setup: BROKEN_TABLE }),
+  DRAFT('draft-remove-no-table', D('/drafts/:id'), 503, { url: ONE_DRAFT, patch: Object.assign({ drafts: { remove: NO_DRAFT_TABLE } }, ON) }),
+  DRAFT('draft-sent', R('/drafts/:id/send'), 201, { url: ONE_DRAFT + '/send', body: {}, patch: WITH({ prepareAction: stub(VIEW()) }) }),
+  DRAFT('draft-send-unknown', R('/drafts/:id/send'), 404, { url: ONE_DRAFT + '/send', body: {}, setup: NONE_THERE }),
+  DRAFT('draft-send-already-waiting', R('/drafts/:id/send'), 409, { url: ONE_DRAFT + '/send', body: {}, patch: WITH({ prepareAction: stubFails('ACTION_REF_OPEN', 409, 'An action with this reference or this content is already waiting. Open it from the queue.') }) }),
+  DRAFT('draft-send-db-fails', R('/drafts/:id/send'), 500, { url: ONE_DRAFT + '/send', body: {}, setup: BROKEN_TABLE }),
+  DRAFT('draft-send-no-table', R('/drafts/:id/send'), 503, { url: ONE_DRAFT + '/send', body: {}, patch: Object.assign({ drafts: { send: NO_DRAFT_TABLE } }, ON) })
+];
+/** the second person: the real lib/books-journal-approve and the real viewOf; the store's reads and the one writer stand in */
+const JOURNAL_STEP = { step_id: 1, action_id: ACTION_ID, store: SHOP, step: 'prepared', kind: 'journal', body: { narration: 'rent', date: '2026-11-15', lines: [] }, body_hash: HASH, total_minor: 1000, currency: 'INR', action_ref: 'ref-1', actor_identity_id: OTHER_STORE, actor_name: 'First person', firm_name: 'Test firm', role: 'maker', reason: null, grant_id: GRANT_ID, entry_id: null, at: READ_AT, secret_note: 'a column no answer may carry' };
+const APPROVE = { store_id: SHOP, body_hash: HASH, total_minor: 1000, currency: 'INR' };
+const MAY_APPROVE = { lockAction: stub(undefined), stepsOf: stub([JOURNAL_STEP]), acceptableFirst: stub(undefined), delegatedFor: stub(true), alertOwner: stub(undefined), settle: stub(POSTED) };
+const SECOND = (id, status, actions, more) => X(id, R('/:id/approve'), status, Object.assign(ADV(WITH(Object.assign({}, MAY_APPROVE, actions)), { headers: Object.assign({ 'idempotency-key': 'approve-' + id }, AS_FIRM), env: SWITCH_ON, url: URL_OF('/approve'), body: APPROVE, after: true }), more));
+const APPROVE_SCENES = [
+  SECOND('approved', 200, {}),
+  SECOND('approve-unknown', 404, { stepsOf: stub([]) }),
+  SECOND('approve-already-closed', 409, { acceptableFirst: CLOSED }),
+  SECOND('approve-no-total', 422, {}, { body: { store_id: SHOP, body_hash: HASH } }),
+  SECOND('approve-db-fails', 500, { lockAction: BROKEN }),
+  SECOND('approve-not-switched-on', 503, { lockAction: NOT_ON })
+];
 const EXTRAS = [
   X('queue-read-by-the-firm', 'GET ' + MOUNT, 200, ADV(WITH({ listActions: PAGE }), { url: MOUNT + '?state=open&mine=true&delegated=true&since=2026-11-01' })),
   X('queue-read-by-the-owner', 'GET ' + MOUNT, 200, OWN(WITH({ listActions: PAGE }))),
@@ -147,7 +212,7 @@ const EXTRAS = [
   X('accept-not-switched-on', R('/:id/accept'), 503, OWN(WITH({ acceptAction: NOT_ON }), { url: URL_OF('/accept'), body: SEEN })),
   X('accept-key-required', R('/:id/accept'), 422, OWN(ON, { url: URL_OF('/accept'), body: SEEN, headers: {} })),
   X('accept-unknown-key', R('/:id/accept'), 422, OWN(ON, { url: URL_OF('/accept'), body: Object.assign({ surprise: 1 }, SEEN) }))
-];
+].concat(DRAFT_SCENES, APPROVE_SCENES);
 
 /* ── the foreign-id world (API-STANDARD S35): shop B asks for shop A's action by its id; the real lib/books-action reads, the stand-in db answers a step only to the store that owns it (as RLS and WHERE store = $1 do) ── */
 const STRANGER_ID = '12121212-1212-4212-8212-121212121212';
@@ -155,8 +220,17 @@ const STRANGER = Object.assign({}, OWNER, { identity_id: STRANGER_ID, display_na
 const STEP = { step_id: 1, action_id: ACTION_ID, store: SHOP, step: 'prepared', kind: 'lock', body: { fy: '2026-27', period: 8, reason: 'month done' }, body_hash: HASH, total_minor: null, currency: null, action_ref: 'ref-1', actor_identity_id: STAFF.identity_id, actor_name: 'Firm person', firm_name: 'Test firm', role: 'maker', reason: null, grant_id: GRANT_ID, entry_id: null, at: '2026-11-15T10:00:00.000Z' };
 const TABLE_THERE = answering(/information_schema\.tables/, [{ '?column?': 1 }]);
 /** the rows of the stand-in db: the table is there; the action's steps only for the store that owns them, and only when the scene has planted them */
-const rowsOf = (planted) => (sql, params) => TABLE_THERE(sql) || (planted && /FROM books_action_step WHERE store = \$1 AND action_id/.test(sql) && String(params[0]) === SHOP ? { rows: [STEP], rowCount: 1 } : null);
+const rowsOf = (planted, step) => (sql, params) => {
+  if (TABLE_THERE(sql)) return TABLE_THERE(sql);
+  if (!planted || String(params[0]) !== SHOP) return null;
+  if (/FROM books_action_step WHERE store = \$1 AND action_id/.test(sql)) return { rows: [step || STEP], rowCount: 1 };
+  return /(SELECT|DELETE).*FROM books_journal_draft WHERE store = \$1/.test(sql) ? { rows: [DRAFT_ROW], rowCount: 1 } : null;
+};
 const FOREIGN_ROUTES = [
+  { route: 'PUT ' + MOUNT + '/drafts/:id', method: 'PUT', url: ONE_DRAFT, firm: false, body: SAVE },
+  { route: 'DELETE ' + MOUNT + '/drafts/:id', method: 'DELETE', url: ONE_DRAFT, firm: false, body: {} },
+  { route: 'POST ' + MOUNT + '/drafts/:id/send', method: 'POST', url: ONE_DRAFT + '/send', firm: false, body: {} },
+  { route: 'POST ' + MOUNT + '/:id/approve', method: 'POST', url: URL_OF('/approve'), firm: true, body: { body_hash: HASH, total_minor: 1000, currency: 'INR' }, step: JOURNAL_STEP },
   { route: 'GET ' + MOUNT + '/:id', method: 'GET', url: URL_OF(), firm: false },
   { route: 'POST ' + MOUNT + '/:id/review', method: 'POST', url: URL_OF('/review'), firm: true, body: { body_hash: HASH } },
   { route: 'POST ' + MOUNT + '/:id/return', method: 'POST', url: URL_OF('/return'), firm: false, body: { body_hash: HASH, reason: 'wrong month' } },
@@ -166,9 +240,12 @@ const FOREIGN_ROUTES = [
 const playFor = (port, item, modules) => async (who, planted) => {
   const store = who === 'owner' ? SHOP : STRANGER_ID;
   const identity = who === 'owner' ? OWNER : STRANGER;
-  Object.assign(lab.world, { realAuth: false, who: item.firm ? Object.assign({}, identity, { acting_preset: 'adviser' }) : identity, asKey: false, db: 'ok', sqlRows: rowsOf(planted), jsonThrows: false, noCustomer: false });
+  Object.assign(lab.world, { realAuth: false, who: item.firm ? Object.assign({}, identity, { acting_preset: 'adviser' }) : identity, asKey: false, db: 'ok', sqlRows: rowsOf(planted, item.step), jsonThrows: false, noCustomer: false });
+  process.env.CB_JOURNALS = 'on'; /* the drafts and the second person are behind the switch; put back below */
   const undo = Object.keys(ON).map((name) => Object.keys(ON[name]).map((fn) => { const held = [modules()[name], fn, modules()[name][fn]]; modules()[name][fn] = ON[name][fn]; return held; })).flat();
-  const answer = await lab.send(port, item.method, item.url, item.body && Object.assign({ store_id: store }, item.body), undefined, item.firm ? AS_FIRM : item.route.endsWith('/accept') ? { 'idempotency-key': 'foreign-' + ++attempts } : undefined);
+  const keyed = /\/(accept|approve|send)$/.test(item.route) ? { 'idempotency-key': 'foreign-' + ++attempts } : {};
+  const answer = await lab.send(port, item.method, item.url, item.body && Object.assign({ store_id: store }, item.body), undefined, Object.assign(keyed, item.firm ? AS_FIRM : {}));
+  delete process.env.CB_JOURNALS;
   undo.forEach(([owner, fn, original]) => (owner[fn] = original));
   return answer;
 };
@@ -176,7 +253,7 @@ async function checkForeignIds(port, modules) {
   console.log('\n-- signed in as another shop: a foreign action id answers exactly as an unknown one (S35) --');
   const recording = FOREIGN.recorder();
   const failures = await FOREIGN.runCases(FOREIGN_ROUTES.map((item) => ({ route: item.route, play: playFor(port, item, modules) })), recording.record);
-  check('another shop\'s action id is answered exactly as an unknown one, a 404, on the ' + FOREIGN_ROUTES.length + ' routes that name an action (' + (FOREIGN_ROUTES.length - failures.length) + ' held)', failures.length === 0, failures);
+  check('another shop\'s action or draft id is answered exactly as an unknown one, a 404, on the ' + FOREIGN_ROUTES.length + ' routes that name one ('+ (FOREIGN_ROUTES.length - failures.length) + ' held)', failures.length === 0, failures);
   return recording.proved();
 }
 
@@ -203,7 +280,7 @@ function checkCodesRegistered(recording) {
   if (lab.flagValue('--freeze')) return lab.freeze(lab.flagValue('--freeze'));
   lab.installStubs();
   const router = require(path.join(HERE, FILE));
-  const modules = () => ({ actions: require(path.join(HERE, 'lib', 'books-action.js')), country: require(path.join(HERE, 'lib', 'country-setup.js')), ledger: require(path.join(HERE, 'lib', 'books.js')) });
+  const modules = () => ({ drafts: require(path.join(HERE, 'lib', 'books-journal-draft.js')), actions: require(path.join(HERE, 'lib', 'books-action.js')), country:require(path.join(HERE, 'lib', 'country-setup.js')), ledger: require(path.join(HERE, 'lib', 'books.js')) });
   const routes = lab.routesOf(router, MOUNT);
   const server = lab.appOf([{ mount: MOUNT, router }]).listen(0);
   const recording = {};
@@ -222,6 +299,8 @@ function checkCodesRegistered(recording) {
   const foreign = await checkForeignIds(server.address().port, modules);
   checkContract(routes);
   checkCodesRegistered(recording);
+  const answered = Object.values(recording).filter((one) => /\/drafts|approve/.test(one.route) && one.status < 300);
+  check('a draft or an approval answer carries nothing the store read beside its named keys (' + answered.length + ' answers)', answered.length >= 6 && !JSON.stringify(answered).includes('secret'), answered);
   check('a caller who is not signed in is refused with 401 on every route', Object.keys(recording).filter((key) => key.endsWith('|signed-out')).every((key) => recording[key].status === 401));
   check('a key is refused with 403 SIGN_IN_FOR_LEDGER on every route', Object.keys(recording).filter((key) => key.endsWith('|a-key-asks')).every((key) => recording[key].status === 403 && recording[key].body && recording[key].body.code === 'SIGN_IN_FOR_LEDGER'));
   check('a co-assist is refused with 403 on every route (only the owner and the firm work on these actions)', Object.keys(recording).filter((key) => key.endsWith('|staff-asks')).every((key) => recording[key].status === 403));

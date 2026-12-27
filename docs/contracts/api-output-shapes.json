@@ -59,6 +59,32 @@
         "url": "/api/actors/22222222-2222-4222-8222-222222222222/pin"
       }
     },
+    "DELETE /api/books-actions/drafts/:id": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "draft_id"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "draft_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books-actions/drafts/66666666-6666-4666-8666-666666666666"
+      }
+    },
     "DELETE /api/catalogue/:bridge_id/my-documents/:id": {
       "status": "200",
       "schema": {
@@ -2126,6 +2152,75 @@
         "url": "/api/books-actions/66666666-6666-4666-8666-666666666666"
       }
     },
+    "GET /api/books-actions/drafts": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "drafts",
+          "total",
+          "page",
+          "limit"
+        ],
+        "properties": {
+          "drafts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "draft_id",
+                "currency",
+                "narration",
+                "date",
+                "lines",
+                "author_name",
+                "updated_at"
+              ],
+              "properties": {
+                "draft_id": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "narration": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "lines": {},
+                "author_name": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books-actions/drafts"
+      }
+    },
     "GET /api/books-grants": {
       "status": "200",
       "schema": {
@@ -2312,6 +2407,192 @@
       "closed_by": "recordings",
       "example": {
         "url": "/api/books-grants/consent?can_see_costs=false"
+      }
+    },
+    "GET /api/books-grants/journals": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "rows",
+          "total",
+          "page",
+          "limit",
+          "has_more",
+          "clients",
+          "unreadable",
+          "cut",
+          "waiting_for_me",
+          "counts",
+          "held_back"
+        ],
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "client",
+                "state",
+                "draft_id",
+                "body_hash",
+                "action_id",
+                "entry_id",
+                "journal_no",
+                "date",
+                "narration",
+                "author_name",
+                "approver_name",
+                "return_reason",
+                "total_minor",
+                "currency"
+              ],
+              "properties": {
+                "client": {
+                  "type": "object",
+                  "required": [
+                    "entity_id",
+                    "name"
+                  ],
+                  "properties": {
+                    "entity_id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "draft_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "body_hash": {},
+                "action_id": {},
+                "entry_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "journal_no": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "date": {
+                  "type": "string"
+                },
+                "narration": {
+                  "type": "string"
+                },
+                "lines": {},
+                "author_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "approver_name": {},
+                "return_reason": {},
+                "total_minor": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "credit_minor": {},
+                "currency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "by_client": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "clients": {
+            "type": "number"
+          },
+          "unreadable": {
+            "type": "number"
+          },
+          "cut": {
+            "type": "number"
+          },
+          "waiting_for_me": {
+            "type": "number"
+          },
+          "counts": {
+            "type": "object",
+            "required": [
+              "waiting",
+              "draft",
+              "returned",
+              "posted",
+              "withdrawn",
+              "moved_in"
+            ],
+            "properties": {
+              "waiting": {
+                "type": "number"
+              },
+              "draft": {
+                "type": "number"
+              },
+              "returned": {
+                "type": "number"
+              },
+              "posted": {
+                "type": "number"
+              },
+              "withdrawn": {
+                "type": "number"
+              },
+              "moved_in": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
+          "held_back": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books-grants/journals"
       }
     },
     "GET /api/books-grants/log": {
@@ -3518,10 +3799,10 @@
                   ]
                 },
                 "starts_on": {
-                 "type": [
-                  "string",
-                  "null"
-                 ]
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "additionalProperties": false,
@@ -3635,10 +3916,10 @@
                   "type": "number"
                 },
                 "open_lines": {
-                 "type": [
-                  "integer",
-                  "null"
-                 ]
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "closing_minor": {}
               },
@@ -5152,253 +5433,253 @@
       "closed_by": "recordings"
     },
     "GET /api/books/risk": {
-     "status": "200",
-     "schema": {
-      "type": "object",
-      "required": [
-       "as_of",
-       "currency",
-       "summary",
-       "kinds"
-      ],
-      "properties": {
-       "as_of": {
-        "type": "string"
-       },
-       "currency": {
-        "type": "string"
-       },
-       "summary": {
+      "status": "200",
+      "schema": {
         "type": "object",
         "required": [
-         "next_date",
-         "next",
-         "short",
-         "below_zero_now",
-         "not_counted",
-         "complete",
-         "accepted"
+          "as_of",
+          "currency",
+          "summary",
+          "kinds"
         ],
         "properties": {
-         "next_date": {},
-         "next": {
-          "type": [
-           "object",
-           "null"
-          ],
-          "properties": {
-           "date": {},
-           "what": {},
-           "form": {},
-           "label": {},
-           "days_left": {}
-          },
-          "additionalProperties": false
-         },
-         "short": {
-          "type": [
-           "object",
-           "null"
-          ],
-          "properties": {
-           "minor": {},
-           "date": {},
-           "window_days": {}
-          },
-          "additionalProperties": false
-         },
-         "below_zero_now": {
-          "type": "boolean"
-         },
-         "not_counted": {
-          "type": "array",
-          "items": {
-           "type": "string"
-          }
-         },
-         "complete": {
-          "type": "boolean"
-         },
-         "accepted": {}
-        },
-        "additionalProperties": false
-       },
-       "kinds": {
-        "type": "array",
-        "items": {
-         "type": "object",
-         "required": [
-          "key",
-          "label",
-          "state",
-          "checks",
-          "groups",
-          "items"
-         ],
-         "properties": {
-          "key": {
-           "type": "string"
-          },
-          "label": {
-           "type": "string"
-          },
-          "state": {
-           "type": "string"
-          },
-          "checks": {
-           "type": "array",
-           "items": {
-            "type": "object",
-            "required": [
-             "key",
-             "state"
-            ],
-            "properties": {
-             "key": {
-              "type": "string"
-             },
-             "state": {
-              "type": "string"
-             }
-            },
-            "additionalProperties": false
-           }
-          },
-          "groups": {
-           "type": "array",
-           "items": {
-            "type": "object",
-            "required": [
-             "key",
-             "rule"
-            ],
-            "properties": {
-             "key": {},
-             "rule": {},
-             "words": {},
-             "who": {},
-             "count": {},
-             "amount_minor": {},
-             "date": {},
-             "screen": {},
-             "form": {},
-             "label": {},
-             "period": {},
-             "days_late": {},
-             "late": {}
-            },
-            "additionalProperties": false
-           }
-          },
-          "items": {
-           "type": "array",
-           "items": {
-            "type": "object",
-            "required": [
-             "key",
-             "rule"
-            ],
-            "properties": {
-             "key": {},
-             "rule": {},
-             "words": {},
-             "who": {},
-             "count": {},
-             "amount_minor": {},
-             "date": {},
-             "screen": {},
-             "form": {},
-             "label": {},
-             "period": {},
-             "days_late": {},
-             "late": {}
-            },
-            "additionalProperties": false
-           }
-          },
-          "amount_minor": {},
-          "late_count": {},
-          "not_counted": {
-           "type": "array",
-           "items": {
+          "as_of": {
             "type": "string"
-           }
           },
-          "register": {
-           "type": "array",
-           "items": {
+          "currency": {
+            "type": "string"
+          },
+          "summary": {
             "type": "object",
             "required": [
-             "key",
-             "check",
-             "what",
-             "state",
-             "coming"
+              "next_date",
+              "next",
+              "short",
+              "below_zero_now",
+              "not_counted",
+              "complete",
+              "accepted"
             ],
             "properties": {
-             "key": {},
-             "check": {},
-             "what": {},
-             "period": {},
-             "period_key": {},
-             "due": {},
-             "state": {},
-             "coming": {},
-             "days": {},
-             "count": {},
-             "valid_until": {},
-             "days_left": {},
-             "paper": {},
-             "screen": {},
-             "earlier": {},
-             "earlier_until": {},
-             "other": {},
-             "proof": {
-              "type": [
-               "object",
-               "null"
+              "next_date": {},
+              "next": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "date": {},
+                  "what": {},
+                  "form": {},
+                  "label": {},
+                  "days_left": {}
+                },
+                "additionalProperties": false
+              },
+              "short": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "minor": {},
+                  "date": {},
+                  "window_days": {}
+                },
+                "additionalProperties": false
+              },
+              "below_zero_now": {
+                "type": "boolean"
+              },
+              "not_counted": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "complete": {
+                "type": "boolean"
+              },
+              "accepted": {}
+            },
+            "additionalProperties": false
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "label",
+                "state",
+                "checks",
+                "groups",
+                "items"
               ],
               "properties": {
-               "what": {},
-               "at": {},
-               "by": {}
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "key",
+                      "state"
+                    ],
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "groups": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "key",
+                      "rule"
+                    ],
+                    "properties": {
+                      "key": {},
+                      "rule": {},
+                      "words": {},
+                      "who": {},
+                      "count": {},
+                      "amount_minor": {},
+                      "date": {},
+                      "screen": {},
+                      "form": {},
+                      "label": {},
+                      "period": {},
+                      "days_late": {},
+                      "late": {}
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "key",
+                      "rule"
+                    ],
+                    "properties": {
+                      "key": {},
+                      "rule": {},
+                      "words": {},
+                      "who": {},
+                      "count": {},
+                      "amount_minor": {},
+                      "date": {},
+                      "screen": {},
+                      "form": {},
+                      "label": {},
+                      "period": {},
+                      "days_late": {},
+                      "late": {}
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "amount_minor": {},
+                "late_count": {},
+                "not_counted": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "register": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "key",
+                      "check",
+                      "what",
+                      "state",
+                      "coming"
+                    ],
+                    "properties": {
+                      "key": {},
+                      "check": {},
+                      "what": {},
+                      "period": {},
+                      "period_key": {},
+                      "due": {},
+                      "state": {},
+                      "coming": {},
+                      "days": {},
+                      "count": {},
+                      "valid_until": {},
+                      "days_left": {},
+                      "paper": {},
+                      "screen": {},
+                      "earlier": {},
+                      "earlier_until": {},
+                      "other": {},
+                      "proof": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "what": {},
+                          "at": {},
+                          "by": {}
+                        },
+                        "additionalProperties": false
+                      },
+                      "earlier_at": {}
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "counts": {
+                  "type": "object",
+                  "required": [
+                    "in_order",
+                    "not_in_order",
+                    "not_looked"
+                  ],
+                  "properties": {
+                    "in_order": {},
+                    "not_in_order": {},
+                    "not_looked": {}
+                  },
+                  "additionalProperties": false
+                },
+                "more_older": {
+                  "type": "boolean"
+                }
               },
               "additionalProperties": false
-             },
-             "earlier_at": {}
-            },
-            "additionalProperties": false
-           }
-          },
-          "counts": {
-           "type": "object",
-           "required": [
-            "in_order",
-            "not_in_order",
-            "not_looked"
-           ],
-           "properties": {
-            "in_order": {},
-            "not_in_order": {},
-            "not_looked": {}
-           },
-           "additionalProperties": false
-          },
-          "more_older": {
-           "type": "boolean"
+            }
           }
-         },
-         "additionalProperties": false
-        }
-       }
+        },
+        "additionalProperties": false
       },
-      "additionalProperties": false
-     },
-     "observed": 1,
-     "open": [],
-     "example": {
-      "url": "/api/books/risk"
-     }
+      "observed": 1,
+      "open": [],
+      "example": {
+        "url": "/api/books/risk"
+      }
     },
     "GET /api/books/dues": {
       "status": "200",
@@ -5418,8 +5699,18 @@
             "type": "string"
           },
           "parties": {},
-          "late_count": {"type": ["number", "null"]},
-          "late_total_minor": {"type": ["number", "null"]},
+          "late_count": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "late_total_minor": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "total_minor": {
             "type": "number"
           },
@@ -13960,6 +14251,168 @@
         }
       }
     },
+    "POST /api/books-actions/:id/approve": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "action",
+          "entry"
+        ],
+        "properties": {
+          "action": {
+            "type": "object",
+            "required": [
+              "action_id",
+              "store",
+              "kind",
+              "state",
+              "client_ref",
+              "body_hash",
+              "total_minor",
+              "currency",
+              "body",
+              "prepared",
+              "reviewed",
+              "review",
+              "review_state",
+              "reviewed_by",
+              "reviewed_at",
+              "closed",
+              "grant_id",
+              "entry_id",
+              "access_ended"
+            ],
+            "properties": {
+              "action_id": {
+                "type": "string"
+              },
+              "store": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "client_ref": {
+                "type": "string"
+              },
+              "body_hash": {
+                "type": "string"
+              },
+              "total_minor": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "body": {
+                "type": "object",
+                "required": [
+                  "narration",
+                  "date",
+                  "lines"
+                ],
+                "properties": {
+                  "narration": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "lines": {}
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              },
+              "prepared": {
+                "type": "object",
+                "required": [
+                  "identity_id",
+                  "name",
+                  "firm",
+                  "role",
+                  "at",
+                  "reason"
+                ],
+                "properties": {
+                  "identity_id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "firm": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "string"
+                  },
+                  "reason": {}
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              },
+              "reviewed": {},
+              "review": {
+                "type": "string"
+              },
+              "review_state": {
+                "type": "string"
+              },
+              "reviewed_by": {},
+              "reviewed_at": {},
+              "closed": {},
+              "grant_id": {
+                "type": "string"
+              },
+              "entry_id": {},
+              "access_ended": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
+          "entry": {
+            "type": "object",
+            "required": [
+              "entry_id",
+              "entry_no"
+            ],
+            "properties": {
+              "entry_id": {
+                "type": "string"
+              },
+              "entry_no": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books-actions/66666666-6666-4666-8666-666666666666/approve",
+        "body": {
+          "store_id": "11111111-1111-4111-8111-111111111111",
+          "body_hash": "abc123hash",
+          "total_minor": 1000,
+          "currency": "INR"
+        }
+      }
+    },
     "POST /api/books-actions/:id/return": {
       "status": "200",
       "schema": {
@@ -14169,6 +14622,166 @@
           "store_id": "11111111-1111-4111-8111-111111111111",
           "body_hash": "abc123hash"
         }
+      }
+    },
+    "POST /api/books-actions/drafts": {
+      "status": "201",
+      "schema": {
+        "type": "object",
+        "required": [
+          "draft_id",
+          "currency",
+          "narration",
+          "date",
+          "lines",
+          "author_name",
+          "updated_at"
+        ],
+        "properties": {
+          "draft_id": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "narration": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "lines": {},
+          "author_name": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books-actions/drafts",
+        "body": {
+          "narration": "rent",
+          "date": "2026-11-15",
+          "lines": []
+        }
+      }
+    },
+    "POST /api/books-actions/drafts/:id/send": {
+      "status": "201",
+      "schema": {
+        "type": "object",
+        "required": [
+          "action_id",
+          "store",
+          "kind",
+          "state",
+          "client_ref",
+          "body_hash",
+          "total_minor",
+          "currency",
+          "body",
+          "prepared",
+          "reviewed",
+          "closed",
+          "grant_id",
+          "entry_id",
+          "access_ended"
+        ],
+        "properties": {
+          "action_id": {
+            "type": "string"
+          },
+          "store": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "client_ref": {
+            "type": "string"
+          },
+          "body_hash": {
+            "type": "string"
+          },
+          "total_minor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "body": {
+            "type": "object",
+            "required": [
+              "narration"
+            ],
+            "properties": {
+              "narration": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
+          "prepared": {
+            "type": "object",
+            "required": [
+              "identity_id",
+              "name",
+              "firm",
+              "role",
+              "at",
+              "reason"
+            ],
+            "properties": {
+              "identity_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "firm": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              },
+              "reason": {}
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
+          "reviewed": {},
+          "closed": {},
+          "grant_id": {
+            "type": "string"
+          },
+          "entry_id": {},
+          "access_ended": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books-actions/drafts/66666666-6666-4666-8666-666666666666/send",
+        "body": {}
       }
     },
     "POST /api/books-grants/practice/baseline": {
@@ -30898,9 +31511,9 @@
           },
           "child_id": {
             "type": [
-        "string",
-        "null"
-       ]
+              "string",
+              "null"
+            ]
           },
           "type": {
             "type": "string"
@@ -33836,6 +34449,55 @@
           "overrides": {
             "x": 1
           }
+        }
+      }
+    },
+    "PUT /api/books-actions/drafts/:id": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "draft_id",
+          "currency",
+          "narration",
+          "date",
+          "lines",
+          "author_name",
+          "updated_at"
+        ],
+        "properties": {
+          "draft_id": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "narration": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "lines": {},
+          "author_name": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books-actions/drafts/66666666-6666-4666-8666-666666666666",
+        "body": {
+          "updated_at": "2026-11-15T10:00:00.000Z",
+          "narration": "rent",
+          "lines": []
         }
       }
     },
@@ -57118,242 +57780,242 @@
       }
     },
     "GET /api/people/payroll/calendar": {
- "status": "200",
- "schema": {
-  "type": "object",
-  "required": [
-   "available",
-   "from",
-   "to",
-   "today",
-   "pay_days",
-   "due",
-   "flags"
-  ],
-  "properties": {
-   "available": {
-    "type": "boolean"
-   },
-   "from": {
-    "type": "string"
-   },
-   "to": {
-    "type": "string"
-   },
-   "today": {
-    "type": [
-     "string",
-     "null"
-    ]
-   },
-   "pay_days": {
-    "type": "array",
-    "items": {
-     "type": "object",
-     "required": [
-      "date",
-      "periods",
-      "lines",
-      "totals"
-     ],
-     "properties": {
-      "date": {
-       "type": "string"
-      },
-      "periods": {
-       "type": "array",
-       "items": {
+      "status": "200",
+      "schema": {
         "type": "object",
         "required": [
-         "from",
-         "to"
+          "available",
+          "from",
+          "to",
+          "today",
+          "pay_days",
+          "due",
+          "flags"
         ],
         "properties": {
-         "from": {
-          "type": "string"
-         },
-         "to": {
-          "type": "string"
-         }
-        },
-        "additionalProperties": false
-       }
-      },
-      "lines": {
-       "type": "array",
-       "items": {
-        "type": "object",
-        "required": [
-         "employee_id",
-         "name",
-         "currency",
-         "lines",
-         "gross_minor",
-         "withheld_minor",
-         "super_minor",
-         "net_minor",
-         "period_from",
-         "period_to"
-        ],
-        "properties": {
-         "employee_id": {
-          "type": [
-           "string",
-           "null"
-          ]
-         },
-         "name": {
-          "type": [
-           "string",
-           "null"
-          ]
-         },
-         "currency": {
-          "type": "string"
-         },
-         "lines": {
-          "type": "integer"
-         },
-         "gross_minor": {
-          "type": "integer"
-         },
-         "withheld_minor": {
-          "type": "integer"
-         },
-         "super_minor": {
-          "type": "integer"
-         },
-         "net_minor": {
-          "type": "integer"
-         },
-         "period_from": {
-          "type": "string"
-         },
-         "period_to": {
-          "type": "string"
-         }
-        },
-        "additionalProperties": false
-       }
-      },
-      "totals": {
-       "type": "object",
-       "required": [
-        "by_currency"
-       ],
-       "properties": {
-        "by_currency": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "required": [
-           "currency",
-           "n",
-           "gross_minor",
-           "withheld_minor",
-           "super_minor",
-           "net_minor"
-          ],
-          "properties": {
-           "currency": {
-            "type": "string"
-           },
-           "n": {
-            "type": "integer"
-           },
-           "gross_minor": {
-            "type": "integer"
-           },
-           "withheld_minor": {
-            "type": "integer"
-           },
-           "super_minor": {
-            "type": "integer"
-           },
-           "net_minor": {
-            "type": "integer"
-           }
+          "available": {
+            "type": "boolean"
           },
-          "additionalProperties": false
-         }
-        }
-       },
-       "additionalProperties": false
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "today": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pay_days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "periods",
+                "lines",
+                "totals"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "periods": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "from",
+                      "to"
+                    ],
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "employee_id",
+                      "name",
+                      "currency",
+                      "lines",
+                      "gross_minor",
+                      "withheld_minor",
+                      "super_minor",
+                      "net_minor",
+                      "period_from",
+                      "period_to"
+                    ],
+                    "properties": {
+                      "employee_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "lines": {
+                        "type": "integer"
+                      },
+                      "gross_minor": {
+                        "type": "integer"
+                      },
+                      "withheld_minor": {
+                        "type": "integer"
+                      },
+                      "super_minor": {
+                        "type": "integer"
+                      },
+                      "net_minor": {
+                        "type": "integer"
+                      },
+                      "period_from": {
+                        "type": "string"
+                      },
+                      "period_to": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "totals": {
+                  "type": "object",
+                  "required": [
+                    "by_currency"
+                  ],
+                  "properties": {
+                    "by_currency": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "currency",
+                          "n",
+                          "gross_minor",
+                          "withheld_minor",
+                          "super_minor",
+                          "net_minor"
+                        ],
+                        "properties": {
+                          "currency": {
+                            "type": "string"
+                          },
+                          "n": {
+                            "type": "integer"
+                          },
+                          "gross_minor": {
+                            "type": "integer"
+                          },
+                          "withheld_minor": {
+                            "type": "integer"
+                          },
+                          "super_minor": {
+                            "type": "integer"
+                          },
+                          "net_minor": {
+                            "type": "integer"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "due": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "date",
+                "label",
+                "pay_days"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pay_days": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "date",
+                "from",
+                "to"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/people/payroll/calendar?from=2026-07-01&to=2026-12-23"
       }
-     },
-     "additionalProperties": false
-    }
-   },
-   "due": {
-    "type": "array",
-    "items": {
-     "type": "object",
-     "required": [
-      "kind",
-      "date",
-      "label",
-      "pay_days"
-     ],
-     "properties": {
-      "kind": {
-       "type": "string"
-      },
-      "date": {
-       "type": "string"
-      },
-      "label": {
-       "type": [
-        "string",
-        "null"
-       ]
-      },
-      "pay_days": {
-       "type": "array",
-       "items": {
-        "type": "string"
-       }
-      }
-     },
-     "additionalProperties": false
-    }
-   },
-   "flags": {
-    "type": "array",
-    "items": {
-     "type": "object",
-     "required": [
-      "kind",
-      "date",
-      "from",
-      "to"
-     ],
-     "properties": {
-      "kind": {
-       "type": "string"
-      },
-      "date": {
-       "type": "string"
-      },
-      "from": {
-       "type": "string"
-      },
-      "to": {
-       "type": "string"
-      }
-     },
-     "additionalProperties": false
-    }
-   }
-  },
-  "additionalProperties": false
- },
- "observed": 2,
- "open": [],
- "closed_by": "recordings",
- "example": {
-  "url": "/api/people/payroll/calendar?from=2026-07-01&to=2026-12-23"
- }
-},
+    },
     "GET /api/people/payroll/ytd": {
       "status": "200",
       "schema": {
