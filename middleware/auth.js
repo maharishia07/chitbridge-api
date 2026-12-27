@@ -613,8 +613,8 @@ function noteSeen(entity_id, jti, req) {
   try {
     if (!jti) return;
     const now = Date.now(),
-      was = _seenAt.get(jti) || 0;
-    if (now - was < 300000) return;
+      lastSeen = _seenAt.get(jti) || 0;
+    if (now - lastSeen < 300000) return;
     _seenAt.set(jti, now);
     const ip =
       String(req.ip || (req.headers['x-forwarded-for'] || '').split(',')[0] || '')

@@ -61,7 +61,7 @@ const { restoredAnswer } = require('../lib/party-live'); // CRM-247: the answer'
 const M = require('../lib/memberships');
 const PV = require('../lib/privacy');
 const { textOf } = require('../lib/input-hygiene');
-const PL = require('../lib/page-limit'); /* LIM2: the ONE pager */
+const pageLimit = require('../lib/page-limit'); /* LIM2: the ONE pager */
 const grantFront = require('../middleware/books-grant'), firm = require('../lib/crm-firm-read'); /* CON-165: a firm seat under a books grant READS the two party GETs below, cut by lib/party-grant-view; no other route here has the front, so the header on any other is refused by refuseElsewhere */
 const PAGE_DEFAULT = 300,
   PAGE_MAX = 1000; /* one page of this file's follow-ups and calls (300 = the queue's old silent cut, now a page with a total) */
@@ -107,7 +107,7 @@ router.get('/parties', grantFront, auth, noKey, ...checked('GET /parties'), asyn
       actor: byOf(req),
       blind: await require('../lib/cost').isCostBlind(req, ctx(req)), // RAIL-146e: ONE can_see_costs read; a blind reader's unbilled money is partial
       no_money: await noPartyMoney(req), heads: req.query.heads === '1', // Y-F-05: dues are books money — the seat GET /dues refuses gets the list without them
-      limit: PL.limitOf(firm.askedOf(req).limit, crm.PAGE, crm.PAGE), /* CRM-261: 500 a page, the shared pager's cap */
+      limit: pageLimit.limitOf(firm.askedOf(req).limit, crm.PAGE, crm.PAGE), /* CRM-261: 500 a page, the shared pager's cap */
       ...firm.listOptions(req) /* CON-165: under a grant only q · page · limit are read, and no search on phone or e-mail */
     });
     /* S34: every key crm.list can carry is named (consent_migrated only with ?with=consent, leads_migrated only on the leads view: undefined, so JSON leaves it out), then may */
@@ -212,7 +212,7 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
     const found = await crm.one(owner, id);
     if (!found) return problem(req, res, { status: 404, ...notYourParty() });
     const party = found.party.party_id;
-    const limit = PL.limitOf(req.query.limit, TIMELINE_PAGE, TIMELINE_MAX);
+    const limit = pageLimit.limitOf(req.query.limit, TIMELINE_PAGE, TIMELINE_MAX);
     let before = Date.now() + 86400000;
     if (req.query.before) {
       const askedBefore = Date.parse(req.query.before);
@@ -386,7 +386,7 @@ router.post('/parties/:id/interactions', auth, noKey, ...checked('POST /parties/
 router.get('/followups', auth, noKey, ...checked('GET /followups'), async (req, res) => {
   try {
     const owner = ctx(req),
-      page = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
+      page = pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
     const out = await withEntity(owner, (h) =>
       F.page(h, owner, { scope: ['mine', 'unassigned'].includes(req.query.scope) ? req.query.scope : 'all', done: String(req.query.done) === '1', me: byOf(req), page })
     );
@@ -514,7 +514,7 @@ router.post('/leads', auth, noKey, ...checked('POST /leads'), async (req, res) =
 router.get('/calls', auth, noKey, ...checked('GET /calls'), async (req, res) => {
   try {
     const owner = ctx(req),
-      page = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX); /* REQ-1133a: nothing asked = ONE page of 300 (the web asks page + limit and reads every page) */
+      page = pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX); /* REQ-1133a: nothing asked = ONE page of 300 (the web asks page + limit and reads every page) */
     const queue = await withEntity(owner, (h) =>
       require('../lib/crm-calls').queue(h, owner, { scope: req.query.scope === 'mine' ? 'mine' : 'all', me: byOf(req), page, write: crmMay(req).write, amounts: req.query.amounts === '1' })
     );
