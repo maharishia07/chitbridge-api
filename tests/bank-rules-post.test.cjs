@@ -54,6 +54,12 @@ async function askRoute(deps) {
   assert.strictEqual(winner(1, 2).rule.rule_id, 'one');
   assert.strictEqual(winner(2, 1).rule.rule_id, 'two');
 
+  /* a rule that only suggests, placed above a switched-on one: when they answer differently the line waits for a person, never posts the other answer */
+  const suggests = (id, ledger, place) => { const kept = stored(id, ledger, place); kept.row.auto_at = null; return kept; };
+  assert.strictEqual(Post.ruleFor(line(), [suggests('one', 'office', 1), stored('two', 'bank_charges', 2)], '1500').reason, 'RULE_WAIT_TWO_RULES');
+  assert.strictEqual(Post.ruleFor(line(), [suggests('one', 'office', 1), stored('two', 'office', 2)], '1500').rule.rule_id, 'two');
+  assert.strictEqual(Post.ruleFor(line(), [stored('one', 'office', 1), suggests('two', 'bank_charges', 2)], '1500').rule.rule_id, 'one');
+
   /* the body of a post is facts of lines and nothing else: anything more is refused */
   const body = { account: '1500', currency: 'AUD', lines: [line()] };
   assert.strictEqual(Post.askOf(body), body);
