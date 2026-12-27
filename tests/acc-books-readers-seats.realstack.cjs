@@ -75,6 +75,18 @@ const COST_STOPPED = ['/trial-balance', '/pl', '/bs', '/bank/log', '/bank/statem
         return reads ? 'reads' : 'refused';
       });
     }
+    /* who posts: the accountant seat is a seat for the whole business, with or without sight of costs */
+    const cash = ((accounts.accounts || accounts.rows || accounts).find((x) => x.role === 'cash') || {}).code;
+    const tokenOf = (name) => (seats.find((row) => row[0] === name) || [])[1];
+    const POSTERS = [['owner', true], ['Bookkeeper', true], ['manager of the whole business without sight of costs', true], ['manager of one part, not the whole business', false]];
+    let p = 0;
+    for (const [name, posts] of POSTERS) {
+      await kase('PS-' + ++p, name + (posts ? ' posts a journal' : ' is not let post a journal'), async () => {
+        const got = await j('/api/books/events', { method: 'POST', token: tokenOf(name), body: { event: { kind: 'journal', narration: 'seat ' + p, date: '2026-12-05', client_ref: RUN + '-ps' + p, lines: [{ code: cash, dr_minor: 100 }, { code: bank, cr_minor: 100 }] } } });
+        expect(posts ? got.status === 200 || got.status === 201 : got.status === 403, said(got));
+        return String(got.status);
+      });
+    }
   } catch (e) {
     console.log('  FATAL  ' + e.message);
     process.exitCode = 1;
