@@ -11462,7 +11462,8 @@
         "properties": {
           "to_me": {},
           "by_me": {},
-          "reversed": {}
+          "reversed": {},
+          "refused": {}
         },
         "additionalProperties": false,
         "x-closed-by": "recordings"
