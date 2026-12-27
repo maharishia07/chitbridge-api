@@ -34,5 +34,5 @@ require('../lib/chits-till-send')
   .then((verdict) => {
     check(!!(verdict && verdict.refuse), 'a till key sending a note outward is refused: ' + JSON.stringify(verdict));
     console.log('one list of counter bill purposes: ' + (ran - bad) + ' passed, ' + bad + ' failed');
-    process.exit(bad ? 1 : 0);
+    process.exitCode = bad ? 1 : 0;
   });

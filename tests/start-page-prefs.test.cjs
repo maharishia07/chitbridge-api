@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * start-page-prefs.test.cjs — requirement 23: the start page and the Network view a LOGIN keeps (ui_prefs.start · ui_prefs.netview).
  *  - only an id on its closed list is stored; an address, a prototype word or an object is a 400 and writes nothing
