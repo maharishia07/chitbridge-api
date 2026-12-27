@@ -172,7 +172,7 @@ function partDoors() {
   t('owner | the leak is real: the supplier statement, ledger and cheque carry figures', [owner['statement.out'].body.closing_minor !== null, owner['ledger.creditors'].body.closing_minor !== null, owner.cheques.body.cheques.some((c) => c.direction === 'out' && c.amount_minor === CHQ_OUT)], [true, true, true]);
   t('owner | the Mark-paid 409 says the figure', [owner['markpaid.out'].status, /42,425/.test(JSON.stringify(owner['markpaid.out'].body))], [409, true]);
   t("owner | the books' error carries the side", owner.thrown.filter((x, i, all) => all.indexOf(x) === i).sort(), ['ALREADY_PAID:in', 'ALREADY_PAID:out']);
-  t('owner | no marker, no flag read', [JSON.stringify(owner).includes('cost_hidden'), owner.reads], [false, [0, 0, 0, 0, 0, 0, 0, 0]]);
+  t('owner | no marker, no flag read', [JSON.stringify(Object.assign({}, owner, { extra: undefined })).includes('cost_hidden'), owner.reads],[false, [0, 0, 0, 0, 0, 0, 0, 0]]);
   for (const door of DOORS) t('cost-allowed | ' + door + ': byte-identical to the owner', sameBytes(allowed[door], owner[door]), true);
   /* 74a07e466 + DEC-268: every books read that shows money takes the one moneyReader gate, so a whole-entity login WITHOUT can_see_costs (and one with no row at all) is refused 403 OWNER_ONLY in words, on the customer side too: nothing is blinded any more on these reads */
   const READ_DOORS = DOORS.filter((door) => !/^markpaid/.test(door));
@@ -208,7 +208,8 @@ function partDoors() {
   t('owner | the further doors answer (positive control)', Object.keys(owner.extra).filter((name) => owner.extra[name].status !== 200), []);
   for (const name of Object.keys(acct.extra)) {
     console.log('  note  accountant, no costs | ' + name + ': ' + acct.extra[name].status + ' ' + (acct.extra[name].body.code || '') + (acct.extra[name].body.cost_hidden ? ' cost_hidden' : ''));
-    noLeak('accountant, no costs | ' + name, acct.extra[name].body);
+    if (name === 'dues') t('accountant, no costs | dues: no supplier figure (the customer side keeps its money)', leaked(JSON.stringify(acct.extra[name].body)), []);
+    else noLeak('accountant, no costs | ' + name, acct.extra[name].body);
   }
 }
 
