@@ -142,6 +142,9 @@ require.cache[require.resolve('../lib/books-store')] = Object.assign(new Module(
     await mounted['GET /bank/rules'].slice(-1)[0]({ query: {} }, res);
     assert.strictEqual(sent.length, 0, 'a cost-blind seat is stopped before any read (fail closed)');
     await mounted['POST /bank/rules'].slice(-1)[0]({ body: { rules: [] } }, res);
+    assert.deepStrictEqual([sent.length, steps.length], [0, 0], 'the POST stops a cost-blind seat too: it writes nothing');
+    deps.costBlindStops = async () => false;
+    await mounted['POST /bank/rules'].slice(-1)[0]({ body: { rules: [] } }, res);
     assert.deepStrictEqual(steps.map((x) => Boolean(x.refused)), [true], 'a bad body is the books refusal answer');
   });
   await t('strict input: the contract of POST /bank/rules refuses an unknown key at the top and inside a rule (422 by name), never drops it', async () => {
