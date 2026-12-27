@@ -459,6 +459,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/au-release-a.realstack.cjs
+      - name: ACC-675 FIRM BANK AGAINST BOOKS (27 Dec) - hand case per client, books that began inside the six months, set form = closingAsAt, 150 clients timed; real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/firm-bank-books.realstack.cjs
       - name: BANK LINE ONCE (14 Dec) · one bank line, one live payment - a changed answer is 409 in words, a reversed line is refused, over-allocation refused, real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
