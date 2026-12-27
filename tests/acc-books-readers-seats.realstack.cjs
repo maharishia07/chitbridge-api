@@ -45,10 +45,10 @@ const COST_STOPPED = ['/trial-balance', '/pl', '/bs', '/bank/answers', '/bank/ru
     for (const [tag, name, level, whole, costs, hat, reads] of SEATS) {
       const person = ok(await j('/api/actors', { method: 'POST', token: shop.token, body: { display_name: 'Readers ' + tag, actor_key: key(tag), email: key(tag) + '@test.chitbridge', access_level: level, whole_entity: whole, can_see_costs: costs, hat } }), 'add ' + name).b;
       const token = ok(await j('/api/actors/login', { method: 'POST', body: { username: person.actor.login_format, otp: H.ENTITY_OTP } }), 'sign-in ' + name).b.token;
-      seats.push([name, token, reads]);
+      seats.push([name, token, reads, costs]);
     }
     let n = 0;
-    for (const [name, token, reads] of seats) {
+    for (const [name, token, reads, costs = true] of seats) {
       await kase('RD-' + ++n, name + (reads ? ' reads the books and the bank record' : ' is refused the books money and the bank record'), async () => {
         const wrong = [];
         for (const route of BANK.concat(BOOKS)) {
@@ -70,7 +70,8 @@ const COST_STOPPED = ['/trial-balance', '/pl', '/bs', '/bank/answers', '/bank/ru
         const rows = Array.isArray(todo.b) ? todo.b : (todo.b || {}).rows || [];
         if (!reads && /_minor|bank_unexplained|receipts_unlinked|advices_to_send|gst_due/.test(JSON.stringify(rows))) wrong.push('to do carries money ' + JSON.stringify(rows).slice(0, 100));
         const suppliers = await j('/api/relationships/suppliers', { token });
-        if (!reads && ((suppliers.b || {}).suppliers || []).some((x) => x.balance_minor != null)) wrong.push('supplier balances');
+        /* the supplier list is not the books: as before requirement 21 it hides what the shop owes from a person without sight of costs, and from nobody else */
+        if (!costs && ((suppliers.b || {}).suppliers || []).some((x) => x.balance_minor != null)) wrong.push('supplier balances');
         expect(!wrong.length, wrong.join(' · '));
         return reads ? 'reads' : 'refused';
       });

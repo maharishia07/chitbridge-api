@@ -409,7 +409,7 @@ router.get('/suppliers', grantFront, auth, ...checked('GET /suppliers'), async (
     for (const row of rows) delete row.supplier_money; /* read above for the supplier's own offer wording; not part of the answer */
     await partyFields.decorate(withEntity, owner, rows, 'supplier_entity_id', 'supplier');
     /* RAIL-146l: what the shop owes a supplier is purchase money - a login without can_see_costs gets null + cost_hidden (lib/dues-view R2), as on GET /dues and the CRM list; ONE can_see_costs read, the owner pays none */
-    if ((await require('../lib/cost').isCostBlind(req, owner)) || (await require('../lib/seat-cut').noMoney(req))) rows.forEach(hideOwed); /* what the shop owes is books money: the same test as what it is owed */
+    if (await require('../lib/cost').isCostBlind(req, owner)) rows.forEach(hideOwed);
     res.json(firm.relationsFor(req, Object.assign({ count: rows.length }, PL.pageOut('suppliers', rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))), 'suppliers')); /* CON-165: the cut picker rows */
   } catch (err) {
     problem(req, res, failed(err, req, 'Get suppliers failed'));

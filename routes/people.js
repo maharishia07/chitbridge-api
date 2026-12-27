@@ -184,7 +184,7 @@ const buildPayRun = async (req, res, next) => {
 /** the payroll switch as a middleware whose own database failure is answered as a problem here (the gate hands next(err) on; a route's own try does not cover it) */
 const suiteDoor = (req, res, next) => suiteGate(auth.entityOf)(req, res, (err) => (err ? problem(req, res, failed(err, req)) : next()));
 // @does POST pay-run in -> the pay run's people, hours, pay date, pay period and the basis shown at Preview -> pay worked out again on the server, posted through the one Pay run door (held for the owner when the shop asks) -> the posted entry, or the held action (202).
-router.post('/pay-run', auth, seatGate, noStore, suiteDoor, booksGate('noKey'), booksGate('on'), declaresStatuses([202, 404, 409, 503]), ...contract.checked('POST /pay-run'), buildPayRun, (req, res, next) => require('../lib/books-approval').heldGate('event', require('../lib/books-contract').refusalOf)(req, res, next), async (req, res) => {
+router.post('/pay-run', auth, seatGate, noStore, suiteDoor, booksGate('noKey'), booksGate('ownerOrAccountant'), booksGate('on'), declaresStatuses([202, 404, 409, 503]), ...contract.checked('POST /pay-run'), buildPayRun, (req, res, next) => require('../lib/books-approval').heldGate('event', require('../lib/books-contract').refusalOf)(req, res, next), async (req, res) => {
   try {
     const out = await require('../lib/books-manual').post(auth.entityOf(req), req.books, req.body, req.identity.identity_id);
     res.json({ ok: out.ok, duplicate: !!out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, note: out.note });
