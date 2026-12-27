@@ -5756,6 +5756,18 @@
         "since": "2026-12-18"
       }
     },
+    "POST /api/books/bank/rules/post": {
+      "file": "books.js",
+      "trips": 9,
+      "wire": null,
+      "fired": true,
+      "status": 503,
+      "basis": "hand count by reading the code path (no run): the two schema probes, the hold question, then one entity transaction for the rules (the column probes, one page of rules, the chart, open documents, names, the tax standing). Each money-out line a switched-on rule matches adds about 14: its own look, then the entry's write. Lines are those of one request. With the switch off the offline stub reaches 503; live measure pending",
+      "awaiting_client": {
+        "pr": "bank rules that post by themselves, the web panel (cap-bank-rules-post.js)",
+        "since": "2026-12-27"
+      }
+    },
     "POST /api/books/bank/statements": {
       "file": "books.js",
       "trips": 4,
