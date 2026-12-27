@@ -129,9 +129,13 @@ function bankPaymentBody(body) {
   return !!body.party_id && !body.party && !body.cheque && String(body.mode || '') !== 'cheque' && !hasChequeKey && !body.against_ref;
 }
 /** the bank page's own bodies only: an event is one of its four kinds, an event or a payment carries the line's client_ref 'bank:…' (so a journal, a drawing or a capital entry is never posted through here) */
+/** POST /bank/rules/post: the account, the currency, the lines and the statement's refs; no kind, no account to post to, no rule's words */
+const RULES_POST_KEYS = new Set(['account', 'currency', 'lines', 'statement_refs']);
+const rulesPostBody = (body) => Array.isArray(body.lines) && Object.keys(body).every((key) => RULES_POST_KEYS.has(key));
 function bankWriteBody(req) {
   const door = noSlash(fullPathOf(req));
-  if (door === '/api/books/bank/marks' || door === '/api/books/bank/statements' || door === '/api/books/bank/rules' || door === '/api/books/bank/rules/post') return true; /* rules/post: facts of lines only, its own strict body test (lib/bank-rules-post askOf) */
+  if (door === '/api/books/bank/marks' || door === '/api/books/bank/statements' || door === '/api/books/bank/rules') return true;
+  if (door === '/api/books/bank/rules/post') return rulesPostBody(req.body || {}); /* its own line: facts of statement lines and nothing beside them */
   if (door === '/api/books/events/batch') return proposeBodyOk(req); /* FIN-206: every line of the list, and nothing beside it */
   if (door === '/api/books/tax-invoice/confirm') return confirmBody(req.body); /* which purchases, and nothing else */
   if (door === '/api/books/bank/last4') return onlyKeys(req.body, LAST4_KEYS); /* which account and its four digits, and nothing else */
