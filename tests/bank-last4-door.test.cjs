@@ -1,7 +1,7 @@
 /**
  * bank-last4-door.test.cjs — POST /api/books/bank/last4 (routes/books-bank-last4.js) over lib/bank-last4.js: the last four digits of a bank account's number.
  * HAND  4417 on the shop's bank account: 200 { account_id, last4: '4417', saved: true } and one history row; the same again: saved false, no second row;
- *       9999 with only_if_empty: the kept 4417 stands; five digits: 400 LAST4_INVALID; no sign-in: 401; an unknown account: 404; a ledger that is no bank: 400;
+ *       9999 with only_if_empty: the kept 4417 stands; five digits: 400 LAST4_INVALID; no sign-in: 401; an unknown account: 404; a ledger that is no bank: 409 (the books' own status for it);
  *       before the database update: 503 and nothing written; a database failure: its own words never reach the caller.
  * Run: node tests/bank-last4-door.test.cjs
  * CARD      16-finance/bank-reconciliation-and-bank-rail
@@ -37,7 +37,7 @@ const send = (port, p, body) => new Promise((done) => {
   } };
   const schema = require(path.join(H.API, 'lib', 'schema'));
   schema.hasColumn = async () => ready;
-  X.store.logChange = async (db, e, row) => { history.push(row); };
+  X.store.logChange = async (db, e, row) => { if (row.field === 'bank_last4') history.push(row); }; /* this door's rows only: switching the books on writes its own */
   const DB = require(path.join(H.API, 'db')), own = DB.withEntity;
   DB.withEntity = async (e, work) => work(handle);
   app.use('/api/books', require(path.join(H.API, 'routes', 'books-bank-last4')));
@@ -60,7 +60,7 @@ const send = (port, p, body) => new Promise((done) => {
   const unknown = await keep({ account_id: NONE, last4: '1111' });
   ok('an account this shop has not is 404', unknown.status === 404, String(unknown.status));
   const notBank = await keep({ account_id: other.account_id, last4: '1111' });
-  ok('a ledger that is not a bank account is refused', notBank.status === 400 && notBank.body.code === 'NOT_A_BANK_ACCOUNT', JSON.stringify([notBank.status, notBank.body.code]));
+  ok('a ledger that is not a bank account is refused', notBank.status === 409 &&notBank.body.code === 'NOT_A_BANK_ACCOUNT', JSON.stringify([notBank.status, notBank.body.code]));
   ready = false;
   const early = await keep({ account_id: bank.account_id, last4: '2222' });
   ok('before the database update: 503, nothing written', early.status === 503 && kept.get(bank.account_id) === '4417', String(early.status));
