@@ -438,6 +438,7 @@ function scenariosOf(routes) {
   const generic = [];
   Object.keys(routes).sort().forEach((route) => {
     const method = route.split(' ')[0];
+    if (route === 'POST /api/books/bank/last4') return; /* no generic world: nothing of its refusals was frozen, they are proved on a real database */
     WORLDS.forEach((one) => {
       const needsId = one.badId && !routes[route].includes(':');
       if (needsId) return;
@@ -452,7 +453,7 @@ function scenariosOf(routes) {
 /** a scenario that needs a row the stand-in db cannot make swaps one library function for its answer, then puts the real one back */
 function applyPatch(patch) {
   const lib = (name) => require(path.join(HERE, 'lib', name));
-  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), taxmark: lib('books-tax-invoice-mark'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), undo: lib('bank-statement-undo'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), rules: lib('bank-rules'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense'), movein_apply: lib('move-in') };
+  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), taxmark: lib('books-tax-invoice-mark'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), undo: lib('bank-statement-undo'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), rules: lib('bank-rules'), rulesPost: lib('bank-rules-post'), last4: lib('bank-last4'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense'), movein_apply: lib('move-in') };
   const undo = [];
   Object.keys(patch || {}).forEach((which) => Object.keys(patch[which]).forEach((name) => {
     undo.push([modules[which], name, modules[which][name]]);
@@ -705,6 +706,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-opening.js')) }); /* l16: the opening balances page's doors, its own file under the same mount */
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-money.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-suspense.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-evidence.js')) }); /* FW2-03 */ /* ACC-206 B: a second router under the same mount (the ledger's own gates, its own file) */
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-events-batch.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-tax-invoice.js')) }); /* FW5-02 */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-statement-count.js')) }); /* SPD bank Add: POST /events/batch, its own file under the same mount (1129) */
+  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-bank-last4.js')) }); /* b985: its answer is held to its closed keys here; its refusals are bank-last4-door's */
   const routes = Object.assign({}, ...mounted.map((one) => routesOf(one.router, one.mount)));
   const app = express();
   app.use((req, res, next) => {

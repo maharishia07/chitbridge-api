@@ -2234,6 +2234,13 @@
       "status": 200,
       "registered_only": true
     },
+    "POST /api/network/connections/:id/close": {
+      "file": "network.js",
+      "trips": 50,
+      "wire": null,
+      "fired": false,
+      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
+    },
     "POST /api/session/pin": {
       "file": "screen-lock.js",
       "trips": 6,
@@ -5751,6 +5758,14 @@
         "pr": "FIN-70 web: Accounts › Bank reconciliation reads and signs off on the server (bkbLoad/bkbSave)",
         "since": "2026-11-14"
       }
+    },
+    "POST /api/books/bank/last4": {
+      "file": "books-bank-last4.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "measured on the offline stub 27 Dec: the request stops before the write, so this is a floor; the signed-in cost is to measure live"
     },
     "POST /api/books/bank/rules": {
       "file": "books.js",

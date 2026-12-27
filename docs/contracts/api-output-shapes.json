@@ -5462,32 +5462,8 @@
             ],
             "properties": {
               "next_date": {},
-              "next": {
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "properties": {
-                  "date": {},
-                  "what": {},
-                  "form": {},
-                  "label": {},
-                  "days_left": {}
-                },
-                "additionalProperties": false
-              },
-              "short": {
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "properties": {
-                  "minor": {},
-                  "date": {},
-                  "window_days": {}
-                },
-                "additionalProperties": false
-              },
+              "next": {},
+              "short": {},
               "below_zero_now": {
                 "type": "boolean"
               },
@@ -5502,7 +5478,8 @@
               },
               "accepted": {}
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           },
           "kinds": {
             "type": "array",
@@ -5542,141 +5519,57 @@
                         "type": "string"
                       }
                     },
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "x-closed-by": "recordings"
                   }
                 },
-                "groups": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "key",
-                      "rule"
-                    ],
-                    "properties": {
-                      "key": {},
-                      "rule": {},
-                      "words": {},
-                      "who": {},
-                      "count": {},
-                      "amount_minor": {},
-                      "date": {},
-                      "screen": {},
-                      "form": {},
-                      "label": {},
-                      "period": {},
-                      "days_late": {},
-                      "late": {}
-                    },
-                    "additionalProperties": false
-                  }
+                "groups": {},
+                "items": {},
+                "amount_minor": {
+                  "type": "number"
                 },
-                "items": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "key",
-                      "rule"
-                    ],
-                    "properties": {
-                      "key": {},
-                      "rule": {},
-                      "words": {},
-                      "who": {},
-                      "count": {},
-                      "amount_minor": {},
-                      "date": {},
-                      "screen": {},
-                      "form": {},
-                      "label": {},
-                      "period": {},
-                      "days_late": {},
-                      "late": {}
-                    },
-                    "additionalProperties": false
-                  }
+                "late_count": {
+                  "type": "number"
                 },
-                "amount_minor": {},
-                "late_count": {},
                 "not_counted": {
                   "type": "array",
                   "items": {
                     "type": "string"
                   }
                 },
-                "register": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "key",
-                      "check",
-                      "what",
-                      "state",
-                      "coming"
-                    ],
-                    "properties": {
-                      "key": {},
-                      "check": {},
-                      "what": {},
-                      "period": {},
-                      "period_key": {},
-                      "due": {},
-                      "state": {},
-                      "coming": {},
-                      "days": {},
-                      "count": {},
-                      "valid_until": {},
-                      "days_left": {},
-                      "paper": {},
-                      "screen": {},
-                      "earlier": {},
-                      "earlier_until": {},
-                      "other": {},
-                      "proof": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "properties": {
-                          "what": {},
-                          "at": {},
-                          "by": {}
-                        },
-                        "additionalProperties": false
-                      },
-                      "earlier_at": {}
-                    },
-                    "additionalProperties": false
-                  }
-                },
-                "counts": {
+                "bank": {
                   "type": "object",
                   "required": [
-                    "in_order",
-                    "not_in_order",
-                    "not_looked"
+                    "state",
+                    "signed_off",
+                    "lines",
+                    "words"
                   ],
                   "properties": {
-                    "in_order": {},
-                    "not_in_order": {},
-                    "not_looked": {}
+                    "state": {
+                      "type": "string"
+                    },
+                    "signed_off": {
+                      "type": "number"
+                    },
+                    "lines": {},
+                    "words": {}
                   },
-                  "additionalProperties": false
-                },
-                "more_older": {
-                  "type": "boolean"
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
                 }
               },
-              "additionalProperties": false
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
             }
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
       },
       "observed": 1,
       "open": [],
+      "closed_by": "recordings",
       "example": {
         "url": "/api/books/risk"
       }
@@ -6200,137 +6093,685 @@
       "schema": {
         "type": "object",
         "required": [
-          "as_at",
           "currency",
+          "as_at",
           "period",
+          "compare",
+          "cost_hidden",
+          "may_read_risk",
           "sales",
           "bars",
+          "weekdays",
+          "books_through",
+          "aged_totals",
+          "side_groups",
+          "side_net",
           "to_collect",
           "to_pay",
-          "cost_hidden"
+          "income",
+          "expenses",
+          "profit",
+          "gross",
+          "profit_share_bp",
+          "profit_by_month",
+          "cash"
         ],
         "properties": {
-          "as_at": {
-            "type": "string"
-          },
           "currency": {
             "type": "string"
           },
+          "as_at": {
+            "type": "string"
+          },
           "period": {
-            "type": "object"
+            "type": "object",
+            "required": [
+              "word",
+              "from",
+              "to"
+            ],
+            "properties": {
+              "word": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           },
-          "books_through": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "compare": {
+            "type": "object",
+            "required": [
+              "how",
+              "from",
+              "to"
+            ],
+            "properties": {
+              "how": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           },
-          "compare": {},
+          "cost_hidden": {
+            "type": "boolean"
+          },
+          "may_read_risk": {
+            "type": "boolean"
+          },
           "sales": {
-            "type": "object"
+            "type": "object",
+            "required": [
+              "minor",
+              "why",
+              "prior",
+              "change_bp"
+            ],
+            "properties": {
+              "minor": {},
+              "why": {
+                "type": "string"
+              },
+              "prior": {
+                "type": "object",
+                "required": [
+                  "minor",
+                  "why"
+                ],
+                "properties": {
+                  "minor": {},
+                  "why": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              },
+              "change_bp": {}
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           },
           "bars": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "required": [
+                "from",
+                "to",
+                "running",
+                "sold_minor",
+                "last_year_minor"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "running": {
+                  "type": "boolean"
+                },
+                "sold_minor": {},
+                "last_year_minor": {}
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
             }
-          },
-          "aged_totals": {
-            "type": "object"
           },
           "weekdays": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "required": [
+                "iso",
+                "day",
+                "sold_minor",
+                "last_year_day",
+                "last_year_minor"
+              ],
+              "properties": {
+                "iso": {
+                  "type": "number"
+                },
+                "day": {
+                  "type": "string"
+                },
+                "sold_minor": {},
+                "last_year_day": {
+                  "type": "string"
+                },
+                "last_year_minor": {}
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
             }
           },
+          "books_through": {},
+          "aged_totals": {
+            "type": "object",
+            "required": [
+              "customer",
+              "supplier"
+            ],
+            "properties": {
+              "customer": {
+                "type": "object",
+                "required": [
+                  "not_due",
+                  "d0_30",
+                  "d31_60",
+                  "d61_90",
+                  "d90_plus",
+                  "worst",
+                  "no_terms_minor",
+                  "terms",
+                  "balance_minor",
+                  "not_itemised_minor",
+                  "books_minor"
+                ],
+                "properties": {
+                  "not_due": {
+                    "type": "number"
+                  },
+                  "d0_30": {
+                    "type": "number"
+                  },
+                  "d31_60": {
+                    "type": "number"
+                  },
+                  "d61_90": {
+                    "type": "number"
+                  },
+                  "d90_plus": {
+                    "type": "number"
+                  },
+                  "worst": {},
+                  "no_terms_minor": {
+                    "type": "number"
+                  },
+                  "terms": {
+                    "type": "string"
+                  },
+                  "balance_minor": {
+                    "type": "number"
+                  },
+                  "not_itemised_minor": {
+                    "type": "number"
+                  },
+                  "books_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              },
+              "supplier": {
+                "type": "object",
+                "required": [
+                  "not_due",
+                  "d0_30",
+                  "d31_60",
+                  "d61_90",
+                  "d90_plus",
+                  "worst",
+                  "no_terms_minor",
+                  "terms",
+                  "balance_minor",
+                  "not_itemised_minor",
+                  "books_minor"
+                ],
+                "properties": {
+                  "not_due": {
+                    "type": "number"
+                  },
+                  "d0_30": {
+                    "type": "number"
+                  },
+                  "d31_60": {
+                    "type": "number"
+                  },
+                  "d61_90": {
+                    "type": "number"
+                  },
+                  "d90_plus": {
+                    "type": "number"
+                  },
+                  "worst": {},
+                  "no_terms_minor": {
+                    "type": "number"
+                  },
+                  "terms": {
+                    "type": "string"
+                  },
+                  "balance_minor": {
+                    "type": "number"
+                  },
+                  "not_itemised_minor": {
+                    "type": "number"
+                  },
+                  "books_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
+          "side_groups": {
+            "type": "object",
+            "required": [
+              "rcv",
+              "cadv",
+              "adv",
+              "pay"
+            ],
+            "properties": {
+              "rcv": {
+                "type": "object",
+                "required": [
+                  "count",
+                  "total_minor"
+                ],
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "total_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              },
+              "cadv": {
+                "type": "object",
+                "required": [
+                  "count",
+                  "total_minor"
+                ],
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "total_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              },
+              "adv": {
+                "type": "object",
+                "required": [
+                  "count",
+                  "total_minor"
+                ],
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "total_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              },
+              "pay": {
+                "type": "object",
+                "required": [
+                  "count",
+                  "total_minor"
+                ],
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "total_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
+          "side_net": {
+            "type": "object",
+            "required": [
+              "customer",
+              "supplier"
+            ],
+            "properties": {
+              "customer": {
+                "type": "object",
+                "required": [
+                  "owed_minor",
+                  "paid_ahead_minor",
+                  "net_minor"
+                ],
+                "properties": {
+                  "owed_minor": {
+                    "type": "number"
+                  },
+                  "paid_ahead_minor": {
+                    "type": "number"
+                  },
+                  "net_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              },
+              "supplier": {
+                "type": "object",
+                "required": [
+                  "owed_minor",
+                  "paid_ahead_minor",
+                  "net_minor"
+                ],
+                "properties": {
+                  "owed_minor": {
+                    "type": "number"
+                  },
+                  "paid_ahead_minor": {
+                    "type": "number"
+                  },
+                  "net_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
           "to_collect": {
-            "type": "object"
+            "type": "object",
+            "required": [
+              "minor",
+              "parties"
+            ],
+            "properties": {
+              "minor": {
+                "type": "number"
+              },
+              "parties": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           },
           "to_pay": {
-            "type": "object"
+            "type": "object",
+            "required": [
+              "minor",
+              "parties",
+              "held_minor",
+              "held_bills"
+            ],
+            "properties": {
+              "minor": {
+                "type": "number"
+              },
+              "parties": {
+                "type": "number"
+              },
+              "held_minor": {
+                "type": "number"
+              },
+              "held_bills": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           },
           "income": {
-            "type": "object"
+            "type": "object",
+            "required": [
+              "minor",
+              "prior_minor",
+              "change_bp"
+            ],
+            "properties": {
+              "minor": {
+                "type": "number"
+              },
+              "prior_minor": {
+                "type": "number"
+              },
+              "change_bp": {}
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           },
           "expenses": {
-            "type": "object"
+            "type": "object",
+            "required": [
+              "minor",
+              "prior_minor",
+              "change_bp"
+            ],
+            "properties": {
+              "minor": {
+                "type": "number"
+              },
+              "prior_minor": {
+                "type": "number"
+              },
+              "change_bp": {}
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           },
           "profit": {
-            "type": "object"
+            "type": "object",
+            "required": [
+              "minor",
+              "prior_minor",
+              "change_bp"
+            ],
+            "properties": {
+              "minor": {
+                "type": "number"
+              },
+              "prior_minor": {
+                "type": "number"
+              },
+              "change_bp": {}
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           },
           "gross": {},
           "profit_share_bp": {},
-          "year_split": {
-            "type": "object"
-          },
           "profit_by_month": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "required": [
+                "from",
+                "to",
+                "running",
+                "income_minor",
+                "expense_minor",
+                "profit_minor"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "running": {
+                  "type": "boolean"
+                },
+                "income_minor": {},
+                "expense_minor": {},
+                "profit_minor": {}
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
             }
           },
           "cash": {
             "type": "object",
+            "required": [
+              "days",
+              "opening_minor",
+              "overdraft_minor",
+              "overdraft_words",
+              "in_transit",
+              "in_transit_minor",
+              "headline_includes",
+              "headline_minor",
+              "closing_minor",
+              "series",
+              "lowest",
+              "shortfall",
+              "words",
+              "gst"
+            ],
             "properties": {
-              "in_transit": {
+              "days": {
+                "type": "number"
+              },
+              "opening_minor": {
+                "type": "number"
+              },
+              "overdraft_minor": {
+                "type": "number"
+              },
+              "overdraft_words": {},
+              "in_transit": {},
+              "in_transit_minor": {
+                "type": "number"
+              },
+              "headline_includes": {},
+              "headline_minor": {
+                "type": "number"
+              },
+              "closing_minor": {
+                "type": "number"
+              },
+              "series": {
                 "type": "array",
                 "items": {
                   "type": "object",
                   "required": [
-                    "role",
-                    "code",
-                    "name",
+                    "date",
                     "balance_minor"
                   ],
                   "properties": {
-                    "role": {
-                      "type": "string"
-                    },
-                    "code": {
-                      "type": "string"
-                    },
-                    "name": {
+                    "date": {
                       "type": "string"
                     },
                     "balance_minor": {
                       "type": "number"
                     }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                }
+              },
+              "lowest": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "balance_minor"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "balance_minor": {
+                    "type": "number"
                   }
-                }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
               },
-              "in_transit_minor": {
-                "type": "number"
+              "shortfall": {},
+              "words": {
+                "type": "string"
               },
-              "headline_includes": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "card",
-                    "upi"
-                  ]
-                }
-              },
-              "headline_minor": {
-                "type": "number"
+              "gst": {
+                "type": "object",
+                "required": [
+                  "payable_minor",
+                  "owed_total_minor",
+                  "due_date",
+                  "counted",
+                  "estimated",
+                  "why",
+                  "form",
+                  "short"
+                ],
+                "properties": {
+                  "payable_minor": {
+                    "type": "number"
+                  },
+                  "owed_total_minor": {
+                    "type": "number"
+                  },
+                  "due_date": {
+                    "type": "string"
+                  },
+                  "counted": {
+                    "type": "boolean"
+                  },
+                  "estimated": {
+                    "type": "boolean"
+                  },
+                  "why": {
+                    "type": "string"
+                  },
+                  "form": {
+                    "type": "string"
+                  },
+                  "short": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
               }
-            }
-          },
-          "side_groups": {
-            "type": "object"
-          },
-          "may_read_risk": {
-            "type": "boolean"
-          },
-          "cost_hidden": {
-            "type": "boolean"
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
       },
       "observed": 1,
       "open": [],
+      "closed_by": "recordings",
       "example": {
         "url": "/api/books/overview"
       }
@@ -54473,7 +54914,8 @@
                     "level",
                     "label",
                     "whole_entity",
-                    "can_see_costs"
+                    "can_see_costs",
+                    "books"
                   ],
                   "properties": {
                     "level": {
@@ -54486,6 +54928,9 @@
                       "type": "boolean"
                     },
                     "can_see_costs": {
+                      "type": "boolean"
+                    },
+                    "books": {
                       "type": "boolean"
                     }
                   },
@@ -54789,10 +55234,10 @@
                 "can_see_costs": {
                   "type": "boolean"
                 },
-                "hat": {
+                "why": {
                   "type": "string"
                 },
-                "why": {
+                "hat": {
                   "type": "string"
                 }
               },
@@ -58149,6 +58594,75 @@
       "closed_by": "recordings",
       "example": {
         "url": "/api/people/payroll/ytd?as_at=2026-12-23"
+      }
+    },
+    "POST /api/books/bank/last4": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "account_id",
+          "last4",
+          "saved"
+        ],
+        "properties": {
+          "account_id": {
+            "type": "string"
+          },
+          "last4": {
+            "type": "string"
+          },
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/bank/last4",
+        "body": {
+          "account_id": "00000000-0000-4000-8000-000000000001",
+          "last4": "4417"
+        }
+      }
+    },
+    "POST /api/books/bank/rules/post": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "posted",
+          "waits"
+        ],
+        "properties": {
+          "posted": {},
+          "waits": {}
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/bank/rules/post",
+        "body": {
+          "account": "1010",
+          "currency": "INR",
+          "lines": [
+            {
+              "ref": "bank:0123456789abcdef01234567-1",
+              "date": "2026-09-30",
+              "amount_minor": 4500,
+              "side": "out",
+              "description": "HARBOUR FUEL"
+            }
+          ]
+        }
       }
     }
   },
