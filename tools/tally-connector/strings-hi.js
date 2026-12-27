@@ -1356,10 +1356,31 @@
     'Table or curve': 'तालिका या रेखा',
     'Wages and super count once entered.': 'वेतन और सुपर दर्ज होने पर ही गिने जाते हैं।',
     'Cash short on {date}': '{date} को नकद की कमी',
+    'Not registered for {tax}': '{tax} के लिए पंजीकृत नहीं',
+    '{n} line not in books': '{n} पंक्ति बही में नहीं',
+    '{n} lines not in books': '{n} पंक्तियाँ बही में नहीं',
     'Call the largest late customer': 'सबसे बड़े देर वाले ग्राहक को फ़ोन करें',
     'Returns and papers': 'रिटर्न और काग़ज़ात',
     'Coming: {what}': 'आने वाला: {what}',
-    'Checked: returns, supplier tax invoices, privacy requests and your papers.': 'जाँचे गए: रिटर्न, आपूर्तिकर्ता के कर बिल, निजता अनुरोध और आपके काग़ज़ात।'
+    'Checked: returns, supplier tax invoices, privacy requests and your papers.': 'जाँचे गए: रिटर्न, आपूर्तिकर्ता के कर बिल, निजता अनुरोध और आपके काग़ज़ात।',
+    /* TO TRANSLATE: compare-by words of 27 Dec, English until a translation is given */
+    'Quarters': 'Quarters',
+    'Half years': 'Half years',
+    'Years': 'Years',
+    'Year on year': 'Year on year',
+    'Compare by': 'Compare by',
+    'How many': 'How many',
+    'Ending': 'Ending',
+    'Show': 'Show',
+    'Where a new financial year begins, last year\'s profit moved into retained earnings.': 'Where a new financial year begins, last year\'s profit moved into retained earnings.',
+    'Income and expenses are year to date.': 'Income and expenses are year to date.',
+    'income and expenses start again each financial year': 'income and expenses start again each financial year',
+    'this period is still running, so a change would compare part of a period with a whole one': 'this period is still running, so a change would compare part of a period with a whole one',
+    'the books began inside this period or the one before it, so a change would compare part of a period with a whole one': 'the books began inside this period or the one before it, so a change would compare part of a period with a whole one',
+    'Quarter': 'Quarter',
+    'Half year': 'Half year',
+    'Your books begin': 'Your books begin',
+    'no change shown': 'no change shown',
   };
   for (var said in pack) if (Object.prototype.hasOwnProperty.call(pack, said)) target[said] = pack[said];
   try {
