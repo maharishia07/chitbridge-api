@@ -3088,6 +3088,7 @@
     "asOf": "2027-03-31",
     "shown_as_at": "2027-03-31",
     "fy_from": "2026-04-01",
+    "can_open_from": true,
     "rows": [
      {
       "code": "1300",
