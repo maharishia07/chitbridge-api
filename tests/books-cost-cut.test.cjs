@@ -160,7 +160,10 @@ function walk() {
     const have = new Set(keyPaths(theirs.body)),
       nulls = nullPaths(theirs.body);
     const gone = [...new Set(keyPaths(owner[p].body))].filter((key) => !have.has(key) && !nulls.some((at) => key.startsWith(at + '.') || key.startsWith(at + '[]')));
-    if (gone.length) lost[p] = gone.slice(0, 6);
+    if (gone.length) {
+      lost[p] = gone.slice(0, 6);
+      console.log('  note  lost  ' + p + '  ' + gone.join(' '));
+    }
     if (p.indexOf('/bank/rail') !== 0 && !JSON.stringify(theirs.body).includes('"cost_hidden":true')) unsaid.push(p); /* the rail leg leaves the supplier documents out of its list, as before */
   });
   t('the answer keeps its shape: every key the owner gets is there', lost, {});
