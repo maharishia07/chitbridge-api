@@ -665,7 +665,6 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
     if (!kind) return refuse(req, res, 400, 'COMPARE_UNKNOWN', tbSeries.COMPARE_UNKNOWN_SAY);
     const earlier = tbSeries.earlierDayOf(kind, asOf);
     const trialBalance = await withEntity(entityCtx, (handle) => tbSeries.readAll(BooksLib, Store, handle, entityCtx, { kind, asOf, currency: curOf(req), from: dateQ(req.query.from, null) }));
-    if (trialBalance.wrong) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', trialBalance.wrong, trialBalance.wrong);
     res.json(await forBooksDoor(req, entityCtx, 'trial_balance', {
       currency: curOf(req),
       asOf,
@@ -677,9 +676,7 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       total_dr_minor: trialBalance.total_dr_minor,
       total_cr_minor: trialBalance.total_cr_minor,
       balanced: trialBalance.balanced,
-      ...tbSeries.periodTotalsOf(trialBalance),
-      can_open_from: true /* REP-96: this server takes ?from, so the page may offer Opening to closing */,
-      ...tbSeries.bankKeysOf(trialBalance)
+      ...tbSeries.periodTotalsOf(trialBalance), ...tbSeries.bankKeysOf(trialBalance)
     }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
