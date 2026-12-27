@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/books-bs-months.test.cjs — ACC-475 lib/books-bs-months: the months asked, the days they are read at, and what a month not read shows.
  * HAND: August is not read (null everywhere, never 0); Bank is 500.00 in July and 800.00 in September: change from the first month +300.00, from the month before null.
