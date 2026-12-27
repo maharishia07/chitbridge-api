@@ -124,7 +124,7 @@ async function actorRow(identity_id) {
      WHERE identity_id = $1 AND identity_type = 'actor'`,
     [identity_id]);
   const row = found.rows[0];
-  if (lvlCols && asksNoBranch(row)) row.no_branch = await noBranch(row.parent_entity_id); /* bound to the BUSINESS: bound to the person, row security hides it */
+  if (lvlCols && asksNoBranch(row)) row.no_branch = await noBranch(row.parent_entity_id, query, boundRead); /* bound to the BUSINESS: bound to the person, row security hides it */
   return found;
 }
 /** the co-assist half: removed or deactivated loses access NOW; the hat, level, reach and can_see_costs come from the database row → { actor } (null for an owner) or { refusal } */
