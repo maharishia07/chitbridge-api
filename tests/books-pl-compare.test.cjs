@@ -69,4 +69,4 @@ const READS = { '2026-04-01': pl(100000, 40000), '2026-07-01': pl(150000, 200000
     assert.strictEqual(asked.refuse.code, 'BY_ONE_YEAR');
   });
   console.log('books-pl-compare: ' + pass + ' passed');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });

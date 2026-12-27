@@ -31,5 +31,5 @@ const near = (more) => Object.assign({ entry_id: 'e1', entry_no: 'MJ/1', posting
     ok('refused before anything is read: ' + JSON.stringify(digits), !!failure && failure.code === 'LAST4_INVALID' && failure.status === 400, failure && failure.message);
   }
   console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
