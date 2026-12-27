@@ -1298,6 +1298,13 @@ No migration: the version IS `entity_profile.updated_at` (b96), read as whole mi
 Columns, not response keys: SCHEMA-ASSESSMENT-2026-10-16 §7 found 134 columns of these six tables that no row here named. Each row is the column as the database holds it (type from the schema built out of `migrations/`; the meaning is the schema's own `COMMENT ON COLUMN` where one exists). **Written by* lists the lib/ routes/ middleware files that hold an INSERT/UPDATE of the table AND name the column (a file that also reads it is listed here once); *read by* lists the other files that name it. Both lists are a grep, not a trace: a file that builds the column name at run time is not in them. The one writer per column is the open question of SCHEMA-ASSESSMENT fix 6/7.
 
 
+### `chit_header` · OPS-142 (b978, 27 Dec 2026)
+
+| field | type | what |
+|---|---|---|
+| `chit_header.order_from` | text, computed by the database | `business_json.order.from` as a column an index can serve. Read only by lib/stock-handover; never in an answer. |
+| `chit_header.against_chit` | text, computed by the database | `business_json.against.chit_id`, the same way. |
+
 ### `chit_header` · CUR-1 slice 3 (b846, 8 Nov 2026)
 
 | column | type | meaning · written by · read by |

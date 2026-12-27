@@ -16,6 +16,12 @@ const handover = require('../lib/stock-handover');
 const fromChit = require('../lib/stock-from-chit');
 const sweep = require('../lib/stock-sweep');
 const oversell = require('../lib/stock-oversell');
+/* has b978 run? true, false, or 'unread' (the look failed). The cases run as after it, then the same papers as before it */
+let links = true;
+require('../lib/schema').hasColumns = async () => {
+  if (links === 'unread') throw new Error('the columns could not be read');
+  return { order_from: links, against_chit: links };
+};
 
 /* a chit's id as the server gives one: a name that is no id names no order */
 const uid = (name) => '00000000-0000-4000-8000-' + Buffer.from(name).toString('hex').padStart(12, '0').slice(-12);
@@ -168,5 +174,29 @@ const rows = (no, qty) => (world) => world.rowsFor(no, qty);
   ok('fail-closed: a line in another unit is skipped by name, never added',other[0].skip === true && other[0].code === 'other_unit', JSON.stringify(other[0]));
   const alone = fromChit.movementsFor({ chit_id: 'x', purpose: 'order', business_json: { bill_no: 'C1' }, line_items: [line(3)] });
   ok('a bill naming no order is posted as it came, with no read', (await handover.netMoves({ query: async () => { throw new Error('read'); } }, 'me', alone)) === alone);
+
+  /* before b978: every paper of every case is posted as it came, nothing is read, the count and the rows do what they did */
+  links = false;
+  const untouched = { query: async () => { throw new Error('read'); } };
+  for (const [words, , steps] of cases) {
+    const before = shop();
+    before.post = async (wanted) => {
+      const out = await handover.netMoves(untouched, 'me', wanted);
+      if (out !== wanted) throw new Error('netted before b978');
+      return out;
+    };
+    const posted = await (async () => { for (const step of steps) await step(before); return true; })().catch((error) => error.message);
+    ok('before b978, ' + words + ': posted as it came', posted === true, String(posted));
+  }
+  const early = await count('shop-g', [], bill('B1', 4));
+  ok('before b978 the count asks about no family: 1 open', early === 1, 'open ' + early);
+
+  /* the look itself fails: no answer, so the family rule, never a silent "not there" */
+  links = 'unread';
+  const unsure = await handover.netMoves(untouched, 'me', fromChit.movementsFor(bill('B1', 4))).then(() => false, () => true);
+  ok('fail-closed: the columns cannot be read: a counter bill posts nothing and stays for the sweep', unsure === true);
+  const paper = fromChit.movementsFor(note('n1', 4));
+  ok('fail-closed: the columns cannot be read: a despatch note is posted as it came', (await handover.netMoves(untouched, 'me', paper)) === paper);
+  ok('a header as answered leaves out the two columns, and nothing else', JSON.stringify(handover.ownColumns({ chit_id: 'x', order_from: 'o', against_chit: null })) === '{"chit_id":"x"}');
   done();
 })();
