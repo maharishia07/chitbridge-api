@@ -6512,7 +6512,7 @@ router.get('/disputes/queue', auth, ...checked('GET /disputes/queue'), async (re
   try {
     // SEC-105: my own copies named in the SQL too (entity_id = $1), not left to RLS alone.
     // B1 RLS: own-copy subselects (chit_header/chit_status) -> withEntity(me). per-copy: RLS returns only MY OWN dispute copies.
-    const got = await withEntity(entity_id, async (db) => {
+    const listing = await withEntity(entity_id, async (db) => {
       const listed = await db.query(
         `SELECT x.*, count(*) OVER() AS _total FROM (
            SELECT cd.*,
@@ -6534,14 +6534,14 @@ router.get('/disputes/queue', auth, ...checked('GET /disputes/queue'), async (re
         `SELECT count(*) FILTER (WHERE status = 'open')::int AS open, count(*) FILTER (WHERE status <> 'open')::int AS resolved FROM chit_disputes WHERE entity_id = $1`, [entity_id]);
       return { rows: listed.rows, counts: counted.rows[0] || { open: 0, resolved: 0 } };
     });
-    const total = got.rows.length ? Number(got.rows[0]._total) : 0;
+    const total = listing.rows.length ? Number(listing.rows[0]._total) : 0;
     // evidence_snapshot is PII — expose presence only, never its contents; the roster as participants (live status per party) so the raiser can resolve each party
     const finished = await finishDisputes(
-      got.rows.map(({ _total, _bill, ...d }) => d),
+      listing.rows.map(({ _total, _bill, ...d }) => d),
       entity_id,
       railActions.meOf(req)
     );
-    const rows = await queueRows(req, entity_id, finished, got.rows);
+    const rows = await queueRows(req, entity_id, finished, listing.rows);
     // "other" now means disputes targeting me (untargeted ones no longer leak)
     const myDisputes = rows.filter((item) => item.raised_by_entity_id === entity_id);
     const otherDisputes = rows.filter((item) => item.raised_by_entity_id !== entity_id);
@@ -6550,12 +6550,12 @@ router.get('/disputes/queue', auth, ...checked('GET /disputes/queue'), async (re
       disputes: rows,
       my_disputes: myDisputes,
       other_disputes: otherDisputes,
-      total_open: got.counts.open,
+      total_open: listing.counts.open,
       rows,
       total,
       page,
       limit: limit || total,
-      counts: { open: got.counts.open, resolved: got.counts.resolved }
+      counts: { open: listing.counts.open, resolved: listing.counts.resolved }
     });
   } catch (err) {
     if (err.message.includes('chit_disputes')) {
