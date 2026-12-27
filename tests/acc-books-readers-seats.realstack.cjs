@@ -36,7 +36,7 @@ const COST_STOPPED = ['/trial-balance', '/pl', '/bs', '/bank/log', '/bank/statem
     const bank = ((accounts.accounts || accounts.rows || accounts).find((x) => x.role === 'bank') || {}).code;
     expect(!!bank, 'a bank ledger');
     const text = 'Date,Description,Amount\n01/12/2026,Fee,-10.00\n';
-    const kept = await j('/api/books/bank/statement-files', { method: 'POST', token: shop.token, body: { account: bank, name: 'hand.csv', text, sha256: require('crypto').createHash('sha256').update(text, 'utf8').digest('hex'), period_from: '2026-12-01', period_to: '2026-12-02' } });
+    const kept = await j('/api/books/bank/statement-files', { method: 'POST', token: shop.token, body: { account: bank, name: 'hand.csv', text, sha256: require('crypto').createHash('sha256').update(text, 'utf8').digest('hex'), currency: 'INR', period_from: '2026-12-01', period_to: '2026-12-02' } });
     expect(kept.status === 201, 'kept ' + said(kept));
     const id = kept.b.id || (kept.b.file || {}).id;
     const BANK = ['/bank/log?account=' + bank, '/bank/statement-files?accounts=' + bank, '/bank/statement-files/' + id + '/file', '/bank/answers?account=' + bank, '/bank/rules', '/bank/rail?account=' + bank];
