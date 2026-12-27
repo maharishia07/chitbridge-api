@@ -10,11 +10,11 @@
   "columns": {
    "strict_input": {
     "applies": 395,
-    "failing": 1
+    "failing": 0
    },
    "output_allowlist": {
     "applies": 757,
-    "failing": 3
+    "failing": 1
    },
    "foreign_id_404": {
     "applies": 231,
@@ -8545,7 +8545,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-bank-transfers.js",
    "line": 29,
-   "hash": "3937e19a94231266",
+   "hash": "6a53a571e5f58996",
    "does": "A from and a to day in -> we read the moves between this shop's own bank accounts and which side a statement line has shown -> the accounts and the moves.",
    "errors": {
     "count": 1,
@@ -8573,13 +8573,13 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
@@ -53698,7 +53698,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-bank-transfers.js",
    "line": 39,
-   "hash": "bfc5b2072a7af493",
+   "hash": "667e3adda2922d31",
    "does": "Pairs of statement lines a person ticked in -> each pair posts one move between the two accounts, or claims the one already there -> what was done and what was refused, in words.",
    "errors": {
     "count": 2,
@@ -53728,13 +53728,13 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
-    "strict_input": false,
-    "output_allowlist": false,
+    "strict_input": true,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,

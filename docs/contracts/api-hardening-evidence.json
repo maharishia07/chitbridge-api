@@ -1221,6 +1221,9 @@
   "POST /api/network/connections": {
    "strict_input": true
   },
+  "GET /api/network/asks": {
+   "output_allowlist": true
+  },
   "POST /api/network/firm-invites": {
    "strict_input": true
   },
@@ -1829,6 +1832,9 @@
    "strict_input": true
   },
   "POST /api/books/bank/last4": {
+   "strict_input": true
+  },
+  "POST /api/books/bank/transfers/accept": {
    "strict_input": true
   },
   "POST /api/books/evidence": {

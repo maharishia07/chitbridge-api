@@ -3364,8 +3364,7 @@
   },
   "GET /api/network/asks": {
    "output_allowlist": {
-    "pass": false,
-    "why": "the answer holds leak_canary, a column the answer schema does not list"
+    "pass": true
    }
   },
   "POST /api/network/firm-invites": {
@@ -5334,6 +5333,21 @@
    }
   },
   "POST /api/books/bank/last4": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
+  "GET /api/books/bank/transfers": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
+  "POST /api/books/bank/transfers/accept": {
    "strict_input": {
     "pass": true
    },
