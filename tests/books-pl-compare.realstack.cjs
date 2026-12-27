@@ -44,6 +44,9 @@ const sumOf = (columns) => columns.reduce((total, column) => total.map((value, a
   try {
     const on = await fetch(base + '/api/books/enable', { method: 'POST', headers: { 'content-type': 'application/json', 'x-test-as': JSON.stringify(owner) }, body: '{}' });
     ok('the rig shop switches its ledger on', on.status === 200, await on.text());
+    /* a client with last year in the books: the start moved back to 1 July 2025 by the move-in's own press (books-backfill). Without it every earlier date posts on 1 July 2026 and the rig proves nothing */
+    const moved = await require(path.join(API, 'lib', 'books-backfill')).lowerForMoveIn(SHOP, '2025-07-01', SHOP);
+    ok('the rig shop\'s books start moves back to 1 July 2025', moved.moved === true, JSON.stringify(moved));
     const today = shopToday();
     const thisMonth = today.slice(0, 7);
     let months = 0;
@@ -69,8 +72,9 @@ const sumOf = (columns) => columns.reduce((total, column) => total.map((value, a
       ok(by + ': the columns cross 30 June', spansBefore > 0 && spansAfter > 0, JSON.stringify(columns.map((c) => [c.from, c.to])));
       for (const column of columns) {
         const plain = (await call(owner, '/api/books/pl?from=' + column.from + '&to=' + column.to + '&compare=none')).body;
-        if (column.before_books) continue;
-        ok(by + ' ' + column.from + ' to ' + column.to + ' equals the ordinary profit and loss', JSON.stringify(columnOf(column)) === JSON.stringify(figuresOf(plain)) && column.income_minor > 0, JSON.stringify([columnOf(column), figuresOf(plain)]));
+        console.log('  SEEN ' + by + ' ' + column.from + ' to ' + column.to + ' column ' + JSON.stringify(columnOf(column)) + ' plain ' + JSON.stringify(figuresOf(plain)) + (column.before_books ? ' before_books' : ''));
+        /* every seeded month has income; the month still running has none until the 10th */
+        ok(by + ' ' + column.from + ' to ' + column.to + ' equals the ordinary profit and loss', !column.before_books && JSON.stringify(columnOf(column)) === JSON.stringify(figuresOf(plain)) && (column.income_minor > 0 || column.from.slice(0, 7) === thisMonth), JSON.stringify([columnOf(column), figuresOf(plain)]));
       }
       const last = columns[columns.length - 1] || {};
       ok(by + ': the unfinished period is marked and carries no change', last.partial === true && last.income_change_minor === null && last.profit_change_minor === null && !!last.change_why, JSON.stringify(last));
