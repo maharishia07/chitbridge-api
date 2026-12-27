@@ -14,7 +14,7 @@ const H = require('./support/books-harness.cjs');
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 const AU = 'aaaaaaaa-7777-4111-8111-111111111111';
-const SEAT = { owner: null, manager: { hat: 'manager', access_level: 'editor' }, counter: { hat: 'act', access_level: 'editor' } };
+const SEAT = { owner: null, manager: { hat: 'manager', access_level: 'editor', whole_entity: true } /* requirement 21: the accountant holds the whole business */, counter: { hat: 'act', access_level: 'editor' } };
 let WHO = 'owner';
 const authStub = Object.assign((req, res, next) => {
   req.identity = { identity_id: AU, identity_type: 'entity', display_name: 'Bondi Grocer' };

@@ -7,6 +7,10 @@
    "output_allowlist": true,
    "bfla_role_check": true
   },
+  "DELETE /api/books-actions/drafts/:id": {
+   "output_allowlist": true,
+   "foreign_id_404": true
+  },
   "DELETE /api/books/recurring/:id": {
    "output_allowlist": true,
    "junk_fuzz": true,
@@ -184,15 +188,18 @@
    "foreign_id_404": true
   },
   "GET /api/books-actions": {
-   "output_allowlist": true,
    "role_matrix": true,
-   "junk_fuzz": true
+   "junk_fuzz": true,
+   "output_allowlist": true
   },
   "GET /api/books-actions/:id": {
-   "output_allowlist": true,
-   "foreign_id_404": true,
    "role_matrix": true,
-   "junk_fuzz": true
+   "junk_fuzz": true,
+   "output_allowlist": true,
+   "foreign_id_404": true
+  },
+  "GET /api/books-actions/drafts": {
+   "output_allowlist": true
   },
   "GET /api/books-grants": {
    "role_matrix": true,
@@ -202,6 +209,9 @@
   "GET /api/books-grants/consent": {
    "role_matrix": true,
    "junk_fuzz": true,
+   "output_allowlist": true
+  },
+  "GET /api/books-grants/journals": {
    "output_allowlist": true
   },
   "GET /api/books-grants/log": {
@@ -241,11 +251,16 @@
    "output_allowlist": true,
    "output_allowlist_basis": "recordings"
   },
+  "GET /api/books/bank/answers": {
+   "output_allowlist": true,
+   "bfla_role_check": true
+  },
   "GET /api/books/bank/log": {
    "output_allowlist": true,
    "output_allowlist_basis": "recordings",
    "role_matrix": true,
-   "junk_fuzz": true
+   "junk_fuzz": true,
+   "bfla_role_check": true
   },
   "GET /api/books/bank/rail": {
    "output_allowlist": true,
@@ -255,17 +270,20 @@
    "bfla_role_check": true
   },
   "GET /api/books/bank/rules": {
-   "output_allowlist": true
+   "output_allowlist": true,
+   "bfla_role_check": true
   },
   "GET /api/books/bank/statement-files": {
    "output_allowlist": true,
    "output_allowlist_basis": "recordings",
    "role_matrix": true,
-   "junk_fuzz": true
+   "junk_fuzz": true,
+   "bfla_role_check": true
   },
   "GET /api/books/bank/statement-files/:id/file": {
    "role_matrix": true,
    "junk_fuzz": true,
+   "bfla_role_check": true,
    "foreign_id_404": true
   },
   "GET /api/books/bank/statements/:file_id/undo": {
@@ -396,9 +414,10 @@
    "bfla_role_check": true
   },
   "GET /api/books/overview": {
-   "output_allowlist": true,
    "role_matrix": true,
    "junk_fuzz": true,
+   "output_allowlist": true,
+   "output_allowlist_basis": "recordings",
    "bfla_role_check": true
   },
   "GET /api/books/packs": {
@@ -438,6 +457,9 @@
    "junk_fuzz": true,
    "foreign_id_404": true
   },
+  "GET /api/books/period-end": {
+   "output_allowlist": true
+  },
   "GET /api/books/periods": {
    "output_allowlist": true,
    "role_matrix": true,
@@ -459,6 +481,10 @@
    "role_matrix": true,
    "junk_fuzz": true,
    "bfla_role_check": true
+  },
+  "GET /api/books/risk": {
+   "output_allowlist": true,
+   "output_allowlist_basis": "recordings"
   },
   "GET /api/books/status": {
    "output_allowlist": true,
@@ -1072,6 +1098,10 @@
    "junk_fuzz": true,
    "output_allowlist": true
   },
+  "GET /api/network/firm-invites": {
+   "output_allowlist": true,
+   "bfla_role_check": true
+  },
   "GET /api/network/place": {
    "output_allowlist_basis": "recordings",
    "junk_fuzz": true,
@@ -1094,6 +1124,15 @@
   },
   "GET /api/people": {
    "junk_fuzz": true
+  },
+  "GET /api/people/attendance/week": {
+   "output_allowlist": true
+  },
+  "GET /api/people/payroll/calendar": {
+   "output_allowlist": true
+  },
+  "GET /api/people/payroll/ytd": {
+   "output_allowlist": true
   },
   "GET /api/pricing/kinds": {
    "junk_fuzz": true
@@ -1253,6 +1292,9 @@
   "GET /api/tax/ledger": {
    "output_allowlist": true,
    "junk_fuzz": true
+  },
+  "GET /api/test/trouble": {
+   "output_allowlist": true
   },
   "GET /api/testing/cases": {
    "junk_fuzz": true
@@ -1568,23 +1610,34 @@
    "output_allowlist": true
   },
   "POST /api/books-actions": {
-   "output_allowlist": true,
-   "junk_fuzz": true
+   "junk_fuzz": true,
+   "output_allowlist": true
   },
   "POST /api/books-actions/:id/accept": {
+   "junk_fuzz": true,
    "output_allowlist": true,
-   "foreign_id_404": true,
-   "junk_fuzz": true
+   "foreign_id_404": true
+  },
+  "POST /api/books-actions/:id/approve": {
+   "output_allowlist": true,
+   "foreign_id_404": true
   },
   "POST /api/books-actions/:id/return": {
+   "junk_fuzz": true,
    "output_allowlist": true,
-   "foreign_id_404": true,
-   "junk_fuzz": true
+   "foreign_id_404": true
   },
   "POST /api/books-actions/:id/review": {
+   "junk_fuzz": true,
    "output_allowlist": true,
-   "foreign_id_404": true,
-   "junk_fuzz": true
+   "foreign_id_404": true
+  },
+  "POST /api/books-actions/drafts": {
+   "output_allowlist": true
+  },
+  "POST /api/books-actions/drafts/:id/send": {
+   "output_allowlist": true,
+   "foreign_id_404": true
   },
   "POST /api/books-grants": {
    "junk_fuzz": true,
@@ -1604,6 +1657,11 @@
   "POST /api/books/accounts": {
    "output_allowlist": true,
    "junk_fuzz": true
+  },
+  "POST /api/books/accounts/:id/reclass": {
+   "output_allowlist": true,
+   "output_allowlist_basis": "recordings",
+   "foreign_id_404": true
   },
   "POST /api/books/accruals": {
    "output_allowlist_basis": "recordings",
@@ -1640,6 +1698,11 @@
    "output_allowlist": true,
    "output_allowlist_basis": "recordings"
   },
+  "POST /api/books/bank/last4": {
+   "output_allowlist": true,
+   "output_allowlist_basis": "recordings",
+   "bfla_role_check": true
+  },
   "POST /api/books/bank/marks": {
    "output_allowlist": true,
    "junk_fuzz": true,
@@ -1649,11 +1712,21 @@
    "output_allowlist": true,
    "bfla_role_check": true
   },
+  "POST /api/books/bank/rules/post": {
+   "output_allowlist": true,
+   "output_allowlist_basis": "recordings",
+   "bfla_role_check": true
+  },
   "POST /api/books/bank/statement-files": {
    "output_allowlist": true,
    "output_allowlist_basis": "recordings",
    "junk_fuzz": true,
    "bfla_role_check": true
+  },
+  "POST /api/books/bank/statement-files/:id/count": {
+   "output_allowlist": true,
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "POST /api/books/bank/statements": {
    "output_allowlist": true,
@@ -1859,6 +1932,9 @@
   "POST /api/books/setting": {
    "output_allowlist": true,
    "junk_fuzz": true
+  },
+  "POST /api/books/tax-invoice/confirm": {
+   "output_allowlist": true
   },
   "POST /api/books/terms": {
    "output_allowlist": true,
@@ -2519,6 +2595,12 @@
    "foreign_id_404": true,
    "bfla_role_check": true
   },
+  "POST /api/network/connections/:id/close": {
+   "output_allowlist_basis": "recordings",
+   "output_allowlist": true,
+   "foreign_id_404": true,
+   "bfla_role_check": true
+  },
   "POST /api/network/connections/:id/decline": {
    "output_allowlist_basis": "recordings",
    "junk_fuzz": true,
@@ -2562,6 +2644,10 @@
    "output_allowlist": true,
    "bfla_role_check": true
   },
+  "POST /api/network/firm-invites/:id/cancel": {
+   "output_allowlist": true,
+   "bfla_role_check": true
+  },
   "POST /api/notifications/dismiss": {
    "junk_fuzz": true,
    "output_allowlist": true
@@ -2578,16 +2664,22 @@
    "output_allowlist": true,
    "junk_fuzz": true
   },
+  "POST /api/people/attendance/approve": {
+   "output_allowlist": true
+  },
+  "POST /api/people/attendance/cancel": {
+   "output_allowlist": true
+  },
+  "POST /api/people/attendance/record": {
+   "output_allowlist": true
+  },
+  "POST /api/people/attendance/reopen": {
+   "output_allowlist": true
+  },
   "POST /api/people/pay-calc": {
    "output_allowlist": true
   },
   "POST /api/people/pay-run": {
-   "output_allowlist": true
-  },
-  "GET /api/people/payroll/calendar": {
-   "output_allowlist": true
-  },
-  "GET /api/people/payroll/ytd": {
    "output_allowlist": true
   },
   "POST /api/pricing/price": {
@@ -2839,6 +2931,9 @@
    "output_allowlist_basis": "recordings",
    "junk_fuzz": true
   },
+  "POST /api/test/trouble/count": {
+   "output_allowlist": true
+  },
   "POST /api/testing/cases/gherkin": {
    "junk_fuzz": true
   },
@@ -3018,6 +3113,10 @@
    "junk_fuzz": true,
    "bfla_role_check": true
   },
+  "PUT /api/books-actions/drafts/:id": {
+   "output_allowlist": true,
+   "foreign_id_404": true
+  },
   "PUT /api/catalogue-face": {
    "output_allowlist": true,
    "junk_fuzz": true
@@ -3125,54 +3224,6 @@
   },
   "PUT /api/testing/cmdb/:ci": {
    "junk_fuzz": true
-  },
-  "POST /api/books/accounts/:id/reclass": {
-   "output_allowlist": true,
-   "output_allowlist_basis": "recordings",
-   "foreign_id_404": true
-  },
-  "GET /api/books/bank/answers": {
-   "output_allowlist": true
-  },
-  "GET /api/network/firm-invites": {
-   "output_allowlist": true,
-   "bfla_role_check": true
-  },
-  "POST /api/network/firm-invites/:id/cancel": {
-   "output_allowlist": true,
-   "bfla_role_check": true
-  },
-  "GET /api/people/attendance/week": {
-   "output_allowlist": true
-  },
-  "POST /api/people/attendance/approve": {
-   "output_allowlist": true
-  },
-  "POST /api/people/attendance/cancel": {
-   "output_allowlist": true
-  },
-  "POST /api/people/attendance/record": {
-   "output_allowlist": true
-  },
-  "POST /api/people/attendance/reopen": {
-   "output_allowlist": true
-  },
-  "POST /api/books/bank/statement-files/:id/count": {
-   "output_allowlist": true,
-   "foreign_id_404": true,
-   "bfla_role_check": true
-  },
-  "POST /api/books/tax-invoice/confirm": {
-   "output_allowlist": true
-  },
-  "GET /api/books/risk": {
-   "output_allowlist": true
-  },
-  "GET /api/test/trouble": {
-   "output_allowlist": true
-  },
-  "POST /api/test/trouble/count": {
-   "output_allowlist": true
   }
  },
  "junk_fuzz": {

@@ -20,54 +20,55 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /accounts` | The shop's chart of accounts | yes | yes | yes | yes | reads | reads | auth > on |
 | `POST /accounts` | Add a ledger to the chart under a group | yes | - | - | - | - | - | auth > owner > on |
 | `POST /accounts/:id/reclass` | Count a ledger in another group from the first day of next month; earlier months and lodged returns keep the old class (owner; dark until CB_RECLASS is on) | yes | - | - | - | - | - | auth > owner > on |
-| `GET /daybook` | The day book: every entry of a date range, newest page first | yes | - | - | - | reads | reads | auth > moneyReader > on |
-| `GET /evidence/:id` | One document file behind an entry of the books (the owner, or a firm under a live read-only grant); not cached | yes | - | - | - | reads | - | auth > moneyReader > on |
-| `GET /ledger/:account` | One ledger over a range (the account is its code, its role or its id) | yes | - | - | - | reads | reads | auth > moneyReader > on |
-| `GET /party/:id/statement` | One party's statement over a range | yes | - | - | - | reads | reads | auth > moneyReader > on |
-| `GET /dues/ids` | The party ids of everyone the dues search matches (select all matching), at most 5,000; more is refused in a sentence and nothing is cut | yes | - | - | - | - | - | auth > moneyReader > onDues > costBlindStops |
-| `GET /dues` | Who owes the shop and whom the shop owes, as at a day (minor units (integers) with the currency beside them) | yes | - | - | - | reads | reads | auth > moneyReader > onDues > costBlindStops |
-| `GET /party/:id/bills` | One party's bills, open first, newest first, a page at a time, each with its age, mark and evidence flag (minor units (integers) with the currency beside them) | yes | - | - | - | - | - | auth > moneyReader > on |
-| `POST /tax-invoice/confirm` | Say you hold the tax invoice of purchases still not confirmed (owner or the shop's accountant); the credit then claims | yes | - | - | - | - | - | (contract) noKey > ownerOrAccountant > on |
+| `GET /daybook` | The day book: every entry of a date range, newest page first | yes | yes | - | - | reads | reads | auth > moneyReader > on |
+| `GET /evidence/:id` | One document file behind an entry of the books (the owner, or a firm under a live read-only grant); not cached | yes | yes | - | - | reads | - | auth > moneyReader > on |
+| `GET /ledger/:account` | One ledger over a range (the account is its code, its role or its id) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
+| `GET /party/:id/statement` | One party's statement over a range | yes | yes | - | - | reads | reads | auth > moneyReader > on |
+| `GET /dues/ids` | The party ids of everyone the dues search matches (select all matching), at most 5,000; more is refused in a sentence and nothing is cut | yes | needs the Sees costs flag | - | - | - | - | auth > moneyReader > onDues > costBlindStops |
+| `GET /dues` | Who owes the shop and whom the shop owes, as at a day (minor units (integers) with the currency beside them) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > onDues > costBlindStops |
+| `GET /party/:id/bills` | One party's bills, open first, newest first, a page at a time, each with its age, mark and evidence flag (minor units (integers) with the currency beside them) | yes | yes | - | - | - | - | auth > moneyReader > on |
+| `POST /tax-invoice/confirm` | Say you hold the tax invoice of purchases still not confirmed (owner or the shop's accountant); the credit then claims | yes | yes | - | - | - | - | (contract) noKey > ownerOrAccountant > on |
 | `GET /attention` | The Day book's evidence counts over a range — no tax invoice, no file, no source, open queries — or the entries behind one | yes | yes | yes | yes | reads | - | auth > noKey > on |
-| `GET /overview` | How the business is doing: sales, profit, owed, owing and cash ahead in one read (minor units (integers) with the currency beside them) | yes | - | - | - | reads | reads | auth > moneyReader > on |
-| `GET /cashflow` | The cash position for the next 7 or 30 days | yes | - | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
-| `GET /trial-balance` | The trial balance as at a day (owner, auditor) | yes | - | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
-| `GET /pl` | Profit and loss over a range inside one financial year, or its last months, quarters, half years or years side by side (owner, auditor) | yes | - | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
-| `GET /bs` | The balance sheet as at a day (owner, auditor) | yes | - | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
+| `GET /overview` | How the business is doing: sales, profit, owed, owing and cash ahead in one read (minor units (integers) with the currency beside them) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
+| `GET /cashflow` | The cash position for the next 7 or 30 days | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
+| `GET /trial-balance` | The trial balance as at a day (owner, auditor) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
+| `GET /pl` | Profit and loss over a range inside one financial year, or its last months, quarters, half years or years side by side (owner, auditor) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
+| `GET /bs` | The balance sheet as at a day (owner, auditor) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
 | `POST /payments/preview` | What a payment would settle, nothing written | yes | yes | yes | yes | - | - | auth > noKey > on |
 | `POST /payments` | Record a payment in or out, settling bills oldest first or as named (a bank line, client_ref bank:..., sent again: the same body replays; another day, amount or bills is 409 EVENT_REF_REUSED; a body that names no bills and not allocate none, such as oldest first, is a doubt and also 409 on retry; money kept on account and settled in Dues since is 409 "already in the books"; each bill line carries amount_minor as a whole JSON number above 0: text, 0, a minus amount and a missing amount are each 422 in words; `account` names the shop's own cash or bank ledger the money settles in, by code: absent = the mode's ledger as before, a code that is no active cash or bank ledger of the shop is 422 BANK_ACCOUNT_INVALID, and before the column that stores it exists 422 BANK_ACCOUNT_NOT_READY, never posted to the main bank) | yes | money in | money in | - | door | - | auth > noKey > editor > payOut > onceOnly > on |
 | `GET /payments/:id/advice` | The payment advice for one payment: whether it may be sent or shared, and the words | yes | yes | yes | yes | - | - | auth > noKey > on |
-| `GET /bank/rail` | The rail leg of the bank reconciliation: the shop's payments over a range of at most 400 days | ?bankRecordReader | ?bankRecordReader | ?bankRecordReader | ?bankRecordReader | reads | - | auth > bankRecordReader > on |
+| `GET /bank/rail` | The rail leg of the bank reconciliation: the shop's payments over a range of at most 400 days | yes | yes | - | - | reads | - | auth > bankRecordReader > on |
 | `POST /evidence` | Attach a receipt (JPEG, PNG or PDF by its bytes, at most 6 MB, add-only) to a posted entry of these books: the owner, an editor seat, or an adviser under a live grant (in the client books); nothing is stored on a refusal | yes | yes | yes | - | door | - | (contract) noKey > editor > on |
-| `POST /bank/marks` | Record bank reconciliation steps (accept, undo, note, attach) on statement lines; insert-only, who and when set by the server (editor) | yes | - | - | - | door | - | auth > noKey > editor > bankWriter > on |
-| `POST /bank/statements` | Sign off a bank reconciliation: the statement figures as the page carried them, with their currency and the file hash; insert-only (editor) | yes | - | - | - | door | - | auth > noKey > editor > bankWriter > on > declaresStatuses |
-| `POST /bank/statements/:seq/reopen` | Re-open a bank sign-off with a reason (the latest signed month of the account; owner or accountant; an adviser firm is refused until a grants decision lists the door in ADVISER_DOORS, never the auditor): the sign-off stays in the history marked re-opened, the month shows as not signed until signed again | yes | - | - | - | - | - | (contract) noKey > editor > bankWriter > on |
-| `GET /bank/statements/:file_id/undo` | Dry run of Undo this statement, read-only: the entries an undo would take back now (live), the bank entries of the statement that are not linked to it and so are not undone (not_linked, with why: payment, bill or before_undo), and whether the undo may run (may, and why when not); same rules as the POST, nothing is locked or written | yes | - | - | - | - | - | (contract) noKey > editor > bankWriter > on |
-| `POST /bank/statements/:file_id/undo` | Undo a kept bank statement: reverse, in one go, exactly the entries that statement posted (the list the person saw; never a delete; refused for a signed or locked month, a held approval, an entry paid since, or an entry made before the link existed) | yes | - | - | - | - | - | (contract) noKey > editor > bankWriter > on |
-| `POST /bank/statement-files` | Keep a bank statement file against a bank account and its period (csv, json or txt, at most 6 MB); the sha256 of the UTF-8 text is recomputed; the same file twice is refused, a crossing period is kept and flagged (the owner, or an adviser under a live grant) | yes | - | - | - | door | - | auth > noKey > editor > bankWriter > on |
-| `GET /bank/statement-files` | The kept bank statements as account by month, with the months that have none (read; an auditor too) | ?bankRecordReader | ?bankRecordReader | ?bankRecordReader | ?bankRecordReader | reads | reads | auth > noKey > bankRecordReader > on > costBlindStops |
-| `POST /bank/statement-files/:id/count` | Keep how many lines of a kept bank statement still need an answer, as the Bank page counted them (insert-only, the newest count wins); the hub reads it back per file as open_lines, null = never counted | yes | - | - | - | door | - | (contract) noKey > editor > bankWriter > on |
-| `GET /bank/statement-files/:id/file` | One kept bank statement file (use=read loads it into the Bank page; never cached; the owner, or an adviser under a live grant; no auditor grant reaches it, MONEY-01 A6) | ?bankRecordReader | ?bankRecordReader | ?bankRecordReader | ?bankRecordReader | reads | - | auth > noKey > bankRecordReader > on > costBlindStops |
-| `GET /suspense/items` | What is parked in Suspense (2900) as at a day: each item open, partly cleared or cleared, its age, and the total that must equal the 2900 balance | yes | - | - | - | reads | reads | (contract) moneyReader > on |
-| `GET /bank/log` | The shared bank reconciliation record of one account: the marks, the signed statements, and the posted bank lines no accept mark names | ?bankRecordReader | ?bankRecordReader | ?bankRecordReader | ?bankRecordReader | reads | reads | auth > noKey > bankRecordReader > on > costBlindStops |
+| `POST /bank/marks` | Record bank reconciliation steps (accept, undo, note, attach) on statement lines; insert-only, who and when set by the server (editor) | yes | yes | - | - | door | - | auth > noKey > editor > bankWriter > on |
+| `POST /bank/statements` | Sign off a bank reconciliation: the statement figures as the page carried them, with their currency and the file hash; insert-only (editor) | yes | yes | - | - | door | - | auth > noKey > editor > bankWriter > on > declaresStatuses |
+| `POST /bank/statements/:seq/reopen` | Re-open a bank sign-off with a reason (the latest signed month of the account; owner or accountant; an adviser firm is refused until a grants decision lists the door in ADVISER_DOORS, never the auditor): the sign-off stays in the history marked re-opened, the month shows as not signed until signed again | yes | yes | - | - | - | - | (contract) noKey > editor > bankWriter > on |
+| `GET /bank/statements/:file_id/undo` | Dry run of Undo this statement, read-only: the entries an undo would take back now (live), the bank entries of the statement that are not linked to it and so are not undone (not_linked, with why: payment, bill or before_undo), and whether the undo may run (may, and why when not); same rules as the POST, nothing is locked or written | yes | yes | - | - | - | - | (contract) noKey > editor > bankWriter > on |
+| `POST /bank/statements/:file_id/undo` | Undo a kept bank statement: reverse, in one go, exactly the entries that statement posted (the list the person saw; never a delete; refused for a signed or locked month, a held approval, an entry paid since, or an entry made before the link existed) | yes | yes | - | - | - | - | (contract) noKey > editor > bankWriter > on |
+| `POST /bank/statement-files` | Keep a bank statement file against a bank account and its period (csv, json or txt, at most 6 MB); the sha256 of the UTF-8 text is recomputed; the same file twice is refused, a crossing period is kept and flagged (the owner, or an adviser under a live grant) | yes | yes | - | - | door | - | auth > noKey > editor > bankWriter > on |
+| `GET /bank/statement-files` | The kept bank statements as account by month, with the months that have none (read; an auditor too) | yes | yes | - | - | reads | reads | auth > noKey > bankRecordReader > on > costBlindOthers |
+| `POST /bank/statement-files/:id/count` | Keep how many lines of a kept bank statement still need an answer, as the Bank page counted them (insert-only, the newest count wins); the hub reads it back per file as open_lines, null = never counted | yes | yes | - | - | door | - | (contract) noKey > editor > bankWriter > on |
+| `POST /bank/last4` | Keep the last four digits of a bank account number (never the whole number), so a statement file finds its account; only_if_empty keeps what is already there | yes | yes | - | - | door | - | (contract) noKey > editor > bankWriter > on |
+| `GET /bank/statement-files/:id/file` | One kept bank statement file (use=read loads it into the Bank page; never cached; the owner, or an adviser under a live grant; no auditor grant reaches it, MONEY-01 A6) | yes | yes | - | - | reads | - | auth > noKey > bankRecordReader > on > costBlindOthers |
+| `GET /suspense/items` | What is parked in Suspense (2900) as at a day: each item open, partly cleared or cleared, its age, and the total that must equal the 2900 balance | yes | yes | - | - | reads | reads | (contract) moneyReader > on |
+| `GET /bank/log` | The shared bank reconciliation record of one account: the marks, the signed statements, and the posted bank lines no accept mark names | yes | yes | - | - | reads | reads | auth > noKey > bankRecordReader > on > costBlindOthers |
 | `GET /bank/answers` | The answers the books hold for a bank account: the cost and income ledgers this shop put its bank-posted lines in, counted by their statement words, each row with its source (bank_line or history); a read, the device matches its own lines | yes | needs the Sees costs flag | needs the Sees costs flag | needs the Sees costs flag | reads | - | (contract) noKey > on > costBlindStops |
 | `GET /bank/rules` | A book's payee rules: the answer the owner gave for each payee (key words, side, answer ids, the pack version it was taught under, the largest amount it decided, on or off, who and when), newest answer per payee; a read, the page matches its own lines and keeps a device copy | yes | needs the Sees costs flag | needs the Sees costs flag | needs the Sees costs flag | reads | - | (contract) noKey > on > costBlindStops |
-| `POST /bank/rules` | Teach, switch off, switch on or forget a payee rule of this book; insert-only, one rule per payee and side (the newest wins), key words and answer ids only (never a narration), who and when set by the server (editor) | yes | - | - | - | door | - | (contract) noKey > editor > bankWriter > on > costBlindStops |
-| `POST /bank/rules/post` | Post the statement lines that a rule a person switched on takes; every other line is left waiting with the reason (off unless the server and the database allow it) | yes | - | - | - | door | - | (contract) noKey > editor > bankWriter > on > costBlindStops |
+| `POST /bank/rules` | Teach, switch off, switch on or forget a payee rule of this book; insert-only, one rule per payee and side (the newest wins), key words and answer ids only (never a narration), who and when set by the server (editor) | yes | needs the Sees costs flag | - | - | door | - | (contract) noKey > editor > bankWriter > on > costBlindStops |
+| `POST /bank/rules/post` | Post the statement lines that a rule a person switched on takes; every other line is left waiting with the reason (off unless the server and the database allow it) | yes | needs the Sees costs flag | - | - | door | - | (contract) noKey > editor > bankWriter > on > costBlindStops |
 | `PATCH /payments/:id` | Record that a payment advice was sent or shared (a merge-patch of the named fields) | yes | yes | yes | - | - | - | auth > noKey > onceOnly > on > editor |
 | `POST /payments/:id/propose` | Which bills a payment would settle | yes | money in | money in | - | - | - | auth > noKey > editor > payOut > on |
 | `POST /payments/:id/confirm` | Confirm the allocation of a payment to bills | yes | money in | money in | - | - | - | auth > noKey > editor > payOut > onceOnly > on |
-| `GET /cheques` | The cheques, post-dated ones and the reminder setting | yes | - | - | - | reads | reads | auth > moneyReader > on |
+| `GET /cheques` | The cheques, post-dated ones and the reminder setting | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `POST /cheques/:id/status` | Move a cheque to deposited, cleared or bounced | yes | yes | yes | - | - | - | auth > editor > on |
 | `POST /parties/:id/dispute` | Mark a bill disputed, or not | yes | yes | yes | - | - | - | auth > editor > on |
 | `GET /events` | The kinds of entry a person may make, with the words and the fields | yes | yes | yes | yes | reads | - | auth > noKey > on |
 | `POST /preview` | The voucher an event would make, nothing written | yes | yes | yes | yes | door | - | auth > noKey > on |
-| `POST /events` | Record an event as a journal entry | yes | - | - | - | door | - | auth > noKey > ownerOrAccountant > on |
-| `POST /events/batch` | Record up to 100 events at once, one result per line (owner, accountant, or an adviser firm for bank lines only) | yes | - | - | - | door | - | auth > noKey > ownerOrAccountant > on |
-| `POST /entries` | Post a manual journal entry | yes | - | - | - | - | - | auth > ownerOrAccountant > on |
-| `POST /entries/:id/reverse` | Reverse an entry with a mirror entry | yes | - | - | - | - | - | auth > ownerOrAccountant > on |
+| `POST /events` | Record an event as a journal entry | yes | yes | - | - | door | - | auth > noKey > ownerOrAccountant > on |
+| `POST /events/batch` | Record up to 100 events at once, one result per line (owner, accountant, or an adviser firm for bank lines only) | yes | yes | - | - | door | - | auth > noKey > ownerOrAccountant > on |
+| `POST /entries` | Post a manual journal entry | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
+| `POST /entries/:id/reverse` | Reverse an entry with a mirror entry | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
 | `POST /write-off` | Write off what a customer owes | yes | - | - | - | - | - | auth > owner > on |
-| `POST /opening` | Post the opening balances as one entry | yes | - | - | - | - | - | auth > ownerOrAccountant > openingGate > on |
+| `POST /opening` | Post the opening balances as one entry | yes | unless the owner asks to approve | - | - | - | - | auth > ownerOrAccountant > openingGate > on |
 | `POST /opening/preview` | The opening balances as the posting engine would see them: its own Difference, the bills against their control line, what would refuse; nothing is written | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /opening/replace` | Change the saved opening balances on a day: the old entries are reversed with the reason and the new rows posted, all or nothing | yes | - | - | - | - | - | (contract) owner > on |
 | `GET /opening` | Every live opening line of a day (the first day that has one when none is named), with the ledger, party, bill, who entered it and when; by_account is the net of the party-less lines of each ledger, not the total of a control account | yes | - | - | - | reads | reads | (contract) owner > on |
@@ -76,24 +77,24 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /move-in/preview` | What importing the file would add, merge, skip or hold | yes | - | - | - | - | - | auth > owner > on > bulkTurn > declaresStatuses |
 | `POST /move-in/import` | Import the file, once confirmed | yes | - | - | - | - | - | auth > owner > on > bulkTurn > declaresStatuses |
 | `GET /move-in/imports` | The imports done so far | yes | - | - | - | - | - | auth > owner > on |
-| `GET /compare` | The parallel-run snapshots (owner, accountant or bookkeeper, auditor) | yes | - | - | - | - | - | auth > noKey > on > moneyReader |
-| `POST /compare/preflight` | Read the other system's report and guess its columns, nothing stored | yes | - | - | - | - | - | auth > noKey > on > moneyReader |
-| `POST /compare/snapshots` | Store the other system's report as a snapshot, never posted | yes | - | - | - | - | - | auth > noKey > on > moneyReader |
-| `GET /compare/:id` | One snapshot compared with the ledger | yes | - | - | - | - | - | auth > noKey > on > moneyReader > costBlindStops |
-| `GET /compare/:id/csv` | The same compare as a CSV file for the auditor | yes | - | - | - | - | - | auth > noKey > on > moneyReader > costBlindStops |
+| `GET /compare` | The parallel-run snapshots (owner, accountant or bookkeeper, auditor) | yes | yes | - | - | - | - | auth > noKey > on > moneyReader |
+| `POST /compare/preflight` | Read the other system's report and guess its columns, nothing stored | yes | yes | - | - | - | - | auth > noKey > on > moneyReader |
+| `POST /compare/snapshots` | Store the other system's report as a snapshot, never posted | yes | yes | - | - | - | - | auth > noKey > on > moneyReader |
+| `GET /compare/:id` | One snapshot compared with the ledger | yes | needs the Sees costs flag | - | - | - | - | auth > noKey > on > moneyReader > costBlindStops |
+| `GET /compare/:id/csv` | The same compare as a CSV file for the auditor | yes | needs the Sees costs flag | - | - | - | - | auth > noKey > on > moneyReader > costBlindStops |
 | `POST /periods/:fy/:p/:act` | Lock or unlock one month (owner); the act is lock or unlock | yes | - | - | - | - | - | auth > owner > on |
 | `POST /year/:fy/reopen` | Open the newest closed year again (owner), with a reason; logged; refused in words when it is not the newest closed year | yes | - | - | - | - | - | auth > owner > on |
 | `POST /periods/:fy/:p/reopen` | Open the last hard-locked month again (owner), with a reason; logged | yes | - | - | - | - | - | auth > owner > on |
 | `POST /year/:fy/close` | Close a financial year (owner), or on a closed year record that its returns were lodged outside the books; refused in words when something is open | yes | - | - | - | - | - | auth > owner > on |
-| `GET /loans` | The shop's loans for the bank line's picker: reference, lender, opening and still owed from the posted journal, a page at a time (owner, auditor) | yes | - | - | - | reads | reads | auth > moneyReader > on |
-| `GET /gst/lodged` | The tax close each period of a year declared lodged carried: period, net owed, the close date (not a lodgement date) (owner, auditor) | yes | - | - | - | reads | reads | auth > moneyReader > on |
-| `GET /year/:fy/status` | What closing a year would say, nothing written (owner, auditor) | yes | - | - | - | reads | reads | auth > moneyReader > on |
+| `GET /loans` | The shop's loans for the bank line's picker: reference, lender, opening and still owed from the posted journal, a page at a time (owner, auditor) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
+| `GET /gst/lodged` | The tax close each period of a year declared lodged carried: period, net owed, the close date (not a lodgement date) (owner, auditor) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
+| `GET /year/:fy/status` | What closing a year would say, nothing written (owner, auditor) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `GET /periods` | The months of the books and what each may do; the figures only for the owner and the auditor (every seat reads the months) | yes | yes | yes | yes | reads | reads | auth > periodsReader > on |
 | `GET /period-end` | The months of a year with what is open in each: bank statement, things to clear up, the return, the lock and the steps in order (no amounts) | yes | yes | yes | yes | reads | reads | (contract) noKey > on |
-| `GET /packs` | The audit packs built so far (owner or the shop accountant) | yes | - | - | - | reads | - | auth > ownerOrAccountant > on |
-| `POST /packs` | Build an audit pack (owner or the shop accountant) | yes | - | - | - | - | - | auth > ownerOrAccountant > on |
-| `GET /packs/:id` | One audit pack and its manifest (owner or the shop accountant) | yes | - | - | - | reads | - | auth > ownerOrAccountant > on |
-| `GET /packs/:id/file` | The pack as a zip file (owner or the shop accountant) | yes | - | - | - | - | - | auth > ownerOrAccountant > on |
+| `GET /packs` | The audit packs built so far (owner or the shop accountant) | yes | yes | - | - | reads | - | auth > ownerOrAccountant > on |
+| `POST /packs` | Build an audit pack (owner or the shop accountant) | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
+| `GET /packs/:id` | One audit pack and its manifest (owner or the shop accountant) | yes | yes | - | - | reads | - | auth > ownerOrAccountant > on |
+| `GET /packs/:id/file` | The pack as a zip file (owner or the shop accountant) | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
 | `POST /packs/:id/ack` | Say the pack was received | yes | - | - | - | - | - | auth > owner > on |
 | `GET /recurring` | The recurring entries, a page at a time | yes | - | - | - | reads | - | auth > owner > on |
 | `POST /recurring` | Add a recurring entry | yes | - | - | - | - | - | auth > owner > on |
@@ -102,7 +103,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /recurring/:id/post` | Accept the due proposal: post it and move on | yes | - | - | - | - | - | auth > owner > on |
 | `POST /recurring/:id/skip` | Let the due proposal pass | yes | - | - | - | - | - | auth > owner > on |
 | `GET /todo` | What needs doing in CB Accounts: bills to accept, months not locked, and the rest; ?count=1 answers only how many rows and whether nothing waits | yes | yes | yes | yes | reads | - | auth > noKey > on |
-| `GET /risk` | Risk and Compliance: what is late, short or to look at in five kinds, each saying whether it was looked at (owner or the shop's accountant) | yes | - | - | - | - | - | (contract) noKey > ownerOrAccountant > on |
+| `GET /risk` | Risk and Compliance: what is late, short or to look at in five kinds, each saying whether it was looked at (owner or the shop's accountant) | yes | yes | - | - | - | - | (contract) noKey > ownerOrAccountant > on |
 | `GET /assets` | The fixed-asset register and the net block | yes | - | - | - | reads | - | auth > owner > on |
 | `POST /assets` | Buy a fixed asset (the purchase entry, the tax on a bill claimed) or add one owned before the books began (an opening entry); the register row | yes | - | - | - | - | - | (contract) owner > on |
 | `GET /assets/:id/missed-years` | The years an asset was never depreciated for, worked from its chosen method, oldest first; nothing is posted | yes | - | - | - | - | - | auth > owner > on |
@@ -114,16 +115,16 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /closing-stock` | Post the closing stock, by hand or valued from the stock ledger | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /gst/close` | Close the GST month: utilise the credit and show what is payable; a pack that closes in order asks first (409 BOOKS_CLOSE_ORDER with the list), then sweep:true with through:<period> closes the earlier open periods oldest first | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /gst/pay` | Record the GST payment for a month | yes | - | - | - | - | - | (contract) owner > on |
-| `GET /returns` | The shop's own tax return read from the books for one period | yes | - | - | - | reads | reads | auth > moneyReader > on |
+| `GET /returns` | The shop's own tax return read from the books for one period | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `POST /loans` | Take a loan | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /loans/:ref/emi` | Pay a loan instalment | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /accruals` | Accrue an expense or income to be reversed later | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /accruals/:ref/reverse` | Reverse an accrual | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /contra` | Move money between cash, bank and UPI | yes | - | - | - | - | - | (contract) owner > on |
 | `GET /fx-rates` | The exchange rates the owner has entered, newest day first, a page at a time | yes | yes | yes | yes | reads | reads | auth > noKey > on |
-| `POST /fx-rates` | Add an exchange rate for a day (owner or the shop accountant); insert-only | yes | - | - | - | - | - | auth > noKey > on > ownerOrAccountant |
-| `POST /fx-rates/import` | Import exchange rates from a CSV (owner or the shop accountant) | yes | - | - | - | - | - | auth > noKey > on > ownerOrAccountant |
+| `POST /fx-rates` | Add an exchange rate for a day (owner or the shop accountant); insert-only | yes | yes | - | - | - | - | auth > noKey > on > ownerOrAccountant |
+| `POST /fx-rates/import` | Import exchange rates from a CSV (owner or the shop accountant) | yes | yes | - | - | - | - | auth > noKey > on > ownerOrAccountant |
 | `GET /fx-revalue` | What revaluing the foreign balances at month end would post | yes | - | - | - | - | - | auth > noKey > on > owner |
 | `POST /fx-revalue` | Post the revaluation and its reversal (owner); idempotent | yes | - | - | - | - | - | auth > noKey > on > owner |
 
-119 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
+120 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.

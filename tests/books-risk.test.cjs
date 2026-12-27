@@ -188,7 +188,7 @@ const boom = async () => { throw new Error('read failed'); };
   });
   await ok('the route answers the owner only: a key, a co-assist and a firm under a grant are refused', () => {
     assert.strictEqual(RiskView.mayRead({}), true);
-    assert.strictEqual(RiskView.mayRead({ identity: { identity_type: 'actor', parent_entity_id: 'e', hat: 'manager' } }), true, 'the in-house accountant');
+    assert.strictEqual(RiskView.mayRead({ identity: { identity_type: 'actor', parent_entity_id: 'e', hat: 'manager', whole_entity: true /* requirement 21: a page of the books, so the accountant holds the whole business (or the business has no branch) */ } }), true, 'the in-house accountant');
     assert.strictEqual(RiskView.mayRead({ identity: { identity_type: 'actor', parent_entity_id: 'e', hat: 'cashier' } }), false, 'the counter');
     assert.strictEqual(RiskView.mayRead({ api_key: {} }), false);
     assert.strictEqual(RiskView.mayRead({ acting_for_grant: {} }), false, 'an outside firm');

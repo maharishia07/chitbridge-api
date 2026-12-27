@@ -3,7 +3,7 @@
  * tests/risk-money-1226.realstack.cjs - Risk & Compliance money on REAL Postgres (api as cb_app, RLS on), two AU shops: CASES-SUNDAY G (to collect), H (money by each bill's own age), M (credit calendar).
  * OWNER     cb-finance
  * RISK      money
- * STATE     written, not run (26 Dec): running it on a server waits for Athi's word
+ * STATE     written, not run (26 Dec): running it on a server waits for the owner's word
  * Hand figures (written before any run, A$ minor units; days are counted from the shop's own today).
  * Shop 1, terms 30 days. Customer "Two": a sale of 100.00 dated 40 days back (10 late) and 200.00 dated 75 days back (45 late). Customer "Ahead": pays 5.00 with no bill. One supplier bill of 70.00.
  *   G  side_net.customer = owed 30000 · paid ahead 500 · net 29500

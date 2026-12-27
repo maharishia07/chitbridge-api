@@ -145,6 +145,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BILL_WITHDRAWN | 409 | Bill already withdrawn | That bill was cancelled or rejected, so a credit note cannot be raised against it. | It was already reversed whole. Nothing more to do. | - | chits | 2026-11-13 |
 | BODY_TOO_LARGE | 413 | Too large | What you sent is too big to accept. | Send less at a time. | action:fix-field ~ Send less at a time | api | 2026-10-22 |
 | BOOKS_ACTION_NOT_SWITCHED_ON | 503 | Not switched on yet | Adviser actions are not switched on yet. | Try again later. | none ~ Tell support the code | network | 2026-11-14 |
+| BOOKS_DRAFTS_NOT_SWITCHED_ON | 503 | Not switched on yet | Journal drafts are not switched on yet. Nothing was saved. | Try again later. | none ~ Tell support the code | network | 2026-12-27 |
+| DRAFT_CHANGED | 409 | Changed by someone else | Somebody else saved this draft since you opened it. Open it again. Nothing was saved. | Open the draft again. | none ~ Open it again | network | 2026-12-27 |
 | BOOKS_BAD_REQUEST | 400 | Ledger needs an answer | The ledger needs one more answer before it can do that. | Read the question shown and answer it. | action:fix-field ~ Answer the question shown | books | 2026-10-22 |
 | BOOKS_BASELINE_NOT_MIGRATED | 503 | Marking not switched on | Marking a client as checked is not switched on yet. The count still works. | Try again after the update. | none ~ Tell support the code | network | 2026-11-17 |
 | BOOKS_BASELINE_SEEN_TO | 400 | Check point not valid | That check point is not valid. | Open the changed entries again, then press Mark as checked. | action:refresh ~ Open the changed entries again | network | 2026-11-17 |
@@ -241,6 +243,10 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CHIT_VOIDED | 409 | This bill was withdrawn | This bill is withdrawn or rejected, so it cannot be marked paid. | Open the bill to see its status. | - | chits | 2026-11-12 |
 | CHOOSE_IDENTITY | 409 | Choose identity | That contact is on more than one account. | Choose the account you want. | - | signin | 2026-10-22 |
 | CLAIM_RECORDED | 409 | Claim recorded | That claim is already recorded. | Nothing more to do: the points were moved. | none | reward-store | 2026-10-22 |
+| CLIENT_ACCESS_FIRM_ONLY | 403 | Only an accountant firm can ask | Only an accountant firm can ask to work in the books of a business that is not a firm. Nothing was sent. | Sign in as the accountant firm, then ask the business. | - | network | 2026-12-27 |
+| CLIENT_ACCESS_NEEDED | 422 | Say what you want to do | We could not send the request because it did not say what you want to do in their books. | Choose whether you post, prepare or only look, then send again. | action:fix-field ~ Choose what you want to do | network | 2026-12-27 |
+| CLIENT_ACCESS_NOT_SWITCHED_ON | 503 | Asking for access is not on | Asking for access to the books of a business is not switched on here yet. Nothing was sent. | Try again after the next update. | - | network | 2026-12-27 |
+| CLIENT_COSTS_NEEDED | 422 | Say yes or no for costs | We could not go on because it did not say whether costs and margins are included. | Choose yes or no for costs and margins, then send again. | action:fix-field ~ Choose yes or no for costs | network | 2026-12-27 |
 | CLIENT_MSG_ID_INVALID | 400 | Message id not valid | We could not send that message because its id was not in the right form. | Try again, or tell support. | - | rail | 2026-11-21 |
 | CLOSING_INVALID | 400 | Closing is not a whole number | Write the closing balance with no decimal point, in paise or cents. | Use a minus sign when the account is overdrawn. | action:fix-field ~ Write the closing balance without a decimal point | finance | 2026-12-02 |
 | CODE_ISSUE_LIMIT | 429 | Too many codes | Five codes were made for this person in the last 15 minutes. | Wait a few minutes, then make a new one. | - | employee-code | 2026-10-24 |

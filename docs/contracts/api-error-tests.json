@@ -6,6 +6,14 @@
   500,
   503
  ],
+ "DELETE /api/books-actions/drafts/:id": [
+  401,
+  403,
+  404,
+  422,
+  500,
+  503
+ ],
  "DELETE /api/books/recurring/:id": [
   401,
   403,
@@ -253,6 +261,13 @@
   500,
   503
  ],
+ "GET /api/books-actions/drafts": [
+  401,
+  403,
+  404,
+  500,
+  503
+ ],
  "GET /api/books-grants": [
   401,
   403,
@@ -267,7 +282,10 @@
  "GET /api/books-grants/journals": [
   401,
   403,
-  404
+  404,
+  422,
+  500,
+  503
  ],
  "GET /api/books-grants/log": [
   400,
@@ -547,6 +565,12 @@
   500
  ],
  "GET /api/books/payments/:id/advice": [
+  401,
+  403,
+  404,
+  500
+ ],
+ "GET /api/books/period-end": [
   401,
   403,
   404,
@@ -1593,6 +1617,12 @@
  "GET /api/tax/ledger": [
   400,
   401,
+  403,
+  500
+ ],
+ "GET /api/test/trouble": [
+  401,
+  404,
   500
  ],
  "GET /api/testing/cases": [
@@ -2099,6 +2129,15 @@
   500,
   503
  ],
+ "POST /api/books-actions/:id/approve": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
  "POST /api/books-actions/:id/return": [
   401,
   403,
@@ -2117,9 +2156,26 @@
   500,
   503
  ],
+ "POST /api/books-actions/drafts": [
+  401,
+  403,
+  404,
+  500,
+  503
+ ],
+ "POST /api/books-actions/drafts/:id/send": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
  "POST /api/books-grants": [
   401,
   403,
+  404,
   409,
   422,
   500,
@@ -2209,6 +2265,14 @@
   422,
   500
  ],
+ "POST /api/books/bank/last4": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
  "POST /api/books/bank/marks": [
   401,
   403,
@@ -2226,6 +2290,14 @@
   422,
   500,
   503
+ ],
+ "POST /api/books/bank/rules/post": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
  ],
  "POST /api/books/bank/statement-files": [
   400,
@@ -3701,6 +3773,15 @@
   500,
   503
  ],
+ "POST /api/network/connections/:id/close": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  500,
+  503
+ ],
  "POST /api/network/connections/:id/decline": [
   400,
   401,
@@ -4248,6 +4329,13 @@
   403,
   500
  ],
+ "POST /api/test/trouble/count": [
+  401,
+  404,
+  422,
+  429,
+  500
+ ],
  "POST /api/testing/cases/close": [
   400,
   401,
@@ -4599,6 +4687,15 @@
   500,
   503
  ],
+ "PUT /api/books-actions/drafts/:id": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
  "PUT /api/catalogue-face": [
   400,
   401,
@@ -4798,18 +4895,6 @@
   400,
   401,
   403,
-  500
- ],
- "GET /api/test/trouble": [
-  401,
-  404,
-  500
- ],
- "POST /api/test/trouble/count": [
-  401,
-  404,
-  422,
-  429,
   500
  ]
 }

@@ -32,7 +32,7 @@ ok('a customer with nothing late has no days in any age', Object.values(ahead.ag
 ok('no bill: no days, count 0', lateDaysByAge([], {}).bill_count === 0);
 
 /* the row: only the customers-who-owe page (list=1) gets the two keys */
-const dues = Engines.dues(items, asOf, 'receivable', { pack: undefined, creditDaysOf: none });
+const dues = Engines.dues(items, asOf, 'receivable', { pack: Engines.packs().packFor('AU'), creditDaysOf: none }); /* the shop's own pack, as the route hands it (CTRY-94): the ageing never guesses a country */
 const ctxOf = (query) => ({ req: { query }, asOf, currency: 'AUD', ageOpts: () => ({ creditDaysOf: none }) });
 const needs = { by_party: new Map() };
 const row = (query, role) => Rows.partyRow(ctxOf(query), role, 'p1', dues, docs, needs);
@@ -41,4 +41,4 @@ ok('without list=1 the row has neither key', !('age_days' in row({}, 'debtors'))
 ok('the supplier side never has them', !('age_days' in row({ list: '1' }, 'creditors')));
 
 console.log('\n' + (fail ? 'FAIL ' : 'PASS ') + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -89,7 +89,7 @@ async function partCrm() {
   t('owner | no marker anywhere, no can_see_costs read', [JSON.stringify([ownerList.body, ownerOne.body, ownerBoth.body]).includes('cost_hidden'), flagReads], [false, 0]);
   t('owner | CRM late is the CUSTOMER half only (design F3): a supplier-only party is not late, the list counts the customer who is', [party(ownerList, SUP).dues.overdue, ownerList.body.alerts.dues_overdue], [false, 1]);
 
-  stub.as('E1', { identity: { identity_id: 'A7', identity_type: 'actor', parent_entity_id: 'E1', access_level: 'editor', hat: 'manager' } });
+  stub.as('E1', { identity: { identity_id: 'A7', identity_type: 'actor', parent_entity_id: 'E1', access_level: 'editor', hat: 'manager', whole_entity: true } });
   flag = true; flagReads = 0;
   const okList = await stub.get('/parties'), okOne = await stub.get('/parties/' + SUP), okBoth = await stub.get('/parties/' + BOTH);
   /* `may.remove` is owner-only by design (crmMay), so the comparison is everything but `may` */
@@ -150,13 +150,13 @@ async function partBooks() {
     t('owner | both sides priced: Ravi owes ₹1,180, the shop owes Anand ₹42,425; total is the net', [owner.status, rowOf(owner, RAVI).balance_minor, rowOf(owner, ANAND).balance_minor, owner.body.total_minor, flagReads], [200, 118000, -4242500, 118000 - 4242500, 0]);
     t('owner | no marker', JSON.stringify([owner.body, ownerSup.body]).includes('cost_hidden'), false);
 
-    who.current = { identity_id: 'A7', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', whole_entity: true };
+    who.current = { identity_id: 'A7', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'commenter', whole_entity: true, can_see_costs: true }; /* requirement 21: /dues is a page of the books, read by the Auditor seat (looks and notes); auth stamps the row's cost flag on the signed-in person, so no second read */
     flag = true; flagReads = 0;
     const allowed = await q('/dues');
-    t('cost-allowed actor | byte-identical to the owner; can_see_costs read ONCE', [JSON.stringify(allowed.body) === JSON.stringify(owner.body), flagReads], [true, 1]);
+    t('cost-allowed actor | byte-identical to the owner; the flag comes with the signed-in row, no read', [JSON.stringify(allowed.body) === JSON.stringify(owner.body), flagReads], [true, 0]);
 
-    flag = false; flagReads = 0;
-    const blind = await q('/dues'), blindSup = await q('/dues?side=supplier'), blindCus = await q('/dues?side=customer');
+    who.current = Object.assign({}, who.current, { can_see_costs: false }); flag = false; flagReads = 0; /* the same person with the owner's cost flag off */
+    const blind = await q('/dues'),blindSup = await q('/dues?side=supplier'), blindCus = await q('/dues?side=customer');
     /* 74a07e466 + DEC-268: /dues takes the one moneyReader gate, so a whole-entity login WITHOUT can_see_costs is refused 403 OWNER_ONLY in words, on both sides: nothing is blinded here any more */
     t('blind actor | refused 403 OWNER_ONLY with the one read-money sentence, all three reads', [blind.status, blindSup.status, blindCus.status, blind.body.code, blind.body.detail], [403, 403, 403, 'OWNER_ONLY', require(path.join(H.API, 'lib', 'books-readers')).READ_MONEY_WORDS]);
     noLeak('blind actor | the refusal carries no figure', [blind.body, blindSup.body, blindCus.body]);

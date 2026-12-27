@@ -35,10 +35,20 @@ async function askRoute(deps) {
   assert.match(Post.notSwitchable(rule(), 0, chart), /most one line/);
   assert.match(Post.notSwitchable(rule({ class: 'wages' }), 10000, chart), /does not post to that account/);
 
-  /* what the words of a line, or an open bill, hold back */
-  assert.strictEqual(Post.wordsWait(line({ description: 'ATO BAS PAYMENT' })), 'RULE_WAIT_TAX_OFFICE');
-  assert.strictEqual(Post.wordsWait(line({ description: 'TFR TO SAVINGS' })), 'RULE_WAIT_OWN_TRANSFER');
-  assert.strictEqual(Post.wordsWait(line()), null);
+  /* what the words of a line, or an open bill, hold back: the tax office words are the pack's */
+  const wordsOf = (country) => Post.taxOfficeWords(require('../lib/regulation').resolve({ country }));
+  const au = wordsOf('AU');
+  assert.strictEqual(Post.wordsWait(line({ description: 'ATO BAS PAYMENT' }), au), 'RULE_WAIT_TAX_OFFICE');
+  assert.strictEqual(Post.wordsWait(line({ description: 'GST PAYMENT' }), au), 'RULE_WAIT_TAX_OFFICE');
+  assert.strictEqual(Post.wordsWait(line({ description: 'TFR TO SAVINGS' }), au), 'RULE_WAIT_OWN_TRANSFER');
+  assert.strictEqual(Post.wordsWait(line(), au), null);
+  /* a country whose pack carries no tax office words: a rule still takes the line, and it waits for that reason */
+  const taken = { side: 'out', when: rule().when, id: 'one', has: '', event: { type: 'expense', class: 'office' }, source: { at: '2026-01-01' }, row: { rule_id: 'one', answer: { type: 'expense', class: 'office' }, auto_at: '2026-01-02', auto_max_minor: 10000, auto_max_currency: 'NZD' } };
+  for (const country of ['IN', 'NZ']) {
+    assert.deepStrictEqual(wordsOf(country), []);
+    const done = await Post.oneLine({}, line(), [taken], { taxWords: wordsOf(country), currency: 'NZD' }, { account: '1500' }, {});
+    assert.strictEqual(done.reason, 'RULE_WAIT_COUNTRY');
+  }
   const book = { bills: [{ open_minor: 9900, party: 'p1' }], parties: [{ id: 'p1', name: 'Paperco Supplies' }] };
   assert.strictEqual(Post.fitsOpenBill(line({ amount_minor: 9900, description: 'EFTPOS' }), book), true);
   assert.strictEqual(Post.fitsOpenBill(line({ description: 'PAPERCO 123' }), book), true);
@@ -48,7 +58,7 @@ async function askRoute(deps) {
   assert.strictEqual(Post.ruleFor(line(), [], '1500'), null);
 
   /* two rules that both fit and answer differently: with no order they ask; the person's order decides, and moving the second up changes the answer (engine 1.180.0) */
-  const stored = (id, ledger, place) => ({ id, place, side: 'out', when: rule().when, has: '', event: { type: 'expense', class: ledger }, source: { at: '2026-01-01' }, row: { rule_id: id, auto_at: '2026-01-02', auto_max_minor: 10000 } });
+  const stored = (id, ledger, place) => ({ id, place, side: 'out', when: rule().when, has: '', event: { type: 'expense', class: ledger }, source: { at: '2026-01-01' }, row: { rule_id: id, answer: { type: 'expense', class: ledger }, auto_at: '2026-01-02', auto_max_minor: 10000 } });
   const winner = (first, second) => Post.ruleFor(line(), [stored('one', 'office', first), stored('two', 'bank_charges', second)], '1500');
   assert.strictEqual(winner(null, null).reason, 'RULE_WAIT_TWO_RULES');
   assert.strictEqual(winner(1, 2).rule.rule_id, 'one');
@@ -59,6 +69,11 @@ async function askRoute(deps) {
   assert.strictEqual(Post.ruleFor(line(), [suggests('one', 'office', 1), stored('two', 'bank_charges', 2)], '1500').reason, 'RULE_WAIT_TWO_RULES');
   assert.strictEqual(Post.ruleFor(line(), [suggests('one', 'office', 1), stored('two', 'office', 2)], '1500').rule.rule_id, 'two');
   assert.strictEqual(Post.ruleFor(line(), [stored('one', 'office', 1), suggests('two', 'bank_charges', 2)], '1500').rule.rule_id, 'one');
+
+  /* a limit given in another money than the book's posts nothing: the line is left for a person */
+  const inAud = () => { const kept = stored('one', 'office', 1); kept.row.auto_max_currency = 'AUD'; return kept; };
+  assert.strictEqual(Post.ruleFor(line(), [inAud()], '1500', 'NZD').reason, 'RULE_WAIT_LIMIT_CURRENCY');
+  assert.strictEqual(Post.ruleFor(line(), [inAud()], '1500', 'AUD').rule.rule_id, 'one');
 
   /* the body of a post is facts of lines and nothing else: anything more is refused */
   const body = { account: '1500', currency: 'AUD', lines: [line()] };

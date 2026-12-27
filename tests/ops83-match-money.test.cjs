@@ -142,7 +142,7 @@ const get = (port, p) => new Promise((ok, bad) => http.get({ host: '127.0.0.1', 
      the buyer's invoice copy (routes/chits.js sendBjFor → sendBillCopyFor), and the match attaches it. The one working invoice-to-order link must not rot. */
   const chits = require(API + '/routes/chits');
   const tillBody = { bill_no: 'C1/26-27/0041', client_ref: 'C1/26-27/0041', order: { type: 'purchase', table: null, kots: [], from: PO } };
-  const copy = chits.sendBillCopyFor({ counterBill: true, is_draft: false, sender_id: S, sender_display_name: 'Mill', client_ref: 'C1/26-27/0041', business_json: tillBody, summary_json: { money: { total: 126 } } }, { kind: 'to', entity_id: E1 });
+  const copy = chits.sendBillCopyFor({ counterBill: true, purpose: 'order' /* the till sends its counter bill as an order (ACC-668) */, is_draft: false, sender_id: S, sender_display_name: 'Mill', client_ref: 'C1/26-27/0041', business_json: tillBody, summary_json: { money: { total: 126 } } }, { kind: 'to', entity_id: E1 });
   t('16a the buyer copy of the supplier till bill is an invoice carrying order.from = the PO (client_ref withheld)', [copy.purpose, copy.business_json.order.from, 'client_ref' in copy.business_json, copy.business_json.counter_bill], ['invoice', PO, false, true]);
   world(12, 12, [receipt(21, { taxable: 120, tax: 6 })], [{ chit_id: U(50), created_at: '2026-10-26T10:00:00Z', sender_entity_id: S, summary_json: { money: { total: 126 } }, business_json: copy.business_json, line_items: [] }]);
   o = await read();

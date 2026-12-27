@@ -35,5 +35,5 @@ const call = (port, p, method) => new Promise((done) => { http.request({ host: '
   ok('all 79 accounts asked reach the reader', Array.isArray(seen) && seen.length === 79, 'reached: ' + (Array.isArray(seen) ? seen.length : JSON.stringify(seen)));
   srv.close();
   console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();

@@ -1,12 +1,12 @@
 /*
- * OWNS      /api/network: the tree of businesses and the edges between them (register · look up · place · subtree · connections · claim · request · approve · decline · suspend · resume · disconnect).
+ * OWNS      /api/network: the tree of businesses and the edges between them (register · look up · place · subtree · connections · claim · request · approve · decline · close · suspend · resume · disconnect).
  * CALLED BY server.js (app.use('/api/network', ...))
  * FLOW      auth → write switch (gateWrite) → schema check (lib/network-contract.js) → src/services/network.js → res.json | problem(req, res, netFault(e, req))
  *           (API-STANDARD S1: every refusal is a Problem that keeps the keys it always had, frozen in docs/contracts/api-legacy.json)
  * CARD      04-network/connections-and-invitations
  */
 const router = require('express').Router();
-const net = require('../services/network');
+const network = require('../services/network');
 const auth = require('../../middleware/auth'); // require a valid JWT on every network route
 const { problem, uuidParam } = require('../../lib/problem'); // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
 const { schemaValidate } = require('../../middleware/validate'); // S9: the request is checked against the route's own schema
@@ -23,7 +23,7 @@ const contract = require('../../lib/network-contract'); // the contract (each ro
    are ON unless switched off. NETWORK_WRITE_ENABLED=false is the kill switch. */
 const WRITES_ENABLED = process.env.NETWORK_WRITE_ENABLED !== 'false';
 /** the signed-in business's node — made a root the first time it takes part */
-const actorOf = (req) => net.nodeOf(auth.entityOf(req), { ensure: true });
+const actorOf = (req) => network.nodeOf(auth.entityOf(req), { ensure: true });
 const gateWrite = (req, res, next) => (WRITES_ENABLED ? next() : problem(req, res, { status: 503, ...contract.words.writesOff() }));
 /** the schema check of one route (its own operation in lib/network-contract.js) */
 const checked = (route) => schemaValidate(contract.network.operationFor(route), contract.schemaOptions.network);
@@ -43,9 +43,10 @@ router.param(
 const ownerDecides = ownerOnly('Only the business owner can decide on a connection. Sign in as the business itself.');
 /** asking to connect is the business's own act too (a firm's staff or a key must not ask 150 shops in the firm's name) */
 const ownerAsks = ownerOnly('Only the business owner can ask to connect. Sign in as the business itself.');
-const h = (fn) => async (req, res) => {
+/** answer(work) → the route handler: the work's result as JSON, or its refusal as a Problem */
+const answer = (work) => async (req, res) => {
   try {
-    res.json(await fn(req));
+    res.json(await work(req));
   } catch (e) {
     // C3: deliberate service errors (err(status,msg,code)) carry a safe message and keep it; anything else is unexpected —
     // logged server-side with the request id, and the caller gets the generic sentence, never err.message (netFault).
@@ -61,15 +62,15 @@ router.post(
   gateWrite,
   checked('POST /entities'),
   platformScopeOnly,
-  h((req) => net.register(req.body))
+  answer((req) => network.register(req.body))
 );
 // @does A bridge id in the query (signed-in) -> we look up that business in the network -> found with its card, or not found.
 router.get(
   '/entities/lookup',
   auth,
   checked('GET /entities/lookup'),
-  h(async (req) => {
-    const c = await net.lookup(req.query.bridgeId || '');
+  answer(async (req) => {
+    const c = await network.lookup(req.query.bridgeId || '');
     return c ? { found: true, entity: c } : { found: false };
   })
 );
@@ -79,7 +80,7 @@ router.post(
   auth,
   gateWrite,
   checked('POST /entities/:id/claim'),
-  h((req) => net.claim(req.params.id, auth.entityOf(req)))
+  answer((req) => network.claim(req.params.id, auth.entityOf(req)))
 );
 /**
  * ⭐⭐ GET /network/place?bridgeId=… — "where do I sit, and what is the whole network?", in ONE round trip.
@@ -103,14 +104,14 @@ router.get(
   '/place',
   auth,
   checked('GET /place'),
-  h(async (req) => {
-    const card = await net.lookup(req.query.bridgeId || '');
+  answer(async (req) => {
+    const card = await network.lookup(req.query.bridgeId || '');
     if (!card) return { found: false };
-    const me = card.entity || card;
-    if (!me || !me.id) return { found: false };
+    const business = card.entity || card;
+    if (!business || !business.id) return { found: false };
 
     const actor = await actorOf(req);
-    const mine = await net.subtree(me.id, actor);
+    const mine = await network.subtree(business.id, actor);
     const nodes0 = Array.isArray(mine) ? mine : (mine && mine.nodes) || [];
 
     /* WALK UP. subtree(me) is me AND MY DESCENDANTS, so a leaf gets back only itself — the one view that cannot
@@ -122,24 +123,24 @@ router.get(
 
     let nodes = nodes0,
       refused = null;
-    if (rootBridge && rootBridge !== String(me.bridgeId || me.bridge_id || '')) {
-      const rootCard = await net.lookup(rootBridge);
+    if (rootBridge && rootBridge !== String(business.bridgeId || business.bridge_id || '')) {
+      const rootCard = await network.lookup(rootBridge);
       const root = rootCard && (rootCard.entity || rootCard);
       if (root && root.id) {
-        /* ⭐ TOP-CORRECT: a SUSPENDED member is refused the network's tree (net.subtree, NOT_ALLOWED) — its own subtree still answers,
+        /* ⭐ TOP-CORRECT: a SUSPENDED member is refused the network's tree (network.subtree, NOT_ALLOWED) — its own subtree still answers,
          with the refusal as a code + sentence the screen can branch on, never a 403 that reads like an outage */
         let whole = null;
         try {
-          whole = await net.subtree(root.id, actor);
+          whole = await network.subtree(root.id, actor);
         } catch (e) {
           if (e.code !== 'NOT_ALLOWED') throw e;
           refused = { code: e.code, message: e.message };
         }
-        const w = Array.isArray(whole) ? whole : (whole && whole.nodes) || null;
-        if (w && w.length) nodes = w;
+        const wholeNodes = Array.isArray(whole) ? whole : (whole && whole.nodes) || null;
+        if (wholeNodes && wholeNodes.length) nodes = wholeNodes;
       }
     }
-    return Object.assign({ found: true, entity: me, rootBridge, nodes }, refused ? { refused } : {});
+    return Object.assign({ found: true, entity: business, rootBridge, nodes }, refused ? { refused } : {});
   })
 );
 
@@ -149,14 +150,14 @@ router.get(
   '/entities/:id/subtree',
   auth,
   checked('GET /entities/:id/subtree'),
-  h(async (req) => net.subtree(req.params.id, await actorOf(req)))
+  answer(async (req) => network.subtree(req.params.id, await actorOf(req)))
 );
 // @does A business id in the address (signed-in) -> we read its connections as the caller may see them -> the connections.
 router.get(
   '/entities/:id/connections',
   auth,
   checked('GET /entities/:id/connections'),
-  h(async (req) => net.connections(req.params.id, await actorOf(req)))
+  answer(async (req) => network.connections(req.params.id, await actorOf(req)))
 );
 // @does Two sides of a connection (signed-in) -> we raise a connection request between those businesses -> the new connection.
 router.post(
@@ -166,13 +167,13 @@ router.post(
   gateWrite,
   checked('POST /connections'),
   namesOne,
-  h(async (req) => {
+  answer(async (req) => {
     const b = req.body || {};
-    const out = await net.requestConnect(
-      { parentId: b.parentId, parentHandle: b.parentHandle, childId: b.childId, childBridgeId: b.childBridgeId, childHandle: b.childHandle, type: b.type },
+    const out = await network.requestConnect(
+      { parentId: b.parentId, parentHandle: b.parentHandle, childId: b.childId, childBridgeId: b.childBridgeId, childHandle: b.childHandle, type: b.type, access: b.access },
       await actorOf(req)
     );
-    return net.edgeView(_told(out), net.EDGE_ASKED_KEYS);
+    return network.edgeView(shownTo(_told(out)), network.EDGE_ASKED_KEYS);
   })
 );
 // @does Nothing in (business owner only) -> we read the requests to connect that wait for this business and the ones it asked, a firm always the parent -> { to_me, by_me }.
@@ -180,7 +181,7 @@ router.get(
   '/asks',
   auth,
   ownerDecides,
-  h((req) => require('../../lib/connect-asks').asksOf(auth.entityOf(req)))
+  answer((req) => require('../../lib/connect-asks').asksOf(auth.entityOf(req)))
 );
 // @does A business address in the body (business owner only) -> we send ONE fixed e-mail inviting a firm that is not on ChitBridge, capped, and say whether it was delivered -> { sent, delivered, message }, nothing connects.
 router.post(
@@ -189,7 +190,7 @@ router.post(
   ownerAsks,
   gateWrite,
   checked('POST /firm-invites'),
-  h((req) => require('../../lib/firm-invite').sendFirmInvite({ entityId: auth.entityOf(req), email: req.body.email }))
+  answer((req) => require('../../lib/firm-invite').sendFirmInvite({ entityId: auth.entityOf(req), email: req.body.email }))
 );
 // @does Nothing in (business owner only) -> we list the e-mail invitations this business sent that still wait (delivered, not cancelled, under 7 days), the address only as a masked hint -> { invites: [{ invite_id, hint, sent_at }] }.
 router.get(
@@ -197,7 +198,7 @@ router.get(
   auth,
   ownerDecides,
   checked('GET /firm-invites'),
-  h((req) => require('../../lib/firm-invite').waitingInvites(auth.entityOf(req)))
+  answer((req) => require('../../lib/firm-invite').waitingInvites(auth.entityOf(req)))
 );
 // @does An invitation id in the address (business owner only) -> we take that invitation off this business's list (the row stays and still counts toward the caps; the e-mail is not recalled) -> { cancelled, message }; another business's id answers 404.
 router.post(
@@ -206,7 +207,7 @@ router.post(
   ownerAsks,
   gateWrite,
   checked('POST /firm-invites/:id/cancel'),
-  h((req) => require('../../lib/firm-invite').cancelInvite({ entityId: auth.entityOf(req), inviteId: req.params.id }))
+  answer((req) => require('../../lib/firm-invite').cancelInvite({ entityId: auth.entityOf(req), inviteId: req.params.id }))
 );
 // @does A connection id in the address (business owner only) -> we approve that requested connection -> the connection now live.
 router.post(
@@ -215,7 +216,7 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/approve'),
-  h(async (req) => _answer(await net.approve({ edgeId: req.params.id }, await actorOf(req))))
+  answer(async (req) => _answer(await network.approve({ edgeId: req.params.id }, await actorOf(req))))
 );
 // @does A connection id in the address (business owner only) -> we decline that requested connection -> the connection as declined.
 router.post(
@@ -224,7 +225,20 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/decline'),
-  h(async (req) => _answer(await net.decline({ edgeId: req.params.id }, await actorOf(req))))
+  answer(async (req) => {
+    const edge = await network.decline({ edgeId: req.params.id }, await actorOf(req));
+    /* the firm taking its own access ask back (the one who asked is the one who said no) is told no more than before */
+    return _answer(String(edge.requested_by) === String(edge.approved_by) ? shownTo(edge) : edge);
+  })
+);
+// @does A connection id in the address (the firm that asked, its owner only) -> we take its refused access request off its list -> the request, still declined.
+router.post(
+  '/connections/:id/close',
+  auth,
+  ownerDecides,
+  gateWrite,
+  checked('POST /connections/:id/close'),
+  answer(async (req) => _answer(shownTo(await network.close({ edgeId: req.params.id }, await actorOf(req)))))
 );
 // @does A connection id in the address (business owner only) -> we pause that connection without ending it -> the connection as suspended.
 router.post(
@@ -233,7 +247,7 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/suspend'),
-  h(async (req) => _answer(await net.suspend(req.params.id, await actorOf(req))))
+  answer(async (req) => _answer(await network.suspend(req.params.id, await actorOf(req))))
 );
 // @does A connection id in the address (business owner only) -> we turn a suspended connection back on -> the connection as active.
 router.post(
@@ -242,7 +256,7 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/resume'),
-  h(async (req) => _answer(await net.resume(req.params.id, await actorOf(req))))
+  answer(async (req) => _answer(await network.resume(req.params.id, await actorOf(req))))
 );
 // @does A connection id in the address (business owner only) -> we end that connection -> the connection as ended.
 router.post(
@@ -251,10 +265,11 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/disconnect'),
-  h(async (req) => _answer(await net.disconnect({ edgeId: req.params.id, settle: !!(req.body || {}).settle, by: auth.entityOf(req) }, await actorOf(req))))
+  answer(async (req) => _answer(await network.disconnect({ edgeId: req.params.id, settle: !!(req.body || {}).settle, by: auth.entityOf(req) }, await actorOf(req))))
 );
-/** the answer of an edge route: both sides told, then the named keys only (net.edgeView) */
-const _answer = (edge) => net.edgeView(_told(edge));
+/** the answer of an edge route: both sides told, then the named keys only (network.edgeView) */
+const _answer = (edge) => network.edgeView(_told(edge));
+const { shownTo } = require('../../lib/client-access');
 /** ⭐ both businesses on an edge hear that it moved — a store's counters re-read when it joins, is suspended or removed */
 function _told(edge) {
   if (!edge || !edge.parent_id) return edge;

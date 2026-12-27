@@ -248,4 +248,12 @@ INFRA.push('test-trouble-contract.js'); /* the contract of GET /api/test/trouble
 INFRA.push('books-pl-compare.js'); /* requirements 14-16: lays the engine's own P&L columns side by side; a change is movedOf, a share is shareOf: the class of books-pl-columns */
 PENDING.push('books-practice-bank.js'); /* ACC-675: bank less books per client and tile sums, through MoneyOps; cb-capability's call whether it moves to an engine */
 ENGINE.push('bank-recon.js', 'bank-recon-match.js'); /* engines v1.179.0: the bank matching, adopted */
+/* 27 Dec, the joined build's lib files */
+INFRA.push('bank-last4.js'); /* the last four digits of a bank account's number, one read and one write; no figure, no rule */
+INFRA.push('bank-line-in-books.js'); /* asks whether a statement line is already an entry: reads, no posting rule */
+INFRA.push('bank-rules-general.js'); /* a firm's general rules looked up in its client's chart: reads and writes rows of bank_rule; matching is the engine's */
+INFRA.push('bank-rules-post.js', 'bank-rules-post-route.js'); /* post-by-rule: asks the gates, locks the account and posts through the books' own door; no posting rule of its own */
+INFRA.push('client-access.js'); /* a firm asks a business for access and the owner's one yes gives it: plumbing between a screen and edge rows */
+INFRA.push('network-tree.js'); /* where a business sits in a tree (a loop is refused, a branch moves with its parent): edge and node rows, no money, tax or engine rule */
+PENDING.push('books-grant-posting.js'); /* who posts under an adviser grant and up to what amount per entry: a rule about authority; cb-capability says whether it moves to an engine */
 module.exports = { INFRA, PENDING, ENGINE };

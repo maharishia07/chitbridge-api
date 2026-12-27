@@ -1422,11 +1422,14 @@
   "GET /api/books/dues": {
    "status": 200,
    "example": {
+    "band_totals": {},
+    "pay_list": {},
     "currency": "INR",
     "asOf": "2027-04-10",
     "parties": [
      {
       "party_no": "P-00001",
+      "age_days": {},
       "name": "Ravi",
       "party_id": "22222222-2222-4222-8222-222222222222",
       "side": "customer",
@@ -1739,6 +1742,9 @@
     }
    },
    "optional": [
+    "band_totals",
+    "parties[].age_days",
+    "pay_list",
     "follow_up_total",
     "groups",
     "groups.coll",
@@ -1774,6 +1780,9 @@
     "tb_control.supplier.code"
    ],
    "also_optional": [
+    "band_totals",
+    "parties[].age_days",
+    "pay_list",
     "parties[].payable.bills[].disputed",
     "parties[].payable.bills[].held_words",
     "tb_control",
@@ -1784,6 +1793,11 @@
     "tb_control.customer.tb_minor",
     "tb_control.supplier",
     "tb_control.supplier.code"
+   ],
+   "free": [
+    "band_totals",
+    "parties[].age_days",
+    "pay_list"
    ]
   },
   "GET /api/books/events": {
@@ -3088,6 +3102,7 @@
     "asOf": "2027-03-31",
     "shown_as_at": "2027-03-31",
     "fy_from": "2026-04-01",
+    "can_open_from": true,
     "rows": [
      {
       "code": "1300",

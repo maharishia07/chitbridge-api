@@ -38,7 +38,6 @@ const ALLOW = {
   'GET /terms': 'isOwner only sets the may_set flag for the Set-terms button; the terms themselves are served to every non-key seat',
   'GET /dues': 'the finance=1 view asks mayDo(collections), the one decider the Bookkeeper grant text is also checked against',
   'GET /cheques': 'isOwner only sets the may flag for the cheque writes',
-  'GET /move-in/imports': 'the auditor reader helper is defined here; the route itself is owner-only by gate',
   'GET /periods': 'seatAnswer words the advice for the seat; the figures stay behind periodsReader',
   'GET /gst/lodged': 'fxMay words the FX-rate button, not the figure'
 };

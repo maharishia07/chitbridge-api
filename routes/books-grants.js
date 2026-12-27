@@ -32,7 +32,7 @@ function answer(req, res, err) {
 }
 
 // @does Whether costs are shared in the query -> we give the words the owner reads (any signed-in shop session) before sharing the books -> the consent wording.
-router.get('/consent', auth, noKey, ...contract.checked('GET /consent'), (req, res) => res.json(contract.consentWords(req.query.can_see_costs !== 'false', req.query.preset)));
+router.get('/consent', auth, noKey, ...contract.checked('GET /consent'), (req, res) => res.json(contract.consentWords(req.query.can_see_costs !== 'false', req.query.preset, req.query.posting)));
 
 /**
  * who may read the list: the owner of the books (the grants he gave and the ones he holds) and, for the `received` side only, any person who may use a grant (a firm's team member or auditor): he learns which stores his own
@@ -101,11 +101,14 @@ router.post('/practice/baseline', auth, noKey, grantUserOnly, declaresStatuses([
 });
 
 // @does An auditor, what they may see and consent true in -> we give them read access to the books -> the grant (owner only).
-router.post('/', auth, noKey, memberOnly, declaresStatuses([409, 503]), ...contract.checked('POST /'), async (req, res) => {
+router.post('/', auth, noKey, memberOnly, declaresStatuses([404, 409, 503]), ...contract.checked('POST /'), async (req, res) => {
   try {
     const body = req.body || {};
     if (body.consent !== true) throw grants.refusal('BOOKS_GRANT_CONSENT_NEEDED', 422, 'Read what your auditor can see, then say yes.');
-    res.status(201).json(await grants.give(entityOf(req), byOf(req), body));
+    const { ask_id, ...terms } = body;
+    res.status(201).json(ask_id
+      ? await require('../lib/client-access').yesWithAccess(entityOf(req), byOf(req), ask_id, terms)
+      : await grants.give(entityOf(req), byOf(req), terms));
   } catch (err) {
     answer(req, res, err);
   }
