@@ -164,7 +164,11 @@ function checkCodesRegistered(recording) {
   const contract = require(path.join(HERE, 'lib', 'books-grants-contract.js'));
   const allowedBy = Object.fromEntries(Object.keys(contract.OPERATIONS).map((key) => [key, contract.allowedStatuses()(key)]));
   const allowed = capturing ? () => [] : (route) => allowedBy[route] || [];
-  const scenarios = lab.scenariosOf(routes, WORLDS, EXTRAS, { id: GRANT_ID });
+  /* the journals door is off unless switched on: its database and nothing-found worlds switch it on, so they reach the readers and do not record the switch's 404 as their answer */
+  const scenarios = lab.scenariosOf(routes, WORLDS, EXTRAS, { id: GRANT_ID }).map((one) => {
+    if (one.route !== 'GET ' + MOUNT + '/journals' || !['db-fails', 'nothing-found'].includes(one.id)) return one;
+    return Object.assign({}, one, { env: SWITCH_ON }, one.id === 'nothing-found' ? { patch: Object.assign({}, READS, { practice: { readLiveClients: async () => ({ kept: [] }) } }) } : {});
+  });
   const tested = await lab.checkRoutes(server.address().port, scenarios, recording, allowed, () => ({ ledger: require(path.join(HERE, 'lib', 'books.js')), practice: require(path.join(HERE, 'lib', 'books-practice.js')),baseline: require(path.join(HERE, 'lib', 'books-baseline.js')) }));
   server.close();
   if (capturing) {

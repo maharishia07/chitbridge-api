@@ -47,7 +47,8 @@ const standIn = (relative, exported) => {
   require.cache[file] = { id: file, filename: file, loaded: true, exports: exported };
 };
 standIn('middleware/books-grant', (req, res, next) => {
-  if (req.headers['x-test-acting'] === 'adviser') Object.assign(req, { acting_for_grant: GRANT_ID, acting_firm_name: 'Test firm', realIdentity: { identity_id: STAFF.identity_id, identity_type: 'actor', parent_entity_id: SHOP } });
+  const firm = req.headers['x-test-acting']; /* 'adviser-two' = another firm with its own grant in the same shop */
+  if (firm) Object.assign(req, { acting_for_grant: firm === 'adviser-two' ? '34343434-3434-4343-8343-343434343434' : GRANT_ID,acting_firm_name: 'Test firm', realIdentity: { identity_id: STAFF.identity_id, identity_type: 'actor', parent_entity_id: SHOP } });
   next();
 });
 const lab = harness({
@@ -57,8 +58,11 @@ const lab = harness({
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
   inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out',
   notFrozen: (one, scenario) => one.status === 401 && scenario === 'signed-out',
-  /* the country gate keeps a shop's answer a minute: the queue's database failure is asked afresh, not after another route's NO_COUNTRY */
-  before: (scenario) => { if (scenario.route === 'GET ' + MOUNT && scenario.id === 'db-fails') require(path.join(HERE, 'lib', 'country-setup.js')).forget(SHOP); }
+  /* every scene is its own world: the country gate's minute-long memory of the shop is let go, so no scene answers from another's; a scene marked `unread` also forgets which tables are there */
+  before: (scenario) => {
+    require(path.join(HERE, 'lib', 'country-setup.js')).forget(SHOP);
+    if (scenario.unread) require(path.join(HERE, 'lib', 'schema.js'))._reset();
+  }
 });
 const { check } = lab;
 /* S36: the accept requires an Idempotency-Key, so every generic world sends one (a world that sent none would only see the 422 that asks for it) */
@@ -130,6 +134,7 @@ const NONE_THERE = { sqlRows: THERE };
 const DRAFT_SCENES = [
   DRAFT('drafts-listed', G('/drafts'), 200),
   DRAFT('drafts-switch-off', G('/drafts'), 404, { env: { CB_JOURNALS: null } }),
+  DRAFT('drafts-table-unread', G('/drafts'), 500, { setup: { db: 'fail' }, unread: true }), /* a read that fails is a fault, never "not switched on" */
   DRAFT('drafts-list-db-fails', G('/drafts'), 500, { setup: BROKEN_TABLE }),
   DRAFT('drafts-list-no-table', G('/drafts'), 503, { patch: Object.assign({ drafts: { list: NO_DRAFT_TABLE } }, ON) }),
   DRAFT('draft-kept', R('/drafts'), 201, { body: { narration: 'rent', date: '2026-11-15', lines: [] } }),
@@ -259,6 +264,47 @@ async function checkForeignIds(port, modules) {
   return recording.proved();
 }
 
+/* a draft route's generic worlds are a shop that HAS a country and has the switch on (an empty world has no country, and that refusal is not the door's own answer). db-fails keeps the real country gate: every read fails, and the answer must be the fault */
+const EMPTY_SHOP = firstOf(THERE, answering(/count\(\*\)::int AS n FROM books_journal_draft/, [{ n: 0 }]), answering(/INSERT INTO books_journal_draft/, [DRAFT_ROW]));
+function inAShopWithACountry(scenario) {
+  if (!scenario.route.includes('/drafts') || !['bad-id', 'db-fails', 'nothing-found'].includes(scenario.id)) return scenario;
+  const headers = { 'idempotency-key': 'world-' + ++attempts };
+  if (scenario.id === 'db-fails') return Object.assign({}, scenario, { env: SWITCH_ON, headers });
+  return Object.assign({}, scenario, { env: SWITCH_ON, headers, patch: IN_BOOKS, setup: { sqlRows: EMPTY_SHOP } });
+}
+
+/* ── two firms in ONE shop: a draft written under one grant is not there for the other ── */
+/** the stand-in keeps the statement's own rule: a statement that names a grant gets the row only for the writing grant (one that names none gets it, so a missing condition shows) */
+const oneFirmsDraft = (sql, params) => {
+  if (TABLE_THERE(sql)) return TABLE_THERE(sql);
+  if (!/books_journal_draft/.test(sql)) return null;
+  const others = /grant_id = \$2/.test(sql) && params[1] !== GRANT_ID;
+  if (/count\(\*\)/.test(sql)) return { rows: [{ n: others ? 0 : 1 }], rowCount: 1 };
+  return others ? { rows: [], rowCount: 0 } : { rows: [DRAFT_ROW], rowCount: 1 };
+};
+async function checkTwoFirms(port, modules) {
+  console.log('\n-- two firms in one shop: the draft of one is not there for the other --');
+  const patch = Object.assign({}, IN_BOOKS, { actions: { prepareAction: stub(VIEW()) } });
+  const ask = async (firm, method, url, body) => {
+    Object.assign(lab.world, { realAuth: false, who: ADVISER, asKey: false, db: 'ok', sqlRows: oneFirmsDraft, jsonThrows: false, noCustomer: false });
+    process.env.CB_JOURNALS = 'on';
+    const undo = Object.keys(patch).map((name) => Object.keys(patch[name]).map((fn) => { const held = [modules()[name], fn, modules()[name][fn]]; modules()[name][fn] = patch[name][fn]; return held; })).flat();
+    const answer = await lab.send(port, method, url, body, undefined, { 'x-test-acting': firm, 'idempotency-key': 'two-firms-' + ++attempts });
+    delete process.env.CB_JOURNALS;
+    undo.forEach(([owner, fn, original]) => (owner[fn] = original));
+    return answer;
+  };
+  const named = { store_id: SHOP };
+  const calls = [['GET', DRAFTS, undefined, 200], ['PUT', ONE_DRAFT, Object.assign({}, named, SAVE), 200], ['DELETE', ONE_DRAFT, named, 200], ['POST', ONE_DRAFT + '/send', named, 201]];
+  for (const [method, url, body, own] of calls) {
+    const writer = await ask('adviser', method, url, body);
+    const other = await ask('adviser-two', method, url, body);
+    check(method + ' as the firm that wrote the draft answers ' + own, writer.status === own, [writer.status, writer.text.slice(0, 200)]);
+    if (method === 'GET') check('GET as the other firm: an empty list', other.status === 200 && other.json.total === 0 && other.json.drafts.length === 0, other.json);
+    else check(method + ' as the other firm: 404, no such draft, nothing told', other.status === 404 && other.json.code === 'NOT_FOUND' && other.json.detail === 'There is no such draft.' && !/rent|Test shop/.test(other.text), [other.status, other.text.slice(0, 300)]);
+  }
+}
+
 /** the contract as a unit: every route has an operation and every operation a route; every refusal an operation declares is a Problem */
 function checkContract(routes) {
   console.log('\n-- the contract and the router agree --');
@@ -290,7 +336,7 @@ function checkCodesRegistered(recording) {
   const contract = require(path.join(HERE, 'lib', 'books-actions-contract.js'));
   const allowedBy = Object.fromEntries(Object.keys(contract.OPERATIONS).map((key) => [key, contract.allowedStatuses()(key)]));
   const allowed = capturing ? () => [] : (route) => allowedBy[route] || [];
-  const scenarios = lab.scenariosOf(routes, WORLDS, EXTRAS, { id: ACTION_ID });
+  const scenarios = lab.scenariosOf(routes, WORLDS, EXTRAS, { id: ACTION_ID }).map(inAShopWithACountry);
   const tested = await lab.checkRoutes(server.address().port, scenarios, recording, allowed, modules);
   if (capturing) server.close();
   if (capturing) {
@@ -299,6 +345,7 @@ function checkCodesRegistered(recording) {
     process.exit(0);
   }
   const foreign = await checkForeignIds(server.address().port, modules);
+  await checkTwoFirms(server.address().port, modules);
   checkContract(routes);
   checkCodesRegistered(recording);
   const answered = Object.values(recording).filter((one) => /\/drafts|approve/.test(one.route) && one.status < 300);
