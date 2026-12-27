@@ -816,7 +816,7 @@ router.get('/bs', auth, moneyReader, on, ...checked('GET /bs'), async (req, res)
       fyMonth = Number(fyStart(req, shopDay).slice(5, 7));
     /* ACC-357 (W15-119): "as at" a shopDay, or a kind (today · month end · year end) stepped with ‹ ›; the prior month and the prior year beside it, in ONE view (beyond QuickBooks, which cannot) */
     const picked = req.query.kind ? reportPeriod.asAtOf({ kind: req.query.kind, step: req.query.step }, shopDay, fyMonth) : null;
-    const asOf = picked ? picked.as_at : dateQ(req.query.asOf, shopDay);
+    const asOf = picked ? picked.as_at : dateQ(req.query.count ? req.query.last : req.query.asOf, shopDay); /* with a count the sheet stands at the last period's day */
     const out = await withEntity(e, (handle) => BsSheet.sheetWith(handle, { req, entity: e, currency: curOf(req), asOf, shopDay, groupsOf: bsGroupsOf })); /* ACC-475: the sheet, and by_month when asked */
     res.json(await forBooksDoor(req, e, 'bs', Object.assign({ currency: curOf(req), asOf, shown_as_at: asOf /* AUDBS: the day the figures are read at, the heading's day (not capped to today) */, fy_from: fyStart(req, asOf), as_at: picked || { kind: 'custom', step: 0, as_at: asOf, can_next: false } }, out)));
   } catch (err) {
