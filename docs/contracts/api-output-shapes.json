@@ -46607,6 +46607,16 @@
           }
         },
         "additionalProperties": false
+      },
+      "observed": 1,
+      "open": [],
+      "example": {
+        "url": "/api/governance/compliance/restore",
+        "body": {
+          "standard_key": "gst-registration",
+          "doc_key": "gstn",
+          "replaced_at": "2026-10-01T00:00:00.000Z"
+        }
       }
     },
     "POST /api/governance/conformance": {
