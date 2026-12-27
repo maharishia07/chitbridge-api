@@ -160,6 +160,18 @@ async function partBooks() {
     /* 74a07e466 + DEC-268: /dues takes the one moneyReader gate, so a whole-entity login WITHOUT can_see_costs is refused 403 OWNER_ONLY in words, on both sides: nothing is blinded here any more */
     t('blind actor | refused 403 OWNER_ONLY with the one read-money sentence, all three reads', [blind.status, blindSup.status, blindCus.status, blind.body.code, blind.body.detail], [403, 403, 403, 'OWNER_ONLY', require(path.join(H.API, 'lib', 'books-readers')).READ_MONEY_WORDS]);
     noLeak('blind actor | the refusal carries no figure', [blind.body, blindSup.body, blindCus.body]);
+    /* requirement 21: the ONE cost-blind person who still passes the books' gate is the shop's own accountant (manager hat, can edit): the supplier side is cut (R2, R3), the customer side stands (R1) */
+    who.current = { identity_id: 'A9', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', hat: 'manager', whole_entity: true, can_see_costs: false };
+    const acct = await q('/dues'), acctSup = await q('/dues?side=supplier'), acctCus = await q('/dues?side=customer');
+    t('blind accountant | reads both sides (200)', [acct.status, acctSup.status, acctCus.status], [200, 200, 200]);
+    t('blind accountant | the customer keeps the balance; the supplier row and the total are hidden', [rowOf(acct, RAVI).balance_minor, rowOf(acct, ANAND).balance_minor, rowOf(acct, ANAND).cost_hidden, acct.body.total_minor, acct.body.cost_hidden], [118000, null, true, null, true]);
+    t('blind accountant | the supplier side alone is hidden too', [rowOf(acctSup, ANAND).balance_minor, acctSup.body.total_minor], [null, null]);
+    noLeak('blind accountant | every supplier-side row and the supplier page', [acct.body.parties.filter((p) => p.party_id === ANAND), acctSup.body.parties, { total_minor: acct.body.total_minor, supplier_total: acctSup.body.total_minor }]);
+    t('blind accountant | the whole page carries no supplier figure', leaked(JSON.stringify([acct.body, acctSup.body])), []);
+    t('blind accountant | the customer page is the owner\'s', rowOf(acctCus, RAVI).balance_minor, rowOf(ownerCus, RAVI).balance_minor);
+    const acctFin = await q('/dues?finance=1&side=supplier');
+    t('blind accountant | ?finance=1 gives no supplier figure', leaked(JSON.stringify(acctFin.body)), []);
+    who.current = { identity_id: 'A7', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'commenter', whole_entity: true, can_see_costs: false };
     const fin = await q('/dues?finance=1&side=supplier');
     t('blind actor | ?finance=1 is still the owner\'s door (403 OWNER_ONLY, the sentence unchanged)', [fin.status, fin.body.code], [403, 'OWNER_ONLY']);
   } finally {
