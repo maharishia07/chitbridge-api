@@ -665,7 +665,7 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       kind = tbSeries.compareKindOf(req.query.compare); /* ACC-471: none · month_before · last_year (the default, unchanged) · trend12 · side12 · quarters (the list and its refusal sentence: lib/books-tb-series) */
     if (!kind) return refuse(req, res, 400, 'COMPARE_UNKNOWN', tbSeries.COMPARE_UNKNOWN_SAY);
     const earlier = tbSeries.earlierDayOf(kind, asOf);
-    const trialBalance = await withEntity(entityCtx, (handle) => tbSeries.readAll(BooksLib, Store, handle, entityCtx, { kind, asOf, currency: curOf(req), from: dateQ(req.query.from, null) }));
+    const trialBalance = await withEntity(entityCtx, (handle) => tbSeries.readAll(BooksLib, Store, handle, entityCtx, { kind, asOf, currency: curOf(req), from: dateQ(req.query.from, null), ask: req }));
     res.json(await forBooksDoor(req, entityCtx, 'trial_balance', {
       currency: curOf(req),
       asOf,
