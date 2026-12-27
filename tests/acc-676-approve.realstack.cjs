@@ -173,6 +173,17 @@ async function main() {
     const blind = (await call(D, 'GET', '/api/books-grants/journals?limit=100')).body || {};
     ok('4d their own draft stands, nobody else\'s draft, waiting or posted journal', mineDraft.status === 201 && blind.held_back === 2 && blind.rows.length === 1 && blind.rows[0].draft_id === mineDraft.body.draft_id && blind.rows[0].total_minor === 10000 && blind.counts.posted === 0 && blind.counts.moved_in === 0, { made: mineDraft.status, blind });
 
+    /* 4e a draft written by the product's own form (code, dr_minor) and one written with major dr / cr: the same 880.00 and both lines from both */
+    const byForm = await firm(A, M1, 'POST', '/drafts', { narration: 'by the form', date: day, lines: [{ code: cash, dr_minor: 88000 }, { code: sales, cr_minor: 88000 }] });
+    const byMajor = await firm(A, M1, 'POST', '/drafts', { narration: 'major dr cr', date: day, lines: [{ account: String(cash), dr: 880, cr: 0 }, { account: String(sales), dr: 0, cr: 880 }] });
+    const both = ((await call(B, 'GET', '/api/books-grants/journals?state=draft&limit=50')).body || {}).rows || [];
+    const got = [byForm, byMajor].map((made) => both.find((r) => r.draft_id === made.body.draft_id) || {});
+    ok('4e both shapes: 880.00 on each side and two named lines', got.every((r) => r.total_minor === 88000 && r.credit_minor === 88000 && r.currency === 'INR' && (r.lines || []).length === 2 && r.lines.every((l) => l.code && l.name && l.amount_minor === 88000 && l.currency === 'INR') && r.lines.map((l) => l.side).join() === 'dr,cr'), got);
+    const unsighted = (await call(D, 'GET', '/api/books-grants/journals?state=draft&limit=50')).body || {};
+    ok('4e the person with no sight of figures gets neither draft, and no figure of either', unsighted.rows.every((r) => r.draft_id === mineDraft.body.draft_id) && !JSON.stringify(unsighted).includes('88000'), unsighted);
+    const sentMajor = await firm(A, M1, 'POST', '/drafts/' + byMajor.body.draft_id + '/send', {});
+    ok('4e sent, the major-shape draft waits with the same total', sentMajor.status === 201 && sentMajor.body.total_minor === 88000, sentMajor);
+
     /* 5 the walls of b979, in SQL */
     const d5 = await firm(A, M1, 'POST', '/drafts', typed('five'));
     ok('walls: another shop sees 0 drafts', (await one(M2, 'SELECT count(*)::int AS n FROM books_journal_draft WHERE draft_id = $1', [d5.body.draft_id])).n === 0);
