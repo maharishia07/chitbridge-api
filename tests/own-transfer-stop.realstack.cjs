@@ -30,7 +30,7 @@ const fakeAuth = async (req, res, next) => {
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 12; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 13; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 600);
@@ -110,6 +110,12 @@ async function main() {
     const split = [];
     for (const n of [7, 8]) split.push(await call(M.own, 'POST', '/api/books/bank/marks', { account: main, marks: [{ act: 'accept', key: 'k-' + n, bank_line: lineRef(n), ledger: [typed.body.entry_no] }] }));
     ok('a split payment (two lines, one entry) still passes', split.every((one) => one.status === 201), said(split[1]));
+
+    /* as a page sends it today, with no account said: this is the check that shows the double post on the code before the stop */
+    const before = await moneyIn(M, savings);
+    const oldFirst = await move(lineRef(9), {}, 130000);
+    const oldSecond = await move(lineRef(10), {}, 130000);
+    ok('with no account said, the second side is asked about and nothing is posted twice', oldFirst.status === 200 && oldSecond.status === 409 && oldSecond.body.code === 'BANK_TRANSFER_STANDS' && (await moneyIn(M, savings)) === before + 130000, said(oldSecond) + String(await moneyIn(M, savings)));
   } finally {
     server.close();
   }
