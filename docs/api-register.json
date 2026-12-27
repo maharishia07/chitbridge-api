@@ -5,8 +5,8 @@
   "routes": 752,
   "no_does": 3,
   "not_started": 0,
-  "partial": 26,
-  "meets": 726,
+  "partial": 27,
+  "meets": 725,
   "columns": {
    "strict_input": {
     "applies": 391,
@@ -45899,7 +45899,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 430,
-   "hash": "dc44bd1b76dddac9",
+   "hash": "2df17b6b6ad14eca",
    "does": "A preference kind in the address and its value (signed-in) -> we save that preference for the caller -> the saved preference.",
    "errors": {
     "count": 0,
@@ -45998,10 +45998,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): checkPrefs/mergePrefs extracted; same unknown-set, bad-preference and merge-patch statement, same degrade to ok:false pending; string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "2df17b6b6ad14eca"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "avatar.js",
     "core.js"
