@@ -76,7 +76,18 @@ const refusing = (code, status, words) => async () => { throw Object.assign(new 
 const BASELINE_BODY = { client: PARENT, seen_to: '2026-11-17T10:00:00.000Z' };
 const PRACTICE = { rule: { source: 'the rule', help: { cash_days_below: 7, sales_down_pct: 30, loss_months_running: 3, receivables_over60_share_pct: 40 }, watch: { sales_down_pct: 15, receivables_over60_share_pct: 25, loss_this_quarter: true }, yoy_stale_days: 400 }, today: '2026-11-17', band: { clients: 0, queries: { clients: 0, on_client: 0, on_us: 0 }, return_due_30: 0, months_unlocked: 0, checked: { n: 0, of: 0, clients_behind: 0 }, grants_ending_30: 0, health: { good: 0, watch: 0, help: 0, none: 0 }, bank: { unexplained: 0, no_statement: 0, reconciled: 0 } }, clients: [], total: 0, page: 1, limit: 100, has_more: false, truncated: false, ended: 0, own_trade: false };
 const PRACTICE_HELD = Object.assign({}, PRACTICE, { clients: [PRACTICE_HELD_CLIENT], total: 1 });
+/* ACC-677 · GET /journals: the REAL lib/books-journal-list builds the rows from a stand-in posted entry carrying a column no answer may carry; the client list's reader stands in */
+const SWITCH_ON = { CB_JOURNALS: 'on' };
+const HELD_GRANT = { grant_id: GRANT_ID, grantor_entity: SHOP, grantor_name: 'Test client', reader_blind: false };
+const READS = { practice: { readLiveClients: async () => ({ kept: [HELD_GRANT] }) } };
+const ENTRY_ROW = { entry_id: '77777777-7777-4777-8777-777777777777', entry_no: 'JV-1', posting_date: '2026-11-15', narration: 'rent', total_minor: 1000, currency: 'INR', by_client: true, secret_note: 'a column no answer may carry' };
+const POSTED_ROWS = firstOf(answering(/SELECT entry_id, entry_no, posting_date/, [ENTRY_ROW]), answering(/AS posted/, [{ posted: 1, moved_in: 0 }]));
+const JOURNALS = (id, status, more) => X(id, 'GET /api/books-grants/journals', status, Object.assign({ setup: { who: FIRM_ADVISER, sqlRows: POSTED_ROWS }, env: SWITCH_ON, patch: READS }, more));
 const EXTRAS = [
+  JOURNALS('journals-read', 200),
+  JOURNALS('journals-state-unknown', 422, { url: MOUNT + '/journals?state=nonsense' }),
+  JOURNALS('journals-db-fails', 500, { patch: { practice: { readLiveClients: async () => { throw new Error(SECRET_SQL); } } } }),
+  JOURNALS('journals-not-switched-on', 503, { patch: { practice: { readLiveClients: refusing('BOOKS_GRANT_NOT_SWITCHED_ON', 503, 'Adviser bank work is not switched on yet. The owner adds these lines for now.') } } }),
   X('consent-asked-twice', 'GET /api/books-grants/consent', 422, { url: MOUNT + '/consent?can_see_costs=true&can_see_costs=false' }),
   X('consent-read-by-staff', 'GET /api/books-grants/consent', 200, { setup: { who: STAFF } }),
   X('consent-with-costs', 'GET /api/books-grants/consent', 200, { url: MOUNT + '/consent?can_see_costs=true' }),
