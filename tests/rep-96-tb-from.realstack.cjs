@@ -68,6 +68,15 @@ const same = (got, want, what) => expect(JSON.stringify(got) === JSON.stringify(
       expect(!('total_opening_dr_minor' in plain) && plain.rows.every((row) => !('opening_dr_minor' in row) && !row.carried), said({ status: 200, b: plain }));
       same([plain.total_dr_minor, plain.total_cr_minor], [590000, 590000], 'closing totals');
       expect(!plain.rows.some((row) => String(row.code) === String(shop.code.gst)), 'a nil account is not listed without from');
+      /* every old key of the plain answer, one by one, against the answer with from: the new columns change none of them */
+      const wide = ok(await read('asOf=2026-08-31&from=2026-08-01'), 'trial balance with from').b;
+      expect(plain.can_open_from === true && wide.can_open_from === true, 'the server says it takes from');
+      Object.keys(plain).filter((key) => key !== 'rows').forEach((key) => same(wide[key], plain[key], key));
+      plain.rows.forEach((row) => {
+        const other = wide.rows.find((item) => String(item.code) === String(row.code));
+        expect(other, 'the row is missing with from: ' + row.code);
+        Object.keys(row).forEach((key) => same(other[key], row[key], row.code + ' ' + key));
+      });
       return '';
     });
     await kase('TB-4', 'a first day in another year, or after the day read, is refused in words', async () => {

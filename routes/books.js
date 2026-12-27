@@ -678,6 +678,7 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       total_cr_minor: trialBalance.total_cr_minor,
       balanced: trialBalance.balanced,
       ...tbSeries.periodTotalsOf(trialBalance),
+      can_open_from: true /* REP-96: this server takes ?from, so the page may offer Opening to closing */,
       ...tbSeries.bankKeysOf(trialBalance)
     }));
   } catch (err) {
