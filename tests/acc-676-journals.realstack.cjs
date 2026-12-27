@@ -24,7 +24,7 @@ async function rentWithGst(pg, tag, basis) {
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
   const chart = (await pg.query('SELECT code, role, name FROM ledger_account WHERE entity_id = $1', [shop.entity])).rows;
   const byRole = (role) => (chart.find((row) => row.role === role) || {}).code;
-  const rent = byRole('rent') || (chart.find((row) => /^rent\b/i.test(row.name || '')) || {}).code; /* never /rent/ anywhere in a name: it is inside "current" */
+  const rent = byRole('rent') || (chart.find((row) => /^rent\b/i.test(row.name || '')) || {}).code; /* never /rent/ anywhere in a name: it took "Rent received", an income ledger */
   console.log('JN LEDGERS ' + JSON.stringify([rent, byRole('gst_paid'), byRole('bank')].map((code) => chart.find((row) => row.code === code) || null)));
   expect(rent && byRole('gst_paid') && byRole('bank'), 'ledgers: ' + said({ rent, gst: byRole('gst_paid'), bank: byRole('bank') }));
   const lines = [{ code: rent, dr_minor: 10000 }, { code: byRole('gst_paid'), dr_minor: 1000 }, { code: byRole('bank'), cr_minor: 11000 }];
@@ -59,6 +59,9 @@ async function rentByExpenseForm(pg) {
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
   const posted = await j('/api/books/events', { method: 'POST', token: shop.token, body: { event: 'expense', client_ref: RUN + 'e', class: 'rent', amount_minor: 11000, date: '2026-12-10', paid_from: 'bank', tax_rate: 10, supplier_gstin: '12345679016' } });
   expect(posted.status < 300, 'the expense: ' + said([posted.status, posted.b]));
+  console.log('JN ENTRY ' + JSON.stringify({ answered: [posted.status, posted.b], entries: (await pg.query('SELECT entry_no, event_type, posting_date::text AS posting_date, narration, total_minor::int AS total FROM journal_entry WHERE entity_id = $1', [shop.entity])).rows }));
+  const whole = ok(await j('/api/books/returns?frequency=quarterly&on=2026-12-10&simpler=0', { token: shop.token }), 'the BAS').b;
+  console.log('JN PERIODS ' + JSON.stringify({ asked: whole.asked, needs: whole.needs, notes: whole.notes, periods: (whole.periods || []).map((row) => [row.period, row.start, row.end, row.state]), boxSets: valuesOf(whole, 'boxes').map((set) => set.map((box) => [box.code, box.amount_minor])) }).slice(0, 1500));
   const read = await reading(pg, shop, 'expense form, rent 110.00 with 10% GST');
   expect(read.G11 === 11000 && read['1B'] === 1000, 'G11 110.00 and 1B 10.00: ' + said(read));
 }
