@@ -44,7 +44,7 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
       await set(6001);
       const [first] = await columns();
       await set(6000);
-      expect(first.boxes_note === 'changed' && first.boxes === null && first.net_minor === 6001, said(first));
+      expect(first.boxes_note === 'not_kept' && first.boxes === null && first.net_minor === 6001, said(first));
       return said(first);
     });
     await kase('RP-4', 'a GST-free sale posted into the closed period: no boxes although the net is the same', async () => {
@@ -58,6 +58,30 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
       delete counted.by_period;
       expect(JSON.stringify(bare) === JSON.stringify(counted), said([bare.net_minor, counted.net_minor]));
       return said(bare.net_minor);
+    });
+    /* a credit carried in: Q1 collected 10.00, paid 40.00 (held over 30.00); Q2 collected 50.00, so its close owes 20.00 while its boxes, worked, make 50.00 */
+    const two = await freshShop(RUN + 'c', 'Returns Carried', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016' } });
+    ok(await j('/api/books/enable', { method: 'POST', token: two.token }), 'books on (second shop)');
+    await pg.query("UPDATE books_setting SET enabled_at = '2025-07-02T05:00:00Z' WHERE entity_id = $1", [two.entity]);
+    const codes = {};
+    (await pg.query("SELECT role, code FROM ledger_account WHERE entity_id = $1 AND role IN ('cash','gst_collected','gst_paid')", [two.entity])).rows.forEach((row) => (codes[row.role] = row.code));
+    const post = async (lines, ref, date) => ok(await j('/api/books/events', { method: 'POST', token: two.token, body: { event: { kind: 'journal', narration: 'GST ' + ref, date, lines, client_ref: RUN + 'c' + ref } } }), ref);
+    await post([{ code: codes.cash, dr_minor: 1000 }, { code: codes.gst_collected, cr_minor: 1000 }], 'out1', '2025-08-10');
+    await post([{ code: codes.gst_paid, dr_minor: 4000 }, { code: codes.cash, cr_minor: 4000 }], 'in1', '2025-08-10');
+    ok(await j('/api/books/gst/close', { method: 'POST', token: two.token, body: { fy: '2025-26', period: '2025-Q1' } }), 'close Q1');
+    await post([{ code: codes.cash, dr_minor: 5000 }, { code: codes.gst_collected, cr_minor: 5000 }], 'out2', '2025-11-10');
+    ok(await j('/api/books/gst/close', { method: 'POST', token: two.token, body: { fy: '2025-26', period: '2025-Q2' } }), 'close Q2');
+    const second = async () => (((await j('/api/books/returns?period=2025-Q2&count=2', { token: two.token })).b.by_period || {}).columns || [])[1] || {};
+    await kase('RP-6', 'a carried-in credit that the close before is stored as holding over: the boxes agree, net 20.00', async () => {
+      const column = await second();
+      expect(column.boxes_note === 'agreed' && column.net_minor === 2000 && Array.isArray(column.boxes), said(column));
+      return said(column.lodged);
+    });
+    await kase('RP-7', 'the same with no stored amount for the credit: no boxes, not kept, the stored net stands, never "changed"', async () => {
+      await pg.query("UPDATE journal_entry SET tax_close = tax_close #- '{answer,carried_minor}' WHERE entity_id = $1 AND source_ref LIKE 'gstclose:%'", [two.entity]);
+      const column = await second();
+      expect(column.boxes_note === 'not_kept' && column.boxes === null && column.net_minor === 2000, said(column));
+      return said(column);
     });
   } finally { await pg.end(); }
   finish('GET /returns by period');
