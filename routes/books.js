@@ -133,7 +133,7 @@ function owner(req, res, next) {
   next();
 }
 const { readers: booksReaders } = require('../lib/books-readers');
-const { mayReadMoney, moneyReader, periodsReader, stripFigures } = booksReaders({ isOwner, roleGate, problem, refusalOf, ctx, auditorMay }); /* SEC-161 / BOOKS-GATE / STAFF-BOOKS: who reads the ledger's money, who reads the months (lib/books-readers.js) */
+const { mayReadMoney, moneyReader, bankRecordReader, basReader, periodsReader, stripFigures } = booksReaders({ roleGate, problem, refusalOf }); /* SEC-161 / BOOKS-GATE / STAFF-BOOKS: who reads the ledger's money, who reads the months (lib/books-readers.js) */
 /** ⚠️ WX-P2P-15 (2026-10-13, the real stack): a VIEW-ONLY co-assist recorded a payment from Payables › Pay — the writes a co-assist may reach
  *  (payments · cheque steps · disputes) had no level gate, only the owner-only ones did. The rail engine's ladder decides (lib/rail.byLevel:
  *  viewer → read_only, commenter → comment_only, editor → allowed), in its own sentence — the same word PATCH /payments/:id already answers. */
@@ -1100,7 +1100,7 @@ router.get('/payments/:id/advice', auth, noKey, on, ...checked('GET /payments/:i
  *   Who may call: any login of the shop with the Ledger on (a viewer reads; its Ask is greyed with the sentence). A key (counter) may not (noKey).
  */
 // @does A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.
-router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), async (req, res) => {
+router.get('/bank/rail', auth, bankRecordReader, on, ...checked('GET /bank/rail'), async (req, res) => {
   try {
     const entity = ctx(req),
       to = dateQ(req.query.to, today(req)),
@@ -1187,9 +1187,9 @@ require('../lib/bank-rec-reopen-route')(router, { auth, noKey, editor, bankWrite
 require('../lib/bank-statement-undo-route')(router, { auth, noKey, editor, bankWriter, on, declaresStatuses, checked, ctx, byOf, actingOf, withEntity, refusalOf, problem }); /* router.post('/bank/statements/:file_id/undo') is mounted from its own file (this one may not grow) */
 // router.get('/bank/statements/:file_id/undo') is mounted by the line above, from the same file (its dry run)
 // @does A bank account in -> we read the cost and income ledgers this shop's bank-posted lines were put in, counted by their statement words -> the answers the Bank page's guesses start from.
-require('../lib/bank-answers-route')(router, { auth, noKey, on, declaresStatuses, checked, costBlindStops, ctx, withEntity, bankAccountOf, refusalOf, problem }); /* router.get('/bank/answers') is mounted here from its own file (this one may not grow); the register reads the card from this line */
+require('../lib/bank-answers-route')(router, { auth, noKey, bankRecordReader, on, declaresStatuses, checked, costBlindStops, ctx, withEntity, bankAccountOf, refusalOf, problem }); /* router.get('/bank/answers') is mounted here from its own file (this one may not grow); the register reads the card from this line */
 // @does A page and limit in -> we read this book's live payee rules, newest answer per payee -> the rules (a read; the device only caches them).
-require('../lib/bank-rules-route')(router, { auth, noKey, on, declaresStatuses, checked, costBlindStops, ctx, withEntity, refusalOf, problem }); /* router.get('/bank/rules') is mounted here from its own file (this one may not grow) */
+require('../lib/bank-rules-route')(router, { auth, noKey, bankRecordReader, on, declaresStatuses, checked, costBlindStops, ctx, withEntity, refusalOf, problem }); /* router.get('/bank/rules') is mounted here from its own file (this one may not grow) */
 // @does Rules (teach, off, on, forget) in -> we append them to this book's insert-only log, who and when set by the server -> the rules those payees now hold (editors).
 require('../lib/bank-rules-save-route')(router, { auth, noKey, editor, bankWriter, on, declaresStatuses, checked, ctx, byOf, actingOf, withEntity, refusalOf, problem }); /* router.post('/bank/rules') is mounted here from its own file */
 // @does Nothing in -> we gather what is late, short or to look at from each figure's own read -> five kinds, each saying whether it was looked at (owner or the shop's accountant).
@@ -1198,7 +1198,7 @@ require('../lib/books-risk-route')(router, { auth, noKey, ownerOrAccountant, on,
 require('../lib/books-period-end-route')(router, { auth, periodsReader, on, declaresStatuses, checked, ctx, withEntity, isOwner, curOf, ownerOnly: SAID.ownerOnly, refusalOf, problem }); /* router.get('/period-end') is mounted here */
 /** GET /bank/log?account&from&to[&marks_limit=0..5000&marks_before=<seq>] → (marks: the newest marks_limit, oldest first, marks_next = the cursor of the next older page or null) { currency, account: { account_id, code, name }, marks (oldest first), statements (newest first), posted: [{ ref, entry_no, posting_date, made_at, made_by }] (the bank lines already posted, both ref forms), exceptions: [{ code: POSTED_NOT_ACCEPTED, entry_no, amount_minor, currency, … }] } — any login with the Ledger on. One transaction. */
 // @does A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.
-router.get('/bank/log', auth, noKey, on, ...checked('GET /bank/log'), async (req, res) => {
+router.get('/bank/log', auth, noKey, bankRecordReader, on, ...checked('GET /bank/log'), async (req, res) => {
   try {
     const e = ctx(req), from = req.query.from ? dateQ(req.query.from) : null,
       to = req.query.to ? dateQ(req.query.to) : null,
@@ -1256,7 +1256,7 @@ async function statementFilesRead(req, handle, entity, months, asked) {
 }
 /** GET /bank/statement-files?accounts=<codes>&months=6&to=YYYY-MM[&limit=25&after=<cursor>&q=<search>][&asOf=YYYY-MM-DD → also signed_as_at: { asOf, accounts: [{ account_id, currency, period_to, statement_minor, books_signed_minor, unexplained_minor (absolute: the remainder after the timing items, NOT statement minus books), tied, made_at }] } = the sign-off of each account on or before that day, newest period end first (the ONE rule, LATEST_SQL)] (the files are ALWAYS a page, newest first: limit 1 to 200, none asked = 50; lib/bank-statement-page; the cells and the count always cover the whole window) → { currency, today, months, books_start ('YYYY-MM-DD' | null: the day the books start, lib/books-start; a month whose last day is before it is "before your books", never a sign-off to do), card_unsettled: { threshold_days, accounts: [{ account_id, code, name, currency, balance_minor, aged_minor, since, age_days }] } (P2-11: card takings unsettled beyond threshold_days, oldest first in first out; empty when none), accounts: [{ account_id, code, name, label }], cells: [{ account_id, month, missing, file_ids }], unexplained: { accounts: [{ account_id, currency, unexplained_minor, to }], by_currency: [{ currency, unexplained_minor, to }], currency, unexplained_minor, to, count } (the newest sign-off of each account: the practice list's own rule), files: [{ id, account_id, label, period_from, period_to, name, size, source, overlaps, by_name, by_firm, for_client, added_at, read_at, reads }], older } — the page's own bank list names the accounts; a month with no file reads missing. Two reads. */
 // @does A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.
-router.get('/bank/statement-files', auth, noKey, on, ...checked('GET /bank/statement-files'), async (req, res) => {
+router.get('/bank/statement-files', auth, noKey, bankRecordReader, on, ...checked('GET /bank/statement-files'), async (req, res) => {
   try {
     const entity = ctx(req),
       months = bankStatementFile.windowOf(req.query, today(req)),
@@ -1272,7 +1272,7 @@ router.get('/bank/statement-files', auth, noKey, on, ...checked('GET /bank/state
 });
 /** GET /bank/statement-files/:id/file?use=read|download → the kept file's bytes (nosniff, a download, never cached: a revoked grant stops at the next request). `use=read` is the Bank page loading it into its reader. The owner and the adviser write the event; an auditor's look is the grant's own log. */
 // @does A kept statement's id in -> we serve its bytes and record who opened it -> the file.
-router.get('/bank/statement-files/:id/file', auth, noKey, on, ...checked('GET /bank/statement-files/:id/file'), async (req, res) => {
+router.get('/bank/statement-files/:id/file', auth, noKey, bankRecordReader, on, ...checked('GET /bank/statement-files/:id/file'), async (req, res) => {
   try {
     const entity = ctx(req),
       id = String(req.params.id);
@@ -1818,10 +1818,6 @@ router.get('/move-in/imports', auth, owner, on, ...checked('GET /move-in/imports
    files, kept insert-only (b309 books_compare_part), NEVER posted. Who may: the money readers (moneyReader: the owner, the shop's accountant or bookkeeper, a live grant, the shop's auditor); the server answers may + why, the screen greys with the sentence. ── */
 const ParallelRun = require('../lib/parallel-run');
 const COMPARE_NOT_READY = waiting('The books comparison', false, 'It was not run and nothing was posted.');
-/** the shop's auditor: a whole-entity login whose identity row says can_see_costs (lib/access + lib/cost, read from the DB — never the preset's own flag). ONE test for compare and the returns. */
-async function auditorMay(req, e) {
-  return require('../lib/access').seesWholeEntity(req.identity) && (await require('../lib/cost').canRead(req, e));
-}
 /* compare and the returns read behind the ONE money-reader gate (moneyReader: owner, the shop's accountant or bookkeeper, a live grant, the auditor): READ_MONEY_WORDS is the sentence it answers with */
 const notMigrated = () => {
   const refusal = new Error(COMPARE_NOT_READY);
@@ -2604,5 +2600,5 @@ module.exports._test = { isOwner, minorOf, flat, manifestView, sourceOf };
 /* the books' refusals answered the same way from another door (routes/chits.js POST /:chit_id/payment — drift D1) */
 module.exports.fail = fail;
 /* the gates every ledger route sits behind, for a sibling router that must keep the ledger's rules (routes/books-money.js) */
-module.exports.gates = { noKey, editor, on, owner, moneyReader, mayReadMoney, ownerOrAccountant, checked, refuse, bankWriter, statementFail, stampOfReq, ctx }; /* mayReadMoney: routes/crm hides dues from the seat this refuses (Y-F-05); the Home finance card the same (AF-F-03) */
+module.exports.gates = { noKey, editor, on, owner, moneyReader, basReader, mayReadMoney, ownerOrAccountant, checked, refuse, bankWriter, statementFail, stampOfReq, ctx }; /* mayReadMoney: routes/crm hides dues from the seat this refuses (Y-F-05); the Home finance card the same (AF-F-03) */
 module.exports.alreadyPaid = alreadyPaid;
