@@ -7,10 +7,15 @@
 --       One side per account and entry. A split payment or settlement (several lines of one account on one entry) is transfer_side false and stays free.
 -- WHY COMPOSITE. A plain foreign key on account_id is checked without row security and would accept another shop's account: the key is (entity_id, account_id).
 -- WRITTEN AT INSERT ONLY (cb_app has no UPDATE grant on the table). The reversal trigger, row security and grants of b971 stand.
+-- CHECK after it, each true:
+--    SELECT 'columns' AS what, count(*) = 2 AS ok FROM information_schema.columns WHERE table_name = 'books_bank_line' AND column_name IN ('account_id', 'transfer_side')
+--    UNION ALL SELECT 'composite key and check', count(*) = 2 FROM pg_constraint WHERE conname IN ('books_bank_line_account_fkey', 'books_bank_line_side_whole')
+--    UNION ALL SELECT 'one side per account', count(*) = 1 FROM pg_indexes WHERE indexname = 'books_bank_line_transfer_side_uq';
 -- ROLL BACK, then restart the api: DROP INDEX IF EXISTS books_bank_line_transfer_side_uq;
 --    ALTER TABLE public.books_bank_line DROP CONSTRAINT IF EXISTS books_bank_line_account_fkey, DROP CONSTRAINT IF EXISTS books_bank_line_side_whole, DROP COLUMN IF EXISTS transfer_side, DROP COLUMN IF EXISTS account_id;
 --    DROP INDEX IF EXISTS ledger_account_entity_account_uq;
-SET lock_timeout = '5s';
+BEGIN;
+SET LOCAL lock_timeout = '5s';
 
 CREATE UNIQUE INDEX IF NOT EXISTS ledger_account_entity_account_uq ON public.ledger_account (entity_id, account_id);
 ALTER TABLE public.books_bank_line ADD COLUMN IF NOT EXISTS account_id uuid NULL;
@@ -20,3 +25,4 @@ ALTER TABLE public.books_bank_line ADD CONSTRAINT books_bank_line_account_fkey F
 ALTER TABLE public.books_bank_line DROP CONSTRAINT IF EXISTS books_bank_line_side_whole;
 ALTER TABLE public.books_bank_line ADD CONSTRAINT books_bank_line_side_whole CHECK (NOT transfer_side OR (entry_id IS NOT NULL AND account_id IS NOT NULL));
 CREATE UNIQUE INDEX IF NOT EXISTS books_bank_line_transfer_side_uq ON public.books_bank_line (entity_id, entry_id, account_id) WHERE transfer_side;
+COMMIT;
