@@ -122,12 +122,18 @@ async function main() {
     const byFirm = await firm(B, M1, 'POST', '/' + s3.body.action_id + '/approve', approval(s3.body));
     ok('3 a person of the firm approves it: posted', byFirm.status === 200 && (await posted(M1)) === 2, byFirm);
 
+    /* 3b the owner alone: no outside firm may post in M2 (it approves itself), so the owner's own journal posts by the owner */
+    const alone = await owner(M2, 'POST', '/drafts', typed('alone'));
+    ok('3b owner alone: a draft stays possible and posts nothing', alone.status === 201 && (await posted(M2)) === 1, alone);
+    const went = await owner(M2, 'POST', '/drafts/' + alone.body.draft_id + '/send', {});
+    ok('3b owner alone: sending it posts it by the owner, as before', went.status === 201 && went.body.state === 'accepted' && (await posted(M2)) === 2, went);
+
     /* 4 the list over all clients */
     const d4 = await firm(A, M2, 'POST', '/drafts', typed('four'));
     await firm(A, M2, 'POST', '/drafts/' + d4.body.draft_id + '/send', {});
     const all = await call(B, 'GET', '/api/books-grants/journals?limit=50');
     const rows = (all.body && all.body.rows) || [];
-    ok('4 one list: three posted with their numbers, one waiting, both clients, no amount total', all.status === 200 && rows.filter((r) => r.state === 'posted' && r.journal_no).length === 3 && rows.filter((r) => r.state === 'waiting').length === 1 && new Set(rows.map((r) => r.client.entity_id)).size === 2 && all.body.total_minor === undefined && all.body.unreadable === 0, all);
+    ok('4 one list: four posted with their numbers, one waiting, both clients, no amount total', all.status === 200 && rows.filter((r) => r.state === 'posted' && r.journal_no).length === 4&& rows.filter((r) => r.state === 'waiting').length === 1 && new Set(rows.map((r) => r.client.entity_id)).size === 2 && all.body.total_minor === undefined && all.body.unreadable === 0, all);
 
     /* 5 the walls of b979, in SQL */
     const d5 = await firm(A, M1, 'POST', '/drafts', typed('five'));
