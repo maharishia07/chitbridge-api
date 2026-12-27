@@ -80,5 +80,5 @@ function database(doors, asked = []) {
   console.log('\n  ' + checks + ' checks');
 })().catch((failure) => {
   console.error('  ✗ FAIL ' + failure.message);
-  process.exit(1);
+  process.exitCode = 1;
 });
