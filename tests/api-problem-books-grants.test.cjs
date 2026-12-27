@@ -79,9 +79,10 @@ const PRACTICE_HELD = Object.assign({}, PRACTICE, { clients: [PRACTICE_HELD_CLIE
 /* ACC-677 · GET /journals: the REAL lib/books-journal-list builds the rows from a stand-in posted entry carrying a column no answer may carry; the client list's reader stands in */
 const SWITCH_ON = { CB_JOURNALS: 'on' };
 const HELD_GRANT = { grant_id: GRANT_ID, grantor_entity: SHOP, grantor_name: 'Test client', reader_blind: false };
-const READS = { practice: { readLiveClients: async () => ({ kept: [HELD_GRANT] }) } };
+const READS = { practice: { readLiveClients: async () => ({ kept: [HELD_GRANT] }) }, ledger: { settingOf: async () => ({ enabled: true, currency: 'INR', country: 'IN' }) } };
+const TYPED_DRAFT = { draft_id: '12121212-1212-4212-8212-121212121212', body: { narration: 'fuel', date: '2026-11-16', lines: [], secret_line: 'a key of a kept body no answer may carry' }, author_name: 'Test staff', updated_at: '2026-11-16T10:00:00.000Z', secret_note: 'a column no answer may carry' };
 const ENTRY_ROW = { entry_id: '77777777-7777-4777-8777-777777777777', entry_no: 'JV-1', posting_date: '2026-11-15', narration: 'rent', total_minor: 1000, currency: 'INR', by_client: true, secret_note: 'a column no answer may carry' };
-const POSTED_ROWS = firstOf(answering(/SELECT entry_id, entry_no, posting_date/, [ENTRY_ROW]), answering(/AS posted/, [{ posted: 1, moved_in: 0 }]));
+const POSTED_ROWS = firstOf(answering(/SELECT table_name FROM information_schema\.tables/, [{ table_name: 'books_journal_draft' }]), answering(/FROM books_journal_draft WHERE store/, [TYPED_DRAFT]), answering(/SELECT entry_id, entry_no, posting_date/, [ENTRY_ROW]), answering(/AS posted/, [{ posted: 1, moved_in: 0 }]));
 const JOURNALS = (id, status, more) => X(id, 'GET /api/books-grants/journals', status, Object.assign({ setup: { who: FIRM_ADVISER, sqlRows: POSTED_ROWS }, env: SWITCH_ON, patch: READS }, more));
 const EXTRAS = [
   JOURNALS('journals-read', 200),
@@ -164,7 +165,7 @@ function checkCodesRegistered(recording) {
   const allowedBy = Object.fromEntries(Object.keys(contract.OPERATIONS).map((key) => [key, contract.allowedStatuses()(key)]));
   const allowed = capturing ? () => [] : (route) => allowedBy[route] || [];
   const scenarios = lab.scenariosOf(routes, WORLDS, EXTRAS, { id: GRANT_ID });
-  const tested = await lab.checkRoutes(server.address().port, scenarios, recording, allowed, () => ({ practice: require(path.join(HERE, 'lib', 'books-practice.js')), baseline: require(path.join(HERE, 'lib', 'books-baseline.js')) }));
+  const tested = await lab.checkRoutes(server.address().port, scenarios, recording, allowed, () => ({ ledger: require(path.join(HERE, 'lib', 'books.js')), practice: require(path.join(HERE, 'lib', 'books-practice.js')),baseline: require(path.join(HERE, 'lib', 'books-baseline.js')) }));
   server.close();
   if (capturing) {
     fs.writeFileSync(capturing, JSON.stringify(recording, null, 1));
@@ -173,6 +174,8 @@ function checkCodesRegistered(recording) {
   }
   checkContract(routes);
   checkCodesRegistered(recording);
+  const journals = recording['GET /api/books-grants/journals|journals-read'];
+  check('GET /journals: the posted entry and the draft are both rows, and nothing the store read beside them comes out', journals && journals.body && journals.body.rows.length === 2 && !JSON.stringify(journals.body).includes('secret'), journals && journals.body);
   check('a caller who is not signed in is refused with 401 on every route', Object.keys(recording).filter((key) => key.endsWith('|signed-out')).every((key) => recording[key].status === 401));
   check('a key is refused with 403 SIGN_IN_FOR_BOOKS_GRANT on every route but the consent words', Object.keys(recording).filter((key) => key.endsWith('|a-key-asks') && !key.includes('/consent')).every((key) => recording[key].status === 403 && recording[key].body && recording[key].body.code === 'SIGN_IN_FOR_BOOKS_GRANT'));
   check('a co-assist is refused with 403 on every route but the consent words (only the owner changes who reads the books)', Object.keys(recording).filter((key) => key.endsWith('|staff-asks') && !key.includes('/consent')).every((key) => recording[key].status === 403));

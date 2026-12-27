@@ -116,8 +116,10 @@ const DRAFTS = MOUNT + '/drafts';
 const ONE_DRAFT = DRAFTS + '/' + DRAFT_ID;
 const SAVE = { updated_at: READ_AT, narration: 'rent', lines: [] };
 const NO_DRAFT_TABLE = stubFails('BOOKS_DRAFTS_NOT_SWITCHED_ON', 503, 'Journal drafts are not switched on yet. Nothing was saved.');
+/** a draft is kept in the client's own money, so the books' setting a draft scene reads names its country */
+const IN_BOOKS = { country: ON.country, ledger: { settingOf: stub({ enabled: true, currency: 'INR', country: 'IN' }) } };
 /** a draft scene: the owner, the switch on, the stand-in table (or the rows a scene gives) */
-const DRAFT = (id, route, status, more) => X(id, route, status, Object.assign(OWN(ON, { setup: { sqlRows: DRAFT_TABLE }, env: SWITCH_ON, url: DRAFTS, after: true }), more));
+const DRAFT = (id, route, status, more) => X(id, route, status, Object.assign(OWN(IN_BOOKS, { setup: { sqlRows: DRAFT_TABLE }, env: SWITCH_ON, url: DRAFTS, after: true }), more, more && more.patch ? { patch: Object.assign({}, IN_BOOKS, more.patch) } : {}));
 const G = (name) => 'GET ' + MOUNT + name;
 const P = (name) => 'PUT ' + MOUNT + name;
 const D = (name) => 'DELETE ' + MOUNT + name;
@@ -297,6 +299,8 @@ function checkCodesRegistered(recording) {
   const foreign = await checkForeignIds(server.address().port, modules);
   checkContract(routes);
   checkCodesRegistered(recording);
+  const answered = Object.values(recording).filter((one) => /\/drafts|approve/.test(one.route) && one.status < 300);
+  check('a draft or an approval answer carries nothing the store read beside its named keys (' + answered.length + ' answers)', answered.length >= 6 && !JSON.stringify(answered).includes('secret'), answered);
   check('a caller who is not signed in is refused with 401 on every route', Object.keys(recording).filter((key) => key.endsWith('|signed-out')).every((key) => recording[key].status === 401));
   check('a key is refused with 403 SIGN_IN_FOR_LEDGER on every route', Object.keys(recording).filter((key) => key.endsWith('|a-key-asks')).every((key) => recording[key].status === 403 && recording[key].body && recording[key].body.code === 'SIGN_IN_FOR_LEDGER'));
   check('a co-assist is refused with 403 on every route (only the owner and the firm work on these actions)', Object.keys(recording).filter((key) => key.endsWith('|staff-asks')).every((key) => recording[key].status === 403));
