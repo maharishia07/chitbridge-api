@@ -31,7 +31,7 @@ async function main() {
   const M = await business('m'), N = await business('n');
   const rule = crypto.randomUUID(), person = crypto.randomUUID(), ref = 'bank:' + 'a'.repeat(24) + '-1';
   await withEntity(M, (h) => h.query("INSERT INTO bank_rule (entity_id, rule_id, side, when_json, answer, pack) VALUES ($1, $2, 'out', '{}'::jsonb, '{}'::jsonb, 'AU@1.0.0')", [M, rule]));
-  const on = (limit) => tried(M, 'UPDATE bank_rule SET auto_at = now(), auto_by = $3, auto_max_minor = $4 WHERE entity_id = $1 AND rule_id = $2', [M, rule, person, limit]);
+  const on = (limit) => tried(M, 'UPDATE bank_rule SET auto_at = now(), auto_by = $3, auto_max_minor = $4, auto_max_currency = $5 WHERE entity_id = $1 AND rule_id = $2', [M, rule, person, limit, limit === null ? null : 'AUD']);
   const noLimit = await on(null);
   ok('a rule cannot be on without a limit', noLimit === '23514', noLimit);
   ok('with a limit it can', (await on(2200)) === '');

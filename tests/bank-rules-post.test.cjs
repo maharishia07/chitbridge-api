@@ -60,6 +60,11 @@ async function askRoute(deps) {
   assert.strictEqual(Post.ruleFor(line(), [suggests('one', 'office', 1), stored('two', 'office', 2)], '1500').rule.rule_id, 'two');
   assert.strictEqual(Post.ruleFor(line(), [stored('one', 'office', 1), suggests('two', 'bank_charges', 2)], '1500').rule.rule_id, 'one');
 
+  /* a limit given in another money than the book's posts nothing: the line is left for a person */
+  const inAud = () => { const kept = stored('one', 'office', 1); kept.row.auto_max_currency = 'AUD'; return kept; };
+  assert.strictEqual(Post.ruleFor(line(), [inAud()], '1500', 'NZD').reason, 'RULE_WAIT_LIMIT_CURRENCY');
+  assert.strictEqual(Post.ruleFor(line(), [inAud()], '1500', 'AUD').rule.rule_id, 'one');
+
   /* the body of a post is facts of lines and nothing else: anything more is refused */
   const body = { account: '1500', currency: 'AUD', lines: [line()] };
   assert.strictEqual(Post.askOf(body), body);
