@@ -49,6 +49,7 @@ same(two.difference, [{ currency: 'AUD', difference_minor: 20000, accounts_diffe
 /* a month before the account began is not missing; an account never used is left out */
 const young = view([account('i', { first_day: '2026-10-12', spans: [['2026-10-12', '2026-11-30']] })]);
 same([young.state, young.accounts[0].missing_months], ['agree', []], 'nothing is asked of the months before the account');
+same(young.months.map((m) => m.have), [null, null, null, null, true, true], 'a month before the books began is neither kept nor missing');
 same(view([account('j', { first_day: null, made_on: null, statement_to: null, spans: null })]).state, 'no_bank', 'a ledger never used and with no statement is not an account to reconcile');
 
 /* a gap counts even when the newest statement agrees */
@@ -63,7 +64,7 @@ same([waiting.open_lines, waiting.accounts[0].open_lines], [5, 5], 'five lines s
 
 /* the tiles: a client both differing and missing counts in both; one not shown counts as a client only */
 const both = view([account('n', { closing_minor: '1000100', spans: [['2026-11-01', '2026-11-30']] })]);
-same(B.tilesOf([a, b, e, both, f], 2), { clients: 7, agree: 1, differ: 2, statement_missing: 2, not_shown: 2, difference: [{ currency: 'AUD', difference_minor: 107900, accounts_differing: 2 }] }, 'the tiles');
+same(B.tilesOf([a, b, e, both, f], 2), { clients: 7, agree: 1, differ: 2, statement_missing: 2, not_checked: 2, not_shown: 2,difference: [{ currency: 'AUD', difference_minor: 107900, accounts_differing: 2 }] }, 'the tiles');
 
 /* the statement can be built: every helper it splices is there (the first real database run found one that was not) */
 const sql = B.statementSql({ closing: true, counts: true });

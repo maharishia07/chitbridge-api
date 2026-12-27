@@ -70,17 +70,31 @@ async function handCase() {
     const view = bank.of(one.s.id);
     const account = view.accounts[0] || {};
     assert.deepStrictEqual([view.state, account.bank_minus_books_minor], [word, difference], name + ': ' + JSON.stringify(view).slice(0, 600));
-    if (account.state !== 'no_statement') assert.strictEqual(account.books_minor, net, name + ': books on the statement day');
+    assert.strictEqual(account.books_minor, net, name + ': books on the statement day, or today when no statement is kept');
   });
-  assert.deepStrictEqual(bank.tiles, { clients: 8, agree: 2, differ: 2, statement_missing: 1, not_shown: 1, difference: [{ currency: 'AUD', difference_minor: 112800, accounts_differing: 2 }] }, 'the tiles: ' + JSON.stringify(bank.tiles));
+  assert.deepStrictEqual(bank.tiles, { clients: 8, agree: 2, differ: 2, statement_missing: 1, not_checked: 3, not_shown: 1,difference: [{ currency: 'AUD', difference_minor: 112800, accounts_differing: 2 }] }, 'the tiles: ' + JSON.stringify(bank.tiles));
   console.log('hand case: ' + HAND.length + ' clients and the tiles as worked by hand');
   return HAND.length + 1;
+}
+/* BOOKS THAT BEGAN INSIDE THE SIX MONTHS (01 Oct): nothing is asked of June to September. Two statements agreeing = agree, 2 of 2; no statement = missing, October and November only */
+async function lateStart() {
+  const kept = await shop('o'), none = await shop('p');
+  for (const s of [kept, none]) await post(s, 'opening', '2026-10-01', 100000);
+  await statement(kept, '2026-10-01', '2026-10-31', 100000);
+  await statement(kept, '2026-11-01', '2026-11-30', 100000);
+  const bank = await Bank.read([kept, none].map((s) => ({ grantor_entity: s.id, can_see_costs: true })), TODAY, Practice.eachInSlices, 6);
+  const squares = (s) => bank.of(s.id).months.map((one) => one.have);
+  assert.deepStrictEqual([bank.of(kept.id).state, squares(kept)], ['agree', [null, null, null, null, true, true]], 'books from October, two statements: ' + JSON.stringify(bank.of(kept.id)).slice(0, 600));
+  assert.deepStrictEqual([bank.of(none.id).state, squares(none), bank.of(none.id).accounts[0].books_minor], ['statement_missing', [null, null, null, null, false, false], 100000], 'books from October, no statement: ' + JSON.stringify(bank.of(none.id)).slice(0, 600));
+  console.log('books from October: agree 2 of 2; without statements October and November are missing');
+  return 2;
 }
 const setForm = (s, day) => withEntity(s.id, (h) => h.query('SELECT (' + closing.closingSql('$1::uuid', '$2::uuid', '$3::date') + ')::text AS net', [s.id, s.bank.account_id, day])).then((r) => Number(r.rows[0].net));
 const oneRead = (s, day) => withEntity(s.id, (h) => closing.closingAsAt(h, s.id, s.bank, day, 'AUD'));
 
 (async () => {
   let pass = await handCase();
+  pass += await lateStart();
   const atStart = await shop('a'), midYear = await shop('b');
   /* two years of books: the move-in door lowers the start, as it does for a shop bringing last year with it */
   for (const s of [atStart, midYear]) await require('../lib/books-backfill').lowerForMoveIn(s.id, '2025-07-01', null);
