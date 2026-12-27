@@ -264,6 +264,11 @@
   403,
   422
  ],
+ "GET /api/books-grants/journals": [
+  401,
+  403,
+  404
+ ],
  "GET /api/books-grants/log": [
   400,
   401,
