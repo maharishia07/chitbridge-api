@@ -7036,6 +7036,9 @@
               "null"
             ]
           },
+          "can_open_from": {
+            "type": "boolean"
+          },
           "total_opening_dr_minor": {
             "type": "integer"
           },
