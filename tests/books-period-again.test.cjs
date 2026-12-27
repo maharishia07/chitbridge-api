@@ -61,6 +61,11 @@ const steps = (out) => ({
   await assert.rejects(() => again.closeIfAmended(handle({ entries: [paidOver], opened: true }), 'shop', SHOP, SPAN, 'owner', steps({})), /180\.00 paid in advance.*tax agent/);
   assert.strictEqual(written.length, 0, 'a refusal writes nothing');
 
+  const twoHeads = Object.assign(steps({}), { headsOf: () => [{ head: 'cgst', advance: 'tax_advance_cgst' }, { head: 'sgst', advance: 'tax_advance_sgst' }, { head: 'igst', advance: 'tax_advance_igst' }] });
+  const overOnTwo = Object.assign({}, first, { carry: { answer: Object.assign({ excess_paid_minor: { cgst_minor: 5000, sgst_minor: 5000, igst_minor: 0 } }, first.carry.answer) } });
+  await assert.rejects(() => again.closeIfAmended(handle({ entries: [overOnTwo], opened: true }), 'shop', SHOP, SPAN, 'owner', twoHeads), /CGST [^ ]*50\.00 and SGST [^ ]*50\.00 paid in advance/, 'each head with its own figure, never one total; a head holding nothing is not named');
+  assert.strictEqual(written.length, 0, 'a refusal writes nothing');
+
   const answer = await again.closeIfAmended(handle({ entries: [Object.assign({}, first)], opened: true }), 'shop', SHOP, SPAN, 'owner', steps({ utilised: [] }));
   assert.strictEqual(written.length, 1);
   assert.strictEqual(written[0].row_id, 'gstclose:BAS:2026-Q1:again1');
