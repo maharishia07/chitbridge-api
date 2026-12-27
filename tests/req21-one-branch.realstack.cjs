@@ -101,7 +101,7 @@ const POLICIES = ['identities_own_tree', 'identities_created_by_me', 'identities
     });
     await kase('OB-8', 'the menu answer (GET me) and the people list say what the gate says', async () => {
       const seen = {};
-      for (const who of ['manager', 'branch', 'looks', 'auditor']) seen[who] = ((ok(await j('/api/entities/me', { token: token[who] }), 'me ' + who).b || {}).seat || {}).money;
+      for (const who of ['manager', 'branch', 'looks', 'auditor']) seen[who] = (((ok(await j('/api/entities/me', { token: token[who] }), 'me ' + who).b.entity) || {}).seat || {}).money;
       const listedLooks = await listed(one, 'Person a'), listedAuditor = await listed(one, 'Person f');
       expect(seen.manager === true && seen.branch === false && seen.looks === false && seen.auditor === true, JSON.stringify(seen));
       expect(listedLooks.books === false && listedAuditor.books === true, JSON.stringify([listedLooks, listedAuditor]));
