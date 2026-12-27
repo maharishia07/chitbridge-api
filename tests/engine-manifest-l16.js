@@ -33,6 +33,10 @@ const INFRA = [
   'books-bill-bands.js',
   'books-manual-bill-tax.js',
   'books-period-taxed.js',
+  'books-journal-list.js', /* ACC-677: the manual journals of every client a firm may read; each client is read in its own scope, no amount is added up */
+  'books-journal-approve.js', /* ACC-676: a second person for every manual journal; posts through books-action's settle, no figure of its own */
+  'books-journal-draft.js', /* ACC-676: unfinished journals (b979); nothing is posted here */
+  'books-action-bankfirst.js', /* the owner's record of an adviser's first bank write, moved out of books-action.js */
   'books-pay-run.js', /* BAS W1 / W2: reads the lines of the period's pay runs for the pack's returns.payg; no figure, no rule */
   'books-remit-heads.js', /* W-32: the ONE reader of what a BAS still owes (GST and the pack's remit heads) less what was paid naming the period; the heads and the form figures come from the pack and the return engine, this subtracts */
   'books-pay-replay.js', /* split out of books-period.js 2026-12-05, no behaviour change: the words a pay-run replay reads; no figure, no rule */
