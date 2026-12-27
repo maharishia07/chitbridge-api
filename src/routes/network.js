@@ -189,7 +189,7 @@ router.post(
   ownerAsks,
   gateWrite,
   checked('POST /firm-invites'),
-  h((req) => require('../../lib/firm-invite').sendFirmInvite({ entityId: auth.entityOf(req), identityId: req.identity.identity_id, email: req.body.email }))
+  h((req) => require('../../lib/firm-invite').sendFirmInvite({ entityId: auth.entityOf(req), email: req.body.email }))
 );
 // @does Nothing in (business owner only) -> we list the e-mail invitations this business sent that still wait (delivered, not cancelled, under 7 days), the address only as a masked hint -> { invites: [{ invite_id, hint, sent_at }] }.
 router.get(

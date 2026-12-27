@@ -136,6 +136,16 @@ async function main() {
     const m2Grant = await giveGrant(P, M2, { preset: 'adviser' });
     ok('1b M2 gives P an adviser grant', m2Grant.status === 201, JSON.stringify(m2Grant));
 
+    /* NET-132: on the real database the server reads which side sends: P (holds books access, no trade of its own) sends the firm's letter, M1 the shop's; the mail is caught, nothing is sent */
+    process.env.FIRM_INVITE_HMAC_KEY = 'net132_test_hmac_key_at_least_32_chars_padding';
+    const letterOf = async (biz) => {
+      let subject = null;
+      await require(path.join(API, 'lib', 'firm-invite.js')).sendFirmInvite({ entityId: biz.id, email: biz.tag + RUN + '@example.com', deps: { sendEmail: async (_to, said) => { subject = said; return { delivered: true }; } } });
+      return subject;
+    };
+    const fromFirm = await letterOf(P); const fromShop = await letterOf(M1);
+    ok('NET-132 the firm sends the firm\'s letter, the client the shop\'s', /would like to keep your books on ChitBridge$/.test(fromFirm) && /invites you to connect on ChitBridge$/.test(fromShop), JSON.stringify([fromFirm, fromShop]));
+
     /* 1 prepare */
     const p1 = await firm(A, M1, 'POST', '', journal('j1'));
     ok('1 A prepares: 201 waiting_review, INR 10000, stamped with A, the firm and the maker role', p1.status === 201 && p1.body.state === 'waiting_review' && p1.body.total_minor === 10000 && p1.body.currency === 'INR' && p1.body.prepared.identity_id === A.identity_id && p1.body.prepared.firm === P.name && p1.body.prepared.role === 'maker', JSON.stringify(p1));

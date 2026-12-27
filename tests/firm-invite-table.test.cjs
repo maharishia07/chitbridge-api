@@ -56,7 +56,7 @@ async function letters() {
   const send = async (firm, extra) => {
     const table = fakeInviteDb();
     const named = async (sql, params) => { const answer = await table.query(sql, params); (answer.rows || []).forEach((row) => { if (/firm_invite_claim/.test(sql)) Object.assign(row, { name: 'Wattle <&> Ridge', user_id: 'wattle', bridge_id: 'CBWATTLE' }); }); return answer; };
-    await freshLib().sendFirmInvite(Object.assign({ entityId: A, identityId: B, email: 'who@example.com', deps: { query: named, sendEmail: async (_to, subject, html) => { sent.push({ subject, html }); return { delivered: true }; }, practiceOf: async (entity, identity) => (entity === A && identity === B ? firm : false) } }, extra));
+    await freshLib().sendFirmInvite(Object.assign({ entityId: A, email: 'who@example.com', deps: { query: named, sendEmail: async (_to, subject, html) => { sent.push({ subject, html }); return { delivered: true }; }, practiceOf: async (entity, identity) => (entity === A && identity === A ? firm : false) } }, extra));
     return sent[sent.length - 1];
   };
   const firmMail = await send(true);
