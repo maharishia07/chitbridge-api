@@ -31,7 +31,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const COUNTRIES = [['AU', 'AUD', 'Australia/Sydney', 7], ['IN', 'INR', 'Asia/Kolkata', 4], ['AE', 'AED', 'Asia/Dubai', 1], ['NZ', 'NZD', 'Pacific/Auckland', 4]];
-const EACH = 30; /* the checks per country, counted: fewer ran = a failure */
+const EACH = 32; /* the checks per country, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 600);
@@ -181,6 +181,13 @@ async function country([code, currency, timezone, fy], n) {
   const t3 = await traces();
   const taken = await call(M.own, 'POST', '/api/books-actions/' + id + '/accept', { store_id: M.id, body_hash: (shown.action || shown).body_hash, total_minor: 6300, currency });
   is('the owner accepting a waiting line is asked too, and nothing stays', waiting.status === 202 && taken.status === 409 && taken.body.code === 'BANK_TRANSFER_STANDS' && JSON.stringify(await traces()) === JSON.stringify(t3), said(waiting) + said(taken));
+  /* 2,505.00 leaves, 2,480.00 arrives: a person ticks the bank's fee of 25.00 (the bookkeeper's approval is the owner's own press here) */
+  const [main1, save1] = [await moneyIn(M, main.code), await moneyIn(M, savings)];
+  const short2 = (fee) => accept([pair(line(39, 1, 250500), line(40, 1, 248000), fee === undefined ? {} : { fee_minor: fee })]);
+  const [none, wrong2] = [await short2(), await short2(2000)];
+  is('less arrived: no fee stated, or a wrong one, posts nothing', none.body.done.length === 0 && wrong2.body.done.length === 0 && (await moneyIn(M, savings)) === save1, said(none) + said(wrong2));
+  const feed = await short2(2500);
+  is('the fee ticked: one entry, what arrived into savings, all of it out of the main bank', feed.status === 200 && feed.body.done.length === 1 && (await moneyIn(M, savings)) === save1 + 248000 && (await moneyIn(M, main.code)) === main1 - 250500, said(feed));
   if (code === 'AU') { /* a figure, not a check: 100 lines in one bulk accept, with moves near (the worst case) and 40 days back (no move near) */
     for (const [label, back, first] of [['moves near', 1, 100], ['no move near', 20, 300]]) {
       const events = Array.from({ length: 100 }, (_, i) => income(first + i, 1 + i, dayBefore(today, back)));
