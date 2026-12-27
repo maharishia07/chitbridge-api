@@ -86,6 +86,7 @@ const POSTED_ROWS = firstOf(answering(/SELECT table_name FROM information_schema
 const JOURNALS = (id, status, more) => X(id, 'GET /api/books-grants/journals', status, Object.assign({ setup: { who: FIRM_ADVISER, sqlRows: POSTED_ROWS }, env: SWITCH_ON, patch: READS }, more));
 const EXTRAS = [
   JOURNALS('journals-read', 200),
+  JOURNALS('journals-switch-off', 404, { env: { CB_JOURNALS: null } }), /* the door's own 404: off until switched on */
   JOURNALS('journals-state-unknown', 422, { url: MOUNT + '/journals?state=nonsense' }),
   JOURNALS('journals-db-fails', 500, { patch: { practice: { readLiveClients: async () => { throw new Error(SECRET_SQL); } } } }),
   JOURNALS('journals-not-switched-on', 503, { patch: { practice: { readLiveClients: refusing('BOOKS_GRANT_NOT_SWITCHED_ON', 503, 'Adviser bank work is not switched on yet. The owner adds these lines for now.') } } }),
