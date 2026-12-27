@@ -6209,7 +6209,7 @@ router.post(
       await ringDisputeRaised(entity_id, chit_id, partyIds, display_name);
       /* RAIL-106: told to the roster's parties on other installations, who record it on their own copy (the decision above is not re-run there) */
       const crossed = await ctpReturn.onDisputeRaised(entity_id, chit_id, { dispute_id, category, reason, scope, mode: parity.mode, answerable: parity.answerable, parity_state: parity.parity_state, via, evidence, actor_name: display_name, raiser_id: entity_id, target_id: target.id, target_name: target.name, roster, partyIds, reason_message_id: raised.reason_message_id });
-      const answered = {
+      const d = {
         dispute_id,
         mode: parity.mode,
         answerable: parity.answerable,
@@ -6217,18 +6217,18 @@ router.post(
         target_display_name: scope === 'targeted' ? parity.target_display_name : null
       };
       res.json({
-        dispute_id: answered.dispute_id,
+        dispute_id: d.dispute_id,
         category,
         reason,
         status: 'open',
         warning: closedWarning, // C2: set when raised on an already-closed chit
         scope,
-        mode: answered.mode,
-        answerable: answered.answerable,
-        parity_state: answered.parity_state,
-        target_display_name: answered.target_display_name,
+        mode: d.mode,
+        answerable: d.answerable,
+        parity_state: d.parity_state,
+        target_display_name: d.target_display_name,
         raised_by_display_name: entityName,
-        alert: disputeAlert.said(answered, widened),
+        alert: disputeAlert.said(d, widened),
         message: 'Dispute raised',
         ...ctpReturn.answerOf(crossed)
       });
@@ -6947,10 +6947,8 @@ async function withdrawOwnCopies(db, req, entity_id, chit_id, actor, reason) {
    * happened would falsify the record this table exists to keep. b196 converts the stored statuses; the log
    * keeps saying what the code was called on the day.
    */
-  /* ⭐⭐ T1-RAIL — THROUGH THE ONE STATUS WRITE. This was a bare SET for every own copy, so a COMPLETED chit could be
-       withdrawn though the rail has no completed → cancelled step. Each copy I hold (the sent one; a self-chit also its
-       received one) asks lib/rail-status statusGate; if ANY copy may not be cancelled, nothing is written and the sender is
-       told why. Own copies only, as before. */
+  /* ⭐⭐ T1-RAIL — THROUGH THE ONE STATUS WRITE. This was a bare SET for every own copy, so a COMPLETED chit could be withdrawn though the rail has no completed → cancelled step.
+       Each copy I hold (the sent one; a self-chit also its received one) asks lib/rail-status statusGate; if ANY copy may not be cancelled, nothing is written and the sender is told why. Own copies only. */
   const gates = [];
   for (const copy of railStatus.COPIES) {
     const copyGate = await railStatus.statusGate(db, entity_id, chit_id, 'cancelled', actor, { copy });
