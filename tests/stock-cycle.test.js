@@ -88,11 +88,11 @@ const withEntity = async (entity_id, fn) => fn({
       const k = args.join('|');
       return { rows: BAL.filter((b) => key(b) === k) };
     }
-    /* ⭐ the lookup alreadyGone() makes: has anything already gone out against this order's document number? */
+    /* ⭐ OPS-142 (lib/stock-handover): what the papers of an order have already taken out, per product */
     if (/FROM stock_movement[\s\S]*ref = ANY/.test(sql)) {
       const [entity_id, refs] = args;
       return { rows: MOVES.filter((m) => m.entity_id === entity_id && m.reason === 'sale'
-                                      && (refs || []).indexOf(m.ref) >= 0).slice(0, 1) };
+                                      && (refs || []).indexOf(m.ref) >= 0).map((m) => ({ ref: m.ref, item_id: m.item_id, unit: m.unit, qty: -m.qty })) };
     }
     /* OPS-80: what one sale line already took, batch by batch — issue() asks before it plans */
     if (/AS lot, qty FROM stock_movement/.test(sql)) {
@@ -106,11 +106,11 @@ const withEntity = async (entity_id, fn) => fn({
                                       && m.location === location)
                           .sort((a, z) => String(a.at).localeCompare(String(z.at))) };
     }
-    /* ⭐ the ORDER a despatch is raised against — alreadyGone() reads its document number from here to ask
-       whether the goods on it already left on a counter bill. */
+    /* ⭐ the ORDER a despatch is raised against — its document number is read from here, to ask whether
+       the goods on it already left on a counter bill. */
     if (/FROM chit_header/.test(sql)) {
       const [, chit_id] = args;
-      return { rows: CHITS.filter((c) => c.chit_id === chit_id) };
+      return { rows: CHITS.filter((c) => [].concat(chit_id).includes(c.chit_id)).map((c) => ({ chit_id: c.chit_id, ref: c.ref, bill: c.bill, business_json: { client_ref: c.ref, bill_no: c.bill } })) };
     }
     if (/^\s*UPDATE stock_movement|^\s*DELETE FROM stock_movement/i.test(sql))
       throw new Error('stock_movement is append-only by GRANT');

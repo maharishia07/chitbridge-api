@@ -1,0 +1,23 @@
+-- b978_chit_header_order_links.sql — OPS-142: a paper's order (business_json order.from) and what it is against (against.chit_id) as columns an index can serve under row security.
+--
+-- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first. Safe to repeat. It changes no value: the two columns are computed by the database from business_json.
+--    The api must check the columns are there and behave as before while they are not.
+-- WHY COLUMNS. Under row security the app role cannot search an index on business_json -> ... ->> ... (those operators are not leakproof), so an expression index would cost writes and serve nothing.
+--    A stored column compared with = is searchable.
+-- LOCK. Adding the columns REWRITES chit_header: no chit can be read or written until COMMIT. Seconds at today's size; run it when quiet. It waits at most 5 s to get the lock.
+-- OWNER: cb-operations (lib/stock-handover) · cb-db for the gate (DB-79).
+-- ROLL BACK: ALTER TABLE chit_header DROP COLUMN IF EXISTS order_from, DROP COLUMN IF EXISTS against_chit; (their indexes go with them), then restart the api.
+-- CHECK (read-only, must read ok = true):
+--    SELECT 'two columns and two indexes' AS what,
+--           (SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'chit_header' AND column_name IN ('order_from', 'against_chit') AND is_generated = 'ALWAYS') = 2
+--       AND (SELECT count(*) FROM pg_indexes WHERE tablename = 'chit_header' AND indexname IN ('chit_header_order_from_ix', 'chit_header_against_ix')) = 2 AS ok;
+
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+ALTER TABLE chit_header
+  ADD COLUMN IF NOT EXISTS order_from text GENERATED ALWAYS AS (business_json -> 'order' ->> 'from') STORED,
+  ADD COLUMN IF NOT EXISTS against_chit text GENERATED ALWAYS AS (business_json #>> '{against,chit_id}') STORED;
+CREATE INDEX IF NOT EXISTS chit_header_order_from_ix ON chit_header (entity_id, order_from) WHERE order_from IS NOT NULL;
+CREATE INDEX IF NOT EXISTS chit_header_against_ix ON chit_header (entity_id, against_chit) WHERE against_chit IS NOT NULL;
+ANALYZE chit_header;
+COMMIT;
