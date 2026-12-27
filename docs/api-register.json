@@ -32183,7 +32183,7 @@
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
    "line": 179,
-   "hash": "d7babb40bab9eae8",
+   "hash": "4d68b5cfdbbbf3d3",
    "does": "Nothing in (business owner only) -> we read the requests to connect that wait for this business and the ones it asked, a firm always the parent -> { to_me, by_me }.",
    "errors": {
     "count": 0,
@@ -32281,7 +32281,7 @@
     "backward_compatible": true,
     "signed_off_by_date": null,
     "lifecycle": "stable",
-    "stale_since": "d7babb40bab9eae8"
+    "stale_since": "4d68b5cfdbbbf3d3"
    },
    "status": "partial",
    "callers": [],
@@ -50630,7 +50630,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-grants.js",
    "line": 104,
-   "hash": "5b8d46e3542019c3",
+   "hash": "5ee6a18a8c21c190",
    "does": "An auditor, what they may see and consent true in -> we give them read access to the books -> the grant (owner only).",
    "errors": {
     "count": 2,
@@ -50745,7 +50745,7 @@
     "backward_compatible": true,
     "signed_off_by_date": null,
     "lifecycle": "stable",
-    "stale_since": "5b8d46e3542019c3"
+    "stale_since": "5ee6a18a8c21c190"
    },
    "status": "partial",
    "callers": [
