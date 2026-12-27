@@ -155,8 +155,8 @@ async function partBooks() {
     const allowed = await q('/dues');
     t('cost-allowed actor | byte-identical to the owner; the flag comes with the signed-in row, no read', [JSON.stringify(allowed.body) === JSON.stringify(owner.body), flagReads], [true, 0]);
 
-    flag = false; flagReads = 0;
-    const blind = await q('/dues'), blindSup = await q('/dues?side=supplier'), blindCus = await q('/dues?side=customer');
+    who.current = Object.assign({}, who.current, { can_see_costs: false }); flag = false; flagReads = 0; /* the same person with the owner's cost flag off */
+    const blind = await q('/dues'),blindSup = await q('/dues?side=supplier'), blindCus = await q('/dues?side=customer');
     /* 74a07e466 + DEC-268: /dues takes the one moneyReader gate, so a whole-entity login WITHOUT can_see_costs is refused 403 OWNER_ONLY in words, on both sides: nothing is blinded here any more */
     t('blind actor | refused 403 OWNER_ONLY with the one read-money sentence, all three reads', [blind.status, blindSup.status, blindCus.status, blind.body.code, blind.body.detail], [403, 403, 403, 'OWNER_ONLY', require(path.join(H.API, 'lib', 'books-readers')).READ_MONEY_WORDS]);
     noLeak('blind actor | the refusal carries no figure', [blind.body, blindSup.body, blindCus.body]);
