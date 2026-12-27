@@ -56,7 +56,9 @@ const lab = harness({
   routeFiles: { [MOUNT]: FILE },
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
   inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out',
-  notFrozen: (one, scenario) => one.status === 401 && scenario === 'signed-out'
+  notFrozen: (one, scenario) => one.status === 401 && scenario === 'signed-out',
+  /* the country gate keeps a shop's answer a minute: the queue's database failure is asked afresh, not after another route's NO_COUNTRY */
+  before: (scenario) => { if (scenario.route === 'GET ' + MOUNT && scenario.id === 'db-fails') require(path.join(HERE, 'lib', 'country-setup.js')).forget(SHOP); }
 });
 const { check } = lab;
 /* S36: the accept requires an Idempotency-Key, so every generic world sends one (a world that sent none would only see the 422 that asks for it) */
