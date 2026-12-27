@@ -2716,6 +2716,22 @@
    ]
   },
   {
+   "code": "BANK_MONTH_CLOSED_TO_MOVES",
+   "status": "422",
+   "title": "Bank month signed off",
+   "shopkeeper": "That month is signed off at the bank. Re-open the sign-off first; nothing was posted.",
+   "hint": "Re-open that month's sign-off on the Bank page, then accept again.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "books",
+   "since": "2026-12-28",
+   "raised_by": [
+    "POST /api/books/bank/transfers/accept"
+   ]
+  },
+  {
    "code": "BANK_MONTH_SIGNED",
    "status": "200",
    "title": "Bank month already signed off",

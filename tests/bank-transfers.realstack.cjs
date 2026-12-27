@@ -116,7 +116,7 @@ async function country([code, currency, timezone, fy], n) {
   const signed = await call(M.own, 'POST', '/api/books/bank/statements', { account: kept, period_from: dayBefore(today, 40), period_to: shut, statement_end: shut, opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0, currency });
   const closed = await accept([Object.assign(pair(line(27, 35, 5700), line(28, 35, 5700)), { to: kept })]);
   const why = ((closed.body && closed.body.refused) || [])[0] || {};
-  is('a month the bank is signed off for takes no move', signed.status === 201 && closed.status === 200 && closed.body.done.length === 0 && why.code === 'BANK_MONTH_SIGNED' && /signed off/.test(why.why) && (await entries(M)) === before, said(signed) + said(closed));
+  is('a month the bank is signed off for takes no move', signed.status === 201 && closed.status === 200 && closed.body.done.length === 0 && why.code === 'BANK_MONTH_CLOSED_TO_MOVES' && /signed off/.test(why.why) && (await entries(M)) === before, said(signed) + said(closed));
 
   const keeper = await bookkeeperOf(M, code, currency);
   const read = await call(keeper, 'GET', '/api/books/bank/transfers?from=' + dayBefore(today, 20) + '&to=' + today);
