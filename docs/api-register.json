@@ -28965,7 +28965,7 @@
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
    "line": 286,
-   "hash": "4c1714a8b02753ad",
+   "hash": "a9b8a8141ed57175",
    "does": "A connector id in the address (public) -> we read its instruction document -> the document as markdown, or not found.",
    "errors": {
     "count": 1,
@@ -29063,7 +29063,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-09 PR#1059",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-27 · S · api #2210 bc474131c (hash 4c1714a8b02753ad -> a9b8a8141ed57175): local rename only (c to connector); answer, statuses and checks unchanged. Read only: no test run here. || cb-api (independent reviewer, not the builder) 2026-11-09 PR#1059",
     "lifecycle": "stable"
    },
    "status": "meets standard",
