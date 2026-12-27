@@ -100,6 +100,9 @@ const sumOf = (columns) => columns.reduce((total, column) => total.map((value, a
     /* HAND: income = 12 sales of 100.00 rising by 10.00 = 1,860.00, and 12 of 30.00 = 360.00; expenses = 12 rents of 40.00 = 480.00; profit 1,740.00 */
     ok('the year reads by hand 2,220.00 income, 480.00 expenses, 1,740.00 profit', JSON.stringify(columnOf(year[0])) === '[222000,48000,174000]', JSON.stringify(columnOf(year[0])));
 
+    const older = (await call(owner, '/api/books/pl?by=year&count=3')).body;
+    ok('years before the books are said so, with the day the books begin', older.books_from === '2025-07-01' && older.columns[0].before_books === true && !older.columns[1].before_books, JSON.stringify([older.books_from, older.columns]));
+
     const same = (await call(owner, '/api/books/pl?by=quarter&count=2&every=year&last=2026-09-30')).body.columns;
     ok('year on year: the same quarter of 2025 and 2026', same.length === 2 && same[0].from === '2025-07-01' && same[1].from === '2026-07-01' && same[1].income_change_minor === same[1].income_minor - same[0].income_minor, JSON.stringify(same));
   } finally { server.close(); }
