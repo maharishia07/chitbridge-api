@@ -385,6 +385,13 @@
   500,
   503
  ],
+ "GET /api/books/bank/transfers": [
+  401,
+  403,
+  404,
+  422,
+  500
+ ],
  "GET /api/books/bs": [
   400,
   401,
@@ -2348,6 +2355,14 @@
   422,
   500,
   503
+ ],
+ "POST /api/books/bank/transfers/accept": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
  ],
  "POST /api/books/check": [
   401,
