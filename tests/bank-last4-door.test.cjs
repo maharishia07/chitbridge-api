@@ -72,5 +72,5 @@ const send = (port, p, body) => new Promise((done) => {
   ok('without a sign-in: 401, nothing written', nobody.status === 401 && kept.get(bank.account_id) === '4417', String(nobody.status));
   srv.close();
   console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();

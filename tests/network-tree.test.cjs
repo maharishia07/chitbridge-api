@@ -57,5 +57,5 @@ async function joined(change) {
   check('a loop is refused and nothing moves', (await joined({ bad: true })) === 'CYCLE' && !moved());
   world = { bad: false, deep: true };
   check('refuseCycle answers whether the child sits inside another tree', (await tree.refuseCycle(client, { path: 'P' }, { path: 'C' })).deep === true);
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
 })();

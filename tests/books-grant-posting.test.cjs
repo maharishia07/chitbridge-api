@@ -40,4 +40,4 @@ check('a ceiling of nothing or less is refused', refusedAs(() => capOf({ posting
 const row = { posting: 'owner_approves', posting_cap_minor: 900, posting_cap_currency: 'AUD' };
 check('what was not sent is kept', JSON.stringify(postingAfter(row, undefined, undefined)) === JSON.stringify({ posting: 'owner_approves', minor: 900, currency: 'AUD' }));
 check('a ceiling of null clears it', postingAfter(row, 'adviser_posts', null).minor === null && postingAfter(row, 'adviser_posts', null).posting === 'adviser_posts');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

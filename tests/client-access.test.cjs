@@ -125,5 +125,5 @@ async function yesChecks() {
   await firmChecks();
   await yesChecks();
   console.log(failed ? failed + ' FAILED' : 'all passed');
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
 })();
