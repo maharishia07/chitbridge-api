@@ -161,8 +161,8 @@ async function country([code, currency, timezone, fy], n) {
   is('"same transfer" takes the free side and posts nothing', same.status === 200 && same.body.duplicate === true && (await moneyIn(M, savings)) === held0 + 6150, said(same));
   const next = await event(income(36, 6100));
   is('a second equal line is then a normal line', next.status === 200 && (await moneyIn(M, savings)) === held0 + 12250, said(next));
-  const other = await event(spend(32, 6100, { another_than: [found.entry_id] }));
-  is('"another payment" posts the expense once', other.status === 200 && (await moneyIn(M, main.code)) === paid0 - 6100, said(other));
+  const anew = await event(spend(32, 6100, { another_than: [found.entry_id] }));
+  is('"another payment" posts the expense once', anew.status === 200 && (await moneyIn(M, main.code)) === paid0 - 6100, said(anew));
   const gone = await typed(6200);
   await call(M.own, 'POST', '/api/books/entries/' + gone.body.entry_id + '/reverse', { reason: 'typed by mistake', date: day });
   const free = await event(income(37, 6200));
