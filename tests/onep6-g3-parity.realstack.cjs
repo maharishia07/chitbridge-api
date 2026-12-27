@@ -50,7 +50,8 @@ const VOLATILE = /(^|_)at$|^request_id$|^generated$|^took_ms$/;
 /** DECLARED CUTS: keys a seat is meant to see less of, removed from BOTH sides before the compare: DECLARED_CUTS[seat][route] = ['key', ...]. Empty on purpose: a cut is declared by the PR that makes it (ONEP-4). */
 const MAY = ['may']; /* the seat's OWN permission words (what it may write, with the reason when it may not): the seat's verdict, not the owner's data; its one home is ONEP-5 / critic F2 (seat-abilities.seatOf), until then each route declares it here */
 const SEAT_VERDICTS = {
-  '/bank/statement-files': MAY, '/events': MAY, '/fx-rates': MAY, '/cheques': ['remind'], '/terms': ['may_set', 'why_not'], '/periods': ['lock', 'reopen']
+  '/bank/statement-files': MAY, '/events': MAY, '/fx-rates': MAY, '/cheques': ['remind'], '/terms': ['may_set', 'why_not'], '/periods': ['lock', 'reopen'],
+  '/period-end': ['may', 'why', 'blocked_why'] /* the lock step: whether THIS seat may lock, and the reason when it may not; every other field is compared */
 };
 /* Risk is for the owner and the shop's own accountant with cost rights, so /overview says may_read_risk false to both seats; follow-up (last contact, promise, next step) is the shop's own, never a firm's or the auditor's.
  * Each is cut from the compare AND asserted by value in SEAT_SAYS below. */
