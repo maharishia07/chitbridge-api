@@ -1768,9 +1768,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - effect: offline online-only · round trips 1 (wire 3) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: - · actions: -
 
-### books-bank-last4 (unassigned, 1 of 1 with a description)
+### books-bank-last4 (cb-finance, 1 of 1 with a description)
 
-**POST /api/books/bank/last4** · books-bank-last4 · unassigned · partial
+**POST /api/books/bank/last4** · books-bank-last4 · cb-finance · partial
 - does: A bank account and four digits in -> we keep them against the account (only where none are kept, when the caller says so) -> what is now kept.
 - errors: 3 code(s) [NOT_FOUND, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 400, 401, 403, 404, 409, 422, 500, 503 · money n (derived)
 - effect: offline online-only · round trips - · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
@@ -3901,7 +3901,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 **POST /api/network/connections/:id/close** · network · cb-network · partial
 - does: A connection id in the address (the firm that asked, its owner only) -> we take its refused access request off its list -> the request, still declined.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 500, 503 · money n (derived)
-- effect: offline online-only · round trips - · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
+- effect: offline online-only · round trips 3 (wire null) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: - · actions: -
 
 **POST /api/network/connections/:id/decline** · network · cb-network · partial
@@ -4938,15 +4938,15 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - effect: offline online-only · round trips 6 (wire null; share cap-admin.js 6/120) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): catalogue_items · writes (derived): - · callers: cap-admin.js · actions: -
 
-### test-trouble (unassigned, 2 of 2 with a description)
+### test-trouble (cb-qa, 2 of 2 with a description)
 
-**GET /api/test/trouble** · test-trouble · unassigned · partial
+**GET /api/test/trouble** · test-trouble · cb-qa · partial
 - does: Nothing in -> only on a test server, for a shop marked for tests -> ok true, else 404.
 - errors: 1 code(s) [NOT_FOUND] · statuses 401, 404, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 1) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: - · actions: -
 
-**POST /api/test/trouble/count** · test-trouble · unassigned · partial
+**POST /api/test/trouble/count** · test-trouble · cb-qa · partial
 - does: A list of bank line refs in -> the same lock -> how many of them are in the books and how many twice.
 - errors: 2 code(s) [INVALID_INPUT, NOT_FOUND] · statuses 401, 404, 422, 429, 500 · money n (derived)
 - effect: offline online-only · round trips 2 (wire 2) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
