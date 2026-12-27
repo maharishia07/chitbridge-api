@@ -178,7 +178,8 @@ const INFRA = [
   'bank-line-accept.js', /* FIN-255: an accepted match takes the line's claim; no figure, no posting rule (INFRA) */
   'bank-line-claim.js', /* FIN-207 (b971): the database holds one claim per bank line; no figure, no posting rule (INFRA) */
   'bank-rule-conditions.js', /* requirement 10 (b980): what a written rule may hold, and its keeping; matching is the engine's (INFRA) */
-  'books-store-locks.js', /* moved out of books-store.js (20 Nov): hasTrading read, fx-rate and source_ref advisory locks, no posting rule (INFRA) */
+  'own-transfer.js', /* requirement 5: a move between own banks is one entry, the other side asked about; no figure of its own, no posting rule (INFRA) */
+  'books-store-locks.js',/* moved out of books-store.js (20 Nov): hasTrading read, fx-rate and source_ref advisory locks, no posting rule (INFRA) */
   'practice-switch-audit.js', /* H-h1 (20 Nov): the access_events row of a moved practice switch, no posting or tax rule (INFRA) */
   'signin-ask-cap.js', /* gorilla 20 Nov: the per-account send cap on the sign-in code request, a limiter, no rule of the books (INFRA) */
   'work-client.js', /* W16: the client a practice job is for (reads of books_setting / identity under the client's own binding): the parent work-rows.js's class, plumbing, no rule of its own */
