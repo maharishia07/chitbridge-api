@@ -40,6 +40,7 @@ const nets = async (shop) => {
   const rows = ok(await j('/api/books/trial-balance?asOf=' + asOfAll(), { token: shop.token }), 'trial balance').b.rows || [];
   return rows.map((r) => (r.dr_minor || 0) - (r.cr_minor || 0)).filter(Boolean).sort((a, b) => a - b);
 };
+const byAccount = async (shop) => (ok(await j('/api/books/trial-balance?asOf=' + asOfAll(), { token: shop.token }), 'trial balance').b.rows || []).map((r) => [r.code, r.name, r.dr_minor, r.cr_minor]);
 const sweep = async (shop) => ok(await j('/api/books/outbox/retry', { method: 'POST', token: shop.token }), 'the sweep').b;
 const accept = async (shop, chit, why) => {
   ok(await j('/api/chits/' + chit + '/status', { method: 'PUT', token: shop.token, body: { status: 'accepted' } }), why);
@@ -83,7 +84,7 @@ async function counterNoteCases() {
   await kase('RW-5', 'control: a counter bill still arrives as invoice + counter_bill, 118.00 owed', async () => {
     const copy = await copyOf(buyer, bill);
     expect(copy.purpose === 'invoice' && copy.counter_bill === 'true', 'the copy is ' + JSON.stringify(copy));
-    expect(JSON.stringify(await nets(buyer)) === '[-11800,11800]', 'trial balance ' + JSON.stringify(await nets(buyer)));
+    expect(JSON.stringify(await nets(buyer)) === '[-11800,11800]', 'trial balance ' + JSON.stringify(await nets(buyer)) + ' · waiting ' + JSON.stringify(await waitingOf(buyer, bill)));
   });
   const note = await outward(H.creditNote('CC' + RUN, 'CB' + RUN, [[piece, 1]], { againstId: bill, parts: [] }), 'counter credit note sent');
   await accept(buyer, note, 'the buyer accepts the counter note');
@@ -141,6 +142,7 @@ async function counterNoteCases() {
     expect(swept.posted === 1 && (await entriesOf(two.buyer, two.note)) === 1, 'the sweep did not post the note: ' + JSON.stringify(swept));
     expect(JSON.stringify(await nets(two.buyer)) === '[-7000,7000]', 'the books are not 7000 both sides after the sweep');
   });
+  console.log('  books after RW-2 (account, dr minor, cr minor): ' + JSON.stringify(await byAccount(one.buyer)));
   await counterNoteCases();
   finish('acc-668');
 })().catch((error) => {
