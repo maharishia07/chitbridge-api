@@ -4,6 +4,7 @@
  * The same rules on a real database: tests/acc-676-approve.realstack.cjs.
  * Run: node tests/books-journal-modules.test.cjs
  */
+// @guard
 const assert = require('assert');
 const path = require('path');
 const LIB = path.join(__dirname, '..', 'lib');
@@ -79,4 +80,4 @@ const journal = { kind: 'journal', role: 'maker', grant_id: null, actor_identity
   await alertBankFirst('shop', { grant_id: 'g', identity_id: 'i' });
 
   console.log('books-journal-modules: all cases pass');
-})().catch((error) => { console.error(error); process.exit(1); });
+})().catch((error) => { console.error(error); process.exitCode = 1; });
