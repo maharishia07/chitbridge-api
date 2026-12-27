@@ -53698,7 +53698,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-bank-transfers.js",
    "line": 39,
-   "hash": "178bda7a49a2a2d7",
+   "hash": "bfc5b2072a7af493",
    "does": "Pairs of statement lines a person ticked in -> each pair posts one move between the two accounts, or claims the one already there -> what was done and what was refused, in words.",
    "errors": {
     "count": 2,
