@@ -445,9 +445,8 @@ function scenariosOf(routes) {
     });
     if (BODY_METHODS.includes(method) && route.includes(' ' + MOUNT + '/')) generic.push({ id: 'stale-page', route, url: urlOf(routes[route], false), body: {}, setup: {}, headers: { 'x-books-for': '88888888-8888-4888-8888-888888888888', 'x-books-store': '99999999-9999-4999-8999-999999999999' }, expect: 409 }); /* the stale-page world: a firm write whose page says client A while X-Books-For names B is 409 STORE_MISMATCH on every books write door */
   });
-  const extras = EXTRAS.map((one) => Object.assign({}, one, { url: one.url || urlOf(routes[one.route] || '', false), extra: true }));
-  const late = (one) => (generic.includes(one) && one.route === 'POST /api/books/bank/last4' ? 2 : Number(one.route === 'GET /api/books/risk')); /* the last-four door's own worlds are played after everything, for the same reason */
-  return generic.concat(extras.filter((one) => routes[one.route])).sort((a, b) => late(a) - late(b)); /* /risk, added after the golden replay was recorded, is played LAST: a call's number is written into the statements of the writes after it, so in its sorted place it would move their recordings */
+  const extras = EXTRAS.map((one) => Object.assign({}, one, { url: one.url || urlOf(routes[one.route] || '', false), extra: true })), late = (one) => (generic.includes(one) && one.route === 'POST /api/books/bank/last4' ? 2 : Number(one.route === 'GET /api/books/risk'));
+  return generic.concat(extras.filter((one) => routes[one.route])).sort((a, b) => late(a) - late(b)); /* the last-four door's own worlds are played after everything, for the same reason as /risk. /risk, added after the golden replay was recorded, is played LAST: a call's number is written into the statements of the writes after it, so in its sorted place it would move their recordings */
 }
 
 /** a scenario that needs a row the stand-in db cannot make swaps one library function for its answer, then puts the real one back */
@@ -705,8 +704,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   const mounted = MOUNTS.map((mount) => ({ mount, router: require(path.join(HERE, ROUTE_FILES[mount])) }));
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-opening.js')) }); /* l16: the opening balances page's doors, its own file under the same mount */
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-money.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-suspense.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-evidence.js')) }); /* FW2-03 */ /* ACC-206 B: a second router under the same mount (the ledger's own gates, its own file) */
-  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-events-batch.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-tax-invoice.js')) }); /* FW5-02 */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-statement-count.js')) }); /* SPD bank Add: POST /events/batch, its own file under the same mount (1129) */
-  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-bank-last4.js')) }); /* b985, under the same mount: its refusals and its closed answer are held here */
+  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-events-batch.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-tax-invoice.js')) }); /* FW5-02 */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-statement-count.js')) }); /* SPD bank Add: POST /events/batch, its own file under the same mount (1129) */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-bank-last4.js')) }); /* b985: its refusals and its closed answer */
   const routes = Object.assign({}, ...mounted.map((one) => routesOf(one.router, one.mount)));
   const app = express();
   app.use((req, res, next) => {
