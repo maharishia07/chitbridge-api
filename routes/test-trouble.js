@@ -62,6 +62,7 @@ function countRefs(rows, refs) {
   return { books: seen.size, twice: [...seen.values()].filter((n) => n > 1).length };
 }
 
+/** how many of the sent bank line refs this shop has in its books, and how many of them more than once */
 async function troubleCount(req, res, next) {
   try {
     const refs = req.body && req.body.refs;
