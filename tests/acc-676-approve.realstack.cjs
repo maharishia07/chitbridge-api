@@ -184,6 +184,12 @@ async function main() {
     const sentMajor = await firm(A, M1, 'POST', '/drafts/' + byMajor.body.draft_id + '/send', {});
     ok('4e sent, the major-shape draft waits with the same total', sentMajor.status === 201 && sentMajor.body.total_minor === 88000, sentMajor);
 
+    /* 4f an entry the business wrote itself, with no journal action, is said to be by the client; a journal through an action names its writer instead */
+    await withEntity(M1.id, (h) => require(path.join(API, 'lib', 'books.js')).postEntry(h, M1.id, { type: 'manual', owner: true, date: day, currency: 'INR', narration: 'typed by the business ' + RUN, created_by: M1.id, lines: [{ account: cash, dr: 1, cr: 0 }, { account: sales, dr: 0, cr: 1 }] }));
+    const written = ((await call(B, 'GET', '/api/books-grants/journals?state=posted&limit=100')).body || {}).rows || [];
+    const mineOwn = written.find((r) => r.narration === 'typed by the business ' + RUN) || {};
+    ok('4f by the client where the business wrote it; never where a journal action names a writer', mineOwn.by_client === true && mineOwn.author_name === null && written.filter((r) => r.action_id).every((r) => r.by_client === false && r.author_name), written);
+
     /* 5 the walls of b979, in SQL */
     const d5 = await firm(A, M1, 'POST', '/drafts', typed('five'));
     ok('walls: another shop sees 0 drafts', (await one(M2, 'SELECT count(*)::int AS n FROM books_journal_draft WHERE draft_id = $1', [d5.body.draft_id])).n === 0);
