@@ -82,6 +82,8 @@ const oneRead = (s, day) => withEntity(s.id, (h) => closing.closingAsAt(h, s.id,
 (async () => {
   let pass = await handCase();
   const atStart = await shop('a'), midYear = await shop('b');
+  /* two years of books: the move-in door lowers the start, as it does for a shop bringing last year with it */
+  for (const s of [atStart, midYear]) await require('../lib/books-backfill').lowerForMoveIn(s.id, '2025-07-01', null);
   await post(atStart, 'opening', '2025-07-01', 1000000);
   await post(atStart, 'manual', '2025-08-05', 220000);
   await post(atStart, 'manual', '2026-07-10', -110000);
