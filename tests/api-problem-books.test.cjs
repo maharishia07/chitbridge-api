@@ -472,9 +472,7 @@ async function runScenario(port, scenario) {
   restore();
   return answer;
 }
-
 const legacyOf = (key, scenario) => (JSON.parse(fs.readFileSync(LEGACY_FILE, 'utf8')).routes[key] || { answers: [] }).answers.find((answer) => answer.scenario === scenario);
-
 function checkProblemBody(label, answer) {
   check(label + ': content-type is application/problem+json', /application\/problem\+json/.test(answer.type), answer.type);
   check(label + ': has every Problem field', answer.json && REQUIRED_FIELDS.every((name) => answer.json[name] !== undefined), answer.json);
