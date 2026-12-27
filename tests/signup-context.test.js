@@ -19,6 +19,7 @@ const fs = require('fs');
 
 const API = path.join(__dirname, '..');
 const ROUTE = fs.readFileSync(path.join(API, 'routes', 'signin.js'), 'utf8');   // M06: verify (and this capture) moved from entities.js
+const WRITER = fs.readFileSync(path.join(API, 'lib', 'signup-context.js'), 'utf8'); // the one INSERT of the row; the route calls it
 const MIG = fs.readFileSync(path.join(API, 'migrations', 'archive', 'b264_signup_context.sql'), 'utf8');
 
 let pass = 0, fail = 0;
@@ -41,18 +42,18 @@ function migrationColumns() {
 
 /** the columns the route's INSERT names */
 function insertColumns() {
-  const at = ROUTE.indexOf('INSERT INTO signup_context');
+  const at = WRITER.indexOf('INSERT INTO signup_context');
   if (at < 0) return [];
-  const open = ROUTE.indexOf('(', at);
-  const close = ROUTE.indexOf(')', open);
-  return ROUTE.slice(open + 1, close).split(',').map((c) => c.trim()).filter(Boolean);
+  const open = WRITER.indexOf('(', at);
+  const close = WRITER.indexOf(')', open);
+  return WRITER.slice(open + 1, close).split(',').map((c) => c.trim()).filter(Boolean);
 }
 
 console.log('\n══ the sign-up evidence ══\n');
 
 console.log('— the route and the migration agree —');
 it('⭐ the evidence is actually written now that b264 is run', () => {
-  assert.ok(ROUTE.indexOf('INSERT INTO signup_context') > 0,
+  assert.ok(WRITER.indexOf('INSERT INTO signup_context') > 0 && ROUTE.indexOf('insertSignupContext(query,') > 0,
     'the route still only logs — the table exists, so the evidence should be stored');
   assert.ok(ROUTE.indexOf('NOT STORED: b264') < 0,
     'the route still claims b264 has not been run');
@@ -71,8 +72,8 @@ it('⚠️⚠️ every column the INSERT names exists in b264', () => {
     assert.ok(have.indexOf(c) >= 0, 'the INSERT writes "' + c + '", which b264 does not create');
 });
 it('⭐ and the placeholders match the columns, one for one', () => {
-  const at = ROUTE.indexOf('INSERT INTO signup_context');
-  const vals = ROUTE.slice(ROUTE.indexOf('VALUES', at), ROUTE.indexOf('`', ROUTE.indexOf('VALUES', at)));
+  const at = WRITER.indexOf('INSERT INTO signup_context');
+  const vals = WRITER.slice(WRITER.indexOf('VALUES', at), WRITER.indexOf('`', WRITER.indexOf('VALUES', at)));
   const holes = (vals.match(/\$\d+/g) || []).length;
   assert.strictEqual(holes, insertColumns().length,
     'the INSERT names ' + insertColumns().length + ' columns and passes ' + holes + ' values');
@@ -84,7 +85,7 @@ console.log('— it cannot cost a sign-in —');
  * store is a shop that cannot trade — and the audit row is the least important thing happening on that request.
  */
 it('⚠️⚠️⚠️ the whole capture sits inside a try/catch that lets the sign-in continue', () => {
-  const at = ROUTE.indexOf('INSERT INTO signup_context');
+  const at = ROUTE.indexOf('insertSignupContext(query,');
   const before = ROUTE.slice(0, at);
   const tryAt = before.lastIndexOf('try {');
   const catchAt = ROUTE.indexOf('} catch', at);
@@ -107,17 +108,17 @@ it('⚠️ an agreed_at that is not a date is NULL, not a string the column will
 console.log('— cb_app may only APPEND (b265): the INSERT must not need to read or update (p1-db-1216 row 5) —');
 /** under forced RLS, RETURNING needs a SELECT policy and an UPDATE needs an UPDATE policy; this table has neither on purpose, so either one loses the row (42501) */
 it('⭐ the INSERT has no RETURNING and nothing UPDATEs signup_context afterwards', () => {
-  const at = ROUTE.indexOf('INSERT INTO signup_context');
-  const stmt = ROUTE.slice(at, ROUTE.indexOf('`', at));
+  const at = WRITER.indexOf('INSERT INTO signup_context');
+  const stmt = WRITER.slice(at, WRITER.indexOf('`', at));
   assert.ok(!/RETURNING/i.test(stmt), 'the INSERT has RETURNING: cb_app has no SELECT policy on signup_context, so RLS refuses the whole insert');
-  assert.ok(!/UPDATE\s+signup_context/i.test(ROUTE), 'a follow-up UPDATE on signup_context: cb_app has no UPDATE policy, so it changes 0 rows');
+  assert.ok(!/UPDATE\s+signup_context/i.test(ROUTE + WRITER), 'a follow-up UPDATE on signup_context: cb_app has no UPDATE policy, so it changes 0 rows');
   assert.ok(insertColumns().indexOf('country_source') >= 0, 'the accepted country source is no longer written in the INSERT');
 });
 
 console.log('— what is stored, and what is not —');
 /** ⭐ the CLAIM is kept, not the value that won — so a later correction can be explained */
 it('⭐ it stores what the browser CLAIMED, before the COALESCE decided whether to use it', () => {
-  const at = ROUTE.indexOf('INSERT INTO signup_context');
+  const at = ROUTE.indexOf('insertSignupContext(query,');
   const coalesceAt = ROUTE.indexOf('COALESCE(country,');
   assert.ok(coalesceAt > 0 && coalesceAt < at,
     'the identity update no longer runs before the evidence, so "claimed" and "used" cannot be told apart');
@@ -139,8 +140,8 @@ it('⚠️⚠️ neither the table nor the route carries a location', () => {
     .join('\n').toLowerCase();
   for (const word of ['latitude', 'longitude', 'geolocation', 'lat ', 'lng '])
     assert.ok(ddl.indexOf(word) < 0, 'b264 has a ' + word.trim() + ' column');
-  const at = ROUTE.indexOf('INSERT INTO signup_context');
-  assert.ok(ROUTE.slice(at, at + 900).toLowerCase().indexOf('lat') < 0, 'the route stores a location');
+  const at = WRITER.indexOf('INSERT INTO signup_context');
+  assert.ok(WRITER.slice(at, at + 900).toLowerCase().indexOf('lat') < 0, 'the row stores a location');
 });
 /** ⚠️ and the table is documented WITHOUT RLS, with the reason — this project asks that of every table */
 it('⚠️ b264 states its RLS position and why', () => {

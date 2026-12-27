@@ -84,6 +84,7 @@ const { boundRead } = require('../lib/bound-read'); /* SEC-198: the identities r
 const signin = require('./signin');
 const { textOf } = require('../lib/input-hygiene');
 const step1 = require('../lib/signin-step1'); // W3-03 P2: the register door's one answer, floor and User ID gate
+const { registrationRow } = require('../lib/registration-row'); // the one INSERT of a new business's identity row
 
 /**
  * ⭐ SEC-130 (A) · mailAlreadyOnFile(email): the held address gets ONE mail through the same mailer, awaited like a new address's code, so the two paths do the same
@@ -143,26 +144,6 @@ async function registrationHandle(registrant) {
   return { handle: verdict.value };
 }
 
-/* [column, value] beyond the fixed seven (country among them, NULL when no guess), each named only when known */
-async function extraColumns(mark, guess) {
-  const more = [];
-  if (mark.population !== null) more.push(['population', mark.population]);
-  if (guess && guess.currency) more.push(['currency_code', guess.currency]);
-  if (guess && guess.timezone && (await schema.hasColumn('identities', 'timezone'))) more.push(['timezone', guess.timezone]);
-  return more;
-}
-
-/** the INSERT of the new shop and its arguments: the fixed seven, then each extra column named */
-function registrationInsert(fixed, more) {
-  const sql =
-    `INSERT INTO identities (identity_id, bridge_id, display_name, email, identity_type, status, user_id, entity_kind, country` +
-    more.map(([column]) => ', ' + column).join('') +
-    `) VALUES ($1, $2, $3, $4, 'entity', 'pending', $5, $6, $7` +
-    more.map((_, index) => ', $' + (index + 8)).join('') +
-    ')';
-  return { sql, args: fixed.concat(more.map(([, value]) => value)) };
-}
-
 /** where each guessed value came from (b299 setup_source) — best-effort: a label lost never costs a sign-up, but it is said */
 async function noteGuessSource(countrySetup, identityId, guess) {
   if (!guess) return;
@@ -194,8 +175,7 @@ async function registerNew(req, res) {
     const mark = require('../lib/istest').atRegistration(registrant.email, await require('../lib/istest').ready());
     const countrySetup = require('../lib/country-setup');
     const guess = require('../lib/country-shown').offerAtRegister(req.body.context, req.body.country, await countrySetup.atSignup());
-    const more = await extraColumns(mark, guess);
-    const insert = registrationInsert([identityId, bridgeId, registrant.displayName, registrant.email, handle.handle, mark.entity_kind, guess?.country || null], more);
+    const insert = await registrationRow([identityId, bridgeId, registrant.displayName, registrant.email, handle.handle, mark.entity_kind, guess?.country || null], { mark, guess });
     if (await emailHeldByNoAccount(insert.sql, insert.args, res)) return; /* answered: the words of a new address, a failed send included (SEC-148) */
     await noteGuessSource(countrySetup, identityId, guess);
     console.log(`New entity registered: ${registrant.displayName} / ${bridgeId}`);
