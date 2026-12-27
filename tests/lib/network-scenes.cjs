@@ -35,6 +35,8 @@ function extras(tools) {
   const nodeUrl = (node, verb) => at('/entities/' + node + '/' + verb);
   const ASKED = { edge: { state: 'requested' } };
   const LIVE = { edge: { state: 'active' } };
+  /* an access ask of mine that the other side said no to */
+  const REFUSED = { edge: { state: 'declined', asked: { may: 'look', costs: false, typed: 'shopc' }, requested_by: NODE.a, approved_by: NODE.c } };
 
   /* ── /api/network: the tree, the edges between businesses ── */
   const tree = [
@@ -96,6 +98,11 @@ function extras(tools) {
     X('decline-not-pending', 'POST ' + at('/connections/:id/decline'), 409, { url: edgeUrl('decline'), body: {}, setup: world(LIVE, { who: CHILD }) }),
     X('decline-unknown-key-refused', 'POST ' + at('/connections/:id/decline'), 400, { url: edgeUrl('decline'), body: { colour: 'red' }, setup: world(ASKED, { who: CHILD }) }),
     X('decline-made', 'POST ' + at('/connections/:id/decline'), 200, { url: edgeUrl('decline'), body: {}, setup: world(ASKED, { who: CHILD }) }),
+    N('close-unknown', 'POST ' + at('/connections/:id/close'), 404, { url: edgeUrl('close'), body: {}, setup: world() }),
+    N('close-stranger', 'POST ' + at('/connections/:id/close'), 404, { url: edgeUrl('close'), body: {}, setup: world(ASKED, { who: STRANGER }) }),
+    N('close-nothing-refused', 'POST ' + at('/connections/:id/close'), 409, { url: edgeUrl('close'), body: {}, setup: world(ASKED) }),
+    N('close-unknown-key-refused', 'POST ' + at('/connections/:id/close'), 400, { url: edgeUrl('close'), body: { colour: 'red' }, setup: world(ASKED) }),
+    N('close-made', 'POST ' + at('/connections/:id/close'), 200, { url: edgeUrl('close'), body: {}, setup: world(REFUSED) }),
     X('suspend-unknown', 'POST ' + at('/connections/:id/suspend'), 404, { url: edgeUrl('suspend'), body: {}, setup: world() }),
     X('suspend-by-the-member', 'POST ' + at('/connections/:id/suspend'), 403, { url: edgeUrl('suspend'), body: {}, setup: world(LIVE, { who: CHILD }) }),
     X('suspend-not-active', 'POST ' + at('/connections/:id/suspend'), 409, { url: edgeUrl('suspend'), body: {}, setup: world(ASKED) }),

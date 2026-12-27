@@ -97,6 +97,7 @@ const EXTRAS = [
   X('list-read-by-firm-adviser', 'GET /api/books-grants', 200, { setup: { who: FIRM_ADVISER, sqlRows: LISTED } }),
   X('list-read-by-firm-auditor', 'GET /api/books-grants', 200, { setup: { who: FIRM_AUDITOR, sqlRows: LISTED } }),
   X('give-no-consent', 'POST /api/books-grants', 422, { body: { grantee: PARENT, consent: false } }),
+  X('give-to-an-ask-that-is-not-mine', 'POST /api/books-grants', 404, { after: true, body: { ask_id: GRANT_ID, consent: true, can_see_costs: false } }), /* NET-131; on a real database: tests/net-131-client-access.realstack.cjs part 4 */
   X('give-past-end-date', 'POST /api/books-grants', 422, { body: { grantee: PARENT, consent: true, expires_at: '2020-01-01T00:00:00.000Z' } }),
   X('give-too-short-a-purpose', 'POST /api/books-grants', 422, { body: { grantee: PARENT, consent: true, purpose: 'ab' } }),
   X('give-not-the-parent', 'POST /api/books-grants', 422, { body: GIVE_BODY, setup: { sqlRows: answering(/AS member/, [{ member: false }]) } }),

@@ -1,5 +1,5 @@
 /**
- * OWNS      the network tree and the edges between businesses: look up, register, request/approve/decline/suspend/resume/disconnect, claim, subtree, connections (who may do what is mayAct, one pure table)
+ * OWNS      the network tree and the edges between businesses: look up, register, request/approve/decline/close/suspend/resume/disconnect, claim, subtree, connections (who may do what is mayAct, one pure table)
  * CALLED BY lib/network-build-run.js, lib/network-membership.js, routes/assist.js, src/routes/network.js   [from the knowledge graph, 2026-10-18 - regenerate: node tools/graph/trace.cjs]
  * FLOW      signed-in business → nodeOf (its place on the tree) → mayAct / same-network test → cb_entity · cb_edge → a row, or the 404 a missing id gets (SEC-138)
  * CARD      04-network/connections-and-invitations
@@ -342,7 +342,6 @@ async function _edge(edgeId) {
 async function decline({ edgeId }, actor) {
   const found = await _edge(edgeId);
   _checkEdge('decline', found, actor);
-  if (_refusedToMe(found, actor)) return _closeRefused(found);
   const {
     rows: [edge]
   } = await pool.query(
@@ -355,9 +354,12 @@ async function decline({ edgeId }, actor) {
 }
 /** an access ask of mine that the other side said no to (NET-131): it stays on my list until I close it */
 const _refusedToMe = (edge, actor) => !!edge.asked && edge.state === 'declined' && String(edge.requested_by) === String(actor.id) && String(edge.approved_by) !== String(actor.id);
-/** close it: the row is kept, it only leaves the asker's list */
-async function _closeRefused(edge) {
-  const { rows: [closed] } = await pool.query('update cb_edge set archived_at = now() where id = $1 returning *', [edge.id]);
+/** close(edgeId): the asker takes such a refused ask off its list; the row is kept */
+async function close({ edgeId }, actor) {
+  const found = await _edge(edgeId);
+  _checkEdge('decline', found, actor);
+  if (!_refusedToMe(found, actor)) throw err(409, 'there is no refused request to close', 'BAD_STATE');
+  const { rows: [closed] } = await pool.query('update cb_edge set archived_at = now() where id = $1 returning *', [edgeId]);
   return closed;
 }
 async function _move(edgeId, from, to) {
@@ -533,6 +535,7 @@ module.exports = {
   identityOfHandle,
   approve,
   decline,
+  close,
   suspend,
   resume,
   disconnect,

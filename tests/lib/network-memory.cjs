@@ -97,6 +97,7 @@ function memory(options) {
     [/^update cb_entity set path/, () => []],
     [/^update cb_edge set state='active', approved_by=\$2/, (p) => [move(edge(p[0]), 'active')].filter(Boolean)],
     [/^update cb_edge set state='declined', decided_at=now\(\)/, () => []],
+    [/^update cb_edge set archived_at = now\(\) where id = \$1/, (p) => [edge(p[0])].filter(Boolean)],
     [/^select 1 from cb_chit where edge_id\s*=\s*\$1/, (p) => (edge(p[0]) && edge(p[0]).in_flight && !WITHDRAWN.has(edge(p[0])) ? [{ '?column?': 1 }] : [])],
     [/^update cb_chit/, (p) => { const one = edge(p[0]); if (one) WITHDRAWN.add(one); return []; }], // reviews4: settle withdraws the unaccepted chits, so none is left open
     [/^update cb_edge set in_flight/, (p) => { if (edge(p[0])) edge(p[0]).in_flight = false; return []; }],

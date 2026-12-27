@@ -1,5 +1,5 @@
 /*
- * OWNS      /api/network: the tree of businesses and the edges between them (register · look up · place · subtree · connections · claim · request · approve · decline · suspend · resume · disconnect).
+ * OWNS      /api/network: the tree of businesses and the edges between them (register · look up · place · subtree · connections · claim · request · approve · decline · close · suspend · resume · disconnect).
  * CALLED BY server.js (app.use('/api/network', ...))
  * FLOW      auth → write switch (gateWrite) → schema check (lib/network-contract.js) → src/services/network.js → res.json | problem(req, res, netFault(e, req))
  *           (API-STANDARD S1: every refusal is a Problem that keeps the keys it always had, frozen in docs/contracts/api-legacy.json)
@@ -227,9 +227,18 @@ router.post(
   h(async (req) => {
     const actor = await actorOf(req);
     const edge = await net.decline({ edgeId: req.params.id }, actor);
-    /* the firm taking its own access ask back, or closing a refused one, is told no more than before */
+    /* the firm taking its own access ask back is told no more than before */
     return _answer(String(edge.requested_by) === String(actor.id) ? shownTo(edge) : edge);
   })
+);
+// @does A connection id in the address (the firm that asked, its owner only) -> we take its refused access request off its list -> the request, still declined.
+router.post(
+  '/connections/:id/close',
+  auth,
+  ownerDecides,
+  gateWrite,
+  checked('POST /connections/:id/close'),
+  h(async (req) => _answer(shownTo(await net.close({ edgeId: req.params.id }, await actorOf(req)))))
 );
 // @does A connection id in the address (business owner only) -> we pause that connection without ending it -> the connection as suspended.
 router.post(

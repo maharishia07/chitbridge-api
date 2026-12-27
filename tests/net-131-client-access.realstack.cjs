@@ -175,8 +175,10 @@ async function noAndClose(firm) {
   ok('the firm reads the No, with what it typed and nothing else', !!refused && refused.name === client.userId && !JSON.stringify(refused).includes(client.name) && !JSON.stringify(refused).includes(client.bridgeId), refused);
   ok('no access after a No', (await grantsOf(client)).length === 0);
   ok('asking again at once after a No: cooling off', is(await ask(firm, client, { may: 'look', costs: true }), 429, 'ASK_COOLING_OFF'));
-  ok('the other business cannot close it', (await answer(client, again.body.id, 'decline')).status === 409 && (await asksOf(firm)).refused.some((r) => r.edge_id === again.body.id));
-  const closed = await answer(firm, again.body.id, 'decline');
+  ok('the other business cannot close it', (await answer(client, again.body.id, 'close')).status === 409 && (await asksOf(firm)).refused.some((r) => r.edge_id === again.body.id));
+  ok('a third business: not found', is(await answer(await shop('third2'), again.body.id, 'close'), 404));
+  ok('decline keeps its one meaning: nothing is waiting', is(await answer(firm, again.body.id, 'decline'), 409, 'BAD_STATE') && (await asksOf(firm)).refused.some((r) => r.edge_id === again.body.id));
+  const closed = await answer(firm, again.body.id, 'close');
   ok('Close takes it off the list, the record stays', closed.status === 200 && closed.body.child_id === null && (await asksOf(firm)).refused.every((r) => r.edge_id !== again.body.id) && (await edgeOf(again.body.id)).state === 'declined', closed);
 }
 

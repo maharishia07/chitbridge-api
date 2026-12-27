@@ -30875,6 +30875,57 @@
         "body": {}
       }
     },
+    "POST /api/network/connections/:id/close": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "parent_id",
+          "child_id",
+          "type",
+          "state",
+          "requested_by",
+          "in_flight",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "parent_id": {
+            "type": "string"
+          },
+          "child_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "requested_by": {
+            "type": "string"
+          },
+          "in_flight": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/network/connections/eeeeeeee-0000-4000-8000-000000000001/decline",
+        "body": {}
+      }
+    },
     "POST /api/network/connections/:id/decline": {
       "status": "200",
       "schema": {
