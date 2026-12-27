@@ -248,7 +248,7 @@ async function requestConnect({ parentId, parentHandle, childBridgeId, childId, 
 }
 /** accessAsk(ask) → what an access ask stores on its edge (NET-131, lib/client-access): an agency ask, the firm asking, a business named as typed; refused in words before anything is written */
 async function accessAsk({ parent, child, type, actor, access, typed }) {
-  if (type !== AGENCY || !typed) throw err(400, 'Access is asked by an accountant, of a business named by its ChitBridge name.', 'BAD_REQUEST');
+  if (type !== AGENCY || !typed) throw err(400, 'Access is asked by an accountant, of a business named by its ChitBridge name.', 'BAD_TYPE');
   if (!(await require('../../lib/schema').hasColumn('cb_edge', 'asked'))) throw err(503, 'Asking for access arrives after the next update. Nothing was sent.', 'CLIENT_ACCESS_NOT_SWITCHED_ON');
   const access_ = require('../../lib/client-access');
   const asked = access_.askedOf(access, typed);

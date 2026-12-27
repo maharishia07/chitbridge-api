@@ -30897,7 +30897,10 @@
             "type": "string"
           },
           "child_id": {
-            "type": "string"
+            "type": [
+        "string",
+        "null"
+       ]
           },
           "type": {
             "type": "string"
