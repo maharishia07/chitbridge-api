@@ -117,7 +117,8 @@ const journal = { kind: 'journal', role: 'maker', grant_id: null, actor_identity
     /* the database keeps only the caller's own drafts when a name is asked for */
     if (/FROM books_journal_draft/.test(sql)) return params[2] ? [{ draft_id: 'own-' + params[0], author_name: 'arun', body: { date: '2026-12-05', lines: [{ dr_minor: 700 }] } }] : [
       { draft_id: 'd1', author_name: 'priya', body: { date: '2026-12-09', lines: [{ dr_minor: 10000 }, { dr_minor: 1000 }, { cr_minor: 11000 }] } },
-      { draft_id: 'd2', author_name: 'priya', body: { date: '2026-12-08', lines: [] } }
+      { draft_id: 'd2', author_name: 'priya', body: { date: '2026-12-08', lines: [] } },
+      { draft_id: 'd3', author_name: 'priya', body: { date: '2026-12-07', lines: [{ account: '6010', dr: 880, cr: 0 }, { account: '1000', dr: 0, cr: 880 }] } }
     ];
     return [];
   };
@@ -140,20 +141,26 @@ const journal = { kind: 'journal', role: 'maker', grant_id: null, actor_identity
   /* rule: a draft's total is its debit side in the client's money; nothing typed, no amount and no currency */
   assert.deepStrictEqual([byId('d1').total_minor, byId('d1').currency], [11000, 'AUD']);
   assert.deepStrictEqual([byId('d2').total_minor, byId('d2').currency], [null, null]);
+  /* rule: a draft written as major dr / cr (the books' other line shape) says its amount and shows its lines and both totals */
+  assert.deepStrictEqual([byId('d3').total_minor, byId('d3').credit_minor], [88000, 88000]);
+  assert.deepStrictEqual(byId('d3').lines.map((line) => [line.name, line.side, line.amount_minor, line.currency]), [['Rent', 'dr', 88000, 'AUD'], ['Bank', 'cr', 88000, 'AUD']]);
+  assert.strictEqual(byId('d2').lines, null);
+  /* rule: only a sent-back journal names who sent it back */
+  assert.ok(whole.rows.every((row) => row.state === 'returned' || !row.returned_by));
   /* rule: state filter and page */
   const posted = await read({ state: 'posted' });
   assert.deepStrictEqual(posted.rows.map((row) => [row.journal_no, row.total_minor]), [['MJ/1', 500]]);
   assert.strictEqual((await read({ limit: 1 })).has_more, true);
   /* rule: what waits for a person stands on top, and the order holds across pages */
-  assert.deepStrictEqual(whole.rows.map((row) => row.state), ['waiting', 'waiting', 'draft', 'draft', 'draft', 'posted']);
-  assert.deepStrictEqual((await read({ limit: 3, page: 2 })).rows.map((row) => row.state), ['draft', 'draft', 'posted']);
+  assert.deepStrictEqual(whole.rows.map((row) => row.state), ['waiting', 'waiting', 'draft', 'draft', 'draft', 'draft', 'posted']);
+  assert.deepStrictEqual((await read({ limit: 3, page: 2 })).rows.map((row) => row.state), ['draft', 'draft', 'draft']);
   /* rule: the reader's own draft stands where they have no cost sight */
   assert.deepStrictEqual([byId('own-blind').client.entity_id, byId('own-blind').total_minor], ['blind', 700]);
   /* fail-closed: nobody named, nothing of that client */
   assert.ok(!(await list.listJournals('firm', {}, {})).rows.some((row) => row.client.entity_id === 'blind'));
   /* rule: a moved-in entry is no manual journal: out of the list, counted on its own, shown only when asked for */
   assert.ok(!whole.rows.some((row) => row.entry_id === 'm1'));
-  assert.deepStrictEqual(whole.counts, { waiting: 2, draft: 3, returned: 0, posted: 1, withdrawn: 0, moved_in: 2203 });
+  assert.deepStrictEqual(whole.counts, { waiting: 2, draft: 4, returned: 0, posted: 1, withdrawn: 0, moved_in: 2203 });
   const moved = await read({ state: 'moved_in' });
   assert.deepStrictEqual(moved.rows.map((row) => [row.entry_id, row.state]), [['m1', 'moved_in']]);
   assert.deepStrictEqual(moved.counts, whole.counts);
