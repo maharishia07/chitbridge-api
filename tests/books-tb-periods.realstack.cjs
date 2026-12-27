@@ -148,6 +148,63 @@ function moved(day, months) {
     const read = await columns(late, COUNTRIES[0], '2026-10-27', { count: '3', by: 'quarter' });
     eq('books begun, nothing posted yet: September is read, June is before the books', read.months.series.map((column) => !!column.before_books), [true, false, false]);
     eq('its bank is 0, not blank', read.months.months.get(late.codes.bank), [null, 0, 10000]);
+
+    /* ── the change figures: the critic's hand cases (27 Dec), through GET /trial-balance, AU ── */
+    const AU = COUNTRIES[0];
+    const caseShop = async (entries, today, enabledOn = '2025-07-01') => {
+      const shop = await newShop(AU, enabledOn);
+      WHO = shop.id;
+      const accounts = await DB.withEntity(shop.id, (h) => S.accounts(h, shop.id));
+      const loan = accounts.find((account) => account.nature === 'liability' && /loan/i.test(account.name));
+      if (loan) shop.codes.loan = String(loan.code);
+      for (let at = 0; at < entries.length; at++) await journal(shop, AU, entries[at], at);
+      setDay(today);
+      return shop;
+    };
+    const lineOf = async (shop, word, query) => {
+      const answer = await get(port, '/api/books/trial-balance?' + query);
+      eq(word + ' route answers ' + query, answer.status, 200);
+      return Object.assign({ answer: answer.body }, (answer.body.rows || []).find((row) => String(row.code) === shop.codes[word]) || {});
+    };
+    const columnsTo = (day) => 'by=quarter&count=2&compare=none&asOf=' + day;
+    const last = (list) => (list || [])[1];
+    const change = (row) => [last(row.columns_change_minor), last(row.columns_change_bp), last(row.columns_change_over)];
+
+    let shop = await caseShop([['2025-08-01', 'bank', 'capital', 500], ['2025-11-01', 'rent', 'bank', 700]], '2025-12-31');
+    let row = await lineOf(shop, 'bank', columnsTo('2025-12-31'));
+    eq('bank 500 Dr to 200 Cr: -700, no percent', [row.months_minor, last(row.columns_change_minor), last(row.columns_change_bp), last(row.columns_side)], [[50000, -20000], -70000, null, -1]);
+    row = await lineOf(shop, 'bank', 'asOf=2025-11-30&compare=month_before');
+    eq('the same in the one-day compare', [row.change_minor, row.change_bp], [-70000, null]);
+
+    shop = await caseShop([['2025-08-01', 'bank', 'loan', 5000], ['2025-11-01', 'loan', 'bank', 1000]], '2025-12-31');
+    row = await lineOf(shop, 'loan', columnsTo('2025-12-31'));
+    eq('loan 5,000 Cr to 4,000 Cr: +1,000 and 20% as debit less credit, credit side', [last(row.columns_change_minor), last(row.columns_change_bp), last(row.columns_side)], [100000, 2000, -1]);
+
+    shop = await caseShop([['2025-08-01', 'sales', 'bank', 100], ['2025-11-01', 'sales', 'bank', 200]], '2025-12-31');
+    row = await lineOf(shop, 'sales', columnsTo('2025-12-31'));
+    eq('income standing in debit, same year: +200, no percent, no mark, no colour', change(row).concat(last(row.columns_side), last(row.columns_rise_good) || null), [20000, null, false, 1, null]);
+
+    shop = await caseShop([['2025-11-01', 'bank', 'capital', 900]], '2025-12-31');
+    row = await lineOf(shop, 'capital', columnsTo('2025-12-31'));
+    eq('nil to 900 Cr: -900, no percent', [row.months_minor, last(row.columns_change_minor), last(row.columns_change_bp)], [[0, -90000], -90000, null]);
+
+    shop = await caseShop([['2025-05-05', 'bank', 'sales', 1000], ['2025-07-10', 'bank', 'sales', 300]], '2025-07-31', '2025-04-01');
+    row = await lineOf(shop, 'sales', 'asOf=2025-07-31&compare=month_before');
+    eq('31 Jul against 30 Jun, AU: sales carries no change', [row.change_minor, row.change_bp], [null, null]);
+    eq('and the answer says why', row.answer.compare && row.answer.compare.change_why, 'income and expenses start again each financial year');
+    row = await lineOf(shop, 'bank', 'asOf=2025-07-31&compare=month_before');
+    eq('the bank still carries its change', row.change_minor, 30000);
+
+    shop = await caseShop([['2024-08-01', 'bank', 'sales', 1000], ['2025-08-01', 'bank', 'sales', 2000]], '2025-12-31', '2024-07-01');
+    row = await lineOf(shop, 'sales', 'by=quarter&count=2&every=year&compare=none&asOf=2025-12-31');
+    eq('quarter 2 year on year: six months against six months, amount and percent', [row.months_minor, last(row.columns_change_minor), last(row.columns_change_bp)], [[-100000, -200000], -100000, -10000]);
+
+    shop = await caseShop([['2025-08-01', 'bank', 'capital', 13500], ['2025-11-01', 'bank', 'capital', 4000]], '2025-12-31');
+    row = await lineOf(shop, 'bank', columnsTo('2025-12-31'));
+    eq('over mark on: bank +4,000 on 13,500', change(row), [400000, 2963, true]);
+    shop = await caseShop([['2025-08-01', 'bank', 'capital', 30000], ['2025-11-01', 'bank', 'capital', 2000]], '2025-12-31');
+    row = await lineOf(shop, 'bank', columnsTo('2025-12-31'));
+    eq('over mark off: bank +2,000 on 30,000', change(row), [200000, 667, false]);
   } finally {
     server.close();
     for (const id of shops) {
