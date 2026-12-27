@@ -6,6 +6,7 @@
  * Run: node tests/bank-small-parts.test.cjs
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
+// @guard
 'use strict';
 const path = require('path');
 const { nearAnswer, askOf } = require(path.join(__dirname, '..', 'lib', 'bank-line-in-books'));
