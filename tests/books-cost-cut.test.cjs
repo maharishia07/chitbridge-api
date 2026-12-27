@@ -42,7 +42,27 @@ const keyPaths = (value, at = '') =>
 const nullPaths = (value, at = '') =>
   value === null ? [at] : Array.isArray(value) ? value.flatMap((item) => nullPaths(item, at + '[]')) : value && typeof value === 'object' ? Object.keys(value).flatMap((key) => nullPaths(value[key], at + '.' + key)) : [];
 /* read with or without cost sight (the owner of the product, 27 Dec) */
-const EXEMPT = ['/bank/log', '/bank/statement-files', '/bank/statement-files/:id/file'];
+const EXEMPT = ['/bank/log', '/bank/statement-files', '/bank/statement-files/:id/file', '/bank/statements/:file_id/undo'];
+
+/* ── EVERY books read of the contract has one answer for a person without cost sight. A new GET with none here fails the case. ── */
+/* refused before anything is looked up: the report holds costs */
+const STOPPED = ['/pl', '/trial-balance', '/bs', '/compare/:id', '/compare/:id/csv', '/returns', '/gst/lodged', '/year/:fy/status', '/packs/:id', '/packs/:id/file', '/evidence/:id', '/opening', '/opening/years', '/bank/answers', '/bank/rules', '/suspense/items'];
+/* answered, with every cost figure cut (the walk below proves it) */
+const CUT = ['/daybook', '/dues', '/dues/ids', '/ledger/:account', '/party/:id/statement', '/party/:id/bills', '/attention', '/overview', '/cashflow', '/periods', '/bank/rail', '/cheques', '/todo', '/payments/:id/advice', '/terms', '/health'];
+/* holds no cost, and why */
+const NO_COST = {
+  '/accounts': 'the chart: names and codes, no balance',
+  '/packs': 'the packs built: ids, days and checksums',
+  '/events': 'the list of entry kinds a form offers',
+  '/compare': 'the snapshots: names, days and line counts',
+  '/period-end': 'the open steps of each month, no amounts',
+  '/loans': 'money borrowed, not what was bought',
+  '/fx-rates': 'exchange rates'
+};
+/* the owner's own doors: this person is refused by the role */
+const OWNERS = ['/status', '/backfill', '/move-in/imports', '/recurring', '/risk', '/assets', '/assets/:id/missed-years', '/depreciation/schedule', '/fx-revalue'];
+const ANY_ID = '12345678-1234-4234-8234-123456789012';
+const filled = (route) => route.replace(':fy', '2026').replace(':account', 'creditors').replace(/:[a-z_]+/g, ANY_ID);
 
 async function asReader(reader) {
   const http = require('http');
@@ -64,7 +84,9 @@ async function asReader(reader) {
     app = express();
   app.use(express.json());
   const router = require(path.join(H.API, 'routes', 'books'));
+  const others = ['books-suspense', 'books-opening'].map((name) => require(path.join(H.API, 'routes', name)));
   app.use('/api/books', router);
+  others.forEach((other) => app.use('/api/books', other));
   const srv = app.listen(0),
     port = srv.address().port;
   const q = (method, p, body) =>
@@ -110,7 +132,7 @@ async function asReader(reader) {
       '/evidence/:id': []
     };
     /* the ids the day book gives the OWNER, so that evidence and advice are opened too */
-    const gets = router.stack.filter((layer) => layer.route && layer.route.methods.get).map((layer) => layer.route.path);
+    const gets = [router, ...others].flatMap((one) => one.stack).filter((layer) => layer.route && layer.route.methods.get).map((layer) => layer.route.path);
     const held = who.current;
     who.current = { identity_id: SHOP, identity_type: 'entity' };
     const book = await q('GET', '/daybook?' + span);
@@ -123,6 +145,11 @@ async function asReader(reader) {
       for (const p of paths) answers[p.replace(/c0000000-[0-9a-f-]+|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}/g, (id) => (id === ANAND ? 'ANAND' : id === MILL ? 'MILL' : id === RAVI ? 'RAVI' : 'E' + entries.indexOf(id)))] = await q('GET', p);
     }
     answers.$gets = gets;
+    if (reader === 'acct') {
+      answers.$doors = {};
+      for (const route of STOPPED.concat(OWNERS)) answers.$doors[route] = await q('GET', filled(route));
+      answers.$doors['POST /packs'] = await q('POST', '/packs', { kind: 'year', fiscal_year: '2026-27' });
+    }
   } finally {
     srv.close();
   }
@@ -142,6 +169,14 @@ function walk() {
   if (!owner || !mine || owner.absent) return t('books engines present for the harness', 'absent', 'present');
   delete owner.$gets;
   delete mine.$gets;
+  const doors = mine.$doors;
+  delete mine.$doors;
+  const contract = require('../lib/books-contract').ROUTES;
+  const listed = STOPPED.concat(CUT, Object.keys(NO_COST), OWNERS, EXEMPT);
+  const inContract = Object.keys(contract).filter((key) => key.startsWith('GET ')).map((key) => key.slice(4));
+  t('every books read of the contract has an answer here, once', [inContract.filter((route) => !listed.includes(route)), listed.filter((route, at) => listed.indexOf(route) !== at)], [[], []]);
+  t('a report holding costs is refused whole, before anything is looked up', STOPPED.concat('POST /packs').filter((route) => !(doors[route].status === 403 && doors[route].body.code === 'COST_BLIND')).map((route) => route + ' ' + doors[route].status + ' ' + (doors[route].body.code || '')), []);
+  t('the owner\'s own doors stay refused', OWNERS.filter((route) => doors[route].status !== 403).map((route) => route + ' ' + doors[route].status), []);
   const served = Object.keys(owner).filter((p) => owner[p].status === 200);
   console.log('  note  not served by the in-memory books (not covered here): ' + JSON.stringify(Object.keys(owner).filter((p) => owner[p].status !== 200).map((p) => p + ' ' + owner[p].status)));
   t('positive control: the owner reads purchase figures on the day book, dues, payables and the supplier ledger', ['/daybook?from=2026-04-01&to=2026-10-30', '/dues?side=supplier', '/dues?finance=1&side=supplier', '/ledger/creditors?from=2026-04-01&to=2026-10-30'].map((p) => !!owner[p] && carried(owner[p].body).length > 0), [true, true, true, true]);
