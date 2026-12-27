@@ -50630,7 +50630,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-grants.js",
    "line": 104,
-   "hash": "5ee6a18a8c21c190",
+   "hash": "e82f8cc871600bee",
    "does": "An auditor, what they may see and consent true in -> we give them read access to the books -> the grant (owner only).",
    "errors": {
     "count": 2,
@@ -50745,7 +50745,7 @@
     "backward_compatible": true,
     "signed_off_by_date": null,
     "lifecycle": "stable",
-    "stale_since": "5ee6a18a8c21c190"
+    "stale_since": "e82f8cc871600bee"
    },
    "status": "partial",
    "callers": [
@@ -79021,7 +79021,7 @@
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
    "line": 235,
-   "hash": "7b8149d731961cf4",
+   "hash": "5637faaf9ec98561",
    "does": "A connection id in the address (the firm that asked, its owner only) -> we take its refused access request off its list -> the request, still declined.",
    "errors": {
     "count": 0,

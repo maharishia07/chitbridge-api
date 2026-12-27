@@ -72,7 +72,7 @@ const ask = (firm, client, access, extra) => call(firm.who, 'POST', '/api/networ
 const asksOf = async (who) => (await call(who.who || who, 'GET', '/api/network/asks')).body;
 const answer = (who, edgeId, verb) => call(who.who || who, 'POST', '/api/network/connections/' + edgeId + '/' + verb, {});
 /** the owner's Give access page pressed as it was filled from the ask */
-const yesBody = (seen) => Object.assign({ ask_id: seen.edge_id, preset: seen.access.preset, can_see_costs: seen.access.can_see_costs, expires_at: seen.access.expires_at, consent: true }, seen.access.posting ? { posting: seen.access.posting } : {});
+const yesBody = (seen) => Object.assign({ ask_id: seen.edge_id, grantee: seen.grantee, preset: seen.access.preset, can_see_costs: seen.access.can_see_costs, expires_at: seen.access.expires_at, consent: true }, seen.access.posting ? { posting: seen.access.posting } : {});
 const yes = (who, body, headers) => call(who.who || who, 'POST', '/api/books-grants', body, headers);
 const edgeOf = async (id) => (await own('SELECT state, asked FROM cb_edge WHERE id = $1', [id]))[0];
 const grantsOf = (client) => own('SELECT grantee_entity, preset, posting, can_see_costs, expires_at, revoked_at FROM books_access_grant WHERE grantor_entity = $1', [client.id]);
