@@ -62,7 +62,7 @@ const sumOf = (columns) => columns.reduce((total, column) => total.map((value, a
     /* the expense side: rent 40.00 on each 25th of the same months, a journal through the real POST /entries */
     const chart = ((await call(owner, '/api/books/accounts')).body || {}).accounts || [];
     const leaf = chart.filter((account) => !account.is_group);
-    const rent = leaf.find((account) => /^rent/i.test(account.name || '')), cash = leaf.find((account) => /^cash/i.test(account.name || ''));
+    const rent = leaf.find((account) => account.name === 'Rent') /* not "Rent received" */, cash = leaf.find((account) => /^cash/i.test(account.name || ''));
     ok('the chart has a Rent and a Cash ledger', !!rent && !!cash, JSON.stringify(leaf.map((account) => account.code + ':' + account.name)));
     for (let at = 0; at < months; at++) {
       const day = new Date(Date.UTC(2025, 6 + at, 25)).toISOString().slice(0, 10);
