@@ -3,6 +3,7 @@
  * tests/books-vat-periods.test.cjs — the UAE VAT201 period table (lib/books-vat-periods.vatPeriods): one case per rule, the refusal and the fail-closed path. No database.
  * Run: node tests/books-vat-periods.test.cjs
  */
+// @guard
 const assert = require('assert');
 const path = require('path');
 const { vatPeriods } = require(path.join(__dirname, '..', 'lib', 'books-vat-periods'));
