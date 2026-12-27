@@ -106,14 +106,14 @@ async function accepted(what, firm, choices, expect, extra) {
   try { made = await yes(firm, d, choices); } catch (e) { ok(what + ': the press works', false, e.code + ' ' + e.message + '\n' + e.stack); return null; }
   const id = made.client_entity;
   const [who] = await own('SELECT status, user_id, email, email_verified, gstn, created_by, bridge_id FROM identities WHERE identity_id = $1', [id]);
-  const [draft] = await own('SELECT state, client_entity, opening, link_hash, code_hash FROM client_draft WHERE draft_id = $1', [d.draft_id]);
+  const [draft] = await own('SELECT state, client_entity, opening, tax_no, email, link_hash, code_hash FROM client_draft WHERE draft_id = $1', [d.draft_id]);
   const edge = await own(`SELECT e.state, e.type, p.bridge_id AS parent FROM cb_edge e JOIN cb_entity c ON c.id = e.child_id JOIN cb_entity p ON p.id = e.parent_id WHERE c.bridge_id = $1`, [who.bridge_id]);
   const grant = await own('SELECT preset, posting, can_see_costs, grantee_entity FROM books_access_grant WHERE grantor_entity = $1 AND revoked_at IS NULL', [id]);
   const claim = await own('SELECT number_norm FROM business_tax_number WHERE entity_id = $1', [id]);
   const lines = await own('SELECT a.code, l.dr_minor::bigint AS dr, l.cr_minor::bigint AS cr, a.role FROM journal_line l JOIN ledger_account a ON a.account_id = l.account_id AND a.entity_id = l.entity_id WHERE l.entity_id = $1', [id]);
   const evidence = await own('SELECT 1 FROM signup_context WHERE identity_id = $1', [id]);
   ok(what + ': an active sign-in at the draft address, its number, no maker', who.status === 'active' && who.email === d.email && who.email_verified === true && who.gstn === d.tax_no && who.created_by === null && who.user_id === made.user_id, JSON.stringify(who));
-  ok(what + ': the draft is taken, its figures and secrets gone', draft.state === 'taken' && draft.client_entity === id && draft.opening.length === 0 && draft.link_hash === null && draft.code_hash === null, JSON.stringify(draft));
+  ok(what + ': the draft is taken, its figures, number, address and secrets gone', draft.state === 'taken' && draft.client_entity === id && draft.opening.length === 0 && draft.tax_no === null && draft.email === null && draft.link_hash === null && draft.code_hash === null, JSON.stringify(draft));
   ok(what + ': one accepted agency connection under the firm', edge.length === 1 && edge[0].state === 'active' && edge[0].type === 'agency' && edge[0].parent === firm.bridgeId, JSON.stringify(edge));
   ok(what + ': the access the client chose', grant.length === 1 && grant[0].preset === expect.preset && (grant[0].posting || null) === expect.posting && grant[0].can_see_costs === expect.costs && grant[0].grantee_entity === firm.id, JSON.stringify(grant));
   ok(what + ': the number claimed, the sign-up evidence written', claim.length === (d.tax_no ? 1 : 0) && evidence.length === 1, JSON.stringify([claim, evidence.length]));
@@ -209,6 +209,27 @@ async function main() {
   await refused('registered for GST, no period', firm, await draftOf(firm, { gst_period: null }), null);
   { const off = await firmOf('o', false); await refused('a firm that is not switched on', off, await draftOf(off), 'CLIENT_DRAFT_GONE'); }
   { const other = await firmOf('p'); const d = await draftOf(firm); await refused('another firm cannot press it', other, d, 'CLIENT_DRAFT_GONE'); }
+
+  console.log('what the policy identities_read_my_firm does not open (cb-db), and the file run twice');
+  const b983 = fs.readFileSync(path.join(API, 'migrations', 'b983_client_draft.sql'), 'utf8');
+  await owner.query(b983);
+  await owner.query(b983);
+  ok('b983 runs twice on top of itself', (await own("SELECT count(*)::int AS n FROM pg_policy WHERE polrelid = 'public.identities'::regclass AND polname = 'identities_read_my_firm'"))[0].n === 1);
+  await without('identities_read_grant_party', async () => {
+    const client = first.made.client_entity;
+    const seen = async (id) => (await withEntity(client, (h) => h.query('SELECT 1 FROM identities WHERE identity_id = $1', [id]))).rows.length;
+    const [person] = await own(`INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id) VALUES ($1, 'N131 firm person', 'actor', $2, 'AU', 'AUD', $3) RETURNING identity_id`,
+      [firm.bridgeId + 'S', firm.id, (firm.bridgeId + 's').toLowerCase()]);
+    ok('the client reads its firm: 1 row', (await seen(firm.id)) === 1);
+    ok('the client reads a person of that firm: 0 rows', (await seen(person.identity_id)) === 0);
+    const asking = await firmOf('q');
+    const [clientNode] = await own('SELECT c.id FROM cb_entity c JOIN identities i ON i.bridge_id = c.bridge_id WHERE i.identity_id = $1', [client]);
+    const [askingNode] = await own('SELECT id FROM cb_entity WHERE bridge_id = $1', [asking.bridgeId]);
+    await own("INSERT INTO cb_edge (parent_id, child_id, type, state, requested_by) VALUES ($1, $2, 'agency', 'requested', $1)", [askingNode.id, clientNode.id]);
+    ok('a firm that has only asked: 0 rows', (await seen(asking.id)) === 0);
+    await own("UPDATE cb_edge SET state = 'disconnected' WHERE child_id = $1 AND parent_id <> $2", [clientNode.id, askingNode.id]);
+    ok('the connection ended: 0 rows', (await seen(firm.id)) === 0);
+  });
 
   console.log('7 identity row security and its policies, off');
   await own('ALTER TABLE public.identities DISABLE ROW LEVEL SECURITY');

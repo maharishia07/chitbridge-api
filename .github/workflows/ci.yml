@@ -973,6 +973,12 @@ jobs:
           CB_OWNER_DB_URL: postgres://postgres:postgres@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/net-131-client-press.realstack.cjs
+      - name: "NET-131 · the firm's and the client's doors over HTTP: own and staff mailbox refused in any spelling, letter limits, the link from our configuration, code tries, the terms, one plain sentence on a fault (real routers, real Postgres, cb_app, RLS on)"
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          CB_OWNER_DB_URL: postgres://postgres:postgres@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/net-131-client-doors.realstack.cjs
       - name: "Queue read never writes (22 Dec 2026) - the shop accountant's GET of the approval queue writes 0 rows over an ended grant, the owner's GET still withdraws it as owner, once (real lib, real Postgres, cb_app, RLS on)"
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41

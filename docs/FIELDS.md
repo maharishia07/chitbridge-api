@@ -2309,3 +2309,12 @@ No new key. `XXX` (ISO 4217 "no currency") is refused in words by the major/mino
 | `counts.in_order` · `counts.not_in_order` · `counts.not_looked` · `more_older` | GET /api/books/risk?list=compliance | the counts over all rows (a coming matter is in none); `more_older` says that closed returns older than twelve months are left out of the list | `lib/compliance-register` |
 | `register[].earlier_at` · `POST /compliance/restore` body `replaced_at` | GET /api/books/risk?list=compliance | when the latest earlier record was replaced (ISO, to the millisecond); the put-back names it, so a second press or another person's cannot undo it | `lib/paper-history` |
 
+
+## A firm's draft of a new client (NET-131, b983, 2026-12-27)
+
+| Field | What it holds | Source |
+|---|---|---|
+| `client_draft.*` (draft_id · entity_id · set_up_by · version · state · name · country · currency · timezone · tax_no · gst · gst_period · gst_basis · gst_from · start_day · email · opening · permission_by · permission_at · permission_version · link_hash · code_hash · code_tries · total_tries · code_expires_at · expires_at · sent_at · refused_at · client_entity · created_at · updated_at) | the firm's own draft; no business exists from it until the client's yes. `entity_id` = the firm. `state` draft · sent · refused · cancelled · taken. `opening` [{ code, dr_minor, cr_minor }] in `currency`, emptied at the answer; `tax_no` and `email` emptied at the answer (yes or no) | lib/client-draft.js (save, send, cancel), lib/client-draft-client.js (code, no), lib/client-draft-press.js (yes) |
+| `client_draft_sender.*` (entity_id · on_at · on_by · checked) | the firms switched on to send a letter to a new client; written by our own SQL only | read by lib/client-draft.js and lib/client-draft-press.js |
+| `client_mail_mark.*` (address_hash · refused_at · refused_by · code_day · codes_today) | keyed mark of an address, never the address: "I did not ask for this" (kept) and the day's code count | ops.client_mail_* only |
+| `business_tax_number.*` (country · number_norm · entity_id · created_at) | one tax number, one business with an owner | ops.client_taxno_claim / client_taxno_held only |

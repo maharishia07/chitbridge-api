@@ -6,7 +6,7 @@
 -- LOOKED AT (DISCIPLINES 4a): b944 (an invitation's caps, the RLS + grants pattern), b941 (the ops.* SECURITY DEFINER pattern), b860/b909 (identities row security), b863 (the grant).
 -- WHAT IT IS. client_draft = the firm's own draft (no business exists yet). client_draft_sender = the firms WE switched on (written by our SQL only). client_mail_mark = the keyed mark of an
 --    address: "I did not ask for this" kept for good, and the day's count of codes. business_tax_number = one tax number, one business that somebody owns.
--- PERSONAL DATA. The draft holds the client's name, tax number, e-mail and opening figures until the answer; "no" removes all of it but the firm's name row, yes removes the figures.
+-- PERSONAL DATA. The draft holds the client's name, tax number, e-mail and opening figures until the answer; "no" and yes both remove the number, the address and the figures; the firm's name row stays.
 --    ops.client_draft_purge() deletes: refused 30 days after the no · a link 30 days past its end · never sent or cancelled 30 days after the last change · a mark with no "no" after 1 day.
 -- ACCESS. All four RLS ENABLE + FORCE. client_draft: own rows (entity_id = the firm) for cb_app SELECT, INSERT, UPDATE; no DELETE. client_draft_sender: own row SELECT only.
 --    client_mail_mark and business_tax_number: no policy and no grant; reached only through the ops doors below, each with one narrow answer.
