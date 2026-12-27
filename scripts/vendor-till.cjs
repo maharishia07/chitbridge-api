@@ -81,9 +81,10 @@ const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role
 /* ⭐ 1128: /app/till-dayrep.js is on the shelf ('cb-till-v8') — the day report's table builders, split out of till.html (api kit master, copied to web public/app/) */
 /* ⭐ tillLocale 1128: /app/cb-words.js (tx) and the Hindi and Arabic packs are on the shelf ('cb-till-v9') — the till speaks through the app's own pack, offline too; a missing pack is English, never an error */
 /* ⭐ signin split 1129: /app/signin-more-ways.js and /app/signin-session.js (the two halves of the window split out of signin-ui.js) are on the shelf ('cb-till-v11') */
+/* ⭐ ORD-107: /app/till-send.js is on the shelf ('cb-till-v12') — how a bill is sent with the counter's clock, a part of till.html */
 /* ⭐ HX1: /config.js is on the shelf — the page reads its api from it (window.CB_API), and an offline start must still know it */
-const SW = `${GEN}const SHELF = 'cb-till-v11';
-const KEEP = ['/till.html', '/promo.html', '/config.js', '/app/signin-more-ways.js', '/app/signin-session.js', '/app/signin-ui.js', '/app/their-bill.js', '/app/tax-slab-ui.js', '/app/till-dayrep.js', '/app/till-slip.js', '/app/cb-words.js', '/app/strings-hi.js', '/app/strings-ar.js', '/engine/offers.js', '/engine/tax.js', '/engine/search.js', '/engine/gs1.js', '/engine/lots.js', '/engine/nums.js', '/engine/pricing.js', '/engine/locale.js', '/engine/rewards.js', '/engine/qr.js', '/engine/money.js', '/engine/docnumber.js', '/engine/screen.js', '/engine/variant.js', '/engine/units.js', '/engine/profilemap.js', '/engine/jurisdiction.js', '/engine/govcontext.js', '/engine/rollup.js', '/engine/verdict.js', '/engine/orders.js', '/engine/orderhub.js', '/engine/dayopen.js', '/engine/signin.js', '/engine/scalecode.js', '/engine/qty.js', '/engine/versions.json', '/till.webmanifest', '/till-icon.svg'];
+const SW = `${GEN}const SHELF = 'cb-till-v12';
+const KEEP = ['/till.html', '/promo.html', '/config.js', '/app/signin-more-ways.js', '/app/signin-session.js', '/app/signin-ui.js', '/app/their-bill.js', '/app/tax-slab-ui.js', '/app/till-dayrep.js', '/app/till-slip.js', '/app/till-send.js', '/app/cb-words.js', '/app/strings-hi.js', '/app/strings-ar.js', '/engine/offers.js', '/engine/tax.js', '/engine/search.js', '/engine/gs1.js', '/engine/lots.js', '/engine/nums.js', '/engine/pricing.js', '/engine/locale.js', '/engine/rewards.js', '/engine/qr.js', '/engine/money.js', '/engine/docnumber.js', '/engine/screen.js', '/engine/variant.js', '/engine/units.js', '/engine/profilemap.js', '/engine/jurisdiction.js', '/engine/govcontext.js', '/engine/rollup.js', '/engine/verdict.js', '/engine/orders.js', '/engine/orderhub.js', '/engine/dayopen.js', '/engine/signin.js', '/engine/scalecode.js', '/engine/qty.js', '/engine/versions.json', '/till.webmanifest', '/till-icon.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(SHELF).then((c) => c.addAll(KEEP)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== SHELF).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
@@ -127,7 +128,7 @@ const wrapForBrowser = (file, global, deps) => {
     if (text.replace(/\/\*[\s\S]*?\*\//g, ' ').indexOf(call) < 0) throw new Error(file + ' does not ' + call + ' — the dep map is stale');
     text = text.split(call).join('window.' + deps[spec]);
   }
-  const NL = String.fromCharCode(10);
+  const NEWLINE = String.fromCharCode(10);
   /**
    * ⚠️⚠️ SCAN THE CODE, NOT THE COMMENTS. This read the raw source, so a header sentence that merely
    * MENTIONED a require by name failed the wrap of a module which requires nothing — lib/rollup.js, whose note
@@ -146,7 +147,7 @@ const wrapForBrowser = (file, global, deps) => {
         'Vendor that module too and name it in the dep map, or this engine is not liftable into a page.'
     );
   }
-  return GEN + '(function(){' + NL + text.replace(/module\.exports\s*=/, 'var EXPORTS =') + NL + 'window.' + global + ' = EXPORTS;' + NL + '})();' + NL;
+  return GEN + '(function(){' + NEWLINE + text.replace(/module\.exports\s*=/, 'var EXPORTS =') + NEWLINE + 'window.' + global + ' = EXPORTS;' + NEWLINE + '})();' + NEWLINE;
 };
 
 /**
@@ -157,15 +158,15 @@ const wrapForBrowser = (file, global, deps) => {
  * ⚠️ Run AFTER tools/adopt.cjs — the web engines are its output, this only reads them.
  */
 const VERSIONS = () => {
-  const dir = path.join(WEB, 'engine'),
+  const engineDir = path.join(WEB, 'engine'),
     out = {};
-  fs.readdirSync(dir)
+  fs.readdirSync(engineDir)
     .filter((item) => /\.js$/.test(item))
     .sort()
     .forEach((item) => {
-      const head = fs.readFileSync(path.join(dir, item), 'utf8').slice(0, 320);
-      const m = head.match(/ADOPTED from chitbridge-engines v(\d+\.\d+\.\d+)/);
-      out[item.replace(/\.js$/, '')] = m ? m[1] : 'unversioned';
+      const head = fs.readFileSync(path.join(engineDir, item), 'utf8').slice(0, 320);
+      const adopted = head.match(/ADOPTED from chitbridge-engines v(\d+\.\d+\.\d+)/);
+      out[item.replace(/\.js$/, '')] = adopted ? adopted[1] : 'unversioned';
     });
   /* ⭐ M08: the PAGE's own build, read off the master — till.html's pageStale() compares it with the copy it is running */
   const page = (norm(fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'till.html'), 'utf8')).match(/var TILL_BUILD = '([^']+)'/) || [])[1] || null;
@@ -180,7 +181,8 @@ const WEB_VOICE_KIT = () => ['cb-words.js', 'strings-hi.js', 'strings-ar.js'].ma
 const API_MASTERED_KIT = () => [[path.join(API, 'lib', 'counter-bill.js'), path.join(API, 'tools', 'tally-connector', 'counter-bill.js'), 'copy']];
 /* 1128: the day report's table builders are a part file of the till page — the kit master is copied to web public/app/ (the web serves it there, the service worker shelves it) */
 const PAGE_PARTS = () => [[path.join(API, 'tools', 'tally-connector', 'till-dayrep.js'), path.join(WEB, 'app', 'till-dayrep.js'), 'copy'],
-  [path.join(API, 'tools', 'tally-connector', 'till-slip.js'), path.join(WEB, 'app', 'till-slip.js'), 'copy']];
+  [path.join(API, 'tools', 'tally-connector', 'till-slip.js'), path.join(WEB, 'app', 'till-slip.js'), 'copy'],
+  [path.join(API, 'tools', 'tally-connector', 'till-send.js'), path.join(WEB, 'app', 'till-send.js'), 'copy']];
 /* 1129: the slip's builders are a second part file of the till page (till-slip.js) */
 /** the one sign-in window and its two halves: the ONLY copies that run WEB → API (the web masters, the kit carries a byte copy) */
 const WEB_SIGNIN_KIT = () => [
@@ -403,6 +405,7 @@ const COPIES = () => [
   [null, path.join(WEB, 'till-icon.svg'), ICON]
 ];
 
+/** a file's text with LF line ends, so a Windows checkout compares equal */
 const norm = (text) => text.replace(/\r\n/g, '\n');
 /* a function body is read lazily: --kit-only must not touch the web's engines at all */
 const want = (from, body) => (body === 'copy' ? norm(fs.readFileSync(from, 'utf8')) : typeof body === 'function' ? body() : body);

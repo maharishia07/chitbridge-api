@@ -7601,6 +7601,22 @@
    ]
   },
   {
+   "code": "CTP_PARTY_UNLISTED",
+   "status": "503",
+   "title": "Cannot be taken yet",
+   "shopkeeper": "The other installation has that business marked somewhere it does not list, so nothing was taken.",
+   "hint": "Ask the person who looks after that installation to check where the business is listed.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "ctp",
+   "since": "2026-12-27",
+   "raised_by": [
+    "POST /api/ctp/deliver"
+   ]
+  },
+  {
    "code": "CTP_PEER_HOSTED_HERE",
    "status": "409",
    "title": "Installation is hosted here",
@@ -7815,6 +7831,22 @@
    "hint": "Try again later; it was not written.",
    "owner_area": "ctp",
    "since": "2026-10-23",
+   "raised_by": [
+    "POST /api/ctp/deliver"
+   ]
+  },
+  {
+   "code": "CTP_TRY_LATER",
+   "status": "503",
+   "title": "Try again later",
+   "shopkeeper": "That could not be checked just now, so nothing was decided.",
+   "hint": "Try again in a moment.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "ctp",
+   "since": "2026-12-27",
    "raised_by": [
     "POST /api/ctp/deliver"
    ]
