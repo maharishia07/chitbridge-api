@@ -30,6 +30,7 @@ const transaction = {
 };
 place('lib/books-grant', {
   DEFAULT_MONTHS: 12,
+  heldAnyGrantSql: () => 'false', /* lib/people, reached through firm-direction, builds its firm rule from it when loaded */
   refusal: (code, status, words) => Object.assign(new Error(words), { code, status, words }),
   asEntity: (owner, work) => work(transaction),
   giveTerms: async (owner, body) => ({ grantee: body.grantee }),
