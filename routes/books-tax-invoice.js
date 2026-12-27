@@ -17,7 +17,7 @@ const { noKey, ownerOrAccountant, on, checked, ctx, refuse } = require('./books'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * POST /tax-invoice/confirm { entry_ids: [uuid, …] } or { all: true, from, to } → { confirmed, skipped, said }: the owner (or the shop's own accountant) says they hold the tax invoice of purchases still flagged.
+ * POST /tax-invoice/confirm { entry_ids: [uuid, …] } or { all: true, from, to } → { confirmed, skipped, said }: the owner (or the shop's own accountant, or the outside accountant who posts in these books) says they hold the tax invoice of purchases still flagged.
  * Only entries STILL flagged by the books' own evidence rule are marked, through recordHeld; the credit then claims in the pack's claimIn period (creditWaits, GST Act 1999 s.29-10(3)). Idempotent.
  */
 // @does A list of entries (or a date range) in -> we keep the word that the tax invoice is held for those still flagged -> how many were confirmed.
