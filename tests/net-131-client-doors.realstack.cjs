@@ -83,7 +83,7 @@ const todayAU = () => lib('client-draft-rules').todayOf({ country: 'AU', timezon
 const bodyOf = (extra) => {
   seq++;
   return Object.assign({ name: 'D131 Client ' + seq, country: 'AU', tax_no: abn(), gst: 'yes', gst_period: 'quarterly', gst_basis: 'accrual', timezone: 'Australia/Sydney', start_day: todayAU(),
-    email: RUN + 'c' + seq + '@test.chitbridge', opening: [{ code: '1200', dr_minor: 150000, cr_minor: 0 }, { code: '1011', dr_minor: 0, cr_minor: 60000 }], permission: true }, extra);
+    email: RUN + 'c' + seq + '@example.com', opening: [{ code: '1200', dr_minor: 150000, cr_minor: 0 }, { code: '1011', dr_minor: 0, cr_minor: 60000 }], permission: true }, extra);
 };
 const save = (firm, extra) => call(firm.who, 'POST', '/api/client-drafts', bodyOf(extra));
 const send = (firm, draft, headers) => call(firm.who, 'POST', '/api/client-drafts/' + draft.draft_id + '/send', { version: draft.version }, headers);
@@ -110,11 +110,15 @@ async function firmDoors(firm) {
   const mine = firm.email.replace('@', '+client@');
   ok("the firm's own mailbox with a +tag is refused", is(await save(firm, { email: mine }), 422, 'CLIENT_DRAFT_WRONG'));
   ok("the firm's own mailbox in capitals is refused", is(await save(firm, { email: firm.email.toUpperCase() }), 422));
+  const publicMail = lib('client-draft-rules').PUBLIC_MAIL;
   const real = mail.normalAddress;
   mail.normalAddress = (email) => String(email).toLowerCase();
+  publicMail.add('test.chitbridge');
   const loose = await save(firm, { email: mine });
   mail.normalAddress = real;
-  ok('MUTANT exact match: the same +tag address gets through, so the case above bites', loose.status === 201, loose);
+  publicMail.delete('test.chitbridge');
+  ok('MUTANT of the address rule: the same address gets through, so the case above bites', loose.status === 201, loose);
+  ok('address rule, another box on the same domain: refused', is(await save(firm, { email: 'someone' + RUN + '@test.chitbridge' }), 422, 'CLIENT_ADDRESS_OF_FIRM'));
   await own('DELETE FROM client_draft WHERE draft_id = $1', [loose.body.draft_id]);
   const staff = 'staff' + RUN + '@test.chitbridge';
   await own(`INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, email) VALUES ($1, 'D131 staff', 'actor', $2, 'AU', 'AUD', $3, $4)`, [firm.bridgeId + 'S', firm.id, (firm.bridgeId + 's').toLowerCase(), staff]);

@@ -30,4 +30,5 @@ router.post('/yes', ...contract.checked('POST /yes'), answer((body, req) => clie
 // @does The link's token -> we delete the details, keep the mark that this address said no -> that it is done.
 router.post('/no', ...contract.checked('POST /no'), answer((body) => client.no(body.token)));
 
+router.openapi = { paths: contract.pathsOf() };
 module.exports = router;

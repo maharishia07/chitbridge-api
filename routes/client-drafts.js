@@ -40,4 +40,5 @@ router.post('/:id/send', auth, noKey, owner, ...contract.checked('POST /:id/send
 // @does A draft id -> we cancel it and its link -> the draft as cancelled.
 router.post('/:id/cancel', auth, noKey, owner, ...contract.checked('POST /:id/cancel'), answer((req) => drafts.cancel(firmOf(req), req.params.id)));
 
+router.openapi = { paths: contract.pathsOf() };
 module.exports = router;

@@ -76,7 +76,7 @@ let seq = 0;
 async function draftOf(firm, extra = {}) {
   seq++;
   const d = Object.assign({
-    name: 'N131 Client ' + seq + ' ' + RUN, tax_no: abn(), gst: 'yes', gst_period: 'quarterly', gst_basis: 'accrual', start_day: todayAU(), email: RUN + 'c' + seq + '@test.chitbridge',
+    name: 'N131 Client ' + seq + ' ' + RUN, tax_no: abn(), gst: 'yes', gst_period: 'quarterly', gst_basis: 'accrual', start_day: todayAU(), email: RUN + 'c' + seq + '@example.com',
     opening: [{ code: '1200', dr_minor: 150000, cr_minor: 0 }, { code: '1011', dr_minor: 0, cr_minor: 60000 }]
   }, extra);
   const made = await withEntity(firm.id, (h) => h.query(
