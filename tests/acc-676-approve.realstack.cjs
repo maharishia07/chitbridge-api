@@ -104,6 +104,9 @@ async function main() {
     ok('1 the writer cannot approve their own: 403 ACTION_SELF_APPROVE', self.status === 403 && self.body.code === 'ACTION_SELF_APPROVE' && (await posted(M1)) === 0, self);
     const second = await firm(B, M1, 'POST', '/' + sent.body.action_id + '/approve', approval(sent.body));
     ok('1 a colleague approves: posted once, role delegated', second.status === 200 && second.body.action.state === 'accepted' && (await posted(M1)) === 1, second);
+    await firm(B, M1, 'POST', '/' + sent.body.action_id + '/approve', approval(sent.body));
+    ok('1 Approve pressed twice: still posted once', (await posted(M1)) === 1);
+    ok('1 the number came only with the posting: none on the draft or on the waiting journal', !d1.body.entry_no && !d1.body.journal_no && !sent.body.entry_no && !(sent.body.entry && sent.body.entry.entry_no) && !!(second.body.entry && (second.body.entry.entry_no || second.body.entry.no)), { sent: sent.body, second: second.body });
 
     /* 2 the client approves itself: the firm cannot, the owner can */
     const d2 = await firm(A, M2, 'POST', '/drafts', typed('two'));
