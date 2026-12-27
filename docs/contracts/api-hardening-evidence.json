@@ -326,6 +326,9 @@
   "POST /api/events/ticket": {
    "output_allowlist": true
   },
+  "POST /api/test/trouble/count": {
+   "strict_input": true
+  },
   "GET /api/offers/kinds": {
    "output_allowlist": true
   },
@@ -1133,6 +1136,9 @@
   "POST /api/governance/compliance": {
    "strict_input": true,
    "output_allowlist": true
+  },
+  "POST /api/governance/compliance/restore": {
+   "strict_input": true
   },
   "POST /api/governance/verify": {
    "strict_input": true
