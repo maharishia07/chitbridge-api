@@ -47,6 +47,13 @@ async function askRoute(deps) {
   /* no rule, nothing to say */
   assert.strictEqual(Post.ruleFor(line(), [], '1500'), null);
 
+  /* two rules that both fit and answer differently: with no order they ask; the person's order decides, and moving the second up changes the answer (engine 1.180.0) */
+  const stored = (id, ledger, place) => ({ id, place, side: 'out', when: rule().when, has: '', event: { type: 'expense', class: ledger }, source: { at: '2026-01-01' }, row: { rule_id: id, auto_at: '2026-01-02', auto_max_minor: 10000 } });
+  const winner = (first, second) => Post.ruleFor(line(), [stored('one', 'office', first), stored('two', 'bank_charges', second)], '1500');
+  assert.strictEqual(winner(null, null).reason, 'RULE_WAIT_TWO_RULES');
+  assert.strictEqual(winner(1, 2).rule.rule_id, 'one');
+  assert.strictEqual(winner(2, 1).rule.rule_id, 'two');
+
   /* the body of a post is facts of lines and nothing else: anything more is refused */
   const body = { account: '1500', currency: 'AUD', lines: [line()] };
   assert.strictEqual(Post.askOf(body), body);
