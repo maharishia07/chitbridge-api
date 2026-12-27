@@ -31,6 +31,8 @@ const err = (status, message, code) => Object.assign(new Error(message), { statu
  * the tree. Membership reads both (lib/network-membership.js).
  */
 const TREE = 'governance';
+/* where a business sits in a tree (a loop refused, a branch moved under its new parent) is lib/network-tree's */
+const { refuseCycle, reRootGuard, joinTree } = require('../../lib/network-tree').treeDoor({ err, getById, hasLiveParent });
 const AGENCY = 'agency'; /* a firm acting for its clients: never a network, never the tree, never listed among a client's network members (treeOf walks the path only) */
 
 async function register({ name, mode, businessType, ownerScope = 'entity', claimed = true, appRef = null }) {
@@ -210,17 +212,6 @@ async function _askedChild({ childId, childHandle, childBridgeId }, parent, acto
   if (childBridgeId) return (await activeNodeOnly(await _full(childBridgeId))) || askableNodeOfHandle(childBridgeId);
   return String(parent.id) !== String(actor.id) ? actor : null;
 }
-/**
- * NET-93 · the ONE tree-place check, read by the ask (fail early, nothing saved) and by approve (the safety): is the parent already inside the child's own tree
- * (a business cannot become the child of its own member)? Throws 409 CYCLE in a plain sentence; answers { deep }: the child is itself inside another tree.
- */
-async function refuseCycle(client, parent, child) {
-  const {
-    rows: [{ bad, deep }]
-  } = await client.query(`select (($1::ltree) <@ ($2::ltree)) as bad, nlevel($2::ltree) > 1 as deep`, [parent.path, child.path]);
-  if (bad) throw err(409, 'That would put a network under one of its own members, which loops. Nothing was saved.', 'CYCLE');
-  return { deep };
-}
 /** the two ends of an ask, named and found (404 / 400 in words), and an agency ask turned so a firm is ALWAYS the parent of its client, whoever asks (lib/firm-direction) */
 async function _askedEnds({ parentId, parentHandle, childBridgeId, childId, childHandle, type }, actor) {
   const named = await _askedParent({ parentId, parentHandle }, actor);
@@ -243,17 +234,8 @@ async function requestConnect({ parentId, parentHandle, childBridgeId, childId, 
   if (!actor) throw err(401, 'sign in as a business first', 'NO_ACTOR');
   if ([TREE, 'commercial', AGENCY].indexOf(type) < 0) throw err(400, 'type must be governance, commercial or agency', 'BAD_TYPE');
   const { parent, child } = await _askedEnds({ parentId, parentHandle, childBridgeId, childId, childHandle, type }, actor);
-  const asked = access === undefined ? null : await accessAsk({ parent, child, type, actor, access, typed: childHandle || childBridgeId });
+  const asked = access === undefined ? null : await require('../../lib/client-access').accessAsk({ parent, child, type, actor, access, typed: childHandle || childBridgeId });
   return requestEdgeOn(pool, { parent, child, type, actor, asked });
-}
-/** accessAsk(ask) → what an access ask stores on its edge (NET-131, lib/client-access): an agency ask, the firm asking, a business named as typed; refused in words before anything is written */
-async function accessAsk({ parent, child, type, actor, access, typed }) {
-  if (type !== AGENCY || !typed) throw err(400, 'Access is asked by an accountant, of a business named by its ChitBridge name.', 'BAD_TYPE');
-  if (!(await require('../../lib/schema').hasColumn('cb_edge', 'asked'))) throw err(503, 'Asking for access arrives after the next update. Nothing was sent.', 'CLIENT_ACCESS_NOT_SWITCHED_ON');
-  const access_ = require('../../lib/client-access');
-  const asked = access_.askedOf(access, typed);
-  await access_.refuseUnlessFirmAsks(require('../../db').query, { actor, parent, child });
-  return asked;
 }
 /** requestEdgeOn(client, { parent, child, type, actor, asked }) → the asked edge, every check and the one insert on `client` (the pool, or a caller's own transaction) */
 async function requestEdgeOn(client, { parent, child, type, actor, asked = null }) {
@@ -274,33 +256,6 @@ async function requestEdgeOn(client, { parent, child, type, actor, asked = null 
     if (error.code === '23505') throw err(409, 'already asked — waiting for an answer', 'EXISTS');
     throw error;
   }
-}
-/**
- * NET-93 · the ONE door through b843's root-immutable trigger (opened by b848). Joining a network (approve a governance edge) and leaving it (disconnect)
- * move a whole subtree to another root, which the trigger refuses unless this transaction names the business's OWN root (its label) in cb.net_reroot.
- * Called only after the edge's rule (mayAct: the child consented, or a party disconnects); the setting lasts for this transaction alone.
- * Before b843 and b848 are run the setting is simply never read, so this is safe on a database without the trigger.
- */
-async function reRootGuard(dbClient, ownPath) {
-  await dbClient.query(`select set_config('cb.net_reroot', subpath($1::ltree, 0, 1)::text, true)`, [ownPath]);
-}
-/** approve, tree edge: the child (a claimed root with no live parent) and its subtree move under the parent; a cycle or a node already inside a tree is a 409 with its code */
-async function joinTree(dbClient, edge) {
-  const parent = await getById(edge.parent_id, dbClient);
-  const {
-    rows: [child]
-  } = await dbClient.query(`select * from cb_entity where id=$1 for update`, [edge.child_id]);
-  if (!child.claimed) throw err(409, 'child is an unclaimed stub — cannot consent', 'UNCLAIMED');
-  if (await hasLiveParent(child.id, dbClient)) throw err(409, 'child already in a network (tree-only)', 'HAS_PARENT');
-  const { deep } = await refuseCycle(dbClient, parent, child);
-  // NET-93: only a business that is its own network can join one; a node already inside a tree (a stale edge) never walks out of it by this door
-  if (deep) throw err(409, 'child already in a network (tree-only)', 'HAS_PARENT');
-  await reRootGuard(dbClient, child.path);
-  await dbClient.query(
-    `update cb_entity set path = ($1::ltree) || subpath(path, nlevel($2::ltree)-1)
-     where path <@ ($2::ltree)`,
-    [parent.path, child.path]
-  );
 }
 /** the other side's yes: the connection goes live, and a tree edge moves the child's branch under its parent */
 async function approve({ edgeId }, actor) {
@@ -339,6 +294,7 @@ async function _edge(edgeId) {
   if (!edge) throw _edgeGone();
   return edge;
 }
+/** decline(edgeId) → the other side says no to an ask still waiting; the row is kept */
 async function decline({ edgeId }, actor) {
   const found = await _edge(edgeId);
   _checkEdge('decline', found, actor);
@@ -438,6 +394,7 @@ async function _sameRoot(nodeId, actor) {
 }
 const _nodeGone = () => err(404, 'not found', 'NOT_FOUND');
 const _rootOf = (path) => String(path || '').split('.')[0];
+/** subtree(entityId, actor) → the tree under a node of my own network, a private store masked */
 async function subtree(entityId, actor) {
   const e = await getById(entityId);
   if (!e) throw _nodeGone();
@@ -469,6 +426,7 @@ async function subtree(entityId, actor) {
     return masked;
   });
 }
+/** connections(entityId, actor) → the live, asked and paused edges of my own node or one below it, newest first */
 async function connections(entityId, actor) {
   const e = await getById(entityId);
   if (!e) throw _nodeGone();
@@ -484,13 +442,9 @@ async function connections(entityId, actor) {
      order by e.created_at desc`,
     [entityId]
   );
-  return rows.map((row) => _asSeenBy(row, entityId));
+  return rows.map((row) => require('../../lib/client-access').asSeenBy(row, entityId));
 }
 const EDGE_COLUMNS = ['id', 'parent_id', 'child_id', 'type', 'state', 'in_flight', 'requested_by', 'approved_by', 'created_at', 'decided_at', 'archived_at', 'alias_name', 'assign_to', 'legacy_id'].map((column) => 'e.' + column).join(', ');
-/** an access ask not yet answered, seen from the firm's side: the name the firm typed, never the business's own record */
-function _asSeenBy({ typed, ...row }, nodeId) {
-  return typed && row.state === 'requested' && String(row.child_id) !== String(nodeId) ? { ...row, child_id: null, child_name: typed } : row;
-}
 /** claim — only the business whose bridge id the node carries (the identity bridge is the proof) */
 async function claim(entityId, actorEntityId) {
   const {
