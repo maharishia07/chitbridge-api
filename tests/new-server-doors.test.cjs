@@ -8,6 +8,7 @@
  */
 'use strict';
 const assert = require('assert');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { chainFiles } = require('../tools/migrate.cjs');
@@ -60,6 +61,13 @@ function database(doors, asked = []) {
     const text = live(read(CHAIN_DOORS));
     assert(!/\bDROP\b|OR\s+REPLACE/i.test(text));
     for (const door of ENTITY_DOORS) assert(text.includes("IF to_regprocedure('" + door + "') IS NULL THEN"), door);
+  });
+  await it('b981 names a door whose stored body is another one: its two md5 values are those of its own bodies', () => {
+    const text = live(read(CHAIN_DOORS));
+    const md5 = (body) => crypto.createHash('md5').update(body.replace(/\s+/g, ' ').trim()).digest('hex');
+    const kept = [...text.matchAll(/\('(ops\.[^']+)', '([0-9a-f]{32})'\)/g)].map((found) => [found[1], found[2]]);
+    assert.deepStrictEqual(kept, bodiesOf(CHAIN_DOORS).map((body, place) => [ENTITY_DOORS[place], md5(body)]));
+    assert(/RAISE WARNING 'b981: %/.test(text), 'a WARNING: tools/migrate.cjs prints those, it drops a NOTICE');
   });
   await it('both are definers with an empty search_path, closed to PUBLIC and open to cb_app', () => {
     const text = live(read(CHAIN_DOORS));

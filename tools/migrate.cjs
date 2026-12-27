@@ -75,20 +75,23 @@ const shaOf = (f) =>
     .digest('hex');
 const safe = (url) => String(url).replace(/:[^:@/]+@/, ':***@');
 
+/** run one SQL file with psql → { ok, errs, warnings }: the ERROR lines, and the WARNING lines a file raises about what it found and left as it is (PLT-126) */
 function psql(url, file, stopOnError) {
   const list = ['-X', '-q', '-d', url, '-f', file].concat(stopOnError ? ['-v', 'ON_ERROR_STOP=1'] : []);
-  const r = spawnSync('psql', list, { encoding: 'utf8', cwd: API });
-  if (r.error) throw new Error('psql is needed to apply migrations and was not found on PATH (' + r.error.message + ')');
-  const errs = (r.stderr || '').split('\n').filter((item) => /ERROR/.test(item));
-  return { ok: r.status === 0, errs };
+  const result = spawnSync('psql', list, { encoding: 'utf8', cwd: API });
+  if (result.error) throw new Error('psql is needed to apply migrations and was not found on PATH (' + result.error.message + ')');
+  const said = (result.stderr || '').split('\n');
+  return { ok: result.status === 0, errs: said.filter((line) => /ERROR/.test(line)), warnings: said.filter((line) => /WARNING:/.test(line)) };
 }
 
+/** a small pool on this database (two connections, TLS as the address asks) */
 function open(url) {
   const { Pool } = require(path.join(API, 'node_modules', 'pg'));
   const ssl = require('../db/connect-config').sslFor(url, process.env);
   const pool = new Pool(Object.assign({ connectionString: url, max: 2, connectionTimeoutMillis: 5000 }, ssl === undefined ? {} : { ssl }));
   return pool;
 }
+/** is there a table of this name in public */
 async function hasTable(pool, name) {
   return (await pool.query(`SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = $1`, [name])).rows.length > 0;
 }
@@ -178,14 +181,15 @@ function acceptedFailures() {
 async function runPending(pool, url, todo, list, failed) {
   let stopped = null;
   for (const f of todo) {
-    const x = psql(url, path.join(M, f), true);
-    if (x.ok) {
+    const outcome = psql(url, path.join(M, f), true);
+    outcome.warnings.forEach((line) => console.log('      ' + line.trim())); /* PLT-126: psql names the file in the line itself */
+    if (outcome.ok) {
       await record(pool, [f], 'migrate');
       list.push(f);
       continue;
     }
     stopped = stopped || (acceptedFailures().includes(f) ? null : f);
-    failed.push(f + ' — ' + String(x.errs[0] || '').replace(/^psql:[^ ]+ /, '').slice(0, 110));
+    failed.push(f + ' — ' + String(outcome.errs[0] || '').replace(/^psql:[^ ]+ /, '').slice(0, 110));
     if (stopped) break; /* A6: a numbered file that fails stops the run: a later file may rely on it, and the ledger must not skip over a hole */
   }
   return stopped;
@@ -210,8 +214,8 @@ async function apply(url, opts) {
       failed = [];
     if (fresh) {
       say('schema: ' + BASELINE[0]);
-      const r = psql(url, path.join(M, BASELINE[0]), true);
-      if (!r.ok) throw new Error(BASELINE[0] + ' failed: ' + r.errs[0]);
+      const built = psql(url, path.join(M, BASELINE[0]), true);
+      if (!built.ok) throw new Error(BASELINE[0] + ' failed: ' + built.errs[0]);
       await record(pool, BASELINE, 'migrate');
       list.push(...BASELINE);
     }
@@ -221,15 +225,7 @@ async function apply(url, opts) {
     const files = chainFiles(),
       todo = files.filter((item) => !done.has(item));
     const stopped = await runPending(pool, url, todo, list, failed);
-    say(
-      'schema: ' +
-        (todo.length - failed.length) +
-        ' of ' +
-        todo.length +
-        ' pending migration(s) applied · ' +
-        (files.length - todo.length) +
-        ' already in the ledger'
-    );
+    say('schema: ' + (todo.length - failed.length) + ' of ' + todo.length + ' pending migration(s) applied · ' + (files.length - todo.length) + ' already in the ledger');
     if (stopped) say('schema: STOPPED at ' + stopped + ' — the files after it were not tried; fix it and run again');
     if (failed.length) {
       say('schema: not applied (ops roles, one-off data scripts, the register) — not recorded, tried again next run:');

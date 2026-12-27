@@ -2,7 +2,7 @@
 -- WHY  they lived only in migrations/RUN-2026-11-14-b861-entity-schemas-fns.sql, outside the chain (tools/migrate.cjs CHAIN_SKIP), while the api refuses to start without them (lib/db-role.js ENTITY_DOORS):
 --      a database built by the set-up alone had an api that never came up. b941 did the same for the two platform-count doors.
 -- WHAT  the same two SECURITY DEFINER functions, body for body as the RUN file, search_path = '' (every name is schema-qualified). Grants as the RUN file: PUBLIC/anon/authenticated revoked, EXECUTE to cb_app only.
---      ONE DIFFERENCE: a door that is already there is LEFT as it is (body, owner and further grants). The RUN file drops and makes ops.shop_default_schema again, which would change its owner to whoever runs it.
+--      ONE DIFFERENCE: a door that is already there is LEFT as it is (body, owner and further grants), and a WARNING names it when its body is another one. The RUN file drops and makes ops.shop_default_schema again, which would change its owner to whoever runs it.
 -- ⚠️ NOT RUN anywhere. On production Athi runs it (Supabase SQL editor, AS postgres, or any role that bypasses row security: the doors must see every shop's row; the file refuses otherwise).
 --      Production has both doors already: there it makes nothing. Idempotent. Runs before or after the api. No table, column, row or policy changes: RLS untouched (that is b862, held).
 -- ROLL BACK: none on a database whose api is running (the api needs both doors). Otherwise: DROP FUNCTION ops.shop_has_catalogue(uuid); DROP FUNCTION ops.shop_default_schema(uuid);
@@ -57,6 +57,22 @@ $fn$;
   END IF;
 END
 $doors$;
+
+-- A door that was there and says something else is NAMED, never changed (PLT-126): the two values are md5 of each body above with every run of white space as one blank; the check of this file works them out again.
+DO $differs$
+DECLARE
+  found record;
+BEGIN
+  FOR found IN
+    SELECT want.door
+      FROM (VALUES ('ops.shop_has_catalogue(uuid)', 'a378e919cad596b7f69b1cac7953f4d7'), ('ops.shop_default_schema(uuid)', 'd4401b12f67809a6ad3c88fbf6872511')) AS want(door, body_md5)
+      JOIN pg_catalog.pg_proc p ON p.oid = to_regprocedure(want.door)
+     WHERE md5(btrim(regexp_replace(p.prosrc, '\s+', ' ', 'g'))) <> want.body_md5
+  LOOP
+    RAISE WARNING 'b981: % was already there and its text differs from this file; it was left as it is, compare the two', found.door;
+  END LOOP;
+END
+$differs$;
 
 REVOKE ALL ON FUNCTION ops.shop_has_catalogue(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ops.shop_default_schema(uuid) FROM PUBLIC;
