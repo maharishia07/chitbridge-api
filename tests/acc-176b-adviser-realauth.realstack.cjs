@@ -81,6 +81,15 @@ async function main() {
     const enabled = await call(owner, 'POST', '/api/books/enable', { body: {} });
     const given = await call(owner, 'POST', '/api/books-grants', { body: { grantee: P.id, preset: 'adviser', posting: 'owner_approves', purpose: 'adviser of the books', consent: true } });
     ok('1 the owner (a real token) switches the ledger on and gives the firm an ADVISER grant', enabled.status === 200 && given.status === 201 && given.body.preset === 'adviser', JSON.stringify([enabled.status, given]));
+    /* NET-132: on the real database the server reads which side sends: P (holds books access, no trade of its own) sends the firm's letter, the stranger business S the shop's; the mail is caught, nothing is sent */
+    process.env.FIRM_INVITE_HMAC_KEY = 'net132_test_hmac_key_at_least_32_chars_padding';
+    const letterOf = async (biz) => {
+      let subject = null;
+      await require(path.join(API, 'lib', 'firm-invite.js')).sendFirmInvite({ entityId: biz.id, email: biz.tag + RUN + '@example.com', deps: { sendEmail: async (_to, said) => { subject = said; return { delivered: true }; } } });
+      return subject;
+    };
+    const fromFirm = await letterOf(P); const fromShop = await letterOf(S);
+    ok('NET-132 the firm sends the firm\'s letter, a business that holds no access the shop\'s', /would like to keep your books on ChitBridge$/.test(fromFirm) && /invites you to connect on ChitBridge$/.test(fromShop), JSON.stringify([fromFirm, fromShop]));
     const accounts = (await call(owner, 'GET', '/api/books/accounts')).body;
     const list = accounts.accounts || accounts.rows || accounts || [];
     const cash = (list.find((a) => /cash/i.test(a.name || '')) || {}).code || '1000';

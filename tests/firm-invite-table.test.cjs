@@ -48,10 +48,28 @@ let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 400) : '')); } };
 const rejects = (promise) => promise.then(() => null, (e) => e);
 const mailer = (delivered = true) => async () => ({ delivered });
-const depsOf = (db, delivered) => ({ query: db.query, sendEmail: mailer(delivered) });
+const depsOf = (db, delivered) => ({ query: db.query, sendEmail: mailer(delivered), practiceOf: async () => false }); /* a shop sends, unless a case says a firm */
+
+/** NET-132: the two letters by hand, the server's reading of which side sends, and the name kept escaped; the mail is caught here, nothing is sent */
+async function letters() {
+  const sent = [];
+  const send = async (firm, extra) => {
+    const table = fakeInviteDb();
+    const named = async (sql, params) => { const answer = await table.query(sql, params); (answer.rows || []).forEach((row) => { if (/firm_invite_claim/.test(sql)) Object.assign(row, { name: 'Wattle <&> Ridge', user_id: 'wattle', bridge_id: 'CBWATTLE' }); }); return answer; };
+    await freshLib().sendFirmInvite(Object.assign({ entityId: A, email: 'who@example.com', deps: { query: named, sendEmail: async (_to, subject, html) => { sent.push({ subject, html }); return { delivered: true }; }, practiceOf: async (entity, identity) => (entity === A && identity === A ? firm : false) } }, extra));
+    return sent[sent.length - 1];
+  };
+  const firmMail = await send(true);
+  ok('NET-132 a firm sends the firm\'s letter, the name escaped', firmMail.subject === 'Wattle <&> Ridge would like to keep your books on ChitBridge' && firmMail.html === '<p>Wattle &lt;&amp;&gt; Ridge would like to keep your books on ChitBridge. Create your business, then accept their request. You choose what they may see and do.</p>', JSON.stringify(firmMail));
+  const shopMail = await send(false);
+  ok('NET-132 a shop sends its letter as before', shopMail.subject === 'Wattle <&> Ridge invites you to connect on ChitBridge' && shopMail.html.startsWith('<p>Wattle &lt;&amp;&gt; Ridge would like you to look after their books or audit them on ChitBridge.</p>'), JSON.stringify(shopMail));
+  ok('NET-132 a field of the request cannot choose the letter', (await send(false, { firm: true, is_practice: true })).subject === shopMail.subject);
+  ok('NET-132 not known = the shop\'s letter', (await send(null)).subject === shopMail.subject);
+}
 const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222';
 
 async function main() {
+  await letters();
   const db = fakeInviteDb();
   const first = await freshLib().sendFirmInvite({ entityId: A, email: 'Partner@Example.com', deps: depsOf(db, true) });
   ok('1 a delivered invitation makes ONE row, marked delivered', first.sent === true && db.rows.length === 1 && db.rows[0].delivered === true && first.invite_id === db.rows[0].invite_id);
