@@ -2,7 +2,7 @@
 /**
  * tests/books-returns-periods.realstack.cjs — requirement 17 on REAL Postgres: GET /returns?count= adds by_period, the last returns side by side. AU, NZ, AE (India has no return from the books).
  *   RP-1 an open period's column is the return read alone · RP-2 a closed period nothing was posted into: boxes from the books, agreeing with the close (net 6,000 by hand: 10,000 collected - 4,000 paid)
- *   RP-4 the month opened again and a GST-free sale posted into the closed period: no boxes, although the net did not move · RP-5 the page's own answer is the same with and without count
+ *   RP-4 a GST-free sale posted into the closed period (a return's close does not hard-lock the months): no boxes, although the net did not move · RP-5 the page's own answer is the same with and without count
  *   RP-6 a credit carried in, as the close before is stored as holding over: the boxes agree
  *   NOT HERE, and not provable on a server: a stored net that cannot be tied to the worked one with nothing posted since (the books are insert-only, so a stored close cannot be altered).
  * Run: API_BASE=http://127.0.0.1:<port> TRUTH_DB=<owner url> node tests/books-returns-periods.realstack.cjs   LOCAL OR A NAMED SIT BOX ONLY (the harness refuses anything else)
@@ -37,11 +37,10 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
     ok(await j('/api/books/gst/close', { method: 'POST', token: shop.token, body: { fy: '2025-26', period: '2025-Q1' } }), 'gst close');
     await kase('RP-2', 'closed and untouched: net 6,000 from the close, boxes agree with the return read alone', async () => {
       const [first] = await columns(), alone = await read('period=2025-Q1');
-      expect(first.boxes_note === 'agreed' && first.net_minor === 6000 && first.lodged && first.lodged.net_minor === 6000 && JSON.stringify(first.boxes) === JSON.stringify(alone.boxes), said(first));
+      expect(first.boxes_note === 'agreed' && first.net_minor === 6000 && first.lodged && first.lodged.net_minor === 6000 && JSON.stringify(first.boxes) === JSON.stringify(alone.boxes), said({ alone_net: alone.net_minor, alone_boxes: (alone.boxes || []).filter((box) => box.amount_minor || box.tax_minor).map((box) => [box.code, box.amount_minor, box.tax_minor]), column: first }));
       return said(first.lodged);
     });
     await kase('RP-4', 'a GST-free sale posted into the closed period: no boxes although the net is the same', async () => {
-      ok(await j('/api/books/periods/2025-26/3/reopen', { method: 'POST', token: shop.token, body: { reason: 'a sale was missed' } }), 'September opened again');
       ok(await journal([{ code: code.cash, dr_minor: 700 }, { code: code.sales, cr_minor: 700 }], 'late', '2025-09-20'), 'late sale');
       const [first] = await columns();
       expect(first.boxes_note === 'changed' && first.boxes === null && first.net_minor === 6000, said(first));
@@ -80,6 +79,10 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
       await kase(item.country + '-1', 'open period equals the return alone; closed and untouched agrees at 60.00; a later entry says changed', async () => {
         const other = await freshShop(RUN + item.country.toLowerCase(), 'Returns ' + item.country, { country: item.country, currency: item.currency, fy_start_month: item.fy_start_month, timezone: item.timezone, tax: { registered: true, number: item.number }, particulars: item.particulars });
         ok(await j('/api/books/enable', { method: 'POST', token: other.token }), 'books on');
+        if (item.particulars) { /* the return period is an ask the switch-on does not require, so the harness does not save it */
+          const profile = ok(await j('/api/governance/country-setup', { token: other.token }), 'country profile').b;
+          ok(await j('/api/governance/country-setup', { method: 'PUT', token: other.token, body: { country: profile.country.code, currency: profile.currency, fy_start_month: profile.fy_start_month, timezone: profile.timezone, tax: profile.tax, particulars: Object.assign({}, profile.asked, item.particulars) } }), 'return period saved');
+        }
         await pg.query("UPDATE books_setting SET enabled_at = '2025-07-02T05:00:00Z' WHERE entity_id = $1", [other.entity]);
         const roles = {};
         (await pg.query('SELECT role, code FROM ledger_account WHERE entity_id = $1 AND role = ANY($2::text[])', [other.entity, ['cash', 'sales', item.out, item.input]])).rows.forEach((row) => (roles[row.role] = row.code));
@@ -99,7 +102,6 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
         ok(await j('/api/books/gst/close', { method: 'POST', token: other.token, body: Object.assign({ period: p1.period }, item.extra) }), 'close ' + p1.period);
         const shut = (await cols())[0] || {}, alone1 = await get({ period: p1.period });
         expect(shut.boxes_note === 'agreed' && shut.net_minor === 6000 && JSON.stringify(shut.boxes) === JSON.stringify(alone1.boxes), 'closed: ' + said(shut));
-        ok(await j('/api/books/periods/' + item.late + '/reopen', { method: 'POST', token: other.token, body: { reason: 'a sale was missed' } }), 'the last month of ' + p1.period + ' opened again');
         await send([{ code: roles.cash, dr_minor: 700 }, { code: roles.sales, cr_minor: 700 }], 'late', p1.end);
         const moved = (await cols())[0] || {};
         expect(moved.boxes_note === 'changed' && moved.boxes === null && moved.net_minor === 6000, 'after a later entry: ' + said(moved));
