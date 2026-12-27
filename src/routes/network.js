@@ -226,10 +226,9 @@ router.post(
   gateWrite,
   checked('POST /connections/:id/decline'),
   answer(async (req) => {
-    const actor = await actorOf(req);
-    const edge = await network.decline({ edgeId: req.params.id }, actor);
-    /* the firm taking its own access ask back is told no more than before */
-    return _answer(String(edge.requested_by) === String(actor.id) ? shownTo(edge) : edge);
+    const edge = await network.decline({ edgeId: req.params.id }, await actorOf(req));
+    /* the firm taking its own access ask back (the one who asked is the one who said no) is told no more than before */
+    return _answer(String(edge.requested_by) === String(edge.approved_by) ? shownTo(edge) : edge);
   })
 );
 // @does A connection id in the address (the firm that asked, its owner only) -> we take its refused access request off its list -> the request, still declined.

@@ -252,5 +252,6 @@ INFRA.push('bank-line-in-books.js'); /* asks whether a statement line is already
 INFRA.push('bank-rules-general.js'); /* a firm's general rules looked up in its client's chart: reads and writes rows of bank_rule; matching is the engine's */
 INFRA.push('bank-rules-post.js', 'bank-rules-post-route.js'); /* post-by-rule: asks the gates, locks the account and posts through the books' own door; no posting rule of its own */
 INFRA.push('client-access.js'); /* a firm asks a business for access and the owner's one yes gives it: plumbing between a screen and edge rows */
+INFRA.push('network-tree.js'); /* where a business sits in a tree (a loop is refused, a branch moves with its parent): edge and node rows, no money, tax or engine rule */
 PENDING.push('books-grant-posting.js'); /* who posts under an adviser grant and up to what amount per entry: a rule about authority; cb-capability says whether it moves to an engine */
 module.exports = { INFRA, PENDING, ENGINE };
