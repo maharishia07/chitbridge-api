@@ -13,7 +13,7 @@ const stand = (file, exports) => { const at = require.resolve(file); require.cac
 const world = { rows: [], people: {}, table: true, written: true, asked: [], clients: [], queue: {}, preview: null, broken: null };
 const handle = { query: async (sql, params) => { world.asked.push(sql); return { rows: typeof world.rows === 'function' ? world.rows(sql, params) : world.rows }; } };
 const openStore = async (store, run) => { if (store === world.broken) throw Object.assign(new Error('no'), { code: 'XX000' }); world.store = store; return run(handle); };
-stand(path.join(__dirname, '..', 'db'), { withEntity: openStore,queryAs: async (_entity, _sql, params) => ({ rows: [world.people[params[0]] || {}] }) });
+stand(path.join(__dirname, '..', 'db'), { withEntity: openStore,queryAs: async (_entity, _sql, params) => ({ rows: [world.people[params[0]] || {}] }), query: { as: async () => ({ rows: [] }) } /* the client's own people, read bound to the client */ });
 stand(path.join(LIB, 'schema.js'), { hasColumn: async () => true, hasTable: async () => world.table, hasTables: async () => ({ books_action_step: true, books_journal_draft: true }) });
 stand(path.join(LIB, 'access-events.js'), { record: async () => world.written });
 const refusal = (code, status, words) => Object.assign(new Error(words), { code, status });
