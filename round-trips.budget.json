@@ -654,6 +654,13 @@
       "status": 422,
       "basis": "live from sit-in 2026-11-06"
     },
+    "GET /api/books/period-end": {
+      "file": "books.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422
+    },
     "GET /api/books/overview": {
       "file": "books.js",
       "trips": 2,
