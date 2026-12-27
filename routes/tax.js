@@ -10,7 +10,7 @@ const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error
 const { schemaValidate } = require('../middleware/validate'); // S9: the request is checked against the route's own schema
 const { taxSaid, countryWords, faultOf, readFault, taxContract: contract } = require('../lib/tax-contract'); // the contract (each route's operation) and the words of a refusal
 const auth = require('../middleware/auth');
-const moneyReader = (req, res, next) => require('./books').gates.moneyReader(req, res, next); /* M-F-03: the returns are read by the same seats as the TB, P&L and BS (the ONE books-read gate, lib/books-readers); lazy so tax.js loads without books.js */
+const basReader = (req, res, next) => require('./books').gates.basReader(req, res, next); /* M-F-03: the returns are read by the same seats as the TB, P&L and BS (the ONE books-read gate, lib/books-readers); lazy so tax.js loads without books.js */
 const taxLines = require('../lib/tax-lines');
 const { rowsPageOf } = require('../lib/tax-ledger-page'); // ACC-291: the page of the ledger's rows (the one pager inside)
 const taxCopy = require('../lib/tax-copy');
@@ -65,7 +65,7 @@ const ledgerRowOf = (item) => ({
 
 /** GET /api/tax/ledger?month=YYYY-MM — output · ITC · net for my GSTIN in that month, with the rows behind it. */
 // @does Signed-in shop with a month -> we total output tax, input credit and the net for that month with the rows behind them -> the monthly tax ledger.
-router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
+router.get('/ledger', auth, basReader, ...checked('GET /ledger'), async (req, res) => {
   try {
     const shopId = ctx(req);
     const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await taxCopy.ledgerFor(shopId, req.query.month);
@@ -107,7 +107,7 @@ function droppedWords(dropped, reasons) {
 /** GET /api/tax/gstr?month=YYYY-MM&form=gstr1|gstr3b — the offline-tool JSON (GSTR-1 from the adopted engine, ACC-225). Validate before filing. */
 const GSTR_FORMS = ['gstr1', 'gstr3b']; /* the returns this file builds; absent → gstr1 (the contract's default), a form GIVEN and not one of these is a 400, never gstr1 (ACC-334) */
 // @does Signed-in shop with a month and form gstr1 or gstr3b -> we build the return from its ledger and refuse a short month -> the offline filing JSON, to validate before filing.
-router.get('/gstr', require('../middleware/books-grant'), auth, moneyReader, ...checked('GET /gstr'), async (req, res) => {
+router.get('/gstr', require('../middleware/books-grant'), auth, basReader, ...checked('GET /gstr'), async (req, res) => {
   try {
     const form = String(req.query.form || 'gstr1').toLowerCase();
     if (!GSTR_FORMS.includes(form)) return problem(req, res, Object.assign(taxSaid(400, 'BAD_FORM', 'form must be one of: ' + GSTR_FORMS.join(', ') + '.'), { field: 'form' }));
