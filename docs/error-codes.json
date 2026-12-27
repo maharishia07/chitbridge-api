@@ -17331,6 +17331,7 @@
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
     "POST /api/chits/:chit_id/reprice",
+    "POST /api/chits/send",
     "POST /api/ctp/deliver"
    ]
   },
