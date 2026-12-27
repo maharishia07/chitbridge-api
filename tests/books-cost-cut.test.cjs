@@ -10,6 +10,7 @@
  * The bank record and the kept statements are read with or without cost sight and are left out here BY NAME.
  * Run: node tests/books-cost-cut.test.cjs
  */
+// @guard
 'use strict';
 const path = require('path');
 let pass = 0,

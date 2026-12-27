@@ -6,6 +6,7 @@
  *       Every page outside the books asks that one answer (source), and the To do, a page of the books, does not.
  * Offline. Run: node tests/req21-outside-books.test.cjs
  */
+// @guard
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

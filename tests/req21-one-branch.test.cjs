@@ -5,6 +5,7 @@
  * the way (People); with the flag they are in. Where the reach of the row is not known (no no_branch), the flag alone decides.
  * Offline. Run: node tests/req21-one-branch.test.cjs
  */
+// @guard
 const assert = require('assert');
 const owner = require('../lib/owner');
 const { readers, mayReadBooks } = require('../lib/books-readers');
