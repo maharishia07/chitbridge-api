@@ -144,6 +144,14 @@ async function main() {
 
     ok('4 the list says the caller did not write it, and counts it as waiting for them', waiting.mine === false && all.body.waiting_for_me === 1, [waiting.mine, all.body.waiting_for_me]);
 
+    const d6 = await firm(A, M1, 'POST', '/drafts', typed('six'));
+    const d7 = await firm(A, M1, 'POST', '/drafts', { narration: 'words only', lines: [] });
+    const listed = ((await call(B, 'GET', '/api/books-grants/journals?state=draft&limit=50')).body || {}).rows || [];
+    const of = (made) => listed.find((r) => r.draft_id === made.body.draft_id) || {};
+    ok('4 a draft row carries the debit total of what is typed, and none when no amount is typed', of(d6).total_minor === 10000 && of(d6).currency === 'INR' && of(d7).total_minor === null && of(d7).currency === null, listed);
+    await firm(A, M1, 'DELETE', '/drafts/' + d6.body.draft_id);
+    await firm(A, M1, 'DELETE', '/drafts/' + d7.body.draft_id);
+
     /* 5 the walls of b979, in SQL */
     const d5 = await firm(A, M1, 'POST', '/drafts', typed('five'));
     ok('walls: another shop sees 0 drafts', (await one(M2, 'SELECT count(*)::int AS n FROM books_journal_draft WHERE draft_id = $1', [d5.body.draft_id])).n === 0);
