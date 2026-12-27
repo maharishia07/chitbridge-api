@@ -14,7 +14,7 @@ const express = require('express');
 const router = express.Router();
 const { UUID } = require('../lib/namedentity'); // the one uuid shape: an id that is not one names no entity (K-1)
 const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
-const { said, faultOf, thrownAs, vaultFault, countrySetupFault, conformanceRefusal, contract } = require('../lib/governance-contract'); // each route's operation (S9) and the words of its refusals
+const { said, faultOf, thrownAs, thrownPlain, vaultFault, countrySetupFault, conformanceRefusal, contract } = require('../lib/governance-contract'); // each route's operation (S9) and the words of its refusals
 const { query, withTransaction, withEntity } = require('../db');
 const auth = require('../middleware/auth');
 const grantFront = require('../middleware/books-grant'); /* ACC-449: a firm seat under a books grant READS GET /country-setup, cut by lib/registration-grant-view; no other route here has the front, so the header on any other is refused by refuseElsewhere */
@@ -634,7 +634,7 @@ router.post('/compliance/restore', auth, writeGate, ...checked('POST /compliance
     const saved = await require('../lib/paper-history').putBack(auth.entityOf(req), body.standard_key, body.doc_key, body.replaced_at);
     res.json({ message: require('../lib/clearance-gather').putBackWords(saved) });
   } catch (err) {
-    problem(req, res, Object.assign(thrownAs(err, req, 'Not put back'), { legacy: {} })); /* a new door answers the Problem body alone: no older caller reads other keys */
+    problem(req, res, thrownPlain(err, req));
   }
 });
 
