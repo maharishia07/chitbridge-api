@@ -73,7 +73,11 @@ const steps = (out) => ({
 
   ready = false;
   assert.strictEqual(await again.closeIfAmended(handle({ entries: [Object.assign({}, first)], opened: true }), 'shop', SHOP, SPAN, 'owner', steps({})), null, 'no carried-figure column: nothing is closed again');
-  console.log('books-period-again: ok (14 checks)');
+
+  let asked = '';
+  await require(path.join(__dirname, '..', 'lib', 'books-store-again')).closeDaysAfter({ query: async (sql) => ((asked = sql), { rows: [] }) }, 'shop', SPAN.end);
+  assert.ok(/IS DISTINCT FROM 'tax_advance'/.test(asked), "an earlier period's advance entry is dated by its payment: not a later close");
+  console.log('books-period-again: ok (15 checks)');
 })().catch((error) => {
   console.error(error);
   process.exitCode = 1;
