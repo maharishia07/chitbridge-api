@@ -1,9 +1,10 @@
 'use strict';
 /**
- * tests/books-returns-periods.realstack.cjs — requirement 17 on REAL Postgres: GET /returns?count= adds by_period, the last returns side by side. AU (IN, NZ, AE not written yet).
+ * tests/books-returns-periods.realstack.cjs — requirement 17 on REAL Postgres: GET /returns?count= adds by_period, the last returns side by side. AU, NZ, AE (India has no return from the books).
  *   RP-1 an open period's column is the return read alone · RP-2 a closed period nothing was posted into: boxes from the books, agreeing with the close (net 6,000 by hand: 10,000 collected - 4,000 paid)
- *   RP-3 the stored net one cent away from the worked one: no boxes, the stored net stands · RP-4 a GST-free sale posted into the closed period: no boxes, although the net did not move
- *   RP-5 the page's own answer is the same with and without count
+ *   RP-4 the month opened again and a GST-free sale posted into the closed period: no boxes, although the net did not move · RP-5 the page's own answer is the same with and without count
+ *   RP-6 a credit carried in, as the close before is stored as holding over: the boxes agree
+ *   NOT HERE, and not provable on a server: a stored net that cannot be tied to the worked one with nothing posted since (the books are insert-only, so a stored close cannot be altered).
  * Run: API_BASE=http://127.0.0.1:<port> TRUTH_DB=<owner url> node tests/books-returns-periods.realstack.cjs   LOCAL OR A NAMED SIT BOX ONLY (the harness refuses anything else)
  */
 const { Client } = require('pg');
@@ -39,15 +40,8 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
       expect(first.boxes_note === 'agreed' && first.net_minor === 6000 && first.lodged && first.lodged.net_minor === 6000 && JSON.stringify(first.boxes) === JSON.stringify(alone.boxes), said(first));
       return said(first.lodged);
     });
-    await kase('RP-3', 'the stored net one cent away: no boxes, the stored net stands', async () => {
-      const set = (value) => pg.query("UPDATE journal_entry SET tax_close = jsonb_set(tax_close, '{answer,owed_before_payments_total_minor}', $2::jsonb) WHERE entity_id = $1 AND source_ref LIKE 'gstclose:%'", [shop.entity, String(value)]);
-      await set(6001);
-      const [first] = await columns();
-      await set(6000);
-      expect(first.boxes_note === 'not_kept' && first.boxes === null && first.net_minor === 6001, said(first));
-      return said(first);
-    });
     await kase('RP-4', 'a GST-free sale posted into the closed period: no boxes although the net is the same', async () => {
+      ok(await j('/api/books/periods/2025-26/3/reopen', { method: 'POST', token: shop.token, body: { reason: 'a sale was missed' } }), 'September opened again');
       ok(await journal([{ code: code.cash, dr_minor: 700 }, { code: code.sales, cr_minor: 700 }], 'late', '2025-09-20'), 'late sale');
       const [first] = await columns();
       expect(first.boxes_note === 'changed' && first.boxes === null && first.net_minor === 6000, said(first));
@@ -77,16 +71,10 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
       expect(column.boxes_note === 'agreed' && column.net_minor === 2000 && Array.isArray(column.boxes), said(column));
       return said(column.lodged);
     });
-    await kase('RP-7', 'the same with no stored amount for the credit: no boxes, not kept, the stored net stands, never "changed"', async () => {
-      await pg.query("UPDATE journal_entry SET tax_close = tax_close #- '{answer,carried_minor}' WHERE entity_id = $1 AND source_ref LIKE 'gstclose:%'", [two.entity]);
-      const column = await second();
-      expect(column.boxes_note === 'not_kept' && column.boxes === null && column.net_minor === 2000, said(column));
-      return said(column);
-    });
     /* NZ, AE: the periods are the return's own; 100.00 collected and 40.00 paid in the first, 20.00 collected in the second. India is not here: its GST return is made from the bills, not from these books (RETURN_FROM_RAIL), so GET /returns has nothing to set side by side */
     const OTHERS = [
-      { country: 'NZ', currency: 'NZD', fy_start_month: 4, timezone: 'Pacific/Auckland', number: '49091850', out: 'output_gst', input: 'input_gst', extra: {}, particulars: { basis: 'invoice' } },
-      { country: 'AE', currency: 'AED', fy_start_month: 1, timezone: 'Asia/Dubai', number: '100000000000003', out: 'output_vat', input: 'input_vat', extra: { stagger: '1' } }
+      { country: 'NZ', currency: 'NZD', fy_start_month: 4, timezone: 'Pacific/Auckland', number: '49091850', out: 'output_gst', input: 'input_gst', extra: {}, particulars: { basis: 'invoice', period: 'monthly' }, late: '2025-26/5' },
+      { country: 'AE', currency: 'AED', fy_start_month: 1, timezone: 'Asia/Dubai', number: '100000000000003', out: 'output_vat', input: 'input_vat', extra: { stagger: '1' }, late: '2025/10' }
     ];
     for (const item of OTHERS) {
       await kase(item.country + '-1', 'open period equals the return alone; closed and untouched agrees at 60.00; a later entry says changed', async () => {
@@ -111,6 +99,7 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
         ok(await j('/api/books/gst/close', { method: 'POST', token: other.token, body: Object.assign({ period: p1.period }, item.extra) }), 'close ' + p1.period);
         const shut = (await cols())[0] || {}, alone1 = await get({ period: p1.period });
         expect(shut.boxes_note === 'agreed' && shut.net_minor === 6000 && JSON.stringify(shut.boxes) === JSON.stringify(alone1.boxes), 'closed: ' + said(shut));
+        ok(await j('/api/books/periods/' + item.late + '/reopen', { method: 'POST', token: other.token, body: { reason: 'a sale was missed' } }), 'the last month of ' + p1.period + ' opened again');
         await send([{ code: roles.cash, dr_minor: 700 }, { code: roles.sales, cr_minor: 700 }], 'late', p1.end);
         const moved = (await cols())[0] || {};
         expect(moved.boxes_note === 'changed' && moved.boxes === null && moved.net_minor === 6000, 'after a later entry: ' + said(moved));
