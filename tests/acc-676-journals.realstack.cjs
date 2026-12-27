@@ -24,7 +24,8 @@ async function rentWithGst(pg, tag, basis) {
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
   const chart = (await pg.query('SELECT code, role, name FROM ledger_account WHERE entity_id = $1', [shop.entity])).rows;
   const byRole = (role) => (chart.find((row) => row.role === role) || {}).code;
-  const rent = (chart.find((row) => row.role === 'rent' || /rent/i.test(row.name || '')) || {}).code;
+  const rent = byRole('rent') || (chart.find((row) => /^rent\b/i.test(row.name || '')) || {}).code; /* never /rent/ anywhere in a name: it is inside "current" */
+  console.log('JN LEDGERS ' + JSON.stringify([rent, byRole('gst_paid'), byRole('bank')].map((code) => chart.find((row) => row.code === code) || null)));
   expect(rent && byRole('gst_paid') && byRole('bank'), 'ledgers: ' + said({ rent, gst: byRole('gst_paid'), bank: byRole('bank') }));
   const lines = [{ code: rent, dr_minor: 10000 }, { code: byRole('gst_paid'), dr_minor: 1000 }, { code: byRole('bank'), cr_minor: 11000 }];
   const posted = await j('/api/books/entries', { method: 'POST', token: shop.token, body: { narration: 'Rent with GST', date: '2026-12-10', lines, client_ref: RUN + tag } });
