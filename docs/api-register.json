@@ -79332,7 +79332,7 @@
    "owner_area": "network",
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
-   "line": 236,
+   "line": 235,
    "hash": "165e946f90f0f35d",
    "does": "A connection id in the address (the firm that asked, its owner only) -> we take its refused access request off its list -> the request, still declined.",
    "errors": {
@@ -79594,7 +79594,7 @@
    "owner_area": "network",
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
-   "line": 263,
+   "line": 262,
    "hash": "c9ca1e8211a02649",
    "does": "A connection id in the address (business owner only) -> we end that connection -> the connection as ended.",
    "errors": {
@@ -79729,7 +79729,7 @@
    "owner_area": "network",
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
-   "line": 254,
+   "line": 253,
    "hash": "d08828f0544267b9",
    "does": "A connection id in the address (business owner only) -> we turn a suspended connection back on -> the connection as active.",
    "errors": {
@@ -79864,7 +79864,7 @@
    "owner_area": "network",
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
-   "line": 245,
+   "line": 244,
    "hash": "849bbeae8a244603",
    "does": "A connection id in the address (business owner only) -> we pause that connection without ending it -> the connection as suspended.",
    "errors": {
