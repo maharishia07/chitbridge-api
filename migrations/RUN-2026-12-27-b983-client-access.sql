@@ -8,6 +8,8 @@
 --    One open ask or connection of a firm and a business (a second press that races past the api's check is refused by the database).
 --    identities_read_my_firm: under row security (b860) a business could not see the firm that is its accountant, so the grant's own "is this your parent" test answered no. A business may READ the
 --    identity row of a business that has an agency edge (accepted) over it. SELECT only; inert while row security is off.
+--    ⚠️ FOR cb-db: the policy and its function are NEEDED ONLY once b860 is on (it is off in production, checked 26 Nov). The column and the index are what this feature needs today; the policy part
+--    can be taken with b860 instead. It is here because the feature was proved with b860 on and fails without it (tests/net-131-client-access.realstack.cjs part 9).
 -- BEFORE (read-only, must give no row; if it gives rows, end the extra connections first):
 --    SELECT parent_id, child_id, count(*) FROM cb_edge WHERE type = 'agency' AND state IN ('requested','active','suspended') GROUP BY 1, 2 HAVING count(*) > 1;
 -- ROLL BACK: DROP POLICY IF EXISTS identities_read_my_firm ON identities; DROP FUNCTION IF EXISTS ops.identities_my_firm_bridges(); DROP INDEX IF EXISTS cb_edge_one_open_agency; ALTER TABLE cb_edge DROP COLUMN IF EXISTS asked;

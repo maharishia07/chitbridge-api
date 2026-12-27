@@ -100,10 +100,11 @@ async function whoMayAsk(firm) {
   const other = await shop('f2', true);
   ok('another firm cannot be asked for its books', is(await ask(firm, other, { may: 'look', costs: false }), 403, 'CLIENT_ACCESS_FIRM_ONLY'));
   ok('a shop that is no firm cannot ask for access', is(await ask(await shop('s'), client, { may: 'look', costs: false }), 403, 'CLIENT_ACCESS_FIRM_ONLY'));
-  ok('the client asking its accountant cannot carry access', is(await call(client.who, 'POST', '/api/network/connections', { parentHandle: firm.userId, type: 'agency', access: { may: 'post', costs: true } }), 403, 'CLIENT_ACCESS_FIRM_ONLY'));
+  ok('the client asking its accountant cannot carry access', is(await call(client.who, 'POST', '/api/network/connections', { parentHandle: firm.userId, childHandle: client.userId, type: 'agency', access: { may: 'post', costs: true } }), 403, 'CLIENT_ACCESS_FIRM_ONLY'));
   ok('no choice made: refused', is(await ask(firm, client, { costs: true }), 422, 'CLIENT_ACCESS_NEEDED'));
   ok('costs not answered: refused', is(await ask(firm, client, { may: 'post' }), 422, 'CLIENT_COSTS_NEEDED'));
-  ok('a key that is not one of the two: refused', (await ask(firm, client, { may: 'post', costs: true, until: '2099-01-01' })).status === 422);
+  const third = await ask(firm, client, { may: 'post', costs: true, until: '2099-01-01' });
+  ok('a key that is not one of the two: refused by the schema', third.status === 400, third);
   ok('access on a commercial edge: refused', is(await ask(firm, client, { may: 'look', costs: true }, { type: 'commercial' }), 400));
   ok('nothing was saved by any of these', (await own('SELECT 1 FROM cb_edge WHERE child_id = $1', [client.node])).length === 0);
 }
@@ -202,21 +203,23 @@ async function wrongNames(firm) {
   ok('a few names we do not know, then stopped', tries.includes(429) && tries[0] === 404, tries);
 }
 
-/* last, because it switches identity row security on for the whole database (b860 is not on in production; the network routes are not yet bound for it): the yes itself already holds under it */
+/* last, because it switches identity row security on for the whole database (b860 is not on in production). The yes door and the list of asks hold under it; the ask is made before, because today's ask door
+ * (src/routes/network actorOf, the handle look-up and the firm rule's first read) reads identities with no binding: not ready for b860, a row for cb-db in PM/area-queue/network.md */
 async function underRowSecurity(firm) {
   console.log('9 identity row security on');
   const client = await shop('r');
   const id = (await ask(firm, client, { may: 'prepare', costs: true })).body.id;
   const seen = (await asksOf(client)).to_me[0];
   for (const name of ['RUN-2026-11-14-b860-identities-rls.sql', 'RUN-2026-11-16-identities-read-grant-party.sql', 'RUN-2026-11-22-b909-identities-creator-narrow.sql']) await owner.query(sql(name));
-  const press = () => lib('client-access').yesWithAccess(client.id, client.id, id, { preset: seen.access.preset, posting: seen.access.posting, can_see_costs: true, expires_at: seen.access.expires_at, consent: true });
-  const code = async () => { try { await press(); return 'given'; } catch (e) { return e.code || e.message; } };
+  const read = (await asksOf(client)).to_me.find((a) => a.edge_id === id);
+  const mine = (await asksOf(firm)).by_me.find((a) => a.edge_id === id);
+  ok('both ends read the ask', !!read && read.access.preset === 'adviser' && !!mine && mine.name === client.userId && mine.bridge_id === null, [read, mine]);
   await owner.query('DROP POLICY identities_read_my_firm ON identities');
-  const without = await code();
-  ok('without the b983 policy the yes is refused and nothing stays', without !== 'given' && (await edgeOf(id)).state === 'requested' && (await grantsOf(client)).length === 0, without);
+  const without = await yes(client, yesBody(seen));
+  ok('without the b983 policy the yes is refused and nothing stays', without.status !== 201 && (await edgeOf(id)).state === 'requested' && (await grantsOf(client)).length === 0, without);
   await owner.query(sql('b983_client_access.sql'));
-  const withIt = await code();
-  ok('with it the yes connects and gives', withIt === 'given' && (await edgeOf(id)).state === 'active' && (await grantsOf(client)).length === 1, withIt);
+  const withIt = await yes(client, yesBody(seen));
+  ok('with it the yes connects and gives', withIt.status === 201 && (await edgeOf(id)).state === 'active' && (await grantsOf(client)).length === 1, withIt);
 }
 
 async function main() {
@@ -239,8 +242,8 @@ async function main() {
     await oneYes(firm, client, seen);
     await noAndClose(await shop('firm2', true));
     await oldWays(await shop('firm3', true), oldClient);
-    await underRowSecurity(await shop('firm5', true));
     await wrongNames(await shop('firm4', true));
+    await underRowSecurity(await shop('firm5', true));
   } finally {
     server.close();
   }
