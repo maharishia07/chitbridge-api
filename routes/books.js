@@ -700,13 +700,13 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
       shopDay = today(req),
       fyMonth = Number(fyStart(req, shopDay).slice(5, 7));
     /* ACC-357 (W15-118): a preset (This year to date · Last month · Quarter · Last year) stepped with ‹ ›, the pack's own year; or any from/to — and always the same range last year beside it (or the span before, ?compare=period) */
-    const startLib = require('../lib/books-start'),
+    const startLib = require('../lib/books-start'), many = require('../lib/books-pl-compare').lastAsk(BooksLib, req, shopDay) /* count: the report's range is the last period */,
       picked = req.query.preset ? reportPeriod.periodOf({ preset: req.query.preset, step: req.query.step }, shopDay, fyMonth) : null;
-    const to = picked ? picked.to : dateQ(req.query.to, shopDay),
-      from = picked ? picked.from : dateQ(req.query.from, fyStart(req, to)),
+    const to = (many && many.to) || (picked ? picked.to : dateQ(req.query.to, shopDay)),
+      from = (many && many.from) || (picked ? picked.from : dateQ(req.query.from, fyStart(req, to))),
       compareKind = ['year', 'period', 'none'].includes(req.query.compare) ? req.query.compare : 'year';
-    const prior = compareKind === 'none' ? null : reportPeriod.priorOf({ from, to }, compareKind), colAsk = require('../lib/books-pl-columns').askOf(BooksLib, req, { from, to }); /* P-14: absent = no columns (today's answer unchanged); month | quarter = the range cut at the pack's own ends */
-    if (colAsk.refuse) return refuse(req, res, 400, colAsk.refuse.code, colAsk.refuse.message);
+    const prior = compareKind === 'none' ? null : reportPeriod.priorOf({ from, to }, compareKind), colAsk = require('../lib/books-pl-columns').askOf(BooksLib, req, { from, to }, many); /* P-14: absent = no columns (today's answer unchanged); month | quarter = the range cut at the pack's own ends */
+    if (colAsk.refuse) return refuse(req, res, colAsk.refuse.status || 400, colAsk.refuse.code, colAsk.refuse.message);
     const out = await withEntity(e, (handle) => plReads(handle, e, req, { from, to, prior, colAsk }));
     res.json(await forBooksDoor(req, e, 'pl', colAsk.finish(plAnswerOf({ currency: curOf(req), from, to, shopDay, out, picked, prior, compareKind }), out.columns, flat, curOf(req))));
   } catch (err) {
