@@ -331,8 +331,10 @@
    "reuses": [
     "lib/books-dues.js:pageExtras",
     "lib/books-mis.js:duesBlock",
+    "lib/dues-list-read.js:tilesOf",
     "lib/home-facts-finance.js:financeCard",
-    "lib/home-facts-finance.js:financeRead"
+    "lib/home-facts-finance.js:financeRead",
+    "lib/risk-view.js:creditPoints"
    ],
    "excluded": [
     "lib/books-party-bills.js:read"
@@ -464,8 +466,10 @@
    "reuses": [
     "lib/books-dues.js:pageExtras",
     "lib/books-mis.js:duesBlock",
+    "lib/dues-list-read.js:tilesOf",
     "lib/home-facts-finance.js:financeCard",
     "lib/home-facts-finance.js:financeRead",
+    "lib/risk-view.js:creditPoints",
     "routes/till.js:readDues"
    ],
    "excluded": [
@@ -601,6 +605,8 @@
    },
    "unclassified": [],
    "reuses": [
+    "lib/books-credit-calendar.js:calendarOf",
+    "lib/books-dues-rows.js:lateDaysOf",
     "lib/books-dues.js:lateOfSide",
     "lib/books-dues.js:needsOfSide",
     "lib/books-dues.js:pageExtras",
@@ -707,6 +713,8 @@
    },
    "unclassified": [],
    "reuses": [
+    "lib/books-credit-calendar.js:calendarOf",
+    "lib/books-dues-rows.js:lateDaysOf",
     "lib/books-dues.js:lateOfSide",
     "lib/books-dues.js:needsOfSide",
     "lib/books-dues.js:pageExtras",
@@ -778,8 +786,10 @@
    "reuses": [
     "lib/books-dues.js:pageExtras",
     "lib/books-mis.js:duesBlock",
+    "lib/dues-list-read.js:tilesOf",
     "lib/home-facts-finance.js:financeCard",
-    "lib/home-facts-finance.js:financeRead"
+    "lib/home-facts-finance.js:financeRead",
+    "lib/risk-view.js:creditPoints"
    ],
    "excluded": [
     "lib/books-party-bills.js:read"
@@ -1325,6 +1335,7 @@
    "reuses": [
     "lib/books-mis.js:read",
     "lib/books-pl-columns.js:readColumns",
+    "lib/books-pl-compare.js:readLast",
     "lib/books-practice.js:statementWith",
     "routes/books.js:compareFetch",
     "routes/books.js:compareRead",
