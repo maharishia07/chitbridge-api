@@ -5,16 +5,16 @@
   "routes": 755,
   "no_does": 4,
   "not_started": 0,
-  "partial": 54,
-  "meets": 701,
+  "partial": 56,
+  "meets": 699,
   "columns": {
    "strict_input": {
     "applies": 394,
-    "failing": 7
+    "failing": 0
    },
    "output_allowlist": {
     "applies": 755,
-    "failing": 11
+    "failing": 12
    },
    "foreign_id_404": {
     "applies": 231,
@@ -291,12 +291,12 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
-    "error_shape": false,
+    "missing_input_answer": true,
+    "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
-    "strict_input": false,
+    "strict_input": true,
     "output_allowlist": false,
     "foreign_id_404": false,
     "idempotent_money_write": true,
@@ -320,7 +320,8 @@
     503
    ],
    "notes": [
-    "auth middleware answers 401 in the old body"
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "reported": {
     "bfla_role_check": true,
@@ -5850,7 +5851,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -5928,7 +5929,7 @@
     "signed_off_by_date": "cb-api 2026-12-14 ACC-447 REVIEW at 705d9ff341c6b10d (head da63e4624 on origin/develop 86cdeaa97; route hash unmoved, register regenerated over the head: 13/13 true, 0 moved, 0 not meeting; the change is in lib/books-action-queue.js): diff origin/develop...HEAD read. For the OWNER seat, ?state=waiting_accept now also returns the actions whose latest step is prepared with nobody reviewing (statesOf, the one helper); each row keeps its TRUE state (waiting_review) and says review not_reviewed in the same viewOf keys, so a client tells it apart; total is the same count. A firm person and the auditor get the state's own steps as before. The answer shape, query keys, statuses and codes are unchanged (additive in what is listed). A held pay run's body stays hidden: the only gate is actor.owner === true (viewOf and books-action-personal.seenBy), and the new owner_accept flag the To-do and Home reads pass does not set it. Business rule (the owner may accept an unreviewed action, review is never enforced) is cb-accounting's, DECISIONS 19 Nov. stage2 |prior: cb-api 2026-12-07 PR#1761 SIGN (head b5783c064; route hash unmoved at 705d9ff341c6b10d: register regenerated on the head reads 710 of 710 meet, 13 columns true): diff origin/develop...HEAD of routes/books-actions.js, lib/books-action.js, lib/books-action-queue.js, lib/books-action-personal.js, lib/vaultcrypto.js read. actorOf now passes owner: !actingAuditor for the owner seat and the queue and getAction hand it to viewOf; seenBy (the one gate) answers body: null for a held pay run (event body kind pay_run, a positive test) to every seat that is not the owner's, and leaves every other kind of action untouched. The key `body` stays in the closed answer (null is a value of an untyped node; no key, status or code added); web reads action bodies only as `row.body || {}` and `one.body || {}` (public/app/books-actions-view.js:50, :210), so null shows an empty detail and a plain row name, never an error. Error shape unchanged: refusals are the existing ACTION_BODY_INVALID 422, BOOKS_ACTION_NOT_SWITCHED_ON 503 and VAULT_ENC_UNCONFIGURED 503 through the books problem() path; none carries a name or an amount. The prepare, review, return and accept answers call viewOf without the owner flag, so a pay run's body is null there for everyone: the owner reads it from GET /:id. FIELDS row written for retain_until and the null body. Not judged here: b936 migration, retention, key use (cb-db, cb-compliance, cb-people). stage2 MERGE 2026-12-14 (develop PR#1813 merged in, 6895c15d7): develop gave the queue reader (books-action.js:486, the queue only; the To-do and Home do not ask) a totals answer key [{currency,total_minor}] from totalsOf, over the SAME base filter as total and the page, so under the owner accept list the totals count the same prepared/reviewed actions the page lists; no key, status or code else changed; the merged lib/books-action-queue.js carries statesOf and totalsOf together, route hash still 705d9ff341c6b10d. Both reviews stand on the merged code. | prior: cb-api (independent re-sign, not the builder) 2026-11-19 PR#1378 stage2: diff e50388a0d..173d488d6 read per route against DECISIONS 2026-11-19 Role-cycle rule answers; RC-11 auditor reads the queue read-only (firmOrOwnerOrAuditor, no grant filter, same store check); adds review/review_state/reviewed_by/reviewed_at keys, legacy keys kept; 13 machine columns true ; RE-SIGN 2026-12-22 PR#2052 head 91bb15368 (cb-api lane api-sign-2052, independent, not the builder; ACCESS change, cb-critic reviewed CHANGE with both points in): diff read. The LIST only now also admits the shop's own accountant seat (approval.isBookkeeperSeat, the manager-hat staff who may already prepare into this queue) through queueReaders ahead of the unchanged firmOrOwnerOrAuditor; the route's declared seats move to the new role-matrix class OWNER_MANAGER_ADVISER_DOOR_AUDITOR_READS (seats(allow, manager, door, read): the owner, manager, the adviser door and auditor reads only). GET /:id, review, return and accept keep firmOrOwnerOrAuditor and the owner-only gates untouched in this diff, so the accountant seat is still refused there with the same registered code. actorOf gives that seat owner:false (not an auditor, not the bookkeeper seat), so a held pay run body (PPL-68) stays closed to it; the list shows the same rows the owner sees minus that body. No new status, code, input or output key. docs/contracts/web-api.json carries no books-actions row, so no seats text there. Hash f707687a63bd73c3 from the CI register on run 51026434151; 13 machine columns 0 failing there, role_matrix is a reported (not gating) column; the only red was this stale hash. Not a business-rule change for people or finance: it is who may read. Backward compatible",
     "lifecycle": "stable"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "books-actions-view.js",
     "books-grant-member.js"
@@ -6125,8 +6126,8 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
-    "error_shape": false,
+    "missing_input_answer": true,
+    "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
@@ -6154,7 +6155,8 @@
     503
    ],
    "notes": [
-    "auth middleware answers 401 in the old body"
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "reported": {
     "bfla_role_check": true,
@@ -6530,8 +6532,8 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
-    "error_shape": false,
+    "missing_input_answer": true,
+    "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
@@ -6559,7 +6561,8 @@
     503
    ],
    "notes": [
-    "auth middleware answers 401 in the old body"
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "reported": {
     "bfla_role_check": true,
@@ -11523,7 +11526,7 @@
     "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": true,
+    "output_allowlist": false,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
@@ -11597,7 +11600,7 @@
     "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-26 · S · api #2182 d681d5e18 re-sign: may_read_risk added; side_groups adv and pay are null when the supplier side is not read; both declared and in FIELDS. Hash and 13 columns from the generator run at 2b9d9a7ef, inputs unchanged since by reading. No test run, CI not seen.",
     "lifecycle": "stable"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -12446,10 +12449,10 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
@@ -12471,7 +12474,8 @@
     500
    ],
    "notes": [
-    "auth middleware answers 401 in the old body"
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "reported": {
     "bfla_role_check": true,
@@ -13123,7 +13127,7 @@
     "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": true,
+    "output_allowlist": false,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
@@ -39026,7 +39030,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -49996,12 +50000,12 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
-    "error_shape": false,
+    "missing_input_answer": true,
+    "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
-    "strict_input": false,
+    "strict_input": true,
     "output_allowlist": false,
     "foreign_id_404": false,
     "idempotent_money_write": true,
@@ -50026,7 +50030,8 @@
     503
    ],
    "notes": [
-    "auth middleware answers 401 in the old body"
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "reported": {
     "bfla_role_check": true,
@@ -50409,12 +50414,12 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
-    "error_shape": false,
+    "missing_input_answer": true,
+    "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
-    "strict_input": false,
+    "strict_input": true,
     "output_allowlist": false,
     "foreign_id_404": true,
     "idempotent_money_write": true,
@@ -50438,7 +50443,8 @@
     503
    ],
    "notes": [
-    "auth middleware answers 401 in the old body"
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "reported": {
     "bfla_role_check": true,
@@ -50542,12 +50548,12 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
-    "error_shape": false,
+    "missing_input_answer": true,
+    "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
-    "strict_input": false,
+    "strict_input": true,
     "output_allowlist": false,
     "foreign_id_404": false,
     "idempotent_money_write": true,
@@ -50572,7 +50578,8 @@
     503
    ],
    "notes": [
-    "auth middleware answers 401 in the old body"
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "reported": {
     "bfla_role_check": true,
@@ -52317,12 +52324,12 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": false,
     "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
-    "strict_input": false,
+    "strict_input": true,
     "output_allowlist": false,
     "foreign_id_404": true,
     "idempotent_money_write": true,
@@ -52729,12 +52736,12 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
-    "error_shape": false,
+    "missing_input_answer": true,
+    "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
-    "strict_input": false,
+    "strict_input": true,
     "output_allowlist": false,
     "foreign_id_404": true,
     "idempotent_money_write": true,
@@ -52759,7 +52766,8 @@
     503
    ],
    "notes": [
-    "auth middleware answers 401 in the old body"
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "reported": {
     "bfla_role_check": false,
@@ -79336,7 +79344,7 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
@@ -96621,12 +96629,12 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
-    "error_shape": false,
+    "missing_input_answer": true,
+    "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
-    "strict_input": false,
+    "strict_input": true,
     "output_allowlist": false,
     "foreign_id_404": false,
     "idempotent_money_write": true,
@@ -96651,7 +96659,8 @@
     503
    ],
    "notes": [
-    "auth middleware answers 401 in the old body"
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "reported": {
     "bfla_role_check": true,

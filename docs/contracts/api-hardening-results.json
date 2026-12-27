@@ -3364,7 +3364,8 @@
   },
   "GET /api/network/asks": {
    "output_allowlist": {
-    "pass": true
+    "pass": false,
+    "why": "the answer holds leak_canary, a column the answer schema does not list"
    }
   },
   "POST /api/network/firm-invites": {
@@ -3405,6 +3406,17 @@
    }
   },
   "POST /api/network/connections/:id/decline": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": true
+   },
+   "foreign_id_404": {
+    "pass": true
+   }
+  },
+  "POST /api/network/connections/:id/close": {
    "strict_input": {
     "pass": true
    },
@@ -4589,6 +4601,15 @@
     "why": "not reached: answered 404"
    }
   },
+  "POST /api/books/bank/rules/post": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
   "POST /api/books/bank/rules": {
    "strict_input": {
     "pass": true
@@ -5312,6 +5333,15 @@
     "why": "not reached: the caller's own id answered 404 too"
    }
   },
+  "POST /api/books/bank/last4": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
   "POST /api/books/evidence": {
    "strict_input": {
     "pass": true
@@ -5495,6 +5525,12 @@
     "pass": true
    }
   },
+  "GET /api/books-grants/journals": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
   "POST /api/books-grants/practice/baseline": {
    "strict_input": {
     "pass": true
@@ -5547,6 +5583,73 @@
    "output_allowlist": {
     "pass": false,
     "why": "not reached: answered 404"
+   }
+  },
+  "GET /api/books-actions/drafts": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
+  "POST /api/books-actions/drafts": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
+  "PUT /api/books-actions/drafts/:id": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   },
+   "foreign_id_404": {
+    "pass": false,
+    "why": "not reached: the caller's own id answered 404 too"
+   }
+  },
+  "DELETE /api/books-actions/drafts/:id": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   },
+   "foreign_id_404": {
+    "pass": false,
+    "why": "not reached: the caller's own id answered 404 too"
+   }
+  },
+  "POST /api/books-actions/drafts/:id/send": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   },
+   "foreign_id_404": {
+    "pass": false,
+    "why": "not reached: the caller's own id answered 404 too"
+   }
+  },
+  "POST /api/books-actions/:id/approve": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 403"
+   },
+   "foreign_id_404": {
+    "pass": false,
+    "why": "an unknown id answered 403, not 404"
    }
   },
   "GET /api/books-actions/:id": {
