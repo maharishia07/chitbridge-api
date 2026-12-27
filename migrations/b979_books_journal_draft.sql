@@ -8,11 +8,9 @@
 --      accept, return or withdraw.
 -- A firm's writer and approver need nothing new: they are the maker and delegated policies of b867.
 -- OWNER: cb-accounting · cb-db for the gate.
--- ROLL BACK (the constraint line refuses while an owner-written journal waits):
---    DROP TABLE IF EXISTS books_journal_draft;
+-- ROLL BACK (steps are insert-only: once ONE owner-written journal exists the old constraint can never go back, so keep the constraint and drop only the policy):
 --    DROP POLICY IF EXISTS action_insert_owner_journal ON books_action_step;
---    ALTER TABLE books_action_step DROP CONSTRAINT IF EXISTS books_action_step_grant_on_firm_steps;
---    ALTER TABLE books_action_step ADD CONSTRAINT books_action_step_grant_on_firm_steps CHECK (step NOT IN ('prepared', 'reviewed') OR grant_id IS NOT NULL OR role = 'staff');
+--    DROP TABLE IF EXISTS books_journal_draft;   (drafts have no effect on the books)
 -- CHECK (read-only, one row, all three true):
 --    SELECT (SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE relname = 'books_journal_draft') AS walled,
 --           EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'books_action_step' AND policyname = 'action_insert_owner_journal') AS owner_may_write,
@@ -33,6 +31,7 @@ CREATE INDEX IF NOT EXISTS books_journal_draft_store_idx ON books_journal_draft 
 
 ALTER TABLE books_journal_draft ENABLE ROW LEVEL SECURITY;  ALTER TABLE books_journal_draft FORCE ROW LEVEL SECURITY;
 /* every door works in the client's own scope (app.current_entity); a row written under a grant needs that grant live to be written or changed (the door itself refuses an ended grant before any read) */
+/* preset 'adviser' only: a read-only auditor grant saves no drafts (coordinator, 27 Dec); an auditor proposes through its one door, without a draft */
 DROP POLICY IF EXISTS draft_own ON books_journal_draft;
 CREATE POLICY draft_own ON books_journal_draft FOR ALL
   USING (store = NULLIF(current_setting('app.current_entity', true), '')::uuid)
