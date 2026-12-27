@@ -18,9 +18,9 @@ stand(path.join(LIB, 'access-events.js'), { record: async () => world.written })
 const refusal = (code, status, words) => Object.assign(new Error(words), { code, status });
 stand(path.join(LIB, 'books-action.js'), { refusal, asStore: async (_store, run) => run(handle) });
 
-const approve = require(path.join(LIB, 'books-journal-approve'));
-const draft = require(path.join(LIB, 'books-journal-draft'));
-const { alertBankFirst } = require(path.join(LIB, 'books-action-bankfirst'));
+const approve = require('../lib/books-journal-approve'); /* named plainly, so the trace sees which test reaches which module */
+const draft = require('../lib/books-journal-draft');
+const { alertBankFirst } = require('../lib/books-action-bankfirst');
 const refusedWith = (code) => (error) => error.code === code;
 const journal = { kind: 'journal', role: 'maker', grant_id: null, actor_identity_id: 'writer' };
 
