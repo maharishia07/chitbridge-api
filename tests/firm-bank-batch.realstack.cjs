@@ -6,7 +6,7 @@ const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, neve
  * HAND-COMPUTED (AUD, minor): line n (1..150) is a bank fee of 1000 + n, GST-free. Sum = 150 x 1000 + 150 x 151 / 2 = 150000 + 11325 = 161325 (A$1,613.25): the bank ledger is that much lower, 150 live entries.
  *   decoy (a good line's fields on top, a journal inside events) and 99 lines + 1 journal: 403, nothing. Posting firm: ONE 'firm adds lines' record. Proposing firm: a batch of 3 = 202, 0 entries, 0 records.
  *   the same two calls again: 0 new entries. Two windows at once: still 150. The API killed with SIGKILL in the middle of the first call, restarted, both calls sent again: 150, 161325.
- *   three lines saying "I hold a tax invoice": posted, the answer says the word was not kept, for 3. Auditor and a revoked grant: refused, nothing.
+ *   three lines saying "I hold a tax invoice": posted, the word kept for 3 under the accountant's name and firm. Auditor and a revoked grant: refused, nothing.
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/firm-bank-batch.realstack.cjs
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
@@ -143,7 +143,9 @@ async function main() {
 
     const M5 = await shop('5', 'adviser_posts');
     const held = await send(M5, range(1, 3).map((line) => Object.assign(line, { tax_invoice: 'held', input_tax_minor: 91 })));
-    ok('11 three lines saying "I hold a tax invoice": posted, the answer says it was not kept, for 3', held.status === 200 && held.body.posted === 3 && /not kept/.test(String(held.body.note || '')) && /: 3\./.test(String(held.body.note || '')), said(held));
+    /* the owner, 27 Dec 17:55: an outside accountant who posts in these books may confirm it, with their name on it */
+    const marks = await withEntity(M5.id, (h) => h.query("SELECT by_name, by_entity_name, via_kind, kind FROM review_mark WHERE entity_id = $1 AND adopter = 'acc.tax_invoice'", [M5.id])).then((r) => r.rows);
+    ok('11 three lines saying "I hold a tax invoice": posted and kept for 3, under the outside accountant\'s name and firm', held.status === 200 && held.body.posted === 3 && !held.body.note && marks.length === 3 && marks.every((mark) => mark.kind === 'held' && mark.via_kind === 'grant' && mark.by_name === A.display_name && mark.by_entity_name === P.name), said(held) + JSON.stringify(marks));
     await call(ownerOf(M5), 'POST', '/api/books-grants', { grantee: P.id, purpose: 'audit', consent: true, preset: 'auditor' });
     const aud = await call(U, 'POST', '/api/books/events/batch', { events: range(4, 5) }, M5.id, 'auditor');
     ok('12 the auditor: refused, nothing posted', aud.status === 403 && (await live(M5)) === 3, said(aud));

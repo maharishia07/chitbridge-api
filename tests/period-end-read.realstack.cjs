@@ -5,7 +5,7 @@
  * RISK      money (a read)
  * HAND (AU, monthly BAS, FY 2026-27, books from 1 Jul 2026): a supplier bill of 300.00 on 5 Oct, 200.00 of it paid from the bank on 7 Oct.
  *   before any lock: July waits; October is later, holds 2 entries or more, bank no_statement, BAS late since 21 Nov 26, nothing to clear up; no amount anywhere.
- *   after July to October are locked: October is done, says closed without a bank statement and who locked it; November waits.
+ *   after July to October are locked by hand: October is locked but not done (its BAS is still late), says closed without a bank statement and who locked it; July waits, November is later.
  * Sign-in is a stand-in as tests/bank-line-ref-once.realstack.cjs, whose harness this follows. Throwaway database only; on a SIT box, never on a laptop.
  * CARD      14-accounting/README
  */
@@ -87,8 +87,9 @@ async function main() {
     ok('July to October lock', locks.join() === '200,200,200,200', locks);
     const after = await read();
     const shut = monthOf(after, '2026-10');
-    ok('October is done: locked, closed without a bank statement, by name', shut.state === 'done' && shut.lock.state === 'locked' && !!shut.lock.closed_without_statement && !!shut.lock.by && /^Closed without a bank statement, \d\d \w{3} \d\d$/.test((shut.note || {}).words || ''), shut);
-    ok('November waits', monthOf(after, '2026-11').state === 'waiting', monthOf(after, '2026-11'));
+    /* ACC-648: a month locked by hand is not a closed return, so a late BAS keeps the month from being done */
+    ok('October is locked and not done: BAS still late; closed without a bank statement, by name', shut.state === 'later' && shut.tax.state === 'late' && shut.lock.state === 'locked' && !!shut.lock.closed_without_statement && !!shut.lock.by && /^Closed without a bank statement, \d\d \w{3} \d\d$/.test((shut.note || {}).words || ''), shut);
+    ok('July waits, November is later', monthOf(after, '2026-07').state === 'waiting' && monthOf(after, '2026-11').state === 'later', [monthOf(after, '2026-07').state, monthOf(after, '2026-11')]);
     /* July to October were locked by hand before any BAS was lodged: the close door refuses November, so its step says so and opens July instead */
     const held = (monthOf(after, '2026-11').steps || []).find((item) => item.key === 'tax') || {};
     ok('November\'s BAS step names July and the newest month to open first', held.blocked_why === 'July 2026 was locked before its BAS was lodged. Open October 2026 first, then each month back to July 2026, to lodge it.' && !!held.action && held.action.view === 'lock' && held.action.params.month === '2026-10', held);
