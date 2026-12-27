@@ -41,7 +41,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 19; /* the checks below, counted (the three refusing seats share one line of code): fewer ran = a failure */
+const EXPECTED = 26; /* the checks below, counted (the three refusing seats share one line of code): fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -149,6 +149,53 @@ async function main() {
     await rules({ act: 'post_off', id: paper.id });
     const stopped = await post([line(9, 5200)]);
     ok('switched off: nothing posted, nothing said', stopped.body.posted.length === 0 && stopped.body.waits.length === 0, said(stopped));
+
+    /* the seats, asked again at the switch and at every run. BY HAND: none of these lines is posted, so the entries stay as they are */
+    const policy = require(path.join(API, 'lib', 'policy.js'));
+    const stand = (await entries()).length;
+    const none = async (r) => r.body.posted && r.body.posted.length === 0 && (await entries()).length === stand;
+    const personOfShop = async (tag, whole) => {
+      const { rows: [made] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, 'editor', $5, true, 'manager') RETURNING identity_id, display_name", [M.bridgeId + tag, 'Person ' + tag + ' ' + RUN, M.id, (M.bridgeId + tag).toLowerCase(), whole]);
+      return { identity_id: made.identity_id, identity_type: 'actor', parent_entity_id: M.id, bridge_id: M.bridgeId, display_name: made.display_name };
+    };
+    const change = (who, what) => call(who, 'POST', '/api/books/bank/rules', { body: { conditions: [what] } });
+    const onBy = (who) => change(who, { act: 'post_on', id: paper.id, limit_minor: 10000 });
+    const becomes = (who, column, value) => query('UPDATE identities SET ' + column + ' = $1 WHERE identity_id = $2', [value, who.identity_id]);
+
+    const keeper = await personOfShop('k', true), branch = await personOfShop('br', false);
+    const branchPosts = await post([line(20, 6100)], branch), branchSwitches = await onBy(branch);
+    ok('never: a manager of one branch posts or switches (403)', branchPosts.status === 403 && branchSwitches.status === 403 && (await entries()).length === stand, said(branchPosts) + said(branchSwitches));
+
+    const byKeeper = await onBy(keeper);
+    await policy.set(M.id, { books_owner_approves: 'on' });
+    const keeperPosts = await post([line(21, 6200)], keeper), keeperSwitches = await onBy(keeper);
+    ok('never: a bookkeeper posts or switches where the owner approves first (403)', byKeeper.status === 201 && keeperPosts.status === 403 && keeperSwitches.status === 403 && (await entries()).length === stand, said(byKeeper) + said(keeperPosts) + said(keeperSwitches));
+    const held = await post([line(22, 6300)]);
+    ok('and a rule that bookkeeper switched on waits for the owner too', (await none(held)) && waitOf(held) === 'RULE_WAIT_SWITCHER', said(held));
+    await policy.set(M.id, { books_owner_approves: 'off' });
+
+    await becomes(keeper, 'access_level', 'viewer');
+    const viewOnly = await post([line(23, 6400)]);
+    ok('the person who switched it on became view only: waits', (await none(viewOnly)) && waitOf(viewOnly) === 'RULE_WAIT_SWITCHER', said(viewOnly));
+    await becomes(keeper, 'access_level', 'editor');
+    await becomes(keeper, 'whole_entity', false);
+    const oneBranch = await post([line(24, 6500)]);
+    ok('the person who switched it on now manages one branch: waits', (await none(oneBranch)) && waitOf(oneBranch) === 'RULE_WAIT_SWITCHER', said(oneBranch));
+
+    await onBy(O);
+    const bankId = (await withEntity(M.id, (h) => h.query('SELECT account_id FROM ledger_account WHERE entity_id = $1 AND code = $2', [M.id, bank]))).rows[0].account_id;
+    let running;
+    await withEntity(M.id, async (h) => {
+      await require(path.join(API, 'lib', 'xact-lock.js')).lockKeys(h, M.id, ['bankrule|' + bankId]); /* the run waits here, after it has read the rules */
+      running = post([line(25, 6600)]);
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+      await rules({ act: 'post_off', id: paper.id });
+    });
+    const during = await running;
+    ok('switched off while the run goes on: that line is not posted', (await none(during)) && waitOf(during) === 'RULE_WAIT_RULE_CHANGED', said(during));
+
+    const history = (await withEntity(M.id, (h) => h.query("SELECT by, old, new FROM books_change_log WHERE entity_id = $1 AND table_name = 'bank_rule' AND row_id = $2 ORDER BY at, id", [M.id, paper.id]))).rows;
+    ok('every switch is in the history with who', history.length >= 4 && history.every((row) => !!row.by) && history.some((row) => row.by === keeper.identity_id) && history.some((row) => row.new === 'off'), JSON.stringify(history));
 
     await rules({ act: 'post_on', id: paper.id, limit_minor: 10000 });
     await rules(rule('out', { answer: { type: 'expense', class: 'rent', paid_from: 'bank' } }));
