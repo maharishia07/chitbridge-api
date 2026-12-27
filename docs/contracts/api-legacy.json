@@ -88221,6 +88221,18 @@
   "POST /api/books/bank/last4": {
    "answers": [
     {
+     "scenario": "last-four-two-digits",
+     "status": 400,
+     "body_keys": {
+      "error": "Give the last four digits of the account number: four digits, never the whole number.",
+      "message": "Give the last four digits of the account number: four digits, never the whole number."
+     },
+     "fixture": {
+      "error": "Give the last four digits of the account number: four digits, never the whole number.",
+      "message": "Give the last four digits of the account number: four digits, never the whole number."
+     }
+    },
+    {
      "scenario": "key-asks",
      "status": 403,
      "body_keys": {

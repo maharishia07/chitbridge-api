@@ -406,8 +406,9 @@ const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
 
 /* the two declared 503s of the bank page's doors, each raised once; played after everything (`last`), so no earlier recording moves */
 const LAST_503 = [
-  X('rules-post-not-ready', 'POST /api/books/bank/rules/post', 503, { body: { account: '1510', currency: 'INR', lines: [] }, patch: { rulesPost: { postLines: async () => { throw Object.assign(new Error('The database update for bank rules has not been run yet. Nothing was posted.'), { code: 'BOOKS_NOT_MIGRATED', status: 503 }); } } } }),
+  X('rules-post-not-ready', 'POST /api/books/bank/rules/post', 503, { body: { account: '1510', currency: 'INR', lines: [{ ref: 'bank:0123456789abcdef01234567-1', date: '2026-12-01', amount_minor: 4500, side: 'out' }] }, patch: { rulesPost: { postLines: async () => { throw Object.assign(new Error('The database update for bank rules has not been run yet. Nothing was posted.'), { code: 'BOOKS_NOT_MIGRATED', status: 503 }); } } } }),
   X('last-four-not-ready', 'POST /api/books/bank/last4', 503, { body: { account_id: PARTY, last4: '1234' }, patch: { last4: { setLast4: async () => { throw BSF.refuse('The database update that keeps the last four digits has not been run yet. Nothing was saved.', 'BANK_LAST4_NOT_READY', 503); } } } }),
+  X('last-four-two-digits', 'POST /api/books/bank/last4', 400, { body: { account_id: PARTY, last4: '12' } }), /* the door's declared 400: refused before anything is read */
 ].map((one) => Object.assign(one, { last: true }));
 
 /* FIN-63: every call is its own attempt (a fresh Idempotency-Key: the money doors require one); `noKey` leaves it off to see the refusal */
