@@ -4,7 +4,7 @@
  */
 // @guard
 'use strict';
-const assert = require('node:assert');
+const assert = require('./support/counted-assert.cjs');
 const Post = require('../lib/bank-rules-post');
 const mountRoute = require('../lib/bank-rules-post-route');
 

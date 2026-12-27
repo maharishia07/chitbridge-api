@@ -4,7 +4,7 @@
  */
 // @guard
 'use strict';
-const assert = require('node:assert');
+const assert = require('./support/counted-assert.cjs');
 const General = require('../lib/bank-rules-general');
 
 const firm = (extra) => Object.assign({ acting_for_grant: 'g1', acting_firm_name: 'Firm', identity: { acting_preset: 'adviser' }, realIdentity: { identity_id: 'p1', display_name: 'Pat' } }, extra);
