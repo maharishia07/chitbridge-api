@@ -42,7 +42,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 26; /* the checks below, counted (the three refusing seats share one line of code): fewer ran = a failure */
+const EXPECTED = 27; /* the checks below, counted (the three refusing seats share one line of code): fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -202,6 +202,16 @@ async function main() {
     await rules(rule('out', { answer: { type: 'expense', class: 'rent', paid_from: 'bank' } }));
     const differ = await post([line(10, 5300)]);
     ok('never: two rules that differ post', waitOf(differ) === 'RULE_WAIT_TWO_RULES' && differ.body.posted.length === 0, said(differ));
+
+    /* the person's order: a rule that only suggests stands first, the switched-on one below it, with another account */
+    const rent = (await call(O, 'GET', '/api/books/bank/rules')).body.conditions.find((one) => one.id !== paper.id && one.side === 'out');
+    await rules({ act: 'down', id: rent.id });
+    await rules({ act: 'up', id: rent.id });
+    const order = (await call(O, 'GET', '/api/books/bank/rules')).body.conditions;
+    const placeOf = (id) => (order.find((one) => one.id === id) || {}).place;
+    const stoodBefore = (await entries()).length;
+    const suggested = await post([line(26, 7700)]);
+    ok('never: a suggesting rule placed first is passed over: no entry, the line waits, the reason reads', placeOf(rent.id) < placeOf(paper.id) && !!rent && suggested.body.posted.length === 0 && (await entries()).length === stoodBefore && waitOf(suggested) === 'RULE_WAIT_TWO_RULES' && suggested.body.waits[0].why === 'Two rules answer differently: choose.', said(suggested) + JSON.stringify(order.map((one) => [one.id, one.place])));
 
     /* three seats that must refuse, each a new grant of the same firm; BY HAND the entries stay as they are before and after */
     const before = (await entries()).length;
