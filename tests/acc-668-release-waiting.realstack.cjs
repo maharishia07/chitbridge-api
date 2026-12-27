@@ -6,9 +6,9 @@
  *          nightly sweep's door then posts nothing more; a note whose release fails leaves the bill posted and the note waiting, and the next sweep posts it
  * CARD     14-accounting/README
  *
- * Hand figures (both shops unregistered, no tax): bill 10 x 10.00 = 10000 minor; credit note 3 x 10.00 = 3000 minor. Buyer's books with both: two accounts move, +7000 (the goods) and -7000 (owed to the
- * seller); with the bill alone +10000 and -10000.
- *   RW-1 the note first: accepted before its bill it posts nothing and one row waits   RW-2 the bill accepted: the note is posted once by the release; trial balance 7000 both sides; the sweep posts nothing
+ * Hand figures (both shops unregistered, no tax): bill 10 x 10.00 = 10000 minor; credit note 3 x 10.00 = 3000 minor. Buyer's books with both: purchases 5000 Dr 10000, purchase returns 5090 Cr 3000,
+ * suppliers 2100 Cr 7000 (the owed figure); with the bill alone +10000 and -10000.
+ *   RW-1 the note first: accepted before its bill it posts nothing and one row waits   RW-2 the bill accepted: the note is posted once by the release; 70.00 owed; the sweep posts nothing
  *   RW-3 the release fails: the bill stays posted, the note still waits; the sweep posts it once when the failure is gone
  *   RW-5 RW-6 a counter bill of 118.00 arrives as a bill; the counter credit note for all of it arrives as a credit note (no second bill) and leaves 0.00 owed
  * Run: node tests/acc-668-release-waiting.realstack.cjs   (toolset/sit-realstack.sh; DATABASE_URL = cb_app, CB_OWNER_DB_URL = owner)
@@ -41,6 +41,9 @@ const nets = async (shop) => {
   return rows.map((r) => (r.dr_minor || 0) - (r.cr_minor || 0)).filter(Boolean).sort((a, b) => a - b);
 };
 const byAccount = async (shop) => (ok(await j('/api/books/trial-balance?asOf=' + asOfAll(), { token: shop.token }), 'trial balance').b.rows || []).map((r) => [r.code, r.name, r.dr_minor, r.cr_minor]);
+/** the trial balance as [account, dr, cr] by account code; bill and note both posted, by hand: 70.00 owed (2100), purchases 100.00 (5000), returns 30.00 (5090) */
+const codes = async (shop) => JSON.stringify((await byAccount(shop)).filter((r) => r[2] || r[3]).map((r) => [r[0], r[2] || 0, r[3] || 0]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
+const BOTH = '[["2100",0,7000],["5000",10000,0],["5090",0,3000]]';
 const sweep = async (shop) => ok(await j('/api/books/outbox/retry', { method: 'POST', token: shop.token }), 'the sweep').b;
 const accept = async (shop, chit, why) => {
   ok(await j('/api/chits/' + chit + '/status', { method: 'PUT', token: shop.token, body: { status: 'accepted' } }), why);
@@ -79,7 +82,7 @@ async function counterNoteCases() {
     chit.recipients = [{ bridge_id: buyer.bridge, display_name: buyer.name, kind: 'to' }];
     return idOf(ok(await j('/api/chits/send', { method: 'POST', token: seller.token, body: chit }), what));
   };
-  const bill = await outward(H.bill('CB' + RUN, [[piece, 1]], { parts: [] }), 'counter bill sent');
+  const bill = await outward(H.bill('CB' + RUN, [[piece, 1]], { parts: [{ how: 'credit', amount: 118 }] }), 'counter bill sent');
   await accept(buyer, bill, 'the buyer accepts the counter bill');
   await kase('RW-5', 'control: a counter bill still arrives as invoice + counter_bill, 118.00 owed', async () => {
     const copy = await copyOf(buyer, bill);
@@ -112,11 +115,11 @@ async function counterNoteCases() {
     expect((await entriesOf(one.buyer, one.bill)) === 1, 'the bill is not posted once');
     expect((await entriesOf(one.buyer, one.note)) === 1, 'the note was not posted by the release');
     expect((await waitingOf(one.buyer, one.note)).length === 0, 'the note is still on the waiting list');
-    const moved = await nets(one.buyer);
-    expect(JSON.stringify(moved) === '[-7000,7000]', 'trial balance ' + JSON.stringify(moved) + ', hand [-7000,7000]');
+    const moved = await codes(one.buyer);
+    expect(moved === BOTH, 'trial balance ' + moved + ', hand ' + BOTH);
     const swept = await sweep(one.buyer);
     expect(swept.posted === 0 && (await entriesOf(one.buyer, one.note)) === 1, 'the sweep posted again: ' + JSON.stringify(swept));
-    expect(JSON.stringify(await nets(one.buyer)) === '[-7000,7000]', 'the books moved on the sweep');
+    expect((await codes(one.buyer)) === BOTH, 'the books moved on the sweep');
   });
 
   const two = await billAndNote('b');
@@ -140,7 +143,8 @@ async function counterNoteCases() {
   await kase('RW-4', 'with the failure gone the sweep posts the note once', async () => {
     const swept = await sweep(two.buyer);
     expect(swept.posted === 1 && (await entriesOf(two.buyer, two.note)) === 1, 'the sweep did not post the note: ' + JSON.stringify(swept));
-    expect(JSON.stringify(await nets(two.buyer)) === '[-7000,7000]', 'the books are not 7000 both sides after the sweep');
+    const moved = await codes(two.buyer);
+    expect(moved === BOTH, 'after the sweep ' + moved + ', hand ' + BOTH);
   });
   console.log('  books after RW-2 (account, dr minor, cr minor): ' + JSON.stringify(await byAccount(one.buyer)));
   await counterNoteCases();
