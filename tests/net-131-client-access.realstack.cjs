@@ -137,6 +137,7 @@ async function whoMayNot(firm, client, seen) {
   ok('a staff seat of the business', (await yes(staff, body)).status === 403);
   ok('an API key', (await yes(client, body, { 'x-test-key': '1' })).status === 403);
   ok('without the consent tick', is(await yes(client, Object.assign({}, body, { consent: false })), 422, 'BOOKS_GRANT_CONSENT_NEEDED'));
+  ok('the costs not said outright: refused, not read as yes', is(await yes(client, Object.assign({}, body, { can_see_costs: undefined })), 422, 'CLIENT_COSTS_NEEDED'));
   ok('naming another firm in the body', is(await yes(client, Object.assign({}, body, { grantee: (await shop('f3', true)).id })), 422, 'BOOKS_GRANT_NO_PARENT'));
   ok('an adviser without who posts', is(await yes(client, Object.assign({}, body, { posting: undefined })), 422, 'BOOKS_GRANT_POSTING_NEEDED'));
   ok('after all of these: still waiting, no access', (await edgeOf(seen.edge_id)).state === 'requested' && (await grantsOf(client)).length === 0);
@@ -198,14 +199,21 @@ async function oldWays(firm, oldClient) {
 
 async function wrongNames(firm) {
   console.log('8 wrong names');
-  const tries = [];
-  for (let n = 0; n < 5; n++) tries.push((await ask(firm, { userId: 'nobody' + RUN + n }, { may: 'look', costs: false })).status);
-  ok('a few names we do not know, then stopped', tries.includes(429) && tries[0] === 404, tries);
+  /* real signed tokens, so the limiter sees sessions (the sign-in stand-in reads its own header) */
+  const session = (who, jti) => ({ authorization: 'Bearer ' + require('jsonwebtoken').sign({ identity_id: who.id, jti }, process.env.JWT_SECRET) });
+  const miss = async (who, jti, n) => (await call(who.who, 'POST', '/api/network/connections', { childHandle: 'nobody' + RUN + n, type: 'agency', access: { may: 'look', costs: false } }, session(who, jti))).status;
+  const first = [];
+  for (let n = 0; n < 3; n++) first.push(await miss(firm, 'one', n));
+  ok('a few names we do not know', first.every((status) => status === 404), first);
+  const again = await miss(firm, 'two', 3);
+  ok('then stopped, also after signing in again: counted per business', again === 429, again);
+  const other = await miss(await shop('firm6', true), 'one', 4);
+  ok('another business keeps its own count', other === 404, other);
 }
 
 /* last, because it switches identity row security on for the whole database (b860 is not on in production). The yes door and the list of asks hold under it; the ask is made before, because today's ask door
  * (src/routes/network actorOf, the handle look-up and the firm rule's first read) reads identities with no binding: not ready for b860, a row for cb-db in PM/area-queue/network.md */
-/* made before part 8: that part spends the day's budget of this address, so no ask can be made after it */
+/* made before part 8, which spends a day's budget */
 async function askForLater(firm) {
   const client = await shop('r');
   const made = await ask(firm, client, { may: 'prepare', costs: true });
