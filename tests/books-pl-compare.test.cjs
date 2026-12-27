@@ -31,6 +31,10 @@ const READS = { '2026-04-01': pl(100000, 40000), '2026-07-01': pl(150000, 200000
       [['2024-07-01', '2025-06-30', false], ['2025-07-01', '2026-06-30', false], ['2026-07-01', '2026-12-27', true]]);
     assert.deepStrictEqual(pairs(PC.lastSpans(packs, packs.packFor('NZ'), { by: 'half', count: 1, last: '2026-09-30' })), [['2026-04-01', '2026-09-30', false]]);
   });
+  await t('year on year: that same quarter in each of the last years', () => {
+    assert.deepStrictEqual(pairs(PC.lastSpans(packs, au, { by: 'quarter', count: 3, last: '2026-09-30', every: 'year' })),
+      [['2024-07-01', '2024-09-30', false], ['2025-07-01', '2025-09-30', false], ['2026-07-01', '2026-09-30', false]]);
+  });
   await t('the change between columns is the server\'s; none across a part period; no percent across nil; a ledger only a column holds is listed', async () => {
     const columns = await Compare.readLast(books(READS), null, {}, spans, null);
     const answer = { by_line: { income: [head('Sales', '4000', 30000)], expense: [] } };
