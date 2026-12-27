@@ -31,7 +31,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const COUNTRIES = [['AU', 'AUD', 'Australia/Sydney', 7], ['IN', 'INR', 'Asia/Kolkata', 4], ['AE', 'AED', 'Asia/Dubai', 1], ['NZ', 'NZD', 'Pacific/Auckland', 4]];
-const EACH = 27; /* the checks per country, counted: fewer ran = a failure */
+const EACH = 30; /* the checks per country, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 600);
@@ -148,12 +148,19 @@ async function country([code, currency, timezone, fy], n) {
   await typed(6100); /* no statement line yet: both sides free */
   const held0 = await moneyIn(M, savings); /* 3,671.00 + 61.00 */
   const paid0 = await moneyIn(M, main.code);
+  /* everything a refused line could leave behind: entries, their lines, claimed bank lines, rows waiting to be sent, and the numbers used (a table, so an undone write gives its number back) */
+  const traces = () => withEntity(M.id, (h) => h.query('SELECT (SELECT count(*) FROM journal_entry WHERE entity_id = $1)::int AS entries, (SELECT count(*) FROM journal_line WHERE entity_id = $1)::int AS lines, (SELECT count(*) FROM books_bank_line WHERE entity_id = $1)::int AS claimed, (SELECT count(*) FROM books_outbox WHERE entity_id = $1)::int AS outbox, (SELECT COALESCE(SUM(next_no), 0) FROM books_counter WHERE entity_id = $1)::int AS numbers', [M.id])).then((r) => r.rows[0]);
+  const t0 = await traces();
   const asIncome = await event(income(31, 6100));
   const found = ((asIncome.body && asIncome.body.existing) || [])[0] || {};
   is('the arriving side answered as income is asked, naming the move', held0 === 373200 && asIncome.status === 409 && asIncome.body.code === 'BANK_TRANSFER_STANDS' && !!found.entry_id && found.from === main.code && found.to === savings && found.posting_date === day && (await moneyIn(M, savings)) === held0, said(asIncome));
   const asExpense = await event(spend(32, 6100));
   is('the leaving side answered as an expense is asked', asExpense.status === 409 && asExpense.body.code === 'BANK_TRANSFER_STANDS' && (await moneyIn(M, main.code)) === paid0, said(asExpense));
+  const t1 = await traces();
+  is('asked by hand: no entry, line, claim, waiting row or number stays behind', JSON.stringify(t1) === JSON.stringify(t0), JSON.stringify([t0, t1]));
   const batch = await call(M.own, 'POST', '/api/books/events/batch', { events: [income(33, 6100), income(34, 50)] });
+  const t2 = await traces();
+  is('in bulk only the other line leaves anything: one entry, one number', t2.entries === t1.entries + 1 && t2.lines === t1.lines + 2 && t2.claimed <= t1.claimed + 1 && t2.outbox === t1.outbox && t2.numbers === t1.numbers + 1, JSON.stringify([t1, t2]));
   is('a batch leaves that line waiting and posts the other', batch.status === 200 && batch.body.posted === 1 && batch.body.failed === 1 && /already in your books/.test(JSON.stringify(batch.body.results)) && (await moneyIn(M, savings)) === held0 + 50, said(batch));
   const far = await event(income(35, 6100, dayBefore(today, 16)));
   is('the same amount outside 14 days is plain income', far.status === 200 && (await moneyIn(M, savings)) === held0 + 6150, said(far));
@@ -167,6 +174,13 @@ async function country([code, currency, timezone, fy], n) {
   await call(M.own, 'POST', '/api/books/entries/' + gone.body.entry_id + '/reverse', { reason: 'typed by mistake', date: day });
   const free = await event(income(37, 6200));
   is('a reversed move stops nothing', free.status === 200 && (await moneyIn(M, savings)) === held0 + 18450, said(gone) + said(free));
+  const waiting = await call(keeper, 'POST', '/api/books/events', income(38, 6300));
+  await typed(6300); /* the move is made while the line waits */
+  const id = ((waiting.body || {}).action || waiting.body || {}).action_id;
+  const shown = (await call(M.own, 'GET', '/api/books-actions/' + id + '?store_id=' + M.id)).body || {};
+  const t3 = await traces();
+  const taken = await call(M.own, 'POST', '/api/books-actions/' + id + '/accept', { store_id: M.id, body_hash: (shown.action || shown).body_hash, total_minor: 6300, currency });
+  is('the owner accepting a waiting line is asked too, and nothing stays', waiting.status === 202 && taken.status === 409 && taken.body.code === 'BANK_TRANSFER_STANDS' && JSON.stringify(await traces()) === JSON.stringify(t3), said(waiting) + said(taken));
   if (code === 'AU') { /* a figure, not a check: 100 lines in one bulk accept, with moves near (the worst case) and 40 days back (no move near) */
     for (const [label, back, first] of [['moves near', 1, 100], ['no move near', 20, 300]]) {
       const events = Array.from({ length: 100 }, (_, i) => income(first + i, 1 + i, dayBefore(today, back)));
