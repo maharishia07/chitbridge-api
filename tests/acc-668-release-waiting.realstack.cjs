@@ -95,7 +95,9 @@ async function counterNoteCases() {
     const copy = await copyOf(buyer, note);
     expect(copy.purpose === 'credit_note' && copy.counter_bill === null, 'the copy is ' + JSON.stringify(copy));
     expect((await entriesOf(buyer, note)) === 1, 'the note is not posted once: ' + JSON.stringify(await waitingOf(buyer, note)));
-    expect(JSON.stringify(await nets(buyer)) === '[]', 'still moved ' + JSON.stringify(await nets(buyer)) + ', hand []');
+    const moved = await codes(buyer),
+      gone = '[["5000",11800,0],["5090",0,11800]]'; /* 2100 Suppliers is at 0.00: nothing owed; purchases and purchase returns stand apart */
+    expect(moved === gone, 'trial balance ' + moved + ', hand ' + gone);
   });
 }
 
