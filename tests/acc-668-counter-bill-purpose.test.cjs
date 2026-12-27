@@ -11,8 +11,10 @@ const fs = require('fs'),
   path = require('path');
 const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
-let bad = 0;
+let bad = 0,
+  ran = 0;
 const check = (cond, said) => {
+  ran++;
   if (!cond) bad++;
   console.log((cond ? '  ok  ' : '  XX  ') + said);
 };
@@ -31,6 +33,6 @@ require('../lib/chits-till-send')
   .tillMaySend('shop', [{ entity_id: customer, role: 'to' }], { purpose: 'credit_note', business_json: { bill_no: 'CN1', till: { id: 'C1' }, customer: { entity_id: customer } } })
   .then((verdict) => {
     check(!!(verdict && verdict.refuse), 'a till key sending a note outward is refused: ' + JSON.stringify(verdict));
-    console.log(bad ? bad + ' failed' : 'all passed (one list of counter bill purposes)');
+    console.log('one list of counter bill purposes: ' + (ran - bad) + ' passed, ' + bad + ' failed');
     process.exit(bad ? 1 : 0);
   });

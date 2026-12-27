@@ -95,7 +95,7 @@ const adviserReadsExtra = (path) => EXTRA_TESTS.some((item) => item.test.test(pa
  * The auditor never reaches any of these (GRANT_HELD_BACK and read_only stand), and the party doors stay the owner's (BOOKS_FOR_NOT_HERE).
  */
 const ADVISER_BANK_READS = new Set(['GET /api/books/bank/log', 'GET /api/books/bank/rail', 'GET /api/books/bank/answers', 'GET /api/books/bank/rules', 'GET /api/books/bank/statement-files'/* the box's list; its file download (:id) is the auditor list's own GRANT_READS pattern, which the adviser reads too */]);
-const ADVISER_BANK_WRITES = new Set(['POST /api/books/bank/marks', 'POST /api/books/bank/rules', 'POST /api/books/bank/statements', 'POST /api/books/events', 'POST /api/books/events/batch', 'POST /api/books/payments']); /* FIN-206: the batch is on this list ONLY together with its own body test in bankWriteBody */
+const ADVISER_BANK_WRITES = new Set(['POST /api/books/bank/marks', 'POST /api/books/bank/rules', 'POST /api/books/bank/rules/post', 'POST /api/books/bank/statements', 'POST /api/books/events', 'POST /api/books/events/batch', 'POST /api/books/payments', 'POST /api/books/tax-invoice/confirm', 'POST /api/books/bank/last4']); /* FIN-206: the batch is on this list ONLY together with its own body test in bankWriteBody; so is the confirm press (27 Dec) */
 const { bankEventBody, bankLineBody, bankBatchLines } = require('../lib/books-bank-body'); /* BB-P1-2: the ONE bank-body test (kinds, foreign keys, the bank: ref) */
 const noSlash = (path) => (path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path);
 const bankRoute = (set, req) => set.has(req.method + ' ' + noSlash(fullPathOf(req)));
@@ -129,15 +129,26 @@ function bankPaymentBody(body) {
   return !!body.party_id && !body.party && !body.cheque && String(body.mode || '') !== 'cheque' && !hasChequeKey && !body.against_ref;
 }
 /** the bank page's own bodies only: an event is one of its four kinds, an event or a payment carries the line's client_ref 'bank:…' (so a journal, a drawing or a capital entry is never posted through here) */
+/** POST /bank/rules/post: the account, the currency, the lines and the statement's refs; no kind, no account to post to, no rule's words */
+const RULES_POST_KEYS = new Set(['account', 'currency', 'lines', 'statement_refs']);
+const rulesPostBody = (body) => Array.isArray(body.lines) && Object.keys(body).every((key) => RULES_POST_KEYS.has(key));
 function bankWriteBody(req) {
   const door = noSlash(fullPathOf(req));
   if (door === '/api/books/bank/marks' || door === '/api/books/bank/statements' || door === '/api/books/bank/rules') return true;
+  if (door === '/api/books/bank/rules/post') return rulesPostBody(req.body || {}); /* its own line: facts of statement lines and nothing beside them */
   if (door === '/api/books/events/batch') return proposeBodyOk(req); /* FIN-206: every line of the list, and nothing beside it */
+  if (door === '/api/books/tax-invoice/confirm') return confirmBody(req.body); /* which purchases, and nothing else */
+  if (door === '/api/books/bank/last4') return onlyKeys(req.body, LAST4_KEYS); /* which account and its four digits, and nothing else */
   const body = req.body || {};
   if (!bankLineBody(body)) return false;
   if (door === '/api/books/payments') return bankPaymentBody(body);
   return bankEventBody(body);
 }
+/** the confirm press names purchases already posted: entry ids, or all of a date range; no other key */
+const CONFIRM_KEYS = new Set(['entry_ids', 'all', 'from', 'to']);
+const onlyKeys = (body, keys) => !!body && typeof body === 'object' && Object.keys(body).every((key) => keys.has(key));
+const confirmBody = (body) => onlyKeys(body, CONFIRM_KEYS);
+const LAST4_KEYS = new Set(['account_id', 'last4', 'only_if_empty']);
 /** the adviser door a request is, or null */
 const adviserDoor = (method, fullPath) => (ADVISER_TESTS.find((item) => item.test.test(method + ' ' + fullPath)) || {}).door || null;
 /** is this request one the role may make: an auditor reads the listed GETs; an adviser reads them too and passes through the adviser doors, and only those */

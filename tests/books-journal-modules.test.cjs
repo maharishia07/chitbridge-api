@@ -170,5 +170,15 @@ const journal = { kind: 'journal', role: 'maker', grant_id: null, actor_identity
   world.preview = { ok: false };
   assert.strictEqual((await read({ state: 'waiting' })).rows[0].lines, null);
 
+  /* rule: a stored day keeps its calendar day for a shop east of UTC: a Date at Sydney's midnight is that day, not the day before (never cut through toISOString) */
+  const zoneBefore = process.env.TZ;
+  process.env.TZ = 'Australia/Sydney';
+  const midnight = new Date(2026, 9, 1);
+  assert.strictEqual(midnight.toISOString().slice(0, 10), '2026-09-30', 'the case needs a zone east of UTC');
+  world.rows = (sql, params) => (/FROM journal_entry/.test(sql) && !/COUNT\(\*\)/.test(sql) && !params[2]
+    ? [{ entry_id: 'e2', entry_no: 'MJ/2', posting_date: midnight, narration: 'first of October', total_minor: '500', currency: 'AUD' }] : []);
+  assert.strictEqual((await read({ state: 'posted' })).rows[0].date, '2026-10-01');
+  if (zoneBefore === undefined) delete process.env.TZ; else process.env.TZ = zoneBefore;
+
   console.log('books-journal-modules: all cases pass');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

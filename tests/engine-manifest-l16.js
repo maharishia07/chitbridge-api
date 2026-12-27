@@ -243,4 +243,7 @@ ENGINE.push('books-credit-calendar.js'); /* GET /dues?by_day=1: the netted bills
 ENGINE.push('item-sales.js', 'risk-market.js'); /* Risk page: the one per-item sales read, and the Market rule (pure, money through the engine) */
 INFRA.push('books-grant-batch.js'); /* FIN-206: asks the same two tests a books door asks (bank lines only, the grant's outcome); no rule of its own */
 INFRA.push('test-trouble-contract.js'); /* the contract of GET /api/test/trouble: schema only */
+INFRA.push('books-pl-compare.js'); /* requirements 14-16: lays the engine's own P&L columns side by side; a change is movedOf, a share is shareOf: the class of books-pl-columns */
+PENDING.push('books-practice-bank.js'); /* ACC-675: bank less books per client and tile sums, through MoneyOps; cb-capability's call whether it moves to an engine */
+ENGINE.push('bank-recon.js', 'bank-recon-match.js'); /* engines v1.179.0: the bank matching, adopted */
 module.exports = { INFRA, PENDING, ENGINE };
