@@ -2451,6 +2451,7 @@
    "bfla_role_check": true
   },
   "POST /api/governance/compliance/restore": {
+   "output_allowlist": true,
    "bfla_role_check": true
   },
   "POST /api/governance/conformance": {
