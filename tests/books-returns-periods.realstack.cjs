@@ -25,7 +25,7 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
     const journal = (lines, ref, date) => j('/api/books/events', { method: 'POST', token: shop.token, body: { event: { kind: 'journal', narration: 'GST ' + ref, date, lines, client_ref: RUN + ref } } });
     const read = async (query) => (await j('/api/books/returns?' + query, { token: shop.token })).b;
     /* a sale and a purchase, not money against GST alone: that shape is a payment to the tax office and is left out of the boxes */
-    const bought = async (shopId) => (await pg.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND nature = 'expense' AND role IS NULL AND NOT is_group ORDER BY code LIMIT 1", [shopId])).rows[0].code;
+    const bought = async (shopId) => (await pg.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND nature = 'expense' AND NOT is_group ORDER BY (role = 'purchases') DESC NULLS LAST, code LIMIT 1", [shopId])).rows[0].code;
     const spent = await bought(shop.entity);
     ok(await journal([{ code: code.cash, dr_minor: 110000 }, { code: code.sales, cr_minor: 100000 }, { code: code.gst_collected, cr_minor: 10000 }], 'out', '2025-08-10'), 'a sale with GST');
     ok(await journal([{ code: spent, dr_minor: 40000 }, { code: code.gst_paid, dr_minor: 4000 }, { code: code.cash, cr_minor: 44000 }], 'in', '2025-08-10'), 'a purchase with GST');
