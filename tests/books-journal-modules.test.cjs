@@ -114,7 +114,8 @@ const journal = { kind: 'journal', role: 'maker', grant_id: null, actor_identity
     if (/FROM journal_entry/.test(sql)) return params[2]
       ? [{ entry_id: 'm1', entry_no: 'MJ/0', posting_date: '2026-11-30', narration: 'moved', total_minor: '900', currency: 'AUD' }]
       : [{ entry_id: 'e1', entry_no: 'MJ/1', posting_date: '2026-12-01', narration: 'posted one', total_minor: '500', currency: 'AUD' }];
-    if (/FROM books_journal_draft/.test(sql)) return [
+    /* the database keeps only the caller's own drafts when a name is asked for */
+    if (/FROM books_journal_draft/.test(sql)) return params[2] ? [{ draft_id: 'own-' + params[0], author_name: 'arun', body: { date: '2026-12-05', lines: [{ dr_minor: 700 }] } }] : [
       { draft_id: 'd1', author_name: 'priya', body: { date: '2026-12-09', lines: [{ dr_minor: 10000 }, { dr_minor: 1000 }, { cr_minor: 11000 }] } },
       { draft_id: 'd2', author_name: 'priya', body: { date: '2026-12-08', lines: [] } }
     ];
@@ -123,10 +124,11 @@ const journal = { kind: 'journal', role: 'maker', grant_id: null, actor_identity
   const read = (query) => list.listJournals('firm', { actor: 'arun' }, query || {});
   const whole = await read();
   const byId = (id) => whole.rows.find((row) => row.action_id === id || row.draft_id === id);
-  /* rule: a client that cannot be read is counted, a reader without cost sight reads nothing of that client */
+  /* rule: a client that cannot be read is counted; without cost sight nobody else's journal and no posted entry of that client is shown, and the answer says one is held back */
   assert.strictEqual(whole.unreadable, 1);
   assert.strictEqual(whole.clients, 2);
-  assert.ok(!whole.rows.some((row) => row.client.entity_id === 'blind'));
+  assert.strictEqual(whole.held_back, 1);
+  assert.ok(!whole.rows.some((row) => row.client.entity_id === 'blind' && (row.state !== 'draft' || row.entry_id)));
   /* refusal path: a journal another outside grant wrote is not listed */
   assert.strictEqual(byId('other-firm'), undefined);
   /* rule: the writer's own waiting row is marked and is not counted as waiting for them */
@@ -143,11 +145,15 @@ const journal = { kind: 'journal', role: 'maker', grant_id: null, actor_identity
   assert.deepStrictEqual(posted.rows.map((row) => [row.journal_no, row.total_minor]), [['MJ/1', 500]]);
   assert.strictEqual((await read({ limit: 1 })).has_more, true);
   /* rule: what waits for a person stands on top, and the order holds across pages */
-  assert.deepStrictEqual(whole.rows.map((row) => row.state), ['waiting', 'waiting', 'draft', 'draft', 'posted']);
-  assert.deepStrictEqual((await read({ limit: 3, page: 2 })).rows.map((row) => row.state), ['draft', 'posted']);
+  assert.deepStrictEqual(whole.rows.map((row) => row.state), ['waiting', 'waiting', 'draft', 'draft', 'draft', 'posted']);
+  assert.deepStrictEqual((await read({ limit: 3, page: 2 })).rows.map((row) => row.state), ['draft', 'draft', 'posted']);
+  /* rule: the reader's own draft stands where they have no cost sight */
+  assert.deepStrictEqual([byId('own-blind').client.entity_id, byId('own-blind').total_minor], ['blind', 700]);
+  /* fail-closed: nobody named, nothing of that client */
+  assert.ok(!(await list.listJournals('firm', {}, {})).rows.some((row) => row.client.entity_id === 'blind'));
   /* rule: a moved-in entry is no manual journal: out of the list, counted on its own, shown only when asked for */
   assert.ok(!whole.rows.some((row) => row.entry_id === 'm1'));
-  assert.deepStrictEqual(whole.counts, { waiting: 2, draft: 2, returned: 0, posted: 1, withdrawn: 0, moved_in: 2203 });
+  assert.deepStrictEqual(whole.counts, { waiting: 2, draft: 3, returned: 0, posted: 1, withdrawn: 0, moved_in: 2203 });
   const moved = await read({ state: 'moved_in' });
   assert.deepStrictEqual(moved.rows.map((row) => [row.entry_id, row.state]), [['m1', 'moved_in']]);
   assert.deepStrictEqual(moved.counts, whole.counts);
