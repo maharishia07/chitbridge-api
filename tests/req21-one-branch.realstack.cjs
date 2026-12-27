@@ -22,8 +22,9 @@ const POLICIES = ['identities_own_tree', 'identities_created_by_me', 'identities
 
 (async () => {
   console.log('\n══ one branch is the whole business · real Postgres, row security on · ' + RUN + ' ══\n');
-  if (!process.env.CB_OWNER_DB_URL || !process.env.DATABASE_URL) { console.log('  FATAL  needs CB_OWNER_DB_URL and DATABASE_URL (cb_app)'); process.exit(3); }
-  const owner = new Pool({ connectionString: process.env.CB_OWNER_DB_URL, max: 1 }), app = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+  const ownerUrl = process.env.CB_OWNER_DB_URL || process.env.TRUTH_DB; /* the local-stack family names the owner's URL TRUTH_DB */
+  if (!ownerUrl || !process.env.DATABASE_URL) { console.log('  FATAL  needs the owner URL (TRUTH_DB) and DATABASE_URL (cb_app)'); process.exit(3); }
+  const owner = new Pool({ connectionString: ownerUrl, max: 1 }), app = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
   let wasOn = true;
   try {
     const open = async (tag, label) => {
