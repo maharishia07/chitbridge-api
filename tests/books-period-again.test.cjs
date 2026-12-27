@@ -20,13 +20,14 @@ store.taxColumnsReady = async () => ({ close: ready, period: ready });
 store.periods = async () => [];
 store.logChange = async (handle, entity, change) => written.push(change);
 
-/** a handle that answers each of the module's reads from `have` */
+/* every period asked about here has its first set-off entry */
+store.entryBySource = async () => ({ entry_id: 'e1' });
+/** a handle that answers each of the store's tagged reads (lib/books-store-again) from `have` */
 const handle = (have) => ({
   query: async (sql) => {
-    if (/AS carry FROM journal_entry/.test(sql)) return { rows: have.entries || [] };
-    if (/table_name = \$2 AND field = \$3/.test(sql)) return { rows: have.marks || [] };
-    if (/table_name = 'fiscal_period'/.test(sql)) return { rows: have.opened ? [1] : [] };
-    if (/AS held/.test(sql)) return { rows: [{ held: have.held || 0 }] };
+    if (/close-again:entries/.test(sql)) return { rows: have.entries || [] };
+    if (/close-again:marks/.test(sql)) return { rows: have.marks || [] };
+    if (/close-again:opened/.test(sql)) return { rows: have.opened ? [1] : [] };
     return { rows: [] };
   }
 });
@@ -56,7 +57,8 @@ const steps = (out) => ({
 
   assert.strictEqual(await again.closeIfAmended(handle({ entries: [Object.assign({}, first)] }), 'shop', SHOP, SPAN, 'owner', steps({})), null, 'no month opened as an amendment: nothing is closed again');
 
-  await assert.rejects(() => again.closeIfAmended(handle({ entries: [Object.assign({}, first)], opened: true, held: 18000 }), 'shop', SHOP, SPAN, 'owner', steps({})), /180\.00 paid in advance.*tax agent/);
+  const paidOver = Object.assign({}, first, { carry: { answer: Object.assign({ excess_paid_minor: { gst_minor: 18000 } }, first.carry.answer) } });
+  await assert.rejects(() => again.closeIfAmended(handle({ entries: [paidOver], opened: true }), 'shop', SHOP, SPAN, 'owner', steps({})), /180\.00 paid in advance.*tax agent/);
   assert.strictEqual(written.length, 0, 'a refusal writes nothing');
 
   const answer = await again.closeIfAmended(handle({ entries: [Object.assign({}, first)], opened: true }), 'shop', SHOP, SPAN, 'owner', steps({ utilised: [] }));
@@ -71,7 +73,7 @@ const steps = (out) => ({
 
   ready = false;
   assert.strictEqual(await again.closeIfAmended(handle({ entries: [Object.assign({}, first)], opened: true }), 'shop', SHOP, SPAN, 'owner', steps({})), null, 'no carried-figure column: nothing is closed again');
-  console.log('books-period-again: ok');
+  console.log('books-period-again: ok (14 checks)');
 })().catch((error) => {
   console.error(error);
   process.exitCode = 1;
