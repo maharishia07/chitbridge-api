@@ -49,10 +49,10 @@ const send = (port, p, body) => new Promise((done) => {
 
   const first = await keep({ account_id: bank.account_id, last4: '4417' });
   ok('four digits are kept', first.status === 200 && first.body.saved === true && first.body.last4 === '4417', JSON.stringify([first.status, first.body]));
-  ok('the answer is exactly account_id, last4, saved', Object.keys(first.body).sort().join() === 'account_id,last4,saved', Object.keys(first.body).join());
+  ok('the answer keeps the contract: exactly account_id, last4, saved',Object.keys(first.body).sort().join() === 'account_id,last4,saved', Object.keys(first.body).join());
   ok('one history row, old and new', history.length === 1 && history[0].old === null && history[0].new === '4417', JSON.stringify(history));
   const again = await keep({ account_id: bank.account_id, last4: '4417' });
-  ok('the same again changes nothing', again.status === 200 && again.body.saved === false && history.length === 1, JSON.stringify(again.body));
+  ok('the same request sent twice (a replay) changes nothing',again.status === 200 && again.body.saved === false && history.length === 1, JSON.stringify(again.body));
   const file = await keep({ account_id: bank.account_id, last4: '9999', only_if_empty: true });
   ok('a value from a file never replaces a kept one', file.body.saved === false && file.body.last4 === '4417', JSON.stringify(file.body));
   const long = await keep({ account_id: bank.account_id, last4: '12345' });
