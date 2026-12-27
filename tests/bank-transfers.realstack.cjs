@@ -4,6 +4,8 @@
  * HAND  In each of AU IN AE NZ: 2,500.00 leaves the main bank and arrives in savings the same day: ONE entry, savings holds 2,500.00, the press again posts nothing. 900.00 leaves on 30 Sep style day and
  *       arrives two days later: dated the day it left. Two equal moves of 100.00 in one day: the second is asked, "another one" posts it, savings holds 200.00 more. One side only waits; 15 days is too late;
  *       amounts that differ are not posted; an arriving line already used undoes the whole pair. Total in savings: 2,500.00 + 900.00 + 200.00 = 3,600.00, and the profit is untouched.
+ *       Cash is not one of the two accounts; 31 February and month 13 are no days; the owner's bookkeeper without sight of costs reads the list, and where the owner approves entries a move of 70.00 WAITS
+ *       (nothing posted, pressed again no second wait); a move dated in a locked month posts nothing. Savings still 3,600.00.
  * Needs b971 and b988 on the database. Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-transfers.realstack.cjs
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
@@ -29,7 +31,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const COUNTRIES = [['AU', 'AUD', 'Australia/Sydney', 7], ['IN', 'INR', 'Asia/Kolkata', 4], ['AE', 'AED', 'Asia/Dubai', 1], ['NZ', 'NZD', 'Pacific/Auckland', 4]];
-const EACH = 11; /* the checks per country, counted: fewer ran = a failure */
+const EACH = 17; /* the checks per country, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 600);
@@ -99,6 +101,37 @@ async function country([code, currency, timezone, fy], n) {
   is('an arriving line already used undoes the whole pair', used.status === 200 && used.body.done.length === 0 && (await entries(M)) === before && (await moneyIn(M, savings)) === 360000, said(used));
   const wrong = await accept([pair(line(15, 1, 5400), line(16, 1, 5400))], currency === 'AUD' ? 'INR' : 'AUD');
   is('another money is refused in words', wrong.status >= 400 && wrong.status < 500 && (await entries(M)) === before, said(wrong));
+
+  const cash = await withEntity(M.id, (h) => h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'cash'", [M.id])).then((r) => r.rows[0].code);
+  const toCash = await accept([Object.assign(pair(line(17, 1, 5500), line(18, 1, 5500)), { to: cash })]);
+  is('cash is not one of the two accounts', toCash.status === 200 && toCash.body.done.length === 0 && /bank accounts/.test(((toCash.body.refused || [])[0] || {}).why || '') && (await entries(M)) === before, said(toCash));
+  const feb = await call(M.own, 'GET', '/api/books/bank/transfers?from=2026-02-31&to=' + today);
+  const month13 = await accept([pair(Object.assign(line(19, 1, 5600), { date: '2026-13-01' }), line(20, 1, 5600))]);
+  is('31 February and month 13 are refused in words, never a 500', feb.status === 422 && month13.status === 422 && (await entries(M)) === before, said(feb) + said(month13));
+
+  const keeper = await bookkeeperOf(M, code, currency);
+  const read = await call(keeper, 'GET', '/api/books/bank/transfers?from=' + dayBefore(today, 20) + '&to=' + today);
+  is("the owner's bookkeeper without sight of costs reads the list", read.status === 200 && (read.body.moves || []).length === 4, said(read));
+  await query("UPDATE identities SET policy_flags = COALESCE(policy_flags, '{}'::jsonb) || jsonb_build_object('books_owner_approves', 'on') WHERE identity_id = $1", [M.id]);
+  const press = () => call(keeper, 'POST', '/api/books/bank/transfers/accept', { currency, pairs: [pair(line(21, 1, 7000), line(22, 1, 7000))] });
+  const held = await press();
+  const wait = ((held.body && held.body.held) || [])[0] || {};
+  is('owner approves: the move waits, nothing posted', held.status === 200 && !!wait.action_id && held.body.done.length === 0 && (await entries(M)) === before && (await moneyIn(M, savings)) === 360000, said(held));
+  const twice = await press();
+  is('pressed again: the same wait, no second one', twice.status === 200 && ((twice.body.held || [])[0] || {}).action_id === wait.action_id && !!wait.action_id && (await entries(M)) === before, said(twice));
+
+  const periods = (await call(M.own, 'GET', '/api/books/periods')).body;
+  const ended = ((periods.periods || periods.rows || periods) || []).filter((row) => Number(row.period) >= 1 && String(row.end_date).slice(0, 10) < dayBefore(today, 20) && row.status === 'open').sort((x, y) => String(y.end_date).localeCompare(String(x.end_date)))[0];
+  const locked = ended ? await call(M.own, 'POST', '/api/books/periods/' + ended.fiscal_year + '/' + ended.period + '/lock', {}) : { status: 0 };
+  const last = ended ? String(ended.end_date).slice(0, 10) : today;
+  const inLocked = await accept([pair({ ref: 'bank:' + fp + '-23', date: last, amount_minor: 8000 }, { ref: 'bank:' + fp + '-24', date: dayBefore(last, -2), amount_minor: 8000 })]);
+  is('money that left in a locked month posts nothing', locked.status === 200 && inLocked.status === 200 && inLocked.body.done.length === 0 && /lock/i.test(((inLocked.body.refused || [])[0] || {}).why || '') && (await entries(M)) === before, said(locked) + said(inLocked));
+}
+
+/** the shop's own accountant: a manager who edits, holds the whole business and may not see costs */
+async function bookkeeperOf(M, code, currency) {
+  const { rows: [made] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, $4, $5, $6, 'editor', true, false, 'manager') RETURNING identity_id, display_name", [M.own.bridge_id + 'k', 'Keeper ' + RUN + code, M.id, code, currency, (M.own.bridge_id + 'k').toLowerCase()]);
+  return { identity_id: made.identity_id, identity_type: 'actor', parent_entity_id: M.id, bridge_id: M.own.bridge_id, display_name: made.display_name, access_level: 'editor', whole_entity: true, can_see_costs: false, hat: 'manager' };
 }
 
 async function main() {
