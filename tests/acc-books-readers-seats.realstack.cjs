@@ -87,6 +87,20 @@ const COST_STOPPED = ['/trial-balance', '/pl', '/bs', '/bank/log', '/bank/statem
         return String(got.status);
       });
     }
+    /* the two named exceptions: what a person at the counter sees without the books */
+    await kase('NE-1', 'a person who sells sees the till takings on Home', async () => {
+      const got = await j('/api/facts/till', { token: tokenOf('Counter staff') });
+      expect(got.status === 200 && Array.isArray(got.b.lines) && !/may read these figures/.test(JSON.stringify(got.b)), said(got));
+      return String(got.status);
+    });
+    await kase('NE-2', 'a person who sells gets what each customer owes at the counter', async () => {
+      const added = await j('/api/crm/walk-ins/add', { method: 'POST', token: shop.token, body: { phone: '9' + String(Date.now()).slice(-9), name: 'Counter Dues' } });
+      expect(added.status === 200 || added.status === 201, 'added ' + said(added));
+      const got = await j('/api/till/snapshot', { token: tokenOf('Counter staff') });
+      const found = ((got.b || {}).customers || []).find((row) => row.name === 'Counter Dues');
+      expect(got.status === 200 && !!found && typeof found.balance_minor === 'number', JSON.stringify([got.status, found || null, got.status === 200 ? null : got.b]).slice(0, 300));
+      return String(found.balance_minor);
+    });
   } catch (e) {
     console.log('  FATAL  ' + e.message);
     process.exitCode = 1;
