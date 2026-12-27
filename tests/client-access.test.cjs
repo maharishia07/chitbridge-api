@@ -25,9 +25,11 @@ let actorRow = null;
 const transaction = {
   query: async (sql) => {
     if (/FROM cb_edge/.test(sql)) return { rows: edgeRow ? [edgeRow] : [] };
-    return { rows: [{ identity_id: 'firm-identity' }] };
+    return { rows: [{ bridge_id: 'CBFIRM01' }] };
   }
 };
+const FIRM_ID = '11111111-1111-4111-8111-111111111111';
+const OTHER_ID = '22222222-2222-4222-8222-222222222222';
 place('lib/books-grant', {
   DEFAULT_MONTHS: 12,
   heldAnyGrantSql: () => 'false', /* lib/people, reached through firm-direction, builds its firm rule from it when loaded */
@@ -39,8 +41,8 @@ place('lib/books-grant', {
     return { grant_id: 'g1', grantee: terms.grantee };
   }
 });
-/* the firm of an ask is read bound to the owner, before the transaction (SEC-185) */
-place('db', { query: async () => ({ rows: [{ identity_id: 'firm-identity' }] }) });
+/* the grantee's own row is read under its own binding, before the transaction (SEC-185) */
+place('db', { query: async (sql, params) => ({ rows: [{ bridge_id: params[0] === FIRM_ID ? 'CBFIRM01' : 'CBELSE01' }] }) });
 place('src/services/network', {
   nodeOf: async () => actorRow,
   approveOn: async () => {
@@ -108,10 +110,11 @@ const yes = (body) => {
 async function yesChecks() {
   actorRow = { id: 's' };
   edgeRow = { parent_id: 'f', child_id: 's', type: 'agency' };
-  const body = { grantee: 'firm-identity', can_see_costs: false };
+  const body = { grantee: FIRM_ID, can_see_costs: false };
   check('the yes approves first and then writes the grant', (await yes(body)) === 'answered' && wrote.join() === 'approve,grant');
-  check('a yes that does not say about costs is refused and writes nothing', (await yes({ grantee: 'firm-identity' })) === 'CLIENT_COSTS_NEEDED' && wrote.length === 0);
-  check('a grant for another firm than the asker is refused, no grant', (await yes({ ...body, grantee: 'other' })) === 'BOOKS_GRANT_NO_PARENT' && !wrote.includes('grant'));
+  check('a yes that does not say about costs is refused and writes nothing', (await yes({ grantee: FIRM_ID })) === 'CLIENT_COSTS_NEEDED' && wrote.length === 0);
+  check('a grant for another firm than the asker is refused, no grant', (await yes({ ...body, grantee: OTHER_ID })) === 'BOOKS_GRANT_NO_PARENT' && !wrote.includes('grant'));
+  check('a grantee that is not a business id is refused, no grant', (await yes({ ...body, grantee: 'other' })) === 'BOOKS_GRANT_NO_PARENT' && !wrote.includes('grant'));
   edgeRow = { parent_id: 'f', child_id: 'another', type: 'agency' };
   check('a request to another business is not found, nothing approved', (await yes(body)) === 'EDGE_NOT_FOUND' && wrote.length === 0);
   edgeRow = { parent_id: 'f', child_id: 's', type: 'governance' };
