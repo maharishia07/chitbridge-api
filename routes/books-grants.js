@@ -78,7 +78,7 @@ router.get('/practice', auth, noKey, grantUserOnly, declaresStatuses([503]), ...
   }
 });
 
-// @does Optionally a state, page and limit in -> we read the manual journals of every client this firm may read, waiting, returned, withdrawn or posted, newest first -> one page of rows, each in its client's currency, with no total of amounts (off unless CB_JOURNALS is on).
+// @does Optionally a state, page and limit in -> we read the manual journals of every client this firm may read, waiting first, then drafts and sent back, then posted, newest first; moved-in entries only when asked for (state=moved_in) -> one page of rows with a count per state, each in its client's currency, with no total of amounts (off unless CB_JOURNALS is on).
 router.get('/journals', auth, noKey, grantUserOnly, declaresStatuses([404, 503]), ...contract.checked('GET /journals'), async (req, res) => {
   try {
     const journals = require('../lib/books-journal-list');

@@ -108,9 +108,12 @@ const journal = { kind: 'journal', role: 'maker', grant_id: null, actor_identity
   };
   const preview = (total) => ({ ok: true, lines: [{ code: '6010', dr_minor: 11000, cr_minor: 0 }, { code: '1000', dr_minor: 0, cr_minor: 11000 }], posted: { totals: { dr_minor: total, cr_minor: total } } });
   world.preview = preview(11000);
-  world.rows = (sql) => {
+  world.rows = (sql, params) => {
     if (/FROM ledger_account/.test(sql)) return [{ code: '6010', name: 'Rent' }, { code: '1000', name: 'Bank' }];
-    if (/FROM journal_entry/.test(sql)) return [{ entry_id: 'e1', entry_no: 'MJ/1', posting_date: '2026-12-01', narration: 'posted one', total_minor: '500', currency: 'AUD' }];
+    if (/COUNT\(\*\)/.test(sql)) return [{ posted: '1', moved_in: '2203' }];
+    if (/FROM journal_entry/.test(sql)) return params[2]
+      ? [{ entry_id: 'm1', entry_no: 'MJ/0', posting_date: '2026-11-30', narration: 'moved', total_minor: '900', currency: 'AUD' }]
+      : [{ entry_id: 'e1', entry_no: 'MJ/1', posting_date: '2026-12-01', narration: 'posted one', total_minor: '500', currency: 'AUD' }];
     if (/FROM books_journal_draft/.test(sql)) return [
       { draft_id: 'd1', author_name: 'priya', body: { date: '2026-12-09', lines: [{ dr_minor: 10000 }, { dr_minor: 1000 }, { cr_minor: 11000 }] } },
       { draft_id: 'd2', author_name: 'priya', body: { date: '2026-12-08', lines: [] } }
@@ -139,6 +142,15 @@ const journal = { kind: 'journal', role: 'maker', grant_id: null, actor_identity
   const posted = await read({ state: 'posted' });
   assert.deepStrictEqual(posted.rows.map((row) => [row.journal_no, row.total_minor]), [['MJ/1', 500]]);
   assert.strictEqual((await read({ limit: 1 })).has_more, true);
+  /* rule: what waits for a person stands on top, and the order holds across pages */
+  assert.deepStrictEqual(whole.rows.map((row) => row.state), ['waiting', 'waiting', 'draft', 'draft', 'posted']);
+  assert.deepStrictEqual((await read({ limit: 3, page: 2 })).rows.map((row) => row.state), ['draft', 'posted']);
+  /* rule: a moved-in entry is no manual journal: out of the list, counted on its own, shown only when asked for */
+  assert.ok(!whole.rows.some((row) => row.entry_id === 'm1'));
+  assert.deepStrictEqual(whole.counts, { waiting: 2, draft: 2, returned: 0, posted: 1, withdrawn: 0, moved_in: 2203 });
+  const moved = await read({ state: 'moved_in' });
+  assert.deepStrictEqual(moved.rows.map((row) => [row.entry_id, row.state]), [['m1', 'moved_in']]);
+  assert.deepStrictEqual(moved.counts, whole.counts);
   /* fail-closed: lines whose engine total is not the action's total, or that would not post, are not shown */
   world.preview = preview(10999);
   assert.strictEqual((await read({ state: 'waiting' })).rows[0].lines, null);
