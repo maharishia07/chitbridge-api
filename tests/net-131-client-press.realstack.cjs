@@ -61,10 +61,11 @@ function abn() {
 
 async function firmOf(tag, switchedOn = true) {
   const bridgeId = 'CB' + RUN + tag;
-  const { rows: [identity] } = await query(`INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id, email, status) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3, $4, 'active') RETURNING identity_id`,
+  /* planted by the owner: under row security nobody inserts a business without a binding */
+  const [identity] = await own(`INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id, email, status) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3, $4, 'active') RETURNING identity_id`,
     [bridgeId, 'N131 firm ' + tag + ' ' + RUN, bridgeId.toLowerCase(), bridgeId.toLowerCase() + '@test.chitbridge']);
   const id = identity.identity_id;
-  await net.nodeOf(id, { ensure: true });
+  await withEntity(id, (h) => net.nodeOf(id, { ensure: true }, h));
   if (switchedOn) await own("INSERT INTO client_draft_sender (entity_id, on_by, checked) VALUES ($1, 'test', 'test')", [id]);
   return { id, bridgeId };
 }
@@ -160,9 +161,12 @@ async function without(name, fn) {
 
 async function main() {
   await owner.connect();
+  /* the fresh database is built without identity row security (those are RUN files): put it on as a database that ran them has it: b860 (its column guard is proved elsewhere), grant party, b909 */
+  const migration = (name) => fs.readFileSync(path.join(API, 'migrations', name), 'utf8').replace(/DO \$guard\$[\s\S]*?END \$guard\$;/, '');
+  for (const name of ['RUN-2026-11-14-b860-identities-rls.sql', 'RUN-2026-11-16-identities-read-grant-party.sql', 'RUN-2026-11-22-b909-identities-creator-narrow.sql']) await owner.query(migration(name));
   const [rls] = await own("SELECT relrowsecurity AS on FROM pg_class WHERE oid = 'public.identities'::regclass");
-  console.log('identity row security on this database: ' + rls.on + ' · policies: ' + (await own("SELECT polname FROM pg_policy WHERE polrelid = 'public.identities'::regclass ORDER BY 1")).map((r) => r.polname).join(', '));
-  if (!rls.on) await own('ALTER TABLE public.identities ENABLE ROW LEVEL SECURITY');
+  ok('identity row security is on for this run', rls.on === true);
+  console.log('policies on identities: ' + (await own("SELECT polname FROM pg_policy WHERE polrelid = 'public.identities'::regclass ORDER BY 1")).map((r) => r.polname).join(', '));
   const firm = await firmOf('f');
 
   console.log('1-2 yes, the three choices');
@@ -209,14 +213,14 @@ async function main() {
   console.log('7 identity row security and its policies, off');
   await own('ALTER TABLE public.identities DISABLE ROW LEVEL SECURITY');
   try { await accepted('identity row security off', firm, {}, PREPARE); } finally { await own('ALTER TABLE public.identities ENABLE ROW LEVEL SECURITY'); }
-  await without('identities_created_by_me', () => accepted('without the creator policy', firm, {}, PREPARE));
   await without('identities_read_grant_party', () => accepted('without the grant-party policy', firm, {}, PREPARE));
+  await without('identities_read_counterparty', () => accepted('without the counterparty policy', firm, {}, PREPARE));
+  for (const name of ['identities_created_by_me_read', 'identities_created_by_me_insert', 'identities_created_by_me_update']) await own('DROP POLICY IF EXISTS ' + name + ' ON public.identities');
+  await accepted('without the creator policies', firm, {}, PREPARE);
 
   console.log('8 mutants');
   await without('identities_read_my_firm', async () => refused('MUTANT without identities_read_my_firm', firm, await draftOf(firm), null));
   await refused('MUTANT without the last rebind to the firm', firm, await draftOf(firm), null, {}, mutantPress('  await bind(handle, firm);\n  const done = await handle.query(', '  const done = await handle.query('));
-
-  if (!rls.on) await own('ALTER TABLE public.identities DISABLE ROW LEVEL SECURITY');
 }
 /** a second yes on a taken draft */
 async function refused_after_taken(firm, d) {
