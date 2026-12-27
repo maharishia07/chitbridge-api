@@ -19,7 +19,7 @@ const transfers = require('../lib/bank-transfers');
 const { noKey, editor, on, checked, bankWriter, bankRecordReader, costBlindStops, statementFail, ctx } = require('./books').gates;
 
 /** what the writer needs of the books' own helpers */
-const DEPS = { ctx, byOf: (req) => (req.identity && req.identity.identity_id) || null, curOf: (req) => require('./books').curOf(req.books) };
+const DEPS = { ctx, byOf: (req) => (req.identity && req.identity.identity_id) || null, curOf: (req) => require('../lib/books').curOf(req.books) };
 
 // @does A from and a to day in -> we read the moves between this shop's own bank accounts and which side a statement line has shown -> the accounts and the moves.
 router.get('/bank/transfers', auth, noKey, bankRecordReader, on, declaresStatuses([503]), ...checked('GET /bank/transfers'), async (req, res) => {
