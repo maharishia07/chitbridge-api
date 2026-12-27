@@ -21,20 +21,20 @@ of file each thing is; this says what already does the job.
 | 178 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 175 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 174 | `entry` | `books-store.js` |  |
-| 162 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
+| 163 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 162 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 157 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 155 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 152 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 147 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
+| 146 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 146 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
-| 145 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 145 | `pack` | `books-store-packs.js` |  |
 | 142 | `again` | `signin-ui.js` |  |
 | 137 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 127 | `next` | `dayopen.js` | the next thing to do — |
 | 125 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
-| 121 | `read` | `books-grant-asks.js` |  |
+| 122 | `read` | `books-grant-asks.js` |  |
 | 118 | `books` | `sheet-tab.js` | the trial balance, balance sheet and profit and loss take the arrow of the Books body; every other tab keeps t |
 | 114 | `host` | `cap-books-where.js` | the report's own body |
 | 113 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
@@ -59,8 +59,8 @@ of file each thing is; this says what already does the job.
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
 | 91 | `facts` | `bill-steps.js` | MY state_log — |
 | 91 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
+| 90 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
-| 89 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 89 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 89 | `failed` | `service.js` | what every catch answers: |
 | 88 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
@@ -115,15 +115,15 @@ of file each thing is; this says what already does the job.
 | 59 | `status` | `books-backfill.js` | read: |
 | 59 | `hold` | `orders.js` |  |
 | 58 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
+| 57 | `form` | `accounts-shell-unsaved.js` | registration.key (optional): |
 | 57 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
 | 57 | `order` | `cap-iddocs.js` | the document schemes in display order, cut to the ones this country's catalogue offers (all of them until the  |
 | 56 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 56 | `column` | `books-source-gen.js` | the extra insert column of a re-post (generation above 0 only); pushes its value → { columns, marks } |
+| 56 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 55 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 55 | `opts` | `books-grant-filters.js` |  |
-| 55 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 54 | `start` | `app.html` |  |
-| 53 | `form` | `accounts-shell-unsaved.js` | registration.key (optional): |
 | 53 | `parts` | `books-ledger-window.js` | the scripts the window draws with: |
 | 53 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 53 | `head` | `list-ctl.js` |  |
