@@ -68,6 +68,10 @@ const posted = (word, id) => [{ word, out: { ok: true, entry_id: id } }];
   const press = (body) => grants.bankWriteBody({ method: 'POST', originalUrl: '/api/books/tax-invoice/confirm', baseUrl: '/api/books', path: '/tax-invoice/confirm', body });
   ok('the confirm press passes the front with purchases named, and with nothing beside them', press({ entry_ids: ['x'] }) === true && press({ all: true, from: '2026-10-01', to: '2026-12-31' }) === true && press({ all: true, kind: 'journal' }) === false);
 
+  const rows = [{ subject_id: 'e1', entity_id: 'client', by_name: 'Priya (made-up)', by_entity_id: 'firm', by_entity_name: 'Rig Books (made-up)', at: '2026-12-27T10:00:00Z' }, { subject_id: 'e2', entity_id: 'client', by_name: 'Owner (made-up)', by_entity_id: 'client', by_entity_name: null, at: '2026-12-27T10:00:00Z' }];
+  const names = await Core.heldBy({ query: async () => ({ rows }) }, 'acc.tax_invoice', new Set(['e1', 'e2']));
+  ok('the name shown is read from the mark: the firm for an outside writer, no firm for the owner', names.get('e1').by_name === 'Priya (made-up)' && names.get('e1').by_firm === 'Rig Books (made-up)' && names.get('e2').by_name === 'Owner (made-up)' && names.get('e2').by_firm === null);
+
   const adopter = Adopters.adopterOf('acc.tax_invoice');
   const generic = Door.ctxOf(accountant());
   ok('the generic marks route (no answer door) never admits the accountant', generic.inHouse === true && Policies.answer(adopter.set, generic).ok === false);
