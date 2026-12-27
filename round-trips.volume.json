@@ -3445,6 +3445,19 @@
    "grows": false,
    "exercised": true
   },
+  "GET /api/shop-days": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": true
+  },
   "GET /api/signin/devices": {
    "0": {
     "trips": 1

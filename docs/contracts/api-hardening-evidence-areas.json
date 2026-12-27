@@ -113,6 +113,9 @@
    "output_allowlist": true,
    "junk_fuzz": true
   },
+  "DELETE /api/shop-days/:id": {
+   "bfla_role_check": true
+  },
   "DELETE /api/signin/provider/links/:link_id": {
    "output_allowlist": true
   },
@@ -2763,6 +2766,9 @@
   },
   "POST /api/session/unlock": {
    "output_allowlist": true
+  },
+  "POST /api/shop-days": {
+   "bfla_role_check": true
   },
   "POST /api/signin/ask": {
    "output_allowlist": true,
