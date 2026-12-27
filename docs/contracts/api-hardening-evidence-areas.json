@@ -217,8 +217,8 @@
   "GET /api/books-grants/log": {
    "role_matrix": true,
    "junk_fuzz": true,
-   "output_allowlist": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "output_allowlist": true
   },
   "GET /api/books-grants/practice": {
    "role_matrix": true,
@@ -1440,8 +1440,8 @@
   },
   "PATCH /api/books-grants/:id": {
    "junk_fuzz": true,
-   "output_allowlist": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "output_allowlist": true
   },
   "PATCH /api/books/payments/:id": {
    "output_allowlist": true,
@@ -1641,13 +1641,13 @@
   },
   "POST /api/books-grants": {
    "junk_fuzz": true,
-   "output_allowlist": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "output_allowlist": true
   },
   "POST /api/books-grants/:id/revoke": {
    "junk_fuzz": true,
-   "output_allowlist": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "output_allowlist": true
   },
   "POST /api/books-grants/practice/baseline": {
    "role_matrix": true,
