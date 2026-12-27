@@ -34,8 +34,9 @@ const source = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8
 
   assert.ok(!/noMoney\(req\)/.test(source('routes/relationships.js')), 'the supplier list asks sight of costs only, as before');
   assert.strictEqual((source('routes/crm.js').match(/await noPartyMoney\(req\)/g) || []).length, 3);
-  assert.ok(/noPartyMoney\(ctx\.req\)/.test(source('lib/home-facts-finance.js')) && /noPartyMoney\(req\)/.test(source('lib/home-waiting.js')));
+  assert.ok(/noPartyMoney\(ctx\.req\)/.test(source('lib/home-facts-finance.js')));
   assert.ok(/cut\.noMoney\(req\)/.test(source('lib/books-needs.js')) && !/noPartyMoney/.test(source('lib/books-needs.js')), 'the To do is a page of the books');
+  assert.ok(/noMoney\(req\)/.test(source('lib/home-waiting.js')) && !/noPartyMoney/.test(source('lib/home-waiting.js')), 'and Home\'s To do sign asks the same answer as the To do');
   assert.ok(/booksGate\('ownerOrAccountant'\)/.test(source('routes/people.js')), 'a pay run written into the books asks the books gate too');
   console.log('  ok  each page asks its one answer');
   process.exit(0);
