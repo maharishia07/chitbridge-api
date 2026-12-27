@@ -111,5 +111,5 @@ const EXTRAS = [
     check('docs/contracts/api-error-tests.json lists exactly the statuses these scenarios cover for these routes', sameValue(mine, coverage), coverage);
   }
   console.log('\n  ' + lab.count.passed + ' checks, ' + lab.count.failed + ' failed');
-  process.exit(lab.count.failed ? 1 : 0);
+  process.exitCode = lab.count.failed ? 1 : 0;
 })();

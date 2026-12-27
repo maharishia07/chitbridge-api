@@ -41,4 +41,4 @@ ok('without list=1 the row has neither key', !('age_days' in row({}, 'debtors'))
 ok('the supplier side never has them', !('age_days' in row({ list: '1' }, 'creditors')));
 
 console.log('\n' + (fail ? 'FAIL ' : 'PASS ') + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
