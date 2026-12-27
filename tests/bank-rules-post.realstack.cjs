@@ -41,7 +41,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 16; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 19; /* the checks below, counted (the three refusing seats share one line of code): fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -59,7 +59,7 @@ async function business(tag) {
 async function call(who, method, route, opts) {
   const o = opts || {};
   const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': 'rp-' + crypto.randomUUID() };
-  if (o.member) Object.assign(headers, { 'x-books-for': o.member, 'x-books-role': 'adviser' });
+  if (o.member) Object.assign(headers, { 'x-books-for': o.member, 'x-books-role': o.role || 'adviser' });
   const res = await fetch(base + route, { method, headers, body: o.body === undefined ? undefined : JSON.stringify(o.body) });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
@@ -154,6 +154,20 @@ async function main() {
     await rules(rule('out', { answer: { type: 'expense', class: 'rent', paid_from: 'bank' } }));
     const differ = await post([line(10, 5300)]);
     ok('never: two rules that differ post', waitOf(differ) === 'RULE_WAIT_TWO_RULES' && differ.body.posted.length === 0, said(differ));
+
+    /* three seats that must refuse, each a new grant of the same firm; BY HAND the entries stay as they are before and after */
+    const before = (await entries()).length;
+    const refusedUnder = async (what, terms, role) => {
+      const given = await call(O, 'POST', '/api/books-grants', { body: Object.assign({ grantee: P.id, purpose: 'bank lines', consent: true }, terms) });
+      if (given.status !== 201) throw new Error('grant ' + what + ' ' + said(given));
+      const asked2 = await call(ownerOf(P), 'POST', '/api/books/bank/rules/post', { member: M.id, role, body: bodyOf([line(11, 5400)]) });
+      const switched = await call(ownerOf(P), 'POST', '/api/books/bank/rules', { member: M.id, role, body: { conditions: [{ act: 'post_on', id: paper.id, limit_minor: 10000 }] } });
+      ok('never: ' + what + ' posts or switches (403)', asked2.status === 403 && switched.status === 403 && (await entries()).length === before, said(asked2) + said(switched));
+      await call(O, 'POST', '/api/books-grants/' + given.body.grant_id + '/revoke', { body: {} });
+    };
+    await refusedUnder('a firm whose lines the owner approves first', { preset: 'adviser', posting: 'owner_approves' });
+    await refusedUnder('a firm with a limit per entry', { preset: 'adviser', posting: 'adviser_posts', posting_cap_minor: 100000, posting_cap_currency: 'AUD' });
+    await refusedUnder('an auditor', { preset: 'auditor' }, 'auditor');
   } finally {
     server.close();
   }
