@@ -2265,6 +2265,14 @@
   422,
   500
  ],
+ "POST /api/books/bank/last4": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
  "POST /api/books/bank/marks": [
   401,
   403,
