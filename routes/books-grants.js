@@ -78,6 +78,18 @@ router.get('/practice', auth, noKey, grantUserOnly, declaresStatuses([503]), ...
   }
 });
 
+// @does Optionally a state, page and limit in -> we read the manual journals of every client this firm may read, waiting, returned, withdrawn or posted, newest first -> one page of rows, each in its client's currency, with no total of amounts (off unless CB_JOURNALS is on).
+router.get('/journals', auth, noKey, grantUserOnly, declaresStatuses([404, 503]), ...contract.checked('GET /journals'), async (req, res) => {
+  try {
+    const journals = require('../lib/books-journal-list');
+    if (!journals.on()) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found', message: 'Not found' } });
+    const owner = require('../lib/owner');
+    res.json(await journals.listJournals(entityOf(req), { roles: req.practice_roles, seats: req.practice_seats, actor: req.identity.identity_id, sees_costs: owner.personSeesCosts(req.identity), actor_name: req.identity.display_name, owner: !req.identity.parent_entity_id, manager: owner.isManager(req) }, req.query));
+  } catch (err) {
+    answer(req, res, err);
+  }
+});
+
 // @does A client and the check point the Day book showed in -> we store that this person has checked that client up to there (the count of changes starts again from it) -> the check point. No look is logged: the client never sees it.
 router.post('/practice/baseline', auth, noKey, grantUserOnly, declaresStatuses([503]), ...contract.checked('POST /practice/baseline'), async (req, res) => {
   try {
