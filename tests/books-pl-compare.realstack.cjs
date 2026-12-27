@@ -56,6 +56,10 @@ const sumOf = (columns) => columns.reduce((total, column) => total.map((value, a
       months++;
     }
     ok('months seeded from July 2025', months >= 17, months);
+    for (const [from, to] of [['2025-07-01', '2025-07-31'], ['2026-07-01', '2026-07-31'], ['2025-07-01', '2026-06-30']]) {
+      console.log('  SEEN ' + from + ' to ' + to + ' plain ' + JSON.stringify(figuresOf((await call(owner, '/api/books/pl?from=' + from + '&to=' + to + '&compare=none')).body)));
+    }
+    console.log('  SEEN books start ' + (await withEntity(SHOP, (h) => require(path.join(API, 'lib', 'books-start')).startOf(h, SHOP, null))) + ' · months ' + JSON.stringify((await query('SELECT to_jsonb(p) AS row FROM books_periods p WHERE entity_id = $1 ORDER BY 1 LIMIT 3', [SHOP]).catch((e) => ({ rows: [e.message] }))).rows).slice(0, 600));
 
     for (const [by, count] of [['month', 8], ['quarter', 6], ['half', 3], ['year', 2]]) {
       const reply = await call(owner, '/api/books/pl?by=' + by + '&count=' + count);
