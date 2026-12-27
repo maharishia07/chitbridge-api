@@ -4384,14 +4384,14 @@ router.post('/:chit_id/reprice', auth, ...checked('POST /:chit_id/reprice'), asy
     const opts = await costWrite.repriceOpts(req, entity_id, chit_id, { line_ids: ids, only_unpriced: !!req.body.only_unpriced }); /* RAIL-147: a cost-blind co-assist is refused on a cost-side chit (preview too); the options of everyone else are as before */
     /* S34: lib/reprice preview answers the first five keys; apply() adds `applied` (how many amendments it wrote) */
     if (req.body.preview) {
-      const previewed = await reprice.plan(entity_id, chit_id, opts);
-      return res.json({ has_catalogue: previewed.has_catalogue, will_price: previewed.will_price, needs_price: previewed.needs_price, unchanged: previewed.unchanged, totals: previewed.totals });
+      const previewed = await reprice.preview(entity_id, chit_id, opts);
+      return res.json({ has_catalogue: previewed.has_catalogue, will_price: previewed.will_price, needs_price: previewed.needs_price, unchanged: previewed.unchanged, totals: previewed.totals, money: previewed.money });
     }
     const priced = await reprice.apply(entity_id, chit_id, opts, {
       actor_id: req.identity.identity_id,
       actor_name: req.identity.display_name
     });
-    res.json({ has_catalogue: priced.has_catalogue, will_price: priced.will_price, needs_price: priced.needs_price, unchanged: priced.unchanged, totals: priced.totals, applied: priced.applied });
+    res.json({ has_catalogue: priced.has_catalogue, will_price: priced.will_price, needs_price: priced.needs_price, unchanged: priced.unchanged, totals: priced.totals, applied: priced.applied, money: priced.money });
   } catch (err) {
     cbLog.error('chits/reprice failed', { id: req.id, chit_id: req.params.chit_id, err: err.message });
     problem(req, res, faultOf(err, req, 'Reprice failed', { words: true })); /* API-6 (SIT 25 Oct): the library's own 400 reaches the person */
@@ -6947,10 +6947,8 @@ async function withdrawOwnCopies(db, req, entity_id, chit_id, actor, reason) {
    * happened would falsify the record this table exists to keep. b196 converts the stored statuses; the log
    * keeps saying what the code was called on the day.
    */
-  /* ⭐⭐ T1-RAIL — THROUGH THE ONE STATUS WRITE. This was a bare SET for every own copy, so a COMPLETED chit could be
-       withdrawn though the rail has no completed → cancelled step. Each copy I hold (the sent one; a self-chit also its
-       received one) asks lib/rail-status statusGate; if ANY copy may not be cancelled, nothing is written and the sender is
-       told why. Own copies only, as before. */
+  /* ⭐⭐ T1-RAIL — THROUGH THE ONE STATUS WRITE. This was a bare SET for every own copy, so a COMPLETED chit could be withdrawn though the rail has no completed → cancelled step.
+       Each copy I hold (the sent one; a self-chit also its received one) asks lib/rail-status statusGate; if ANY copy may not be cancelled, nothing is written and the sender is told why. Own copies only. */
   const gates = [];
   for (const copy of railStatus.COPIES) {
     const copyGate = await railStatus.statusGate(db, entity_id, chit_id, 'cancelled', actor, { copy });

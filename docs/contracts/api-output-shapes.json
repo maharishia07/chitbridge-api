@@ -26529,6 +26529,28 @@
           "totals": {
             "type": "object"
           },
+          "money": {
+            "type": "object",
+            "required": [
+              "total",
+              "currency_code",
+              "only_this_copy"
+            ],
+            "properties": {
+              "total": {
+                "type": "number"
+              },
+              "tax": {
+                "type": "number"
+              },
+              "currency_code": {
+                "type": "string"
+              },
+              "only_this_copy": {
+                "type": "boolean"
+              }
+            }
+          },
           "applied": {
             "type": "number"
           }
