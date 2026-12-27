@@ -159,6 +159,15 @@ async function main() {
     const rv = await call(owner, 'POST', '/api/books-grants/' + g.body.grant_id + '/revoke', { body: {} });
     const gone = await call(Pw, 'GET', '/api/books/evidence/' + fileId, { member: SHOP });
     ok('5i the owner revokes: the auditor is 403 at once', rv.status === 200 && gone.status === 403, JSON.stringify([rv.status, gone.status]));
+    const hand = { identity_id: crypto.randomUUID(), identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', hat: 'manager', whole_entity: true, can_see_costs: false, display_name: 'Manager (test)' };
+    const saleChit = await chitOf('HP-S1');
+    const sold = await B.postEntry(null, SHOP, { type: 'sale_bill', ref: 'HP-S1', date: '2026-10-12', currency: 'AUD', party: crypto.randomUUID(), source_chit_id: saleChit, source_ref: 'chit:' + RUN + 'HP-S1', by_rate: [{ rate: 10, taxable: 100, gst: 10 }], paid: 0 });
+    const saleFile = await put(owner, saleChit, 'HP-S1 invoice SAMPLE.pdf');
+    const open = await call(hand, 'GET', '/api/books/evidence/' + saleFile.body.id);
+    ok('6a without cost sight a sale file opens: 200, the same bytes', sold.ok && open.status === 200 && open.raw.equals(pdf), JSON.stringify([sold.ok, saleFile.status, open.status, open.body]));
+    const shut = await call(hand, 'GET', '/api/books/evidence/' + fileId);
+    const nothing = await call(hand, 'GET', '/api/books/evidence/22222222-2222-4222-8222-222222222222');
+    ok('6b a purchase file and an unknown id answer the same 403, no bytes', [shut, nothing].every((r) => r.status === 403 && r.body.code === 'COST_BLIND'), JSON.stringify([shut.status, shut.body, nothing.status]));
     console.log('TRIPS daybook ' + (audList.trips || '-') + ' (4 entries, one extra read for the files)');
   } finally {
     server.close();

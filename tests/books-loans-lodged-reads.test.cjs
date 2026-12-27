@@ -54,7 +54,7 @@ const call = (port, p) => new Promise((done) => {
     ok(route + ': a key-bearer is refused', key.status === 403 && key.body.code === 'OWNER_ONLY', String(key.status));
     const aud = await ask(AUDITOR, route);
     ok(route + ': the shop auditor reads the same answer', aud.status === 200 && JSON.stringify(aud.body) === JSON.stringify(base.body), String(aud.status));
-    const grant = await ask(actor(6, { whole_entity: true }), route, { grant: 'g1' });
+    const grant = await ask(actor(6, { whole_entity: true, can_see_costs: true /* the grant front sets it from the grant (middleware/books-grant) */ }), route, { grant: 'g1' });
     ok(route + ': a live auditor grant reads', grant.status === 200, String(grant.status));
   }
 

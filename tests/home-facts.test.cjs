@@ -150,12 +150,14 @@ function answer(text, params) {
   if (/FROM assist_qa WHERE active = true/.test(sql)) return { rows: [{ n: F.answers == null ? 0 : F.answers }] };
   if (/SELECT catalogue_visibility/.test(sql)) return { rows: [{ catalogue_visibility: F.visibility || 'private', plan: null, params_override: {}, bridge_id: 'b1', business_status: 'open' }] };
   if (/FROM books_compare_part/.test(sql)) return { rows: F.snapshots || [] };
+  if (/SELECT count\(\*\)::int AS n /.test(sql)) return { rows: [{ n: 0 }] }; /* a count always answers one row (the approval queue's total) */
   return { rows: [] };
 }
 const db = {
   query: async (s, p) => { trips++; return answer(s, p); },
   withEntity: async (_id, fn) => { trips++; return fn({ query: async (s, p) => answer(s, p) }); },
-  trySavepoint: async (h, fn, fb) => { try { return await fn(h); } catch (_) { return fb; } },
+  onEntity: async (id, h, fn) => (h && h.query ? fn(h) : db.withEntity(id, fn)),
+  trySavepoint: async (h, fn, fb) =>{ try { return await fn(h); } catch (_) { return fb; } },
   readBatch: async (_e, _a, stmts) => { trips++; return stmts.map((s) => answer(s.text, s.params)); },
   withTransaction: async (fn) => { trips++; return fn({ query: async (s, p) => answer(s, p) }); },
 };

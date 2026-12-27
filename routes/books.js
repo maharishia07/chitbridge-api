@@ -525,7 +525,7 @@ router.get('/evidence/:id', auth, moneyReader, on, ...checked('GET /evidence/:id
     const e = ctx(req),
       id = String(req.params.id);
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    if ((await require('../lib/cost').isCostBlind(req, e)) && !(await withEntity(e, (handle) => Evidence.isSalesEvidence(handle, e, id)))) {
+    if ((await require('../lib/cost').isCostBlind(req, e)) && !(await withEntity(e, (handle) => Evidence.isSalesEvidence(handle, e, id)).catch(require('../lib/logger').orElse('books evidence: the sales check could not be read, the file stays closed', false, 'warn')))) {
       await costBlindStops(req, res, e, REPORT_COST_BLIND_SAY); /* ACC-292 */
       return;
     }
