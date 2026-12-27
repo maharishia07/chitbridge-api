@@ -4499,6 +4499,14 @@
       "status": 200,
       "basis": "live from sit-in 2026-11-06"
     },
+    "POST /api/network/connections/:id/close": {
+      "file": "network.js",
+      "trips": 3,
+      "wire": null,
+      "fired": false,
+      "status": 404,
+      "basis": "hand count 27 Dec: the same statements as decline (one read of the edge, one update, 3 live on sit-in); the stub answers 404, so this is a floor; live measure pending"
+    },
     "POST /api/network/connections/:id/decline": {
       "file": "network.js",
       "trips": 3,
