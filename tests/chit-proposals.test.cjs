@@ -200,6 +200,7 @@ stub('db/index.js', {
 stub('lib/ctpaddress.js', {
   remoteInstallations: async () => (Object.keys(CUR.place).length ? new Map([['x', {}]]) : new Map()),
   resolve: async (id) => CUR.place[id] || { entity_id: id, local: true, installation_key: null, endpoint: null },
+  stampedHere: async () => false,
   resolveAll: async () => new Map(),
   peerByKey: async () => ({ peer: null, status: 403, why: 'stub' }),
   invalidate() {}

@@ -25,9 +25,9 @@ of file each thing is; this says what already does the job.
 | 162 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 157 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 155 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
-| 152 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 153 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 147 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 147 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
-| 146 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 146 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 145 | `pack` | `books-store-packs.js` |  |
 | 142 | `again` | `signin-ui.js` |  |
@@ -53,9 +53,9 @@ of file each thing is; this says what already does the job.
 | 99 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 99 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 98 | `once` | `risk-view.js` | one read run once, however many checks ask it |
+| 97 | `money` | `cart.js` |  |
 | 97 | `posted` | `books-event-guard.js` | transaction (onSeen for a live entry, onRepost for a reversed bank line), and the look-alike warning was never |
 | 97 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
-| 96 | `money` | `cart.js` |  |
 | 95 | `register` | `regulation.js` | register(pack) → the pack — |
 | 91 | `facts` | `bill-steps.js` | MY state_log — |
 | 91 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
@@ -71,7 +71,7 @@ of file each thing is; this says what already does the job.
 | 85 | `record` | `access-events.js` | write one access-event row for a change (before/after per field), inside a savepoint when the caller hands in  |
 | 85 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 83 | `note` | `dbwatch.js` |  |
-| 82 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
+| 83 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 81 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 80 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 80 | `write` | `bank-rules.js` | write: |
@@ -101,8 +101,8 @@ of file each thing is; this says what already does the job.
 | 63 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 63 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 62 | `closeModal` | `app.html` |  |
+| 62 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
-| 61 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 61 | `shop` | `page-live.js` |  |
 | 61 | `total` | `books-rcm-note.js` | a list of minor figures added, in one currency |
 | 61 | `gate` | `country-setup.js` | gate(h, entity): |
@@ -135,9 +135,9 @@ of file each thing is; this says what already does the job.
 | 52 | `next` | `cap-stock.js` | the next level: |
 | 52 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 51 | `kept` | `cb-lock.js` | a kept value, or null |
+| 51 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 50 | `said` | `cap-books-focus.js` | a word as the screen's language says it |
 | 50 | `says` | `adopt.js` |  |
-| 50 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 49 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
 | 48 | `modal` | `app.html` |  |
 | 48 | `note` | `books-ledger-window.js` | a short state of the window: |

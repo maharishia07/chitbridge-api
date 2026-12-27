@@ -62542,7 +62542,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
    "line": 6110,
-   "hash": "b725efb6e9eca20d",
+   "hash": "6f9ccc28dc8d7632",
    "does": "A chit id, category and reason in -> we raise a dispute on a chit you hold, warning if it is already closed -> the new dispute.",
    "errors": {
     "count": 1,
@@ -62650,7 +62650,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-27 · S · api #2203 bade91971 (hash moved d98b42f6653d95af -> b725efb6e9eca20d): local rename only; answer, statuses, codes and checks unchanged. Read only: no test run here. || cb-api (independent reviewer, not the builder) 2026-12-26 · S · api #2175 fbfd075d1 re-sign: read the handler diff, one local variable renamed (nm to named); body, answer, statuses and words unchanged. 13 columns true in the register at 92f839098. Read only: no test run, CI not seen.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-27 · S · api #2208 9022f1d61 (hash b725efb6e9eca20d -> 6f9ccc28dc8d7632): one local name changed (d to answered); the answer keys, statuses and checks of the route are unchanged; how the notice to another installation is queued changed behind it. Read only: no test run here. ||cb-api (independent reviewer, not the builder) 2026-12-27 · S · api #2203 bade91971 (hash moved d98b42f6653d95af -> b725efb6e9eca20d): local rename only; answer, statuses, codes and checks unchanged. Read only: no test run here. || cb-api (independent reviewer, not the builder) 2026-12-26 · S · api #2175 fbfd075d1 re-sign: read the handler diff, one local variable renamed (nm to named); body, answer, statuses and words unchanged. 13 columns true in the register at 92f839098. Read only: no test run, CI not seen.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
