@@ -35,10 +35,20 @@ async function askRoute(deps) {
   assert.match(Post.notSwitchable(rule(), 0, chart), /most one line/);
   assert.match(Post.notSwitchable(rule({ class: 'wages' }), 10000, chart), /does not post to that account/);
 
-  /* what the words of a line, or an open bill, hold back */
-  assert.strictEqual(Post.wordsWait(line({ description: 'ATO BAS PAYMENT' })), 'RULE_WAIT_TAX_OFFICE');
-  assert.strictEqual(Post.wordsWait(line({ description: 'TFR TO SAVINGS' })), 'RULE_WAIT_OWN_TRANSFER');
-  assert.strictEqual(Post.wordsWait(line()), null);
+  /* what the words of a line, or an open bill, hold back: the tax office words are the pack's */
+  const wordsOf = (country) => Post.taxOfficeWords(require('../lib/regulation').resolve({ country }));
+  const au = wordsOf('AU');
+  assert.strictEqual(Post.wordsWait(line({ description: 'ATO BAS PAYMENT' }), au), 'RULE_WAIT_TAX_OFFICE');
+  assert.strictEqual(Post.wordsWait(line({ description: 'GST PAYMENT' }), au), 'RULE_WAIT_TAX_OFFICE');
+  assert.strictEqual(Post.wordsWait(line({ description: 'TFR TO SAVINGS' }), au), 'RULE_WAIT_OWN_TRANSFER');
+  assert.strictEqual(Post.wordsWait(line(), au), null);
+  /* a country whose pack carries no tax office words: a rule still takes the line, and it waits for that reason */
+  const taken = { side: 'out', when: rule().when, id: 'one', has: '', event: { type: 'expense', class: 'office' }, source: { at: '2026-01-01' }, row: { rule_id: 'one', answer: { type: 'expense', class: 'office' }, auto_at: '2026-01-02', auto_max_minor: 10000, auto_max_currency: 'NZD' } };
+  for (const country of ['IN', 'NZ']) {
+    assert.deepStrictEqual(wordsOf(country), []);
+    const done = await Post.oneLine({}, line(), [taken], { taxWords: wordsOf(country), currency: 'NZD' }, { account: '1500' }, {});
+    assert.strictEqual(done.reason, 'RULE_WAIT_COUNTRY');
+  }
   const book = { bills: [{ open_minor: 9900, party: 'p1' }], parties: [{ id: 'p1', name: 'Paperco Supplies' }] };
   assert.strictEqual(Post.fitsOpenBill(line({ amount_minor: 9900, description: 'EFTPOS' }), book), true);
   assert.strictEqual(Post.fitsOpenBill(line({ description: 'PAPERCO 123' }), book), true);
