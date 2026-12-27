@@ -2,7 +2,8 @@
 -- FOR ATHI, in plain words.
 --   WHAT IT DOES: lets the database find the papers of one order (bills, delivery notes) directly, instead of reading every paper of the shop. No figure, paper or stock count changes.
 --   WHILE IT RUNS: sending and billing wait, and so does opening any list of papers. Run it at a quiet time. If the database is busy it gives up after 5 seconds, changes nothing, and can be run again.
---   HOW LONG: NOT YET MEASURED. The time on a shop of 65,707 paper rows is written here after the test-server run; until then do not run it on production.
+--   HOW LONG: on a test server with 65,745 paper rows the table was locked for 4.2 and 4.9 seconds (two runs): 2.6 to 2.8 s adding the columns, 0.2 s the two indexes, 1.3 to 1.7 s the ANALYZE.
+--             That server ran without waiting for the disk (fsync off), so allow more on the live database: expect sending and billing to wait for some seconds.
 --   HOW TO GO BACK: run ALTER TABLE chit_header DROP COLUMN IF EXISTS order_from, DROP COLUMN IF EXISTS against_chit; then restart the api.
 --
 -- schema-lint: allow R8 byte-for-byte copy of b978_chit_header_order_links.sql: Athi runs ONE of the two on a database, never both
