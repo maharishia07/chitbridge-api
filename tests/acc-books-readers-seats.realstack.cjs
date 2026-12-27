@@ -25,7 +25,7 @@ const SEATS = [
   ['n', 'manager of the whole business without sight of costs', 'editor', true, false, 'manager', 'posts']
 ];
 /* a manager of the whole business posts, so reads what posting needs; the cost stop on the figures pages stays as before */
-const COST_STOPPED = ['/trial-balance', '/pl', '/bs', '/bank/log', '/bank/statement-files', '/bank/answers', '/bank/rules']; /* the last two already stopped a seat without sight of costs inside their own handlers */
+const COST_STOPPED = ['/trial-balance', '/pl', '/bs', '/bank/answers', '/bank/rules']; /* the accountant reads the bank record and its statements with or without sight of costs; the figures pages and the two lists by cost ledger stay closed */
 
 (async () => {
   console.log('\n══ who reads the books money and the bank record · real Postgres · ' + RUN + ' ══\n');

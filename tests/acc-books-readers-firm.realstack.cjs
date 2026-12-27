@@ -117,6 +117,10 @@ async function main() {
         if (each !== given) ok(name + ' is refused the client ' + (each === none ? 'that gave no access' : 'whose access ended'), !open.length, open.map((row) => row.door + ' ' + row.status).join(' · '));
         else if (!has) ok(name + ' (no books seat) is refused the client that gave access', !open.length, line);
         else if (name === 'accountant') ok('accountant reads the Bank page of the client that gave access', got.slice(0, 6).every((row) => row.status === 200), line);
+        else if (name === 'accountant without cost sight') {
+          ok('an accountant without cost sight reads the bank record and its statements', got.slice(0, 3).every((row) => row.status === 200), line);
+          ok('and stays without the reports that show costs', got.slice(6, 9).every((row) => row.status === 403), line);
+        }
       }
     }
     const list = await call(seats[1][1], 'GET', '/api/books-grants/practice');
