@@ -131,6 +131,28 @@ async function priced(chit, total) {
     expect(rows.some((row) => Number(row.quantity) === 3), 'the correction is gone');
     expect((await held(seller, chit)).stored === 20, JSON.stringify(await held(seller, chit)));
   });
+  /* the press reads the order twice after its plan (the copy the money is made from, and the lines it resends): the correction lands after whichever of the two comes first */
+  await kase('H', 'Milk 1 at 20.00, corrected to 3 between the two reads: 409, and 3 stands', async () => {
+    const chit = await ordered([unpriced(MILK), BREAD]);
+    const sent = await held(seller, chit);
+    const readLines = amend.readLines, readCopy = rounds.readCopy;
+    const milkOf = (rows) => rows.find((row) => String(row.particulars).startsWith('Milk'));
+    let lineReads = 0, corrected = false;
+    const correct = async () => {
+      if (corrected) return;
+      corrected = true;
+      const milk = milkOf(await readLines(seller.entity, chit));
+      await amend.record(seller.entity, chit, [{ line_index: 0, line_id: milk.line_id, line: { particulars: milk.particulars, quantity: 3, unit: milk.unit }, reason_code: 'other', reason: 'three, not one' }], {});
+    };
+    amend.readLines = async (...asked) => { const rows = await readLines(...asked); if ((lineReads += 1) === 2) await correct(); return rows; }; /* the first is the plan's */
+    rounds.readCopy = async (...asked) => { const copy = await readCopy(...asked); await correct(); return copy; };
+    const refused = await inside.apply(seller.entity, chit, {}, {}).then(() => null, (error) => error).finally(() => { amend.readLines = readLines; rounds.readCopy = readCopy; });
+    expect(corrected, 'the correction never landed: the two reads were not met');
+    expect(refused && refused.status === 409, 'answered ' + JSON.stringify(refused && { status: refused.status, message: refused.message }));
+    const milk = milkOf(await linesOf(chit));
+    expect(Number(milk.quantity) === 3 && !Number(milk.price), 'Milk is ' + milk.quantity + ' at ' + milk.price);
+    expect((await held(seller, chit)).stored === sent.stored, 'the stored total moved: ' + JSON.stringify([sent, await held(seller, chit)]));
+  });
   await kase('F', 'the engine cannot answer: neither price nor total is written', async () => {
     const chit = await ordered([MILK, unpriced(RICE)]);
     const real = engine.invoiceOfLines;
