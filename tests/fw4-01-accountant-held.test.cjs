@@ -68,6 +68,12 @@ const posted = (word, id) => [{ word, out: { ok: true, entry_id: id } }];
   const press = (body) => grants.bankWriteBody({ method: 'POST', originalUrl: '/api/books/tax-invoice/confirm', baseUrl: '/api/books', path: '/tax-invoice/confirm', body });
   ok('the confirm press passes the front with purchases named, and with nothing beside them', press({ entry_ids: ['x'] }) === true && press({ all: true, from: '2026-10-01', to: '2026-12-31' }) === true && press({ all: true, kind: 'journal' }) === false);
 
+  const books = require(path.join(API, 'lib', 'books-grant')), schema = require(path.join(API, 'lib', 'schema'));
+  schema.hasColumn = async () => true;
+  const terms = (posting) => books.bankPostingOutcome({ query: async () => ({ rows: [{ posting, posting_cap_minor: null }] }) }, { preset: 'adviser', grant_id: 'g1', expires_at: new Date(Date.now() + 86400000), revoked_at: null }, { listed: true, method: 'POST', bank_write: true, bank_propose: false });
+  ok('the look refuses the confirm press to a seat that only proposes (the press is no propose door)', (await terms('owner_approves')) === 'not_posting');
+  ok('the look lets it through for a seat that posts', (await terms('adviser_posts')) === null);
+
   const rows = [{ subject_id: 'e1', entity_id: 'client', by_name: 'Priya (made-up)', by_entity_id: 'firm', by_entity_name: 'Rig Books (made-up)', at: '2026-12-27T10:00:00Z' }, { subject_id: 'e2', entity_id: 'client', by_name: 'Owner (made-up)', by_entity_id: 'client', by_entity_name: null, at: '2026-12-27T10:00:00Z' }];
   const names = await Core.heldBy({ query: async () => ({ rows }) }, 'acc.tax_invoice', new Set(['e1', 'e2']));
   ok('the name shown is read from the mark: the firm for an outside writer, no firm for the owner', names.get('e1').by_name === 'Priya (made-up)' && names.get('e1').by_firm === 'Rig Books (made-up)' && names.get('e2').by_name === 'Owner (made-up)' && names.get('e2').by_firm === null);
