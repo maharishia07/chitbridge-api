@@ -554,6 +554,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
   }
 });
 /**
+ * ?list=1 also gives each CUSTOMER row age_days { d0_30, d31_60, over60 } (the days late of the oldest late bill OF THAT AGE, null when none; the same bills as age_minor) and bill_count (its open bills). Other answers do not carry them.
  * GET /dues?asOf&side=customer|supplier → { currency, asOf, parties: [{ party_id, party_no, name, side, balance_minor (+ they owe
  * you, − you owe them), oldest_due, disputed_minor, buckets }], total_minor } — CBReceivables.outstanding → CBLedger.ageing.
  * ⭐ PG-1: ONE page of `parties` (?limit 1-200, default 100 · ?after= the cursor the last answer's `next` gave) → + total · limit · more · next; every total/aged_totals/needs/groups beside it is the WHOLE set's. Without `side`: both, one row per party (a party on both lists nets). ⚠️ A supplier's buckets are Schedule III's
