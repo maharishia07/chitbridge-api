@@ -168,7 +168,7 @@ async function country([code, currency, timezone, fy], n) {
   const free = await event(income(37, 6200));
   is('a reversed move stops nothing', free.status === 200 && (await moneyIn(M, savings)) === held0 + 18450, said(gone) + said(free));
   if (code === 'AU') { /* a figure, not a check: 100 lines in one bulk accept, with moves near (the worst case) and 40 days back (no move near) */
-    for (const [label, back, first] of [['moves near', 1, 100], ['no move near', 18, 300]]) {
+    for (const [label, back, first] of [['moves near', 1, 100], ['no move near', 20, 300]]) {
       const events = Array.from({ length: 100 }, (_, i) => income(first + i, 1 + i, dayBefore(today, back)));
       const started = Date.now();
       const out = await call(M.own, 'POST', '/api/books/events/batch', { events });
