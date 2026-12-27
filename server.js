@@ -403,8 +403,7 @@ app.use('/api/ctp', ctpRouter); // POST /api/ctp/deliver
 app.use('/api/entities', entitiesRouter);
 app.use('/api/connections', connectionsRouter);
 app.use(require('./lib/job-read-guard').jobReadGuard); app.use('/api/chits', chitsRouter); /* H-h1-008: a seat reads no client job another person holds, at any by-id read door (chits · work · tax invoice · service · adopt): ONE guard in front of them all */
-app.use('/api/events', require('./routes/events'));
-app.use('/api/test', require('./routes/test-trouble')); /* the trouble maker's server lock: 404 unless a test server and a test shop */
+app.use('/api/events', require('./routes/events')); app.use('/api/test', require('./routes/test-trouble')); /* the trouble maker's server lock: 404 unless a test server and a test shop */
 const serviceLimiter = () =>
   rateLimit({
     name: 'api-service', windowMs: 60 * 1000,
