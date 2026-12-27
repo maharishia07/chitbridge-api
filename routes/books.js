@@ -2086,20 +2086,6 @@ router.post('/year/:fy/reopen', auth, owner, on, ...checked('POST /year/:fy/reop
     res.json({ ok: year.ok, fiscal_year: year.fiscal_year, reopened: year.reopened });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
-/** the year's status answer: closed or not (with the closed year's evidence), what a close would refuse or warn, the months and the next step */
-function yearStatusAnswer(req, yearState, closedEvent) {
-  return {
-    fiscal_year: yearState.fiscal_year,
-    closed: yearState.closed,
-    ...(yearState.closed ? { closed_with: require('../lib/books-year-past').closedWith(closedEvent, yearState.rows, yearState.carry, req.reads_money, curOf(req)) } : {}), /* YE-F-06: the closed year's evidence */ returns_lodged: yearState.returns_lodged === true, reclosing: yearState.reclosing === true && !yearState.closed,
-    can_close: yearState.can_close && !yearState.closed, can_close_if_lodged: yearState.can_close_if_lodged && !yearState.closed,
-    refusals: yearState.closed ? [] : yearState.refusals,
-    warnings: yearState.closed ? [] : yearState.warnings || [],
-    months: yearState.months, ...(yearState.handled_outside ? { handled_outside: yearState.handled_outside } : {}), /* MOVEIN-PAST-YEAR-2: the one sentence why */
-    next: yearState.next
-  };
-}
-
 /** GET /year/:fy/status → { fiscal_year, closed, closed_with? { at, by, by_name, how, profit_minor? } (a closed year's evidence), can_close, can_close_if_lodged, reclosing, refusals, warnings, months, next } — what a close would say, nothing written */
 // @does A financial year in -> we read what a close would say, writing nothing -> closed, can_close, the refusals and the months.
 router.get('/year/:fy/status', auth, moneyReader, on, ...checked('GET /year/:fy/status'), async (req, res) => {
@@ -2111,7 +2097,7 @@ router.get('/year/:fy/status', auth, moneyReader, on, ...checked('GET /year/:fy/
       const state = await BooksLib.yearState(handle, e, req.params.fy, { warn: true, req });
       return { yearState: state, closedEvent: state.closed ? await Store.yearCloseEvent(handle, e, state.fiscal_year) : null };
     });
-    res.json(yearStatusAnswer(req, yearState, closedEvent));
+    res.json(require('../lib/books-year-past').statusAnswer(req, yearState, closedEvent, curOf(req)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
