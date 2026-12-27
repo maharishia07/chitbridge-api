@@ -1430,6 +1430,10 @@
      {
       "party_no": "P-00001",
       "age_days": {},
+      "bill_nos": [
+       "B-1"
+      ],
+      "pattern": {},
       "age_minor": {},
       "late_minor": 0,
       "days_late": null,
@@ -1745,6 +1749,8 @@
     }
    },
    "optional": [
+    "parties[].bill_nos",
+    "parties[].pattern",
     "parties[].age_minor",
     "parties[].days_late",
     "parties[].late_minor",
@@ -1786,6 +1792,8 @@
     "tb_control.supplier.code"
    ],
    "also_optional": [
+    "parties[].bill_nos",
+    "parties[].pattern",
     "parties[].age_minor",
     "parties[].days_late",
     "parties[].late_minor",
@@ -1804,6 +1812,7 @@
     "tb_control.supplier.code"
    ],
    "free": [
+    "parties[].pattern",
     "parties[].age_minor",
     "band_totals",
     "parties[].age_days",
