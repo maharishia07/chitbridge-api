@@ -14932,6 +14932,9 @@
           "held": {
             "type": "number"
           },
+          "note": {
+            "type": "string"
+          },
           "refused": {
             "type": "array",
             "items": {
