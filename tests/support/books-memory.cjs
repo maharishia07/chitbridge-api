@@ -426,6 +426,7 @@ function create() {
     /* STD1: `todo` · `name` as the real store reads them — the row's data, else TODO_SQL's reading of a row parked before they existed; one row per bill (OPEN_ROWS_SQL: the newest) */
     async waiting(db, e, limit, offset) { return clone(openRowsOf(T, e).sort((a, b) => a.tries - b.tries || a.id - b.id).slice(offset || 0, (offset || 0) + (limit || 100)))
       .map((o) => Object.assign(o, { todo: todoOf(o), name: nameOf(o) })); },
+    async waitingOriginal(db, e) { return clone(openRowsOf(T, e).filter((o) => o.event && o.event.waiting === 'original').sort((a, b) => a.tries - b.tries || a.id - b.id).slice(0, 100)).map((o) => ({ id: o.id, event: o.event, why: o.why })); }, /* ACC-668 */
     async waitingCount(db, e) { const out = { total: 0, accept: 0, add_supplier: 0, record: 0 };
       openRowsOf(T, e).forEach((o) => { out[todoOf(o)]++; out.total++; }); return out; },
     async lastPostedDay(db, e) { return T.entries.filter((x) => x.entity_id === e).map((x) => String(x.posting_date).slice(0, 10)).sort().pop() || null; }, async backfillTodo(db, e) { let n = 0; T.outbox.filter((o) => o.entity_id === e && !o.done_at && !(o.event && 'todo' in o.event)).forEach((o) => {
