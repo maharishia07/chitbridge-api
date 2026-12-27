@@ -40,8 +40,42 @@ function history() {
   check('a history with no supplier figure asks for no cut', view.termsCutFor('customer', 'p', [events[1]]) === '', view.termsCutFor('customer', 'p', [events[1]]));
 }
 
+const stand = (file, exports) => { const at = require.resolve(path.join(HERE, file)); require.cache[at] = { id: at, filename: at, loaded: true, exports }; };
+const FIRM = Object.assign({}, STAFF, { acting_preset: 'adviser', access_level: 'editor', whole_entity: true, display_name: 'Firm person' });
+const NARROW = Object.assign({}, FIRM, { can_see_costs: false }), SIGHTED = Object.assign({}, FIRM, { can_see_costs: true });
+
+/** review, approve and return by a firm person: one who does not get the entry's body neither attests it nor is handed it back */
+async function attesting(port, actions) {
+  let held = bought();
+  const done = [];
+  actions.getAction = async () => held;
+  actions.reviewAction = async () => (done.push('review'), held);
+  actions.returnAction = async () => (done.push('return'), held);
+  require(path.join(HERE, 'lib', 'books-journal-approve.js')).approveByFirm = async () => (done.push('approve'), held);
+  const post = (who, door, more) => {
+    Object.assign(world, { realAuth: false, asKey: false, db: 'ok', who, sqlRows: null });
+    return lab.send(port, 'POST', MOUNT + '/' + ACTION_ID + '/' + door, Object.assign({ store_id: SHOP, body_hash: 'a'.repeat(64) }, more), null, { 'idempotency-key': 'k-' + door });
+  };
+  for (const door of ['review', 'approve']) {
+    const no = await post(NARROW, door, door === 'approve' ? { total_minor: BUY } : {});
+    check(door + ' is refused where the entry is hidden from the reader, and nothing runs', no.status === 403 && no.text.indexOf(String(BUY)) < 0 && done.length === 0, no.text);
+  }
+  const back = await post(NARROW, 'return', { reason: 'please look again' });
+  check('the answer to a return carries no hidden figure', back.status === 200 && back.text.indexOf(String(BUY)) < 0 && done.join() === 'return', back.text);
+  const yes = await post(SIGHTED, 'review', {});
+  check('a reader with cost sight reviews as before', yes.status === 200 && done.join() === 'return,review', yes.text);
+  held = sold();
+  const sale = await post(NARROW, 'review', {});
+  check('a sale, which the reader sees, is reviewed as before', sale.status === 200 && done.join() === 'return,review,review', sale.text);
+}
+
 (async () => {
   lab.installStubs();
+  stand('middleware/books-grant.js', (req, res, next) => {
+    if (world.who && world.who.acting_preset) Object.assign(req, { acting_for_grant: '12121212-1212-4121-8121-121212121212', acting_firm_name: 'Test firm', realIdentity: { identity_id: STAFF.identity_id, identity_type: 'actor', parent_entity_id: SHOP } });
+    next();
+  });
+  stand('middleware/idempotency.js', { requireKey: () => (req, res, next) => next() });
   require(path.join(HERE, 'lib', 'cost.js')).isCostBlind = async (req) => req.identity.can_see_costs === false;
   const actions = require(path.join(HERE, 'lib', 'books-action.js'));
   actions.listActions = async () => ({ actions: [bought(), sold()], total: 2, page: 1, limit: 100, totals: [{ currency: 'INR', total_minor: BUY + SELL }] });
@@ -64,6 +98,7 @@ function history() {
   const view = require(path.join(HERE, 'lib', 'dues-view.js'));
   const one = view.blindBooks('action', Object.assign(bought(), { steps: [{ step: 'prepared' }] }));
   check('one action read alone is cut the same way', one.total_minor === null && one.body === null && one.steps.length === 1, one);
+  await attesting(port, actions);
   server.close();
   history();
   console.log('\n  ' + lab.count.passed + ' checks, ' + lab.count.failed + ' failed');
