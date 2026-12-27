@@ -179,11 +179,11 @@ async function refuseRemote(identityIds) {
   }
 }
 /** refuseRemoteNodes(nodes) — the same refusal for nodes already read: each node's identity is looked up by its bridge id (none found = refused, fail closed) */
-async function refuseRemoteNodes(nodes) {
+async function refuseRemoteNodes(nodes, client = pool) {
   /* ONE read for every node (was one each); the answer keeps the nodes' order, a node with no identity stays undefined (refused, fail closed) */
   /* a node with no bridge_id has no key (null, never the text 'UNDEFINED'): it matches nothing, so it stays refused */
   const keyOf = (node) => (node.bridge_id ? String(node.bridge_id).toUpperCase() : null);
-  const { rows } = await pool.query(`select upper(bridge_id) as bridge_key, identity_id from identities where upper(bridge_id) = any($1::text[]) and identity_type = 'entity'`, [
+  const { rows } = await client.query(`select upper(bridge_id) as bridge_key, identity_id from identities where upper(bridge_id) = any($1::text[]) and identity_type = 'entity'`, [
     nodes.map(keyOf).filter(Boolean)
   ]);
   const idOf = new Map();
@@ -231,8 +231,8 @@ async function _askedEnds({ parentId, parentHandle, childBridgeId, childId, chil
   return require('../../lib/firm-direction').orient(require('../../db').query, { type, parent: named, child: asked });
 }
 /** an open edge of this type between the two ends (asked, live or paused) is 409 EXISTS in words */
-async function _refuseOpenEdge(parent, child, type) {
-  const { rows: [open] } = await pool.query(`select * from cb_edge where parent_id=$1 and child_id=$2 and type=$3 and state in ('requested','active','suspended') limit 1`, [parent.id, child.id, type]);
+async function _refuseOpenEdge(client, parent, child, type) {
+  const { rows: [open] } = await client.query(`select * from cb_edge where parent_id=$1 and child_id=$2 and type=$3 and state in ('requested','active','suspended') limit 1`, [parent.id, child.id, type]);
   if (open) throw err(409, open.state === 'requested' ? 'already asked — waiting for an answer' : 'already connected', 'EXISTS');
 }
 /**
@@ -243,13 +243,17 @@ async function requestConnect({ parentId, parentHandle, childBridgeId, childId, 
   if (!actor) throw err(401, 'sign in as a business first', 'NO_ACTOR');
   if ([TREE, 'commercial', AGENCY].indexOf(type) < 0) throw err(400, 'type must be governance, commercial or agency', 'BAD_TYPE');
   const { parent, child } = await _askedEnds({ parentId, parentHandle, childBridgeId, childId, childHandle, type }, actor);
+  return requestEdgeOn(pool, { parent, child, type, actor });
+}
+/** requestEdgeOn(client, { parent, child, type, actor }) → the asked edge, every check and the one insert on `client` (the pool, or a caller's own transaction) */
+async function requestEdgeOn(client, { parent, child, type, actor }) {
   _check('request', { actorId: actor.id, parentId: parent.id, childId: child.id });
-  await refuseRemoteNodes([parent, child]);
-  if (type === TREE && (await hasLiveParent(child.id))) throw err(409, 'child already in a network (tree-only)', 'HAS_PARENT');
-  if (type === TREE) await refuseCycle(pool, parent, child);
-  await _refuseOpenEdge(parent, child, type);
-  if (type === AGENCY) await require('../../lib/connect-caps').refuseFirmAsk((sql, params) => pool.query(sql, params), { actor, parent, child }, err);
-  const { rows } = await pool.query(`insert into cb_edge(parent_id,child_id,type,state,requested_by) values ($1,$2,$3,'requested',$4) returning *`, [parent.id, child.id, type, actor.id]);
+  await refuseRemoteNodes([parent, child], client);
+  if (type === TREE && (await hasLiveParent(child.id, client))) throw err(409, 'child already in a network (tree-only)', 'HAS_PARENT');
+  if (type === TREE) await refuseCycle(client, parent, child);
+  await _refuseOpenEdge(client, parent, child, type);
+  if (type === AGENCY) await require('../../lib/connect-caps').refuseFirmAsk((sql, params) => client.query(sql, params), { actor, parent, child }, err);
+  const { rows } = await client.query(`insert into cb_edge(parent_id,child_id,type,state,requested_by) values ($1,$2,$3,'requested',$4) returning *`, [parent.id, child.id, type, actor.id]);
   return rows[0];
 }
 /**
@@ -281,27 +285,29 @@ async function joinTree(dbClient, edge) {
 }
 /** the other side's yes: the connection goes live, and a tree edge moves the child's branch under its parent */
 async function approve({ edgeId }, actor) {
-  return withTx(async (c) => {
-    const {
-      rows: [edge]
-    } = await c.query(`select * from cb_edge where id=$1 for update`, [edgeId]);
-    if (!edge) throw _edgeGone();
-    _checkEdge('approve', edge, actor);
-    if (edge.state !== 'requested') throw err(409, `cannot approve from ${edge.state}`, 'BAD_STATE');
-    if (edge.type === TREE) await joinTree(c, edge);
-    const {
-      rows: [updated]
-    } = await c.query(`update cb_edge set state='active', approved_by=$2, decided_at=now() where id=$1 returning *`, [edgeId, actor.id]);
-    if (edge.type === TREE) {
-      await c.query(
-        // any other pending tree requests for this child are now moot
-        `update cb_edge set state='declined', decided_at=now()
-         where child_id=$1 and type=$3 and state='requested' and id<>$2`,
-        [edge.child_id, edgeId, TREE]
-      );
-    }
-    return updated;
-  });
+  return withTx((c) => approveOn(c, edgeId, actor));
+}
+/** approveOn(client, edgeId, actor) → the approved edge, inside the caller's transaction (approve() opens its own) */
+async function approveOn(c, edgeId, actor) {
+  const {
+    rows: [edge]
+  } = await c.query(`select * from cb_edge where id=$1 for update`, [edgeId]);
+  if (!edge) throw _edgeGone();
+  _checkEdge('approve', edge, actor);
+  if (edge.state !== 'requested') throw err(409, `cannot approve from ${edge.state}`, 'BAD_STATE');
+  if (edge.type === TREE) await joinTree(c, edge);
+  const {
+    rows: [updated]
+  } = await c.query(`update cb_edge set state='active', approved_by=$2, decided_at=now() where id=$1 returning *`, [edgeId, actor.id]);
+  if (edge.type === TREE) {
+    await c.query(
+      // any other pending tree requests for this child are now moot
+      `update cb_edge set state='declined', decided_at=now()
+       where child_id=$1 and type=$3 and state='requested' and id<>$2`,
+      [edge.child_id, edgeId, TREE]
+    );
+  }
+  return updated;
 }
 /** NET-EDGE: the keys an edge answer names (docs/contracts/api-output-shapes.json, the five connections/:id routes) - a column added to cb_edge never reaches the answer unasked */
 const EDGE_KEYS = ['id', 'parent_id', 'child_id', 'type', 'state', 'requested_by', 'in_flight', 'created_at'];
@@ -475,6 +481,8 @@ async function claim(entityId, actorEntityId) {
   throw _nodeGone();
 }
 module.exports = {
+  requestEdgeOn,
+  approveOn,
   refuseRemote,
   refuseRemoteNodes, // exported for tests/net-77-remote-dealer-409.test.cjs (a node with no bridge id)
   EDGE_KEYS,
