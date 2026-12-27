@@ -128,21 +128,30 @@ function bankPaymentBody(body) {
   const hasChequeKey = Object.keys(body).some((key) => /^cheque/.test(key));
   return !!body.party_id && !body.party && !body.cheque && String(body.mode || '') !== 'cheque' && !hasChequeKey && !body.against_ref;
 }
-/** the bank page's own bodies only: an event is one of its four kinds, an event or a payment carries the line's client_ref 'bank:…' (so a journal, a drawing or a capital entry is never posted through here) */
 /** POST /bank/rules/post: the account, the currency, the lines and the statement's refs; no kind, no account to post to, no rule's words */
 const RULES_POST_KEYS = new Set(['account', 'currency', 'lines', 'statement_refs']);
+/** rulesPostBody(body) → true when the body is facts of statement lines and nothing beside them */
 const rulesPostBody = (body) => Array.isArray(body.lines) && Object.keys(body).every((key) => RULES_POST_KEYS.has(key));
+/** the bank doors whose body is judged by its own test: exact path → test of the request */
+const OWN_BODY_TESTS = new Map([
+  ['/api/books/bank/marks', () => true],
+  ['/api/books/bank/statements', () => true],
+  ['/api/books/bank/rules', () => true],
+  ['/api/books/bank/rules/post', (req) => rulesPostBody(req.body || {})],
+  ['/api/books/events/batch', (req) => proposeBodyOk(req)], /* FIN-206: every line of the list, and nothing beside it */
+  ['/api/books/tax-invoice/confirm', (req) => confirmBody(req.body)], /* which purchases, and nothing else */
+  ['/api/books/bank/last4', (req) => onlyKeys(req.body, LAST4_KEYS)], /* which account and its four digits, and nothing else */
+]);
+/** oneLineBody(door, body) → true when the body is one statement line's own event, or (at the payments door) its payment */
+function oneLineBody(door, body) {
+  if (!bankLineBody(body)) return false;
+  return door === '/api/books/payments' ? bankPaymentBody(body) : bankEventBody(body);
+}
+/** the bank page's own bodies only: an event is one of its four kinds, an event or a payment carries the line's client_ref 'bank:…' (so a journal, a drawing or a capital entry is never posted through here) */
 function bankWriteBody(req) {
   const door = noSlash(fullPathOf(req));
-  if (door === '/api/books/bank/marks' || door === '/api/books/bank/statements' || door === '/api/books/bank/rules') return true;
-  if (door === '/api/books/bank/rules/post') return rulesPostBody(req.body || {}); /* its own line: facts of statement lines and nothing beside them */
-  if (door === '/api/books/events/batch') return proposeBodyOk(req); /* FIN-206: every line of the list, and nothing beside it */
-  if (door === '/api/books/tax-invoice/confirm') return confirmBody(req.body); /* which purchases, and nothing else */
-  if (door === '/api/books/bank/last4') return onlyKeys(req.body, LAST4_KEYS); /* which account and its four digits, and nothing else */
-  const body = req.body || {};
-  if (!bankLineBody(body)) return false;
-  if (door === '/api/books/payments') return bankPaymentBody(body);
-  return bankEventBody(body);
+  const ownTest = OWN_BODY_TESTS.get(door);
+  return ownTest ? ownTest(req) : oneLineBody(door, req.body || {});
 }
 /** the confirm press names purchases already posted: entry ids, or all of a date range; no other key */
 const CONFIRM_KEYS = new Set(['entry_ids', 'all', 'from', 'to']);

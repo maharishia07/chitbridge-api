@@ -39,13 +39,13 @@ async function register({ name, mode, businessType, ownerScope = 'entity', claim
   // Aggregator/Circle = network host/group (b2b); Business = customer-facing leaf (b2c). [mapping to confirm]
   if (!mode) mode = businessType === 'Business' ? 'b2c' : businessType === 'Aggregator' || businessType === 'Circle' ? 'b2b' : 'b2b';
   for (let count = 0; count < 5; count++) {
-    const bid = bridge.mint(),
-      label = bridge.toLabel(bid);
+    const newBridgeId = bridge.mint(),
+      label = bridge.toLabel(newBridgeId);
     try {
       const { rows } = await pool.query(
         `insert into cb_entity(bridge_id,name,mode,owner_scope,path,claimed,app_ref)
          values ($1,$2,$3,$4,$5::ltree,$6,$7) returning *`,
-        [bid, name, mode, ownerScope, label, claimed, appRef]
+        [newBridgeId, name, mode, ownerScope, label, claimed, appRef]
       );
       return rows[0];
     } catch (e) {
@@ -78,21 +78,21 @@ const _label = (bid) => String(bid).replace(/[^A-Za-z0-9_]/g, '_');
 async function nodeOf(entity_id, { ensure = false } = {}, client = pool) {
   if (!entity_id) return null;
   const {
-    rows: [me]
+    rows: [identity]
   } = await client.query(`select identity_id, bridge_id, display_name from identities where identity_id = $1 and identity_type = 'entity'`, [entity_id]);
-  if (!me || !me.bridge_id) return null;
+  if (!identity || !identity.bridge_id) return null;
   const {
     rows: [have]
-  } = await client.query(`select * from cb_entity where bridge_id = $1`, [me.bridge_id]);
+  } = await client.query(`select * from cb_entity where bridge_id = $1`, [identity.bridge_id]);
   if (have || !ensure) return have || null;
   await client.query(
     `insert into cb_entity (bridge_id, name, mode, owner_scope, path, claimed)
      values ($1, $2, 'b2b', 'entity', $3::ltree, true) on conflict (bridge_id) do nothing`,
-    [me.bridge_id, me.display_name || me.bridge_id, _label(me.bridge_id)]
+    [identity.bridge_id, identity.display_name || identity.bridge_id, _label(identity.bridge_id)]
   );
   const {
     rows: [made]
-  } = await client.query(`select * from cb_entity where bridge_id = $1`, [me.bridge_id]);
+  } = await client.query(`select * from cb_entity where bridge_id = $1`, [identity.bridge_id]);
   return made || null;
 }
 /** the identity a handle or bridge id names (a read, nothing written), or null */
@@ -131,16 +131,16 @@ async function hasLiveParent(childId, client = pool) {
  * ⚠️ An edge from before `requested_by` was recorded is treated as asked by the PARENT, so the child consents — the rule
  * the service always had.
  */
-function mayAct(op, { edge, actorId, parentId, childId }) {
+function mayAct(operation, { edge, actorId, parentId, childId }) {
   const actorKey = String(actorId || ''),
     parentKey = String(parentId || (edge && edge.parent_id) || ''),
     childKey = String(childId || (edge && edge.child_id) || '');
   if (!actorKey) return 'sign in as a business first';
   const side = actorKey === parentKey ? 'parent' : actorKey === childKey ? 'child' : null;
   if (!side) return 'only the two businesses on this connection can act on it';
-  if (op === 'request' || op === 'decline' || op === 'disconnect') return true;
-  if (op === 'suspend' || op === 'resume') return side === 'parent' ? true : 'only the network can suspend or resume a member';
-  if (op === 'approve') {
+  if (operation === 'request' || operation === 'decline' || operation === 'disconnect') return true;
+  if (operation === 'suspend' || operation === 'resume') return side === 'parent' ? true : 'only the network can suspend or resume a member';
+  if (operation === 'approve') {
     const asked = String((edge && edge.requested_by) || parentKey);
     return actorKey !== asked ? true : 'the other business has to accept this — you asked';
   }
@@ -307,19 +307,19 @@ async function approve({ edgeId }, actor) {
   return withTx((c) => approveOn(c, edgeId, actor));
 }
 /** approveOn(client, edgeId, actor) → the approved edge, inside the caller's transaction (approve() opens its own) */
-async function approveOn(c, edgeId, actor) {
+async function approveOn(client, edgeId, actor) {
   const {
     rows: [edge]
-  } = await c.query(`select * from cb_edge where id=$1 for update`, [edgeId]);
+  } = await client.query(`select * from cb_edge where id=$1 for update`, [edgeId]);
   if (!edge) throw _edgeGone();
   _checkEdge('approve', edge, actor);
   if (edge.state !== 'requested') throw err(409, `cannot approve from ${edge.state}`, 'BAD_STATE');
-  if (edge.type === TREE) await joinTree(c, edge);
+  if (edge.type === TREE) await joinTree(client, edge);
   const {
     rows: [updated]
-  } = await c.query(`update cb_edge set state='active', approved_by=$2, decided_at=now() where id=$1 returning *`, [edgeId, actor.id]);
+  } = await client.query(`update cb_edge set state='active', approved_by=$2, decided_at=now() where id=$1 returning *`, [edgeId, actor.id]);
   if (edge.type === TREE) {
-    await c.query(
+    await client.query(
       // any other pending tree requests for this child are now moot
       `update cb_edge set state='declined', decided_at=now()
        where child_id=$1 and type=$3 and state='requested' and id<>$2`,
@@ -379,40 +379,40 @@ async function resume(edgeId, actor) {
 }
 // ---- UNLINK ----
 async function disconnect({ edgeId, settle = false, by = null }, actor) {
-  return withTx(async (c) => {
+  return withTx(async (client) => {
     const {
       rows: [edge]
-    } = await c.query(`select * from cb_edge where id=$1 for update`, [edgeId]);
+    } = await client.query(`select * from cb_edge where id=$1 for update`, [edgeId]);
     if (!edge) throw _edgeGone();
     _checkEdge('disconnect', edge, actor);
     if (!['active', 'suspended'].includes(edge.state)) throw err(409, `cannot disconnect from ${edge.state}`, 'BAD_STATE');
     // NET-02 §F: truth is the open-chit query; in_flight flag kept as an optional cache (so NET-01 T6 still blocks).
-    const open = (await chit.edgeHasOpenChit(edge.id, c)) || edge.in_flight;
+    const open = (await chit.edgeHasOpenChit(edge.id, client)) || edge.in_flight;
     if (open && !settle) throw err(409, 'open chit on this edge — settle first', 'IN_FLIGHT');
     if (open && settle) {
       /* reviews4 GF-network-01 M10 / EL F17: "settle" withdraws only what the other side has not yet taken up (Active = asked, Hold = parked).
          An Accepted, InProgress or Finished chit is a commitment or a delivered financial document: either party disconnecting must never void it.
          If any remains, the disconnect is refused whole (the transaction rolls the withdrawals back). */
-      await c.query(
+      await client.query(
         `update cb_chit set txn_status='Withdrawn', updated_at=now()
                      where edge_id=$1 and txn_status in ('Active','Hold')`,
         [edge.id]
       );
-      if (await chit.edgeHasOpenChit(edge.id, c)) throw err(409, 'a chit on this edge was already accepted — finish or cancel it first; settle only withdraws chits not yet taken up', 'IN_FLIGHT');
-      await c.query(`update cb_edge set in_flight=false where id=$1`, [edgeId]);
+      if (await chit.edgeHasOpenChit(edge.id, client)) throw err(409, 'a chit on this edge was already accepted — finish or cancel it first; settle only withdraws chits not yet taken up', 'IN_FLIGHT');
+      await client.query(`update cb_edge set in_flight=false where id=$1`, [edgeId]);
     }
-    return require('../../lib/books-grant-connection').endingConnection(c, edge, by, async () => { /* NET-114: the access it carried ends with it, in this transaction */
+    return require('../../lib/books-grant-connection').endingConnection(client, edge, by, async () => { /* NET-114: the access it carried ends with it, in this transaction */
       if (edge.type === TREE) {
         const {
           rows: [child]
-        } = await c.query(`select * from cb_entity where id=$1 for update`, [edge.child_id]);
+        } = await client.query(`select * from cb_entity where id=$1 for update`, [edge.child_id]);
         // detach: re-root the child subtree to its own root
-        await reRootGuard(c, child.path);
-        await c.query(`update cb_entity set path = subpath(path, nlevel($1::ltree)-1) where path <@ ($1::ltree)`, [child.path]);
+        await reRootGuard(client, child.path);
+        await client.query(`update cb_entity set path = subpath(path, nlevel($1::ltree)-1) where path <@ ($1::ltree)`, [child.path]);
       }
       const {
         rows: [updated]
-      } = await c.query(`update cb_edge set state='disconnected', archived_at=now() where id=$1 returning *`, [edgeId]);
+      } = await client.query(`update cb_edge set state='disconnected', archived_at=now() where id=$1 returning *`, [edgeId]);
       return updated;
     });
   });
@@ -428,13 +428,13 @@ async function _sameRoot(nodeId, actor) {
   if (!actor) return false;
   const standing = require('../../lib/network-membership').standingSql('$2::ltree');
   const {
-    rows: [r]
+    rows: [found]
   } = await pool.query(`select (subpath(e.path,0,1) = subpath($2::ltree,0,1) and (e.id = $3 or ${standing})) as same from cb_entity e where e.id = $1`, [
     nodeId,
     actor.path,
     actor.id
   ]);
-  return !!(r && r.same);
+  return !!(found && found.same);
 }
 const _nodeGone = () => err(404, 'not found', 'NOT_FOUND');
 const _rootOf = (path) => String(path || '').split('.')[0];
