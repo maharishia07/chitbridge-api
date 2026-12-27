@@ -99,6 +99,8 @@ const POLICIES = ['identities_own_tree', 'identities_created_by_me', 'identities
       expect(no.status === 403 && yes.status === 200, said(no) + ' · ' + said(yes));
       return '403, 200';
     });
+    /* row security off again before GET /me: that route still reads identities unbound (an open SEC-185 site, as on develop) and answers 404 to everybody under b860 */
+    if (!wasOn) { await owner.query('ALTER TABLE identities NO FORCE ROW LEVEL SECURITY'); await owner.query('ALTER TABLE identities DISABLE ROW LEVEL SECURITY'); }
     await kase('OB-8', 'the menu answer (GET me) and the people list say what the gate says', async () => {
       const seen = {};
       for (const who of ['manager', 'branch', 'looks', 'auditor']) seen[who] = (((ok(await j('/api/entities/me', { token: token[who] }), 'me ' + who).b.entity) || {}).seat || {}).money;

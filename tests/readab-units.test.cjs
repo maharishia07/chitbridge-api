@@ -134,7 +134,7 @@ const norm = (sql) => String(sql).replace(/\s+/g, ' ').trim();
   await gate.moneyReader({ get identity() { throw new Error('the check could not run'); } }, {}, () => nextCalled++);
   check('books-readers: when the check itself fails the gate refuses, it never lets the request through (fail closed)', nextCalled === 1 && refusals.length === 2 && refusals[1].code === 'CHECK_FAILED');
 
-  const periodsReq = { owner: false };
+  const periodsReq = STAFF_REQ();
   await gate.periodsReader(periodsReq, {}, () => nextCalled++);
   check('books-readers: the months list opens to every signed-in seat and says whether this one reads the money', nextCalled === 2 && periodsReq.reads_money === false);
   await gate.periodsReader({ api_key: 'k' }, {}, () => nextCalled++);

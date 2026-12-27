@@ -34,7 +34,7 @@ async function readPeople(entity_id, identity_id) {
     {
       text: `SELECT i.identity_id, i.display_name, i.actor_key, i.user_id, i.actor_role, i.phone, i.hat, i.break_status,
             i.can_see_costs, i.current_task_count, i.last_active_at, i.delegate_actor_id,
-            i.parent_entity_id::text AS parent_entity_id, (i.access_level::text) AS access_level, ((i.whole_entity::text)::boolean) AS whole_entity, ${require('../lib/owner').NO_BRANCH_SQL('i.parent_entity_id')} AS no_branch,
+            i.parent_entity_id::text AS parent_entity_id, (i.access_level::text) AS access_level, ((i.whole_entity::text)::boolean) AS whole_entity, NOT ${require('../lib/owner').BRANCH_UNDER_SQL('e.bridge_id')} AS no_branch,
             i.email, (i.email IS NOT NULL AND i.email <> '') AS has_email,
             e.user_id AS entity_handle, e.country AS entity_country, ${people.firmSql('e')} AS entity_firm,
             ci.at AS code_at, ci.by_name AS code_by, ci.channel AS code_channel

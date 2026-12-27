@@ -17,7 +17,7 @@ const { READ_MONEY_WORDS } = require('../lib/books-readers');
 const layer = tax.stack.find((item) => item.route && item.route.path === '/gstr');
 assert.ok(layer, 'GET /gstr exists');
 const names = layer.route.stack.map((item) => item.name + ':' + item.handle.toString().slice(0, 80));
-assert.ok(layer.route.stack.some((item) => /moneyReader\.\s*moneyReader|gates\.moneyReader/.test(item.handle.toString()) || item.handle === gates.moneyReader), 'the route carries the books money gate: ' + names.join(' | '));
+assert.ok(layer.route.stack.some((item) => /gates\.basReader/.test(item.handle.toString()) || item.handle === gates.basReader),'the route carries the books money gate: ' + names.join(' | '));
 assert.ok(layer.route.stack[0].handle === grant, 'the grant front is first (a firm header is decided before the route)');
 
 function ask(identity, extra) {

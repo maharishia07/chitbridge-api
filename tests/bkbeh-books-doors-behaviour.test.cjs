@@ -36,7 +36,7 @@ const VIEWER = Object.assign({}, STAFF, { access_level: 'viewer', display_name: 
 const lab = harness({ here: HERE, mounts: [MOUNT], routeFiles: { [MOUNT]: 'routes/books.js' }, legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'), inherited: () => false, notFrozen: () => true });
 const { check, world } = lab;
 const register = new Set(JSON.parse(fs.readFileSync(path.join(HERE, 'docs', 'error-codes.json'), 'utf8')).codes.map((row) => row.code));
-const ACCOUNTANT = Object.assign({}, STAFF, { hat: 'manager' }); /* the owner's own accountant (RC-7): passes the money reader */
+const ACCOUNTANT = Object.assign({}, STAFF, { hat: 'manager', whole_entity: true /* requirement 21: the accountant holds the whole business */ }); /* the owner's own accountant (RC-7): passes the money reader */
 const writes = (log) => log.filter((one) => /^\s*(INSERT|UPDATE|DELETE)/i.test(one.sql));
 
 (async () => {

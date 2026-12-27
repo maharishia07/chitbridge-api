@@ -14,7 +14,7 @@ const SHOP = '11111111-1111-4111-8111-111111111111', FILE = '99999999-9999-4999-
 const OWNER = { identity_id: SHOP, identity_type: 'entity', display_name: 'Mayur Bhavan' };
 const actor = (extra) => Object.assign({ identity_id: '22222222-2222-4222-8222-222222222222', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'viewer', whole_entity: true, display_name: 'Staff' }, extra);
 let WHO = OWNER;
-const authStub = Object.assign((req, res, next) => { req.identity = WHO; next(); }, { entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
+const authStub = Object.assign((req, res, next) => { req.identity = WHO; if (WHO.acting_for_grant) req.acting_for_grant = WHO.acting_for_grant; /* as the books-grant front stamps it from the live grant row */ next(); },{ entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
 const get = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.1', port, path: p, method: 'GET' }, (res) => { let raw = ''; res.on('data', (c) => raw += c); res.on('end', () => { let j = {}; try { j = JSON.parse(raw || '{}'); } catch (_) {} done({ status: res.statusCode, body: j }); }); }).end(); });
 const DOORS = ['/bank/statement-files?accounts=1500', '/bank/statement-files/' + FILE + '/file', '/bank/log?account=1500'];
 (async () => {

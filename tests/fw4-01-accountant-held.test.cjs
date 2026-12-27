@@ -23,7 +23,7 @@ Core.set = async (db, ctx, input) => {
   written.push({ subject: input.subject_id, by: ctx.real.name });
 };
 const seat = (identity, extra) => Object.assign({ identity: Object.assign({ identity_id: 'i1', display_name: 'Asha Accountant (made-up)' }, identity), body: {} }, extra);
-const accountant = () => seat({ identity_type: 'actor', parent_entity_id: 'p1', hat: 'manager' });
+const accountant = () => seat({ identity_type: 'actor', parent_entity_id: 'p1', hat: 'manager', whole_entity: true /* requirement 21: the accountant holds the whole business */ });
 const owner = () => seat({ identity_type: 'entity' });
 const posted = (word, id) => [{ word, out: { ok: true, entry_id: id } }];
 

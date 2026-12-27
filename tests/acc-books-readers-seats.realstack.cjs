@@ -33,6 +33,12 @@ const COST_STOPPED = ['/trial-balance', '/pl', '/bs', '/bank/answers', '/bank/ru
     const shop = await freshShop(RUN, 'Readers Shop', { tax: { registered: false } });
     ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
     const accounts = ok(await j('/api/books/accounts', { token: shop.token }), 'accounts').b;
+    /* requirement 21: "a manager of one part" is that only where the business has parts; with no branch under it the whole-business flag carries nothing (lib/owner wholeBusiness) */
+    const owned = new (require('pg').Pool)({ connectionString: process.env.TRUTH_DB, max: 1 });
+    const place = (bridge, name, at) => owned.query("INSERT INTO cb_entity (bridge_id, name, mode, owner_scope, path, claimed) VALUES ($1, $2, 'b2b', 'entity', $3::ltree, true)", [bridge, name, at]);
+    await place(shop.bridge, shop.name, 'r' + RUN);
+    await place('BR' + RUN, 'A Branch', 'r' + RUN + '.a');
+    await owned.end();
     const bank = ((accounts.accounts || accounts.rows || accounts).find((x) => x.role === 'bank') || {}).code;
     expect(!!bank, 'a bank ledger');
     const text = 'Date,Description,Amount\n01/12/2026,Fee,-10.00\n';
