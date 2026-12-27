@@ -5,6 +5,7 @@
  */
 'use strict';
 function answer(T, t, v) {
+  if (t.includes('/* close-again:')) return require('./books-memory-close-again.cjs').answer(T, t, v); /* ACC-656 (lib/books-store-again): from this store's own entries and changes */
   /* FIN-R1: the shop's default terms and every customer's own (lib/finance-terms.customerTerms) — T.shopTerms · T.parties[].terms */
   if (/^SELECT terms FROM books_setting/.test(t.trim())) return { rows: [{ terms: T.shopTerms || null }] };
   if (/FROM customer_list WHERE owner_entity_id = \$1$/.test(t.trim()) && /customer_identity_id AS party_id/.test(t)) {
