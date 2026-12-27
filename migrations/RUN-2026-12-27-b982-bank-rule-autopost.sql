@@ -1,12 +1,12 @@
 -- RUN-2026-12-27-b982-bank-rule-autopost.sql — Athi: run this ONE file (or b982_bank_rule_autopost.sql, never both), on a test database first. Run b980 before it.
 -- schema-lint: allow R8 byte-for-byte copy of b982_bank_rule_autopost.sql: Athi runs ONE of the two
--- WHAT IT DOES: adds five empty columns to the bank rules table and one new, empty table that records each entry a rule posted. No existing row changes.
+-- WHAT IT DOES: adds five empty columns to the bank rules table and one new, empty table that records each entry a rule posted. No existing row changes (but see the line below about a test database).
 -- DOES ANYONE HAVE TO WAIT: no. Empty columns and a new table; the shop keeps working while it runs.
 -- HOW TO GO BACK: the ROLL BACK line below; then restart the api.
 --
 -- b982_bank_rule_autopost.sql — bank rules that post by themselves (requirement 7, FIN-266; Athi 27 Dec 2026; lane rules-1227).
 --
--- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first (a box's own test DB only). Needs b980 first. Safe to repeat. It changes no row of any table.
+-- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first (a box's own test DB only). Needs b980 first. Safe to repeat. It changes no row, except on a test database that ran the first b982: a rule switched on there without its currency is switched off.
 --    The api is correct BEFORE and AFTER this file runs: with no columns, or without BOOKS_BANK_AUTOPOST=1, nothing posts by itself and the page is told so.
 -- NUMBER. b982 (given by the coordinator).
 -- money-group: currency covers limit_minor, amount_minor
@@ -32,6 +32,7 @@ ALTER TABLE bank_rule ADD COLUMN IF NOT EXISTS auto_by_name   text;
 ALTER TABLE bank_rule ADD COLUMN IF NOT EXISTS auto_grant_id  uuid;         -- set when that person acts for a firm
 ALTER TABLE bank_rule ADD COLUMN IF NOT EXISTS auto_at        timestamptz;
 ALTER TABLE bank_rule DROP CONSTRAINT IF EXISTS bank_rule_auto_whole;
+UPDATE bank_rule SET auto_max_minor = NULL, auto_by = NULL, auto_by_name = NULL, auto_grant_id = NULL, auto_at = NULL WHERE auto_at IS NOT NULL AND auto_max_currency IS NULL;
 ALTER TABLE bank_rule ADD CONSTRAINT bank_rule_auto_whole CHECK (
   (auto_at IS NULL AND auto_max_minor IS NULL AND auto_max_currency IS NULL AND auto_by IS NULL AND auto_by_name IS NULL AND auto_grant_id IS NULL)
   OR (auto_at IS NOT NULL AND auto_max_minor IS NOT NULL AND auto_max_minor > 0 AND auto_max_currency IS NOT NULL AND auto_max_currency ~ '^[A-Z]{3}$' AND auto_by IS NOT NULL AND NOT general));
