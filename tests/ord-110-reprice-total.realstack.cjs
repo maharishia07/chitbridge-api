@@ -170,6 +170,7 @@ async function priced(chit, total) {
     const now = await held(seller, chit);
     expect(now.stored === sent.stored && now.header === sent.header, JSON.stringify([sent, now]));
   });
+  await require('../db').pool.end(); /* cases E, F and H opened the api's own pool in this process; its idle connection held the process 30 s */
   await pg.end();
   finish('ORD-110');
 })().catch((e) => { console.error(e); process.exit(1); });
