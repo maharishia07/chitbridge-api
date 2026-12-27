@@ -83,6 +83,41 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
       expect(column.boxes_note === 'not_kept' && column.boxes === null && column.net_minor === 2000, said(column));
       return said(column);
     });
+    /* IN, NZ, AE: the periods are the return's own; 100.00 collected and 40.00 paid in the first, 20.00 collected in the second */
+    const OTHERS = [
+      { country: 'IN', currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', number: '29AAGCB7383J1Z4', out: 'output_cgst', input: 'input_cgst', extra: { frequency: 'monthly' } },
+      { country: 'NZ', currency: 'NZD', fy_start_month: 4, timezone: 'Pacific/Auckland', number: '49091850', out: 'output_gst', input: 'input_gst', extra: {} },
+      { country: 'AE', currency: 'AED', fy_start_month: 1, timezone: 'Asia/Dubai', number: '100000000000003', out: 'output_vat', input: 'input_vat', extra: { stagger: '1' } }
+    ];
+    for (const item of OTHERS) {
+      await kase(item.country + '-1', 'open period equals the return alone; closed and untouched agrees at 60.00; a later entry says changed', async () => {
+        const other = await freshShop(RUN + item.country.toLowerCase(), 'Returns ' + item.country, { country: item.country, currency: item.currency, fy_start_month: item.fy_start_month, timezone: item.timezone, tax: { registered: true, number: item.number } });
+        ok(await j('/api/books/enable', { method: 'POST', token: other.token }), 'books on');
+        await pg.query("UPDATE books_setting SET enabled_at = '2025-07-02T05:00:00Z' WHERE entity_id = $1", [other.entity]);
+        const roles = {};
+        (await pg.query('SELECT role, code FROM ledger_account WHERE entity_id = $1 AND role = ANY($2::text[])', [other.entity, ['cash', 'sales', item.out, item.input]])).rows.forEach((row) => (roles[row.role] = row.code));
+        const send = async (lines, ref, date) => ok(await j('/api/books/events', { method: 'POST', token: other.token, body: { event: { kind: 'journal', narration: 'tax ' + ref, date, lines, client_ref: RUN + item.country + ref } } }), ref);
+        const ask = (more) => new URLSearchParams(Object.assign({}, item.extra, more)).toString();
+        const get = async (more) => (await j('/api/books/returns?' + ask(more), { token: other.token })).b;
+        const table = await get({});
+        const ended = (table.periods || []).filter((one) => one.start >= '2025-08-01' && one.end < new Date().toISOString().slice(0, 10)).sort((a, b) => (a.end < b.end ? -1 : 1));
+        expect(ended.length >= 2, 'two ended periods: ' + said(table));
+        const [p1, p2] = ended;
+        await send([{ code: roles.cash, dr_minor: 10000 }, { code: roles[item.out], cr_minor: 10000 }], 'out', p1.start);
+        await send([{ code: roles[item.input], dr_minor: 4000 }, { code: roles.cash, cr_minor: 4000 }], 'in', p1.start);
+        await send([{ code: roles.cash, dr_minor: 2000 }, { code: roles[item.out], cr_minor: 2000 }], 'next', p2.start);
+        const cols = async () => (((await get({ period: p2.period, count: 2 })).by_period || {}).columns) || [];
+        const open = (await cols())[1] || {}, alone2 = await get({ period: p2.period });
+        expect(open.net_minor === alone2.net_minor && JSON.stringify(open.boxes) === JSON.stringify(alone2.boxes), 'open: ' + said([open, alone2.net_minor]));
+        ok(await j('/api/books/gst/close', { method: 'POST', token: other.token, body: Object.assign({ period: p1.period }, item.extra) }), 'close ' + p1.period);
+        const shut = (await cols())[0] || {}, alone1 = await get({ period: p1.period });
+        expect(shut.boxes_note === 'agreed' && shut.net_minor === 6000 && JSON.stringify(shut.boxes) === JSON.stringify(alone1.boxes), 'closed: ' + said(shut));
+        await send([{ code: roles.cash, dr_minor: 700 }, { code: roles.sales, cr_minor: 700 }], 'late', p1.end);
+        const moved = (await cols())[0] || {};
+        expect(moved.boxes_note === 'changed' && moved.boxes === null && moved.net_minor === 6000, 'after a later entry: ' + said(moved));
+        return said([p1.period, p2.period]);
+      });
+    }
   } finally { await pg.end(); }
   finish('GET /returns by period');
 })().catch((e) => { console.error(e); process.exit(2); });
