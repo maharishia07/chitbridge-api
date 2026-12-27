@@ -94,6 +94,7 @@ SELECT l.entity_id, a.action_ref, l.entry_id, NULL, NULL, l.created_at, l.entry_
 UNION ALL /* a payment with no entry at all */
 SELECT p.entity_id, p.client_ref, NULL, p.payment_id, NULL, p.created_at, NULL, NULL
   FROM books_payment p WHERE p.client_ref LIKE 'bank:%' AND NOT EXISTS (SELECT 1 FROM journal_entry j WHERE j.entity_id = p.entity_id AND j.source_ref = 'pay:' || p.payment_id::text)
+   AND NOT EXISTS (SELECT 1 FROM party_item i WHERE i.entity_id = p.entity_id AND i.payment_id = p.payment_id AND i.ref_kind = 'status' AND i.status = 'bounced') /* a cheque that bounced before clearing holds nothing */
 UNION ALL /* a bank sale: held by the sale itself while it waits and after it is posted; not once its entry is reversed, nor cancelled with nothing posted */
 SELECT s.entity_id, s.bank_line, NULL, NULL, s.chit_id, s.created_at, l.entry_no, l.posting_date
   FROM sale s LEFT JOIN live l ON l.entity_id = s.entity_id AND l.source_ref = 'chit:' || s.chit_id::text

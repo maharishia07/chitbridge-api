@@ -31,7 +31,7 @@ function lift(name) {
 const liftLine = (re) => { const m = SRC.match(re); assert.ok(m, 'missing ' + re); return m[0] + '\n'; };
 const BODY = ['readQueueEntries', 'parseQueueLine', 'removeSentFromQueue', 'replaceQueueLine', 'parkEntry', 'parkedList', 'parkedAnswer', 'receivedAlready',
   'refusalParks', 'refusalWords', 'titleAndDetail', 'settleRefusal', 'noteWhyNot', 'whyNot', 'pointsBody', 'logPointsAnswer', 'postPointsFor', 'drain'].map(lift).join('')
-  + liftLine(/\nconst readLines = [^\n]*;/) + liftLine(/\nconst appendLine = [^\n]*;/) + liftLine(/\nconst RETRY_CODES = [^\n]*;/) + liftLine(/\nconst DUPLICATE_CODES = [^\n]*;/) + liftLine(/\nconst TORN_SAID = [^\n]*;/);
+  + liftLine(/\nconst readLines = [^\n]*;/) + liftLine(/\nconst appendLine = [^\n]*;/) + liftLine(/\nconst RETRY_CODES = [^\n]*;/) + liftLine(/\nconst DUPLICATE_CODES = [^\n]*;/) + liftLine(/\nconst TORN_SAID = [^\n]*;/) + liftLine(/\nconst sendChit = [^\n]*;/); /* ORD-107: the one send of a bill, with the counter's clock */
 
 function counter(answer) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'park-'));
