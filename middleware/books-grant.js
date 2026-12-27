@@ -71,7 +71,8 @@ const GRANT_HELD_BACK = {
  * THE ADVISER'S DOORS (ACC-176b), keyed by METHOD and the full path: the books the adviser may read (the auditor's list), the server's own preview, and the maker-checker action doors (prepare, review, return, and the queue).
  * Nothing else: an adviser has NO direct write on the books, and accept is the owner's own door (no grant is involved in it; under adviser_posts the server accepts for the owner inside the prepare, stamped delegated). A new books POST is born refused for an adviser as it is for an auditor.
  */
-const ADVISER_DOORS = new Set(['POST /api/books/preview', 'GET /api/books-actions', 'GET /api/books-actions/:id', 'POST /api/books-actions', 'POST /api/books-actions/:id/review', 'POST /api/books-actions/:id/return',
+const ADVISER_DOORS = new Set(['GET /api/books-actions/drafts', 'POST /api/books-actions/drafts', 'PUT /api/books-actions/drafts/:id', 'DELETE /api/books-actions/drafts/:id', 'POST /api/books-actions/drafts/:id/send', 'POST /api/books-actions/:id/approve', /* ACC-676: drafts and the second person (404 while CB_JOURNALS is off) */
+  'POST /api/books/preview', 'GET /api/books-actions', 'GET /api/books-actions/:id', 'POST /api/books-actions', 'POST /api/books-actions/:id/review', 'POST /api/books-actions/:id/return',
   /* l16 Statements box: an adviser may KEEP a statement file for the client (a file filed against an account and period; it writes no book row, the grant stamps the row), under the live grant row and X-Books-Role: adviser, whatever the posting policy: filing is not posting */
   'POST /api/books/bank/statement-files',
   /* FW4-04: the count of lines still to answer, kept against a statement file the adviser may keep (a count beside the file: no book row) */

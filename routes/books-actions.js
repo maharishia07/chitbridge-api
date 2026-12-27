@@ -126,6 +126,21 @@ const made = (work) => async (req, res) => {
 
 // @does A state, mine, page in -> we list the adviser actions of this store (the firm's team and the owner) -> the page of actions with the total.
 router.get('/', auth, noKey, queueReaders, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /'), door((req) => actions.listActions(storeOf(req), req.query || {}, actorOf(req))));
+/* ACC-676: unfinished journals and the second person, while CB_JOURNALS is on (lib/books-journal-draft, -approve). The writer of a draft is the firm's person or the client's owner; never an auditor. */
+const journalWriter = (req) => (actingAdviser(req) ? firmActor(req) : Object.assign(ownerActor(req), { ownerWriter: true, owner: true }));
+const drafts = () => require('../lib/books-journal-draft');
+// @does Optionally a page and limit in -> we list the unfinished journals this person may see in this client's books -> one page with the total.
+router.get('/drafts', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('GET /drafts'), door((req) => drafts().list(storeOf(req), journalWriter(req), req.query || {}, req.books)));
+// @does A store and what was typed of a journal in -> we keep it as a draft, nothing is posted and no number is given -> the draft.
+router.post('/drafts', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('POST /drafts'), rightStore, made((req) => drafts().create(storeOf(req), journalWriter(req), req.body, req.books)));
+// @does A draft id, the words typed and the updated_at that was read in -> we save the draft unless somebody saved it since -> the draft.
+router.put('/drafts/:id', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('PUT /drafts/:id'), rightStore, door((req) => drafts().update(storeOf(req), journalWriter(req), req.params.id, req.body, req.books)));
+// @does A draft id in -> we delete that draft; the books were never touched -> ok.
+router.delete('/drafts/:id', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('DELETE /drafts/:id'), rightStore, door((req) => drafts().remove(storeOf(req), journalWriter(req), req.params.id)));
+// @does A draft id in -> we prepare it as a journal waiting for a second person, and the draft goes with it -> the waiting action.
+router.post('/drafts/:id/send', auth, noKey, firmOrOwner, onceOnly, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('POST /drafts/:id/send'), rightStore, made((req) => drafts().send(storeOf(req), journalWriter(req), req.params.id, req.books)));
+// @does A waiting journal, the body hash and the total shown in -> a second named person of the firm posts it where the client lets the firm post -> the action and the entry numbered.
+router.post('/:id/approve', auth, noKey, firmOnly, onceOnly, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('POST /:id/approve'), rightStore, door((req) => require('../lib/books-journal-approve').approveByFirm(storeOf(req), firmActor(req), req.params.id, req.body)));
 // @does An action id in -> we read the action with every step (who, role, when, why returned) -> the action (the firm's team or the owner).
 router.get('/:id', auth, noKey, firmOrOwnerOrAuditor, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /:id'), door((req) => actions.getAction(storeOf(req), req.params.id, actorOf(req))));
 // @does A store, a kind, a body and a reference in -> we PREPARE the action, nothing is posted (the firm's team, or the shop's own Bookkeeper when the owner approves) -> the action waiting for review or for the owner's OK.
