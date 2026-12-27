@@ -5,8 +5,8 @@
   "routes": 755,
   "no_does": 4,
   "not_started": 0,
-  "partial": 55,
-  "meets": 700,
+  "partial": 56,
+  "meets": 699,
   "columns": {
    "strict_input": {
     "applies": 394,
@@ -30,7 +30,7 @@
    },
    "trips_budgeted": {
     "applies": 755,
-    "failing": 3
+    "failing": 2
    }
   },
   "reported": {
@@ -6371,7 +6371,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-grants.js",
    "line": 35,
-   "hash": "8d3d7bad0a11a4c6",
+   "hash": "27e8c7979fc2921b",
    "does": "Whether costs are shared in the query -> we give the words the owner reads (any signed-in shop session) before sharing the books -> the consent wording.",
    "errors": {
     "count": 1,
@@ -6473,10 +6473,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). ADDITIVE query preset=adviser returns the adviser words; default words unchanged. 13 machine columns true.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "27e8c7979fc2921b"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "books-grant-member.js"
    ],
@@ -52711,7 +52712,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1192,
-   "hash": "44730b1bdfe531b8",
+   "hash": "1294285abe9d61c7",
    "does": "Rules (teach, off, on, forget) in -> we append them to this book's insert-only log, who and when set by the server -> the rules those payees now hold (editors).",
    "errors": {
     "count": 3,
@@ -52752,7 +52753,7 @@
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
-    "trips_budgeted": false
+    "trips_budgeted": true
    },
    "applies": {
     "strict_input": true,
@@ -52827,7 +52828,7 @@
    "callers": [],
    "offline": "online-only",
    "round_trips": {
-    "trips": null,
+    "trips": 9,
     "wire": null,
     "screens": []
    },
@@ -79059,7 +79060,7 @@
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
    "line": 163,
-   "hash": "82d6fdcd72de4a14",
+   "hash": "10cdd649d4b75b0d",
    "does": "Two sides of a connection (signed-in) -> we raise a connection request between those businesses -> the new connection.",
    "errors": {
     "count": 0,
@@ -79161,7 +79162,7 @@
     "backward_compatible": true,
     "signed_off_by_date": null,
     "lifecycle": "stable",
-    "stale_since": "82d6fdcd72de4a14"
+    "stale_since": "10cdd649d4b75b0d"
    },
    "status": "partial",
    "callers": [
