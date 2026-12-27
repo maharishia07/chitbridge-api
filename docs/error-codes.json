@@ -5289,6 +5289,24 @@
    ]
   },
   {
+   "code": "BY_NEEDED",
+   "status": "422",
+   "title": "Say how long each period is",
+   "shopkeeper": "Pick months, quarters, half years or years to go with the number of periods.",
+   "hint": "Send by with count.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Pick the kind of period"
+   },
+   "owner_area": "books",
+   "since": "2026-12-27",
+   "raised_by": [
+    "GET /api/books/dues",
+    "GET /api/books/dues/ids",
+    "GET /api/books/pl"
+   ]
+  },
+  {
    "code": "BY_ONE_YEAR",
    "status": "400",
    "title": "Columns need one financial year",
@@ -5301,6 +5319,24 @@
    "owner_area": "books",
    "since": "2026-12-10",
    "raised_by": [
+    "GET /api/books/pl"
+   ]
+  },
+  {
+   "code": "BY_OR_DATES",
+   "status": "422",
+   "title": "Periods or dates, not both",
+   "shopkeeper": "Pick either a number of periods and the last one, or your own dates, not both.",
+   "hint": "Send count and by, or the dates, not both.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Keep one of the two"
+   },
+   "owner_area": "books",
+   "since": "2026-12-27",
+   "raised_by": [
+    "GET /api/books/dues",
+    "GET /api/books/dues/ids",
     "GET /api/books/pl"
    ]
   },
