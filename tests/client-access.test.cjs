@@ -39,6 +39,8 @@ place('lib/books-grant', {
     return { grant_id: 'g1', grantee: terms.grantee };
   }
 });
+/* the firm of an ask is read bound to the owner, before the transaction (SEC-185) */
+place('db', { query: async () => ({ rows: [{ identity_id: 'firm-identity' }] }) });
 place('src/services/network', {
   nodeOf: async () => actorRow,
   approveOn: async () => {
