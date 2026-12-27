@@ -119,14 +119,14 @@ async function country([code, currency, timezone, fy], n) {
   is('owner approves: the move waits, nothing posted', held.status === 200 && !!wait.action_id && held.body.done.length === 0 && (await entries(M)) === before && (await moneyIn(M, savings)) === 360000, said(held));
   const twice = await press();
   is('pressed again: the same wait, no second one', twice.status === 200 && ((twice.body.held || [])[0] || {}).action_id === wait.action_id && !!wait.action_id && (await entries(M)) === before, said(twice));
-  const hashOfWait = async (id) => { const view = (await call(M.own, 'GET', '/api/books/actions/' + id)).body; return ((view && view.action) || view || {}).body_hash; };
-  const sent = await call(M.own, 'POST', '/api/books/actions/' + wait.action_id + '/return', { body_hash: await hashOfWait(wait.action_id), reason: 'not our savings' });
+  const hashOfWait = async (id) => { const view = (await call(M.own, 'GET', '/api/books-actions/'+ id)).body; return ((view && view.action) || view || {}).body_hash; };
+  const sent = await call(M.own, 'POST', '/api/books-actions/'+ wait.action_id + '/return', { body_hash: await hashOfWait(wait.action_id), reason: 'not our savings' });
   const after = await press();
   const no = ((after.body && after.body.refused) || [])[0] || {};
   is('sent back by the owner: a press says so, no new wait', sent.status < 300 && after.status === 200 && (after.body.held || []).length === 0 && no.code === 'ACTION_CLOSED' && /not our savings/.test(no.why) && (await entries(M)) === before, said(sent) + said(after));
   const other = () => call(keeper, 'POST', '/api/books/bank/transfers/accept', { currency, pairs: [pair(line(25, 1, 7100), line(26, 1, 7100))] });
   const second = (((await other()).body || {}).held || [])[0] || {};
-  const yes = await call(M.own, 'POST', '/api/books/actions/' + second.action_id + '/accept', { body_hash: await hashOfWait(second.action_id) });
+  const yes = await call(M.own, 'POST', '/api/books-actions/'+ second.action_id + '/accept', { body_hash: await hashOfWait(second.action_id) });
   const posted = await entries(M);
   const past = await other();
   is('accepted by the owner: a press says it is in, posts nothing', yes.status < 300 && posted === before + 1 && past.status === 200 && (past.body.held || []).length === 0 && (past.body.done || []).length === 0 && /already holds/.test(((past.body.refused || [])[0] || {}).why || '') && (await entries(M)) === posted, said(yes) + said(past));
@@ -150,6 +150,7 @@ async function main() {
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books', require(path.join(API, 'routes', 'books-bank-transfers.js')));
+  app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js'))); /* the owner's own door for a held entry */
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
