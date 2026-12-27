@@ -6222,6 +6222,87 @@
    ]
   },
   {
+   "code": "CLIENT_ACCESS_FIRM_ONLY",
+   "status": "403",
+   "title": "Only an accountant firm can ask",
+   "shopkeeper": "Only an accountant firm can ask to work in the books of a business that is not a firm. Nothing was sent.",
+   "hint": "Sign in as the accountant firm, then ask the business.",
+   "owner_area": "network",
+   "since": "2026-12-27",
+   "raised_by": [
+    "GET /api/network-design/availability",
+    "POST /api/connections/request",
+    "POST /api/network-design/build",
+    "POST /api/network-design/reissue",
+    "POST /api/network-design/validate",
+    "PUT /api/connections/:id/respond",
+    "PUT /api/network-design"
+   ]
+  },
+  {
+   "code": "CLIENT_ACCESS_NEEDED",
+   "status": "422",
+   "title": "Say what you want to do",
+   "shopkeeper": "We could not send the request because it did not say what you want to do in their books.",
+   "hint": "Choose whether you post, prepare or only look, then send again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose what you want to do"
+   },
+   "owner_area": "network",
+   "since": "2026-12-27",
+   "raised_by": [
+    "GET /api/network-design/availability",
+    "POST /api/connections/request",
+    "POST /api/network-design/build",
+    "POST /api/network-design/reissue",
+    "POST /api/network-design/validate",
+    "PUT /api/connections/:id/respond",
+    "PUT /api/network-design"
+   ]
+  },
+  {
+   "code": "CLIENT_ACCESS_NOT_SWITCHED_ON",
+   "status": "503",
+   "title": "Asking for access is not on",
+   "shopkeeper": "Asking for access to the books of a business is not switched on here yet. Nothing was sent.",
+   "hint": "Try again after the next update.",
+   "owner_area": "network",
+   "since": "2026-12-27",
+   "raised_by": [
+    "GET /api/network-design/availability",
+    "POST /api/connections/request",
+    "POST /api/network-design/build",
+    "POST /api/network-design/reissue",
+    "POST /api/network-design/validate",
+    "PUT /api/connections/:id/respond",
+    "PUT /api/network-design"
+   ]
+  },
+  {
+   "code": "CLIENT_COSTS_NEEDED",
+   "status": "422",
+   "title": "Say yes or no for costs",
+   "shopkeeper": "We could not go on because it did not say whether costs and margins are included.",
+   "hint": "Choose yes or no for costs and margins, then send again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose yes or no for costs"
+   },
+   "owner_area": "network",
+   "since": "2026-12-27",
+   "raised_by": [
+    "GET /api/network-design/availability",
+    "POST /api/books-grants",
+    "POST /api/connections/request",
+    "POST /api/network-design/build",
+    "POST /api/network-design/reissue",
+    "POST /api/network-design/validate",
+    "PUT /api/connections/:id/respond",
+    "PUT /api/network-design"
+   ]
+  },
+  {
    "code": "CLIENT_MSG_ID_INVALID",
    "status": "400",
    "title": "Message id not valid",
