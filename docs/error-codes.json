@@ -2608,6 +2608,22 @@
    ]
   },
   {
+   "code": "BANK_LAST4_NOT_READY",
+   "status": "503",
+   "title": "Update pending",
+   "shopkeeper": "The last four digits were not saved. They can be kept after the next update.",
+   "hint": "Try again after the next update.",
+   "fix": {
+    "none": true,
+    "label": "Try after the next update"
+   },
+   "owner_area": "books",
+   "since": "2026-12-27",
+   "raised_by": [
+    "POST /api/books/bank/last4"
+   ]
+  },
+  {
    "code": "BANK_LINES_UNMATCHED",
    "status": "409",
    "title": "Statement lines still unmatched",
@@ -12940,6 +12956,22 @@
    "since": "2026-10-23",
    "raised_by": [
     "POST /api/chits/send"
+   ]
+  },
+  {
+   "code": "LAST4_INVALID",
+   "status": "400",
+   "title": "Four digits only",
+   "shopkeeper": "Give the last four digits of the account number, never the whole number.",
+   "hint": "Type the four digits at the end of the account number.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Type the last four digits"
+   },
+   "owner_area": "books",
+   "since": "2026-12-27",
+   "raised_by": [
+    "POST /api/books/bank/last4"
    ]
   },
   {
