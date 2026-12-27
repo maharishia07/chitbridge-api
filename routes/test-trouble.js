@@ -15,6 +15,7 @@ const { bankRefIn } = require('../lib/bank-source-ref');
 const { problem } = require('../lib/problem');
 const { namedLimiter } = require('../lib/rate-limit');
 const { postureIsTest } = require('../lib/fault-switch');
+const { boundRead } = require('../lib/bound-read');
 const { TEST_TROUBLE: contract } = require('../lib/test-trouble-contract');
 
 const router = express.Router();
@@ -25,7 +26,8 @@ const notThere = (req, res) => problem(req, res, { status: 404, code: 'NOT_FOUND
 /** true only on a test server, for a shop marked for tests; the live posture reads nothing */
 async function open(req) {
   if (!postureIsTest()) return false;
-  const found = await query('SELECT is_test FROM identities WHERE identity_id = $1', [auth.entityOf(req)]);
+  const shop = auth.entityOf(req);
+  const found = await boundRead(query, shop, 'SELECT is_test FROM identities WHERE identity_id = $1', [shop]); /* SEC-185: read under the shop's own binding */
   return !!(found.rows[0] && found.rows[0].is_test === true);
 }
 
