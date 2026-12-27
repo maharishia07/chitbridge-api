@@ -2915,6 +2915,7 @@
    "owner_area": "books",
    "since": "2026-12-27",
    "raised_by": [
+    "POST /api/books/bank/marks",
     "POST /api/books/bank/rules/post",
     "POST /api/books/check",
     "POST /api/books/events",
