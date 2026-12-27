@@ -40,11 +40,16 @@ const DOORS = ['/bank/statement-files?accounts=1500', '/bank/statement-files/' +
     WHO = who;
     for (const d of DOORS) { const r = await q(d); ok(label + ' · ' + d.split('?')[0].replace(FILE, ':id') + ' not refused as cost-blind', r.body.code !== 'COST_BLIND' && r.status !== 403, JSON.stringify([r.status, r.body.code])); }
   };
-  await refused('staff without can_see_costs', actor({ can_see_costs: false }));
-  await refused('adviser grant, can_see_costs false', actor({ access_level: 'editor', acting_for_grant: 'g1', acting_preset: 'adviser', can_see_costs: false }));
+  /* requirement 21 (owner, accountant and people the owner gave access): a plain staff seat is refused at the gate whatever it sees; the accountant, the shop's or an adviser firm's, reads with or without sight of costs */
+  for (const [label, who] of [['staff without can_see_costs', actor({ can_see_costs: false })], ['staff with can_see_costs', actor({ can_see_costs: true })]]) {
+    WHO = who; reached = 0;
+    for (const d of DOORS) { const r = await q(d); ok(label + ' · ' + d.split('?')[0].replace(FILE, ':id') + ' → 403 OWNER_ONLY, nothing read', r.status === 403 && r.body.code === 'OWNER_ONLY' && reached === 0, JSON.stringify([r.status, r.body.code, reached])); }
+  }
+  await allowed('adviser grant, can_see_costs false', actor({ access_level: 'editor', acting_for_grant: 'g1', acting_preset: 'adviser', can_see_costs: false }));
+  await allowed('the shop accountant, can_see_costs false', actor({ access_level: 'editor', hat: 'manager', can_see_costs: false }));
   await refused('auditor grant, can_see_costs false', actor({ access_level: 'commenter', acting_for_grant: 'g2', acting_preset: 'auditor', can_see_costs: false }));
   await allowed('owner', OWNER);
-  await allowed('staff with can_see_costs', actor({ can_see_costs: true }));
+  await allowed('the Auditor seat (comment level, sees costs)', actor({ access_level: 'commenter', can_see_costs: true }));
   await allowed('adviser grant carrying costs', actor({ access_level: 'editor', acting_for_grant: 'g1', acting_preset: 'adviser', can_see_costs: true }));
   await allowed('auditor grant carrying costs', actor({ access_level: 'commenter', acting_for_grant: 'g2', acting_preset: 'auditor', can_see_costs: true }));
   const R = require('fs').readFileSync(path.join(H.API, 'routes', 'books.js'), 'utf8');

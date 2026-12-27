@@ -24,7 +24,7 @@ function ask(identity, extra) {
   const out = { next: false, status: null, body: null };
   const res = { statusCode: 200, status(c) { out.status = c; return this; }, setHeader() {}, set() { return this; }, type() { return this; }, json(b) { out.body = b; return this; }, send(b) { out.body = b; return this; }, end() { return this; }, locals: {} };
   const req = Object.assign({ identity, headers: {}, id: 'r1', method: 'GET', path: '/gstr', originalUrl: '/api/tax/gstr', get() { return undefined; } }, extra || {});
-  const gate = layer.route.stack.find((item) => item.handle !== grant && /moneyReader/.test(item.handle.toString()) || item.handle === gates.moneyReader).handle;
+  const gate = layer.route.stack.find((item) => item.handle !== grant && /basReader/.test(item.handle.toString()) || item.handle === gates.basReader) /* requirement 21: the returns ask the tax return's own read gate, one answer with the money gate */.handle;
   return Promise.resolve(gate(req, res, () => { out.next = true; })).then(() => out);
 }
 (async () => {

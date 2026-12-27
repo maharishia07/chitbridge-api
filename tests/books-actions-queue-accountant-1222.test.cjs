@@ -22,7 +22,7 @@ const { harness, SHOP, OWNER, STAFF } = require('./lib/problem-world.cjs');
 
 const MOUNT = '/api/books-actions';
 const ACTION_ID = '66666666-6666-4666-8666-666666666666';
-const ACCOUNTANT = Object.assign({}, STAFF, { hat: 'manager', access_level: 'editor', display_name: 'Shop accountant' });
+const ACCOUNTANT = Object.assign({}, STAFF, { hat: 'manager', access_level: 'editor', whole_entity: true /* requirement 21: the accountant holds the whole business */, display_name: 'Shop accountant' });
 const lab = harness({ here: HERE, mounts: [MOUNT], routeFiles: { [MOUNT]: 'routes/books-actions.js' }, legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'), inherited: () => false, notFrozen: () => true });
 const { check, world } = lab;
 
