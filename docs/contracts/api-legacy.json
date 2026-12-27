@@ -76599,6 +76599,40 @@
       "hint": "Try again later.",
       "request_id": "req-test"
      }
+    },
+    {
+     "scenario": "log-bad-cursor",
+     "status": 400,
+     "body_keys": {
+      "error": "That page marker is not one this list gave. Start again from the newest.",
+      "message": "That page marker is not one this list gave. Start again from the newest.",
+      "type": "https://chitbridge.com/problems/cursor_invalid",
+      "title": "Page marker not valid",
+      "status": 400,
+      "code": "CURSOR_INVALID",
+      "detail": "That page marker is not one this list gave. Start again from the newest.",
+      "hint": "Start again from the newest statements.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Start from the newest"
+      }
+     },
+     "fixture": {
+      "error": "That page marker is not one this list gave. Start again from the newest.",
+      "message": "That page marker is not one this list gave. Start again from the newest.",
+      "type": "https://chitbridge.com/problems/cursor_invalid",
+      "title": "Page marker not valid",
+      "status": 400,
+      "code": "CURSOR_INVALID",
+      "detail": "That page marker is not one this list gave. Start again from the newest.",
+      "hint": "Start again from the newest statements.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Start from the newest"
+      }
+     }
     }
    ]
   },
@@ -77375,6 +77409,32 @@
       "code": "INTERNAL",
       "detail": "Something went wrong on our side. Nothing was changed.",
       "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "give-to-an-ask-that-is-not-mine",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such request to your business.",
+      "message": "There is no such request to your business.",
+      "type": "https://chitbridge.com/problems/edge_not_found",
+      "title": "Connection not found",
+      "status": 404,
+      "code": "EDGE_NOT_FOUND",
+      "detail": "There is no such request to your business.",
+      "hint": "Refresh the list; it may have been removed.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "There is no such request to your business.",
+      "message": "There is no such request to your business.",
+      "type": "https://chitbridge.com/problems/edge_not_found",
+      "title": "Connection not found",
+      "status": 404,
+      "code": "EDGE_NOT_FOUND",
+      "detail": "There is no such request to your business.",
+      "hint": "Refresh the list; it may have been removed.",
       "request_id": "req-test"
      }
     }
