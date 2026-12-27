@@ -31,4 +31,4 @@ check('TD-2 every kind is classed once', () => assert.deepStrictEqual(KINDS.filt
 check('TD-3 the open kinds are shown and no other', () => assert.deepStrictEqual(shown(OPEN.concat(CLOSED, 'a_kind_not_yet_written')), OPEN));
 check('TD-4 an open row carries no amount', () => assert.deepStrictEqual(moneylessTodo([{ kind: 'suppliers_to_add', items: [{ name: 'x', total_minor: 5 }] }])[0].items, [{ name: 'x' }]));
 console.log('── 4 cases · ' + (4 - failed) + ' pass · ' + failed + ' fail (0 of them known gaps) ──');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

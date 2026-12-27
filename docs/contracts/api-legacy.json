@@ -87083,6 +87083,120 @@
       "hint": "Sign in as the owner or the firm.",
       "request_id": "req-test"
      }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\".",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "id",
+      "errors": [
+       {
+        "field": "id",
+        "code": "WRONG_VALUE",
+        "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\"."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\".",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "id",
+      "errors": [
+       {
+        "field": "id",
+        "code": "WRONG_VALUE",
+        "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\"."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "draft-remove-unknown",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
     }
    ]
   },
@@ -87146,6 +87260,40 @@
       "detail": "Only the owner and the adviser firm work on these actions.",
       "hint": "Sign in as the owner or the firm.",
       "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "drafts-switch-off",
+     "status": 404,
+     "body_keys": {
+      "error": "Not found",
+      "message": "Not found",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "Not found",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "Not found",
+      "message": "Not found",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "Not found",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
      }
     }
    ]
@@ -87289,6 +87437,130 @@
       "hint": "Sign in as the adviser firm.",
       "request_id": "req-test"
      }
+    },
+    {
+     "scenario": "approve-unknown",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such journal.",
+      "message": "There is no such journal.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such journal.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "There is no such journal.",
+      "message": "There is no such journal.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such journal.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "approve-already-closed",
+     "status": 409,
+     "body_keys": {
+      "error": "This action is already returned.",
+      "message": "This action is already returned.",
+      "type": "https://chitbridge.com/problems/action_closed",
+      "title": "Action already moved on",
+      "status": 409,
+      "code": "ACTION_CLOSED",
+      "detail": "This action is already returned.",
+      "hint": "Open the queue again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "open-blocker",
+       "label": "Open the queue again"
+      }
+     },
+     "fixture": {
+      "error": "This action is already returned.",
+      "message": "This action is already returned.",
+      "type": "https://chitbridge.com/problems/action_closed",
+      "title": "Action already moved on",
+      "status": 409,
+      "code": "ACTION_CLOSED",
+      "detail": "This action is already returned.",
+      "hint": "Open the queue again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "open-blocker",
+       "label": "Open the queue again"
+      }
+     }
+    },
+    {
+     "scenario": "approve-no-total",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "total_minor",
+      "errors": [
+       {
+        "field": "total_minor",
+        "code": "MISSING_FIELD",
+        "detail": "total_minor is needed."
+       },
+       {
+        "field": "currency",
+        "code": "MISSING_FIELD",
+        "detail": "currency is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "total_minor",
+      "errors": [
+       {
+        "field": "total_minor",
+        "code": "MISSING_FIELD",
+        "detail": "total_minor is needed."
+       },
+       {
+        "field": "currency",
+        "code": "MISSING_FIELD",
+        "detail": "currency is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
     }
    ]
   },
@@ -87352,6 +87624,40 @@
       "detail": "Only the owner and the adviser firm work on these actions.",
       "hint": "Sign in as the owner or the firm.",
       "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "draft-switch-off",
+     "status": 404,
+     "body_keys": {
+      "error": "Not found",
+      "message": "Not found",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "Not found",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "Not found",
+      "message": "Not found",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "Not found",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
      }
     }
    ]
@@ -87417,6 +87723,154 @@
       "hint": "Sign in as the owner or the firm.",
       "request_id": "req-test"
      }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\".",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "id",
+      "errors": [
+       {
+        "field": "id",
+        "code": "WRONG_VALUE",
+        "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\"."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\".",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "id",
+      "errors": [
+       {
+        "field": "id",
+        "code": "WRONG_VALUE",
+        "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\"."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "draft-send-unknown",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "draft-send-already-waiting",
+     "status": 409,
+     "body_keys": {
+      "error": "An action with this reference or this content is already waiting. Open it from the queue.",
+      "message": "An action with this reference or this content is already waiting. Open it from the queue.",
+      "type": "https://chitbridge.com/problems/action_ref_open",
+      "title": "Already waiting",
+      "status": 409,
+      "code": "ACTION_REF_OPEN",
+      "detail": "An action with this reference or this content is already waiting. Open it from the queue.",
+      "hint": "Open the waiting action.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "open-blocker",
+       "label": "Open the waiting action"
+      }
+     },
+     "fixture": {
+      "error": "An action with this reference or this content is already waiting. Open it from the queue.",
+      "message": "An action with this reference or this content is already waiting. Open it from the queue.",
+      "type": "https://chitbridge.com/problems/action_ref_open",
+      "title": "Already waiting",
+      "status": 409,
+      "code": "ACTION_REF_OPEN",
+      "detail": "An action with this reference or this content is already waiting. Open it from the queue.",
+      "hint": "Open the waiting action.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "open-blocker",
+       "label": "Open the waiting action"
+      }
+     }
     }
    ]
   },
@@ -87481,6 +87935,176 @@
       "hint": "Sign in as the owner or the firm.",
       "request_id": "req-test"
      }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "id",
+      "errors": [
+       {
+        "field": "id",
+        "code": "WRONG_VALUE",
+        "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\"."
+       },
+       {
+        "field": "updated_at",
+        "code": "MISSING_FIELD",
+        "detail": "updated_at is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "id",
+      "errors": [
+       {
+        "field": "id",
+        "code": "WRONG_VALUE",
+        "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\"."
+       },
+       {
+        "field": "updated_at",
+        "code": "MISSING_FIELD",
+        "detail": "updated_at is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "updated_at is needed.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "updated_at",
+      "errors": [
+       {
+        "field": "updated_at",
+        "code": "MISSING_FIELD",
+        "detail": "updated_at is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "updated_at is needed.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "updated_at",
+      "errors": [
+       {
+        "field": "updated_at",
+        "code": "MISSING_FIELD",
+        "detail": "updated_at is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "draft-save-unknown",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "draft-saved-by-another",
+     "status": 409,
+     "body_keys": {
+      "error": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+      "message": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+      "type": "https://chitbridge.com/problems/draft_changed",
+      "title": "Changed by someone else",
+      "status": 409,
+      "code": "DRAFT_CHANGED",
+      "detail": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+      "hint": "Open the draft again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Open it again"
+      }
+     },
+     "fixture": {
+      "error": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+      "message": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+      "type": "https://chitbridge.com/problems/draft_changed",
+      "title": "Changed by someone else",
+      "status": 409,
+      "code": "DRAFT_CHANGED",
+      "detail": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+      "hint": "Open the draft again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Open it again"
+      }
+     }
     }
    ]
   },
@@ -87543,6 +88167,52 @@
       "fix": {
        "action": "signin",
        "label": "Sign in as the owner or auditor"
+      }
+     }
+    },
+    {
+     "scenario": "journals-state-unknown",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "state must be one of: draft, waiting, returned, withdrawn, posted, moved_in.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "state",
+      "errors": [
+       {
+        "field": "state",
+        "code": "WRONG_VALUE",
+        "detail": "state must be one of: draft, waiting, returned, withdrawn, posted, moved_in."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "state must be one of: draft, waiting, returned, withdrawn, posted, moved_in.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "state",
+      "errors": [
+       {
+        "field": "state",
+        "code": "WRONG_VALUE",
+        "detail": "state must be one of: draft, waiting, returned, withdrawn, posted, moved_in."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
       }
      }
     }
