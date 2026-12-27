@@ -86799,6 +86799,40 @@
        "label": "Ask the owner to switch it on"
       }
      }
+    },
+    {
+     "scenario": "period-end-no-country",
+     "status": 422,
+     "body_keys": {
+      "code": "NO_COUNTRY",
+      "error": "Choose the country of the shop first.",
+      "message": "Choose the country of the shop first.",
+      "type": "https://chitbridge.com/problems/no_country",
+      "title": "No country set",
+      "status": 422,
+      "detail": "Choose the country of the shop first.",
+      "hint": "Set the country in Country setup.",
+      "request_id": "req-test",
+      "fix": {
+       "link": "/settings.html#/country",
+       "label": "Finish the setup"
+      }
+     },
+     "fixture": {
+      "code": "NO_COUNTRY",
+      "error": "Choose the country of the shop first.",
+      "message": "Choose the country of the shop first.",
+      "type": "https://chitbridge.com/problems/no_country",
+      "title": "No country set",
+      "status": 422,
+      "detail": "Choose the country of the shop first.",
+      "hint": "Set the country in Country setup.",
+      "request_id": "req-test",
+      "fix": {
+       "link": "/settings.html#/country",
+       "label": "Finish the setup"
+      }
+     }
     }
    ]
   },
