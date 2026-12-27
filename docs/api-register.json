@@ -10030,7 +10030,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 523,
-   "hash": "c18630247abc7f87",
+   "hash": "559696e7174bf50b",
    "does": "A file id in -> we serve it when it is a document file behind an entry of these books (read only, logged as a look under a grant) -> the file bytes.",
    "errors": {
     "count": 2,
@@ -10139,7 +10139,7 @@
     "backward_compatible": true,
     "signed_off_by_date": null,
     "lifecycle": "stable",
-    "stale_since": "c18630247abc7f87"
+    "stale_since": "559696e7174bf50b"
    },
    "status": "partial",
    "callers": [
