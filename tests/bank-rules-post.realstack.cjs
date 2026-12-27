@@ -31,8 +31,9 @@ const fakeAuth = async (req, res, next) => {
   let who;
   try { who = JSON.parse(String(req.headers['x-test-as'] || '')); } catch (_) { return res.status(401).json({ error: 'no test identity' }); }
   if (who.identity_type === 'actor' && /^[0-9a-f-]{36}$/i.test(String(who.identity_id))) {
-    const row = (await query('SELECT access_level, whole_entity, can_see_costs FROM identities WHERE identity_id = $1', [who.identity_id])).rows[0];
-    Object.assign(who, { access_level: row.access_level, whole_entity: row.whole_entity === true, can_see_costs: row.can_see_costs === true });
+    /* the columns the real auth puts on a person, the hat among them: the shop's in-house accountant is told by it */
+    const row = (await query('SELECT hat, access_level, whole_entity, can_see_costs FROM identities WHERE identity_id = $1', [who.identity_id])).rows[0];
+    Object.assign(who, { hat: row.hat || 'act', access_level: row.access_level, whole_entity: row.whole_entity === true, can_see_costs: row.can_see_costs === true });
   }
   req.identity = who;
   return next();

@@ -3,6 +3,7 @@
  * Run: node tests/dues-age-days.test.cjs
  * CARD 16-finance/collections
  */
+// @guard
 'use strict';
 const path = require('path');
 const API = path.join(__dirname, '..');

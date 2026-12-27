@@ -5,6 +5,7 @@
  * Run: node tests/bank-accounts-asked.test.cjs
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
+// @guard
 'use strict';
 const path = require('path'), http = require('http');
 const H = require('./support/books-harness.cjs');

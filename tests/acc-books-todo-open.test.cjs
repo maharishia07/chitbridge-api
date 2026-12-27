@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/acc-books-todo-open.test.cjs — requirement 21: the To do kinds a seat without the books is shown. Offline.
  * Every kind of lib/books-todo KINDS is classed here as open or closed: a new kind fails this file until it is classed, and until then such a seat is not shown it.

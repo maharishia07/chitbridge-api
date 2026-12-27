@@ -654,6 +654,26 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-pl-compare.realstack.cjs
+      - name: ONE VERSION (27 Dec) · bank rules (order, written for all clients, posting by itself), a line already in the books, who reads the books, the writer's hooks, trial balance over periods - real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: |
+          node tests/bank-line-in-books.realstack.cjs
+          node tests/bank-rule-autopost-schema.realstack.cjs
+          node tests/bank-rules-general.realstack.cjs
+          node tests/bank-rules-order.realstack.cjs
+          node tests/bank-rules-post.realstack.cjs
+          node tests/acc-books-readers-firm.realstack.cjs
+          node tests/acc-books-readers-seats.realstack.cjs
+          node tests/acc-books-writer-hooks.realstack.cjs
+      - name: ONE VERSION (27 Dec) · trial balance over months, quarters, half years and years - its own throwaway database, as its owner
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-tb-periods.realstack.cjs
       - name: DRIFT card clearing (#1468) · GET /api/books/bank/statement-files card_unsettled (per-day net of the card ledgers, first in first out) on real Postgres as cb_app, RLS on - hand case, the seeded shop against an owner-role read, shop B gets nothing of shop A, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000
