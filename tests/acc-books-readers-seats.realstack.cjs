@@ -20,8 +20,12 @@ const SEATS = [
   ['r', 'Reports / MIS', 'commenter', true, false, 'mis', false],
   ['v', 'View-only', 'viewer', false, false, 'act', false],
   ['c', 'Counter staff', 'editor', false, false, 'act', false],
-  ['w', 'viewer of the whole business who sees costs', 'viewer', true, true, 'act', false]
+  ['w', 'viewer of the whole business who sees costs', 'viewer', true, true, 'act', false],
+  ['m', 'manager of one part, not the whole business', 'editor', false, false, 'manager', false],
+  ['n', 'manager of the whole business without sight of costs', 'editor', true, false, 'manager', 'posts']
 ];
+/* a manager of the whole business posts, so reads what posting needs; the cost stop on the figures pages stays as before */
+const COST_STOPPED = ['/trial-balance', '/pl', '/bs', '/bank/log', '/bank/statement-files'];
 
 (async () => {
   console.log('\n══ who reads the books money and the bank record · real Postgres · ' + RUN + ' ══\n');
@@ -48,12 +52,24 @@ const SEATS = [
         const wrong = [];
         for (const route of BANK.concat(BOOKS)) {
           const got = await j('/api/books' + route, { token });
-          const right = reads ? got.status !== 401 && got.status !== 403 : got.status === 403 && /may|cannot|only/i.test(JSON.stringify(got.b));
+          const stopped = reads === 'posts' && COST_STOPPED.some((head) => route.startsWith(head));
+          const right = reads && !stopped ? got.status !== 401 && got.status !== 403 : got.status === 403 && /may|cannot|only|cost/i.test(JSON.stringify(got.b));
           if (!right) wrong.push(route.split('?')[0].replace(String(id), ':id') + ' ' + got.status);
         }
         const me = ok(await j('/api/entities/me', { token }), 'me').b;
         const seat = me.seat || (me.entity || {}).seat || {};
-        if (seat.money !== reads) wrong.push('menu seat.money ' + seat.money);
+        if (seat.money !== !!reads) wrong.push('menu seat.money ' + seat.money);
+        /* the other doors: the Home bank card, the tax ledger, the To do and what the shop owes its suppliers */
+        const card = await j('/api/facts/bank', { token });
+        const said21 = JSON.stringify(card.b);
+        if (!reads && !/may read these figures|cost/i.test(said21)) wrong.push('home bank card ' + said21.slice(0, 80));
+        const tax = await j('/api/tax/ledger?month=2026-11', { token });
+        if (reads ? tax.status === 403 : tax.status !== 403) wrong.push('tax ledger ' + tax.status);
+        const todo = await j('/api/books/todo', { token });
+        const rows = Array.isArray(todo.b) ? todo.b : (todo.b || {}).rows || [];
+        if (!reads && /_minor|bank_unexplained|receipts_unlinked|advices_to_send|gst_due/.test(JSON.stringify(rows))) wrong.push('to do carries money ' + JSON.stringify(rows).slice(0, 100));
+        const suppliers = await j('/api/relationships/suppliers', { token });
+        if (!reads && ((suppliers.b || {}).suppliers || []).some((x) => x.balance_minor != null)) wrong.push('supplier balances');
         expect(!wrong.length, wrong.join(' · '));
         return reads ? 'reads' : 'refused';
       });
