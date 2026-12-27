@@ -170,7 +170,8 @@ async function main() {
   await accepted('post', firm, { may: 'post', costs: true }, { preset: 'adviser', posting: 'adviser_posts', costs: true });
   await accepted('look', firm, { may: 'look', costs: true }, { preset: 'auditor', posting: null, costs: true });
   console.log('6 balances later, no number');
-  await accepted('later', firm, {}, PREPARE, { opening: [], tax_no: null, gst: 'unknown' });
+  await accepted('later', firm, {}, PREPARE, { opening: [], tax_no: null, gst: 'no' });
+  await refused('GST registration not answered is never stored as "no"', firm, await draftOf(firm, { gst: 'unknown', tax_no: null }), 'COUNTRY_SETUP_PENDING');
 
   console.log('3 a failure after each step');
   for (const [name, fn] of [['registration-row', 'registrationRow'], ['country-setup', 'save'], ['country-setup-missing', 'requireAnswers'], ['../src/services/network', 'requestEdgeOn'], ['../src/services/network', 'approveOn'], ['books', 'enable'], ['books', 'postOpening'], ['signup-context', 'insertSignupContext'], ['books-grant', 'giveOn']]) {
