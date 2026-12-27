@@ -1,5 +1,6 @@
 'use strict';
 // @type: unit
+// @guard
 /**
  * risk-market.test.cjs — the Market rules (lib/risk-market.js) by hand figures.
  * OWNS      the proof of which purchases are compared, the earlier selling price, what is still missing a month, and what is left out with its reason

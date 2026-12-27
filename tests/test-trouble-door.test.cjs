@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: contract
+// @guard
 /**
  * test-trouble-door.test.cjs — the two routes of the trouble maker's server lock (routes/test-trouble.js): they answer only on a test server for a shop marked for tests;
  * with the live posture they are 404 even for such a shop. Over the stand-in world of tests/lib/problem-world.cjs; no database, no network.

@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/period-end-read.test.cjs - THE PERIOD END ANSWER (lib/books-period-end), facts in, words out. No database.
  * OWNER     cb-accounting
