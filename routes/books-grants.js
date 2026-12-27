@@ -101,11 +101,14 @@ router.post('/practice/baseline', auth, noKey, grantUserOnly, declaresStatuses([
 });
 
 // @does An auditor, what they may see and consent true in -> we give them read access to the books -> the grant (owner only).
-router.post('/', auth, noKey, memberOnly, declaresStatuses([409, 503]), ...contract.checked('POST /'), async (req, res) => {
+router.post('/', auth, noKey, memberOnly, declaresStatuses([404, 409, 503]), ...contract.checked('POST /'), async (req, res) => {
   try {
     const body = req.body || {};
     if (body.consent !== true) throw grants.refusal('BOOKS_GRANT_CONSENT_NEEDED', 422, 'Read what your auditor can see, then say yes.');
-    res.status(201).json(await grants.give(entityOf(req), byOf(req), body));
+    const { ask_id, ...terms } = body;
+    res.status(201).json(ask_id
+      ? await require('../lib/client-access').yesWithAccess(entityOf(req), byOf(req), ask_id, terms)
+      : await grants.give(entityOf(req), byOf(req), terms));
   } catch (err) {
     answer(req, res, err);
   }

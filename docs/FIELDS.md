@@ -2309,3 +2309,10 @@ No new key. `XXX` (ISO 4217 "no currency") is refused in words by the major/mino
 | `counts.in_order` · `counts.not_in_order` · `counts.not_looked` · `more_older` | GET /api/books/risk?list=compliance | the counts over all rows (a coming matter is in none); `more_older` says that closed returns older than twelve months are left out of the list | `lib/compliance-register` |
 | `register[].earlier_at` · `POST /compliance/restore` body `replaced_at` | GET /api/books/risk?list=compliance | when the latest earlier record was replaced (ISO, to the millisecond); the put-back names it, so a second press or another person's cannot undo it | `lib/paper-history` |
 
+## cb_edge.asked (NET-131, b983)
+
+| field | from | what | who writes | who reads |
+|---|---|---|---|---|
+| `cb_edge.asked.may` · `.costs` · `.typed` | b983 | what an accountant firm asked to do with a business's books (post, prepare, look), whether it asked to see costs, and the business name it typed; agency edges only | written once with the ask (src/services/network.js), never updated | the two ends only, through GET /api/network/asks (lib/connect-asks); never GET /entities/:id/connections |
+| `access.may` · `.costs` | POST /api/network/connections | the firm's two choices | the firm's owner | lib/client-access |
+| `ask_id` | POST /api/books-grants | the ask the owner says yes to: connect and give in one step | the business's owner | lib/client-access yesWithAccess |

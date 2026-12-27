@@ -169,10 +169,10 @@ router.post(
   h(async (req) => {
     const b = req.body || {};
     const out = await net.requestConnect(
-      { parentId: b.parentId, parentHandle: b.parentHandle, childId: b.childId, childBridgeId: b.childBridgeId, childHandle: b.childHandle, type: b.type },
+      { parentId: b.parentId, parentHandle: b.parentHandle, childId: b.childId, childBridgeId: b.childBridgeId, childHandle: b.childHandle, type: b.type, access: b.access },
       await actorOf(req)
     );
-    return net.edgeView(_told(out), net.EDGE_ASKED_KEYS);
+    return net.edgeView(shownTo(_told(out)), net.EDGE_ASKED_KEYS);
   })
 );
 // @does Nothing in (business owner only) -> we read the requests to connect that wait for this business and the ones it asked, a firm always the parent -> { to_me, by_me }.
@@ -224,7 +224,12 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/decline'),
-  h(async (req) => _answer(await net.decline({ edgeId: req.params.id }, await actorOf(req))))
+  h(async (req) => {
+    const actor = await actorOf(req);
+    const edge = await net.decline({ edgeId: req.params.id }, actor);
+    /* the firm taking its own access ask back, or closing a refused one, is told no more than before */
+    return _answer(String(edge.requested_by) === String(actor.id) ? shownTo(edge) : edge);
+  })
 );
 // @does A connection id in the address (business owner only) -> we pause that connection without ending it -> the connection as suspended.
 router.post(
@@ -255,6 +260,7 @@ router.post(
 );
 /** the answer of an edge route: both sides told, then the named keys only (net.edgeView) */
 const _answer = (edge) => net.edgeView(_told(edge));
+const { shownTo } = require('../../lib/client-access');
 /** ⭐ both businesses on an edge hear that it moved — a store's counters re-read when it joins, is suspended or removed */
 function _told(edge) {
   if (!edge || !edge.parent_id) return edge;

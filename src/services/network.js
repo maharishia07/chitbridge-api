@@ -239,22 +239,41 @@ async function _refuseOpenEdge(client, parent, child, type) {
  * requestConnect({ parentId?, parentHandle?, childBridgeId?, childId?, childHandle?, type }, actor)
  * The actor is one of the two ends: a network inviting (parent = actor) or a business asking to join (child = actor).
  */
-async function requestConnect({ parentId, parentHandle, childBridgeId, childId, childHandle, type = TREE }, actor) {
+async function requestConnect({ parentId, parentHandle, childBridgeId, childId, childHandle, type = TREE, access }, actor) {
   if (!actor) throw err(401, 'sign in as a business first', 'NO_ACTOR');
   if ([TREE, 'commercial', AGENCY].indexOf(type) < 0) throw err(400, 'type must be governance, commercial or agency', 'BAD_TYPE');
   const { parent, child } = await _askedEnds({ parentId, parentHandle, childBridgeId, childId, childHandle, type }, actor);
-  return requestEdgeOn(pool, { parent, child, type, actor });
+  const asked = access === undefined ? null : await accessAsk({ parent, child, type, actor, access, typed: childHandle || childBridgeId });
+  return requestEdgeOn(pool, { parent, child, type, actor, asked });
 }
-/** requestEdgeOn(client, { parent, child, type, actor }) → the asked edge, every check and the one insert on `client` (the pool, or a caller's own transaction) */
-async function requestEdgeOn(client, { parent, child, type, actor }) {
+/** accessAsk(ask) → what an access ask stores on its edge (NET-131, lib/client-access): an agency ask, the firm asking, a business named as typed; refused in words before anything is written */
+async function accessAsk({ parent, child, type, actor, access, typed }) {
+  if (type !== AGENCY || !typed) throw err(400, 'Access is asked by an accountant, of a business named by its ChitBridge name.', 'BAD_REQUEST');
+  if (!(await require('../../lib/schema').hasColumn('cb_edge', 'asked'))) throw err(503, 'Asking for access arrives after the next update. Nothing was sent.', 'CLIENT_ACCESS_NOT_SWITCHED_ON');
+  const access_ = require('../../lib/client-access');
+  const asked = access_.askedOf(access, typed);
+  await access_.refuseUnlessFirmAsks(require('../../db').query, { actor, parent, child });
+  return asked;
+}
+/** requestEdgeOn(client, { parent, child, type, actor, asked }) → the asked edge, every check and the one insert on `client` (the pool, or a caller's own transaction) */
+async function requestEdgeOn(client, { parent, child, type, actor, asked = null }) {
   _check('request', { actorId: actor.id, parentId: parent.id, childId: child.id });
   await refuseRemoteNodes([parent, child], client);
   if (type === TREE && (await hasLiveParent(child.id, client))) throw err(409, 'child already in a network (tree-only)', 'HAS_PARENT');
   if (type === TREE) await refuseCycle(client, parent, child);
   await _refuseOpenEdge(client, parent, child, type);
   if (type === AGENCY) await require('../../lib/connect-caps').refuseFirmAsk((sql, params) => client.query(sql, params), { actor, parent, child }, err);
-  const { rows } = await client.query(`insert into cb_edge(parent_id,child_id,type,state,requested_by) values ($1,$2,$3,'requested',$4) returning *`, [parent.id, child.id, type, actor.id]);
-  return rows[0];
+  const values = [parent.id, child.id, type, actor.id];
+  const sql = asked
+    ? `insert into cb_edge(parent_id,child_id,type,state,requested_by,asked) values ($1,$2,$3,'requested',$4,$5::jsonb) returning *`
+    : `insert into cb_edge(parent_id,child_id,type,state,requested_by) values ($1,$2,$3,'requested',$4) returning *`;
+  try {
+    return (await client.query(sql, asked ? values.concat(JSON.stringify(asked)) : values)).rows[0];
+  } catch (error) {
+    /* b983: one open ask or connection of a firm and a business; a second press that raced past the check above answers as that check does */
+    if (error.code === '23505') throw err(409, 'already asked — waiting for an answer', 'EXISTS');
+    throw error;
+  }
 }
 /**
  * NET-93 · the ONE door through b843's root-immutable trigger (opened by b848). Joining a network (approve a governance edge) and leaving it (disconnect)
@@ -321,7 +340,9 @@ async function _edge(edgeId) {
   return edge;
 }
 async function decline({ edgeId }, actor) {
-  _checkEdge('decline', await _edge(edgeId), actor);
+  const found = await _edge(edgeId);
+  _checkEdge('decline', found, actor);
+  if (_refusedToMe(found, actor)) return _closeRefused(found);
   const {
     rows: [edge]
   } = await pool.query(
@@ -331,6 +352,13 @@ async function decline({ edgeId }, actor) {
   );
   if (!edge) throw err(409, 'no pending request to decline', 'BAD_STATE');
   return edge;
+}
+/** an access ask of mine that the other side said no to (NET-131): it stays on my list until I close it */
+const _refusedToMe = (edge, actor) => !!edge.asked && edge.state === 'declined' && String(edge.requested_by) === String(actor.id) && String(edge.approved_by) !== String(actor.id);
+/** close it: the row is kept, it only leaves the asker's list */
+async function _closeRefused(edge) {
+  const { rows: [closed] } = await pool.query('update cb_edge set archived_at = now() where id = $1 returning *', [edge.id]);
+  return closed;
 }
 async function _move(edgeId, from, to) {
   const {
@@ -447,13 +475,19 @@ async function connections(entityId, actor) {
   const mine = String((actor && actor.path) || ''); // no actor: nothing is below it, so the node answers as gone (residual A)
   if (!mine || (String(e.path) !== mine && !String(e.path).startsWith(mine + '.'))) throw _nodeGone();
   const { rows } = await pool.query(
-    `select e.*, pp.name as parent_name, cc.name as child_name
+    /* the columns are named: what a firm asked for (cb_edge.asked) is read only by the two ends, through /asks */
+    `select ${EDGE_COLUMNS}, pp.name as parent_name, cc.name as child_name, to_jsonb(e)->'asked'->>'typed' as typed
      from cb_edge e join cb_entity pp on pp.id=e.parent_id join cb_entity cc on cc.id=e.child_id
      where (e.parent_id=$1 or e.child_id=$1) and e.state in ('requested','active','suspended')
      order by e.created_at desc`,
     [entityId]
   );
-  return rows;
+  return rows.map((row) => _asSeenBy(row, entityId));
+}
+const EDGE_COLUMNS = ['id', 'parent_id', 'child_id', 'type', 'state', 'in_flight', 'requested_by', 'approved_by', 'created_at', 'decided_at', 'archived_at', 'alias_name', 'assign_to', 'legacy_id'].map((column) => 'e.' + column).join(', ');
+/** an access ask not yet answered, seen from the firm's side: the name the firm typed, never the business's own record */
+function _asSeenBy({ typed, ...row }, nodeId) {
+  return typed && row.state === 'requested' && String(row.child_id) !== String(nodeId) ? { ...row, child_id: null, child_name: typed } : row;
 }
 /** claim — only the business whose bridge id the node carries (the identity bridge is the proof) */
 async function claim(entityId, actorEntityId) {
@@ -481,6 +515,7 @@ async function claim(entityId, actorEntityId) {
   throw _nodeGone();
 }
 module.exports = {
+  AGENCY,
   requestEdgeOn,
   approveOn,
   refuseRemote,
