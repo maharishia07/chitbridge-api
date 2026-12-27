@@ -574,6 +574,7 @@
   401,
   403,
   404,
+  422,
   500
  ],
  "GET /api/books/periods": [
@@ -605,6 +606,7 @@
   401,
   403,
   404,
+  422,
   500
  ],
  "GET /api/books/status": [
@@ -2266,6 +2268,7 @@
   500
  ],
  "POST /api/books/bank/last4": [
+  400,
   401,
   403,
   404,
@@ -2298,7 +2301,8 @@
   404,
   409,
   422,
-  500
+  500,
+  503
  ],
  "POST /api/books/bank/statement-files": [
   400,
