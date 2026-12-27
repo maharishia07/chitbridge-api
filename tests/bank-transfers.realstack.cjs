@@ -126,7 +126,7 @@ async function country([code, currency, timezone, fy], n) {
   is('sent back by the owner: a press says so, no new wait', sent.status < 300 && after.status === 200 && (after.body.held || []).length === 0 && no.code === 'ACTION_CLOSED' && /not our savings/.test(no.why) && (await entries(M)) === before, said(sent) + said(after));
   const other = () => call(keeper, 'POST', '/api/books/bank/transfers/accept', { currency, pairs: [pair(line(25, 1, 7100), line(26, 1, 7100))] });
   const second = (((await other()).body || {}).held || [])[0] || {};
-  const yes = await call(M.own, 'POST', '/api/books-actions/'+ second.action_id + '/accept', { store_id: M.id, body_hash: await hashOfWait(second.action_id) });
+  const yes = await call(M.own, 'POST', '/api/books-actions/'+ second.action_id + '/accept', { store_id: M.id, body_hash: await hashOfWait(second.action_id), total_minor: 7100, currency });
   const posted = await entries(M);
   const past = await other();
   is('accepted by the owner: a press says it is in, posts nothing', yes.status < 300 && posted === before + 1 && past.status === 200 && (past.body.held || []).length === 0 && (past.body.done || []).length === 0 && /already holds/.test(((past.body.refused || [])[0] || {}).why || '') && (await entries(M)) === posted, said(yes) + said(past));
