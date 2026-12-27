@@ -205,11 +205,14 @@ async function wrongNames(firm) {
 
 /* last, because it switches identity row security on for the whole database (b860 is not on in production). The yes door and the list of asks hold under it; the ask is made before, because today's ask door
  * (src/routes/network actorOf, the handle look-up and the firm rule's first read) reads identities with no binding: not ready for b860, a row for cb-db in PM/area-queue/network.md */
-async function underRowSecurity(firm) {
-  console.log('9 identity row security on');
+/* made before part 8: that part spends the day's budget of this address, so no ask can be made after it */
+async function askForLater(firm) {
   const client = await shop('r');
-  const id = (await ask(firm, client, { may: 'prepare', costs: true })).body.id;
-  const seen = (await asksOf(client)).to_me[0];
+  const made = await ask(firm, client, { may: 'prepare', costs: true });
+  return { firm, client, id: made.body.id, seen: (await asksOf(client)).to_me[0] };
+}
+async function underRowSecurity({ firm, client, id, seen }) {
+  console.log('9 identity row security on');
   for (const name of ['RUN-2026-11-14-b860-identities-rls.sql', 'RUN-2026-11-16-identities-read-grant-party.sql', 'RUN-2026-11-22-b909-identities-creator-narrow.sql']) await owner.query(sql(name));
   const read = (await asksOf(client)).to_me.find((a) => a.edge_id === id);
   const mine = (await asksOf(firm)).by_me.find((a) => a.edge_id === id);
@@ -242,8 +245,9 @@ async function main() {
     await oneYes(firm, client, seen);
     await noAndClose(await shop('firm2', true));
     await oldWays(await shop('firm3', true), oldClient);
+    const later = await askForLater(await shop('firm5', true));
     await wrongNames(await shop('firm4', true));
-    await underRowSecurity(await shop('firm5', true));
+    await underRowSecurity(later);
   } finally {
     server.close();
   }
