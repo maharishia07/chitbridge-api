@@ -131,10 +131,14 @@ function bankPaymentBody(body) {
 /** the bank page's own bodies only: an event is one of its four kinds, an event or a payment carries the line's client_ref 'bank:…' (so a journal, a drawing or a capital entry is never posted through here) */
 /** POST /bank/rules/post: the account, the currency, the lines and the statement's refs; no kind, no account to post to, no rule's words */
 const RULES_POST_KEYS = new Set(['account', 'currency', 'lines', 'statement_refs']);
+/** is this the body of a post by rules and nothing more? */
 const rulesPostBody = (body) => Array.isArray(body.lines) && Object.keys(body).every((key) => RULES_POST_KEYS.has(key));
+/** the bank doors whose own route checks the whole body */
+const OWN_CHECK_DOORS = new Set(['/api/books/bank/marks', '/api/books/bank/statements', '/api/books/bank/rules']);
+/** may this request's body pass through the bank write door? */
 function bankWriteBody(req) {
   const door = noSlash(fullPathOf(req));
-  if (door === '/api/books/bank/marks' || door === '/api/books/bank/statements' || door === '/api/books/bank/rules') return true;
+  if (OWN_CHECK_DOORS.has(door)) return true;
   if (door === '/api/books/bank/rules/post') return rulesPostBody(req.body || {}); /* its own line: facts of statement lines and nothing beside them */
   if (door === '/api/books/events/batch') return proposeBodyOk(req); /* FIN-206: every line of the list, and nothing beside it */
   const body = req.body || {};
