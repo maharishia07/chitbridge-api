@@ -806,7 +806,7 @@ function bsGroupsOf(list) {
   });
   return [...heads.values()];
 }
-/** GET /bs?asOf | ?kind&step → { as_at, net_assets_minor, net_assets_ok, compare: { month, year }, each ledger: prior_month_minor · prior_year_minor · group; currency, assets, liabilities, equity, total_assets_minor, total_liab_equity_minor, balanced, by_line,
+/** GET /bs?asOf | ?kind&step (with ?by=month&from=YYYY-MM&to=YYYY-MM, 13 months or fewer, one more key: by_month { months, first, balanced, totals, rows, groups }) → { as_at, net_assets_minor, net_assets_ok, compare: { month, year }, each ledger: prior_month_minor · prior_year_minor · group; currency, assets, liabilities, equity, total_assets_minor, total_liab_equity_minor, balanced, by_line,
  *  schedule_iii: { equity_and_liabilities: { heads, total_minor }, assets: { heads, total_minor }, balanced, difference_minor } } */
 // @does An as-at date in -> we read assets, liabilities and equity -> the balance sheet and whether it balances.
 router.get('/bs', auth, moneyReader, on, ...checked('GET /bs'), async (req, res) => {
@@ -819,7 +819,11 @@ router.get('/bs', auth, moneyReader, on, ...checked('GET /bs'), async (req, res)
     /* ACC-357 (W15-119): "as at" a shopDay, or a kind (today · month end · year end) stepped with ‹ ›; the prior month and the prior year beside it, in ONE view (beyond QuickBooks, which cannot) */
     const picked = req.query.kind ? reportPeriod.asAtOf({ kind: req.query.kind, step: req.query.step }, shopDay, fyMonth) : null;
     const asOf = picked ? picked.as_at : dateQ(req.query.asOf, shopDay);
-    const out = await withEntity(e, (handle) => BsRead.readBalanceSheet(handle, { req, entity: e, currency: curOf(req), asOf, groupsOf: bsGroupsOf }));
+    const BsMonths = require('../lib/books-bs-months'),
+      asked = req.query.by === 'month' ? BsMonths.monthsAsked(req.query.from, req.query.to) : null; /* ACC-475 */
+    if (asked && asked.wrong) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', asked.wrong, asked.wrong);
+    const scope = { req, entity: e, currency: curOf(req), asOf, groupsOf: bsGroupsOf };
+    const out = await withEntity(e, async (handle) => Object.assign(await BsRead.readBalanceSheet(handle, scope), asked ? { by_month: await BsMonths.readByMonth(handle, Object.assign({ months: asked.months, shopDay }, scope)) } : {}));
     res.json(await forBooksDoor(req, e, 'bs', Object.assign({ currency: curOf(req), asOf, shown_as_at: asOf /* AUDBS: the day the figures are read at, the heading's day (not capped to today) */, fy_from: fyStart(req, asOf), as_at: picked || { kind: 'custom', step: 0, as_at: asOf, can_next: false } }, out)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
