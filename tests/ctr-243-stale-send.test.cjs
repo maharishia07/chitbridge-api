@@ -212,7 +212,7 @@ const nosOf = (g) => g.rows.map((r) => r.no);
   { const c = counter(); c.put(bill('B12', { extra: { _tries: 1 } })); c.door([ans({ gst_rate: 12 })]); const g = await c.gate();
     ok('12 a row with _tries > 0 is not a candidate: sent as is, no door call', nosOf(g).join() === 'B12' && c.world.posts.length === 0);
     const drain = fnText(PAGE.slice(PAGE.indexOf('  async drain(')), '  async drain(');
-    ok('12 in drain the gate runs before the first request is built or sent, and a failed first try can only happen after it', drain.indexOf('staleGateSafe(rows') > 0 && drain.indexOf('staleGateSafe(rows') < drain.indexOf("var url = this.api + '/api/chits/send'") && drain.indexOf('staleGateSafe(rows') < drain.indexOf('fetchBy(url')); }
+    ok('12 in drain the gate runs before the first request is built or sent, and a failed first try can only happen after it', drain.indexOf('staleGateSafe(rows') > 0 && drain.indexOf('staleGateSafe(rows') < drain.indexOf("var url = this.api + '/api/chits/send'") && drain.indexOf('staleGateSafe(rows') < drain.indexOf('clocked(url') /* ORD-107: the send goes through `clocked` (till-send.js, or fetchBy) */); }
 
   /* 13 frozen store */
   { const c = counter({ frozen: true }); c.put(bill('B13')); c.world.frozen = true; let threw = false; try { await c.gate(); } catch (e) { threw = e.code === 'DB_FROZEN'; }

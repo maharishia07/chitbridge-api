@@ -1654,7 +1654,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
+    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at, business_json->'order_closed' AS order_closed FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/0041"
@@ -7930,7 +7930,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
+    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at, business_json->'order_closed' AS order_closed FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
     "params": [
      "SHOP",
      "R-1"
@@ -8754,7 +8754,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
+    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at, business_json->'order_closed' AS order_closed FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/0041"
@@ -9589,7 +9589,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
+    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at, business_json->'order_closed' AS order_closed FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/0045"
@@ -9644,7 +9644,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
+    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at, business_json->'order_closed' AS order_closed FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/0041"
@@ -9697,7 +9697,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
+    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at, business_json->'order_closed' AS order_closed FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/0041"
@@ -9801,7 +9801,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
+    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at, business_json->'order_closed' AS order_closed FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/00000000000000000000000041"
@@ -10433,7 +10433,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
+    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at, business_json->'order_closed' AS order_closed FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/0042"
@@ -11010,7 +11010,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
+    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at, business_json->'order_closed' AS order_closed FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/0043"
@@ -11086,7 +11086,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
+    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at, business_json->'order_closed' AS order_closed FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/0044"
@@ -18485,7 +18485,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
+    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at, business_json->'order_closed' AS order_closed FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/0050"
@@ -18832,7 +18832,7 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
+    "sql": "SELECT chit_id, business_json->'till'->>'id' AS till_id, business_json->>'billed_at' AS billed_at, business_json->'order_closed' AS order_closed FROM chit_header WHERE entity_id = $1 AND business_json->>'client_ref' = $2 ORDER BY created_at LIMIT 1",
     "params": [
      "SHOP",
      "C1/26-27/0050"
