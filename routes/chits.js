@@ -2051,7 +2051,7 @@ function sendBjFor(sendState, receiverId) {
  */
 function sendBillCopyFor(sendState, receiver) {
   const { counterBill, is_draft, sender_id, sender_display_name } = sendState;
-  if (!counterBill || is_draft || receiver.kind !== 'to' || !receiver.entity_id || String(receiver.entity_id) === String(sender_id)) return null;
+  if (!counterBill || !taxCopy.isCounterBillPurpose(sendState.purpose, sendState.business_json || {}) || is_draft || receiver.kind !== 'to' || !receiver.entity_id || String(receiver.entity_id) === String(sender_id)) return null;
   const copyBusiness = Object.assign({}, sendBjFor(sendState, receiver.entity_id), { counter_bill: true });
   /* ACC-252: what the bill comes to is the bill's own engine figure, picked by the ONE reader (counter-bill.pickOf: the carried invoice's TotInvVal, else summary_json.money.total), never what was paid (the parts) */
   const total = ownBill.pickOf({ summary_json: sendState.summary_json, business_json: copyBusiness }).total;

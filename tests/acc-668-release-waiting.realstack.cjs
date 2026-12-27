@@ -10,6 +10,7 @@
  * seller); with the bill alone +10000 and -10000.
  *   RW-1 the note first: accepted before its bill it posts nothing and one row waits   RW-2 the bill accepted: the note is posted once by the release; trial balance 7000 both sides; the sweep posts nothing
  *   RW-3 the release fails: the bill stays posted, the note still waits; the sweep posts it once when the failure is gone
+ *   RW-5 RW-6 a counter bill of 118.00 arrives as a bill; the counter credit note for all of it arrives as a credit note (no second bill) and leaves 0.00 owed
  * Run: node tests/acc-668-release-waiting.realstack.cjs   (toolset/sit-realstack.sh; DATABASE_URL = cb_app, CB_OWNER_DB_URL = owner)
  */
 const { Client } = require('pg');
@@ -62,6 +63,38 @@ async function billAndNote(tag) {
   return { seller, buyer, bill, note: idOf(noted) };
 }
 
+/** the buyer's own header row of one chit */
+const copyOf = async (shop, chit) => (await asOwner("SELECT purpose, business_json ->> 'counter_bill' AS counter_bill FROM chit_header WHERE entity_id = $1 AND chit_id = $2", [shop.entity, chit]))[0];
+
+/** RW-5, RW-6: a COUNTER credit note (bill_no + till, sent by the owner, no till key) is a credit note on the buyer's side, never a second bill */
+async function counterNoteCases() {
+  const seller = await freshShop(RUN + 'cs', 'Seller', IN),
+    buyer = await freshShop(RUN + 'cr', 'Buyer', IN);
+  ok(await j('/api/books/enable', { method: 'POST', token: seller.token, body: { walkin_grain: 'bill' } }), 'books on (seller)');
+  ok(await j('/api/books/enable', { method: 'POST', token: buyer.token }), 'books on (buyer)');
+  ok(await j('/api/relationships/suppliers', { method: 'POST', token: buyer.token, body: { supplier_bridge_id: seller.bridge, supply_kind: 'resale' } }), 'on the buyer supplier list');
+  const piece = { name: 'Steel drum ' + RUN, unit: 'piece', price: 118 };
+  const outward = async (chit, what) => {
+    chit.recipients = [{ bridge_id: buyer.bridge, display_name: buyer.name, kind: 'to' }];
+    return idOf(ok(await j('/api/chits/send', { method: 'POST', token: seller.token, body: chit }), what));
+  };
+  const bill = await outward(H.bill('CB' + RUN, [[piece, 1]], { parts: [] }), 'counter bill sent');
+  await accept(buyer, bill, 'the buyer accepts the counter bill');
+  await kase('RW-5', 'control: a counter bill still arrives as invoice + counter_bill, 118.00 owed', async () => {
+    const copy = await copyOf(buyer, bill);
+    expect(copy.purpose === 'invoice' && copy.counter_bill === 'true', 'the copy is ' + JSON.stringify(copy));
+    expect(JSON.stringify(await nets(buyer)) === '[-11800,11800]', 'trial balance ' + JSON.stringify(await nets(buyer)));
+  });
+  const note = await outward(H.creditNote('CC' + RUN, 'CB' + RUN, [[piece, 1]], { againstId: bill, parts: [] }), 'counter credit note sent');
+  await accept(buyer, note, 'the buyer accepts the counter note');
+  await kase('RW-6', 'a counter credit note arrives as a credit note, and after accept nothing is owed', async () => {
+    const copy = await copyOf(buyer, note);
+    expect(copy.purpose === 'credit_note' && copy.counter_bill === null, 'the copy is ' + JSON.stringify(copy));
+    expect((await entriesOf(buyer, note)) === 1, 'the note is not posted once: ' + JSON.stringify(await waitingOf(buyer, note)));
+    expect(JSON.stringify(await nets(buyer)) === '[]', 'still moved ' + JSON.stringify(await nets(buyer)) + ', hand []');
+  });
+}
+
 (async () => {
   console.log('\n── ACC-668 a waiting credit note posts when its bill posts · run ' + RUN + ' ──');
   ok(await j('/health'), 'health');
@@ -108,6 +141,7 @@ async function billAndNote(tag) {
     expect(swept.posted === 1 && (await entriesOf(two.buyer, two.note)) === 1, 'the sweep did not post the note: ' + JSON.stringify(swept));
     expect(JSON.stringify(await nets(two.buyer)) === '[-7000,7000]', 'the books are not 7000 both sides after the sweep');
   });
+  await counterNoteCases();
   finish('acc-668');
 })().catch((error) => {
   console.error('FATAL ' + error.message);
