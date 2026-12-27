@@ -2,6 +2,7 @@
  * tests/bank-rule-conditions.test.cjs — lib/bank-rule-conditions.js, requirement 10: what a written rule may hold, what it is refused for, and that it is closed when off.
  * No database: the switch is off, so read and write stop before any query. The kept path is tests/bank-rule-conditions.realstack.cjs.
  */
+// @guard
 'use strict';
 const assert = require('node:assert');
 delete process.env.BOOKS_BANK_CONDITIONS;
