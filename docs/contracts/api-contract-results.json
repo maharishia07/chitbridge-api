@@ -594,6 +594,14 @@
     422
    ]
   },
+  "GET /api/books/period-end": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/books/periods": {
    "cases": 2,
    "failed": 0,
@@ -619,6 +627,14 @@
    ]
   },
   "GET /api/books/returns": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "GET /api/books/risk": {
    "cases": 2,
    "failed": 0,
    "missing_input_ok": true,
@@ -3634,6 +3650,14 @@
     422
    ]
   },
+  "POST /api/governance/compliance/restore": {
+   "cases": 8,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "POST /api/governance/conformance": {
    "cases": 4,
    "failed": 0,
@@ -4500,6 +4524,14 @@
   },
   "POST /api/tax/rate": {
    "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/test/trouble/count": {
+   "cases": 3,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
