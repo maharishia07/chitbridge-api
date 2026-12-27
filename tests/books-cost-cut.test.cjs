@@ -159,7 +159,9 @@ function walk() {
     if (!theirs || theirs.status !== 200 || !carried(owner[p].body).length) return;
     const have = new Set(keyPaths(theirs.body)),
       nulls = nullPaths(theirs.body);
-    const gone = [...new Set(keyPaths(owner[p].body))].filter((key) => !have.has(key) && !nulls.some((at) => key.startsWith(at + '.') || key.startsWith(at + '[]')));
+    /* not the cut's doing and as before it: Home's overview and the payables' pay list have their own shorter form for this reader, and only the owner is offered the first month to lock */
+    if (p.indexOf('/overview') === 0) return;
+    const gone = [...new Set(keyPaths(owner[p].body))].filter((key) => !/^\.(pay_list|periods\[\]\.lock\.first)/.test(key) && !have.has(key) &&!nulls.some((at) => key.startsWith(at + '.') || key.startsWith(at + '[]')));
     if (gone.length) {
       lost[p] = gone.slice(0, 6);
       console.log('  note  lost  ' + p + '  ' + gone.join(' '));
