@@ -41,7 +41,9 @@ const lab = harness({
   routeFiles: { [MOUNT]: FILE },
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
   inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out',
-  added: (route) => route === 'GET ' + MOUNT + '/journals', /* ACC-677: a route born after the sweep, so no refusal of it was ever frozen; it is still checked as a Problem body */
+  /* which tables are there is remembered for a minute: the journals read asks afresh, not after a world with an empty database */
+  before: (scenario) => { if (scenario.id === 'journals-read') require(path.join(HERE, 'lib', 'schema.js'))._reset(); },
+  added: (route) => route === 'GET ' + MOUNT + '/journals',/* ACC-677: a route born after the sweep, so no refusal of it was ever frozen; it is still checked as a Problem body */
   notFrozen: (one, scenario) => one.status === 401 && scenario === 'signed-out'
 });
 const { check } = lab;

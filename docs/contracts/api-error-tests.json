@@ -282,6 +282,7 @@
  "GET /api/books-grants/journals": [
   401,
   403,
+  404,
   422,
   500,
   503
