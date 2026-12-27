@@ -45,7 +45,7 @@ async function asReader(reader) {
     RAVI = '77777777-7777-4777-8777-777777777777',
     ANAND = '88888888-8888-4888-8888-888888888888';
   const who = { current: { identity_id: SHOP, identity_type: 'entity' } };
-  const auth = Object.assign((req, res, next) => ((req.identity = who.current.identity_type === 'actor' && req.method === 'GET' ? Object.assign({}, who.current, { access_level: 'commenter' }) /* requirement 21: the co-assist who reads these pages of the books is the Auditor seat; the writes stay the editor's */ : who.current), next()),{ entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
+  const auth = Object.assign((req, res, next) => ((req.identity = who.current.identity_type === 'actor' && !who.current.hat && req.method === 'GET' ? Object.assign({}, who.current, { access_level: 'commenter' }) /* requirement 21: the co-assist who reads these pages of the books is the Auditor seat; the writes stay the editor's */ : who.current), next()),{ entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
   const X = H.load({ auth });
   if (!X.src.dir) return { absent: X.src.why };
   X.T.parties.push({ owner: SHOP, party_id: RAVI, party_no: 'P-00007', name: 'Ravi', customer: true });
@@ -55,7 +55,7 @@ async function asReader(reader) {
   X.db.query = async (text, v) => {
     if (!/SELECT can_see_costs FROM identities/.test(String(text))) return realQuery(text, v);
     flagReads++;
-    return { rows: reader === 'closed' ? [] : [{ can_see_costs: reader === 'allowed' }] };
+    return { rows: reader === 'closed' || reader === 'acctclosed' ? [] : [{ can_see_costs: reader === 'allowed' }] };
   };
   const express = require('express'),
     app = express();
@@ -98,6 +98,8 @@ async function asReader(reader) {
       (await q('POST', '/payments', { party_id: RAVI, direction: 'in', currency: 'INR', mode: 'cheque', cheque_no: '000456', cheque_date: '2026-10-29', amount_minor: 150000, received_at: '2026-10-29', client_ref: 'n-in', allocate: 'oldest_first', acknowledge: ['excess'] })).status
     ];
     if (reader !== 'owner') who.current = { identity_id: '55555555-5555-4555-8555-555555555555', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', whole_entity: true, can_see_costs: reader === 'allowed' ? true : undefined /* requirement 21: auth stamps the row's flag on the signed-in person */, display_name: 'Ramesh' };
+    /* requirement 21: 'acct' = the shop's own accountant (manager hat, can edit) without sight of costs, the one cost-blind person the books' gate lets through */
+    if (/^acct/.test(reader)) who.current = { identity_id: '55555555-5555-4555-8555-555555555555', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', hat: 'manager', whole_entity: true, display_name: 'Ramesh' };
     const reads = [];
     const step = async (name, method, p, body, base) => {
       flagReads = 0;
@@ -113,6 +115,11 @@ async function asReader(reader) {
     await step('markpaid.out', 'POST', '/markpaid?dir=out', {}, '/api');
     await step('markpaid.in', 'POST', '/markpaid?dir=in', {}, '/api');
     out.reads = reads;
+    if (reader === 'owner' || /^acct/.test(reader)) {
+      out.extra = {};
+      const span = 'from=2026-04-01&to=2026-10-30';
+      for (const [name, path_] of [['daybook', '/daybook?' + span], ['trial-balance', '/trial-balance'], ['pl', '/pl?' + span], ['bs', '/bs?asOf=2026-10-30'], ['overview', '/overview?period=ytd'], ['cashflow', '/cashflow?days=30'], ['bills', '/party/' + ANAND + '/bills'], ['returns', '/returns?' + span], ['dues', '/dues'], ['bank.rail', '/bank/rail?from=2026-10-01&to=2026-10-30']]) out.extra[name] = await q('GET', path_);
+    }
     /* the books' own error carries the side (what payFailure relies on): the excess rule refuses a payment above what is owed, each way */
     const seen = [];
     const real = X.B.recordPayment;
@@ -187,6 +194,22 @@ function partDoors() {
   }
   t('blind | Mark-paid 409: the title alone is said, the warning code and entry number stand, no figure', [blind['markpaid.out'].body.message, blind['markpaid.out'].body.warnings.map((w) => [w.code, w.entry_no, w.over_minor])], [owner['markpaid.out'].body.error, [['same_again', 'JV-1', null]]]);
   t('flag | each door reads can_see_costs at most ONCE', blind.reads.every((n) => n <= 1), true);
+  /* requirement 21: the accountant without sight of costs: reads the books' doors, the supplier side cut, the customer side as the owner's */
+  const acct = run('acct'),
+    acctClosed = run('acctclosed');
+  for (const door of ['statement.out', 'ledger.creditors', 'ledger.creditors.paged', 'cheques']) {
+    t('accountant, no costs | ' + door + ': reads it, marked cost_hidden', [acct[door].status, acct[door].body.cost_hidden], [200, true]);
+    noLeak('accountant, no costs | ' + door, acct[door].body);
+    t('accountant, no flag row | ' + door + ': hidden the same way', sameBytes(acctClosed[door], acct[door]), true);
+  }
+  for (const door of ['statement.in', 'ledger.debtors', 'markpaid.in']) t('accountant, no costs | ' + door + ': the customer side is the owner\'s', sameBytes(acct[door], owner[door]), true);
+  t('accountant, no costs | markpaid.out: cost_hidden at the root', acct['markpaid.out'].body.cost_hidden, true);
+  noLeak('accountant, no costs | markpaid.out', acct['markpaid.out'].body);
+  t('owner | the further doors answer (positive control)', Object.keys(owner.extra).filter((name) => owner.extra[name].status !== 200), []);
+  for (const name of Object.keys(acct.extra)) {
+    console.log('  note  accountant, no costs | ' + name + ': ' + acct.extra[name].status + ' ' + (acct.extra[name].body.code || '') + (acct.extra[name].body.cost_hidden ? ' cost_hidden' : ''));
+    noLeak('accountant, no costs | ' + name, acct.extra[name].body);
+  }
 }
 
 (async () => {
