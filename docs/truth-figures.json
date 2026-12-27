@@ -28,6 +28,7 @@
     "lib/bank-rec-log.js:onTrialBalance",
     "lib/bank-rec-log.js:signedAsAt",
     "lib/bank-rec-log.js:unexplained",
+    "lib/books-period-end-route.js:banksOf",
     "lib/books-practice.js:statementWith",
     "lib/home-facts-bank.js:bankEntriesPosted"
    ],
@@ -155,6 +156,7 @@
     "lib/books-daybook.js:linesRead",
     "lib/books-ledger-read.js:entriesOf",
     "lib/books-period.js:balancesAt",
+    "lib/books-tb-series.js:periodOf",
     "lib/books.js:ledgerOf",
     "lib/books.js:trialBalance",
     "lib/period.js:(top)",
@@ -244,6 +246,7 @@
     "lib/bank-rec-log.js:onTrialBalance",
     "lib/bank-rec-log.js:signedAsAt",
     "lib/bank-rec-log.js:unexplained",
+    "lib/books-period-end-route.js:banksOf",
     "lib/books-practice.js:statementWith",
     "lib/home-facts-bank.js:bankEntriesPosted"
    ],
