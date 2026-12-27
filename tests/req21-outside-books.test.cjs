@@ -9,14 +9,10 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const db = require('../db');
 const { mayReadPartyMoney, mayReadBooks } = require('../lib/books-readers');
 const { payDetailsGate } = require('../lib/pay-details');
 
 const source = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-let costsOnRow = false;
-const realQuery = db.query;
-db.query = async (text, values) => (/SELECT can_see_costs FROM identities/.test(String(text)) ? { rows: [{ can_see_costs: costsOnRow }] } : realQuery(text, values));
 
 (async () => {
   let persons = 0;
@@ -24,7 +20,6 @@ db.query = async (text, values) => (/SELECT can_see_costs FROM identities/.test(
     for (const level of ['viewer', 'commenter', 'editor'])
       for (const whole of [true, false])
         for (const costs of [true, false]) {
-          costsOnRow = costs;
           const req = { identity: { identity_id: 'p', identity_type: 'actor', parent_entity_id: 'shop', hat, access_level: level, whole_entity: whole, can_see_costs: costs } };
           const who = [hat, level, whole, costs].join(' ');
           const doesTheWork = hat === 'manager' && level === 'editor';
