@@ -30,9 +30,9 @@ router.post('/events/batch', auth, noKey, ownerOrAccountant, on, ...checked('POS
       isHeld: () => require('../lib/books-approval').batchHeld(req, entity, req.body && req.body.events), /* FW24-W01: the ONE owner-approves predicate (every entry, or a pay run among the rows); never the every-entry switch alone */
       said: (err) => refusalOf(err, req)
     }, req.body && req.body.events);
-    await require('../lib/books-tax-invoice-mark').recordHeldBatch(req, batch); /* W-42: one rule for the owner's word, the same helper as POST /events; the batch answer has no note, so a word not kept leaves the line flagged (fails closed) */
+    const kept = await require('../lib/books-tax-invoice-mark').recordHeldBatch(req, batch); /* W-42: one rule for the owner's word, the same helper as POST /events; a word not kept leaves the line flagged (fails closed) and is said in note */
     if (batch.refusal) return refuse(req, res, batch.refusal.status, batch.refusal.code, batch.refusal.detail, batch.refusal.detail);
-    res.json({ posted: batch.posted, failed: batch.failed, results: batch.results, ok: batch.ok, capability: batch.capability, request_id: batch.request_id, written: batch.written, held: batch.held, refused: batch.refused });
+    res.json({ posted: batch.posted, failed: batch.failed, results: batch.results, ok: batch.ok, capability: batch.capability, request_id: batch.request_id, written: batch.written, held: batch.held, refused: batch.refused, note: kept.said || undefined });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
