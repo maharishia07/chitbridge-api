@@ -89,7 +89,7 @@ async function partCrm() {
   t('owner | no marker anywhere, no can_see_costs read', [JSON.stringify([ownerList.body, ownerOne.body, ownerBoth.body]).includes('cost_hidden'), flagReads], [false, 0]);
   t('owner | CRM late is the CUSTOMER half only (design F3): a supplier-only party is not late, the list counts the customer who is', [party(ownerList, SUP).dues.overdue, ownerList.body.alerts.dues_overdue], [false, 1]);
 
-  stub.as('E1', { identity: { identity_id: 'A7', identity_type: 'actor', parent_entity_id: 'E1', access_level: 'editor', hat: 'manager' } });
+  stub.as('E1', { identity: { identity_id: 'A7', identity_type: 'actor', parent_entity_id: 'E1', access_level: 'editor', hat: 'manager', whole_entity: true } });
   flag = true; flagReads = 0;
   const okList = await stub.get('/parties'), okOne = await stub.get('/parties/' + SUP), okBoth = await stub.get('/parties/' + BOTH);
   /* `may.remove` is owner-only by design (crmMay), so the comparison is everything but `may` */

@@ -24,7 +24,7 @@ const contract = require('../lib/books-contract');
 const person = (hat, level) => ({ api_key: null, identity: { identity_type: 'actor', parent_entity_id: 'shop', hat, access_level: level } });
 const SEATS = [
   { key: 'owner', req: { api_key: null, identity: { identity_type: 'entity' } } },
-  { key: 'accountant', level: 'manager', req: person('manager', 'editor') },
+  { key: 'accountant', level: 'manager', req: { api_key: null, identity: Object.assign({ whole_entity: true }, person('manager', 'editor').identity) } }, /* requirement 21: the accountant holds the whole business */
   { key: 'counter', level: 'editor', req: person('act', 'editor') },
   { key: 'viewer', level: 'viewer', req: person('view_only', 'viewer') }
 ];
@@ -33,11 +33,14 @@ const passes = (req) => ({
   owner: () => owner.isOwner(req),
   ownerOrAccountant: () => owner.isOwner(req) || owner.isInHouseAccountant(req),
   moneyReader: () => owner.isOwner(req) || owner.isInHouseAccountant(req) /* mayReadMoney also lets a live grant and the shop's auditor through: the adviser and auditor columns */,
+  bankRecordReader: () => owner.isOwner(req) || owner.isInHouseAccountant(req) /* requirement 21: the bank record's gate, the same one answer (lib/books-readers) */,
+  basReader: () => owner.isOwner(req) || owner.isInHouseAccountant(req),
   editor: () => owner.isOwner(req) || access.canEdit(req.identity),
   bankWriter: () => owner.isOwner(req) || owner.isInHouseAccountant(req) || false /* a firm under a live grant is the adviser column */,
   payOut: () => owner.isOwner(req) || 'money in' /* 22 Nov item 5: the accountant seat records money in only */,
   openingGate: () => owner.isOwner(req) || 'unless the owner asks to approve',
   costBlindStops: () => owner.isOwner(req) || (req.identity && req.identity.can_see_costs === true) || 'needs the Sees costs flag',
+  costBlindOthers: () => owner.isOwner(req) || owner.isInHouseAccountant(req) || (req.identity && req.identity.can_see_costs === true) || 'needs the Sees costs flag',
   tillSeller: () => require('../lib/seat-abilities').maySell(req) /* UX-226 A5: the till's snapshot door */,
   noKey: () => true,
   on: () => true,
@@ -58,7 +61,8 @@ function chainOf(source) {
     const chain = (found[3].match(/[A-Za-z]+(?:\('[^']*'\))?/g) || []).map((name) => name.replace(/\(.*$/, ''));
     const next = source.indexOf('\n});', found.index); /* a handler ends at the first closing at the start of a line */
     const body = source.slice(found.index + found[0].length, next < 0 ? undefined : next);
-    if (/costBlindStops\(/.test(body)) chain.push('costBlindStops'); /* a check inside the handler: a seat without the Sees costs flag is stopped */
+    if (/!isTheAccountant\(req\) && \(await costBlindStops\(/.test(body)) chain.push('costBlindOthers'); /* requirement 21: the accountant passes with or without the flag */
+    else if (/costBlindStops\(/.test(body)) chain.push('costBlindStops'); /* a check inside the handler: a seat without the Sees costs flag is stopped */
     if (/(byLevel\(|level: )levelOf\(req\)/.test(body) && found[1] !== 'get' && !chain.includes('editor')) chain.push('editor'); /* the handler asks the rail's level ladder itself */
     rows[found[1].toUpperCase() + ' ' + found[2]] = chain;
   }
