@@ -45,7 +45,7 @@ place('src/services/network', {
     wrote.push('approve');
   }
 });
-const { CHOICES, askedOf, shownAccess, refuseUnlessFirmAsks, shownTo, yesWithAccess } = require(path.join(__dirname, '..', 'lib', 'client-access'));
+const { CHOICES, accessAsk, asSeenBy, askedOf,shownAccess, refuseUnlessFirmAsks, shownTo, yesWithAccess } = require(path.join(__dirname, '..', 'lib', 'client-access'));
 
 let failed = 0;
 const check = (name, holds) => {
@@ -78,6 +78,10 @@ async function askChecks() {
   const shown = shownAccess({ may: 'prepare', costs: true }, '2026-01-15T00:00:00.000Z');
   check('shownAccess gives the grant fields of the choice and ends the usual months later', shown.preset === CHOICES.prepare.preset && shown.posting === 'owner_approves' && shown.can_see_costs === true && shown.expires_at.startsWith('2027-01-1'));
   check('shownAccess of an ask without access shows nothing', shownAccess(null, '2026-01-15') === undefined);
+  check('accessAsk refuses access on an ask that is not a firm ask, before anything is read', (await refusedAs(() => accessAsk({ type: 'governance', typed: 'x' }))) === 'BAD_TYPE');
+  const waiting = { typed: 'Demo Stores', state: 'requested', child_id: 'c', child_name: 'Real name' };
+  check('asSeenBy shows the firm only the name it typed until the answer', asSeenBy(waiting, 'p').child_name === 'Demo Stores' && asSeenBy(waiting, 'p').child_id === null);
+  check('asSeenBy shows the business its own row whole', asSeenBy(waiting, 'c').child_name === 'Real name');
 }
 
 async function firmChecks() {
