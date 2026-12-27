@@ -634,7 +634,8 @@ router.post('/compliance/restore', auth, writeGate, ...checked('POST /compliance
     const saved = await require('../lib/paper-history').putBack(auth.entityOf(req), body.standard_key, body.doc_key, body.replaced_at);
     res.json({ message: require('../lib/clearance-gather').putBackWords(saved) });
   } catch (err) {
-    problem(req, res, Object.assign(thrownAs(err, req, 'Not put back'), { legacy: {} })); /* a new door answers the Problem body alone: no older caller reads other keys */
+    const { legacy, ...spec } = thrownAs(err, req, 'Not put back'); /* a new door answers the Problem body alone: no older caller reads other keys */
+    problem(req, res, spec);
   }
 });
 
