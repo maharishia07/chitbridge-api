@@ -124,19 +124,19 @@ require.cache[require.resolve('../lib/books-store')] = Object.assign(new Module(
     try {
       const db = fakeDb();
       await Rules.write(db, E1, teach(1), 'i', null).then(() => assert.fail('wrote'), (err) => { assert.strictEqual(err.code, 'BOOKS_NOT_MIGRATED'); assert.ok(!/b9\d\d/.test(err.message), 'no migration id in the words'); });
-      assert.deepStrictEqual(await Rules.read(db, E1, {}), { kept: false, rules: [], total: 0, page: 1, limit: 200 });
+      assert.deepStrictEqual(await Rules.read(db, E1, {}), { kept: false, rules: [], total: 0, page: 1, limit: 200, conditions_kept: false, conditions: [], ordered: false, posting: false });
     } finally { schema.hasColumn = was; }
   });
-  await t('the doors: GET is gated by auth, noKey, on and the cost-blind stop; POST by auth, noKey, editor, bankWriter and on; a refusal is the books problem answer, never an empty list', async () => {
+  await t('the doors: GET is gated by auth, noKey, the bank-record reader (owner, accountant, a person the owner gave access), on and the cost-blind stop;POST by auth, noKey, editor, bankWriter and on; a refusal is the books problem answer, never an empty list', async () => {
     const mounted = {}, steps = [];
     const router = { get: (path, ...fns) => { mounted['GET ' + path] = fns; }, post: (path, ...fns) => { mounted['POST ' + path] = fns; } };
     const gate = (name) => { const fn = () => {}; fn.gate = name; return fn; };
-    const deps = { auth: gate('auth'), noKey: gate('noKey'), editor: gate('editor'), bankWriter: gate('bankWriter'), on: gate('on'), declaresStatuses: () => gate('statuses'), checked: () => [gate('checked')],
+    const deps = { auth: gate('auth'), noKey: gate('noKey'), editor: gate('editor'), bankWriter: gate('bankWriter'), bankRecordReader: gate('bankRecordReader'), on: gate('on'), declaresStatuses: () => gate('statuses'), checked: () => [gate('checked')],
       costBlindStops: async () => true, ctx: () => E1, byOf: () => 'i', actingOf: () => null, withEntity: async (e, fn) => fn(fakeDb()), refusalOf: (err) => ({ refused: err.message }), problem: (req, res, answer) => { steps.push(answer); } };
     require('../lib/bank-rules-route')(router, deps);
     require('../lib/bank-rules-save-route')(router, deps);
     const gates = (key) => mounted[key].filter((fn) => fn.gate).map((fn) => fn.gate).join(',');
-    assert.strictEqual(gates('GET /bank/rules'), 'auth,noKey,on,statuses,checked');
+    assert.strictEqual(gates('GET /bank/rules'), 'auth,noKey,bankRecordReader,on,statuses,checked');
     assert.strictEqual(gates('POST /bank/rules'), 'auth,noKey,editor,bankWriter,on,statuses,checked');
     const sent = [], res = { json: (x) => sent.push(x), status: () => ({ json: (x) => sent.push(x) }) };
     await mounted['GET /bank/rules'].slice(-1)[0]({ query: {} }, res);
@@ -154,7 +154,8 @@ require.cache[require.resolve('../lib/books-store')] = Object.assign(new Module(
     assert.deepStrictEqual(errorsOf(check, { rules: [good] }), [], 'a fitting body passes');
     assert.ok(errorsOf(check, { rules: [good], extra: 1 }).length, 'an unknown top-level key is refused');
     assert.ok(errorsOf(check, { rules: [Object.assign({ made_by: 'x' }, good)] }).length, 'an unknown key inside a rule is refused');
-    assert.ok(errorsOf(check, {}).length, 'rules is required');
+    /* the body is one of two (rules, or conditions), so neither is required by the contract: the door itself refuses a body with neither */
+    await Rules.write(fakeDb(), E1, {}, 'i', null).then(() => assert.fail('accepted a body with neither rules nor conditions'), (err) => assert.ok(err.refused === true, err.message));
   });
   await t('the two doors answer the shapes the register closes over: recorded with --capture F (the output allow-list is derived from these answers, never typed)', async () => {
     const db = fakeDb(), recording = {}, mounted = {};
