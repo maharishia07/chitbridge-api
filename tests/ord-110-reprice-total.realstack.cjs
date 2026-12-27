@@ -76,6 +76,7 @@ async function priced(chit, total) {
     const again = ok(await reprice(chit), 'pressed again').b;
     expect(again.applied === 0 && all(await held(seller, chit), 101), 'pressed again moved: ' + JSON.stringify(await held(seller, chit)));
     /* why the finding was a P1: "Mark paid" with no amount takes the order's total */
+    ok(await j('/api/books/enable', { method: 'POST', token: seller.token }), 'books on'); /* without books a press records nothing but the mark */
     const pressed = ok(await j('/api/chits/' + chit + '/payment', { method: 'POST', token: seller.token, body: { method: 'cash' } }), 'mark paid').b;
     /* the chit's stamp keeps the amount as sent (none); what is RECORDED is the books' payment, in minor units, under this press's key */
     const paid = (await pg.query(`SELECT amount_minor, currency FROM books_payment WHERE entity_id = $1 AND client_ref = $2`, [seller.entity, 'chitpay:' + chit])).rows[0] || {};
