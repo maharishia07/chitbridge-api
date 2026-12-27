@@ -122,8 +122,7 @@ async function actorRow(identity_id) {
   const found = await boundRead(query, identity_id,
     `SELECT break_status, hat${lvlCols ? ', access_level, whole_entity' : ''}${costCol ? ', can_see_costs' : ''}, parent_entity_id::text AS parent_entity_id FROM identities
      WHERE identity_id = $1 AND identity_type = 'actor'`,
-    [identity_id]
-  );
+    [identity_id]);
   const row = found.rows[0];
   if (lvlCols && asksNoBranch(row)) row.no_branch = await noBranch(row.parent_entity_id); /* bound to the BUSINESS: bound to the person, row security hides it */
   return found;
