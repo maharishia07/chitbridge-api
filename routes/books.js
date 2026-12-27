@@ -297,8 +297,7 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
       pid = req.query.party_id ? String(req.query.party_id) : null,
       side = req.query.side === 'supplier' ? 'supplier' : 'customer';
     if (pid && !UUID.test(pid)) return notAnId(req, res); /* FIN-86: an id that is not an id names no party: the shared 404, never the database */
-    const migrated = await Terms.migrated(),
-      mayEdit = isOwner(req);
+    const migrated = await Terms.migrated(), mayEdit = isOwner(req);
     const out = await withEntity(e, async (handle) => {
       const dflt = migrated ? await Terms.shopTerms(handle, e) : {};
       const events = migrated ? await (pid ? Terms.partyEvents(handle, e, pid) : Terms.shopEvents(handle, e)) : [];
