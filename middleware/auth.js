@@ -114,16 +114,18 @@ async function judgeDevice(req, res, decoded) {
   mark(res, 'kind', 'person');
   return { sessRec };
 }
-const { BRANCH_UNDER_SQL } = require('../lib/owner');
+const { noBranch } = require('../lib/owner');
 /** the co-assist's row: break_status and hat, plus every access column the database has (access_level, whole_entity, can_see_costs) in the ONE read */
 async function actorRow(identity_id) {
   const lvlCols = await schema.hasColumn('identities', 'access_level');
   const costCol = await schema.hasColumn('identities', 'can_see_costs'); // b145 — absent = the reader is cost-blind (fail closed)
   const found = await boundRead(query, identity_id,
-    `SELECT break_status, hat${lvlCols ? ', access_level, whole_entity' : ''}${costCol ? ', can_see_costs' : ''}, NOT ${BRANCH_UNDER_SQL('identities.parent_entity_id')} AS no_branch FROM identities
+    `SELECT break_status, hat${lvlCols ? ', access_level, whole_entity' : ''}${costCol ? ', can_see_costs' : ''}, parent_entity_id::text AS parent_entity_id FROM identities
      WHERE identity_id = $1 AND identity_type = 'actor'`,
     [identity_id]
   );
+  const row = found.rows[0];
+  if (row && lvlCols && row.whole_entity !== true) row.no_branch = await noBranch(row.parent_entity_id); /* bound to the BUSINESS: bound to the person, row security hides it */
   return found;
 }
 /** the co-assist half: removed or deactivated loses access NOW; the hat, level, reach and can_see_costs come from the database row → { actor } (null for an owner) or { refusal } */
