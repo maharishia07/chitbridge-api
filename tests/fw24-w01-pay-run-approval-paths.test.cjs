@@ -131,6 +131,16 @@ const PATHS = {
       assert.ok(/post: \(store, books, line\) => proposeOne\(store, req, line\)/.test(call), 'the proposing batch posts nothing: its writer is proposeOne');
     }
   },
+  'lib/bank-rules-post.js': {
+    reach: { post: 1, eventOf: 0, batch: 0 },
+    why: 'posting by rules: the same heldHere question is asked before any line (mayNow), a propose seat never passes (mayPostByRules), and what it writes is an expense, never a pay run',
+    proof(src) {
+      assert.ok(/return mayPostByRules\(req\) && !\(await heldHere\(req, entity, 'event', \{\}\)\);/.test(src), 'the one gate asks the held question');
+      const run = src.slice(src.indexOf('async function postLines('));
+      assert.ok(run.indexOf('await mayNow(req, entity)') > 0 && run.indexOf('await mayNow(req, entity)') < run.indexOf('oneLine('), 'the gate is asked before any line');
+      assert.ok(/const body = \{ kind: 'expense',/.test(src), 'a rule writes an expense only');
+    }
+  },
   'lib/books-recurring.js': {
     reach: { post: 1, eventOf: 1, batch: 0 },
     why: 'a template is made, changed and posted by the owner alone (routes/books.js proof above); the sweep posts what the owner set to auto',
