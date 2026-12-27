@@ -33,7 +33,7 @@ const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + w
 const RUN = 'lb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
 const FP = (RUN.replace(/[^0-9a-f]/g, 'a') + 'a'.repeat(24)).slice(0, 24);
 const ref = (n) => 'bank:' + FP + '-' + n;
-const dayBack = (days) => shopDayAt(new Date(Date.now() - days * 86400000));
+const dayBack = (days) => shopDayAt(-days, 'Australia/Sydney'); /* the helper takes a number of days and the shop's zone */
 
 async function call(who, method, route, body) {
   const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': 'lb-' + crypto.randomUUID() };

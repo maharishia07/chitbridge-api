@@ -48,7 +48,7 @@ const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
 const RUN = 'rp' + (Date.now() % 1e10).toString(36).padStart(6, '0');
 const FP = (RUN.replace(/[^0-9a-f]/g, 'b') + 'b'.repeat(24)).slice(0, 24);
 const ref = (n) => 'bank:' + FP + '-' + n;
-const D = shopDayAt(new Date(Date.now() - 10 * 86400000));
+const D = shopDayAt(-10, 'Australia/Sydney'); /* the helper takes a number of days and the shop's zone */
 const ownerOf = (biz) => ({ identity_id: biz.id, bridge_id: biz.bridgeId, identity_type: 'entity', parent_entity_id: null, display_name: biz.name });
 
 async function business(tag) {
