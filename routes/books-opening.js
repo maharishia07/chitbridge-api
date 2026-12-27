@@ -16,7 +16,7 @@ const { withEntity } = require('../db');
 const { problem } = require('../lib/problem');
 const { schemaValidate } = require('../middleware/validate');
 const { refusalOf, operationFor, pathsOf } = require('../lib/books-contract');
-const { noKey, owner, on, moneyReader } = require('./books').gates;
+const { noKey, owner, on, moneyReader, reportStop } = require('./books').gates;
 const books = require('../lib/books');
 const openingLib = require('../lib/books-opening');
 const dateQ = (value, fallback) => require('../lib/books-period').dateGiven(value, null, fallback);
@@ -56,6 +56,7 @@ router.post('/opening/replace', auth, owner, on, schemaValidate(operationFor('PO
 // @does Optionally a day in -> we read every live opening line of that day with its ledger, party, bill, who entered it and when -> the saved opening.
 router.get('/opening', auth, moneyReader, on, schemaValidate(operationFor('GET /opening')), async (req, res) => {
   try {
+    if (await reportStop(req, res)) return; /* ACC-292: opening balances hold stock and what is owed to suppliers */
     const entity = auth.entityOf(req);
     const day = req.query && req.query.date ? dateQ(req.query.date, null) : null;
     res.json(await withEntity(entity, (handle) => openingLib.savedOpening(handle, entity, day)));
@@ -66,6 +67,7 @@ router.get('/opening', auth, moneyReader, on, schemaValidate(operationFor('GET /
 // @does Nothing in -> we read each year's opening and carry from the year close, the carried-out total set beside the next opening -> the year strip (read only).
 router.get('/opening/years', auth, moneyReader, on, async (req, res) => {
   try {
+    if (await reportStop(req, res)) return; /* ACC-292: opening balances hold stock and what is owed to suppliers */
     const entity = auth.entityOf(req);
     res.json(await withEntity(entity, (handle) => openingLib.yearsView(handle, entity)));
   } catch (err) {

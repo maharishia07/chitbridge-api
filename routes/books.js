@@ -320,14 +320,15 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
       }
       return { dflt, party, events };
     });
-    res.json({
+    const terms = {
       terms_migrated: migrated,
       may_set: mayEdit,
       why_not: mayEdit ? null : 'Only the owner may set terms.',
       default: out.dflt,
       party: out.party,
       events: out.events
-    });
+    };
+    res.json(side === 'supplier' && pid ? await forBooksDoor(req, e, 'terms', terms) : terms);
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
 // @does A party or the shop default with credit limit, interest and early-pay terms in -> we save the terms and log each changed key -> the saved terms (owner only).
@@ -367,7 +368,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
     const pack = BooksLib.packOf(req.books),
       packs = booksEngines.packs(),
       fiscalYear = packs.fiscalYearOf(today(req), pack);
-    res.json({
+    const health = {
       enabled: true,
       currency: curOf(req),
       country: req.booksCountry || null,
@@ -377,7 +378,8 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
       year: { fiscal_year: fiscalYear, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
       ...pageLimit.pageOut('waiting', waiting.map(require('../lib/books-hooks').waitingRow), paging, counts.total),
       todo: { accept: counts.accept, add_supplier: counts.add_supplier, record: counts.record }
-    });
+    };
+    res.json(health.waiting.some((row) => row.short || /\d/.test(row.reason || '')) ? await forBooksDoor(req, e, 'waiting', health) : health);
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -523,6 +525,10 @@ router.get('/evidence/:id', auth, moneyReader, on, ...checked('GET /evidence/:id
     const e = ctx(req),
       id = String(req.params.id);
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
+    if ((await require('../lib/cost').isCostBlind(req, e)) && !(await withEntity(e, (handle) => Evidence.isSalesEvidence(handle, e, id)))) {
+      await costBlindStops(req, res, e, REPORT_COST_BLIND_SAY); /* ACC-292 */
+      return;
+    }
     const held = await withEntity(e, (handle) => Evidence.isEvidence(handle, e, id));
     const file = held ? await require('../lib/storage').getBlob(id, e, { documentsOnly: true }) : null;
     if (!file) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such file behind these books.');
@@ -2098,6 +2104,7 @@ function yearStatusAnswer(req, yearState, closedEvent) {
 // @does A financial year in -> we read what a close would say, writing nothing -> closed, can_close, the refusals and the months.
 router.get('/year/:fy/status', auth, moneyReader, on, ...checked('GET /year/:fy/status'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ACC-292: a report holding costs is refused whole, before anything is looked up or built */
     if (!/^\d{4}(-\d{2})?$/.test(req.params.fy)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const e = ctx(req);
     const { yearState, closedEvent } = await withEntity(e, async (handle) => {
@@ -2176,6 +2183,7 @@ router.get('/packs', auth, ownerOrAccountant, on, ...checked('GET /packs'), asyn
 // @does A pack kind, year and period in -> we build the accountant's pack and store its file -> the pack id, checksum and manifest (owner only).
 router.post('/packs', auth, ownerOrAccountant, on, ...checked('POST /packs'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ACC-292: a report holding costs is refused whole, before anything is looked up or built */
     const b = req.body || {};
     const r = await require('../lib/books-pack').build(ctx(req), { kind: b.kind, fiscal_year: b.fiscal_year, period: b.period, by: byOf(req) });
     res.json({ ok: true, pack: { pack_id: r.pack_id, sha256: r.sha256, stored: r.stored, bytes: r.bytes }, manifest: manifestView(r.manifest) });
@@ -2193,6 +2201,7 @@ router.post('/packs', auth, ownerOrAccountant, on, ...checked('POST /packs'), as
 // @does A pack id in -> we read its manifest and whether it has a file and was confirmed -> the pack (owner only).
 router.get('/packs/:id', auth, ownerOrAccountant, on, ...checked('GET /packs/:id'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ACC-292: a report holding costs is refused whole, before anything is looked up or built */
     const e = ctx(req),
       id = String(req.params.id);
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
@@ -2223,6 +2232,7 @@ router.get('/packs/:id', auth, ownerOrAccountant, on, ...checked('GET /packs/:id
 // @does A pack id in -> we fetch the stored zip of that pack -> the zip file to download (owner only).
 router.get('/packs/:id/file', auth, ownerOrAccountant, on, ...checked('GET /packs/:id/file'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ACC-292: a report holding costs is refused whole, before anything is looked up or built */
     if (!UUID.test(String(req.params.id))) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const downloaded = await require('../lib/books-pack').download(ctx(req), String(req.params.id));
     if (!downloaded.found) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
@@ -2431,6 +2441,7 @@ function returnFromRailAnswer(err) {
 // @does The shop's own return for one period read from its posted books, with the tax credit waiting for a tax invoice when the country pack holds one -> the return answer.
 router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ACC-292: a report holding costs is refused whole, before anything is looked up or built */
     const form = await Period().taxReturn(ctx(req), req.books, req.query || {});
     const movedNotes = await movedByLockNotes(ctx(req), form); /* AC-F-02 */
     if (movedNotes.length) form.notes = (form.notes || []).concat(movedNotes);
@@ -2453,6 +2464,7 @@ router.get('/loans', auth, moneyReader, on, ...checked('GET /loans'), async (req
 // @does Nothing in -> we read the stored tax close of each period of a year declared lodged -> the period, the net it carried and the close date.
 router.get('/gst/lodged', auth, moneyReader, on, ...checked('GET /gst/lodged'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ACC-292: a report holding costs is refused whole, before anything is looked up or built */
     res.json(await Period().lodgedPeriods(ctx(req), req.books));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2601,5 +2613,5 @@ module.exports._test = { isOwner, minorOf, flat, manifestView, sourceOf };
 /* the books' refusals answered the same way from another door (routes/chits.js POST /:chit_id/payment — drift D1) */
 module.exports.fail = fail;
 /* the gates every ledger route sits behind, for a sibling router that must keep the ledger's rules (routes/books-money.js) */
-module.exports.gates = { noKey, editor, on, owner, moneyReader, basReader, mayReadMoney, ownerOrAccountant, checked, refuse, bankWriter, statementFail, stampOfReq, ctx }; /* mayReadMoney: routes/crm hides dues from the seat this refuses (Y-F-05); the Home finance card the same (AF-F-03) */
+module.exports.gates = { reportStop: (req, res) => costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY), noKey, editor, on, owner, moneyReader, basReader, mayReadMoney, ownerOrAccountant, checked, refuse, bankWriter, statementFail, stampOfReq, ctx }; /* mayReadMoney: routes/crm hides dues from the seat this refuses (Y-F-05); the Home finance card the same (AF-F-03) */
 module.exports.alreadyPaid = alreadyPaid;
