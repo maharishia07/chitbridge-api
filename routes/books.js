@@ -133,7 +133,7 @@ function owner(req, res, next) {
   next();
 }
 const { readers: booksReaders } = require('../lib/books-readers');
-const { mayReadMoney, moneyReader, bankRecordReader, basReader, periodsReader, stripFigures } = booksReaders({ roleGate, problem, refusalOf }); /* SEC-161 / BOOKS-GATE / STAFF-BOOKS: who reads the ledger's money, who reads the months (lib/books-readers.js) */
+const { mayReadMoney, moneyReader, bankRecordReader, basReader, periodsReader, stripFigures } = booksReaders({ roleGate, problem, refusalOf }), { isTheAccountant } = require('../lib/books-readers'); /* SEC-161 / BOOKS-GATE / STAFF-BOOKS: who reads the ledger's money, who reads the months (lib/books-readers.js) */
 /** ⚠️ WX-P2P-15 (2026-10-13, the real stack): a VIEW-ONLY co-assist recorded a payment from Payables › Pay — the writes a co-assist may reach
  *  (payments · cheque steps · disputes) had no level gate, only the owner-only ones did. The rail engine's ladder decides (lib/rail.byLevel:
  *  viewer → read_only, commenter → comment_only, editor → allowed), in its own sentence — the same word PATCH /payments/:id already answers. */
@@ -1202,7 +1202,7 @@ router.get('/bank/log', auth, noKey, bankRecordReader, on, ...checked('GET /bank
     const e = ctx(req), from = req.query.from ? dateQ(req.query.from) : null,
       to = req.query.to ? dateQ(req.query.to) : null,
       marksPage = BANK_LOG.marksPageOf(req.query.limit == null || req.query.limit === '' ? req.query : Object.assign({}, req.query, { limit: String(pageLimit.limitOf(req.query.limit, 200, 200)) })); /* the standard limit is a list page size (1 to 200, limitOf); marks_limit keeps its own 0 to 5000; the NEWEST marks, marks_limit=0 reads none (the Bank home) */
-    if (await costBlindStops(req, res, e)) return;
+    if (!isTheAccountant(req) && (await costBlindStops(req, res, e))) return;
     const out = await withEntity(e, async (handle) => {
       const account = await bankAccountOf(handle, e, req.query.account);
       const log = await BANK_LOG.read(handle, e, account, from, to, marksPage), newest = (log.statements || [])[0]; return Object.assign({ account: { account_id: account.account_id, code: account.code, name: account.name } }, log, { suspense_caveat: await suspenseCaveat(handle, e, req, newest && newest.period_to, account.account_id) });
@@ -1260,7 +1260,7 @@ router.get('/bank/statement-files', auth, noKey, bankRecordReader, on, ...checke
     const entity = ctx(req),
       months = bankStatementFile.windowOf(req.query, today(req)),
       asked = textOf(req.query.accounts, { trim: false }).split(',').map((item) => item.trim()).filter(Boolean).slice(0, 60);
-    if (await costBlindStops(req, res, entity)) return;
+    if (!isTheAccountant(req) && (await costBlindStops(req, res, entity))) return;
     const out = await withEntity(entity, (handle) => statementFilesRead(req, handle, entity, months, asked));
     res.json(Object.assign({ currency: curOf(req), today: today(req), may: { write: require('../lib/access').mayWrite(req), post: postVerdict(req) } /* W26: the Bank page draws Add / Match / Sign off from what the server says this seat may do */ }, out)); /* today = the shop's day (the one clock), so a month not over yet is told by the server's day, never the browser's */
   } catch (err) {
@@ -1275,7 +1275,7 @@ router.get('/bank/statement-files/:id/file', auth, noKey, bankRecordReader, on, 
   try {
     const entity = ctx(req),
       id = String(req.params.id);
-    if (await costBlindStops(req, res, entity)) return;
+    if (!isTheAccountant(req) && (await costBlindStops(req, res, entity))) return;
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such statement.');
     const out = await bankStatementFile.open(withEntity, entity, id, req.query.use === 'read' ? 'read' : 'download', stampOfReq(req));
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such statement in this shop.');
