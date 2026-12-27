@@ -14,6 +14,6 @@ function answer(T, text, v) {
     const prefix = String(v[2]).replace(/%$/, '');
     return { rows: mine(T.changes).filter((c) => c.table_name === 'fiscal_period' && c.field === 'status' && v[1].indexOf(String(c.row_id)) >= 0 && String(c.new).startsWith(prefix) && new Date(c.at) > new Date(v[3])) };
   }
-  return { rows: [...new Set(mine(T.entries).filter((h) => String(h.source_ref || '').startsWith('gstclose:') && dayOf(h.posting_date) > v[1]).map((h) => dayOf(h.posting_date)))].map((day) => ({ day })) };
+  return { rows: [...new Set(mine(T.entries).filter((h) => String(h.source_ref || '').startsWith('gstclose:') && h.event_type !== 'tax_advance' && dayOf(h.posting_date) > v[1]).map((h) => dayOf(h.posting_date)))].map((day) => ({ day })) };
 }
 module.exports = { answer };
