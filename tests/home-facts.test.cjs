@@ -150,6 +150,7 @@ function answer(text, params) {
   if (/FROM assist_qa WHERE active = true/.test(sql)) return { rows: [{ n: F.answers == null ? 0 : F.answers }] };
   if (/SELECT catalogue_visibility/.test(sql)) return { rows: [{ catalogue_visibility: F.visibility || 'private', plan: null, params_override: {}, bridge_id: 'b1', business_status: 'open' }] };
   if (/FROM books_compare_part/.test(sql)) return { rows: F.snapshots || [] };
+  if (/SELECT count\(\*\)::int AS n /.test(sql)) return { rows: [{ n: 0 }] }; /* a count always answers one row (the approval queue's total) */
   return { rows: [] };
 }
 const db = {

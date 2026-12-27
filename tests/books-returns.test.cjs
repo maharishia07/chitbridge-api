@@ -139,9 +139,9 @@ const call = (port, method, p, body) => new Promise((done) => {
   WHO = Object.assign({}, owner(AU, 'Bondi Grocer'), { via_key: 'k' }); r = await q('GET', '/returns'); WHO = owner(AU, 'Bondi Grocer');
   ok('ACC-229 a key-bearer is refused (403)', r.status === 403 && r.body.code === 'OWNER_ONLY', String(r.status));
   /* a return is a figure of the whole business: the owner's own accountant of the whole shop reads it, one of a part of it does not (requirement 21; the owner told 27 Dec) */
-  const BOOKKEEPER = actor(6, { access_level: 'editor', hat: 'manager' });
+  const BOOKKEEPER = actor(6, { access_level: 'editor', hat: 'manager', can_see_costs: true });
   r = await as(actor(7, { whole_entity: false, access_level: 'editor', hat: 'manager' }));
-  ok('an in-house accountant of a part of the shop only is refused (403, the sentence)', r.status === 403 && r.body.code === 'OWNER_ONLY' && r.body.message === require('../lib/books-readers').READ_MONEY_WORDS, String(r.status) + ' ' + JSON.stringify(r.body).slice(0, 200));
+  ok('an in-house accountant of a part of the shop only is refused (403, the sentence)', r.status === 403 && r.body.code === 'OWNER_ONLY' && r.body.message === require('../lib/owner').BRANCH_ONLY_WORDS, String(r.status) + ' ' + JSON.stringify(r.body).slice(0, 200));
   r = await as(BOOKKEEPER);
   ok('the in-house accountant (manager hat + editor) reads the return: 200, the same as the owner', r.status === 200 && JSON.stringify([box(r, 'G1').amount_minor, box(r, '1A').amount_minor, box(r, '1B').amount_minor]) === owned, String(r.status));
   r = await as(AUDITOR); WHO = AUDITOR; const close = await q('POST', '/gst/close', { fy: '2026-27', period: '2026-Q1' }); WHO = owner(AU, 'Bondi Grocer');
