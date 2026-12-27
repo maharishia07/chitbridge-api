@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/net-131-client-access.realstack.cjs — NET-131: a firm asks an existing business for access and the owner's one yes connects and gives it. The real network and books-grant routers and their limiters on a REAL Postgres
- * as cb_app, identity row security on. Only the sign-in is a stand-in (a header names who calls); a second, owner connection plants the businesses and reads what was written.
+ * as cb_app (identity row security off, as in production, until part 9 switches it on). Only the sign-in is a stand-in (a header names who calls); a second, owner connection plants the businesses and reads what was written.
  *   1 before b983: an ask with access answers in words, the old ask works.   2 who may ask, and with what.   3 what each end is shown before the yes.
  *   4 who may not say yes.   5 one yes: connected and exactly that access, all or nothing.   6 take back, No, Close.   7 the old Accept button, old asks.   8 wrong names are counted.
  * Run: DATABASE_URL=postgres://cb_app:cbapp@localhost:5432/cb_s41 CB_OWNER_DB_URL=postgres://postgres:postgres@localhost:5432/cb_s41 node tests/net-131-client-access.realstack.cjs
@@ -202,9 +202,25 @@ async function wrongNames(firm) {
   ok('a few names we do not know, then stopped', tries.includes(429) && tries[0] === 404, tries);
 }
 
+/* last, because it switches identity row security on for the whole database (b860 is not on in production; the network routes are not yet bound for it): the yes itself already holds under it */
+async function underRowSecurity(firm) {
+  console.log('9 identity row security on');
+  const client = await shop('r');
+  const id = (await ask(firm, client, { may: 'prepare', costs: true })).body.id;
+  const seen = (await asksOf(client)).to_me[0];
+  for (const name of ['RUN-2026-11-14-b860-identities-rls.sql', 'RUN-2026-11-16-identities-read-grant-party.sql', 'RUN-2026-11-22-b909-identities-creator-narrow.sql']) await owner.query(sql(name));
+  const press = () => lib('client-access').yesWithAccess(client.id, client.id, id, { preset: seen.access.preset, posting: seen.access.posting, can_see_costs: true, expires_at: seen.access.expires_at, consent: true });
+  const code = async () => { try { await press(); return 'given'; } catch (e) { return e.code || e.message; } };
+  await owner.query('DROP POLICY identities_read_my_firm ON identities');
+  const without = await code();
+  ok('without the b983 policy the yes is refused and nothing stays', without !== 'given' && (await edgeOf(id)).state === 'requested' && (await grantsOf(client)).length === 0, without);
+  await owner.query(sql('b983_client_access.sql'));
+  const withIt = await code();
+  ok('with it the yes connects and gives', withIt === 'given' && (await edgeOf(id)).state === 'active' && (await grantsOf(client)).length === 1, withIt);
+}
+
 async function main() {
   await owner.connect();
-  for (const name of ['RUN-2026-11-14-b860-identities-rls.sql', 'RUN-2026-11-16-identities-read-grant-party.sql', 'RUN-2026-11-22-b909-identities-creator-narrow.sql']) await owner.query(sql(name));
   const app = express();
   app.use(express.json());
   lib('own-limiters').mount(app, { rateLimit: lib('rate-limit').rateLimit, intFromEnv: (name, fallback) => Number(process.env[name] || fallback) });
@@ -223,6 +239,7 @@ async function main() {
     await oneYes(firm, client, seen);
     await noAndClose(await shop('firm2', true));
     await oldWays(await shop('firm3', true), oldClient);
+    await underRowSecurity(await shop('firm5', true));
     await wrongNames(await shop('firm4', true));
   } finally {
     server.close();
