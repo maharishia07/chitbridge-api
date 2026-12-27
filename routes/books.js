@@ -715,6 +715,16 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
   }
 });
 /* ⭐ THE ONE DUE FIGURE (R73/R76): a party's open documents below are the NETTED bills (booksEngines.dues → books-engines.netOpen — net of its receipts on account), so oldest_due, the age buckets, the interest and the early-pay offer all read what is really owed; balance_minor is the engine's by_party. */
+/** the whole dues answer this question reads, before the seat's cut and the page */
+async function duesWholeOf(req, { withFinance, sides, asOf }) {
+  const entity = ctx(req);
+  const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
+  const byDay = require('../lib/books-credit-calendar').asks(req.query, withFinance); /* the Credit calendar */
+  const { rows: dueRows, payables, tbControl, notItemised, calendar } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, byDay, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1', billSearch: req.query.list === '1' }));
+  return {
+    currency: curOf(req), asOf, calendar, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req), notItemised), ...(tbControl ? { tb_control: tbControl } : {})
+  };
+}
 /** the dues read: the page of parties (searched, sorted: lib/list-controls), or with idsOnly the ids of every party matching (the select-all of the list, at most 5,000) */
 const duesRoute = (idsOnly) => async (req, res) => {
   try {
@@ -724,13 +734,8 @@ const duesRoute = (idsOnly) => async (req, res) => {
     const sides = Dues.sidesOf(req.query.side), wrong = Dues.askRefusal(sides, req.query, withFinance);
     if (wrong) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', wrong, wrong); /* AX-F-07: a side that is neither was read as both */
     const entity = ctx(req), asOf = agedAt(req);
-    const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
-    const byDay = require('../lib/books-credit-calendar').asks(req.query, withFinance); /* the Credit calendar */
-    const { rows: dueRows, payables, tbControl, notItemised, calendar } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, byDay, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1', billSearch: req.query.list === '1' }));
     /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
-    const whole = await forReader(req, entity, {
-        currency: curOf(req), asOf, calendar, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req), notItemised), ...(tbControl ? { tb_control: tbControl } : {})
-      });
+    const whole = await forReader(req, entity, await duesWholeOf(req, { withFinance, sides, asOf }));
     const listed = require('../lib/dues-list-read').forRoute(req, entity, whole, { asOf, currency: curOf(req) }); /* ?list=1: the Dues and Payables pages' extras; may set whole.parties */
     const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never ranks what was not sent */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
