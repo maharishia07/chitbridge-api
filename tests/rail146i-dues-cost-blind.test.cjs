@@ -150,10 +150,10 @@ async function partBooks() {
     t('owner | both sides priced: Ravi owes ₹1,180, the shop owes Anand ₹42,425; total is the net', [owner.status, rowOf(owner, RAVI).balance_minor, rowOf(owner, ANAND).balance_minor, owner.body.total_minor, flagReads], [200, 118000, -4242500, 118000 - 4242500, 0]);
     t('owner | no marker', JSON.stringify([owner.body, ownerSup.body]).includes('cost_hidden'), false);
 
-    who.current = { identity_id: 'A7', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'commenter', whole_entity: true }; /* requirement 21: /dues is a page of the books, read by the Auditor seat (looks and notes) */
+    who.current = { identity_id: 'A7', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'commenter', whole_entity: true, can_see_costs: true }; /* requirement 21: /dues is a page of the books, read by the Auditor seat (looks and notes); auth stamps the row's cost flag on the signed-in person, so no second read */
     flag = true; flagReads = 0;
     const allowed = await q('/dues');
-    t('cost-allowed actor | byte-identical to the owner; can_see_costs read ONCE', [JSON.stringify(allowed.body) === JSON.stringify(owner.body), flagReads], [true, 1]);
+    t('cost-allowed actor | byte-identical to the owner; the flag comes with the signed-in row, no read', [JSON.stringify(allowed.body) === JSON.stringify(owner.body), flagReads], [true, 0]);
 
     flag = false; flagReads = 0;
     const blind = await q('/dues'), blindSup = await q('/dues?side=supplier'), blindCus = await q('/dues?side=customer');

@@ -165,7 +165,7 @@ async function main() {
 
     /* requirement 21: "a manager of one branch" is that only where there is a branch; in a business without one the manager holds the whole business, flag or not */
     const placed = await query("INSERT INTO cb_entity (bridge_id, name, mode, owner_scope, path, claimed) SELECT 'BR' || bridge_id, 'Branch', 'b2b', 'entity', path || 'br'::ltree, true FROM cb_entity WHERE bridge_id = $1", [M.bridgeId]);
-    ok('the shop has a branch under it', placed.rowCount === 1, String(placed.rowCount));
+    if (placed.rowCount !== 1) throw new Error('the branch under the shop was not placed: ' + placed.rowCount);
     const keeper = await personOfShop('k', true), branch = await personOfShop('br', false);
     const branchPosts = await post([line(20, 6100)], branch), branchSwitches = await onBy(branch);
     ok('never: a manager of one branch posts or switches (403)', branchPosts.status === 403 && branchSwitches.status === 403 && (await entries()).length === stand, said(branchPosts) + said(branchSwitches));
