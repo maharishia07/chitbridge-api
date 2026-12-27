@@ -4,7 +4,7 @@ const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, neve
  * tests/books-pl-compare.realstack.cjs — requirements 14-16 (27 Dec 2026) on a REAL Postgres through the REAL routes/books.js (only the sign-in is a stand-in):
  * each column of GET /pl?by=&count=&last= equals the ordinary profit and loss of the same dates, across 30 June; quarters and half years add to the year; the unfinished period is marked and carries no change.
  * Run on a THROWAWAY migrated database, as the app role: DATABASE_URL=postgres://cb_app:x@127.0.0.1/postgres node tests/books-pl-compare.realstack.cjs
- * One AU shop (July year). HAND, cents: a sale every 10th of a month from July 2025 to the month before today's, 100.00 plus 10.00 for each month after July 2025, no tax; rent 30.00 on each 20th of those months.
+ * One AU shop (July year). HAND, major units: a sale every 10th of a month from July 2025 to the month before today's, 100.00 plus 10.00 for each month after July 2025, and a sale of 30.00 on each 20th, no tax; rent 40.00 on each 25th of those months.
  */
 if (!process.env.DATABASE_URL) { console.log('skipped: needs DATABASE_URL (cb_app on a throwaway migrated database)'); process.exit(0); }
 if (!/mis2-pg|127\.0\.0\.1|localhost/.test(process.env.DATABASE_URL) || /sit-au/.test(process.env.DATABASE_URL)) { console.error('REFUSED: only the throwaway mis2-pg or a local database'); process.exit(3); }
@@ -59,6 +59,17 @@ const sumOf = (columns) => columns.reduce((total, column) => total.map((value, a
       months++;
     }
     ok('months seeded from July 2025', months >= 17, months);
+    /* the expense side: rent 40.00 on each 25th of the same months, a journal through the real POST /entries */
+    const chart = ((await call(owner, '/api/books/accounts')).body || {}).accounts || [];
+    const leaf = chart.filter((account) => !account.is_group);
+    const rent = leaf.find((account) => /^rent/i.test(account.name || '')), cash = leaf.find((account) => /^cash/i.test(account.name || ''));
+    ok('the chart has a Rent and a Cash ledger', !!rent && !!cash, JSON.stringify(leaf.map((account) => account.code + ':' + account.name)));
+    for (let at = 0; at < months; at++) {
+      const day = new Date(Date.UTC(2025, 6 + at, 25)).toISOString().slice(0, 10);
+      if (day > today) break;
+      const posted = await fetch(base + '/api/books/entries', { method: 'POST', headers: { 'content-type': 'application/json', 'x-test-as': JSON.stringify(owner) }, body: JSON.stringify({ date: day, narration: 'Rent', client_ref: 'R' + day, lines: [{ account: String(rent.code), dr_minor: 4000 }, { account: String(cash.code), cr_minor: 4000 }] }) });
+      if (posted.status !== 200) { ok('rent of ' + day + ' posts', false, await posted.text()); break; }
+    }
     for (const [from, to] of [['2025-07-01', '2025-07-31'], ['2026-07-01', '2026-07-31'], ['2025-07-01', '2026-06-30']]) {
       console.log('  SEEN ' + from + ' to ' + to + ' plain ' + JSON.stringify(figuresOf((await call(owner, '/api/books/pl?from=' + from + '&to=' + to + '&compare=none')).body)));
     }
@@ -86,8 +97,8 @@ const sumOf = (columns) => columns.reduce((total, column) => total.map((value, a
     ok('the year to 30 June 2026 is 1 July 2025 to 30 June 2026', year[0].from === '2025-07-01' && year[0].to === '2026-06-30', JSON.stringify(year[0]));
     ok('its four quarters add to the year', JSON.stringify(sumOf(quarters)) === JSON.stringify(columnOf(year[0])), JSON.stringify([sumOf(quarters), columnOf(year[0])]));
     ok('its two halves add to the year', JSON.stringify(sumOf(halves)) === JSON.stringify(columnOf(year[0])), JSON.stringify([sumOf(halves), columnOf(year[0])]));
-    /* HAND: 12 sales of 100.00 rising by 10.00 = 1,860.00, and 12 of 30.00 = 360.00; all of it income */
-    ok('the year reads by hand 2,220.00', year[0].income_minor === 222000, year[0].income_minor);
+    /* HAND: income = 12 sales of 100.00 rising by 10.00 = 1,860.00, and 12 of 30.00 = 360.00; expenses = 12 rents of 40.00 = 480.00; profit 1,740.00 */
+    ok('the year reads by hand 2,220.00 income, 480.00 expenses, 1,740.00 profit', JSON.stringify(columnOf(year[0])) === '[222000,48000,174000]', JSON.stringify(columnOf(year[0])));
 
     const same = (await call(owner, '/api/books/pl?by=quarter&count=2&every=year&last=2026-09-30')).body.columns;
     ok('year on year: the same quarter of 2025 and 2026', same.length === 2 && same[0].from === '2025-07-01' && same[1].from === '2026-07-01' && same[1].income_change_minor === same[1].income_minor - same[0].income_minor, JSON.stringify(same));
