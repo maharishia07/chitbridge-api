@@ -5,6 +5,7 @@
 -- NUMBER. b982 (given by the coordinator).
 -- WHAT. (1) bank_rule: five columns that say a person switched posting on for this rule: the most it may post, who, under which grant, when. All empty = it only suggests (every rule today).
 --       (2) bank_rule_run: one row for each entry a rule posted, written in the entry's own transaction. Insert-only: the api may read and add, never change or delete.
+--           One row a line, ever (bank_rule_run_line): a line a rule posted and a person then reversed is never posted by a rule again; the door answers it "left for a person", not an error.
 --           It outlives the rule: forgetting a rule keeps who allowed and who posted each entry. It holds ids, names of our own users, figures and ids of accounts: no typed words, no statement line text.
 -- PRIVACY. RLS by business on both. RETENTION: bank_rule_run goes with the business (cascade), as its journal does.
 -- OWNER: lib/bank-rules-post.js · cb-finance, cb-db for the gate (DB-79).
@@ -24,8 +25,8 @@ ALTER TABLE bank_rule ADD COLUMN IF NOT EXISTS auto_grant_id  uuid;         -- s
 ALTER TABLE bank_rule ADD COLUMN IF NOT EXISTS auto_at        timestamptz;
 ALTER TABLE bank_rule DROP CONSTRAINT IF EXISTS bank_rule_auto_whole;
 ALTER TABLE bank_rule ADD CONSTRAINT bank_rule_auto_whole CHECK (
-  (auto_at IS NULL AND auto_max_minor IS NULL AND auto_by IS NULL AND auto_grant_id IS NULL)
-  OR (auto_at IS NOT NULL AND auto_max_minor > 0 AND auto_by IS NOT NULL AND NOT general));
+  (auto_at IS NULL AND auto_max_minor IS NULL AND auto_by IS NULL AND auto_by_name IS NULL AND auto_grant_id IS NULL)
+  OR (auto_at IS NOT NULL AND auto_max_minor IS NOT NULL AND auto_max_minor > 0 AND auto_by IS NOT NULL AND NOT general));
 
 CREATE TABLE IF NOT EXISTS bank_rule_run (
   entity_id       uuid        NOT NULL,
@@ -36,6 +37,7 @@ CREATE TABLE IF NOT EXISTS bank_rule_run (
   answer          jsonb       NOT NULL CHECK (jsonb_typeof(answer) = 'object' AND octet_length(answer::text) <= 1000),
   limit_minor     bigint      NOT NULL CHECK (limit_minor > 0),
   amount_minor    bigint      NOT NULL CHECK (amount_minor > 0 AND amount_minor <= limit_minor),
+  currency        text        NOT NULL CHECK (currency ~ '^[A-Z]{3}$'),
   allowed_by      uuid        NOT NULL,          -- who switched posting on
   allowed_by_name text,
   allowed_grant   uuid,
@@ -48,6 +50,8 @@ CREATE TABLE IF NOT EXISTS bank_rule_run (
 ALTER TABLE bank_rule_run DROP CONSTRAINT IF EXISTS bank_rule_run_entity_fkey;
 ALTER TABLE bank_rule_run ADD CONSTRAINT bank_rule_run_entity_fkey FOREIGN KEY (entity_id) REFERENCES identities (identity_id) ON DELETE CASCADE;
 CREATE INDEX IF NOT EXISTS bank_rule_run_rule ON bank_rule_run (entity_id, rule_id, at);
+-- a rule posts a line once, ever: an entry undone by a person leaves its row here, so the line stays with the person
+CREATE UNIQUE INDEX IF NOT EXISTS bank_rule_run_line ON bank_rule_run (entity_id, line_ref);
 
 ALTER TABLE bank_rule_run ENABLE ROW LEVEL SECURITY;  ALTER TABLE bank_rule_run FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS rls_entity ON bank_rule_run;
