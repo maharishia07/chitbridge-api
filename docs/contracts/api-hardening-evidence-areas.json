@@ -283,13 +283,13 @@
   "GET /api/books/bank/statement-files/:id/file": {
    "role_matrix": true,
    "junk_fuzz": true,
-   "foreign_id_404": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "GET /api/books/bank/statements/:file_id/undo": {
    "output_allowlist": true,
-   "foreign_id_404": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "GET /api/books/bs": {
    "output_allowlist": true,
@@ -320,14 +320,14 @@
    "output_allowlist_basis": "recordings",
    "role_matrix": true,
    "junk_fuzz": true,
-   "foreign_id_404": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "GET /api/books/compare/:id/csv": {
    "role_matrix": true,
    "junk_fuzz": true,
-   "foreign_id_404": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "GET /api/books/daybook": {
    "role_matrix": true,
@@ -358,8 +358,8 @@
   "GET /api/books/evidence/:id": {
    "role_matrix": true,
    "junk_fuzz": true,
-   "foreign_id_404": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "GET /api/books/fx-rates": {
    "output_allowlist": true,
@@ -385,8 +385,8 @@
    "output_allowlist": true,
    "role_matrix": true,
    "junk_fuzz": true,
-   "foreign_id_404": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "GET /api/books/loans": {
    "output_allowlist": true,
@@ -441,15 +441,15 @@
    "output_allowlist_basis": "recordings",
    "role_matrix": true,
    "junk_fuzz": true,
-   "foreign_id_404": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "GET /api/books/party/:id/statement": {
    "output_allowlist": true,
    "role_matrix": true,
    "junk_fuzz": true,
-   "foreign_id_404": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "GET /api/books/payments/:id/advice": {
    "output_allowlist": true,
@@ -1725,8 +1725,8 @@
   },
   "POST /api/books/bank/statement-files/:id/count": {
    "output_allowlist": true,
-   "foreign_id_404": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "POST /api/books/bank/statements": {
    "output_allowlist": true,
@@ -1735,14 +1735,14 @@
   },
   "POST /api/books/bank/statements/:file_id/undo": {
    "output_allowlist": true,
-   "foreign_id_404": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "POST /api/books/bank/statements/:seq/reopen": {
    "output_allowlist": true,
    "output_allowlist_basis": "recordings",
-   "foreign_id_404": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "foreign_id_404": true
   },
   "POST /api/books/check": {
    "output_allowlist": true,

@@ -5,8 +5,8 @@
   "routes": 755,
   "no_does": 4,
   "not_started": 0,
-  "partial": 56,
-  "meets": 699,
+  "partial": 57,
+  "meets": 698,
   "columns": {
    "strict_input": {
     "applies": 394,
@@ -6371,7 +6371,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-grants.js",
    "line": 35,
-   "hash": "8d3d7bad0a11a4c6",
+   "hash": "27e8c7979fc2921b",
    "does": "Whether costs are shared in the query -> we give the words the owner reads (any signed-in shop session) before sharing the books -> the consent wording.",
    "errors": {
     "count": 1,
@@ -6473,10 +6473,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). ADDITIVE query preset=adviser returns the adviser words; default words unchanged. 13 machine columns true.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "27e8c7979fc2921b"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "books-grant-member.js"
    ],
@@ -52335,7 +52336,7 @@
     "schema_in": true,
     "schema_out": true,
     "missing_input_answer": true,
-    "error_shape": false,
+    "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
@@ -52365,7 +52366,8 @@
     503
    ],
    "notes": [
-    "auth middleware answers 401 in the old body"
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "output_allowlist_basis": "recordings",
    "reported": {
@@ -79065,7 +79067,7 @@
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
    "line": 163,
-   "hash": "82d6fdcd72de4a14",
+   "hash": "10cdd649d4b75b0d",
    "does": "Two sides of a connection (signed-in) -> we raise a connection request between those businesses -> the new connection.",
    "errors": {
     "count": 0,
@@ -79167,7 +79169,7 @@
     "backward_compatible": true,
     "signed_off_by_date": null,
     "lifecycle": "stable",
-    "stale_since": "82d6fdcd72de4a14"
+    "stale_since": "10cdd649d4b75b0d"
    },
    "status": "partial",
    "callers": [
@@ -79330,7 +79332,7 @@
    "owner_area": "network",
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
-   "line": 236,
+   "line": 235,
    "hash": "165e946f90f0f35d",
    "does": "A connection id in the address (the firm that asked, its owner only) -> we take its refused access request off its list -> the request, still declined.",
    "errors": {
@@ -79439,7 +79441,7 @@
    "callers": [],
    "offline": "online-only",
    "round_trips": {
-    "trips": 50,
+    "trips": 3,
     "wire": null,
     "screens": []
    },
@@ -79592,7 +79594,7 @@
    "owner_area": "network",
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
-   "line": 263,
+   "line": 262,
    "hash": "c9ca1e8211a02649",
    "does": "A connection id in the address (business owner only) -> we end that connection -> the connection as ended.",
    "errors": {
@@ -79727,7 +79729,7 @@
    "owner_area": "network",
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
-   "line": 254,
+   "line": 253,
    "hash": "d08828f0544267b9",
    "does": "A connection id in the address (business owner only) -> we turn a suspended connection back on -> the connection as active.",
    "errors": {
@@ -79862,7 +79864,7 @@
    "owner_area": "network",
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
-   "line": 245,
+   "line": 244,
    "hash": "849bbeae8a244603",
    "does": "A connection id in the address (business owner only) -> we pause that connection without ending it -> the connection as suspended.",
    "errors": {
