@@ -60,5 +60,9 @@ const READS = { '2026-04-01': pl(100000, 40000), '2026-07-01': pl(150000, 200000
     assert.strictEqual(ask({ count: '4', by: 'quarter', from: '2026-07-01' }).refuse.status, 422);
     assert.strictEqual(ask({ count: '2', by: 'month', last: '2027-05-01' }).to, '2026-12-27');
   });
+  await t('your own dates over two years, without a count, are still refused (BY_ONE_YEAR)', () => {
+    const asked = PC.askOf(books({}), { query: { by: 'quarter' }, books: {} }, { from: '2025-07-01', to: '2026-12-27' }, null);
+    assert.strictEqual(asked.refuse.code, 'BY_ONE_YEAR');
+  });
   console.log('books-pl-compare: ' + pass + ' passed');
 })().catch((e) => { console.error(e); process.exit(1); });
