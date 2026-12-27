@@ -21,7 +21,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /accounts` | Add a ledger to the chart under a group | yes | - | - | - | - | - | auth > owner > on |
 | `POST /accounts/:id/reclass` | Count a ledger in another group from the first day of next month; earlier months and lodged returns keep the old class (owner; dark until CB_RECLASS is on) | yes | - | - | - | - | - | auth > owner > on |
 | `GET /daybook` | The day book: every entry of a date range, newest page first | yes | yes | - | - | reads | reads | auth > moneyReader > on |
-| `GET /evidence/:id` | One document file behind an entry of the books (the owner, or a firm under a live read-only grant); not cached | yes | yes | - | - | reads | - | auth > moneyReader > on |
+| `GET /evidence/:id` | One document file behind an entry of the books (the owner, or a firm under a live read-only grant); not cached | yes | needs the Sees costs flag | - | - | reads | - | auth > moneyReader > on > costBlindStops |
 | `GET /ledger/:account` | One ledger over a range (the account is its code, its role or its id) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `GET /party/:id/statement` | One party's statement over a range | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `GET /dues/ids` | The party ids of everyone the dues search matches (select all matching), at most 5,000; more is refused in a sentence and nothing is cut | yes | needs the Sees costs flag | - | - | - | - | auth > moneyReader > onDues > costBlindStops |
@@ -71,8 +71,8 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /opening` | Post the opening balances as one entry | yes | unless the owner asks to approve | - | - | - | - | auth > ownerOrAccountant > openingGate > on |
 | `POST /opening/preview` | The opening balances as the posting engine would see them: its own Difference, the bills against their control line, what would refuse; nothing is written | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /opening/replace` | Change the saved opening balances on a day: the old entries are reversed with the reason and the new rows posted, all or nothing | yes | - | - | - | - | - | (contract) owner > on |
-| `GET /opening` | Every live opening line of a day (the first day that has one when none is named), with the ledger, party, bill, who entered it and when; by_account is the net of the party-less lines of each ledger, not the total of a control account | yes | - | - | - | reads | reads | (contract) owner > on |
-| `GET /opening/years` | Each financial year's opening and carry, read from the year close; the carried-out total set beside the next year's opening (nothing stored, nothing typed) | yes | - | - | - | reads | reads | (contract) owner > on |
+| `GET /opening` | Every live opening line of a day (the first day that has one when none is named), with the ledger, party, bill, who entered it and when; by_account is the net of the party-less lines of each ledger, not the total of a control account | yes | - | - | - | reads | reads | (contract) owner > on > costBlindStops |
+| `GET /opening/years` | Each financial year's opening and carry, read from the year close; the carried-out total set beside the next year's opening (nothing stored, nothing typed) | yes | - | - | - | reads | reads | (contract) owner > on > costBlindStops |
 | `POST /move-in/preflight` | Read a file from another system and guess its columns, nothing written | yes | - | - | - | - | - | auth > owner > on |
 | `POST /move-in/preview` | What importing the file would add, merge, skip or hold | yes | - | - | - | - | - | auth > owner > on > bulkTurn > declaresStatuses |
 | `POST /move-in/import` | Import the file, once confirmed | yes | - | - | - | - | - | auth > owner > on > bulkTurn > declaresStatuses |
@@ -87,14 +87,14 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /periods/:fy/:p/reopen` | Open the last hard-locked month again (owner), with a reason; logged | yes | - | - | - | - | - | auth > owner > on |
 | `POST /year/:fy/close` | Close a financial year (owner), or on a closed year record that its returns were lodged outside the books; refused in words when something is open | yes | - | - | - | - | - | auth > owner > on |
 | `GET /loans` | The shop's loans for the bank line's picker: reference, lender, opening and still owed from the posted journal, a page at a time (owner, auditor) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
-| `GET /gst/lodged` | The tax close each period of a year declared lodged carried: period, net owed, the close date (not a lodgement date) (owner, auditor) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
-| `GET /year/:fy/status` | What closing a year would say, nothing written (owner, auditor) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
+| `GET /gst/lodged` | The tax close each period of a year declared lodged carried: period, net owed, the close date (not a lodgement date) (owner, auditor) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
+| `GET /year/:fy/status` | What closing a year would say, nothing written (owner, auditor) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
 | `GET /periods` | The months of the books and what each may do; the figures only for the owner and the auditor (every seat reads the months) | yes | yes | yes | yes | reads | reads | auth > periodsReader > on |
 | `GET /period-end` | The months of a year with what is open in each: bank statement, things to clear up, the return, the lock and the steps in order (no amounts) | yes | yes | yes | yes | reads | reads | (contract) noKey > on |
 | `GET /packs` | The audit packs built so far (owner or the shop accountant) | yes | yes | - | - | reads | - | auth > ownerOrAccountant > on |
-| `POST /packs` | Build an audit pack (owner or the shop accountant) | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
-| `GET /packs/:id` | One audit pack and its manifest (owner or the shop accountant) | yes | yes | - | - | reads | - | auth > ownerOrAccountant > on |
-| `GET /packs/:id/file` | The pack as a zip file (owner or the shop accountant) | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
+| `POST /packs` | Build an audit pack (owner or the shop accountant) | yes | needs the Sees costs flag | - | - | - | - | auth > ownerOrAccountant > on > costBlindStops |
+| `GET /packs/:id` | One audit pack and its manifest (owner or the shop accountant) | yes | needs the Sees costs flag | - | - | reads | - | auth > ownerOrAccountant > on > costBlindStops |
+| `GET /packs/:id/file` | The pack as a zip file (owner or the shop accountant) | yes | needs the Sees costs flag | - | - | - | - | auth > ownerOrAccountant > on > costBlindStops |
 | `POST /packs/:id/ack` | Say the pack was received | yes | - | - | - | - | - | auth > owner > on |
 | `GET /recurring` | The recurring entries, a page at a time | yes | - | - | - | reads | - | auth > owner > on |
 | `POST /recurring` | Add a recurring entry | yes | - | - | - | - | - | auth > owner > on |
@@ -115,7 +115,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /closing-stock` | Post the closing stock, by hand or valued from the stock ledger | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /gst/close` | Close the GST month: utilise the credit and show what is payable; a pack that closes in order asks first (409 BOOKS_CLOSE_ORDER with the list), then sweep:true with through:<period> closes the earlier open periods oldest first | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /gst/pay` | Record the GST payment for a month | yes | - | - | - | - | - | (contract) owner > on |
-| `GET /returns` | The shop's own tax return read from the books for one period | yes | yes | - | - | reads | reads | auth > moneyReader > on |
+| `GET /returns` | The shop's own tax return read from the books for one period | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
 | `POST /loans` | Take a loan | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /loans/:ref/emi` | Pay a loan instalment | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /accruals` | Accrue an expense or income to be reversed later | yes | - | - | - | - | - | (contract) owner > on |
