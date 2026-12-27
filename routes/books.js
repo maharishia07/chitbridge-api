@@ -740,6 +740,7 @@ const duesRoute = (idsOnly) => async (req, res) => {
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
     const answer = Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after), Dues.lateHead(matched, req.query, curOf(req), whole.cost_hidden));
     answer.parties = require('../lib/dues-list-read').daysForLate(answer.parties, asOf, curOf(req), req.query.late); /* the late list's Days late column, and each customer's money of the age asked */
+    if (req.query.count) answer.by_period = await require('../lib/books-dues-periods').columnsOf(req, entity, { asOf, sides, currency: curOf(req) }); /* requirement 17: the same ages at each period's end, under this route's own gate */
     res.json(await listed.fill(answer));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
