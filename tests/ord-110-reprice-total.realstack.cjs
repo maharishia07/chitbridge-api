@@ -76,9 +76,10 @@ async function priced(chit, total) {
     const again = ok(await reprice(chit), 'pressed again').b;
     expect(again.applied === 0 && all(await held(seller, chit), 101), 'pressed again moved: ' + JSON.stringify(await held(seller, chit)));
     /* why the finding was a P1: "Mark paid" with no amount takes the order's total */
-    ok(await j('/api/chits/' + chit + '/payment', { method: 'POST', token: seller.token, body: { method: 'cash' } }), 'mark paid');
-    const paid = (await pg.query(`SELECT business_json -> 'payment' ->> 'amount' AS amount FROM chit_header WHERE chit_id = $1 AND entity_id = $2`, [chit, seller.entity])).rows[0];
-    expect(Number(paid.amount) === 101, 'Mark paid recorded ' + paid.amount);
+    const pressed = ok(await j('/api/chits/' + chit + '/payment', { method: 'POST', token: seller.token, body: { method: 'cash' } }), 'mark paid').b;
+    /* the chit's stamp keeps the amount as sent (none); what is RECORDED is the books' payment, in minor units, under this press's key */
+    const paid = (await pg.query(`SELECT amount_minor, currency FROM books_payment WHERE entity_id = $1 AND client_ref = $2`, [seller.entity, 'chitpay:' + chit])).rows[0] || {};
+    expect(Number(paid.amount_minor) === 10100 && paid.currency === 'AUD', 'Mark paid recorded ' + paid.amount_minor + ' ' + paid.currency + ' · ' + JSON.stringify(pressed).slice(0, 300));
   });
   await kase('B', 'the second order: 81.00, not 20.00', async () => {
     const chit = await ordered([MILK, unpriced(RICE), unpriced(TEA)]);

@@ -25,7 +25,7 @@ ok('quantity 3 with a cleared price: the line keeps 40.00', cleared.price === 40
 
 async function moves(summaryTotal, invoiceTotal) {
   const cost = lifted('lib/cost-write.js', ['movesMoney'], {
-    Number, String, MONEY_HELD: '', lockedRows: async () => [{ total_value: '99.00', currency_code: 'INR' }], otherCurrency: () => false,
+    Number, String, require: () => require('../lib/counter-bill'), MONEY_HELD: '',lockedRows: async () => [{ total_value: '99.00', currency_code: 'INR' }], otherCurrency: () => false,
     writtenTotal: async () => summaryTotal, expectedTotal: async () => 99, roundMoney: (value) => Math.round(value * 100) / 100
   });
   const round = { proposal_id: 'p', invoice: invoiceTotal == null ? undefined : { ValDtls: { TotInvVal: invoiceTotal } } };
