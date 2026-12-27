@@ -72,7 +72,7 @@ async function handCase() {
     assert.deepStrictEqual([view.state, account.bank_minus_books_minor], [word, difference], name + ': ' + JSON.stringify(view).slice(0, 600));
     assert.strictEqual(account.books_minor, net, name + ': books on the statement day, or today when no statement is kept');
   });
-  assert.deepStrictEqual(bank.tiles, { clients: 8, agree: 2, differ: 2, statement_missing: 1, not_shown: 1, difference: [{ currency: 'AUD', difference_minor: 112800, accounts_differing: 2 }] }, 'the tiles: ' + JSON.stringify(bank.tiles));
+  assert.deepStrictEqual(bank.tiles, { clients: 8, agree: 2, differ: 2, statement_missing: 1, not_checked: 3, not_shown: 1,difference: [{ currency: 'AUD', difference_minor: 112800, accounts_differing: 2 }] }, 'the tiles: ' + JSON.stringify(bank.tiles));
   console.log('hand case: ' + HAND.length + ' clients and the tiles as worked by hand');
   return HAND.length + 1;
 }
