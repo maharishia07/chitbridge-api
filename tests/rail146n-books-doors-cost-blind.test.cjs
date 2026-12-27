@@ -45,7 +45,7 @@ async function asReader(reader) {
     RAVI = '77777777-7777-4777-8777-777777777777',
     ANAND = '88888888-8888-4888-8888-888888888888';
   const who = { current: { identity_id: SHOP, identity_type: 'entity' } };
-  const auth = Object.assign((req, res, next) => ((req.identity = who.current), next()), { entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
+  const auth = Object.assign((req, res, next) => ((req.identity = who.current.identity_type === 'actor' && req.method === 'GET' ? Object.assign({}, who.current, { access_level: 'commenter' }) /* requirement 21: the co-assist who reads these pages of the books is the Auditor seat; the writes stay the editor's */ : who.current), next()),{ entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
   const X = H.load({ auth });
   if (!X.src.dir) return { absent: X.src.why };
   X.T.parties.push({ owner: SHOP, party_id: RAVI, party_no: 'P-00007', name: 'Ravi', customer: true });
@@ -97,7 +97,7 @@ async function asReader(reader) {
       (await q('POST', '/payments', { party_id: ANAND, direction: 'out', currency: 'INR', mode: 'cheque', cheque_no: '000123', cheque_date: '2026-10-29', amount_minor: CHQ_OUT, received_at: '2026-10-29', client_ref: 'n-out', allocate: 'oldest_first', acknowledge: ['excess'] })).status,
       (await q('POST', '/payments', { party_id: RAVI, direction: 'in', currency: 'INR', mode: 'cheque', cheque_no: '000456', cheque_date: '2026-10-29', amount_minor: 150000, received_at: '2026-10-29', client_ref: 'n-in', allocate: 'oldest_first', acknowledge: ['excess'] })).status
     ];
-    if (reader !== 'owner') who.current = { identity_id: '55555555-5555-4555-8555-555555555555', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', whole_entity: true, display_name: 'Ramesh' };
+    if (reader !== 'owner') who.current = { identity_id: '55555555-5555-4555-8555-555555555555', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', whole_entity: true, can_see_costs: reader === 'allowed' ? true : undefined /* requirement 21: auth stamps the row's flag on the signed-in person */, display_name: 'Ramesh' };
     const reads = [];
     const step = async (name, method, p, body, base) => {
       flagReads = 0;

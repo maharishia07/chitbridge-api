@@ -71,10 +71,14 @@ const call = (port, method, p) => new Promise((done) => {
     const d = await q('/bank/rail?from=2026-10-01&to=2026-10-31');
     eq('2 · a plain staff ' + level + ' is refused 403 OWNER_ONLY with the one read-money sentence', [d.status, d.body.code, d.body.detail], [403, 'OWNER_ONLY', READ_MONEY_WORDS]);
   }
-  WHO = Object.assign({}, WHO, { access_level: 'editor', hat: 'manager' });
+  WHO = Object.assign({}, WHO, { access_level: 'editor', hat: 'manager', whole_entity: true });
   eq('2 · the owner own accountant (manager who can edit) reads, and may ask', (await q('/bank/rail?from=2026-10-01&to=2026-10-31')).body.may.ask, { ok: true });
-  /* the shop's own auditor passes the money gate at view or comment level: the page answers, the Ask is refused in the rail's sentence (it was an error: `R.say` with no `R`) */
-  for (const [level, word] of [['viewer', 'read_only'], ['commenter', 'comment_only']]) {
+  /* the shop's own auditor (the Auditor seat: comment level, whole business, sees costs) passes the money gate: the page answers, the Ask is refused in the rail's sentence (it was an error: `R.say` with no `R`).
+   * Requirement 21: a view-only person is no auditor seat and is refused, whatever they see */
+  WHO = Object.assign({}, WHO, { access_level: 'viewer', hat: undefined, whole_entity: true, can_see_costs: true });
+  const viewing = await q('/bank/rail?from=2026-10-01&to=2026-10-31');
+  eq('2 · a view-only person who sees costs is no auditor seat: refused', [viewing.status, viewing.body.code], [403, 'OWNER_ONLY']);
+  for (const [level, word] of [['commenter', 'comment_only']]) {
     WHO = Object.assign({}, WHO, { access_level: level, hat: undefined, whole_entity: true, can_see_costs: true });
     const a = await q('/bank/rail?from=2026-10-01&to=2026-10-31');
     eq('2 · the shop auditor as ' + level + ' gets the page, and may not ask', [a.status, a.body.may && a.body.may.ask], [200, { ok: false, why: word, say: RAIL.say(word) }]);

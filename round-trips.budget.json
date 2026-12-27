@@ -2234,13 +2234,6 @@
       "status": 200,
       "registered_only": true
     },
-    "POST /api/network/connections/:id/close": {
-      "file": "network.js",
-      "trips": 50,
-      "wire": null,
-      "fired": false,
-      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
-    },
     "POST /api/session/pin": {
       "file": "screen-lock.js",
       "trips": 6,
@@ -4508,11 +4501,11 @@
     },
     "POST /api/network/connections/:id/close": {
       "file": "network.js",
-      "trips": 3,
+      "trips": 1,
       "wire": null,
-      "fired": false,
-      "status": 404,
-      "basis": "hand count 27 Dec: the same statements as decline (one read of the edge, one update, 3 live on sit-in); the stub answers 404, so this is a floor; live measure pending"
+      "fired": true,
+      "status": 200,
+      "basis": "live from sit-in 2026-12-27: X-DB-Trips=1 on a real close (200), the two-seat walk with CB_TRIPS=1 on a joined site"
     },
     "POST /api/network/connections/:id/decline": {
       "file": "network.js",

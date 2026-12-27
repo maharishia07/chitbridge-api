@@ -115,35 +115,26 @@ const norm = (sql) => String(sql).replace(/\s+/g, ' ').trim();
   /* ── books-readers ────────────────────────────────────────────────────────── */
   const { readers, READ_MONEY_WORDS } = require('../lib/books-readers');
   const refusals = [];
-  const gates = (who) =>
-    readers({
-      isOwner: (req) => !!req.owner,
-      roleGate: (_role, handler) => handler,
-      problem: (_req, _res, spec) => refusals.push(spec),
-      refusalOf: (err) => ({ status: 503, code: 'CHECK_FAILED', detail: err.message }),
-      ctx: () => ({}),
-      auditorMay: async (req) => {
-        if (who.fail) throw new Error('the check could not run');
-        return !!req.auditor;
-      }
-    });
-  const gate = gates({});
-  check('books-readers: the owner reads the money', (await gate.mayReadMoney({ owner: true })) === true);
-  check('books-readers: a live grant reads the money', (await gate.mayReadMoney({ acting_for_grant: 'g1' })) === true);
-  check("books-readers: the shop's auditor reads the money", (await gate.mayReadMoney({ auditor: true })) === true);
-  check('books-readers: a plain staff seat does not', (await gate.mayReadMoney({})) === false);
-  check("books-readers: a key never reads the money, not even the owner's", (await gate.mayReadMoney({ api_key: 'k', owner: true })) === false);
+  /* requirement 21: the gates read the request's own identity (lib/books-readers mayReadBooks), so the callers here are identities, not injected answers */
+  const person = (extra) => ({ identity: Object.assign({ identity_type: 'actor', parent_entity_id: 'shop', access_level: 'editor', hat: 'act', whole_entity: true }, extra) });
+  const OWNER_REQ = { identity: { identity_type: 'entity' } }, STAFF_REQ = () => person({});
+  const gates = () => readers({ roleGate: (_role, handler) => handler, problem: (_req, _res, spec) => refusals.push(spec), refusalOf: (err) => ({ status: 503, code: 'CHECK_FAILED', detail: err.message }) });
+  const gate = gates();
+  check('books-readers: the owner reads the money', (await gate.mayReadMoney(OWNER_REQ)) === true);
+  check('books-readers: a live grant reads the money', (await gate.mayReadMoney(Object.assign({ acting_for_grant: 'g1' }, person({})))) === true);
+  check("books-readers: the shop's auditor reads the money", (await gate.mayReadMoney(person({ access_level: 'commenter', can_see_costs: true }))) === true);
+  check('books-readers: a plain staff seat does not', (await gate.mayReadMoney(STAFF_REQ())) === false);
+  check("books-readers: a key never reads the money, not even the owner's", (await gate.mayReadMoney(Object.assign({ api_key: 'k' }, OWNER_REQ))) === false);
 
   let nextCalled = 0;
-  await gate.moneyReader({ owner: true }, {}, () => nextCalled++);
+  await gate.moneyReader(OWNER_REQ, {}, () => nextCalled++);
   check('books-readers: the money gate lets the owner through', nextCalled === 1 && refusals.length === 0);
-  await gate.moneyReader({}, {}, () => nextCalled++);
+  await gate.moneyReader(STAFF_REQ(), {}, () => nextCalled++);
   check('books-readers: the money gate refuses a staff seat 403 OWNER_ONLY in words', nextCalled === 1 && refusals.length === 1 && refusals[0].status === 403 && refusals[0].code === 'OWNER_ONLY' && refusals[0].detail === READ_MONEY_WORDS);
-  const broken = gates({ fail: true });
-  await broken.moneyReader({}, {}, () => nextCalled++);
+  await gate.moneyReader({ get identity() { throw new Error('the check could not run'); } }, {}, () => nextCalled++);
   check('books-readers: when the check itself fails the gate refuses, it never lets the request through (fail closed)', nextCalled === 1 && refusals.length === 2 && refusals[1].code === 'CHECK_FAILED');
 
-  const periodsReq = { owner: false };
+  const periodsReq = STAFF_REQ();
   await gate.periodsReader(periodsReq, {}, () => nextCalled++);
   check('books-readers: the months list opens to every signed-in seat and says whether this one reads the money', nextCalled === 2 && periodsReq.reads_money === false);
   await gate.periodsReader({ api_key: 'k' }, {}, () => nextCalled++);

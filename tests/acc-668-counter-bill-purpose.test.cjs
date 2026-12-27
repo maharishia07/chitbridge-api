@@ -26,7 +26,7 @@ for (const dir of ['lib', 'routes'])
 check(homes.join() === 'lib/tax-copy.js', 'the pattern is written once, in lib/tax-copy.js: ' + homes.join());
 check(/counterIssued\(h\.business_json\) && isCounterBillPurpose\(/.test(read('lib/tax-copy.js')), 'tax-copy billReceived reads the list');
 check(/require\('\.\/tax-copy'\)\.isCounterBillPurpose\(/.test(read('lib/books-hooks.js')), 'books-hooks reads the list');
-check(/!taxCopy\.isCounterBillPurpose\(sendState\.purpose/.test(read('routes/chits.js')), 'the bill copy at send reads the list');
+check(/!taxCopy\.isCounterBillPurpose\(sendState\.purpose/.test(require('../tools/chits-files.cjs').read(require('path').join(__dirname, '..'))),'the bill copy at send reads the list');
 /* the till's door is unchanged: a till key with a note outward is refused by its shape (403 TILL_SEND_REFUSED), before any read */
 const customer = '00000000-0000-4000-8000-000000000001';
 require('../lib/chits-till-send')
