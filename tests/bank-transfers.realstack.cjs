@@ -185,9 +185,9 @@ async function country([code, currency, timezone, fy], n) {
   const [main1, save1] = [await moneyIn(M, main.code), await moneyIn(M, savings)];
   const short2 = (fee) => accept([pair(line(39, 1, 250500), line(40, 1, 248000), fee === undefined ? {} : { fee_minor: fee })]);
   const [none, wrong2] = [await short2(), await short2(2000)];
-  is('less arrived: no fee stated, or a wrong one, posts nothing', none.body.done.length === 0 && wrong2.body.done.length === 0 && (await moneyIn(M, savings)) === save1, said(none) + said(wrong2));
+  is('less arrived: no fee stated, or a wrong one, posts nothing', (none.body.done || []).length === 0 && (wrong2.body.done || []).length === 0 && (await moneyIn(M, savings)) === save1, said(none) + said(wrong2));
   const feed = await short2(2500);
-  is('the fee ticked: one entry, what arrived into savings, all of it out of the main bank', feed.status === 200 && feed.body.done.length === 1 && (await moneyIn(M, savings)) === save1 + 248000 && (await moneyIn(M, main.code)) === main1 - 250500, said(feed));
+  is('the fee ticked: one entry, what arrived into savings, all of it out of the main bank', feed.status === 200 && (feed.body.done || []).length === 1 && (await moneyIn(M, savings)) === save1 + 248000 && (await moneyIn(M, main.code)) === main1 - 250500, said(feed));
   if (code === 'AU') { /* a figure, not a check: 100 lines in one bulk accept, with moves near (the worst case) and 40 days back (no move near) */
     for (const [label, back, first] of [['moves near', 1, 100], ['no move near', 20, 300]]) {
       const events = Array.from({ length: 100 }, (_, i) => income(first + i, 1 + i, dayBefore(today, back)));
