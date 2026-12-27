@@ -49,6 +49,7 @@ same(two.difference, [{ currency: 'AUD', difference_minor: 20000, accounts_diffe
 /* a month before the account began is not missing; an account never used is left out */
 const young = view([account('i', { first_day: '2026-10-12', spans: [['2026-10-12', '2026-11-30']] })]);
 same([young.state, young.accounts[0].missing_months], ['agree', []], 'nothing is asked of the months before the account');
+same(young.months.map((m) => m.have), [null, null, null, null, true, true], 'a month before the books began is neither kept nor missing');
 same(view([account('j', { first_day: null, made_on: null, statement_to: null, spans: null })]).state, 'no_bank', 'a ledger never used and with no statement is not an account to reconcile');
 
 /* a gap counts even when the newest statement agrees */
