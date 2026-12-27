@@ -2120,6 +2120,7 @@
  "POST /api/books-grants": [
   401,
   403,
+  404,
   409,
   422,
   500,
@@ -3693,6 +3694,15 @@
   503
  ],
  "POST /api/network/connections/:id/approve": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  500,
+  503
+ ],
+ "POST /api/network/connections/:id/close": [
   400,
   401,
   403,

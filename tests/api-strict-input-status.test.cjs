@@ -65,6 +65,7 @@ const PINS = [
   ['POST /api/network/connections keeps its old 400', 'POST', '/api/network/connections', { parentId: UUID_A, type: 'commercial', zz_unknown_field: 1 }, 400, true],
   ['POST /api/network/connections/:id/approve keeps its old 400', 'POST', '/api/network/connections/' + UUID_A + '/approve', { zz_unknown_field: 1 }, 400, true],
   ['POST /api/network/connections/:id/decline keeps its old 400', 'POST', '/api/network/connections/' + UUID_A + '/decline', { zz_unknown_field: 1 }, 400, true],
+  ['POST /api/network/connections/:id/close refuses an unknown key', 'POST', '/api/network/connections/' + UUID_A + '/close', { zz_unknown_field: 1 }, 400, true],
   ['POST /api/network/connections/:id/suspend keeps its old 400', 'POST', '/api/network/connections/' + UUID_A + '/suspend', { zz_unknown_field: 1 }, 400, true],
   ['POST /api/network/connections/:id/resume keeps its old 400', 'POST', '/api/network/connections/' + UUID_A + '/resume', { zz_unknown_field: 1 }, 400, true],
   ['POST /api/network/connections/:id/disconnect keeps its old 400', 'POST', '/api/network/connections/' + UUID_A + '/disconnect', { settle: true, zz_unknown_field: 1 }, 400, true],

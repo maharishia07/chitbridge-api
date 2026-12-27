@@ -9661,6 +9661,7 @@
    "since": "2026-10-23",
    "raised_by": [
     "GET /api/network-design/availability",
+    "POST /api/books-grants",
     "POST /api/connections/request",
     "POST /api/network-design/build",
     "POST /api/network-design/reissue",

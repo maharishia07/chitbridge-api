@@ -1,5 +1,5 @@
 /**
- * OWNS      the network tree and the edges between businesses: look up, register, request/approve/decline/suspend/resume/disconnect, claim, subtree, connections (who may do what is mayAct, one pure table)
+ * OWNS      the network tree and the edges between businesses: look up, register, request/approve/decline/close/suspend/resume/disconnect, claim, subtree, connections (who may do what is mayAct, one pure table)
  * CALLED BY lib/network-build-run.js, lib/network-membership.js, routes/assist.js, src/routes/network.js   [from the knowledge graph, 2026-10-18 - regenerate: node tools/graph/trace.cjs]
  * FLOW      signed-in business → nodeOf (its place on the tree) → mayAct / same-network test → cb_entity · cb_edge → a row, or the 404 a missing id gets (SEC-138)
  * CARD      04-network/connections-and-invitations
@@ -39,13 +39,13 @@ async function register({ name, mode, businessType, ownerScope = 'entity', claim
   // Aggregator/Circle = network host/group (b2b); Business = customer-facing leaf (b2c). [mapping to confirm]
   if (!mode) mode = businessType === 'Business' ? 'b2c' : businessType === 'Aggregator' || businessType === 'Circle' ? 'b2b' : 'b2b';
   for (let count = 0; count < 5; count++) {
-    const bid = bridge.mint(),
-      label = bridge.toLabel(bid);
+    const newBridgeId = bridge.mint(),
+      label = bridge.toLabel(newBridgeId);
     try {
       const { rows } = await pool.query(
         `insert into cb_entity(bridge_id,name,mode,owner_scope,path,claimed,app_ref)
          values ($1,$2,$3,$4,$5::ltree,$6,$7) returning *`,
-        [bid, name, mode, ownerScope, label, claimed, appRef]
+        [newBridgeId, name, mode, ownerScope, label, claimed, appRef]
       );
       return rows[0];
     } catch (e) {
@@ -78,21 +78,21 @@ const _label = (bid) => String(bid).replace(/[^A-Za-z0-9_]/g, '_');
 async function nodeOf(entity_id, { ensure = false } = {}, client = pool) {
   if (!entity_id) return null;
   const {
-    rows: [me]
+    rows: [identity]
   } = await client.query(`select identity_id, bridge_id, display_name from identities where identity_id = $1 and identity_type = 'entity'`, [entity_id]);
-  if (!me || !me.bridge_id) return null;
+  if (!identity || !identity.bridge_id) return null;
   const {
     rows: [have]
-  } = await client.query(`select * from cb_entity where bridge_id = $1`, [me.bridge_id]);
+  } = await client.query(`select * from cb_entity where bridge_id = $1`, [identity.bridge_id]);
   if (have || !ensure) return have || null;
   await client.query(
     `insert into cb_entity (bridge_id, name, mode, owner_scope, path, claimed)
      values ($1, $2, 'b2b', 'entity', $3::ltree, true) on conflict (bridge_id) do nothing`,
-    [me.bridge_id, me.display_name || me.bridge_id, _label(me.bridge_id)]
+    [identity.bridge_id, identity.display_name || identity.bridge_id, _label(identity.bridge_id)]
   );
   const {
     rows: [made]
-  } = await client.query(`select * from cb_entity where bridge_id = $1`, [me.bridge_id]);
+  } = await client.query(`select * from cb_entity where bridge_id = $1`, [identity.bridge_id]);
   return made || null;
 }
 /** the identity a handle or bridge id names (a read, nothing written), or null */
@@ -131,16 +131,16 @@ async function hasLiveParent(childId, client = pool) {
  * ⚠️ An edge from before `requested_by` was recorded is treated as asked by the PARENT, so the child consents — the rule
  * the service always had.
  */
-function mayAct(op, { edge, actorId, parentId, childId }) {
+function mayAct(operation, { edge, actorId, parentId, childId }) {
   const actorKey = String(actorId || ''),
     parentKey = String(parentId || (edge && edge.parent_id) || ''),
     childKey = String(childId || (edge && edge.child_id) || '');
   if (!actorKey) return 'sign in as a business first';
   const side = actorKey === parentKey ? 'parent' : actorKey === childKey ? 'child' : null;
   if (!side) return 'only the two businesses on this connection can act on it';
-  if (op === 'request' || op === 'decline' || op === 'disconnect') return true;
-  if (op === 'suspend' || op === 'resume') return side === 'parent' ? true : 'only the network can suspend or resume a member';
-  if (op === 'approve') {
+  if (operation === 'request' || operation === 'decline' || operation === 'disconnect') return true;
+  if (operation === 'suspend' || operation === 'resume') return side === 'parent' ? true : 'only the network can suspend or resume a member';
+  if (operation === 'approve') {
     const asked = String((edge && edge.requested_by) || parentKey);
     return actorKey !== asked ? true : 'the other business has to accept this — you asked';
   }
@@ -179,11 +179,11 @@ async function refuseRemote(identityIds) {
   }
 }
 /** refuseRemoteNodes(nodes) — the same refusal for nodes already read: each node's identity is looked up by its bridge id (none found = refused, fail closed) */
-async function refuseRemoteNodes(nodes) {
+async function refuseRemoteNodes(nodes, client = pool) {
   /* ONE read for every node (was one each); the answer keeps the nodes' order, a node with no identity stays undefined (refused, fail closed) */
   /* a node with no bridge_id has no key (null, never the text 'UNDEFINED'): it matches nothing, so it stays refused */
   const keyOf = (node) => (node.bridge_id ? String(node.bridge_id).toUpperCase() : null);
-  const { rows } = await pool.query(`select upper(bridge_id) as bridge_key, identity_id from identities where upper(bridge_id) = any($1::text[]) and identity_type = 'entity'`, [
+  const { rows } = await client.query(`select upper(bridge_id) as bridge_key, identity_id from identities where upper(bridge_id) = any($1::text[]) and identity_type = 'entity'`, [
     nodes.map(keyOf).filter(Boolean)
   ]);
   const idOf = new Map();
@@ -231,26 +231,49 @@ async function _askedEnds({ parentId, parentHandle, childBridgeId, childId, chil
   return require('../../lib/firm-direction').orient(require('../../db').query, { type, parent: named, child: asked });
 }
 /** an open edge of this type between the two ends (asked, live or paused) is 409 EXISTS in words */
-async function _refuseOpenEdge(parent, child, type) {
-  const { rows: [open] } = await pool.query(`select * from cb_edge where parent_id=$1 and child_id=$2 and type=$3 and state in ('requested','active','suspended') limit 1`, [parent.id, child.id, type]);
+async function _refuseOpenEdge(client, parent, child, type) {
+  const { rows: [open] } = await client.query(`select * from cb_edge where parent_id=$1 and child_id=$2 and type=$3 and state in ('requested','active','suspended') limit 1`, [parent.id, child.id, type]);
   if (open) throw err(409, open.state === 'requested' ? 'already asked — waiting for an answer' : 'already connected', 'EXISTS');
 }
 /**
  * requestConnect({ parentId?, parentHandle?, childBridgeId?, childId?, childHandle?, type }, actor)
  * The actor is one of the two ends: a network inviting (parent = actor) or a business asking to join (child = actor).
  */
-async function requestConnect({ parentId, parentHandle, childBridgeId, childId, childHandle, type = TREE }, actor) {
+async function requestConnect({ parentId, parentHandle, childBridgeId, childId, childHandle, type = TREE, access }, actor) {
   if (!actor) throw err(401, 'sign in as a business first', 'NO_ACTOR');
   if ([TREE, 'commercial', AGENCY].indexOf(type) < 0) throw err(400, 'type must be governance, commercial or agency', 'BAD_TYPE');
   const { parent, child } = await _askedEnds({ parentId, parentHandle, childBridgeId, childId, childHandle, type }, actor);
+  const asked = access === undefined ? null : await accessAsk({ parent, child, type, actor, access, typed: childHandle || childBridgeId });
+  return requestEdgeOn(pool, { parent, child, type, actor, asked });
+}
+/** accessAsk(ask) → what an access ask stores on its edge (NET-131, lib/client-access): an agency ask, the firm asking, a business named as typed; refused in words before anything is written */
+async function accessAsk({ parent, child, type, actor, access, typed }) {
+  if (type !== AGENCY || !typed) throw err(400, 'Access is asked by an accountant, of a business named by its ChitBridge name.', 'BAD_TYPE');
+  if (!(await require('../../lib/schema').hasColumn('cb_edge', 'asked'))) throw err(503, 'Asking for access arrives after the next update. Nothing was sent.', 'CLIENT_ACCESS_NOT_SWITCHED_ON');
+  const access_ = require('../../lib/client-access');
+  const asked = access_.askedOf(access, typed);
+  await access_.refuseUnlessFirmAsks(require('../../db').query, { actor, parent, child });
+  return asked;
+}
+/** requestEdgeOn(client, { parent, child, type, actor, asked }) → the asked edge, every check and the one insert on `client` (the pool, or a caller's own transaction) */
+async function requestEdgeOn(client, { parent, child, type, actor, asked = null }) {
   _check('request', { actorId: actor.id, parentId: parent.id, childId: child.id });
-  await refuseRemoteNodes([parent, child]);
-  if (type === TREE && (await hasLiveParent(child.id))) throw err(409, 'child already in a network (tree-only)', 'HAS_PARENT');
-  if (type === TREE) await refuseCycle(pool, parent, child);
-  await _refuseOpenEdge(parent, child, type);
-  if (type === AGENCY) await require('../../lib/connect-caps').refuseFirmAsk((sql, params) => pool.query(sql, params), { actor, parent, child }, err);
-  const { rows } = await pool.query(`insert into cb_edge(parent_id,child_id,type,state,requested_by) values ($1,$2,$3,'requested',$4) returning *`, [parent.id, child.id, type, actor.id]);
-  return rows[0];
+  await refuseRemoteNodes([parent, child], client);
+  if (type === TREE && (await hasLiveParent(child.id, client))) throw err(409, 'child already in a network (tree-only)', 'HAS_PARENT');
+  if (type === TREE) await refuseCycle(client, parent, child);
+  await _refuseOpenEdge(client, parent, child, type);
+  if (type === AGENCY) await require('../../lib/connect-caps').refuseFirmAsk((sql, params) => client.query(sql, params), { actor, parent, child }, err);
+  const values = [parent.id, child.id, type, actor.id];
+  const sql = asked
+    ? `insert into cb_edge(parent_id,child_id,type,state,requested_by,asked) values ($1,$2,$3,'requested',$4,$5::jsonb) returning *`
+    : `insert into cb_edge(parent_id,child_id,type,state,requested_by) values ($1,$2,$3,'requested',$4) returning *`;
+  try {
+    return (await client.query(sql, asked ? values.concat(JSON.stringify(asked)) : values)).rows[0];
+  } catch (error) {
+    /* b983: one open ask or connection of a firm and a business; a second press that raced past the check above answers as that check does */
+    if (error.code === '23505') throw err(409, 'already asked — waiting for an answer', 'EXISTS');
+    throw error;
+  }
 }
 /**
  * NET-93 · the ONE door through b843's root-immutable trigger (opened by b848). Joining a network (approve a governance edge) and leaving it (disconnect)
@@ -281,27 +304,29 @@ async function joinTree(dbClient, edge) {
 }
 /** the other side's yes: the connection goes live, and a tree edge moves the child's branch under its parent */
 async function approve({ edgeId }, actor) {
-  return withTx(async (c) => {
-    const {
-      rows: [edge]
-    } = await c.query(`select * from cb_edge where id=$1 for update`, [edgeId]);
-    if (!edge) throw _edgeGone();
-    _checkEdge('approve', edge, actor);
-    if (edge.state !== 'requested') throw err(409, `cannot approve from ${edge.state}`, 'BAD_STATE');
-    if (edge.type === TREE) await joinTree(c, edge);
-    const {
-      rows: [updated]
-    } = await c.query(`update cb_edge set state='active', approved_by=$2, decided_at=now() where id=$1 returning *`, [edgeId, actor.id]);
-    if (edge.type === TREE) {
-      await c.query(
-        // any other pending tree requests for this child are now moot
-        `update cb_edge set state='declined', decided_at=now()
-         where child_id=$1 and type=$3 and state='requested' and id<>$2`,
-        [edge.child_id, edgeId, TREE]
-      );
-    }
-    return updated;
-  });
+  return withTx((c) => approveOn(c, edgeId, actor));
+}
+/** approveOn(client, edgeId, actor) → the approved edge, inside the caller's transaction (approve() opens its own) */
+async function approveOn(client, edgeId, actor) {
+  const {
+    rows: [edge]
+  } = await client.query(`select * from cb_edge where id=$1 for update`, [edgeId]);
+  if (!edge) throw _edgeGone();
+  _checkEdge('approve', edge, actor);
+  if (edge.state !== 'requested') throw err(409, `cannot approve from ${edge.state}`, 'BAD_STATE');
+  if (edge.type === TREE) await joinTree(client, edge);
+  const {
+    rows: [updated]
+  } = await client.query(`update cb_edge set state='active', approved_by=$2, decided_at=now() where id=$1 returning *`, [edgeId, actor.id]);
+  if (edge.type === TREE) {
+    await client.query(
+      // any other pending tree requests for this child are now moot
+      `update cb_edge set state='declined', decided_at=now()
+       where child_id=$1 and type=$3 and state='requested' and id<>$2`,
+      [edge.child_id, edgeId, TREE]
+    );
+  }
+  return updated;
 }
 /** NET-EDGE: the keys an edge answer names (docs/contracts/api-output-shapes.json, the five connections/:id routes) - a column added to cb_edge never reaches the answer unasked */
 const EDGE_KEYS = ['id', 'parent_id', 'child_id', 'type', 'state', 'requested_by', 'in_flight', 'created_at'];
@@ -315,7 +340,8 @@ async function _edge(edgeId) {
   return edge;
 }
 async function decline({ edgeId }, actor) {
-  _checkEdge('decline', await _edge(edgeId), actor);
+  const found = await _edge(edgeId);
+  _checkEdge('decline', found, actor);
   const {
     rows: [edge]
   } = await pool.query(
@@ -325,6 +351,16 @@ async function decline({ edgeId }, actor) {
   );
   if (!edge) throw err(409, 'no pending request to decline', 'BAD_STATE');
   return edge;
+}
+/** an access ask of mine that the other side said no to (NET-131): it stays on my list until I close it */
+const _refusedToMe = (edge, actor) => !!edge.asked && edge.state === 'declined' && String(edge.requested_by) === String(actor.id) && String(edge.approved_by) !== String(actor.id);
+/** close(edgeId): the asker takes such a refused ask off its list; the row is kept */
+async function close({ edgeId }, actor) {
+  const found = await _edge(edgeId);
+  _checkEdge('decline', found, actor);
+  if (!_refusedToMe(found, actor)) throw err(409, 'there is no refused request to close', 'BAD_STATE');
+  const { rows: [closed] } = await pool.query('update cb_edge set archived_at = now() where id = $1 returning *', [edgeId]);
+  return closed;
 }
 async function _move(edgeId, from, to) {
   const {
@@ -343,40 +379,40 @@ async function resume(edgeId, actor) {
 }
 // ---- UNLINK ----
 async function disconnect({ edgeId, settle = false, by = null }, actor) {
-  return withTx(async (c) => {
+  return withTx(async (client) => {
     const {
       rows: [edge]
-    } = await c.query(`select * from cb_edge where id=$1 for update`, [edgeId]);
+    } = await client.query(`select * from cb_edge where id=$1 for update`, [edgeId]);
     if (!edge) throw _edgeGone();
     _checkEdge('disconnect', edge, actor);
     if (!['active', 'suspended'].includes(edge.state)) throw err(409, `cannot disconnect from ${edge.state}`, 'BAD_STATE');
     // NET-02 §F: truth is the open-chit query; in_flight flag kept as an optional cache (so NET-01 T6 still blocks).
-    const open = (await chit.edgeHasOpenChit(edge.id, c)) || edge.in_flight;
+    const open = (await chit.edgeHasOpenChit(edge.id, client)) || edge.in_flight;
     if (open && !settle) throw err(409, 'open chit on this edge — settle first', 'IN_FLIGHT');
     if (open && settle) {
       /* reviews4 GF-network-01 M10 / EL F17: "settle" withdraws only what the other side has not yet taken up (Active = asked, Hold = parked).
          An Accepted, InProgress or Finished chit is a commitment or a delivered financial document: either party disconnecting must never void it.
          If any remains, the disconnect is refused whole (the transaction rolls the withdrawals back). */
-      await c.query(
+      await client.query(
         `update cb_chit set txn_status='Withdrawn', updated_at=now()
                      where edge_id=$1 and txn_status in ('Active','Hold')`,
         [edge.id]
       );
-      if (await chit.edgeHasOpenChit(edge.id, c)) throw err(409, 'a chit on this edge was already accepted — finish or cancel it first; settle only withdraws chits not yet taken up', 'IN_FLIGHT');
-      await c.query(`update cb_edge set in_flight=false where id=$1`, [edgeId]);
+      if (await chit.edgeHasOpenChit(edge.id, client)) throw err(409, 'a chit on this edge was already accepted — finish or cancel it first; settle only withdraws chits not yet taken up', 'IN_FLIGHT');
+      await client.query(`update cb_edge set in_flight=false where id=$1`, [edgeId]);
     }
-    return require('../../lib/books-grant-connection').endingConnection(c, edge, by, async () => { /* NET-114: the access it carried ends with it, in this transaction */
+    return require('../../lib/books-grant-connection').endingConnection(client, edge, by, async () => { /* NET-114: the access it carried ends with it, in this transaction */
       if (edge.type === TREE) {
         const {
           rows: [child]
-        } = await c.query(`select * from cb_entity where id=$1 for update`, [edge.child_id]);
+        } = await client.query(`select * from cb_entity where id=$1 for update`, [edge.child_id]);
         // detach: re-root the child subtree to its own root
-        await reRootGuard(c, child.path);
-        await c.query(`update cb_entity set path = subpath(path, nlevel($1::ltree)-1) where path <@ ($1::ltree)`, [child.path]);
+        await reRootGuard(client, child.path);
+        await client.query(`update cb_entity set path = subpath(path, nlevel($1::ltree)-1) where path <@ ($1::ltree)`, [child.path]);
       }
       const {
         rows: [updated]
-      } = await c.query(`update cb_edge set state='disconnected', archived_at=now() where id=$1 returning *`, [edgeId]);
+      } = await client.query(`update cb_edge set state='disconnected', archived_at=now() where id=$1 returning *`, [edgeId]);
       return updated;
     });
   });
@@ -392,13 +428,13 @@ async function _sameRoot(nodeId, actor) {
   if (!actor) return false;
   const standing = require('../../lib/network-membership').standingSql('$2::ltree');
   const {
-    rows: [r]
+    rows: [found]
   } = await pool.query(`select (subpath(e.path,0,1) = subpath($2::ltree,0,1) and (e.id = $3 or ${standing})) as same from cb_entity e where e.id = $1`, [
     nodeId,
     actor.path,
     actor.id
   ]);
-  return !!(r && r.same);
+  return !!(found && found.same);
 }
 const _nodeGone = () => err(404, 'not found', 'NOT_FOUND');
 const _rootOf = (path) => String(path || '').split('.')[0];
@@ -441,13 +477,19 @@ async function connections(entityId, actor) {
   const mine = String((actor && actor.path) || ''); // no actor: nothing is below it, so the node answers as gone (residual A)
   if (!mine || (String(e.path) !== mine && !String(e.path).startsWith(mine + '.'))) throw _nodeGone();
   const { rows } = await pool.query(
-    `select e.*, pp.name as parent_name, cc.name as child_name
+    /* the columns are named: what a firm asked for (cb_edge.asked) is read only by the two ends, through /asks */
+    `select ${EDGE_COLUMNS}, pp.name as parent_name, cc.name as child_name, to_jsonb(e)->'asked'->>'typed' as typed
      from cb_edge e join cb_entity pp on pp.id=e.parent_id join cb_entity cc on cc.id=e.child_id
      where (e.parent_id=$1 or e.child_id=$1) and e.state in ('requested','active','suspended')
      order by e.created_at desc`,
     [entityId]
   );
-  return rows;
+  return rows.map((row) => _asSeenBy(row, entityId));
+}
+const EDGE_COLUMNS = ['id', 'parent_id', 'child_id', 'type', 'state', 'in_flight', 'requested_by', 'approved_by', 'created_at', 'decided_at', 'archived_at', 'alias_name', 'assign_to', 'legacy_id'].map((column) => 'e.' + column).join(', ');
+/** an access ask not yet answered, seen from the firm's side: the name the firm typed, never the business's own record */
+function _asSeenBy({ typed, ...row }, nodeId) {
+  return typed && row.state === 'requested' && String(row.child_id) !== String(nodeId) ? { ...row, child_id: null, child_name: typed } : row;
 }
 /** claim — only the business whose bridge id the node carries (the identity bridge is the proof) */
 async function claim(entityId, actorEntityId) {
@@ -475,6 +517,9 @@ async function claim(entityId, actorEntityId) {
   throw _nodeGone();
 }
 module.exports = {
+  AGENCY,
+  requestEdgeOn,
+  approveOn,
   refuseRemote,
   refuseRemoteNodes, // exported for tests/net-77-remote-dealer-409.test.cjs (a node with no bridge id)
   EDGE_KEYS,
@@ -490,6 +535,7 @@ module.exports = {
   identityOfHandle,
   approve,
   decline,
+  close,
   suspend,
   resume,
   disconnect,

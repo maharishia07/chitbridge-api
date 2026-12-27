@@ -43,6 +43,7 @@ const lab = harness({
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
   inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out',
   notFrozen: (one, scenario) => (one.status === 401 && scenario === 'signed-out') || AFTER.has(scenario),
+  added: (route) => route === 'POST /api/network/connections/:id/close', /* a door made after the sweep: it has no answers from before it */
   cannotRide: (route, scenario) => (route === 'POST /api/connections/request' && scenario === 'handshake-already-there' ? ['status'] : []) /* the Problem owns `status`: the state rides in params.connection_status */
 });
 const { check, world } = lab;
@@ -135,7 +136,7 @@ function checkContractShape(routes) {
   const contract = contractModule();
   const operations = Object.keys(contract.OPERATIONS);
   check('every route the routers hold has an operation, and every operation a route (' + operations.length + ')', sameValue(operations.slice().sort(), Object.keys(routes).sort()), operations.filter((key) => !routes[key]));
-  check('the contract holds 25 operations: 16 tree, 7 design, 2 handshake', operations.length === 25 && operations.filter((key) => key.includes('/api/network/')).length === 16 && operations.filter((key) => key.includes('/api/network-design')).length === 7 && operations.filter((key) => key.includes('/api/connections')).length === 2, operations.length);
+  check('the contract holds 26 operations: 17 tree, 7 design, 2 handshake', operations.length === 26 && operations.filter((key) => key.includes('/api/network/')).length === 17 && operations.filter((key) => key.includes('/api/network-design')).length === 7 && operations.filter((key) => key.includes('/api/connections')).length === 2, operations.length);
   const respond = contract.OPERATIONS['PUT /api/connections/:id/respond'].requestBody.content['application/json'].schema;
   check('a body keeps its typed fields and its required list (the answer to a request is accept or reject)', sameValue(respond.required, ['action']) && respond.properties.action.type === 'string', respond);
   check('a malformed id is still a 404, never a 400: the path argument is plain text', contract.OPERATIONS['POST /api/network/connections/:id/approve'].parameters[0].schema.type === 'string' && !contract.OPERATIONS['POST /api/network/connections/:id/approve'].parameters[0].schema.pattern);
@@ -167,7 +168,7 @@ const FOREIGN_ROUTES = () => {
   const edge = (verb) => '/api/network/connections/' + EDGE + '/' + verb;
   const reads = ['subtree', 'connections'].map((verb) => ({ route: 'GET /api/network/entities/:id/' + verb, url: node(verb), request: REQUEST('GET') }));
   const claim = { route: 'POST /api/network/entities/:id/claim', url: node('claim'), request: REQUEST('POST', {}) };
-  const edges = ['approve', 'decline', 'disconnect', 'resume', 'suspend'].map((verb) => ({ route: 'POST /api/network/connections/:id/' + verb, url: edge(verb), request: REQUEST('POST', {}) }));
+  const edges = ['approve', 'close', 'decline', 'disconnect', 'resume', 'suspend'].map((verb) => ({ route: 'POST /api/network/connections/:id/' + verb, url: edge(verb), request: REQUEST('POST', {}) }));
   const respond = { route: 'PUT /api/connections/:id/respond', url: '/api/connections/' + CONNECTION + '/respond', request: REQUEST('PUT', { action: 'accept' }) };
   return reads.concat([claim], edges, [respond]);
 };
@@ -304,7 +305,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   check('a NUL byte in a name of the drawing is a 400 in words that say nothing of the database', savedJunk.length === 2 && savedJunk.every((key) => recording[key].status === 400 && /Type it again/.test(JSON.stringify(recording[key].body)) && !/byte sequence|Unicode escape|22021|22P05/.test(JSON.stringify(recording[key].body))), savedJunk.map((key) => recording[key]));
   const searchJunk = junkKeys.filter((key) => /availability/.test(key));
   check('a search for text holding a NUL byte answers as one that finds nothing: 200 with no degraded mark', searchJunk.length === 1 && searchJunk.every((key) => recording[key].status === 200 && recording[key].body && recording[key].body.degraded === undefined), searchJunk.map((key) => recording[key]));
-  check('the writes switched off answer 503 on all ten writes of the tree', Object.keys(recording).filter((key) => key.endsWith('|writes-switched-off')).length === 10 && Object.keys(recording).filter((key) => key.endsWith('|writes-switched-off')).every((key) => recording[key].status === 503));
+  check('the writes switched off answer 503 on all eleven writes of the tree', Object.keys(recording).filter((key) => key.endsWith('|writes-switched-off')).length === 11 && Object.keys(recording).filter((key) => key.endsWith('|writes-switched-off')).every((key) => recording[key].status === 503));
   const allowHeld = ALLOW.checkAllowList(recording, contractModule().OPERATIONS, check);
   const coverage = lab.coverageOf(tested);
   const onDisk = JSON.parse(fs.readFileSync(TESTED_FILE, 'utf8'));

@@ -1239,6 +1239,9 @@
    "strict_input": true,
    "foreign_id_404": true
   },
+  "POST /api/network/connections/:id/close": {
+   "strict_input": true
+  },
   "POST /api/network/connections/:id/decline": {
    "strict_input": true,
    "output_allowlist": true,
