@@ -106,6 +106,13 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
         return said([p1.period, p2.period]);
       });
     }
+    await kase('IN-0', 'India: no return is read from these books, so there is nothing to set side by side and no compare choice shows', async () => {
+      const india = await freshShop(RUN + 'in', 'Returns IN', { country: 'IN', currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', tax: { registered: true, number: '29AAGCB7383J1Z4' }, particulars: { period: 'monthly' } });
+      ok(await j('/api/books/enable', { method: 'POST', token: india.token }), 'books on');
+      const answer = (await j('/api/books/returns?count=4', { token: india.token })).b;
+      expect(answer.code === 'RETURN_FROM_RAIL' && !answer.form && !answer.period && !answer.by_period, said(answer));
+      return said(answer.code);
+    });
   } finally { await pg.end(); }
   finish('GET /returns by period');
 })().catch((e) => { console.error(e); process.exit(2); });
