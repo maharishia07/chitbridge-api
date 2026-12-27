@@ -895,6 +895,21 @@
     "why": "not reached: answered 404"
    }
   },
+  "GET /api/test/trouble": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
+  "POST /api/test/trouble/count": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
   "GET /api/offers/kinds": {
    "output_allowlist": {
     "pass": true
@@ -3131,6 +3146,15 @@
     "pass": true
    }
   },
+  "POST /api/governance/compliance/restore": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 409"
+   }
+  },
   "POST /api/governance/verify": {
    "strict_input": {
     "pass": true
@@ -4575,6 +4599,12 @@
    }
   },
   "GET /api/books/risk": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
+  "GET /api/books/period-end": {
    "output_allowlist": {
     "pass": false,
     "why": "not reached: answered 404"
