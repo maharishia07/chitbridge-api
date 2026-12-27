@@ -2234,6 +2234,13 @@
       "status": 200,
       "registered_only": true
     },
+    "POST /api/network/connections/:id/close": {
+      "file": "network.js",
+      "trips": 50,
+      "wire": null,
+      "fired": false,
+      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
+    },
     "POST /api/session/pin": {
       "file": "screen-lock.js",
       "trips": 6,
@@ -5746,11 +5753,11 @@
     },
     "POST /api/books/bank/last4": {
       "file": "books-bank-last4.js",
-      "trips": 8,
-      "wire": null,
+      "trips": 1,
+      "wire": 3,
       "fired": true,
-      "status": 404,
-      "basis": "hand count by reading the code path (no run: the ledger switch read, the column probe, then one entity transaction: open and commit, the account read, the row locked and read, one update, one history row); the offline stub names no account and reaches a 404 floor; live measure on a SIT box pending"
+      "status": 422,
+      "basis": "measured on the offline stub 27 Dec: the request stops before the write, so this is a floor; the signed-in cost is to measure live"
     },
     "POST /api/books/bank/rules": {
       "file": "books.js",
