@@ -322,7 +322,7 @@ async function answerLostRace(req, res, err, raceRef) {
     const refusal = await replayRefusal(req, shopId, seen, raceRef);
     if (refusal) problem(req, res, { status: 409, ...said(refusal, 'CHIT_CONFLICT') });
     /* the same bill, sent twice — answer with the chit that exists, exactly as a replay is answered */
-    else res.status(200).json({ ok: true, chit_id: seen.chit_id, duplicate: true, client_ref: raceRef, raced: true });
+    else res.status(200).json(Object.assign(ownBill.repeatAnswer(seen, raceRef), { raced: true }));
     return true;
   } catch (failure) {
     cbLog.fellBack('chits: failed — carried on without it', failure); /* fall through to the ordinary failure */
@@ -446,6 +446,7 @@ const SEND_STEPS = [
   sendOwnSpend,
   sendSuspended,
   sendSeller,
+  require('../lib/order-bill-gate').sendStep /* ORD-107: a bill of a closed order, after the recipients are known */,
   sendCreditReason /* AR-F-02: after sendBody, sendFanOut and sendSeller have set purpose, is_draft, business_json and counterBill (it sat before them and judged an empty state) */,
   sendLineRates,
   lineTotal.sendLineTotals /* CT-1211: every line's total is the server's, before the offers read it */,
@@ -815,7 +816,7 @@ async function summaryReclose(sendState, req, res) {
 async function answerReplay(req, res, seen, client_ref, sender_id) {
   const refusal = await replayRefusal(req, sender_id, seen, client_ref);
   if (refusal) return problem(req, res, { status: 409, ...said(refusal, 'CHIT_CONFLICT') });
-  return res.status(200).json({ ok: true, chit_id: seen.chit_id, duplicate: true, client_ref });
+  return res.status(200).json(ownBill.repeatAnswer(seen, client_ref)); /* ORD-107: a repeat gives the same mark, read with the bill */
 }
 /** the refusal body (409) a replay earns — two counters on one number first, then another sale under the same number — or null for a true replay */
 async function replayRefusal(req, sender_id, seen, client_ref) {
@@ -2662,6 +2663,7 @@ async function sendWrite(sendState, req, res) {
     await withEntity(sender_id, async (entityClient) => {
       await creditCap.holdUnderLock(entityClient, sendState); /* ACC-286: under the bill's lock, in this transaction, before anything is written */
       await require('../lib/bill-number-taken').judge(entityClient, sendState, { locked: true }); /* AB-F-06: the number's lock, the same read, in this transaction */
+      await require('../lib/order-bill-gate').judge(entityClient, sendState, { locked: true }); /* ORD-107: two app bills of one closed order wait for each other */
       if (sendState.sourceCarry) await costWrite.verifySourceCarry(entityClient, sender_id, sendState.sourceId, sendState.sourceCarry, sendState.sourceOptions); /* RAIL-149: the draft's money is still what was carried, read under the lock */
       await mint.deliver(sender_id, chit_id, copies, { is_draft: !!promote_draft_id, client: entityClient });
       if (namedParty && !isRecipient) await trySavepoint(entityClient, () => require('../lib/crm').traded(entityClient, sender_id, namedParty, require('../lib/crm').billMoment(business_json, now)), null);
@@ -4839,7 +4841,7 @@ router.post('/:chit_id/deliver-lines', auth, ...checked('POST /:chit_id/deliver-
     await goodsInAccept(req, entity_id, chit_id, out);
     if (useSaid) out.use = useSaid.ok ? useSaid.use : { refused: useSaid.message };
     /* S34: delivered from the library (a stand-in library may add ok, kept first), then what each step wrote on it in its order: step · progress · summary · accepted · use */
-    res.json({ ok: out.ok, delivered: out.delivered, step: out.step, progress: out.progress, summary: out.summary, accepted: out.accepted, use: out.use });
+    res.json({ ok: out.ok, delivered: out.delivered, step: out.step, progress: out.progress, summary: out.summary, accepted: out.accepted, use: out.use, warnings: out.warnings });
   } catch (err) {
     /* RAIL-133: a library's own 400 ('quantity must be a non-zero number') reaches the person; a fault still says the safe sentence, and faultOf logs it */
     problem(req, res, faultOf(err, req, 'Failed to record delivery', { words: true }));
@@ -5049,7 +5051,7 @@ router.post('/:chit_id/assign-lines', auth, ...checked('POST /:chit_id/assign-li
 /** the amend route's edits as a proposal (lib/chit-proposal propose); null when the chit has nobody else on it */
 async function proposeAmendment(entity_id, chit_id, edits, req) {
   if (!(await schema.hasTable('chit_proposal'))) return null; /* b796 not run: an amendment is direct, as it always was */
-  if (!(await require('../lib/chit-proposal').usesRfq(entity_id, chit_id))) return null; /* a domestic chit that was not made a proposal deal is amended directly, exactly as before 25 Oct (DECISIONS 14:10) */
+  if (!(await require('../lib/chit-proposal').dealOrRefuse(entity_id, chit_id))) return null; /* a domestic chit that was not made a proposal deal is amended directly, exactly as before 25 Oct (DECISIONS 14:10) */
   await costWrite.refuseBlindRound(req, entity_id, chit_id, edits); /* the cost right first: a change that becomes a round is judged before the round is made */
   const lines = edits.map((item) => ({ line_index: item.line_index, line_id: item.line_id, line: currencyCells.withoutCurrency(item.line), price: item.line && item.line.price, quantity: item.line && item.line.quantity, requested_price: item.line && item.line.price, remove: item.line === null, note: item.reason || null }));
   return require('../lib/chit-proposal').propose(entity_id, chit_id, { lines, note: null, currency_code: await currencyCells.currencyOfChit(entity_id, chit_id) /* CUR-1: a correction keeps the order's currency, never the seller's own */ }, { id: req.identity.identity_id, name: req.identity.display_name });
@@ -6157,7 +6159,7 @@ router.post(
       }
 
       // 5. duplicate guard (raiser + category + same target + open) — per-copy: read the raiser's OWN dispute copies.
-      const dup = await withEntity(entity_id, (db) =>
+      const duplicate = await withEntity(entity_id, (db) =>
         db.query(
           `SELECT dispute_id FROM chit_disputes
           WHERE chit_id=$1 AND entity_id=$2 AND raised_by_entity_id=$2 AND status='open' AND category=$3
@@ -6165,7 +6167,7 @@ router.post(
           [chit_id, entity_id, category, scope === 'targeted' ? target_entity_id : null]
         )
       );
-      if (dup.rows.length) return problem(req, res, { status: 400, ...said({ error: 'Dispute exists', message: `You already have an open ${category} dispute here` }, 'DISPUTE_EXISTS') });
+      if (duplicate.rows.length) return problem(req, res, { status: 400, ...said({ error: 'Dispute exists', message: `You already have an open ${category} dispute here` }, 'DISPUTE_EXISTS') });
 
       // 5b. D4 — resolve the involved parties (multi-select checklist). Falls back to the single
       //     target for back-compat. Raiser + parties form the roster; each party carries its own status.
@@ -6207,7 +6209,7 @@ router.post(
       await ringDisputeRaised(entity_id, chit_id, partyIds, display_name);
       /* RAIL-106: told to the roster's parties on other installations, who record it on their own copy (the decision above is not re-run there) */
       const crossed = await ctpReturn.onDisputeRaised(entity_id, chit_id, { dispute_id, category, reason, scope, mode: parity.mode, answerable: parity.answerable, parity_state: parity.parity_state, via, evidence, actor_name: display_name, raiser_id: entity_id, target_id: target.id, target_name: target.name, roster, partyIds, reason_message_id: raised.reason_message_id });
-      const d = {
+      const answered = {
         dispute_id,
         mode: parity.mode,
         answerable: parity.answerable,
@@ -6215,18 +6217,18 @@ router.post(
         target_display_name: scope === 'targeted' ? parity.target_display_name : null
       };
       res.json({
-        dispute_id: d.dispute_id,
+        dispute_id: answered.dispute_id,
         category,
         reason,
         status: 'open',
         warning: closedWarning, // C2: set when raised on an already-closed chit
         scope,
-        mode: d.mode,
-        answerable: d.answerable,
-        parity_state: d.parity_state,
-        target_display_name: d.target_display_name,
+        mode: answered.mode,
+        answerable: answered.answerable,
+        parity_state: answered.parity_state,
+        target_display_name: answered.target_display_name,
         raised_by_display_name: entityName,
-        alert: disputeAlert.said(d, widened),
+        alert: disputeAlert.said(answered, widened),
         message: 'Dispute raised',
         ...ctpReturn.answerOf(crossed)
       });
@@ -6454,8 +6456,8 @@ router.put(
       /* ⭐ N02 / I2 — the body's target_entity_id becomes the notice list below, so it must be a PARTY on this dispute's roster.
          The definer only checks chit membership; an unchecked id would hand an outsider "Dispute resolved — <category>: <note>". */
       if (targetParty) {
-        const ros = await withEntity(entity_id, (db) => db.query(`SELECT entity_id, role, status FROM chit_dispute_roster($1)`, [dispute_id]));
-        if (!ros.rows.some((item) => item.role === 'party' && String(item.entity_id) === String(targetParty))) {
+        const roster = await withEntity(entity_id, (db) => db.query(`SELECT entity_id, role, status FROM chit_dispute_roster($1)`, [dispute_id]));
+        if (!roster.rows.some((item) => item.role === 'party' && String(item.entity_id) === String(targetParty))) {
           return problem(req, res, { status: 400, ...said({ error: 'Invalid target', code: 'DISPUTE_TARGET_NOT_PARTY', message: 'That business is not a party to this dispute' }, 'CHIT_BAD_REQUEST') });
         }
       }
