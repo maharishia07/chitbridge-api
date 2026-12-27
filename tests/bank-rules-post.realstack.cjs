@@ -91,7 +91,7 @@ async function main() {
     const post = (lines, who) => call(who || O, 'POST', '/api/books/bank/rules/post', { body: bodyOf(lines) });
     const entries = async () => (await withEntity(M.id, (h) => h.query("SELECT entry_id, narration FROM journal_entry WHERE entity_id = $1 AND narration LIKE 'Posted by rule %' AND reverses_entry_id IS NULL ORDER BY entry_no", [M.id]))).rows;
     const runs = async () => (await withEntity(M.id, (h) => h.query('SELECT count(*)::int AS n FROM bank_rule_run WHERE entity_id = $1', [M.id]))).rows[0].n;
-    const waitOf = (r) => (r.body && r.body.waits || [])[0] ? r.body.waits[0].code : null;
+    const waitOf = (r) => (r.body && r.body.waits || [])[0] ? r.body.waits[0].reason : null;
 
     const paper = rule('out');
     const saved = await rules(paper);
