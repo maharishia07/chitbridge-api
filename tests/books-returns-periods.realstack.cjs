@@ -37,10 +37,11 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
     ok(await j('/api/books/gst/close', { method: 'POST', token: shop.token, body: { fy: '2025-26', period: '2025-Q1' } }), 'gst close');
     await kase('RP-2', 'closed and untouched: net 6,000 from the close, boxes agree with the return read alone', async () => {
       const [first] = await columns(), alone = await read('period=2025-Q1');
-      expect(first.boxes_note === 'agreed' && first.net_minor === 6000 && first.lodged && first.lodged.net_minor === 6000 && JSON.stringify(first.boxes) === JSON.stringify(alone.boxes), said({ alone_net: alone.net_minor, alone_boxes: (alone.boxes || []).filter((box) => box.amount_minor || box.tax_minor).map((box) => [box.code, box.amount_minor, box.tax_minor]), column: first }));
+      expect(first.boxes_note === 'agreed' && first.net_minor === 6000 && first.lodged && first.lodged.net_minor === 6000 && JSON.stringify(first.boxes) === JSON.stringify(alone.boxes), said({ alone_net: alone.net_minor, all_boxes: (alone.boxes || []).length, notes: alone.notes, code: alone.code || alone.error || null, alone_boxes:(alone.boxes || []).filter((box) => box.amount_minor || box.tax_minor).map((box) => [box.code, box.amount_minor, box.tax_minor]), column: first }));
       return said(first.lodged);
     });
     await kase('RP-4', 'a GST-free sale posted into the closed period: no boxes although the net is the same', async () => {
+      ok(await j('/api/books/periods/2025-26/3/unlock', { method: 'POST', token: shop.token, body: { reason: 'a sale was missed', amend_tax: true } }), 'September opened again');
       ok(await journal([{ code: code.cash, dr_minor: 700 }, { code: code.sales, cr_minor: 700 }], 'late', '2025-09-20'), 'late sale');
       const [first] = await columns();
       expect(first.boxes_note === 'changed' && first.boxes === null && first.net_minor === 6000, said(first));
@@ -72,7 +73,7 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
     });
     /* NZ, AE: the periods are the return's own; 100.00 collected and 40.00 paid in the first, 20.00 collected in the second. India is not here: its GST return is made from the bills, not from these books (RETURN_FROM_RAIL), so GET /returns has nothing to set side by side */
     const OTHERS = [
-      { country: 'NZ', currency: 'NZD', fy_start_month: 4, timezone: 'Pacific/Auckland', number: '49091850', out: 'output_gst', input: 'input_gst', extra: {}, particulars: { basis: 'invoice', period: 'monthly' }, late: '2025-26/5' },
+      { country: 'NZ', currency: 'NZD', fy_start_month: 4, timezone: 'Pacific/Auckland', number: '49091850', out: 'output_gst', input: 'input_gst', extra: { frequency: 'monthly' },particulars: { basis: 'invoice', period: 'monthly' }, late: '2025-26/5' },
       { country: 'AE', currency: 'AED', fy_start_month: 1, timezone: 'Asia/Dubai', number: '100000000000003', out: 'output_vat', input: 'input_vat', extra: { stagger: '1' }, late: '2025/10' }
     ];
     for (const item of OTHERS) {
@@ -102,6 +103,8 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
         ok(await j('/api/books/gst/close', { method: 'POST', token: other.token, body: Object.assign({ period: p1.period }, item.extra) }), 'close ' + p1.period);
         const shut = (await cols())[0] || {}, alone1 = await get({ period: p1.period });
         expect(shut.boxes_note === 'agreed' && shut.net_minor === 6000 && JSON.stringify(shut.boxes) === JSON.stringify(alone1.boxes), 'closed: ' + said(shut));
+        const [year, number] = item.late.split('/');
+        ok(await j('/api/books/periods/' + year + '/' + number + '/unlock', { method: 'POST', token: other.token, body: { reason: 'a sale was missed', amend_tax: true } }), 'the last month of ' + p1.period + ' opened again');
         await send([{ code: roles.cash, dr_minor: 700 }, { code: roles.sales, cr_minor: 700 }], 'late', p1.end);
         const moved = (await cols())[0] || {};
         expect(moved.boxes_note === 'changed' && moved.boxes === null && moved.net_minor === 6000, 'after a later entry: ' + said(moved));
