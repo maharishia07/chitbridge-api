@@ -62,8 +62,34 @@ async function rentByExpenseForm(pg) {
   console.log('JN ENTRY ' + JSON.stringify({ answered: [posted.status, posted.b], entries: (await pg.query('SELECT entry_no, event_type, posting_date::text AS posting_date, narration, total_minor::int AS total FROM journal_entry WHERE entity_id = $1', [shop.entity])).rows }));
   const whole = ok(await j('/api/books/returns?frequency=quarterly&on=2026-12-10&simpler=0', { token: shop.token }), 'the BAS').b;
   console.log('JN PERIODS ' + JSON.stringify({ asked: whole.asked, needs: whole.needs, notes: whole.notes, periods: (whole.periods || []).map((row) => [row.period, row.start, row.end, row.state]), boxSets: valuesOf(whole, 'boxes').map((set) => set.map((box) => [box.code, box.amount_minor])) }).slice(0, 1500));
-  const read = await reading(pg, shop, 'expense form, rent 110.00 with 10% GST');
-  expect(read.G11 === 11000 && read['1B'] === 1000, 'G11 110.00 and 1B 10.00: ' + said(read));
+  return creditWaitsThenClaims(pg, shop, whole);
+}
+
+/** what the BAS says waits for a tax invoice: { count, tax_minor, items } */
+const waitingOf = (answer) => valuesOf(answer, 'credit_waiting')[0] || { count: 0, tax_minor: 0, items: [] };
+const basOf = async (shop) => ok(await j('/api/books/returns?frequency=quarterly&on=2026-12-10&simpler=0', { token: shop.token }), 'the BAS').b;
+
+/**
+ * over 82.50 with no tax invoice held, the purchase waits (the AU pack's creditWaits).
+ * HAND: 1 the BAS names it waiting, tax 10.00, and G11 and 1B read 0.00. 2 the invoice confirmed: G11 110.00, 1B 10.00, nothing waiting. 3 then 55.00 (GST 5.00) with no invoice counts at once: G11 165.00, 1B 15.00, that is 55.00 and 5.00 more.
+ */
+async function creditWaitsThenClaims(pg, shop, before) {
+  const first = await reading(pg, shop, '1 expense form, rent 110.00, no tax invoice held');
+  const waiting = waitingOf(before);
+  console.log('JN WAITING ' + JSON.stringify(before.credit_waiting === undefined ? { credit_waiting: 'not in the answer', found: waiting } : waiting));
+  const entry = (await pg.query('SELECT entry_id FROM journal_entry WHERE entity_id = $1', [shop.entity])).rows[0].entry_id;
+  expect(waiting.count === 1 && waiting.tax_minor === 1000 && (waiting.items || []).some((item) => String(item.entry_id) === String(entry)), '1: waiting, tax 10.00, this entry: ' + said(waiting));
+  expect(first.G11 === 0 && first['1B'] === 0, '1: G11 and 1B leave it out: ' + said(first));
+  const confirmed = await j('/api/books/tax-invoice/confirm', { method: 'POST', token: shop.token, body: { entry_ids: [entry] } });
+  console.log('JN CONFIRM ' + JSON.stringify([confirmed.status, confirmed.b]));
+  const second = await reading(pg, shop, '2 the tax invoice confirmed');
+  const after = waitingOf(await basOf(shop));
+  expect(second.G11 === 11000 && second['1B'] === 1000 && after.count === 0, '2: G11 110.00, 1B 10.00, nothing waiting: ' + said({ second, after }));
+  const small = await j('/api/books/events', { method: 'POST', token: shop.token, body: { event: 'expense', client_ref: RUN + 'e2', class: 'rent', amount_minor: 5500, date: '2026-12-11', paid_from: 'bank', tax_rate: 10, supplier_gstin: '12345679016' } });
+  expect(small.status < 300, 'the small expense: ' + said([small.status, small.b]));
+  const third = await reading(pg, shop, '3 plus 55.00 with no tax invoice');
+  const still = waitingOf(await basOf(shop));
+  expect(third.G11 - second.G11 === 5500 && third['1B'] - second['1B'] === 500 && still.count === 0, '3: 55.00 and 5.00 count at once: ' + said({ second, third, still }));
 }
 
 /** the sales side: sales 200.00 Cr, GST collected 20.00 Cr, bank 220.00 Dr */
@@ -85,7 +111,7 @@ async function saleByJournal(pg) {
   try {
     await kase('JN-1', 'a three-line journal with GST paid is accepted and the accrual BAS shows 1B 10.00', () => rentWithGst(pg, 'a', 'accrual'));
     await kase('JN-2', 'the same journal on a cash-basis shop shows 1B 10.00', () => rentWithGst(pg, 'c', 'cash'));
-    await kase('JN-3', 'the control: the rent through Pay expense shows G11 110.00', () => rentByExpenseForm(pg));
+    await kase('JN-3', 'the control: the rent through Pay expense waits for its tax invoice, then claims; 55.00 counts at once',() => rentByExpenseForm(pg));
     await kase('JN-4', 'a typed sale with GST shows G1 220.00 and 1A 20.00', () => saleByJournal(pg));
   } finally {
     await pg.end();
