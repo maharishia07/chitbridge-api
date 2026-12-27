@@ -438,7 +438,6 @@ function scenariosOf(routes) {
   const generic = [];
   Object.keys(routes).sort().forEach((route) => {
     const method = route.split(' ')[0];
-    if (route === 'POST /api/books/bank/last4') return; /* no generic world: nothing of its refusals was frozen, they are proved on a real database */
     WORLDS.forEach((one) => {
       const needsId = one.badId && !routes[route].includes(':');
       if (needsId) return;
@@ -706,7 +705,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-opening.js')) }); /* l16: the opening balances page's doors, its own file under the same mount */
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-money.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-suspense.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-evidence.js')) }); /* FW2-03 */ /* ACC-206 B: a second router under the same mount (the ledger's own gates, its own file) */
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-events-batch.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-tax-invoice.js')) }); /* FW5-02 */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-statement-count.js')) }); /* SPD bank Add: POST /events/batch, its own file under the same mount (1129) */
-  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-bank-last4.js')) }); /* b985: its answer is held to its closed keys here; its refusals are bank-last4-door's */
+  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-bank-last4.js')) }); /* b985, under the same mount: its refusals and its closed answer are held here */
   const routes = Object.assign({}, ...mounted.map((one) => routesOf(one.router, one.mount)));
   const app = express();
   app.use((req, res, next) => {
