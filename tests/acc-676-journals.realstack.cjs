@@ -30,10 +30,12 @@ async function rentWithGst(pg, tag, basis) {
   const posted = await j('/api/books/entries', { method: 'POST', token: shop.token, body: { narration: 'Rent with GST', date: '2026-12-10', lines, client_ref: RUN + tag } });
   expect(posted.status < 300, 'the journal: ' + said([posted.status, posted.b]));
   const bas = ok(await j('/api/books/returns?frequency=quarterly&on=2026-12-10', { token: shop.token }), 'the BAS').b;
-  const read = JSON.stringify({ basis, status: posted.status, '1B': valuesOf(bas, '1B'), G11: valuesOf(bas, 'G11'), needs: bas.needs, notes: bas.notes, answer: JSON.stringify(bas).slice(0, 1200) });
+  const full = ok(await j('/api/books/returns?frequency=quarterly&on=2026-12-10&labels=full', { token: shop.token }), 'the BAS, full labels').b;
+  const boxes = (answer) => [].concat(...valuesOf(answer, 'boxes')).filter((box) => box && ['G1', 'G11', '1A', '1B'].includes(box.code)).map((box) => ({ code: box.code, amount_minor: box.amount_minor, tax_minor: box.tax_minor }));
+  const read = JSON.stringify({ basis, status: posted.status, simpler: boxes(bas), full: boxes(full), needs: bas.needs });
   console.log('JN READ ' + read);
-  const oneB = valuesOf(bas, '1B').map((value) => (value && typeof value === 'object' ? value.minor ?? value.amount_minor ?? value.amount : value));
-  expect(oneB.some((value) => Number(value) === 1000 || Number(value) === 10), 'hand 1B 10.00: ' + read);
+  const oneB = boxes(bas).find((box) => box.code === '1B') || {};
+  expect(oneB.amount_minor === 1000 || oneB.tax_minor === 1000, 'hand 1B 10.00: ' + read);
   return read.slice(0, 200);
 }
 
