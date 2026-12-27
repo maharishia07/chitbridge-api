@@ -51,7 +51,7 @@ const MonthsRead = require('../lib/books-periods-read'), Store = require('../lib
 const Evidence = require('../lib/books-evidence'); /* the source document and the files held on it, per row (one read per page) */
 const Needs = require('../lib/books-needs');
 const Dues = require('../lib/books-dues'); /* the ONE dues read: GET /dues and the owner's overview call it (REQ-MIS-SHOWCASE A2) */ /* who needs you, and why: the one list of reasons (W15-114) */
-const LedgerRead = require('../lib/books-ledger-read'), StatementRead = require('../lib/books-statement-read'), BsRead = require('../lib/books-bs-read');
+const LedgerRead = require('../lib/books-ledger-read'), StatementRead = require('../lib/books-statement-read'), BsSheet = require('../lib/books-bs-months');
 const OtherSide = require('../lib/books-other-side'); /* W15-89b: a ledger line's other side (the entry's other ledger, and the party it names) */
 const { marksIn } = require('../lib/mark-embed'); /* MARK & QUERY: the marks of the entries a list serves, in the list's own transaction */
 const ctx = (req) => auth.entityOf(req);
@@ -653,7 +653,7 @@ router.get('/overview', auth, moneyReader, on, ...checked('GET /overview'), asyn
   }
 });
 
-/** GET /trial-balance?asOf → { currency, asOf, rows: [{ code, name, dr_minor, cr_minor }], total_dr_minor, total_cr_minor, balanced, bank?: [{ account_id, code, name, currency, state: reconciled|unexplained|earlier|none_by_date|no_run|never|not_shared, period_to, statement_minor, books_signed_minor, unexplained_minor (absolute), books_now_minor, moved_minor, signed_at }] (rank 9: one line per bank account, the Bank page's own newest-sign-off rule; absent before b864) } */
+/** GET /trial-balance?asOf&from (from: each row also says opening and period debit and credit; the closing columns stay dr_minor · cr_minor) → { currency, asOf, rows: [{ code, name, dr_minor, cr_minor }], total_dr_minor, total_cr_minor, balanced, bank?: [{ account_id, code, name, currency, state: reconciled|unexplained|earlier|none_by_date|no_run|never|not_shared, period_to, statement_minor, books_signed_minor, unexplained_minor (absolute), books_now_minor, moved_minor, signed_at }] (rank 9: one line per bank account, the Bank page's own newest-sign-off rule; absent before b864) } */
 // @does An as-at date in -> we read every account's debit and credit total -> the trial balance and whether it balances.
 router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balance'), async (req, res) => {
   try {
@@ -665,7 +665,7 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       kind = tbSeries.compareKindOf(req.query.compare); /* ACC-471: none · month_before · last_year (the default, unchanged) · trend12 · side12 · quarters (the list and its refusal sentence: lib/books-tb-series) */
     if (!kind) return refuse(req, res, 400, 'COMPARE_UNKNOWN', tbSeries.COMPARE_UNKNOWN_SAY);
     const earlier = tbSeries.earlierDayOf(kind, asOf);
-    const trialBalance = await withEntity(entityCtx, (handle) => tbSeries.readAll(BooksLib, Store, handle, entityCtx, { kind, asOf, currency: curOf(req) }));
+    const trialBalance = await withEntity(entityCtx, (handle) => tbSeries.readAll(BooksLib, Store, handle, entityCtx, { kind, asOf, currency: curOf(req), from: dateQ(req.query.from, null) }));
     res.json(await forBooksDoor(req, entityCtx, 'trial_balance', {
       currency: curOf(req),
       asOf,
@@ -677,7 +677,7 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       total_dr_minor: trialBalance.total_dr_minor,
       total_cr_minor: trialBalance.total_cr_minor,
       balanced: trialBalance.balanced,
-      ...tbSeries.bankKeysOf(trialBalance)
+      ...tbSeries.periodTotalsOf(trialBalance), ...tbSeries.bankKeysOf(trialBalance)
     }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -701,13 +701,13 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
       shopDay = today(req),
       fyMonth = Number(fyStart(req, shopDay).slice(5, 7));
     /* ACC-357 (W15-118): a preset (This year to date · Last month · Quarter · Last year) stepped with ‹ ›, the pack's own year; or any from/to — and always the same range last year beside it (or the span before, ?compare=period) */
-    const startLib = require('../lib/books-start'),
+    const startLib = require('../lib/books-start'), many = require('../lib/books-pl-compare').lastAsk(BooksLib, req, shopDay) /* count: the report's range is the last period */,
       picked = req.query.preset ? reportPeriod.periodOf({ preset: req.query.preset, step: req.query.step }, shopDay, fyMonth) : null;
-    const to = picked ? picked.to : dateQ(req.query.to, shopDay),
-      from = picked ? picked.from : dateQ(req.query.from, fyStart(req, to)),
+    const to = (many && many.to) || (picked ? picked.to : dateQ(req.query.to, shopDay)),
+      from = (many && many.from) || (picked ? picked.from : dateQ(req.query.from, fyStart(req, to))),
       compareKind = ['year', 'period', 'none'].includes(req.query.compare) ? req.query.compare : 'year';
-    const prior = compareKind === 'none' ? null : reportPeriod.priorOf({ from, to }, compareKind), colAsk = require('../lib/books-pl-columns').askOf(BooksLib, req, { from, to }); /* P-14: absent = no columns (today's answer unchanged); month | quarter = the range cut at the pack's own ends */
-    if (colAsk.refuse) return refuse(req, res, 400, colAsk.refuse.code, colAsk.refuse.message);
+    const prior = compareKind === 'none' ? null : reportPeriod.priorOf({ from, to }, compareKind), colAsk = require('../lib/books-pl-columns').askOf(BooksLib, req, { from, to }, many); /* P-14: absent = no columns (today's answer unchanged); month | quarter = the range cut at the pack's own ends */
+    if (colAsk.refuse) return refuse(req, res, colAsk.refuse.status || 400, colAsk.refuse.code, colAsk.refuse.message);
     const out = await withEntity(e, (handle) => plReads(handle, e, req, { from, to, prior, colAsk }));
     res.json(await forBooksDoor(req, e, 'pl', colAsk.finish(plAnswerOf({ currency: curOf(req), from, to, shopDay, out, picked, prior, compareKind }), out.columns, flat, curOf(req))));
   } catch (err) {
@@ -808,7 +808,7 @@ function bsGroupsOf(list) {
   });
   return [...heads.values()];
 }
-/** GET /bs?asOf | ?kind&step → { as_at, net_assets_minor, net_assets_ok, compare: { month, year }, each ledger: prior_month_minor · prior_year_minor · group; currency, assets, liabilities, equity, total_assets_minor, total_liab_equity_minor, balanced, by_line,
+/** GET /bs?asOf | ?kind&step (with ?by=month&from=YYYY-MM&to=YYYY-MM, 13 months or fewer, one more key: by_month { months, first, balanced, totals, rows, groups }) → { as_at, net_assets_minor, net_assets_ok, compare: { month, year }, each ledger: prior_month_minor · prior_year_minor · group; currency, assets, liabilities, equity, total_assets_minor, total_liab_equity_minor, balanced, by_line,
  *  schedule_iii: { equity_and_liabilities: { heads, total_minor }, assets: { heads, total_minor }, balanced, difference_minor } } */
 // @does An as-at date in -> we read assets, liabilities and equity -> the balance sheet and whether it balances.
 router.get('/bs', auth, moneyReader, on, ...checked('GET /bs'), async (req, res) => {
@@ -820,8 +820,8 @@ router.get('/bs', auth, moneyReader, on, ...checked('GET /bs'), async (req, res)
       fyMonth = Number(fyStart(req, shopDay).slice(5, 7));
     /* ACC-357 (W15-119): "as at" a shopDay, or a kind (today · month end · year end) stepped with ‹ ›; the prior month and the prior year beside it, in ONE view (beyond QuickBooks, which cannot) */
     const picked = req.query.kind ? reportPeriod.asAtOf({ kind: req.query.kind, step: req.query.step }, shopDay, fyMonth) : null;
-    const asOf = picked ? picked.as_at : dateQ(req.query.asOf, shopDay);
-    const out = await withEntity(e, (handle) => BsRead.readBalanceSheet(handle, { req, entity: e, currency: curOf(req), asOf, groupsOf: bsGroupsOf }));
+    const asOf = picked ? picked.as_at : dateQ(req.query.count ? req.query.last : req.query.asOf, shopDay); /* with a count the sheet stands at the last period's day */
+    const out = await withEntity(e, (handle) => BsSheet.sheetWith(handle, { req, entity: e, currency: curOf(req), asOf, shopDay, groupsOf: bsGroupsOf })); /* ACC-475: the sheet, and by_month when asked */
     res.json(await forBooksDoor(req, e, 'bs', Object.assign({ currency: curOf(req), asOf, shown_as_at: asOf /* AUDBS: the day the figures are read at, the heading's day (not capped to today) */, fy_from: fyStart(req, asOf), as_at: picked || { kind: 'custom', step: 0, as_at: asOf, can_next: false } }, out)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));

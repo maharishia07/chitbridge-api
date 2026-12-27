@@ -4198,6 +4198,7 @@
               "null"
             ]
           },
+          "by_month": {},
           "balanced": {
             "type": "boolean"
           },
@@ -7097,6 +7098,21 @@
               "number",
               "null"
             ]
+          },
+          "can_open_from": {
+            "type": "boolean"
+          },
+          "total_opening_dr_minor": {
+            "type": "integer"
+          },
+          "total_opening_cr_minor": {
+            "type": "integer"
+          },
+          "total_period_dr_minor": {
+            "type": "integer"
+          },
+          "total_period_cr_minor": {
+            "type": "integer"
           },
           "balanced": {
             "type": "boolean"
