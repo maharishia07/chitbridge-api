@@ -4,7 +4,7 @@
  */
 // @guard
 'use strict';
-const assert = require('node:assert');
+const assert = require('./support/counted-assert.cjs');
 delete process.env.BOOKS_BANK_CONDITIONS;
 const Conditions = require('../lib/bank-rule-conditions');
 
