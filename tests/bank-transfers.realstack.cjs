@@ -113,7 +113,7 @@ async function country([code, currency, timezone, fy], n) {
   const reserve = await call(M.own, 'POST', '/api/books/accounts', { name: 'Reserve account', parent_code: main.parent });
   const kept = String((reserve.body.account || reserve.body).code);
   const shut = dayBefore(today, 30);
-  const signed = await call(M.own, 'POST', '/api/books/bank/statements', { account: kept, period_from: dayBefore(today, 40), period_to: shut, statement_end: shut, opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0, currency });
+  const signed = await call(M.own, 'POST', '/api/books/bank/statements', { account: kept, period_from: dayBefore(today, 40), period_to: shut, statement_end: shut, opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0, currency, file_hash: fp.slice(0, 16) });
   const closed = await accept([Object.assign(pair(line(27, 35, 5700), line(28, 35, 5700)), { to: kept })]);
   const why = ((closed.body && closed.body.refused) || [])[0] || {};
   is('a month the bank is signed off for takes no move', signed.status === 201 && closed.status === 200 && closed.body.done.length === 0 && why.code === 'BANK_MONTH_CLOSED_TO_MOVES' && /signed off/.test(why.why) && (await entries(M)) === before, said(signed) + said(closed));
@@ -204,9 +204,9 @@ async function country([code, currency, timezone, fy], n) {
   is('a refused "same transfer" leaves neither line claimed', half.status === 200 && (half.body.done || []).length === 0 && (half.body.refused || []).length === 1 && JSON.stringify(await traces()) === JSON.stringify(free2), said(half) + JSON.stringify([free2, await traces()]));
   const whole = await accept([pair(line(41, 1, 6400), line(42, 1, 6400), { same_entry: stand })]);
   is('both lines free: both claimed, nothing posted', whole.status === 200 && (whole.body.done || []).length === 1 && (await traces()).claimed === free2.claimed + 2 && (await traces()).entries === free2.entries, said(whole));
-  /* the books not ready (a table missing): both doors answer 503 in words */
+  /* the books not ready (the store says an update is still to arrive): both doors answer 503 in words */
   const store = require(path.join(API, 'lib', 'books-store.js')), real = store.accounts;
-  store.accounts = async () => { throw Object.assign(new Error('relation does not exist'), { code: '42P01' }); };
+  store.accounts = async () => { throw Object.assign(new Error('the books tables are still to arrive'), { code: 'BOOKS_NOT_MIGRATED' }); };
   let down;
   try {
     down = [await call(M.own, 'GET', '/api/books/bank/transfers?from=' + day + '&to=' + today), await accept([pair(line(45, 1, 100), line(46, 1, 100))])];
