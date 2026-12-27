@@ -6,7 +6,7 @@
 const ZERO = '00000000-0000-0000-0000-000000000000';
 let uid = 0; const id = () => '00000000-0000-4000-8000-' + String(++uid).padStart(12, '0');
 const clone = (x) => JSON.parse(JSON.stringify(x)), ymd = (v) => (v ? String(v).slice(0, 10) : null);
-const { todoOf, nameOf, openRowsOf } = require('./books-memory-outbox.cjs'); /* the outbox reads of the twin: the real store's TODO / NAME / OPEN_ROWS SQL */
+const { todoOf, nameOf, waitingReads } = require('./books-memory-outbox.cjs'); /* the outbox reads of the twin: the real store's TODO / NAME / OPEN_ROWS SQL */
 function create() {
   const T = { reclass: [], loanLocks: new Map(), setting: new Map(), accounts: [], periods: [], counters: new Map(), entries: [], lines: [], balances: new Map(), items: [], payments: [],
               outbox: [], changes: [], parties: [], packs: [], chits: [], disputes: [], identities: [], compare: [], fxRates: [], fxReady: true, fxLines: true };
@@ -423,12 +423,7 @@ function create() {
       if (open) { open.event = clone(o.event || {}); open.why = String(o.why || '').slice(0, 500); return; }
       T.outbox.push(Object.assign({ id: T.outbox.length + 1, entity_id: e, tries: 0, created_at: now(), done_at: null }, clone(o)));
     },
-    /* STD1: `todo` · `name` as the real store reads them — the row's data, else TODO_SQL's reading of a row parked before they existed; one row per bill (OPEN_ROWS_SQL: the newest) */
-    async waiting(db, e, limit, offset) { return clone(openRowsOf(T, e).sort((a, b) => a.tries - b.tries || a.id - b.id).slice(offset || 0, (offset || 0) + (limit || 100)))
-      .map((o) => Object.assign(o, { todo: todoOf(o), name: nameOf(o) })); },
-    async waitingOriginal(db, e) { return clone(openRowsOf(T, e).filter((o) => o.event && o.event.waiting === 'original').sort((a, b) => a.tries - b.tries || a.id - b.id).slice(0, 100)).map((o) => ({ id: o.id, event: o.event, why: o.why })); }, /* ACC-668 */
-    async waitingCount(db, e) { const out = { total: 0, accept: 0, add_supplier: 0, record: 0 };
-      openRowsOf(T, e).forEach((o) => { out[todoOf(o)]++; out.total++; }); return out; },
+    ...waitingReads(T, clone), /* the waiting list, its counts and the rows that wait for an original */
     async lastPostedDay(db, e) { return T.entries.filter((x) => x.entity_id === e).map((x) => String(x.posting_date).slice(0, 10)).sort().pop() || null; }, async backfillTodo(db, e) { let n = 0; T.outbox.filter((o) => o.entity_id === e && !o.done_at && !(o.event && 'todo' in o.event)).forEach((o) => {
       o.event = Object.assign({}, o.event || {}, { todo: todoOf(o) }, nameOf(o) ? { name: nameOf(o) } : {}); n++; }); return n; },
     /* STD1: the one supplier-by-name resolver, over the parties table (supplier rows): exactly one by name / nickname; else ≤ 3 near */
