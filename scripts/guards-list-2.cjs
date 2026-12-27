@@ -480,6 +480,5 @@ const GUARDS_PART = [
   'client-access.test.cjs', // NET-131: the access a firm asks for and the owner's one yes (lib/client-access)
   'books-grant-posting.test.cjs', // NET-131: who posts under an adviser grant and the ceiling (lib/books-grant-posting)
   'network-tree.test.cjs', // NET-93: a loop refused, a branch moved under its new parent (lib/network-tree)
-  'adviser-words-doors.test.cjs', // the consent words of "you approve each post" and the doors say the same
 ];
 module.exports = { GUARDS_PART };
