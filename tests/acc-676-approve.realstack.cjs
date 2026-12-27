@@ -152,6 +152,27 @@ async function main() {
     await firm(A, M1, 'DELETE', '/drafts/' + d6.body.draft_id);
     await firm(A, M1, 'DELETE', '/drafts/' + d7.body.draft_id);
 
+    /* 4c entries that came with a move-in are no manual journals: more of them than one client's page holds, posted AFTER the person's own */
+    const MOVED = 150;
+    await withEntity(M1.id, async (h) => {
+      for (let n = 0; n < MOVED; n++) {
+        await require(path.join(API, 'lib', 'books.js')).postEntry(h, M1.id, { type: 'manual', owner: true, date: day, currency: 'INR', narration: 'carried over ' + n, source_ref: 'movein-gl:test:' + RUN + n, lines: [{ account: cash, dr: 1, cr: 0 }, { account: sales, dr: 0, cr: 1 }] });
+      }
+    });
+    const after = (await call(B, 'GET', '/api/books-grants/journals?limit=100')).body || {};
+    ok('4c moved-in entries stay out, the four journals people wrote are still there, and each state is counted', after.rows.filter((r) => r.state === 'posted').length === 4 && !after.rows.some((r) => /^carried/.test(r.narration || '')) && after.counts.posted === 4 && after.counts.moved_in === MOVED && after.counts.waiting === 1, { counts: after.counts, rows: after.rows.length });
+    ok('4c what waits stands on top', after.rows[0].state === 'waiting', after.rows.map((r) => r.state));
+    const moved = (await call(B, 'GET', '/api/books-grants/journals?state=moved_in&limit=100')).body || {};
+    ok('4c asked for, the moved-in ones come, the newest of them, and the client is named as cut', moved.rows.length === 100 && moved.rows.every((r) => r.state === 'moved_in') && moved.cut === 1, { n: moved.rows.length, cut: moved.cut });
+
+    /* 4d a person with no sight of costs sees what they wrote, and is told that the rest is held back */
+    const D = await person(P, 'd');
+    await query('UPDATE identities SET can_see_costs = false WHERE identity_id = $1', [D.identity_id]);
+    const mineDraft = await firm(D, M1, 'POST', '/drafts', typed('blind'));
+    await firm(A, M1, 'POST', '/drafts', typed('not for D'));
+    const blind = (await call(D, 'GET', '/api/books-grants/journals?limit=100')).body || {};
+    ok('4d their own draft stands, nobody else\'s draft, waiting or posted journal', mineDraft.status === 201 && blind.held_back === 2 && blind.rows.length === 1 && blind.rows[0].draft_id === mineDraft.body.draft_id && blind.rows[0].total_minor === 10000 && blind.counts.posted === 0 && blind.counts.moved_in === 0, { made: mineDraft.status, blind });
+
     /* 5 the walls of b979, in SQL */
     const d5 = await firm(A, M1, 'POST', '/drafts', typed('five'));
     ok('walls: another shop sees 0 drafts', (await one(M2, 'SELECT count(*)::int AS n FROM books_journal_draft WHERE draft_id = $1', [d5.body.draft_id])).n === 0);
