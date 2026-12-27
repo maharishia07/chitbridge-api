@@ -5,7 +5,7 @@
  *       arrives two days later: dated the day it left. Two equal moves of 100.00 in one day: the second is asked, "another one" posts it, savings holds 200.00 more. One side only waits; 15 days is too late;
  *       amounts that differ are not posted; an arriving line already used undoes the whole pair. Total in savings: 2,500.00 + 900.00 + 200.00 = 3,600.00, and the profit is untouched.
  *       Cash is not one of the two accounts; 31 February and month 13 are no days; the owner's bookkeeper without sight of costs reads the list, and where the owner approves entries a move of 70.00 WAITS
- *       (nothing posted, pressed again no second wait); a move dated in a locked month posts nothing. Savings still 3,600.00.
+ *       (nothing posted, pressed again no second wait; sent back or accepted, a further press says so); a move dated in a locked month posts nothing. The accepted 71.00 brings savings to 3,671.00.
  * Needs b971 and b988 on the database. Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-transfers.realstack.cjs
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
@@ -31,7 +31,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const COUNTRIES = [['AU', 'AUD', 'Australia/Sydney', 7], ['IN', 'INR', 'Asia/Kolkata', 4], ['AE', 'AED', 'Asia/Dubai', 1], ['NZ', 'NZD', 'Pacific/Auckland', 4]];
-const EACH = 17; /* the checks per country, counted: fewer ran = a failure */
+const EACH = 19; /* the checks per country, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 600);
@@ -119,13 +119,24 @@ async function country([code, currency, timezone, fy], n) {
   is('owner approves: the move waits, nothing posted', held.status === 200 && !!wait.action_id && held.body.done.length === 0 && (await entries(M)) === before && (await moneyIn(M, savings)) === 360000, said(held));
   const twice = await press();
   is('pressed again: the same wait, no second one', twice.status === 200 && ((twice.body.held || [])[0] || {}).action_id === wait.action_id && !!wait.action_id && (await entries(M)) === before, said(twice));
+  const hashOfWait = async (id) => { const view = (await call(M.own, 'GET', '/api/books/actions/' + id)).body; return ((view && view.action) || view || {}).body_hash; };
+  const sent = await call(M.own, 'POST', '/api/books/actions/' + wait.action_id + '/return', { body_hash: await hashOfWait(wait.action_id), reason: 'not our savings' });
+  const after = await press();
+  const no = ((after.body && after.body.refused) || [])[0] || {};
+  is('sent back by the owner: a press says so, no new wait', sent.status < 300 && after.status === 200 && (after.body.held || []).length === 0 && no.code === 'ACTION_CLOSED' && /not our savings/.test(no.why) && (await entries(M)) === before, said(sent) + said(after));
+  const other = () => call(keeper, 'POST', '/api/books/bank/transfers/accept', { currency, pairs: [pair(line(25, 1, 7100), line(26, 1, 7100))] });
+  const second = (((await other()).body || {}).held || [])[0] || {};
+  const yes = await call(M.own, 'POST', '/api/books/actions/' + second.action_id + '/accept', { body_hash: await hashOfWait(second.action_id) });
+  const posted = await entries(M);
+  const past = await other();
+  is('accepted by the owner: a press says it is in, posts nothing', yes.status < 300 && posted === before + 1 && past.status === 200 && (past.body.held || []).length === 0 && (past.body.done || []).length === 0 && /already holds/.test(((past.body.refused || [])[0] || {}).why || '') && (await entries(M)) === posted, said(yes) + said(past));
 
   const periods = (await call(M.own, 'GET', '/api/books/periods')).body;
   const ended = ((periods.periods || periods.rows || periods) || []).filter((row) => Number(row.period) >= 1 && String(row.end_date).slice(0, 10) < dayBefore(today, 20) && row.status === 'open').sort((x, y) => String(y.end_date).localeCompare(String(x.end_date)))[0];
   const locked = ended ? await call(M.own, 'POST', '/api/books/periods/' + ended.fiscal_year + '/' + ended.period + '/lock', {}) : { status: 0 };
   const last = ended ? String(ended.end_date).slice(0, 10) : today;
   const inLocked = await accept([pair({ ref: 'bank:' + fp + '-23', date: last, amount_minor: 8000 }, { ref: 'bank:' + fp + '-24', date: dayBefore(last, -2), amount_minor: 8000 })]);
-  is('money that left in a locked month posts nothing', locked.status === 200 && inLocked.status === 200 && inLocked.body.done.length === 0 && /lock/i.test(((inLocked.body.refused || [])[0] || {}).why || '') && (await entries(M)) === before, said(locked) + said(inLocked));
+  is('money that left in a locked month posts nothing', locked.status === 200 && inLocked.status === 200 && inLocked.body.done.length === 0 && /lock/i.test(((inLocked.body.refused || [])[0] || {}).why || '') && (await entries(M)) === posted, said(locked) + said(inLocked));
 }
 
 /** the shop's own accountant: a manager who edits, holds the whole business and may not see costs */
