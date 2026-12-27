@@ -14,7 +14,7 @@
    },
    "output_allowlist": {
     "applies": 755,
-    "failing": 5
+    "failing": 1
    },
    "foreign_id_404": {
     "applies": 231,
@@ -30,13 +30,13 @@
    },
    "trips_budgeted": {
     "applies": 755,
-    "failing": 2
+    "failing": 1
    }
   },
   "reported": {
    "bfla_role_check": {
     "applies": 100,
-    "failing": 7
+    "failing": 0
    },
    "parameterised_query": {
     "applies": 275,
@@ -77,7 +77,7 @@
   },
   "resource_cap_causes": {},
   "tolerant_outward": 26,
-  "output_allowlist_from_recordings": 204
+  "output_allowlist_from_recordings": 208
  },
  "machine_columns": [
   "schema_in",
@@ -6371,7 +6371,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-grants.js",
    "line": 35,
-   "hash": "27e8c7979fc2921b",
+   "hash": "8d3d7bad0a11a4c6",
    "does": "Whether costs are shared in the query -> we give the words the owner reads (any signed-in shop session) before sharing the books -> the consent wording.",
    "errors": {
     "count": 1,
@@ -6473,11 +6473,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "27e8c7979fc2921b"
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). ADDITIVE query preset=adviser returns the adviser words; default words unchanged. 13 machine columns true.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-member.js"
    ],
@@ -6538,7 +6537,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -7638,7 +7637,7 @@
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "reported": {
-    "bfla_role_check": false,
+    "bfla_role_check": true,
     "parameterised_query": true,
     "rate_limited": false,
     "role_matrix": false,
@@ -7781,7 +7780,7 @@
    ],
    "output_allowlist_basis": "recordings",
    "reported": {
-    "bfla_role_check": false,
+    "bfla_role_check": true,
     "parameterised_query": true,
     "rate_limited": false,
     "role_matrix": true,
@@ -8058,7 +8057,7 @@
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "reported": {
-    "bfla_role_check": false,
+    "bfla_role_check": true,
     "parameterised_query": true,
     "rate_limited": false,
     "role_matrix": false,
@@ -8197,7 +8196,7 @@
    ],
    "output_allowlist_basis": "recordings",
    "reported": {
-    "bfla_role_check": false,
+    "bfla_role_check": true,
     "parameterised_query": true,
     "rate_limited": false,
     "role_matrix": true,
@@ -8337,7 +8336,7 @@
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
    "reported": {
-    "bfla_role_check": false,
+    "bfla_role_check": true,
     "parameterised_query": true,
     "rate_limited": false,
     "role_matrix": true,
@@ -11496,7 +11495,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 642,
-   "hash": "be60a4df56c2cc03",
+   "hash": "06932926875e538a",
    "does": "A period word in -> we read sales, profit, owed, owing and cash ahead once, each by its own page's rule -> the overview for this reader.",
    "errors": {
     "count": 1,
@@ -11530,7 +11529,7 @@
     "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
@@ -11556,6 +11555,7 @@
     "auth middleware answers 401 in the old body",
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
     "bfla_role_check": true,
     "parameterised_query": true,
@@ -11601,8 +11601,9 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-26 · S · api #2182 d681d5e18 re-sign: may_read_risk added; side_groups adv and pay are null when the supplier side is not read; both declared and in FIELDS. Hash and 13 columns from the generator run at 2b9d9a7ef, inputs unchanged since by reading. No test run, CI not seen.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "06932926875e538a"
    },
    "status": "partial",
    "callers": [],
@@ -13096,7 +13097,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1195,
-   "hash": "5bd38e0c876c7a60",
+   "hash": "5981ec025f4f48fa",
    "does": "Nothing in -> we gather what is late, short or to look at from each figure's own read -> five kinds, each saying whether it was looked at (owner or the shop's accountant).",
    "errors": {
     "count": 3,
@@ -13131,7 +13132,7 @@
     "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
@@ -13156,6 +13157,7 @@
     "auth middleware answers 401 in the old body",
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
     "bfla_role_check": true,
     "parameterised_query": true,
@@ -13203,7 +13205,7 @@
     "backward_compatible": true,
     "signed_off_by_date": null,
     "lifecycle": "stable",
-    "stale_since": "5bd38e0c876c7a60"
+    "stale_since": "5981ec025f4f48fa"
    },
    "status": "partial",
    "callers": [],
@@ -33441,7 +33443,7 @@
    "owner_agent": "cb-people",
    "file": "routes/people.js",
    "line": 68,
-   "hash": "6252b9601c5deb18",
+   "hash": "c4c69e51d7477b24",
    "does": "Optionally for=add in -> we read the shop's people, not removed, with their access levels, or the add-a-person view -> the list.",
    "errors": {
     "count": 0,
@@ -33542,10 +33544,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339) re-sign, diff read per route, 13 machine columns true, paged_read true: unasked now answers ONE default page (firstPageOf, 50, max 200); same people[]+total shape beside the view keys, same statuses; the readers (cap-employees readPeople via CBList.every, cap-employees-give through it) read every page (web #1339); local rename only otherwise. Not the builder. ; RE-SIGN PR#2037 head ac4f63e8f (cb-api lane api-sign-2037, independent, not the builder; PPL-51): hash moved 27ab444136000bbb to 6252b9601c5deb18 because the handler was split into readPeople (same SQL text, one readBatch trip) and listView (same view and pager.pageOut), and the people router gained the pay routes; GET / diff read: no contract change, same answer, same status codes; backward compatible",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "c4c69e51d7477b24"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "app.html",
     "cap-books.js",
@@ -52295,7 +52298,7 @@
    "owner_agent": "cb-finance",
    "file": "routes/books-bank-last4.js",
    "line": 22,
-   "hash": "fcd9bfac3786af52",
+   "hash": "e493967e19fbf440",
    "does": "A bank account and four digits in -> we keep them against the account (only where none are kept, when the caller says so) -> what is now kept.",
    "errors": {
     "count": 3,
@@ -52337,11 +52340,11 @@
     "error_tests": false,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
-    "trips_budgeted": false
+    "trips_budgeted": true
    },
    "applies": {
     "strict_input": true,
@@ -52364,8 +52367,9 @@
    "notes": [
     "auth middleware answers 401 in the old body"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
-    "bfla_role_check": false,
+    "bfla_role_check": true,
     "parameterised_query": true,
     "rate_limited": false,
     "role_matrix": false,
@@ -52416,8 +52420,8 @@
    "callers": [],
    "offline": "online-only",
    "round_trips": {
-    "trips": null,
-    "wire": null,
+    "trips": 1,
+    "wire": 3,
     "screens": []
    },
    "measured": {
@@ -52712,7 +52716,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1192,
-   "hash": "1294285abe9d61c7",
+   "hash": "cc6a93baf42a9c6e",
    "does": "Rules (teach, off, on, forget) in -> we append them to this book's insert-only log, who and when set by the server -> the rules those payees now hold (editors).",
    "errors": {
     "count": 3,
@@ -52749,7 +52753,7 @@
     "error_tests": false,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
@@ -52776,8 +52780,9 @@
     "auth middleware answers 401 in the old body",
     "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
-    "bfla_role_check": false,
+    "bfla_role_check": true,
     "parameterised_query": true,
     "rate_limited": false,
     "role_matrix": false,
@@ -79060,7 +79065,7 @@
    "owner_agent": "cb-network",
    "file": "src/routes/network.js",
    "line": 163,
-   "hash": "10cdd649d4b75b0d",
+   "hash": "82d6fdcd72de4a14",
    "does": "Two sides of a connection (signed-in) -> we raise a connection request between those businesses -> the new connection.",
    "errors": {
     "count": 0,
@@ -79162,7 +79167,7 @@
     "backward_compatible": true,
     "signed_off_by_date": null,
     "lifecycle": "stable",
-    "stale_since": "10cdd649d4b75b0d"
+    "stale_since": "82d6fdcd72de4a14"
    },
    "status": "partial",
    "callers": [
@@ -79434,7 +79439,7 @@
    "callers": [],
    "offline": "online-only",
    "round_trips": {
-    "trips": 3,
+    "trips": 50,
     "wire": null,
     "screens": []
    },
