@@ -188,6 +188,7 @@ async function main() {
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books', require(path.join(API, 'routes', 'books-bank-transfers.js')));
+  app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js')));
   app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js'))); /* the owner's own door for a held entry */
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
