@@ -110,7 +110,7 @@ const withEntity = async (entity_id, fn) => fn({
        the goods on it already left on a counter bill. */
     if (/FROM chit_header/.test(sql)) {
       const [, chit_id] = args;
-      return { rows: CHITS.filter((c) => [].concat(chit_id).includes(c.chit_id)).map((c) => ({ chit_id: c.chit_id, business_json: { client_ref: c.ref, bill_no: c.bill } })) };
+      return { rows: CHITS.filter((c) => [].concat(chit_id).includes(c.chit_id)).map((c) => ({ chit_id: c.chit_id, ref: c.ref, bill: c.bill, business_json: { client_ref: c.ref, bill_no: c.bill } })) };
     }
     if (/^\s*UPDATE stock_movement|^\s*DELETE FROM stock_movement/i.test(sql))
       throw new Error('stock_movement is append-only by GRANT');
