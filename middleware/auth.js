@@ -114,7 +114,7 @@ async function judgeDevice(req, res, decoded) {
   mark(res, 'kind', 'person');
   return { sessRec };
 }
-const { noBranch } = require('../lib/owner');
+const { noBranch, asksNoBranch } = require('../lib/owner');
 /** the co-assist's row: break_status and hat, plus every access column the database has (access_level, whole_entity, can_see_costs) in the ONE read */
 async function actorRow(identity_id) {
   const lvlCols = await schema.hasColumn('identities', 'access_level');
@@ -125,7 +125,7 @@ async function actorRow(identity_id) {
     [identity_id]
   );
   const row = found.rows[0];
-  if (row && lvlCols && row.whole_entity !== true) row.no_branch = await noBranch(row.parent_entity_id); /* bound to the BUSINESS: bound to the person, row security hides it */
+  if (lvlCols && asksNoBranch(row)) row.no_branch = await noBranch(row.parent_entity_id); /* bound to the BUSINESS: bound to the person, row security hides it */
   return found;
 }
 /** the co-assist half: removed or deactivated loses access NOW; the hat, level, reach and can_see_costs come from the database row → { actor } (null for an owner) or { refusal } */

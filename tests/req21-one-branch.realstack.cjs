@@ -43,6 +43,8 @@ const POLICIES = ['identities_own_tree', 'identities_created_by_me', 'identities
       viewer: await add(one, 'v', 'viewer', 'act', false),
       branch: await add(two, 'b', 'editor', 'manager', false),
       head: await add(two, 'h', 'editor', 'manager', true),
+      looks: await add(one, 'a', 'commenter', 'audit', false),
+      auditor: await add(one, 'f', 'commenter', 'audit', true),
     };
     const root = 'r' + RUN;
     const place = (bridge, name, at) => owner.query("INSERT INTO cb_entity (bridge_id, name, mode, owner_scope, path, claimed) VALUES ($1, $2, 'b2b', 'entity', $3::ltree, true)", [bridge, name, at]);
@@ -51,7 +53,7 @@ const POLICIES = ['identities_own_tree', 'identities_created_by_me', 'identities
     await place('BR' + RUN + 'b', 'Branch B', root + '.b');
 
     wasOn = (await owner.query("SELECT relrowsecurity AS on FROM pg_class WHERE oid = 'public.identities'::regclass")).rows[0].on;
-    await owner.query(B860);
+    if (!wasOn) await owner.query(B860); /* a secured database is left as it is: applying b860 again would put back the wide creator policy that b909 narrowed */
     const unbound = (await app.query('SELECT count(*)::int AS n FROM identities')).rows[0].n;
     const token = {};
     for (const who of Object.keys(logins)) token[who] = ok(await j('/api/actors/login', { method: 'POST', body: { username: logins[who], otp: H.ENTITY_OTP } }), 'sign-in ' + who).b.token;
@@ -91,6 +93,19 @@ const POLICIES = ['identities_own_tree', 'identities_created_by_me', 'identities
       const no = await listed(two, 'Person b'), yes = await listed(two, 'Person h');
       expect(!!no && no.books === false && !!yes && yes.books === true, JSON.stringify([no, yes]));
       return 'no, yes';
+    });
+    await kase('OB-7', 'no branch: comment level with sight of costs and no flag is still refused, and the Auditor seat with the flag reads', async () => {
+      const no = await pl('looks'), yes = await pl('auditor');
+      expect(no.status === 403 && yes.status === 200, said(no) + ' · ' + said(yes));
+      return '403, 200';
+    });
+    await kase('OB-8', 'the menu answer (GET me) and the people list say what the gate says', async () => {
+      const seen = {};
+      for (const who of ['manager', 'branch', 'looks', 'auditor']) seen[who] = ((ok(await j('/api/entities/me', { token: token[who] }), 'me ' + who).b || {}).seat || {}).money;
+      const listedLooks = await listed(one, 'Person a'), listedAuditor = await listed(one, 'Person f');
+      expect(seen.manager === true && seen.branch === false && seen.looks === false && seen.auditor === true, JSON.stringify(seen));
+      expect(listedLooks.books === false && listedAuditor.books === true, JSON.stringify([listedLooks, listedAuditor]));
+      return JSON.stringify(seen);
     });
   } catch (e) {
     console.log('  FATAL  ' + e.message);

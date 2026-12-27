@@ -39,6 +39,14 @@ check('branches under the business, with the flag: in', () => {
   assert.strictEqual(owner.isInHouseAccountant(req), true);
   assert.strictEqual(mayReadBooks(req, 'book'), true);
 });
+check('one branch gains nobody a new reader: comment level with costs needs the flag itself', () => {
+  const looks = person({ no_branch: true, hat: 'audit', access_level: 'commenter', can_see_costs: true });
+  assert.strictEqual(mayReadBooks(looks, 'book'), false);
+  assert.strictEqual(mayReadBooks(person({ no_branch: true, hat: 'audit', access_level: 'commenter', can_see_costs: true, whole_entity: true }), 'book'), true);
+  assert.strictEqual(owner.asksNoBranch(looks.identity), false);
+  assert.strictEqual(owner.asksNoBranch(person({}).identity), true);
+  assert.strictEqual(owner.asksNoBranch(person({ whole_entity: true }).identity), false);
+});
 check('reach not known: the flag alone decides', () => {
   assert.strictEqual(owner.isInHouseAccountant(person({})), false);
   assert.strictEqual(owner.isInHouseAccountant(person({ whole_entity: true })), true);
