@@ -83,15 +83,14 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
       expect(column.boxes_note === 'not_kept' && column.boxes === null && column.net_minor === 2000, said(column));
       return said(column);
     });
-    /* IN, NZ, AE: the periods are the return's own; 100.00 collected and 40.00 paid in the first, 20.00 collected in the second */
+    /* NZ, AE: the periods are the return's own; 100.00 collected and 40.00 paid in the first, 20.00 collected in the second. India is not here: its GST return is made from the bills, not from these books (RETURN_FROM_RAIL), so GET /returns has nothing to set side by side */
     const OTHERS = [
-      { country: 'IN', currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', number: '29AAGCB7383J1Z4', out: 'output_cgst', input: 'input_cgst', extra: { frequency: 'monthly' } },
-      { country: 'NZ', currency: 'NZD', fy_start_month: 4, timezone: 'Pacific/Auckland', number: '49091850', out: 'output_gst', input: 'input_gst', extra: {} },
+      { country: 'NZ', currency: 'NZD', fy_start_month: 4, timezone: 'Pacific/Auckland', number: '49091850', out: 'output_gst', input: 'input_gst', extra: {}, particulars: { basis: 'invoice' } },
       { country: 'AE', currency: 'AED', fy_start_month: 1, timezone: 'Asia/Dubai', number: '100000000000003', out: 'output_vat', input: 'input_vat', extra: { stagger: '1' } }
     ];
     for (const item of OTHERS) {
       await kase(item.country + '-1', 'open period equals the return alone; closed and untouched agrees at 60.00; a later entry says changed', async () => {
-        const other = await freshShop(RUN + item.country.toLowerCase(), 'Returns ' + item.country, { country: item.country, currency: item.currency, fy_start_month: item.fy_start_month, timezone: item.timezone, tax: { registered: true, number: item.number } });
+        const other = await freshShop(RUN + item.country.toLowerCase(), 'Returns ' + item.country, { country: item.country, currency: item.currency, fy_start_month: item.fy_start_month, timezone: item.timezone, tax: { registered: true, number: item.number }, particulars: item.particulars });
         ok(await j('/api/books/enable', { method: 'POST', token: other.token }), 'books on');
         await pg.query("UPDATE books_setting SET enabled_at = '2025-07-02T05:00:00Z' WHERE entity_id = $1", [other.entity]);
         const roles = {};
@@ -99,13 +98,13 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
         const send = async (lines, ref, date) => ok(await j('/api/books/events', { method: 'POST', token: other.token, body: { event: { kind: 'journal', narration: 'tax ' + ref, date, lines, client_ref: RUN + item.country + ref } } }), ref);
         const ask = (more) => new URLSearchParams(Object.assign({}, item.extra, more)).toString();
         const get = async (more) => (await j('/api/books/returns?' + ask(more), { token: other.token })).b;
+        await send([{ code: roles.cash, dr_minor: 10000 }, { code: roles[item.out], cr_minor: 10000 }], 'out', '2025-08-10');
+        await send([{ code: roles[item.input], dr_minor: 4000 }, { code: roles.cash, cr_minor: 4000 }], 'in', '2025-08-10');
+        await send([{ code: roles.cash, dr_minor: 2000 }, { code: roles[item.out], cr_minor: 2000 }], 'next', '2025-11-10');
         const table = await get({});
-        const ended = (table.periods || []).filter((one) => one.start >= '2025-08-01' && one.end < new Date().toISOString().slice(0, 10)).sort((a, b) => (a.end < b.end ? -1 : 1));
-        expect(ended.length >= 2, 'two ended periods: ' + said(table));
-        const [p1, p2] = ended;
-        await send([{ code: roles.cash, dr_minor: 10000 }, { code: roles[item.out], cr_minor: 10000 }], 'out', p1.start);
-        await send([{ code: roles[item.input], dr_minor: 4000 }, { code: roles.cash, cr_minor: 4000 }], 'in', p1.start);
-        await send([{ code: roles.cash, dr_minor: 2000 }, { code: roles[item.out], cr_minor: 2000 }], 'next', p2.start);
+        const holds = (day) => (table.periods || []).find((one) => one.start <= day && day <= one.end);
+        const p1 = holds('2025-08-10'), p2 = holds('2025-11-10');
+        expect(p1 && p2, 'two ended periods: ' + said(table));
         const cols = async () => (((await get({ period: p2.period, count: 2 })).by_period || {}).columns) || [];
         const open = (await cols())[1] || {}, alone2 = await get({ period: p2.period });
         expect(open.net_minor === alone2.net_minor && JSON.stringify(open.boxes) === JSON.stringify(alone2.boxes), 'open: ' + said([open, alone2.net_minor]));
