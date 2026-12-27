@@ -5,8 +5,8 @@
   "routes": 755,
   "no_does": 4,
   "not_started": 0,
-  "partial": 1,
-  "meets": 754,
+  "partial": 0,
+  "meets": 755,
   "columns": {
    "strict_input": {
     "applies": 394,
@@ -74940,13 +74940,13 @@
     }
    },
    "human": {
-    "names_clear": null,
-    "sentence_plain": null,
-    "backward_compatible": null,
-    "signed_off_by_date": null,
-    "lifecycle": null
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head 2091ad9ce: new route: handler, contract row and refusals read (409 nothing earlier or changed, 503 not read; the Problem body alone; answer closed to the message). 13 machine columns true on the row.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
