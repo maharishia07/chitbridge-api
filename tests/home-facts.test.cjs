@@ -156,7 +156,8 @@ function answer(text, params) {
 const db = {
   query: async (s, p) => { trips++; return answer(s, p); },
   withEntity: async (_id, fn) => { trips++; return fn({ query: async (s, p) => answer(s, p) }); },
-  trySavepoint: async (h, fn, fb) => { try { return await fn(h); } catch (_) { return fb; } },
+  onEntity: async (id, h, fn) => (h && h.query ? fn(h) : db.withEntity(id, fn)),
+  trySavepoint: async (h, fn, fb) =>{ try { return await fn(h); } catch (_) { return fb; } },
   readBatch: async (_e, _a, stmts) => { trips++; return stmts.map((s) => answer(s.text, s.params)); },
   withTransaction: async (fn) => { trips++; return fn({ query: async (s, p) => answer(s, p) }); },
 };
