@@ -81,7 +81,7 @@ const NOT_A_PARTY_ID = 'That is not a party id.';
  */
 /* A2: `assign` = the server's verdict on the Assign button and the Unassigned bucket (the partner or a manager: lib/owner mayAt, the gate assign-bulk uses); the page reads no token */
 /** Y-F-05: true when the books' own read gate (routes/books gates.mayReadMoney: owner, in-house accountant, live grant, auditor) refuses this seat — dues are books money; lazy so crm.js loads without books.js */
-const { noMoney } = require('../lib/seat-cut'); /* the one question, shared with GET /customers and GET /risk (drift 19b, 35a) */
+const { noPartyMoney } = require('../lib/seat-cut'); /* the one question, shared with GET /customers and GET /risk (drift 19b, 35a) */
 const crmMay = (req) => ({ write: access.mayWrite(req), remove: ownerMay(req, REMOVE_WHY), assign: require('../lib/owner').mayAt(req, 'manager') });
 function noKey(req, res, next) {
   if (req.api_key) return problem(req, res, { status: 403, ...keyFence() });
@@ -106,7 +106,7 @@ router.get('/parties', grantFront, auth, noKey, ...checked('GET /parties'), asyn
     const listed = await crm.list(ctx(req), {
       actor: byOf(req),
       blind: await require('../lib/cost').isCostBlind(req, ctx(req)), // RAIL-146e: ONE can_see_costs read; a blind reader's unbilled money is partial
-      no_money: await noMoney(req), heads: req.query.heads === '1', // Y-F-05: dues are books money — the seat GET /dues refuses gets the list without them
+      no_money: await noPartyMoney(req), heads: req.query.heads === '1', // Y-F-05: dues are books money — the seat GET /dues refuses gets the list without them
       limit: PL.limitOf(firm.askedOf(req).limit, crm.PAGE, crm.PAGE), /* CRM-261: 500 a page, the shared pager's cap */
       ...firm.listOptions(req) /* CON-165: under a grant only q · page · limit are read, and no search on phone or e-mail */
     });
@@ -146,7 +146,7 @@ router.get('/parties/:id', grantFront, auth, noKey, ...checked('GET /parties/:id
     const owner = ctx(req),
       id = idOf(req);
     const blind = await require('../lib/cost').isCostBlind(req, owner); // RAIL-146i: ONE can_see_costs read; a blind reader sees no supplier-side balance or limit
-    const found = await crm.one(owner, id, { stages: true, consent: true, blind, no_money: await noMoney(req) });
+    const found = await crm.one(owner, id, { stages: true, consent: true, blind, no_money: await noPartyMoney(req) });
     if (!found) return problem(req, res, { status: 404, ...notYourParty() });
     const p = found.party;
     if (req.acting_for_grant) return res.json(firm.cutRecord(p, found.merged_from)); /* CON-165: the cut row only: no points, follow-ups, consent or contact */
@@ -222,7 +222,7 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
     const beforeIso = new Date(before).toISOString();
     const entries = [];
     let migrated = true;
-    const costView = require('../lib/cost-view'), noMoneyReader = await noMoney(req), /* Y-F-05 */
+    const costView = require('../lib/cost-view'), noMoneyReader = await noPartyMoney(req), /* Y-F-05 */
       blind = await costView.blindOf(req, owner); /* RAIL-146h: ONE can_see_costs read (the owner pays none); a blind reader's cost-side money is null */
     let sides = null;
     /* chits (+ the latest external message of each) and disputes — through select.rows, the scorecard's own selector */

@@ -37,9 +37,9 @@ const call = (port, p) => new Promise((done) => {
   await new Promise((done) => { const r = http.request({ host: '127.0.0.1', port, path: '/api/books/enable', method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': 2 } }, (res) => { res.resume(); res.on('end', done); }); r.end('{}'); });
   const seats = [
     { name: 'owner', who: owner, door: true },
-    { name: 'in-house accountant (manager hat, editor)', who: actor(1, { hat: 'manager', access_level: 'editor' }), door: true },
+    { name: 'in-house accountant (manager hat, editor)', who: actor(1, { hat: 'manager', access_level: 'editor', whole_entity: true /* requirement 21 */ }), door: true },
     { name: 'adviser grant (live grant, can_see_costs)', who: actor(2, { whole_entity: true }), grant: 'grant-1', door: true },
-    { name: "the shop's auditor (whole-entity, can_see_costs)", who: actor(3, { whole_entity: true }), door: true },
+    { name: "the shop's auditor (whole-entity, can_see_costs)", who: actor(3, { whole_entity: true, can_see_costs: true, access_level: 'commenter'/* requirement 21: the Auditor seat looks and notes; "sees costs" alone is not enough */ }), door: true },
     { name: 'view-only staff', who: actor(4, { access_level: 'viewer' }), door: false },
     { name: 'cashier', who: actor(5, { access_level: 'editor', hat: 'cashier' }), door: false },
     { name: 'a key-bearer', who: owner, key: 'k', door: false },

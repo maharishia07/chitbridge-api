@@ -22,7 +22,7 @@ const SETTING = { entity_id: SHOP, enabled: true, walkin_grain: 'day', fy_start_
 const lab = harness({ here: HERE, mounts: [MOUNT], routeFiles: { [MOUNT]: 'routes/books.js' }, legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'), inherited: () => false, notFrozen: () => true });
 const { check, world } = lab;
 const CASHIER = Object.assign({}, STAFF, { access_level: 'editor', display_name: 'Cashier' });
-const ACCOUNTANT = Object.assign({}, STAFF, { hat: 'manager' });
+const ACCOUNTANT = Object.assign({}, STAFF, { hat: 'manager', whole_entity: true /* requirement 21: the accountant holds the whole business */ });
 
 (async () => {
   lab.installStubs();

@@ -459,7 +459,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
       const fakeWays = ['credit_note:' + '-'.repeat(36), 'reissued:00000000-0000-4000-8000-000000000000', 'credit_note:' + BILL('7')];
       const fakeRes = [];
       for (const how of fakeWays) fakeRes.push((await q('POST', '/money-check/resolve', { chit_id: BILL('7'), how })).status);
-      ok('a credit note / reissued id that is no chit of this shop (or is the sale itself) is a 400 and the item stays open', fakeRes.every((x) => x === 400) && (await q('GET', '/todo')).body.some((x) => x.kind === 'money_unbalanced'), JSON.stringify(fakeRes));
+      ok('a credit note / reissued id that is no chit of this shop (or is the sale itself) is a 400 and the item stays open', fakeRes.every((x) => x === 400) && (await (async () => { const editor = WHO; WHO = before; const list = await q('GET', '/todo'); WHO = editor; return list; })()).body.some((x) => x.kind === 'money_unbalanced') /* requirement 21: a plain editor's To do carries no amounts, so the owner is asked */, JSON.stringify(fakeRes));
       const done = await q('POST', '/money-check/resolve', { chit_id: BILL('7'), how: 'confirmed', note: 'Customer checked the bill' });
       WHO = before;
       ok('an EDITOR resolves it: 200, one books_change_log row (money_override · resolved · how · note) naming who; the chit itself is untouched',

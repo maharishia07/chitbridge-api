@@ -73,7 +73,7 @@ const elsewhere = (gate, method, path) => {
     const { readers } = require('../lib/books-readers');
     const { mayReadMoney } = readers({ isOwner, roleGate, problem() {}, refusalOf() {}, ctx: () => ({}), auditorMay: async () => false });
     const staff = (extra) => ({ identity: Object.assign({ identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', hat: 'act' }, extra) });
-    assert.strictEqual(await mayReadMoney(staff({ hat: 'manager' })), true, 'accountant');
+    assert.strictEqual(await mayReadMoney(staff({ hat: 'manager', whole_entity: true /* requirement 21: the accountant holds the whole business */ })), true, 'accountant');
     assert.strictEqual(await mayReadMoney(staff({})), false, 'a plain editor');
     assert.strictEqual(await mayReadMoney(staff({ hat: 'manager', access_level: 'viewer' })), false, 'a view-only manager');
     assert.strictEqual(await mayReadMoney(Object.assign(staff({ hat: 'manager' }), { api_key: 'k' })), false, 'a key');

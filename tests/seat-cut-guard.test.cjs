@@ -57,9 +57,9 @@ test('every cutting REGISTER row is wired in its route line through seatCut.edge
   for (const [key, entry] of Object.entries(REGISTER)) if (!KINDS[entry.kind]) assert.ok(entry.reason, key + ' is a legacy form with no reason');
 });
 
-test('the reader-option row (crm parties) still asks noMoney in its handler', () => {
+test('the reader-option row (crm parties) still asks its money question in its handler (a page outside the books: noPartyMoney)', () => {
   const entry = REGISTER['GET /api/crm/parties'];
-  assert.ok(/noMoney/.test(handlerOf(fs.readFileSync(path.join(root, entry.file), 'utf8'), entry.route)));
+  assert.ok(/noPartyMoney/.test(handlerOf(fs.readFileSync(path.join(root, entry.file), 'utf8'), entry.route)));
 });
 
 test('edge throws at load for a key that is not registered or not a cutting kind', () => {

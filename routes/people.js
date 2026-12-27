@@ -34,7 +34,7 @@ async function readPeople(entity_id, identity_id) {
     {
       text: `SELECT i.identity_id, i.display_name, i.actor_key, i.user_id, i.actor_role, i.phone, i.hat, i.break_status,
             i.can_see_costs, i.current_task_count, i.last_active_at, i.delegate_actor_id,
-            (i.access_level::text) AS access_level, ((i.whole_entity::text)::boolean) AS whole_entity,
+            i.parent_entity_id::text AS parent_entity_id, (i.access_level::text) AS access_level, ((i.whole_entity::text)::boolean) AS whole_entity, NOT ${require('../lib/owner').BRANCH_UNDER_SQL('e.bridge_id')} AS no_branch,
             i.email, (i.email IS NOT NULL AND i.email <> '') AS has_email,
             e.user_id AS entity_handle, e.country AS entity_country, ${people.firmSql('e')} AS entity_firm,
             ci.at AS code_at, ci.by_name AS code_by, ci.channel AS code_channel
@@ -184,7 +184,7 @@ const buildPayRun = async (req, res, next) => {
 /** the payroll switch as a middleware whose own database failure is answered as a problem here (the gate hands next(err) on; a route's own try does not cover it) */
 const suiteDoor = (req, res, next) => suiteGate(auth.entityOf)(req, res, (err) => (err ? problem(req, res, failed(err, req)) : next()));
 // @does POST pay-run in -> the pay run's people, hours, pay date, pay period and the basis shown at Preview -> pay worked out again on the server, posted through the one Pay run door (held for the owner when the shop asks) -> the posted entry, or the held action (202).
-router.post('/pay-run', auth, seatGate, noStore, suiteDoor, booksGate('noKey'), booksGate('on'), declaresStatuses([202, 404, 409, 503]), ...contract.checked('POST /pay-run'), buildPayRun, (req, res, next) => require('../lib/books-approval').heldGate('event', require('../lib/books-contract').refusalOf)(req, res, next), async (req, res) => {
+router.post('/pay-run', auth, seatGate, noStore, suiteDoor, booksGate('noKey'), booksGate('ownerOrAccountant'), booksGate('on'), declaresStatuses([202, 404, 409, 503]), ...contract.checked('POST /pay-run'), buildPayRun, (req, res, next) => require('../lib/books-approval').heldGate('event', require('../lib/books-contract').refusalOf)(req, res, next), async (req, res) => {
   try {
     const out = await require('../lib/books-manual').post(auth.entityOf(req), req.books, req.body, req.identity.identity_id);
     res.json({ ok: out.ok, duplicate: !!out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, note: out.note });
