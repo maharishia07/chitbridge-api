@@ -163,6 +163,7 @@ router.get(
 router.post(
   '/connections',
   auth,
+  ...require('../../lib/own-limiters').askLimiters(),
   ownerAsks,
   gateWrite,
   checked('POST /connections'),

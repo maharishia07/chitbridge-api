@@ -6,7 +6,7 @@
  *   auto-assign          off = nobody is assigned · an unknown mode = nobody is assigned · a delegate chain that loops = nobody is assigned · a copy already held is left alone · a database that is down refuses and writes nothing.
  *   books-readers        a key never reads the books' money (not even an owner's) · the owner, a live grant and the shop's auditor do · a staff seat is refused (403 OWNER_ONLY) · a check that fails is refused, never let through.
  *   crm-followup-heir    the colleague chosen wins · else the shop's default assignee, unless that is the leaver or may not hold work · no settings row = the Unassigned bucket.
- *   own-limiters         four limiters, each its own name and max (40, 10, 30, 300), keyed by caller; the chit status limiter counts a PUT only.
+ *   own-limiters         five mounted limiters and two for the ask alone, each its own name and max, keyed by caller; the chit status limiter counts a PUT only.
  *   policy-signin        a sign-in text flag takes a string only (a list or an object is refused), control characters out, cut to its max.
  *   public-base          the configured base wins · a forged Host that is not loopback names nothing (relative links) · a loopback Host names itself.
  *   src/services/chit    an edge with an open chit is blocked; with none it is not; a connection that fails refuses (the error goes up, no silent "nothing open").
@@ -167,11 +167,14 @@ const norm = (sql) => String(sql).replace(/\s+/g, ' ').trim();
   const app = { use: (route, limiter) => mounted.push({ route, limiter }) };
   mount(app, { rateLimit: (options) => options, intFromEnv: (_name, fallback) => fallback });
   const byName = Object.fromEntries(mounted.map((item) => [item.limiter.name, item]));
-  check('own-limiters: six limiters, each with its own name', mounted.length === 6 && ['api-governance-ai-draft', 'api-connector-reissue-code', 'api-connector-erp-test', 'api-chit-status', 'api-network-firm-invites', 'api-network-connection-asks'].every((name) => byName[name]));
+  check('own-limiters: five mounted limiters, each with its own name', mounted.length === 5 && ['api-governance-ai-draft', 'api-connector-reissue-code', 'api-connector-erp-test', 'api-chit-status', 'api-network-firm-invites'].every((name) => byName[name]));
+  const onTheAsk = require('../lib/own-limiters').askLimiters({ rateLimit: (options) => options, intFromEnv: (_name, fallback) => fallback });
+  check('own-limiters: two more stand on the ask alone, 60 per 15 minutes and 30 refusals a day', onTheAsk.map((item) => item.name).join() === 'api-network-connection-asks,api-network-connection-unknown' && onTheAsk[0].max === 60 && onTheAsk[0].windowMs === 15 * 60 * 1000 && onTheAsk[1].max === 30 && onTheAsk[1].windowMs === 24 * 60 * 60 * 1000 && onTheAsk.every((item) => typeof item.keyGenerator === 'function' && /try again/.test(item.message.message)));
+  check('own-limiters: the ask that named nobody counts a 404 only', onTheAsk[1].skipSuccessfulRequests === true && onTheAsk[1].requestWasSuccessful({}, { statusCode: 404 }) === false && onTheAsk[1].requestWasSuccessful({}, { statusCode: 200 }) === true);
   check('own-limiters: the maxima are 40, 10, 30 and 300 (each tighter than the global 500)', byName['api-governance-ai-draft'].limiter.max === 40 && byName['api-connector-reissue-code'].limiter.max === 10 && byName['api-connector-erp-test'].limiter.max === 30 && byName['api-chit-status'].limiter.max === 300);
   check('own-limiters: every limiter is keyed by the caller (a login cannot spend another login\'s allowance)', mounted.every((item) => typeof item.limiter.keyGenerator === 'function'));
   check('own-limiters: a refusal says too many requests, in words', mounted.every((item) => item.limiter.message.error === 'Too many requests' && /try again/.test(item.limiter.message.message)));
-  check('own-limiters: the firm door maxima are 10 (invitations) and 60 (asks), the ask counts a POST to the collection only', byName['api-network-firm-invites'].limiter.max === 10 && byName['api-network-connection-asks'].limiter.max === 60 && byName['api-network-connection-asks'].limiter.skip({ method: 'POST', path: '/' }) === false && byName['api-network-connection-asks'].limiter.skip({ method: 'POST', path: '/abc/approve' }) === true && byName['api-network-connection-asks'].limiter.skip({ method: 'GET', path: '/' }) === true);
+  check('own-limiters: the firm invitation is 10 per 15 minutes', byName['api-network-firm-invites'].limiter.max === 10);
   const statusLimiter = byName['api-chit-status'].limiter;
   check('own-limiters: the chit status limiter counts a PUT only (a read is skipped)', statusLimiter.skip({ method: 'GET' }) === true && statusLimiter.skip({ method: 'PUT' }) === false);
 
