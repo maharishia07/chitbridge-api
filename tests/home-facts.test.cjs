@@ -491,11 +491,9 @@ const get = (port, p) => new Promise((ok) => {
   t('an inherited name is not a card -> 404', r.status, 404);
   KEY = true; r = await g('till');
   t('a key is not a person -> 403', r.status, 403);
-  KEY = false;
-  const bodies = [];
+  KEY = false; const bodies = [];
   for (const c of ['till', 'counters', 'accounts', 'product-lab', 'combo-lab', 'offer-lab', 'rail']) bodies.push((await g(c)).body);
   t('no answer anywhere carries a cost value', bodies.some((b) => b.includes('4242')), false);
-
   srv.close();
   console.log('\n  ' + pass + ' checks · ' + fail + ' failed\n');
   process.exit(fail ? 1 : 0);
