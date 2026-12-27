@@ -142,6 +142,8 @@ async function main() {
     const side = (name) => (waiting.lines || []).filter((l) => l.side === name).reduce((sum, l) => sum + l.amount_minor, 0);
     ok('4 the waiting row shows every line with account and Dr or Cr, and the sums agree, before Approve can be pressed', (waiting.lines || []).length === 2 && waiting.lines.every((l) => l.code && l.name && (l.side === 'dr' || l.side === 'cr') && l.currency === 'INR') && side('dr') === 10000 && side('cr') === 10000 && waiting.total_minor === 10000 && rows.filter((r) => r.state !== 'waiting').every((r) => !r.lines), waiting);
 
+    ok('4 the list says the caller did not write it, and counts it as waiting for them', waiting.mine === false && all.body.waiting_for_me === 1, [waiting.mine, all.body.waiting_for_me]);
+
     /* 5 the walls of b979, in SQL */
     const d5 = await firm(A, M1, 'POST', '/drafts', typed('five'));
     ok('walls: another shop sees 0 drafts', (await one(M2, 'SELECT count(*)::int AS n FROM books_journal_draft WHERE draft_id = $1', [d5.body.draft_id])).n === 0);
