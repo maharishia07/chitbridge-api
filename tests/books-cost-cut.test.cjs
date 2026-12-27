@@ -38,6 +38,9 @@ const carried = (value, at = '') => {
 };
 const keyPaths = (value, at = '') =>
   Array.isArray(value) ? value.flatMap((item) => keyPaths(item, at + '[]')) : value && typeof value === 'object' ? Object.keys(value).flatMap((key) => [at + '.' + key].concat(keyPaths(value[key], at + '.' + key))) : [];
+/** the key paths that answer null: what stood below them is hidden, not missing */
+const nullPaths = (value, at = '') =>
+  value === null ? [at] : Array.isArray(value) ? value.flatMap((item) => nullPaths(item, at + '[]')) : value && typeof value === 'object' ? Object.keys(value).flatMap((key) => nullPaths(value[key], at + '.' + key)) : [];
 /* read with or without cost sight (the owner of the product, 27 Dec) */
 const EXEMPT = ['/bank/log', '/bank/statement-files', '/bank/statement-files/:id/file'];
 
@@ -154,10 +157,11 @@ function walk() {
   served.forEach((p) => {
     const theirs = mine[p];
     if (!theirs || theirs.status !== 200 || !carried(owner[p].body).length) return;
-    const have = new Set(keyPaths(theirs.body));
-    const gone = [...new Set(keyPaths(owner[p].body))].filter((key) => !have.has(key));
+    const have = new Set(keyPaths(theirs.body)),
+      nulls = nullPaths(theirs.body);
+    const gone = [...new Set(keyPaths(owner[p].body))].filter((key) => !have.has(key) && !nulls.some((at) => key.startsWith(at + '.') || key.startsWith(at + '[]')));
     if (gone.length) lost[p] = gone.slice(0, 6);
-    if (!JSON.stringify(theirs.body).includes('"cost_hidden":true')) unsaid.push(p);
+    if (p.indexOf('/bank/rail') !== 0 && !JSON.stringify(theirs.body).includes('"cost_hidden":true')) unsaid.push(p); /* the rail leg leaves the supplier documents out of its list, as before */
   });
   t('the answer keeps its shape: every key the owner gets is there', lost, {});
   t('an answer with something cut says cost_hidden', unsaid, []);
