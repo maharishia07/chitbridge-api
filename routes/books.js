@@ -327,7 +327,7 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
       party: out.party,
       events: out.events
     };
-    res.json(side === 'supplier' && pid ? await forBooksDoor(req, e, 'terms', terms) : terms);
+    res.json(await require('../lib/seat-cut').forTerms(req, e, side, pid, terms));
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
 // @does A party or the shop default with credit limit, interest and early-pay terms in -> we save the terms and log each changed key -> the saved terms (owner only).
