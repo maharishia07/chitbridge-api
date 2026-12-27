@@ -160,7 +160,7 @@ const RLS_TENANT_TABLES = ['access_events', 'account_balance', 'ai_usage', 'book
   'catalogue_item_schedule', 'catalogue_item_version', 'catalogue_items', 'cb_attachment', 'channel_binding',
   'channel_outbound', 'chit_detail', 'chit_disputes', 'chit_header', 'chit_line', 'chit_line_amendment',
   'chit_line_assignment', 'chit_line_cost', 'chit_line_delivery', 'chit_messages', 'chit_reads', 'chit_sla',
-  'chit_sla_pause', 'chit_status', 'combo_templates', 'connector_receipt', 'counter_hidden_item',
+  'chit_sla_pause', 'chit_status', 'combo_templates', 'compliance_paper_history', 'connector_receipt', 'counter_hidden_item',
   'counter_quick_key_state', 'customer_list', 'definition', 'definition_version', 'device_screen_config',
   'entity_compliance', 'entity_governance', 'entity_profile', 'entity_wallet', 'entity_work_routing',
   'erp_handoff', 'folder', 'folder_rule', 'form_instance', 'idempotency_key', 'identity_documents',

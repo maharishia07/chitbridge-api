@@ -2267,3 +2267,13 @@ No new key. `XXX` (ISO 4217 "no currency") is refused in words by the major/mino
 |---|---|---|
 | `GET /api/crm/calls` (each `outcomes[]`) · `POST /api/crm/parties/:id/outcome` (body) | `money` · `amount_minor` | `true` for "Will pay": the outcome asks an amount · integer minor units promised, kept as `party_followup.promise_minor` · `promise_currency` · `promise_day` (b970) |
 | `POST /api/crm/parties/:id/outcome` | `promise_note` | string, only when the reminder saved and the promise could not be kept (before b970, or Accounts off) |
+
+## Paper history (CMP-62, b974, 26 Dec 2026)
+
+| field | from | what | who writes | who reads |
+|---|---|---|---|---|
+| `compliance_paper_history.*` (entity_id · standard_key · doc_key · evidence_ref · valid_until · status · verification · gathered_at · replaced_at · replaced_by) | b974 | the paper's record as it stood before a save replaced it; insert-only | `lib/paper-history` through `readiness.gatherDocument` only | `GET /api/governance/readiness` `clearances[].earlier`, Risk & Compliance list, `POST /api/governance/compliance/restore` |
+| `list=compliance` (query) · `register[]`: `key`, `check`, `what`, `state`, `coming`, `period`, `period_key`, `due`, `days`, `count`, `valid_until`, `days_left`, `paper`, `screen`, `proof` (`what`, `at`, `by`), `earlier`, `earlier_until`, `earlier_at`, `other` | GET /api/books/risk?list=compliance | one row for each compliance matter checked, the good ones too; `state` is `in_order`, `not_in_order`, `coming` or `not_looked`; `other` marks a paper neither on record nor applying to the shop, in no count | `lib/compliance-register` |
+| `counts.in_order` · `counts.not_in_order` · `counts.not_looked` · `more_older` | GET /api/books/risk?list=compliance | the counts over all rows (a coming matter is in none); `more_older` says that closed returns older than twelve months are left out of the list | `lib/compliance-register` |
+| `register[].earlier_at` · `POST /compliance/restore` body `replaced_at` | GET /api/books/risk?list=compliance | when the latest earlier record was replaced (ISO, to the millisecond); the put-back names it, so a second press or another person's cannot undo it | `lib/paper-history` |
+

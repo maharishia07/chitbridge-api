@@ -230,10 +230,11 @@ async function foreignChitWorld(port) {
   const foreign = await ask(STRANGER, false);
   const own = await ask(OWNER, true);
   check('another shop\'s chit named as evidence answers exactly as a chit that does not exist: 200, the same bytes', foreign.answer.status === 200 && foreign.answer.text === unknown.answer.text, [foreign.answer.text, unknown.answer.text]);
-  check('and writes the same row: the reference is dropped, so the paper stays declared and no foreign chit id is kept', unknown.ref === null && foreign.ref === null, [unknown.ref, foreign.ref]);
+  check('and writes the same row: the reference is dropped, so the paper is pending and no foreign chit id is kept', unknown.ref === null && foreign.ref === null, [unknown.ref, foreign.ref]);
   check('the answer is never a 403 and never names the chit', foreign.answer.status !== 403 && !foreign.answer.text.includes(S.CHIT), foreign.answer.text);
   check('the owner\'s own chit is kept as the evidence (the proof reached the case)', own.answer.status === 200 && own.ref === S.CHIT, [own.answer.status, own.ref]);
-  check('the body of the answer is the same whoever asks and whatever the chit: it echoes only the title, standard and doc', foreign.answer.text === own.answer.text, [foreign.answer.text, own.answer.text]);
+  const [theirs, mine] = [foreign, own].map((one) => JSON.parse(one.answer.text)); /* CMP-64: a dropped reference is said, in the same words for a foreign chit and an unknown one */
+  check('the answer echoes only the title, standard and doc; a dropped reference adds its own sentence and nothing of the chit', JSON.stringify(theirs.added) === JSON.stringify(mine.added) && mine.message === undefined && /does not count as met/.test(theirs.message), [foreign.answer.text, own.answer.text]);
 }
 
 /** what the sweep promises about POST /credential's rung: a client cannot mint verified, whatever it sends */
@@ -250,7 +251,7 @@ async function checkRungIsThePlatforms(port) {
   await lab.send(port, 'POST', MOUNT + '/credential', { title: 'Village NOC' });
   Object.assign(lab.world, { sqlRows: null });
   const row = written[0] || [];
-  check('a title alone: the row is gathered, for the caller\'s shop, with an empty verification', row[3] === 'gathered' && row[0] !== SHOP_B && row[6] === '{}', row);
+  check('a title alone: the row is pending (AR-F-06), for the caller\'s shop, with an empty verification', row[3] === 'pending' && row[0] !== SHOP_B && row[6] === '{}', row);
   check('the standard is made from the title: custom-village-noc', row[1] === 'custom-village-noc' && row[2] === 'certificate', row);
 }
 
