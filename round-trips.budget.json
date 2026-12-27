@@ -2234,13 +2234,6 @@
       "status": 200,
       "registered_only": true
     },
-    "POST /api/network/connections/:id/close": {
-      "file": "network.js",
-      "trips": 50,
-      "wire": null,
-      "fired": false,
-      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
-    },
     "POST /api/session/pin": {
       "file": "screen-lock.js",
       "trips": 6,
