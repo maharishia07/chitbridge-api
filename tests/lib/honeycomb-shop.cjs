@@ -15,7 +15,7 @@ const crypto = require('crypto');
 process.env.CB_JOURNALS = 'on';
 
 /** `prefix` marks this file's shops and bank refs; `expected` = the checks the file holds, so fewer ran is a failure */
-function honeycomb(prefix, expected) {
+function honeycomb(prefix, expected, more) {
   const R = rig(prefix);
   const RUN = R.RUN;
   const FP = (RUN.replace(/[^0-9a-f]/g, 'a') + 'a'.repeat(24)).slice(0, 24);
@@ -67,11 +67,11 @@ function honeycomb(prefix, expected) {
     return M;
   }
   /** an outside firm, connected and given the books (adviser who posts), and one person of it → the person */
-  async function firmFor(M) {
+  async function firmFor(M, posting = 'adviser_posts') {
     const P = await business('p');
     await net.approve({ edgeId: (await net.requestConnect({ parentId: P.node.id, childId: M.node.id }, P.node)).id }, M.node);
     const A = await person(P, 'a');
-    await must('grant', call(M.own, 'POST', '/api/books-grants', { grantee: P.id, purpose: 'bank and books', consent: true, preset: 'adviser', posting: 'adviser_posts' }));
+    await must('grant', call(M.own, 'POST', '/api/books-grants', { grantee: P.id, purpose: 'bank and books', consent: true, preset: 'adviser', posting }));
     A.firm = P;
     return A;
   }
@@ -119,7 +119,7 @@ function honeycomb(prefix, expected) {
 
   /** mount the doors as server.js does, run the case, say the count, leave */
   async function run(body) {
-    const server = await R.serve({ '/api/books': ['books.js', 'books-statement-count.js', 'books-tax-invoice.js'], '/api/books-grants': 'books-grants.js', '/api/books-actions': 'books-actions.js' });
+    const server = await R.serve({ '/api/books': ['books.js', 'books-statement-count.js', 'books-tax-invoice.js'].concat(more || []),'/api/books-grants': 'books-grants.js', '/api/books-actions': 'books-actions.js' });
     try {
       await body();
     } catch (err) {

@@ -27,7 +27,7 @@ router.get('/suspense/items', auth, moneyReader, on, ...checked('GET /suspense/i
     const asAt = require('../lib/books-period').dateGiven(req.query.as_at, null, require('../lib/shop-clock').today(req.books));
     const out = await require('../db').withEntity(entity, async (handle) => require('../lib/books-suspense').itemsAsAt(handle, entity, (await Books.chartOf(handle, entity)).chart, asAt, Books.curOf(req.books)));
     const { items, ...figures } = out; /* the list goes out as `parked` (not `items`: the web's api() would collapse the answer to the bare array) */
-    res.json(Object.assign({ currency: Books.curOf(req.books) }, figures, require('../lib/books-suspense').pageOf(items, require('../lib/page-limit').limitOf(req.query.limit, 100, 500), require('../lib/page-limit').pageOf(req.query.page)))); /* a list is paginated: the open items first, a server maximum, the total beside */
+    res.json(Object.assign({ currency: Books.curOf(req.books), may_clear: require('../lib/books-suspense').mayClear(req) }, figures, require('../lib/books-suspense').pageOf(items, require('../lib/page-limit').limitOf(req.query.limit, 100, 500), require('../lib/page-limit').pageOf(req.query.page)))); /* a list is paginated: the open items first, a server maximum, the total beside */
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
