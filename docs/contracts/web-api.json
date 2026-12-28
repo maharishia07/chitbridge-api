@@ -1437,6 +1437,20 @@
       "age_minor": {},
       "late_minor": 0,
       "days_late": null,
+      "late_band": "not_due",
+      "not_due_minor": 118000,
+      "last_contact": {
+       "kind": "call",
+       "day": "2027-04-01"
+      },
+      "promise": {
+       "day": "2027-04-15",
+       "amount_minor": 118000
+      },
+      "next_step": {
+       "step": "wait",
+       "day": "2027-04-15"
+      },
       "name": "Ravi",
       "party_id": "22222222-2222-4222-8222-222222222222",
       "side": "customer",
@@ -1753,6 +1767,12 @@
     "parties[].pattern",
     "parties[].age_minor",
     "parties[].days_late",
+    "parties[].late_band",
+    "parties[].not_due_minor",
+    "parties[].last_contact",
+    "parties[].promise",
+    "parties[].next_step",
+    "parties[].next_step.day",
     "parties[].late_minor",
     "band_totals",
     "parties[].age_days",
@@ -1796,6 +1816,12 @@
     "parties[].pattern",
     "parties[].age_minor",
     "parties[].days_late",
+    "parties[].late_band",
+    "parties[].not_due_minor",
+    "parties[].last_contact",
+    "parties[].promise",
+    "parties[].next_step",
+    "parties[].next_step.day",
     "parties[].late_minor",
     "band_totals",
     "parties[].age_days",
