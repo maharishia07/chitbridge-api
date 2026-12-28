@@ -93,4 +93,20 @@ same(upTo('2026-09-19', '2026-08-31'), { state: 'unchecked', words: 'not signed 
 same(upTo('2026-10-31', '2026-10-31'), { state: 'checked', words: 'signed off' }, 'the next month signed (same balance carried): September is whole');
 same(upTo('2026-09-30', '2026-09-30'), { state: 'checked', words: 'signed off' }, 'to the 30th exactly');
 
+/* card and UPI ledgers: asked only once a statement is kept or signed for them (the Bank page's rule) */
+const channels = chart.concat({ account_id: 'upi', role: 'upi', parent_id: 'g' });
+const askedOf = (held) => channels.filter((item) => !item.is_group && roles.isAskedForStatement(channels, item, held.includes(item.account_id))).map((item) => item.account_id);
+same(askedOf([]), ['main', 'second'], 'no card statement: card and UPI are not asked, the second bank account is');
+same(askedOf(['card']), ['main', 'second', 'card'], 'a card statement kept once: asked from then on');
+same(askedOf(['upi', 'od']), ['main', 'second', 'upi'], 'UPI the same; the overdraft stays as decided');
+/* the firm's list: a shop with card sales and no card statement */
+const card = (over) => account('card', Object.assign({ code: '1520', name: 'Card', asked: false, ledger: true, spans: null, statement_to: null, newest_to: null, closing_minor: null, statement_currency: null, books_minor: '0' }, over || {}));
+const shop = firm([account('main'), card()]);
+same([shop.state, shop.statement_missing, shop.accounts.length, shop.accounts[1].missing_months, shop.months.every((one) => one.have === true)], ['agree', false, 2, [], true], 'the months can finish; the card stays listed, also at nil');
+const once = firm([account('main'), card({ asked: true, spans: [['2026-06-01', '2026-06-30']], statement_to: '2026-06-30', newest_to: '2026-06-30', closing_minor: '0' })]);
+same([once.statement_missing, once.accounts[1].missing_months], [true, ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11']], 'its gaps count');
+/* the SQL twin names the two channels from the one list */
+const askedSql = require('../lib/books-store').statementAskedSql('la', '$1', true);
+same([askedSql.includes('NOT IN (' + roles.TRANSIT_ROLES.map((role) => "'" + role + "'").join(',') + ')'), /bank_statement_file/.test(askedSql), /bank_rec_log/.test(askedSql)], [true, true, true], 'the twin');
+
 console.log(ran + ' checks passed (one bank rule)');
