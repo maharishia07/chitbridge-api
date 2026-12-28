@@ -103,14 +103,40 @@ async function main() {
     const there = (after.rows || []).filter((r) => r.client.entity_id === closed.id);
     ok('there the writer still sees what they wrote, and nothing a colleague or the client wrote', mine.status === 201 && there.length === 1 && there[0].draft_id === mine.body.draft_id && carries(after).length === 0 && !JSON.stringify(after).includes('6100'), there);
 
-    /* FOUND, not asserted: the doors that open or approve ONE journal of that client, printed for the report */
+    const drafts = await firm(B, closed, 'GET', '/drafts');
+    ok('the drafts door there: a staff member sees only their own', drafts.status === 200 && drafts.body.total === 1 && !JSON.stringify(drafts.body).includes('4200'), drafts);
+
+    /* the queue, one journal and Approve, at the client that withholds costs */
+    const approval = (view) => ({ body_hash: view.body_hash, total_minor: view.total_minor, currency: view.currency });
+    const posted = async () => (await withEntity(closed.id, (h) => h.query("SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1 AND event_type = 'manual'", [closed.id]))).rows[0].n;
     const actionId = waiting.body.action_id;
-    const queue = await firm(B, closed, 'GET', '', undefined);
-    const single = await firm(B, closed, 'GET', '/' + actionId, undefined);
-    const approved = await firm(B, closed, 'POST', '/' + actionId + '/approve', { body_hash: waiting.body.body_hash, total_minor: waiting.body.total_minor, currency: waiting.body.currency });
-    console.log('  note queue ' + queue.status + ' figures=' + carries(queue.body).join('/'));
-    console.log('  note one-journal ' + single.status + ' figures=' + carries(single.body).join('/'));
-    console.log('  note approve-by-id ' + approved.status + ' ' + ((approved.body && (approved.body.code || (approved.body.action && approved.body.action.state))) || '') + ' figures=' + carries(approved.body).join('/'));
+    const cut = (view) => !!view && view.cost_hidden === true && view.total_minor === null && view.currency === null && !(view.body && view.body.lines);
+    for (const [label, reader] of [['the firm\'s owner', ownerOf(P)], ['a staff member', B]]) {
+      const queue = await firm(reader, closed, 'GET', '');
+      const row = ((queue.body && queue.body.actions) || []).find((view) => view.action_id === actionId);
+      ok(label + ': the queue lists the client\'s journal without amount, lines or total', queue.status === 200 && cut(row) && queue.body.totals === undefined && carries(queue.body).length === 0, queue);
+      const single = await firm(reader, closed, 'GET', '/' + actionId);
+      ok(label + ': one journal reads the same way', single.status === 200 && cut(single.body) && carries(single.body).length === 0, single);
+    }
+    const before = await posted();
+    const refused = await firm(B, closed, 'POST', '/' + actionId + '/approve', approval(waiting.body));
+    const still = await owner(closed, 'GET', '/' + actionId);
+    ok('Approve by id is refused 403 and nothing is written', refused.status === 403 && carries(refused.body).length === 0 && (await posted()) === before && /^waiting/.test(still.body.state), [refused, still]);
+    ok('the client\'s owner still reads it whole', still.body.total_minor === 743100 && still.body.cost_hidden === undefined, still);
+
+    const written = await firm(A, closed, 'POST', '/drafts/' + mine.body.draft_id + '/send', {});
+    const mineRead = await firm(A, closed, 'GET', '/' + written.body.action_id);
+    const theirRead = await firm(B, closed, 'GET', '/' + written.body.action_id);
+    ok('the writer reads their own whole, a colleague does not', mineRead.body.total_minor === 4200 && mineRead.body.cost_hidden === undefined && cut(theirRead.body), [written, mineRead, theirRead]);
+
+    /* the client that shares costs: as before */
+    const openDraft = await owner(open, 'POST', '/drafts', typed('open', 9900));
+    const openWaiting = await owner(open, 'POST', '/drafts/' + openDraft.body.draft_id + '/send', {});
+    const openQueue = await firm(B, open, 'GET', '');
+    const openRead = await firm(B, open, 'GET', '/' + openWaiting.body.action_id);
+    ok('with shared costs the queue and one journal are whole', openRead.body.total_minor === 9900 && openRead.body.cost_hidden === undefined && openQueue.body.actions.some((view) => view.total_minor === 9900) && openQueue.body.totals.length === 1, [openQueue, openRead]);
+    const done = await firm(B, open, 'POST', '/' + openWaiting.body.action_id + '/approve', approval(openWaiting.body));
+    ok('with shared costs a second person approves', done.status === 200 && done.body.action.state === 'accepted', done);
   } finally {
     server.close();
   }
