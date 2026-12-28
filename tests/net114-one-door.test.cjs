@@ -10,7 +10,7 @@ const ENDS = /state\s*=\s*'disconnected'|DELETE\s+FROM\s+(public\.)?cb_edge|UPDA
 const WRITES = /\b(UPDATE|DELETE)\b/i;
 /* the read rule itself names the state; every other line that writes one is an ending */
 const ending = ['src', 'lib', 'routes'].flatMap(files).filter((f) => fs.readFileSync(path.join(API, f), 'utf8').split('\n').some((line) => ENDS.test(line) && WRITES.test(line) && !/^\s*(\/\/|\*|\/\*)/.test(line)));
-assert.deepStrictEqual(ending, ['lib/network-tree.js', 'src/services/network.js'], 'a connection is ended somewhere new: route it through endingConnection (NET-114)');
+assert.deepStrictEqual(ending, ['src/services/network.js', 'lib/network-tree.js'], 'a connection is ended somewhere new: route it through endingConnection (NET-114)');
 /* the JOIN lives in lib/network-tree (joinTree): that file moves a path there and nowhere else, and ends nothing */
 const tree = fs.readFileSync(path.join(API, 'lib/network-tree.js'), 'utf8');
 const moves = (text) => (text.match(/update\s+cb_entity\s+set\s+path/gi) || []).length;
