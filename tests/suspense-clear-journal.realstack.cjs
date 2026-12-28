@@ -7,9 +7,12 @@
  *            another kind of event, a batch
  * Second shop: A$88.00 parked on 20 Nov, an outside firm whose journals the owner approves.
  *   two journals of 50.00 wait; the first is accepted, the second is then more than is left; open 38.00
- *   the firm against Suppliers: refused, in words that name the way out */
+ *   the firm against Suppliers: refused, in words that name the way out
+ * A firm that posts clears 10.00 of the 110.00 at once (100.00), the shop's bookkeeper 10.00 more once the owner accepts (90.00).
+ * An item of 7.00 that came from no statement line is refused. A supplier's bill of 50.00 is open: a clear of 50.00 into a cost
+ * warns, with the name for the owner and without it for the firm. */
 const path = require('path');
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('clr', 17, ['books-suspense.js', 'books-events-batch.js']);
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('clr', 22,['books-suspense.js', 'books-events-batch.js']);
 const { API } = require('./lib/in-realstack-shop.cjs');
 
 const park = (M, n, date, from, cents) => H.event(M, { kind: 'contra', date, from, to: M.acct.suspense, amount_minor: cents, narration: 'parked ' + n, client_ref: H.ref(n) });
@@ -33,7 +36,8 @@ H.run(async () => {
   const send = (body) => H.call(M.own, 'POST', '/api/books/events', body);
 
   const seen = await H.call(M.own, 'POST', '/api/books/preview', journal('bill', '2026-12-03', lines(30000, 3000)));
-  H.is('a preview reads right and posts nothing', [seen.body.ok, seen.body.refusals, await open(M, item)], [true, [], 44000]);
+  const likeBill = (got) => (got.body.flags || []).filter((flag) => /still open/.test(String(flag)));
+  H.is('a preview reads right, no bill is like it, and it posts nothing', [seen.body.ok, seen.body.refusals, likeBill(seen), await open(M, item)], [true, [], [], 44000]);
 
   const first = await send(journal('bill', '2026-12-03', lines(30000, 3000)));
   const tb = await H.trial(M, '2026-12-31');
@@ -55,6 +59,28 @@ H.run(async () => {
   const batch = await H.call(M.own, 'POST', '/api/books/events/batch', { events: [journal('batch', '2026-12-04', lines(1000, 100))] });
   H.is('a batch does not take it, nothing moves', [((batch.body.results || [])[0] || {}).ok, await open(M, item)], [false, 11000]);
 
+  /* a firm that posts: its journal is accepted for the owner at once. 10.00 of the 110.00 */
+  const B = await H.firmFor(M, 'adviser_posts', 'q');
+  const tenth = (extra) => Object.assign({ date: '2026-12-08', narration: 'said what it is', lines: lines(1000, 0).filter((l) => l.dr_minor || l.cr_minor), clears_suspense: item.entry_no }, extra || {});
+  const atOnce = await H.call(B, 'POST', '/api/books-actions', { store_id: M.id, kind: 'journal', body: tenth(), client_ref: 'deleg-' + H.RUN }, M.id);
+  H.is('a firm that posts: taken at once, 100.00 open', [atOnce.status, atOnce.body.state, await open(M, item)], [201, 'accepted', 10000]);
+
+  /* the shop's own bookkeeper where the owner asked to approve: held, then the owner accepts. 10.00 of the 100.00 */
+  const keeper = await H.person(M, 'bk', true, 'manager');
+  await require(path.join(API, 'lib', 'policy.js')).set(M.id, { books_owner_approves: 'on' });
+  const held0 = await H.call(keeper, 'POST', '/api/books/events', journal('keeper', '2026-12-09', lines(1000, 0).filter((l) => l.dr_minor || l.cr_minor)));
+  const before = await open(M, item);
+  const yes = await H.call(M.own, 'POST', '/api/books-actions/' + held0.body.action_id + '/accept', { store_id: M.id, body_hash: held0.body.body_hash, total_minor: held0.body.total_minor, currency: held0.body.currency });
+  await require(path.join(API, 'lib', 'policy.js')).set(M.id, { books_owner_approves: 'off' });
+  H.is('the bookkeeper\'s clear waits, then posts: 90.00 open', [held0.status, before, yes.status, await open(M, item)], [202, 10000, 200, 9000]);
+
+  /* an item that did not come from a statement line (brought in with the books) */
+  const books = require(path.join(API, 'lib', 'books.js'));
+  const given = require(path.join(API, 'lib', 'books-manual.js')).givenLines([{ code: C.suspense, dr_minor: 700 }, { code: C.cheque, cr_minor: 700 }], 'AUD');
+  const brought = await books.postEntry(null, M.id, { type: 'manual', owner: true, date: '2026-09-01', currency: 'AUD', narration: 'brought in', lines: given, source_ref: 'manual:brought-' + H.RUN });
+  const notLine = await send(journal('brought', '2026-12-09', lines(700, 0).filter((l) => l.dr_minor || l.cr_minor), { clears_suspense: brought.entry_no }));
+  H.is('an item from no statement line is not cleared from here', refused(notLine, /did not come from a bank statement line/), NO);
+
   const N = await H.shopOf('n'), D = N.acct;
   const theirs = await H.get(N, '/accounts');
   const A = await H.firmFor(N, 'owner_approves');
@@ -64,6 +90,17 @@ H.run(async () => {
   const fees = [{ code: D.fees, dr_minor: 5000 }, { code: D.suspense, cr_minor: 5000 }];
   const prepare = (ref, rows, kind) => firm('POST', '/api/books-actions', { store_id: N.id, kind: kind || 'journal', body: body(rows), client_ref: ref + '-' + H.RUN });
 
+  /* a supplier's bill of 50.00 is open, the amount of the clears below */
+  const S = await H.business('s');
+  await H.withEntity(N.id, (h) => h.query('INSERT INTO supplier_list (owner_entity_id, supplier_entity_id, nickname) VALUES ($1, $2, $3)', [N.id, S.id, 'Aqua Supplies']));
+  await H.event(N, { kind: 'expense', class: 'electricity', supplier: S.id, date: '2026-12-01', amount_minor: 5000, narration: 'supplier bill', client_ref: 'bill-' + H.RUN });
+  const ask = Object.assign({ kind: 'journal', client_ref: 'pv-' + H.RUN }, body(fees));
+  const likeOf = (got) => (got.body.flags || []).filter((flag) => /still open/.test(String(flag)));
+  const BLIND = 'A bill of the same amount is still open; ask the owner.';
+  const NAMED = 'A bill of A$50.00 from Aqua Supplies is still open. If this is that bill, settle it against the bill, or the cost counts twice.';
+  H.is('the owner is told whose bill', likeOf(await H.call(N.own, 'POST', '/api/books/preview', ask)), [NAMED]);
+  H.is('the firm is told without name or number', likeOf(await firm('POST', '/api/books/preview', ask)), [BLIND]);
+
   const supplier = await prepare('sup', [{ code: byRole(theirs, 'creditors'), dr_minor: 8800 }, { code: D.suspense, cr_minor: 8800 }]);
   H.is('the firm against Suppliers: refused with the way out', refused(supplier, /settle it against the bill/), NO);
   const draft = await firm('POST', '/api/books-actions/drafts', Object.assign({ store_id: N.id }, body(fees)));
@@ -71,7 +108,8 @@ H.run(async () => {
   const one = await prepare('one', fees), two = await prepare('two', fees);
   const review = await H.call(N.own, 'GET', '/api/books-actions/' + one.body.action_id);
   const accept = (action) => H.call(N.own, 'POST', '/api/books-actions/' + action.body.action_id + '/accept', { store_id: N.id, body_hash: action.body.body_hash, total_minor: action.body.total_minor, currency: action.body.currency });
-  H.is('two wait; the owner is shown the item and what is open', [one.status, two.status, (review.body.clears || {}).entry_no, (review.body.clears || {}).open_minor], [201, 201, held.entry_no, 8800]);
+  const warned = (one.body.warnings || []).filter((w) => w.code === 'LOOKS_LIKE_OPEN_BILL').map((w) => w.words);
+  H.is('two wait, the firm warned without a name; the owner is shown the item, what is open and whose bill', [one.status, two.status, warned, (review.body.clears || {}).entry_no, (review.body.clears || {}).open_minor, (review.body.clears || {}).warning], [201, 201, [BLIND], held.entry_no, 8800, NAMED]);
   const took = await accept(one), late = await accept(two);
   H.is('the first is posted, the second is more than is left, 38.00 open', [took.status, late.status, /more than is left/.test(says(late)), await open(N, held)], [200, 422, true, 3800]);
   const asEvent = await firm('POST', '/api/books-actions', { store_id: N.id, kind: 'event', body: Object.assign({ kind: 'journal', client_ref: H.ref(7) }, body(fees)), client_ref: 'ev-' + H.RUN });

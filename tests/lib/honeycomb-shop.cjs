@@ -39,9 +39,9 @@ function honeycomb(prefix, expected, more) {
     biz.own = ownerOf(biz);
     return biz;
   }
-  async function person(firm, tag, costs = true) {
-    const { rows: [row] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, 'editor', true, $5, 'act') RETURNING identity_id, display_name", [firm.bridgeId + tag, 'Person ' + tag + ' ' + RUN, firm.id, (firm.bridgeId + tag).toLowerCase(), costs]);
-    return { identity_id: row.identity_id, identity_type: 'actor', parent_entity_id: firm.id, bridge_id: firm.bridgeId, display_name: row.display_name, access_level: 'editor', whole_entity: true, can_see_costs: costs };
+  async function person(firm, tag, costs = true, hat = 'act') {
+    const { rows: [row] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, 'editor', true, $5, $6) RETURNING identity_id, display_name", [firm.bridgeId + tag, 'Person ' + tag + ' ' + RUN, firm.id, (firm.bridgeId + tag).toLowerCase(), costs, hat]);
+    return { identity_id: row.identity_id, identity_type: 'actor', parent_entity_id: firm.id, bridge_id: firm.bridgeId, display_name: row.display_name, access_level: 'editor', whole_entity: true, can_see_costs: costs, hat };
   }
   /** a typed journal of the owner: rows of [ledger code, debit, credit] in cents → the answer (entry_id, entry_no) */
   const entry = (M, date, tag, rows) => post(M, 'entry ' + tag, '/entries', { narration: tag, date, client_ref: tag + '-' + RUN, lines: rows.map(([c, dr, cr]) => (dr ? { code: c, dr_minor: dr } : { code: c, cr_minor: cr })) });
@@ -67,8 +67,8 @@ function honeycomb(prefix, expected, more) {
     return M;
   }
   /** an outside firm, connected and given the books (adviser who posts), and one person of it → the person */
-  async function firmFor(M, posting = 'adviser_posts') {
-    const P = await business('p');
+  async function firmFor(M, posting = 'adviser_posts', tag = 'p') {
+    const P = await business(tag);
     await net.approve({ edgeId: (await net.requestConnect({ parentId: P.node.id, childId: M.node.id }, P.node)).id }, M.node);
     const A = await person(P, 'a');
     await must('grant', call(M.own, 'POST', '/api/books-grants', { grantee: P.id, purpose: 'bank and books', consent: true, preset: 'adviser', posting }));

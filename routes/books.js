@@ -1614,17 +1614,19 @@ router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, re
 // @does A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.
 router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req, res) => {
   try {
-    const out = await manualBook().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, reads: isOwner(req) || isInHouseAccountant(req) || !!req.acting_for_grant /* SEC-220 */, by: byOf(req), firm: !!req.acting_for_grant, auditor: !!req.acting_for_grant && req.identity.acting_preset === 'auditor' });
+    const out = await manualBook().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, reads: isOwner(req) || isInHouseAccountant(req) || !!req.acting_for_grant /* SEC-220 */, by: byOf(req), firm: !!req.acting_for_grant, sighted: await seesSuppliers(req), auditor: !!req.acting_for_grant && req.identity.acting_preset === 'auditor' });
     res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, payee_id: out.payee_id, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate, owed_minor: out.owed_minor /* PPL-54c: beside a staff_payment refusal, absent otherwise */ });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
 });
 /** POST /events { event: kind, …fields, client_ref } → the entry (MJ/<fy>/<n>, its voucher type kept). The owner and the shop's Bookkeeper; the same client_ref answers the first entry, duplicate: true. SHOPBK-B: when the shop asked the owner to approve (policy_flags.books_owner_approves), the BOOKKEEPER's press answers 202 with the held action (nothing is posted; the owner accepts it in the queue); the owner's own post and the setting off are unchanged. */
+/** may this reader be told a supplier's name: the owner's own seats that see costs, never a firm */
+const seesSuppliers = async (req) => !req.acting_for_grant && !(await require('../lib/cost').isCostBlind(req, ctx(req)));
 // @does A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).
 router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), require('../lib/books-approval').grantProposeGate(refusalOf), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
   try {
-    const out = await manualBook().post(ctx(req), req.books, req.body || {}, byOf(req));
+    const out = await manualBook().post(ctx(req), req.books, req.body || {}, byOf(req), { sighted: !!(req.body || {}).clears_suspense && (await seesSuppliers(req)) });
     const kept = await require('../lib/books-tax-invoice-mark').recordHeld(req, [{ word: (req.body || {}).tax_invoice, out }]); /* W-42: the owner's word that the tax invoice is held is kept (who, when); said in the note when it is not */
     res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, place_of_supply: out.place_of_supply, payee_id: out.payee_id, note: kept.said ? [out.note, kept.said].filter(Boolean).join(' ') : out.note, warnings: out.warnings });
   } catch (err) {
@@ -1658,7 +1660,7 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
     /* R12a, GOR-03: the same client_ref with ANOTHER journal is 409 EVENT_REF_REUSED naming the entry_no (the one compare, books-event-guard.onSeen, under the ref's lock); the same journal replays */
     const door = require('../lib/books-suspense').doorFor(entity, req.books, entryBody, event, require('../lib/books-event-guard').guardOf(entity, event)); /* SUSPENSE: clears_suspense links a clear to its park; a free-hand 2900 line is refused */ const out = await BooksLib.postEntry(null, entity, event, door.opts);
     /* the writer's answer, key for key (a replay has duplicate and no doc_date; a switched-off ledger has off): named so the allow-list reads them */
-    res.json({ ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: out.note || door.note() || undefined });
+    res.json({ ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: [out.note, door.note(!!entryBody.clears_suspense && (await seesSuppliers(req)))].filter(Boolean).join(' ') || null || undefined });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
