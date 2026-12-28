@@ -154,4 +154,13 @@ for (const latest of [[{ account_id: 'main', period_to: '2026-09-30' }], null]) 
 }
 same(cell(signedFacts(['2026-09'], true, { files: [Object.assign({ account_id: 'main' }, span('2026-09'))] }), '2026-09').words, 'signed off', 'Period end: September signed');
 
+/* Two Halves: files 02-04 and 17-19 Sep, 05-31 Oct; signed 17-19 Sep and 05-31 Oct. October opens with the September close, so the signed spans count it from 20 Sep (counts_from, books cases); 02-04 Sep stays to be signed */
+const kept = (from, to) => ({ account_id: 'main', from, to });
+const halves = (countsFrom) => periodFacts({ accounts: [{ account_id: 'main', starts: '2026-09-02' }], entries: new Map([['2026-09', new Set(['main'])], ['2026-10', new Set(['main'])]]),
+  files: [kept('2026-09-02', '2026-09-04'), kept('2026-09-17', '2026-09-19'), kept('2026-10-05', '2026-10-31')], signedTo: new Map(),
+  signedSpans: new Map([['main', [{ from: '2026-09-17', to: '2026-09-19' }, { from: '2026-10-05', to: '2026-10-31', counts_from: countsFrom }]]]) });
+same([cell(halves('2026-09-20'), '2026-10').words, cell(halves('2026-09-20'), '2026-10').earlier.month], ['signed off, an earlier month is not', '2026-09'], 'October carries on from September: covered, September named');
+same(cell(halves('2026-09-20'), '2026-09').words, '02 to 04 Sep 26 not signed off', 'September says which statement is left');
+same([cell(halves(null), '2026-10').words, cell(halves(null), '2026-09').state], ['not signed off', 'unchecked'], 'opening does not match: the days stay open');
+
 console.log(ran + ' checks passed (one bank rule)');
