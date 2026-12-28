@@ -15,7 +15,7 @@ async function rows(M) {
   const list = await H.toDo(M);
   return list.filter((one) => one.kind === 'bank_lines' || one.kind === 'suspense').map((one) => [one.kind, one.count, one.words]);
 }
-const ONE = ['suspense', 1, '1 item is in Suspense. Say what it is.'];
+const ONE = ['suspense', 1, '1 item is in Suspense, A$22.00. Say what it is.'];
 const park = (M, n, date, cents) => H.event(M, { kind: 'contra', date, from: 'bank', to: M.acct.suspense, amount_minor: cents, narration: 'parked ' + n, client_ref: H.ref(n) });
 const clear = (M, item, ref, date, lines) => H.call(M.own, 'POST', '/api/books/entries', { clears_suspense: item.entry_no, client_ref: ref + '-' + H.RUN, date, narration: 'said what it is', lines });
 
