@@ -134,6 +134,27 @@ const call = (port, method, p, body) => new Promise((done) => {
   eq('AE: the set-off does not move box 1 or 13', [box(ret, 1).tax_minor, box(ret, 13).tax_minor], [b1, b13]);
   await tie('AE box 1 / 2200', '1', '2200', '2026-03-01', '2026-03-31', ret, 'cr', 'tax_minor');
   await tie('AE box 13 / 2210', '13', '2210', '2026-03-01', '2026-03-31', ret, 'dr', 'tax_minor');
+  /* TX5 (28 Dec): rent bought in September, its invoice RECORDED in December, reversed on 1 Oct. HAND: tax 100.00; Jul-Sep 1B 100.00, Oct-Dec -100.00; the Ledger page's reading says the same as each return */
+  const LATE_SHOP = 'bbbbbbbb-2222-4222-8222-222222222222';
+  IDS[LATE_SHOP] = { identity_id: LATE_SHOP, gstn: null, display_name: 'Coogee Cafe', country: 'AU', policy_flags: {} };
+  require(path.join(H.API, 'lib', 'review-mark')).heldAmong = async (db, adopter, ids, more) => { (ids || []).forEach((id) => more && more.sinceInto && more.sinceInto.set(String(id), '2026-12-28T00:00:00Z')); return new Set((ids || []).map(String)); };
+  WHO = owner(LATE_SHOP, 'Coogee Cafe'); DAY = '2026-12-28';
+  await X.store.saveSetting(X.db, LATE_SHOP, { enabled: false, country: 'AU' });
+  await q('POST', '/enable', {});
+  X.T.parties.push({ owner: LATE_SHOP, party_id: SUPP, party_no: 'P-00001', name: 'Metcash', supplier: true, credit_days: 30 });
+  await buy(LATE_SHOP, 'AUD', '2026-09-10', 100000, 10000, 'gst', 'TX5');
+  const bought = X.T.entries.find((x) => x.entity_id === LATE_SHOP && x.source_ref === 'pur:TX5');
+  const undone = await q('POST', '/entries/' + bought.entry_id + '/reverse', { reason: 'entered twice', date: '2026-10-01', client_ref: 'tx5-undo' });
+  ok('TX5: the purchase is reversed on 1 Oct', undone.status === 200, JSON.stringify(undone.body).slice(0, 200));
+  const sep = await q('GET', '/returns?period=2026-Q1'), dec = await q('GET', '/returns?period=2026-Q2');
+  eq('TX5: 1B of Jul-Sep and of Oct-Dec', [box(sep, '1B').amount_minor, box(dec, '1B').amount_minor], [10000, -10000]);
+  const paidCode = box(sep, '1B').accounts[0].code;
+  const read = async (from, to) => ((await q('GET', '/ledger/' + paidCode + '?reading=return&from=' + from + '&to=' + to)).body.return_reading || {}).return_minor;
+  eq('TX5: the Ledger page reads the same for each quarter', [await read('2026-07-01', '2026-09-30'), await read('2026-10-01', '2026-12-31')], [10000, -10000]);
+  /* a purchase with no invoice recorded waits: neither the return nor the reading counts it */
+  require(path.join(H.API, 'lib', 'review-mark')).heldAmong = async () => new Set();
+  eq('TX5: with no invoice recorded, return and reading both count nothing', [box(await q('GET', '/returns?period=2026-Q1'), '1B').amount_minor, await read('2026-07-01', '2026-09-30')], [0, 0]);
+
   srv.close();
   console.log('\n' + (pass + fail) + ' checks, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
