@@ -4,7 +4,7 @@
  *   line 4 parked                            ONE row, 1, "1 bank line is parked in Suspense."
  *   line 4 cleared to bank charges           no row
  *   line 5 parked, then the park reversed    ONE row, then no row
- *   money typed into Suspense by hand        no row (it is no statement line)
+ *   money typed into Suspense by hand        refused 422 by the server, no row
  *   a statement with 3 open lines + 1 parked ONE row, 4, both sentences */
 const H = require('./lib/honeycomb-shop.cjs').honeycomb('park', 7);
 
@@ -30,8 +30,8 @@ H.run(async () => {
   await H.post(M, 'undo the park', '/entries/' + five.entry_id + '/reverse', { reason: 'wrong line', date: '2026-09-23' });
   H.is('the park reversed: the row goes', await row(M), []);
 
-  await H.entry(M, '2026-09-24', 'by hand into suspense', [[C.suspense, 500, 0], [C.cheque, 0, 500]]);
-  H.is('typed by hand, no statement line: no row', await row(M), []);
+  const byHand = await H.call(M.own, 'POST', '/api/books/entries', { narration: 'by hand into suspense', date: '2026-09-24', client_ref: 'hand-' + H.RUN, lines: [{ code: C.suspense, dr_minor: 500 }, { code: C.cheque, cr_minor: 500 }] });
+  H.is('Suspense is never typed by hand (so every item has its line), and still no row', [byHand.status, await row(M)], [422, []]);
 
   await H.keep(M, C.cheque, '2026-09-01', '2026-09-30', 1000000, 3);
   await park(6, '2026-09-25');
