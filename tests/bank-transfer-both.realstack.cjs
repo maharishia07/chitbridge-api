@@ -16,7 +16,7 @@ async function order(tag, firstSide) {
   const again = await press(move(2, otherSide));
   H.is(tag + ': the other side as a move again is asked, not posted', [again.status, again.body.code], [409, 'BANK_TRANSFER_STANDS']);
   const asMoney = otherSide === 'savings'
-    ? { kind: 'other_income', date: '2026-09-15', amount_minor: 50000, into: C.savings, narration: 'savings line as income', client_ref: H.ref(2) }
+    ? { kind: 'other_income', class: 'interest_received', date: '2026-09-15', amount_minor: 50000, into: C.savings, narration: 'savings line as income', client_ref: H.ref(2) }
     : { kind: 'expense', class: 'rent', date: '2026-09-15', amount_minor: 50000, paid_from: 'bank', narration: 'cheque line as rent', client_ref: H.ref(2) };
   const wrong = await press(asMoney);
   H.is(tag + ': the other side as money in or out is asked, not posted', [wrong.status, wrong.body.code], [409, 'BANK_TRANSFER_STANDS']);
