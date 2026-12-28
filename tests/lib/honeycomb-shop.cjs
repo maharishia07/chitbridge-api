@@ -48,9 +48,9 @@ function honeycomb(prefix, expected, more) {
   const event = (M, body) => post(M, 'event ' + body.client_ref, '/events', body);
 
   /** the shop with its books on from 1 Sep, a second bank account under the bank group, its ledgers by role, and the opening 10,000.00 */
-  async function shopOf(tag) {
+  async function shopOf(tag, basis) {
     const M = await business(tag);
-    await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
+    await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'AU', particulars: { period: 'quarterly', basis: basis || 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
     await post(M, 'books on', '/enable', { start_date: '2026-09-01' });
     const chartNow = async () => { const got = await get(M, '/accounts'); return got.accounts || got.rows || got; };
     const bank = (await chartNow()).find((a) => a.role === 'bank');
