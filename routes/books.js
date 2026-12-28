@@ -1212,7 +1212,7 @@ router.get('/bank/log', auth, noKey, bankRecordReader, on, ...checked('GET /bank
     if (!isTheAccountant(req) && (await costBlindStops(req, res, e))) return;
     const out = await withEntity(e, async (handle) => {
       const account = await bankAccountOf(handle, e, req.query.account);
-      const log = await BANK_LOG.read(handle, e, account, from, to, marksPage), newest = (log.statements || [])[0]; return Object.assign({ account: { account_id: account.account_id, code: account.code, name: account.name } }, log, { suspense_caveat: await suspenseCaveat(handle, e, req, newest && newest.period_to, account.account_id) });
+      const log = await BANK_LOG.read(handle, e, account, from, to, marksPage), newest = (log.statements || [])[0]; return Object.assign({ account: { account_id: account.account_id, code: account.code, name: account.name } }, log, { suspense_caveat: await suspenseCaveat(handle, e, req, newest && newest.period_to, account.account_id) }, req.query.detail === '1' ? { posted: await require('../lib/bank-log-lines').detail(handle, e, account, log.posted, { pack: BooksLib.packOf(await BooksLib.settingOf(handle, e)), currency: curOf(req) }) } : {});
     });
     res.json(Object.assign({ currency: curOf(req) }, out));
   } catch (err) {
