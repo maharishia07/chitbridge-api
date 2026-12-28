@@ -106,7 +106,7 @@ same([shop.state, shop.statement_missing, shop.accounts.length, shop.accounts[1]
 const once = firm([account('main'), card({ asked: true, spans: [['2026-06-01', '2026-06-30']], statement_to: '2026-06-30', newest_to: '2026-06-30', closing_minor: '0' })]);
 same([once.statement_missing, once.accounts[1].missing_months], [true, ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11']], 'its gaps count');
 /* the SQL twin names the two channels from the one list */
-const askedSql = require('../lib/books-store').statementAskedSql('la', '$1', true);
+const askedSql = require('../lib/bank-statement-file').statementAskedSql('la', '$1', true);
 same([askedSql.includes('NOT IN (' + roles.TRANSIT_ROLES.map((role) => "'" + role + "'").join(',') + ')'), /bank_statement_file/.test(askedSql), /bank_rec_log/.test(askedSql)], [true, true, true], 'the twin');
 
 /* the practice list: an asked account with entries and no sign-off means not reconciled */
