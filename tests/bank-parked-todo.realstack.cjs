@@ -44,12 +44,12 @@ H.run(async () => {
   const november = await H.keep(N, D.cheque, '2026-11-01', '2026-11-30', 991200, 0);
   H.is('November is signed with one line in Suspense', (await H.sign(N, november, 1000000, 991200, 991200)).status, 201);
   const said = await clear(N, item, 'repairs', '2026-12-05', [{ code: repairs, dr_minor: 8000 }, { code: gstPaid, dr_minor: 800 }, { code: D.suspense, cr_minor: 8800 }]);
-  H.is('the clearing entry is posted in December', said.status, 201);
+  H.is('the clearing entry is posted in December', said.status, 200);
   const tb = await H.trial(N, '2026-12-31');
   H.is('the bank is unchanged and Suspense is nil', [H.netOf(tb, D.cheque), H.netOf(tb, D.suspense)], [991200, 0]);
   const bas = await H.get(N, '/returns?frequency=quarterly&on=2026-12-05&simpler=0');
   const box = (bas.boxes || []).find((x) => x.code === '1B') || {};
-  H.is('the cost and its GST are in the open period', [H.netOf(tb, repairs), box.tax_minor || box.amount_minor || 0], [8000, 800]);
+  H.is('the cost is in the open period, its GST waits for the tax invoice', [H.netOf(tb, repairs), box.tax_minor || box.amount_minor || 0, (bas.credit_waiting || {}).tax_minor], [8000, 0, 800]);
   const log = await H.get(N, '/bank/log?account=' + D.cheque);
   H.is('November stays signed', (log.statements || []).map((s) => String(s.period_to).slice(0, 10)), ['2026-11-30']);
   H.is('no Suspense row', await rows(N), []);

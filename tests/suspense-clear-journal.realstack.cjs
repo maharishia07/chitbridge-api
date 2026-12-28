@@ -189,8 +189,8 @@ H.run(async () => {
   const before2 = figures(await W.both());
   await W.held();
   /* a closed quarter's credit is claimed in the first open quarter that holds the day the invoice is held, the real day: the quarters after the close add to 30.00 once */
-  const day = new Date().toISOString().slice(0, 10), after2 = await W.both();
-  const laterStill = day > '2026-12-31' ? (await credit(W.shop, day)).oneB : 0;
+  const heldOn = new Date().toISOString().slice(0, 10), after2 = await W.both();
+  const laterStill = heldOn > '2026-12-31' ? (await credit(W.shop, heldOn)).oneB : 0;
   H.is('held after the close: nothing moves in the closed quarter, 30.00 once after it', [shut.status, before2, after2[0].oneB, after2[1].oneB + laterStill, after2[1].count], [200, [0, 0, 1], 0, 3000, 0]);
 
   /* the same, where the quarter was closed before a clearing journal's credit could wait: it was claimed in that close, which listed no id for it */
