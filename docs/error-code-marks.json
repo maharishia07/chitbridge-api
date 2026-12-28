@@ -391,6 +391,10 @@
    "mark": "not-an-error",
    "why": "a warning inside a 200, never a refusal"
   },
+  "LOOKS_LIKE_OPEN_BILL": {
+   "mark": "not-an-error",
+   "why": "a warning inside a 200, never a refusal"
+  },
   "TOO_MANY_TO_SELECT": {
    "mark": "defence",
    "why": "needs more than 5,001 parties in one shop; no SIT shop holds that many, so no run can raise it",
