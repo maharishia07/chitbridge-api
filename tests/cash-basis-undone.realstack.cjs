@@ -8,7 +8,7 @@
  *   ACCRUAL: payment only undone later ....... 100.00 , 0      paid document undone later ....... 100.00 , -100.00
  *   F:       cash, paid bill, Jul-Sep closed, payment undone later: Jul-Sep read again stays 100.00, Oct-Dec -100.00.
  * SEE lines print what is read; the checks hold the hand figures. */
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('cashu', 33);
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('cashu', 49);
 const path = require('path');
 
 const SAME = '2026-09-25', LATER = '2026-10-01';
@@ -74,7 +74,13 @@ H.run(async () => {
       const one = await shop(side, paid, basis);
       H.is(side + ' ' + name + ': before', await both(one.M), turned(beforeOf(basis, paid), sign));
       for (const step of what) await undo(one.M, one.ids[step], date, step + made);
-      H.is(side + ' ' + name + ': after', await both(one.M), turned(hand, sign));
+      const after = await both(one.M);
+      H.is(side + ' ' + name + ': after', after, turned(hand, sign));
+      /* THE GUARD: all quarters together = the ledger, less (on cash) the GST of what stands unpaid. Two carried totals: the books' trial balance and the two returns. */
+      const chart = await H.get(one.M, '/accounts'), trial = await H.trial(one.M, '2026-12-28');
+      const code = (chart.accounts || chart.rows || chart).find((a) => !a.is_group && a.role === (side === 'sale' ? 'gst_collected' : 'gst_paid')).code;
+      const stillPaid = what.includes('pay') ? 0 : paid, unpaidGst = basis === 'accrual' || what.includes('doc') ? 0 : Math.round((110000 - stillPaid) / 11);
+      H.is(side + ' ' + name + ': the quarters together = the ledger less the unpaid GST', after[0] + after[1], H.netOf(trial, code) - sign * unpaidGst);
     }
   }
 
