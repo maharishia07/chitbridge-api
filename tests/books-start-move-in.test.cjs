@@ -175,8 +175,9 @@ const refusalOf = async (run) => { try { await run(); return null; } catch (erro
   ok('year order: an older year handled outside is never "open" for the next close; without the reader it still is', yearPast.orderRefusal(openRows, '2026-27', {}, '2026-12-10', null, null, () => true) === null && yearPast.orderRefusal(openRows, '2026-27', {}, '2026-12-10', null, null) !== null);
   ok('D2: the preview names ONE start day (the ledger first day a held journal names), in words, from the same reader', probe.answer.current === '2026-07-01' && probe.answer.to === asked && /from 1 Jul 2026 to 1 Jul 2025/.test(probe.answer.sentence) && !/\d{4}-\d{2}-\d{2}/.test(probe.answer.sentence), probe.answer.sentence);
   ok('D2/D3: the held journal says the same day, in words', /before your books start \(1 Jul 2026\)/.test(JSON.stringify(planned.rows[0])) && /15 Aug 2025/.test(JSON.stringify(planned.rows[0])), JSON.stringify(planned.rows[0]));
-  const routeText = fs.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8'), periodText = fs.readFileSync(path.join(API, 'lib', 'books-period.js'), 'utf8');
-  ok('the BAS list shows the moved-in periods from the DATA start (owedDataFromOf) and marks them; the year status carries the sentence', /owedDataFromOf\(handle, entity, shop, monthRows\)/.test(periodText) && /markOutside\(/.test(periodText) && /handled_outside: yearState\.handled_outside/.test(routeText));
+  const routeText = fs.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8'), periodText = fs.readFileSync(path.join(API, 'lib', 'books-period.js'), 'utf8'), pastText = fs.readFileSync(path.join(API, 'lib', 'books-year-past.js'), 'utf8');
+  /* the year status answer is formed in lib/books-year-past (statusAnswer) since routes/books was split; the route still answers with it */
+  ok('the BAS list shows the moved-in periods from the DATA start (owedDataFromOf) and marks them; the year status carries the sentence', /owedDataFromOf\(handle, entity, shop, monthRows\)/.test(periodText) && /markOutside\(/.test(periodText) && /handled_outside: yearState\.handled_outside/.test(pastText) && /\.statusAnswer\(/.test(routeText));
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
