@@ -142,7 +142,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   await X.store.saveSetting(X.db, LATE_SHOP, { enabled: false, country: 'AU' });
   await q('POST', '/enable', {});
   X.T.parties.push({ owner: LATE_SHOP, party_id: SUPP, party_no: 'P-00001', name: 'Metcash', supplier: true, credit_days: 30 });
-  await buy(LATE_SHOP, 'AUD', '2026-09-10', 100000, 10000, 'gst', 'TX5');
+  await buy(LATE_SHOP, 'AUD', '2026-09-10', 1000, 100, 'gst', 'TX5'); /* buy() takes whole dollars: 1,000.00 and 100.00 of GST */
   const bought = X.T.entries.find((x) => x.entity_id === LATE_SHOP && x.source_ref === 'pur:TX5');
   const undone = await q('POST', '/entries/' + bought.entry_id + '/reverse', { reason: 'entered twice', date: '2026-10-01', client_ref: 'tx5-undo' });
   ok('TX5: the purchase is reversed on 1 Oct', undone.status === 200, JSON.stringify(undone.body).slice(0, 200));
