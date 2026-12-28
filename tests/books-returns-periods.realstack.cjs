@@ -37,6 +37,12 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
       expect(second.lodged === null && second.net_minor === alone.net_minor && JSON.stringify(second.boxes) === JSON.stringify(alone.boxes), said(second));
       return said(second.net_minor);
     });
+    /* by hand: 1A goes 100.00 -> 20.00 (-80.00, -80%), the net 60.00 -> 20.00 (-40.00); the first column has no change */
+    await kase('RP-7', 'every box and the net say the change from the period before', async () => {
+      const [first, second] = await columns(), box = (second.boxes || []).find((one) => one.code === '1A') || {};
+      expect(first.net_change_minor === undefined && box.change_minor === -8000 && box.change_bp === -8000 && second.net_change_minor === -4000, said([first.net_change_minor, box, second.net_change_minor]));
+      return said(box);
+    });
     ok(await j('/api/books/gst/close', { method: 'POST', token: shop.token, body: { fy: '2025-26', period: '2025-Q1' } }), 'gst close');
     await kase('RP-2', 'closed and untouched: net 6,000 from the close, boxes agree with the return read alone', async () => {
       const [first] = await columns(), alone = await read('period=2025-Q1');
