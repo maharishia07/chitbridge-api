@@ -179,7 +179,7 @@ function create() {
       return all.filter((l) => keep.indexOf(l.entry_id) >= 0);
     },
     /* returns-speed-1217: the lines of entries of given event types (the credit-waits read) — the same rows and order as entryLines, only those entries */
-    async entryLinesOfEvents(db, e, from, to, events) { return (await allLines(e, from, to, null, null)).filter((l) => (events || []).indexOf(l.event_type) >= 0); },
+    async entryLinesOfEvents(db, e, from, to, events, refLike) { const like = refLike ? String(refLike).replace(/%$/, '') : null; return (await allLines(e, from, to, null, null)).filter((l) => (events || []).indexOf(l.event_type) >= 0 || (like !== null && String(l.source_ref || '').startsWith(like))); },
     async entryPage(db, e, from, to, account_id, party_id, pg) {
       const lim = Math.min(S.PAGE_MAX, Math.max(1, Math.floor(Number(pg.limit) || S.PAGE_DEFAULT)));
       const rows = await S.entryLines(db, e, from, to, account_id, party_id, Object.assign({}, pg, { limit: lim, entries: null }));

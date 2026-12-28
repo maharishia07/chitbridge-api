@@ -6,6 +6,8 @@
  *   the entry marked "no tax invoice"; the owner then says the invoice is held: 1B 30.00 once, nothing waiting
  *   refused: more than is left, a statement line's client_ref, a date before the item, no clears_suspense,
  *            another kind of event, a batch
+ * Across a quarter end: cleared in September, the quarter closed, the invoice held later: 30.00 once in the next quarter. A
+ * quarter closed before the rule had claimed it: it stays there, and nothing comes again.
  * Third shop: the same clear, then reversed: 1B 0.00 and nothing waiting; a clear of 330.00 with no GST line: nothing
  * waits; a journal that debits GST and clears nothing: claimed at once, as before. Fourth shop, cash basis: 1B 0.00, 30.00 waiting.
  * Second shop: A$88.00 parked on 20 Nov, an outside firm whose journals the owner approves.
@@ -16,7 +18,7 @@
  * warns, with the name for the owner. The firm is matched on the item's whole 88.00 only (a second bill of 88.00), with no
  * name; a firm without cost sight is told nothing. */
 const path = require('path');
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('clr', 31,['books-suspense.js', 'books-events-batch.js']);
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('clr', 33,['books-suspense.js', 'books-events-batch.js']);
 const { API } = require('./lib/in-realstack-shop.cjs');
 
 const park = (M, n, date, from, cents) => H.event(M, { kind: 'contra', date, from, to: M.acct.suspense, amount_minor: cents, narration: 'parked ' + n, client_ref: H.ref(n) });
@@ -61,9 +63,8 @@ H.run(async () => {
   const day = await H.get(M, '/daybook?from=2026-12-03&to=2026-12-03');
   H.is('the Day book marks it "no tax invoice"', (((day.entries || []).find((e) => e.entry_id === entryId) || {}).evidence || {}).flag, 'no_tax_invoice');
   const said = await H.call(M.own, 'POST', '/api/books/tax-invoice/confirm', { entry_ids: [entryId] });
-  const today = new Date().toISOString().slice(0, 10); /* the credit is claimed in the period in which the invoice is held */
-  const now = await credit(M, today), then = await credit(M, '2026-12-05');
-  H.is('the invoice held: 1B 30.00 once, nothing waiting', [said.body.confirmed, now.oneB, now.count, today > '2026-12-31' ? then.oneB : 0], [1, 3000, 0, 0]);
+  const now = await credit(M, '2026-12-05'), next = await credit(M, '2027-01-05'); /* the entry's own quarter is open: the pack claims it there */
+  H.is('the invoice held: 1B 30.00 once, in the entry\'s own quarter', [said.body.confirmed, now.oneB, now.count, next.oneB], [1, 3000, 0, 0]);
 
   H.is('200.00 with 110.00 left is refused', refused(await send(journal('over', '2026-12-04', lines(20000, 0).filter((l) => l.dr_minor || l.cr_minor))), /more than is left/), NO);
   H.is('a statement line\'s client_ref is refused', refused(await send(journal('x', '2026-12-04', lines(1000, 100), { client_ref: H.ref(9) })), /client_ref of its own/), NO);
@@ -170,4 +171,33 @@ H.run(async () => {
   const cashClear = await H.call(Q.own, 'POST', '/api/books/events', spent('cash', [{ code: Q.acct.power, dr_minor: 30000 }, { code: qGst, dr_minor: 3000 }, { code: Q.acct.suspense, cr_minor: 33000 }], { clears_suspense: cashItem.entry_no }));
   const onCash = await credit(Q, '2026-12-05');
   H.is('cash basis: 1B 0.00, 30.00 waiting', [cashClear.status, onCash.oneB, onCash.count, onCash.tax], [200, 0, 1, 3000]);
+
+  /* across a quarter end: cleared in September, July to September closed, the invoice held only afterwards */
+  const clearInSeptember = async (tag, n) => {
+    const shop = await H.shopOf(tag), gst = byRole(await H.get(shop, '/accounts'), 'gst_paid');
+    const sepItem = await park(shop, n, '2026-09-05', 'card', 33000);
+    const cleared = await H.call(shop.own, 'POST', '/api/books/events', { kind: 'journal', date: '2026-09-10', narration: 'said what it is', lines: [{ code: shop.acct.power, dr_minor: 30000 }, { code: gst, dr_minor: 3000 }, { code: shop.acct.suspense, cr_minor: 33000 }], clears_suspense: sepItem.entry_no, client_ref: tag + '-' + H.RUN });
+    const table = await H.get(shop, '/returns?frequency=quarterly&on=2026-09-15&simpler=0');
+    const quarter = (table.periods || []).find((q) => q.start <= '2026-09-15' && '2026-09-15' <= q.end);
+    const close = () => H.call(shop.own, 'POST', '/api/books/gst/close', { period: quarter.period, frequency: 'quarterly' });
+    const both = async () => [await credit(shop, '2026-09-15'), await credit(shop, '2026-10-05')];
+    return { shop, quarter, close, both, entryId: cleared.body.entry_id, held: () => H.call(shop.own, 'POST', '/api/books/tax-invoice/confirm', { entry_ids: [cleared.body.entry_id] }) };
+  };
+  const figures = (pair) => [pair[0].oneB, pair[1].oneB, pair[1].count];
+  const W = await clearInSeptember('w', 6);
+  const shut = await W.close();
+  const before2 = figures(await W.both());
+  await W.held();
+  H.is('held after the close: nothing moves in the closed quarter, 30.00 once in the next', [shut.status, before2, figures(await W.both())], [200, [0, 0, 1], [0, 3000, 0]]);
+
+  /* the same, where the quarter was closed before a clearing journal's credit could wait: it was claimed in that close, which listed no id for it */
+  const X = await clearInSeptember('x', 7);
+  const evidence = require(path.join(API, 'lib', 'books-evidence.js')), read = evidence.claimingRead;
+  evidence.claimingRead = () => ({ events: read().events, refLike: null });
+  const older = await X.close();
+  evidence.claimingRead = read;
+  await H.withEntity(X.shop.id, (h) => require(path.join(API, 'lib', 'books-store.js')).logChange(h, X.shop.id, { by: X.shop.id, table_name: 'tax_close', row_id: 'gstclose:' + X.quarter.period, field: 'credit_claimed', old: 'open', new: JSON.stringify({ v: 1, period: X.quarter.period, n: 0, ids: [] }) }));
+  const stood = figures(await X.both());
+  await X.held();
+  H.is('claimed in a quarter closed before the rule: never waits, never comes again', [older.status, stood, figures(await X.both())], [200, [3000, 0, 0], [3000, 0, 0]]);
 });
