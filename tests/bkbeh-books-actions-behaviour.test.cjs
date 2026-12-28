@@ -31,7 +31,7 @@ const ENTRY_ID = '77777777-7777-4777-8777-777777777777';
 const HASH = 'abc123hash';
 const BODY = { narration: 'rent', date: '2026-11-15', lines: [{ account: '6100', dr_minor: 1000 }, { account: '1000', cr_minor: 1000 }] };
 /* what the real front makes of a firm person under a live adviser grant (middleware/books-grant syntheticOf): the person's own id, the member's store as parent */
-const ADVISER = { identity_id: STAFF.identity_id, parent_entity_id: SHOP, identity_type: 'actor', display_name: 'Firm colleague', acting_preset: 'adviser' };
+const ADVISER = { identity_id: STAFF.identity_id, parent_entity_id: SHOP, identity_type: 'actor', display_name: 'Firm colleague', acting_preset: 'adviser', can_see_costs: true };
 const SETTING = { entity_id: SHOP, enabled: true, walkin_grain: 'day', fy_start_month: 4, functional_currency: 'INR', country: 'IN', pack_version: '1', timezone: 'Asia/Kolkata' };
 const AS_FIRM = { 'x-test-acting': 'adviser' };
 
@@ -41,7 +41,7 @@ const standIn = (relative, exported) => {
 };
 /* the grant front is a stand-in: a header says the request acts for the store under a live adviser grant; the person is the firm's named colleague (an actor), never the preparer */
 standIn('middleware/books-grant', (req, res, next) => {
-  if (req.headers['x-test-acting'] === 'adviser') Object.assign(req, { acting_for_grant: req.headers['x-test-grant'] || GRANT_ID, acting_firm_name: 'Test firm', realIdentity: { identity_id: STAFF.identity_id, identity_type: 'actor', parent_entity_id: SHOP } });
+  if (req.headers['x-test-acting'] === 'adviser') Object.assign(req, { acting_for_grant: req.headers['x-test-grant'] || GRANT_ID, acting_firm_name: 'Test firm', realIdentity: { identity_id: STAFF.identity_id, identity_type: 'actor', parent_entity_id: SHOP, can_see_costs: true } });
   next();
 });
 const lab = harness({ here: HERE, mounts: [MOUNT], routeFiles: { [MOUNT]: 'routes/books-actions.js' }, legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'), inherited: () => false, notFrozen: () => true });

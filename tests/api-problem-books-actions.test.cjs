@@ -38,7 +38,7 @@ const GRANT_ID = '33333333-3333-4333-8333-333333333333';
 const ENTRY_ID = '77777777-7777-4777-8777-777777777777';
 const OTHER_STORE = '99999999-9999-4999-8999-999999999999';
 const HASH = 'abc123hash';
-const ADVISER = Object.assign({}, OWNER, { acting_preset: 'adviser', display_name: 'Firm person' });
+const ADVISER = Object.assign({}, OWNER, { acting_preset: 'adviser', display_name: 'Firm person', can_see_costs: true });
 const AS_FIRM = { 'x-test-acting': 'adviser' };
 
 /* the grant front is a stand-in: a header says the request acts for the store under a live adviser grant (the real front is tests/acc-176b-*); it is put in the require cache before the route loads */
@@ -48,7 +48,7 @@ const standIn = (relative, exported) => {
 };
 standIn('middleware/books-grant', (req, res, next) => {
   const firm = req.headers['x-test-acting']; /* 'adviser-two' = another firm with its own grant in the same shop */
-  if (firm) Object.assign(req, { acting_for_grant: firm === 'adviser-two' ? '34343434-3434-4343-8343-343434343434' : GRANT_ID,acting_firm_name: 'Test firm', realIdentity: { identity_id: STAFF.identity_id, identity_type: 'actor', parent_entity_id: SHOP } });
+  if (firm) Object.assign(req, { acting_for_grant: firm === 'adviser-two' ? '34343434-3434-4343-8343-343434343434' : GRANT_ID,acting_firm_name: 'Test firm', realIdentity: { identity_id: STAFF.identity_id, identity_type: 'actor', parent_entity_id: SHOP, can_see_costs: true } });
   next();
 });
 const lab = harness({

@@ -32,7 +32,7 @@ stand(path.join(LIB, 'books-action.js'), { refusal: (code, status, words) => Obj
 process.env.CB_JOURNALS = 'on';
 const draft = require('../lib/books-journal-draft');
 const { firmActorOf } = require('../lib/books-approval');
-const person = (more) => firmActorOf({ identity: { identity_id: 'arun', display_name: 'arun' }, acting_for_grant: 'g1', acting_firm_name: 'Firm', realIdentity: Object.assign({ identity_id: 'arun', parent_entity_id: 'firm', identity_type: 'actor' }, more) });
+const person = (more) => firmActorOf({ identity: { identity_id: 'arun', display_name: 'arun', can_see_costs: true },acting_for_grant: 'g1', acting_firm_name: 'Firm', realIdentity: Object.assign({ identity_id: 'arun', parent_entity_id: 'firm', identity_type: 'actor' }, more) });
 const authors = async (actor) => (await draft.list('shop', actor, {}, {})).drafts.map((row) => row.author_name);
 const notThere = (error) => error.code === 'NOT_FOUND';
 
@@ -46,7 +46,7 @@ const notThere = (error) => error.code === 'NOT_FOUND';
   await assert.rejects(draft.consume(handle, 'shop', ID.other, narrow), notThere);
   assert.ok((await draft.send('shop', narrow, ID.own, {})).sent);
   assert.deepStrictEqual(await authors(person({ can_see_costs: true })), ['arun', 'priya']);
-  assert.deepStrictEqual(await authors(firmActorOf({ identity: { identity_id: 'arun' }, acting_for_grant: 'g1', realIdentity: { identity_id: 'firm', identity_type: 'entity' } })), ['arun', 'priya']);
+  assert.deepStrictEqual(await authors(firmActorOf({ identity: { identity_id: 'arun', can_see_costs: true }, acting_for_grant: 'g1', realIdentity: { identity_id: 'firm', identity_type: 'entity' } })), ['arun', 'priya']);
   console.log('books-journal-drafts-reader: ok');
 })().catch((error) => {
   console.error(error);

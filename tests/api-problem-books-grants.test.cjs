@@ -80,7 +80,7 @@ const PRACTICE = { rule: { source: 'the rule', help: { cash_days_below: 7, sales
 const PRACTICE_HELD = Object.assign({}, PRACTICE, { clients: [PRACTICE_HELD_CLIENT], total: 1 });
 /* ACC-677 · GET /journals: the REAL lib/books-journal-list builds the rows from a stand-in posted entry carrying a column no answer may carry; the client list's reader stands in */
 const SWITCH_ON = { CB_JOURNALS: 'on' };
-const HELD_GRANT = { grant_id: GRANT_ID, grantor_entity: SHOP, grantor_name: 'Test client', reader_blind: false };
+const HELD_GRANT = { grant_id: GRANT_ID, grantor_entity: SHOP, grantor_name: 'Test client', can_see_costs: true, reader_blind: false };
 const READS = { practice: { readLiveClients: async () => ({ kept: [HELD_GRANT] }) }, ledger: { settingOf: async () => ({ enabled: true, currency: 'INR', country: 'IN' }) } };
 const TYPED_DRAFT = { draft_id: '12121212-1212-4212-8212-121212121212', body: { narration: 'fuel', date: '2026-11-16', lines: [], secret_line: 'a key of a kept body no answer may carry' }, author_name: 'Test staff', updated_at: '2026-11-16T10:00:00.000Z', secret_note: 'a column no answer may carry' };
 const ENTRY_ROW = { entry_id: '77777777-7777-4777-8777-777777777777', entry_no: 'JV-1', posting_date: '2026-11-15', narration: 'rent', total_minor: 1000, currency: 'INR', by_client: true, secret_note: 'a column no answer may carry' };

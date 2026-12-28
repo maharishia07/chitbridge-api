@@ -259,6 +259,7 @@ async function main() {
     await wrongNames(await shop('firm4', true));
     await underRowSecurity(later);
   } finally {
+    try { await owner.query('ALTER TABLE identities NO FORCE ROW LEVEL SECURITY'); await owner.query('ALTER TABLE identities DISABLE ROW LEVEL SECURITY'); } catch (e) { console.log('  RESTORE FAILED: ' + e.message); fail++; }
     server.close();
   }
 }

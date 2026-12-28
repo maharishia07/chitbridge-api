@@ -97,9 +97,9 @@ const journal = { kind: 'journal', role: 'maker', grant_id: null, actor_identity
 
   const waiting = (id, grant, role, writer) => ({ kind: 'journal', state: 'waiting_review', grant_id: grant, action_id: id, body_hash: 'h-' + id, total_minor: 11000, currency: 'AUD', body: { date: '2026-12-10', narration: id }, prepared: { identity_id: writer, role, name: writer } });
   world.clients = [
-    { grantor_entity: 'saltbush', grantor_name: 'Saltbush Test Trading', grant_id: 'g1' },
-    { grantor_entity: 'blind', grantor_name: 'No Cost Sight', grant_id: 'g2', reader_blind: true },
-    { grantor_entity: 'broken', grantor_name: 'Broken Test', grant_id: 'g3' }
+    { grantor_entity: 'saltbush', grantor_name: 'Saltbush Test Trading', grant_id: 'g1', can_see_costs: true },
+    { grantor_entity: 'blind', grantor_name: 'No Cost Sight', grant_id: 'g2', can_see_costs: true, reader_blind: true },
+    { grantor_entity: 'broken', grantor_name: 'Broken Test', grant_id: 'g3', can_see_costs: true }
   ];
   world.broken = 'broken';
   world.queue = {
