@@ -1337,11 +1337,11 @@
     "lib/books-pl-columns.js:readColumns",
     "lib/books-pl-compare.js:readLast",
     "lib/books-practice.js:statementWith",
+    "lib/books-year-past.js:statusAnswer",
     "routes/books.js:compareFetch",
     "routes/books.js:compareRead",
     "routes/books.js:curOf",
-    "routes/books.js:plReads",
-    "routes/books.js:yearStatusAnswer"
+    "routes/books.js:plReads"
    ],
    "excluded": [
    ],
