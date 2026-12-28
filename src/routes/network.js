@@ -163,8 +163,8 @@ router.get(
 router.post(
   '/connections',
   auth,
-  ...require('../../lib/own-limiters').askLimiters(),
   ownerAsks,
+  ...require('../../lib/own-limiters').askLimiters(),
   gateWrite,
   checked('POST /connections'),
   namesOne,
