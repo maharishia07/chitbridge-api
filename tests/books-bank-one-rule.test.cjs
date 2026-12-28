@@ -1,0 +1,86 @@
+'use strict';
+// @guard
+/**
+ * tests/books-bank-one-rule.test.cjs - one rule for a shop's bank months, asked through Period end (lib/books-period-end) and through the firm's list (lib/books-practice-bank). No database.
+ * OWNER     cb-accounting
+ * RISK      money (a read)
+ * HAND (AUD, today 10 Dec 2026, months Jun to Nov). Main account 1020 and a second account 1021, both in use since 1 Jul 2025.
+ *   1020: files Jun to Nov, books entries every month. 1021: a file for every month but September (no entries in September), signed off to 31 Aug.
+ *   So September is short of a statement on both pages, through the second account only.
+ */
+const assert = require('assert');
+const View = require('../lib/books-period-end');
+const Firm = require('../lib/books-practice-bank');
+const Files = require('../lib/bank-statement-file');
+const roles = require('../lib/cash-roles');
+
+let ran = 0;
+const same = (got, want, why) => { ran += 1; assert.deepStrictEqual(got, want, why); };
+const TODAY = '2026-12-10';
+const MONTHS = ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];
+
+/* which ledgers a statement is asked of */
+const chart = [
+  { account_id: 'g', is_group: true, role: null, parent_id: null },
+  { account_id: 'main', role: 'bank', parent_id: 'g' },
+  { account_id: 'second', role: null, parent_id: 'g' },
+  { account_id: 'card', role: 'card', parent_id: 'g' },
+  { account_id: 'od', role: 'bank_od', parent_id: 'o' },
+  { account_id: 'od2', role: null, parent_id: 'o' },
+  { account_id: 'sales', role: 'sales', parent_id: 'i' }
+];
+same(chart.filter((item) => !item.is_group && roles.isBankLedger(chart, item)).map((item) => item.account_id), ['main', 'second', 'card'], 'the accounts the Bank page offers; the overdraft ledger comes later on every page at once');
+
+/* one shop, both pages */
+const spans = { main: [['2026-06-01', '2026-11-30']], second: [['2026-06-01', '2026-08-31'], ['2026-10-01', '2026-11-30']] };
+const periodFacts = (more) => Object.assign({
+  accounts: [{ account_id: 'main', starts: '2025-07-01' }, { account_id: 'second', starts: '2025-07-01' }],
+  entries: new Map(MONTHS.map((month) => [month, new Set(['main'])])),
+  files: [].concat(...Object.entries(spans).map(([id, list]) => list.map(([from, to]) => ({ account_id: id, from, to, added_at: '2026-12-01T00:00:00.000Z', added_day: '2026-12-01' })))),
+  signedTo: new Map([['second', '2026-08-31']])
+}, more || {});
+const cell = (facts, month) => View.bankOf(facts, { key: month, from: month + '-01', to: Files.monthBounds(month).last }, TODAY);
+const account = (id, over) => Object.assign({ account_id: id, code: id === 'main' ? '1020' : '1021', name: id, label: null, active: true, statement_to: '2026-11-30', newest_to: '2026-11-30', closing_minor: '1000000', books_minor: '1000000', statement_currency: 'AUD', spans: spans[id], first_day: '2025-07-01', made_on: null }, over || {});
+const firm = (accounts, latest) => Firm.clientView({ entity_id: 'x', currency: 'AUD', currencies: 1, accounts, files: null, signed: null, latest: latest || null }, MONTHS, TODAY);
+
+const both = firm([account('main'), account('second')], [{ account_id: 'second', period_to: '2026-08-31' }]);
+same(MONTHS.filter((month) => cell(periodFacts(), month).state === 'no_statement'), ['2026-09'], 'Period end: September only');
+same(both.months.filter((one) => one.have === false).map((one) => one.month), ['2026-09'], 'the firm\'s list: September only');
+same([both.state, both.statement_missing, both.accounts[1].missing_months], ['statement_missing', true, ['2026-09']], 'through the second account');
+same(cell(periodFacts(), '2026-09'), { state: 'no_statement', words: 'no statement' }, 'the main account has entries in September');
+
+/* a quiet month: no entries anywhere, the account in use, no statement */
+const quiet = periodFacts({ entries: new Map(), files: [], signedTo: new Map() });
+same(cell(quiet, '2026-09'), { state: 'no_statement', words: 'no statement, no entries in the books' }, 'Period end says it, and says why it looks quiet');
+same(firm([account('main', { spans: null, statement_to: null, newest_to: null, closing_minor: null })]).accounts[0].missing_months, MONTHS, 'the firm\'s list says the same');
+
+/* signed off without a kept file: not missing on either page */
+const signed = periodFacts({ files: [], signedTo: new Map([['main', '2026-11-30'], ['second', '2026-11-30']]) });
+same(cell(signed, '2026-09'), { state: 'checked', words: 'signed off' }, 'Period end');
+const signedFirm = firm([account('main', { spans: null, statement_to: null, newest_to: null, closing_minor: null })], [{ account_id: 'main', period_to: '2026-11-30' }]);
+same([signedFirm.statement_missing, signedFirm.accounts[0].missing_months, signedFirm.state], [false, [], 'no_balance'], 'the firm\'s list: nothing missing, and never "agree" with no balance');
+
+/* before the account began, a running month, a closed account */
+same(cell(periodFacts({ accounts: [{ account_id: 'main', starts: '2026-10-05' }], entries: new Map(), files: [], signedTo: new Map() }), '2026-09'), { state: 'none', words: 'no bank entries' }, 'before it began');
+same(cell(quiet, '2026-12'), { state: 'none', words: 'no bank entries' }, 'a month still running is not short while the books have nothing in it');
+same(cell(periodFacts({ accounts: [{ account_id: 'main', starts: '2025-07-01', active: false }], entries: new Map(), files: [], signedTo: new Map() }), '2026-09').state, 'none', 'a closed account with no entries');
+
+/* the newest statement has no balance: the figures stand on the newest one that has, and the answer says so */
+const later = firm([account('main', { statement_to: '2026-10-31', newest_to: '2026-11-30', closing_minor: '1107800' })]);
+same([later.state, later.accounts[0].statement_to, later.accounts[0].bank_minus_books_minor, later.accounts[0].newer_without_balance], ['differ', '2026-10-31', 107800, '2026-11-30'], 'differs on 31 October, a later file carries no balance');
+same(firm([account('main')]).accounts[0].newer_without_balance, null, 'nothing newer');
+const sql = Firm.statementSql({ closing: true, counts: true, log: true, evidence: true });
+same([/closing_minor IS NOT NULL/.test(sql), /AS latest/.test(sql), /undefined|\[object/.test(sql)], [true, true, false], 'the read takes the newest statement that carries a balance, and the sign-offs');
+
+/* 1020 Bank agreeing and 2020 Bank overdraft, 500.00 owed, no file ever: 2020 stays on the list with its figure, nothing is asked of it */
+same(roles.SHOWN_ONLY_ROLES, ['bank_od'], 'the one place that says which are only shown');
+const overdraft = (over) => account('od', Object.assign({ code: '2020', name: 'Bank overdraft', asked: false, spans: null, statement_to: null, newest_to: null, closing_minor: null, statement_currency: null, books_minor: '-50000' }, over || {}));
+const pair = firm([account('main'), overdraft()]);
+same([pair.state, pair.statement_missing, pair.accounts.length], ['agree', false, 2], 'the client\'s word comes from the account that is asked');
+same([pair.accounts[1].state, pair.accounts[1].books_minor, pair.accounts[1].missing_months, pair.accounts[1].open_lines], ['no_statement', -50000, [], 0], 'the overdraft row says no statement, never agree');
+same(pair.months.every((one) => one.have === true), true, 'no month is short through it');
+const alone = firm([overdraft()]);
+same([alone.state, alone.statement_missing, Firm.tilesOf([alone], 0).not_checked], ['no_statement', false, 1], 'alone: no statement, nothing to do counted');
+same(firm([account('main'), overdraft({ books_minor: '0' })]).accounts.length, 1, 'no balance and no file: nothing to show');
+
+console.log(ran + ' checks passed (one bank rule)');
