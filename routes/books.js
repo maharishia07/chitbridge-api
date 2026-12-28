@@ -682,7 +682,8 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       total_dr_minor: trialBalance.total_dr_minor,
       total_cr_minor: trialBalance.total_cr_minor,
       balanced: trialBalance.balanced,
-      ...tbSeries.periodTotalsOf(trialBalance), ...tbSeries.bankKeysOf(trialBalance)
+      ...tbSeries.periodTotalsOf(trialBalance), ...tbSeries.bankKeysOf(trialBalance),
+      ...(trialBalance.bankMoves ? { bank_moves: trialBalance.bankMoves } : {})
     }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2433,7 +2434,9 @@ router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async 
     const form = await Period().taxReturn(ctx(req), req.books, req.query || {});
     const movedNotes = await movedByLockNotes(ctx(req), form); /* AC-F-02 */
     if (movedNotes.length) form.notes = (form.notes || []).concat(movedNotes);
-    res.json(require('../lib/books-box-rows').returnReply(form)); /* the pack's return, every key it can carry named (S34) */
+    const reply = require('../lib/books-box-rows').returnReply(form); /* the pack's return, every key it can carry named (S34) */
+    if (req.query.count) reply.by_period = await require('../lib/books-returns-periods').columnsOf(ctx(req), req.books, req.query, form, today(req)); /* requirement 17: the last N returns, each as it reads alone */
+    res.json(reply);
   } catch (err) {
     if (err && err.code === 'RETURN_FROM_RAIL') return res.json(returnFromRailAnswer(err));
     problem(req, res, refusalOf(err, req));
