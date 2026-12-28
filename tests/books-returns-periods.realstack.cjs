@@ -39,7 +39,7 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
     });
     /* by hand: 1A goes 100.00 -> 20.00 (-80.00, -80%), the net 60.00 -> 20.00 (-40.00); the first column has no change */
     await kase('RP-7', 'every box and the net say the change from the period before', async () => {
-      const [first, second] = await columns(), box = (second.boxes || []).find((one) => one.code === '1A') || {};
+      const [first, second] = await columns(), box = (second.box_changes || {})['1A'] || {};
       expect(first.net_change_minor === undefined && box.change_minor === -8000 && box.change_bp === -8000 && second.net_change_minor === -4000, said([first.net_change_minor, box, second.net_change_minor]));
       return said(box);
     });
