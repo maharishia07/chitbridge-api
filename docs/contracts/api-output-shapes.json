@@ -5472,7 +5472,8 @@
                   "what": {},
                   "form": {},
                   "label": {},
-                  "days_left": {}
+                  "days_left": {},
+                  "period": {}
                 },
                 "additionalProperties": false
               },
@@ -6219,7 +6220,10 @@
             "x-closed-by": "recordings"
           },
           "compare": {
-            "type": "object",
+            "type": [
+              "object",
+              "null"
+            ],
             "required": [
               "how",
               "from",
