@@ -10,10 +10,16 @@ const ENDS = /state\s*=\s*'disconnected'|DELETE\s+FROM\s+(public\.)?cb_edge|UPDA
 const WRITES = /\b(UPDATE|DELETE)\b/i;
 /* the read rule itself names the state; every other line that writes one is an ending */
 const ending = ['src', 'lib', 'routes'].flatMap(files).filter((f) => fs.readFileSync(path.join(API, f), 'utf8').split('\n').some((line) => ENDS.test(line) && WRITES.test(line) && !/^\s*(\/\/|\*|\/\*)/.test(line)));
-assert.deepStrictEqual(ending, ['src/services/network.js'], 'a connection is ended somewhere new: route it through endingConnection (NET-114)');
+assert.deepStrictEqual(ending, ['lib/network-tree.js', 'src/services/network.js'], 'a connection is ended somewhere new: route it through endingConnection (NET-114)');
+/* the JOIN lives in lib/network-tree (joinTree): that file moves a path there and nowhere else, and ends nothing */
+const tree = fs.readFileSync(path.join(API, 'lib/network-tree.js'), 'utf8');
+const moves = (text) => (text.match(/update\s+cb_entity\s+set\s+path/gi) || []).length;
+assert.ok(!/state\s*=\s*'disconnected'|DELETE\s+FROM\s+(public\.)?cb_edge/i.test(tree), 'lib/network-tree ends no connection');
+assert.strictEqual(moves(tree), moves(tree.slice(tree.indexOf('async function joinTree('), tree.indexOf('/** treeDoor('))), 'every path move of lib/network-tree is inside joinTree');
+assert.strictEqual(moves(tree), 1, 'joinTree moves one path');
 const net = fs.readFileSync(path.join(API, 'src/services/network.js'), 'utf8');
 const disconnect = net.slice(net.indexOf('async function disconnect('), net.indexOf('// ---- reads ----'));
-const door = disconnect.indexOf('.endingConnection(c, edge, by, async');
+const door = disconnect.indexOf('.endingConnection(client, edge, by, async');
 assert.ok(door > 0, 'disconnect goes through endingConnection');
 /* approve() also moves a path (the JOIN), so the file-wide count is of the ending itself */
 const ended = (text) => (text.match(/state='disconnected'/g) || []).length;
