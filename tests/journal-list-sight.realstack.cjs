@@ -149,6 +149,8 @@ async function main() {
     ok('an auditor without costs: the queue and one journal carry no amount, lines or total', audit.status === 201 && cut(auditedRow) && audited.body.totals === undefined && carries(audited.body).length === 0 && cut(auditedOne.body), [audit, audited, auditedOne]);
     const auditorApproves = await call(B, 'POST', '/api/books-actions/' + actionId + '/approve', { member: closed.id, role: 'auditor', body: Object.assign({ store_id: closed.id }, approval(mineRead.body)) });
     ok('an auditor cannot approve', auditorApproves.status === 403 && (await posted()) === before, auditorApproves);
+    /* the list takes one access per client: the audit ends here, so the pages below read the adviser's */
+    await call(ownerOf(closed), 'POST', '/api/books-grants/' + audit.body.grant_id + '/revoke', { body: {} });
 
     /* the business's own people: as before */
     const keeper = Object.assign(await person(closed, 'k'), { hat: 'manager' });
