@@ -29,7 +29,7 @@ const chart = [
   { account_id: 'od2', role: null, parent_id: 'o' },
   { account_id: 'sales', role: 'sales', parent_id: 'i' }
 ];
-same(chart.filter((item) => !item.is_group && roles.isStatementLedger(chart, item)).map((item) => item.account_id), ['main', 'second', 'card', 'od', 'od2'], 'the bank group and the overdraft group');
+same(chart.filter((item) => !item.is_group && roles.isBankLedger(chart, item)).map((item) => item.account_id), ['main', 'second', 'card'], 'the accounts the Bank page offers; the overdraft ledger comes later on every page at once');
 
 /* one shop, both pages */
 const spans = { main: [['2026-06-01', '2026-11-30']], second: [['2026-06-01', '2026-08-31'], ['2026-10-01', '2026-11-30']] };
@@ -71,5 +71,16 @@ same([later.state, later.accounts[0].statement_to, later.accounts[0].bank_minus_
 same(firm([account('main')]).accounts[0].newer_without_balance, null, 'nothing newer');
 const sql = Firm.statementSql({ closing: true, counts: true, log: true, evidence: true });
 same([/closing_minor IS NOT NULL/.test(sql), /AS latest/.test(sql), /undefined|\[object/.test(sql)], [true, true, false], 'the read takes the newest statement that carries a balance, and the sign-offs');
+
+/* 1020 Bank agreeing and 2020 Bank overdraft, 500.00 owed, no file ever: 2020 stays on the list with its figure, nothing is asked of it */
+same(roles.SHOWN_ONLY_ROLES, ['bank_od'], 'the one place that says which are only shown');
+const overdraft = (over) => account('od', Object.assign({ code: '2020', name: 'Bank overdraft', asked: false, spans: null, statement_to: null, newest_to: null, closing_minor: null, statement_currency: null, books_minor: '-50000' }, over || {}));
+const pair = firm([account('main'), overdraft()]);
+same([pair.state, pair.statement_missing, pair.accounts.length], ['agree', false, 2], 'the client\'s word comes from the account that is asked');
+same([pair.accounts[1].state, pair.accounts[1].books_minor, pair.accounts[1].missing_months, pair.accounts[1].open_lines], ['no_statement', -50000, [], 0], 'the overdraft row says no statement, never agree');
+same(pair.months.every((one) => one.have === true), true, 'no month is short through it');
+const alone = firm([overdraft()]);
+same([alone.state, alone.statement_missing, Firm.tilesOf([alone], 0).not_checked], ['no_statement', false, 1], 'alone: no statement, nothing to do counted');
+same(firm([account('main'), overdraft({ books_minor: '0' })]).accounts.length, 1, 'no balance and no file: nothing to show');
 
 console.log(ran + ' checks passed (one bank rule)');
