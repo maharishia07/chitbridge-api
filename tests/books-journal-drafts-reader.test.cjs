@@ -4,7 +4,7 @@
  * Run: node tests/books-journal-drafts-reader.test.cjs
  */
 // @guard
-const assert = require('assert');
+const assert = require('./support/counted-assert.cjs');
 const path = require('path');
 const LIB = path.join(__dirname, '..', 'lib');
 
@@ -50,5 +50,5 @@ const notThere = (error) => error.code === 'NOT_FOUND';
   console.log('books-journal-drafts-reader: ok');
 })().catch((error) => {
   console.error(error);
-  process.exit(1);
+  process.exitCode = 1;
 });

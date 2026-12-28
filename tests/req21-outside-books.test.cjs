@@ -7,7 +7,7 @@
  * Offline. Run: node tests/req21-outside-books.test.cjs
  */
 // @guard
-const assert = require('assert');
+const assert = require('./support/counted-assert.cjs');
 const fs = require('fs');
 const path = require('path');
 const { mayReadPartyMoney, mayReadBooks } = require('../lib/books-readers');
@@ -39,8 +39,7 @@ const source = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8
   assert.ok(/noMoney\(req\)/.test(source('lib/home-waiting.js')) && !/noPartyMoney/.test(source('lib/home-waiting.js')), 'and Home\'s To do sign asks the same answer as the To do');
   assert.ok(/booksGate\('ownerOrAccountant'\)/.test(source('routes/people.js')), 'a pay run written into the books asks the books gate too');
   console.log('  ok  each page asks its one answer');
-  process.exit(0);
 })().catch((error) => {
   console.error(error);
-  process.exit(1);
+  process.exitCode = 1;
 });

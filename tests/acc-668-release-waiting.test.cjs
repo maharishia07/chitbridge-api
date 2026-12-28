@@ -4,7 +4,7 @@
  * Rules: only rows waiting 'original' are read · every answer is written on its row, posted or refused · a note or a retry releases nothing · the sweep releases at its end · a failure never reaches the sale.
  */
 // @guard
-const assert = require('assert');
+const assert = require('./support/counted-assert.cjs');
 const path = require('path');
 const db = require(path.join(__dirname, '..', 'db'));
 const books = require(path.join(__dirname, '..', 'lib', 'books'));

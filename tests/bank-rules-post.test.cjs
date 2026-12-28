@@ -99,5 +99,21 @@ async function askRoute(deps) {
   assert.strictEqual(refused[0].code, 'BOOKS_NOT_MIGRATED');
   assert.strictEqual(refused[0].legacy, undefined);
 
+  /* requirement 21: a rule switched on by a manager with no whole-business flag of their own goes on posting where the business has no branch, and waits where it has one */
+  const database = require('../db'), policy = require('../lib/policy'), kept = { query: database.query, get: policy.get };
+  const manager = { identity_id: 'p', parent_entity_id: 'shop', identity_type: 'actor', hat: 'manager', access_level: 'editor', whole_entity: false, can_see_costs: true, break_status: 'active' };
+  let branches = false;
+  database.query = async (text) => ({ rows: [/AS no_branch/.test(text) ? { no_branch: !branches } : Object.assign({}, manager)] });
+  policy.get = async () => ({});
+  try {
+    assert.strictEqual(await Post.stillAllowed({}, 'shop', { auto_by: 'p' }), true, 'no branch: the rule goes on posting');
+    branches = true;
+    assert.strictEqual(await Post.stillAllowed({}, 'shop', { auto_by: 'p' }), false, 'a branch and no flag: it waits');
+  } finally {
+    database.query = kept.query;
+    policy.get = kept.get;
+  }
+  await assert.rejects(require('../lib/owner').noBranch('shop'), /pass the query and the bound reader/, 'a call without its reader throws, never answers false');
+
   console.log('bank-rules-post: all cases passed');
 })().catch((failure) => { console.error(failure); process.exitCode = 1; });

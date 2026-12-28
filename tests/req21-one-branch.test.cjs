@@ -61,4 +61,4 @@ check('reach not known: the flag alone decides', () => {
     assert.notStrictEqual(counter.detail, owner.BRANCH_ONLY_WORDS);
   });
   console.log(count + ' checks passed');
-})().catch((error) => { console.error(error); process.exit(1); });
+})().catch((error) => { console.error(error); process.exitCode = 1; });
