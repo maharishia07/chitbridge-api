@@ -5,6 +5,7 @@
  * test-trouble-door.test.cjs — the two routes of the trouble maker's server lock (routes/test-trouble.js): they answer only on a test server for a shop marked for tests;
  * with the live posture they are 404 even for such a shop. Over the stand-in world of tests/lib/problem-world.cjs; no database, no network.
  * CALLED BY scripts/guards.cjs · CI.
+ * MIN error-never-leaks (the scene db-fails: the sweep of tests/lib/problem-world.cjs holds that a 5xx says nothing of its cause)
  * CARD      28-platform-and-operations/api-standard
  *
  *   node tests/test-trouble-door.test.cjs            check

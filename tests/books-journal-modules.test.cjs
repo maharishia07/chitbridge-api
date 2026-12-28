@@ -5,7 +5,7 @@
  * Run: node tests/books-journal-modules.test.cjs
  */
 // @guard
-const assert = require('assert');
+const assert = require('./support/counted-assert.cjs');
 const path = require('path');
 const LIB = path.join(__dirname, '..', 'lib');
 

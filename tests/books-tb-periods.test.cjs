@@ -4,7 +4,7 @@
  * tests/books-tb-periods.test.cjs — requirement 17: the trial balance's last N months, quarters, half years or years as columns (lib/books-tb-series periodsAsked, readPeriods).
  * No database: the day reads are stand-ins, so this holds WHICH days are read, per country year, and that each column is that day's own read. The figures themselves are proved on a server.
  */
-const assert = require('assert');
+const assert = require('./support/counted-assert.cjs');
 const Books = require('../lib/books');
 const tbSeries = require('../lib/books-tb-series');
 
@@ -63,5 +63,5 @@ columns()
   .then(() => console.log('books-tb-periods: ok'))
   .catch((err) => {
     console.error(err);
-    process.exit(1);
+    process.exitCode = 1;
   });
