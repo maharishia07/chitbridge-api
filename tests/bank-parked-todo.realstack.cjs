@@ -1,39 +1,60 @@
 'use strict';
-/* HAND, written before any run. A PARKED statement line (22.00 into Suspense) is still to answer, so the To do says it in the ONE bank-lines row (AU7, W7).
- *   nothing parked, no file                  no row
- *   line 4 parked                            ONE row, 1, "1 bank line is parked in Suspense."
- *   line 4 cleared to bank charges           no row
- *   line 5 parked, then the park reversed    ONE row, then no row
- *   money typed into Suspense by hand        refused 422 by the server, no row
- *   a statement with 3 open lines + 1 parked ONE row, 4, both sentences */
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('park', 7);
+/* HAND, written before any run. A line put in Suspense is answered for the bank; Suspense follows it itself (Athi, 28 Dec).
+ *   nothing parked                              no row
+ *   line 4 parked                               a Suspense row, 1; no bank row
+ *   line 4 cleared to bank charges              no row
+ *   line 5 parked, then the park reversed       a row, then no row
+ *   money typed into Suspense by hand           refused 422, no row
+ *   a statement with 3 open lines + 1 parked    two rows: 3 bank lines, 1 in Suspense
+ * Second shop: 88.00 parked on 20 Nov; November (10,000.00 to 9,912.00) is signed. Cleared on 5 Dec: Repairs 80.00, GST paid 8.00.
+ *   cheque 9,912.00 unchanged, Suspense 0.00, Repairs 80.00, 1B 8.00 in Oct to Dec, November still signed, no row
+ *   a parked amount cleared to another of its own bank accounts is refused with the way to do it */
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('park', 14);
 
-/** the bank-lines rows of the To do as [count, words]; any other row that speaks of a parked line is counted too, so there is never a second one */
-async function row(M) {
-  const rows = await H.toDo(M);
-  return rows.filter((one) => one.kind === 'bank_lines' || /parked/i.test(one.words)).map((one) => [one.count, one.words]);
+async function rows(M) {
+  const list = await H.toDo(M);
+  return list.filter((one) => one.kind === 'bank_lines' || one.kind === 'suspense').map((one) => [one.kind, one.count, one.words]);
 }
-const PARKED = '1 bank line is parked in Suspense. Open Bank and answer them.';
+const ONE = ['suspense', 1, '1 item is in Suspense. Say what it is.'];
+const park = (M, n, date, cents) => H.event(M, { kind: 'contra', date, from: 'bank', to: M.acct.suspense, amount_minor: cents, narration: 'parked ' + n, client_ref: H.ref(n) });
+const clear = (M, item, ref, date, lines) => H.call(M.own, 'POST', '/api/books/entries', { clears_suspense: item.entry_no, client_ref: ref + '-' + H.RUN, date, narration: 'said what it is', lines });
 
 H.run(async () => {
   const M = await H.shopOf('m'), C = M.acct;
-  const park = (n, date) => H.event(M, { kind: 'contra', date, from: 'bank', to: C.suspense, amount_minor: 2200, narration: 'parked ' + n, client_ref: H.ref(n) });
-  H.is('nothing parked: no row', await row(M), []);
-
-  const four = await park(4, '2026-09-22');
-  H.is('parked: one row', await row(M), [[1, PARKED]]);
-  await H.post(M, 'clear', '/entries', { clears_suspense: four.entry_no, client_ref: 'clear-' + H.RUN, date: '2026-09-30', narration: 'it was a fee', lines: [{ code: C.fees, dr_minor: 2200 }, { code: C.suspense, cr_minor: 2200 }] });
-  H.is('answered by a clearing journal: the row goes', await row(M), []);
-
-  const five = await park(5, '2026-09-23');
-  H.is('parked again: one row', await row(M), [[1, PARKED]]);
+  H.is('nothing parked: no row', await rows(M), []);
+  const four = await park(M, 4, '2026-09-22', 2200);
+  H.is('parked: a Suspense row, no bank row', await rows(M), [ONE]);
+  await clear(M, four, 'clear', '2026-09-30', [{ code: C.fees, dr_minor: 2200 }, { code: C.suspense, cr_minor: 2200 }]);
+  H.is('answered by a clearing journal: the row goes', await rows(M), []);
+  const five = await park(M, 5, '2026-09-23', 2200);
+  H.is('parked again: one row', await rows(M), [ONE]);
   await H.post(M, 'undo the park', '/entries/' + five.entry_id + '/reverse', { reason: 'wrong line', date: '2026-09-23' });
-  H.is('the park reversed: the row goes', await row(M), []);
-
+  H.is('the park reversed: the row goes', await rows(M), []);
   const byHand = await H.call(M.own, 'POST', '/api/books/entries', { narration: 'by hand into suspense', date: '2026-09-24', client_ref: 'hand-' + H.RUN, lines: [{ code: C.suspense, dr_minor: 500 }, { code: C.cheque, cr_minor: 500 }] });
-  H.is('Suspense is never typed by hand (so every item has its line), and still no row', [byHand.status, await row(M)], [422, []]);
-
+  H.is('Suspense is never typed by hand, and still no row', [byHand.status, await rows(M)], [422, []]);
   await H.keep(M, C.cheque, '2026-09-01', '2026-09-30', 1000000, 3);
-  await park(6, '2026-09-25');
-  H.is('open lines and a parked one: one row holds both', await row(M), [[4, '3 bank lines are still to answer. 1 bank line is parked in Suspense. Open Bank and answer them.']]);
+  await park(M, 6, '2026-09-25', 2200);
+  H.is('open lines and a parked one: two rows', await rows(M), [['bank_lines', 3, '3 bank lines are still to answer. Open Bank and answer them.'], ONE]);
+
+  const N = await H.shopOf('n'), D = N.acct;
+  const chart = await H.get(N, '/accounts');
+  const byRole = (role) => ((chart.accounts || chart.rows || chart).find((a) => !a.is_group && a.role === role) || {}).code;
+  const repairs = byRole('repairs') || '6060', gstPaid = byRole('gst_paid');
+  const item = await park(N, 7, '2026-11-20', 8800);
+  const november = await H.keep(N, D.cheque, '2026-11-01', '2026-11-30', 991200, 0);
+  H.is('November is signed with one line in Suspense', (await H.sign(N, november, 1000000, 991200, 991200)).status, 201);
+  const said = await clear(N, item, 'repairs', '2026-12-05', [{ code: repairs, dr_minor: 8000 }, { code: gstPaid, dr_minor: 800 }, { code: D.suspense, cr_minor: 8800 }]);
+  H.is('the clearing entry is posted in December', said.status, 201);
+  const tb = await H.trial(N, '2026-12-31');
+  H.is('the bank is unchanged and Suspense is nil', [H.netOf(tb, D.cheque), H.netOf(tb, D.suspense)], [991200, 0]);
+  const bas = await H.get(N, '/returns?frequency=quarterly&on=2026-12-05&simpler=0');
+  const box = (bas.boxes || []).find((x) => x.code === '1B') || {};
+  H.is('the cost and its GST are in the open period', [H.netOf(tb, repairs), box.tax_minor || box.amount_minor || 0], [8000, 800]);
+  const log = await H.get(N, '/bank/log?account=' + D.cheque);
+  H.is('November stays signed', (log.statements || []).map((s) => String(s.period_to).slice(0, 10)), ['2026-11-30']);
+  H.is('no Suspense row', await rows(N), []);
+
+  const other = await park(N, 8, '2026-12-06', 5000);
+  const own = await clear(N, other, 'own', '2026-12-07', [{ code: D.savings, dr_minor: 5000 }, { code: D.suspense, cr_minor: 5000 }]);
+  H.is('to its own bank account: refused with the way to do it', [own.status, /move between your own accounts/.test(String(own.body && own.body.error))], [422, true]);
 });
