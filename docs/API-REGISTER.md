@@ -170,10 +170,10 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | GET | /api/counters | counters | routes/counters.js:62 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/crm/calls | crm | routes/crm.js:514 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/crm/followups | crm | routes/crm.js:386 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/crm/parties | crm | routes/crm.js:104 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/crm/parties/:id | crm | routes/crm.js:144 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/crm/parties | crm | routes/crm.js:104 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | partial | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/crm/parties/:id | crm | routes/crm.js:144 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | partial | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/crm/parties/:id/contact-prefs | crm | routes/crm.js:644 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/crm/parties/:id/timeline | crm | routes/crm.js:208 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/crm/parties/:id/timeline | crm | routes/crm.js:208 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | partial | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/crm/privacy-requests | crm | routes/crm.js:686 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/crm/segments | crm | routes/crm.js:731 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/ctp/.well-known/ctp.json (also /.well-known/ctp.json) | ctp | routes/ctp.js:212 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
@@ -620,7 +620,7 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | POST | /api/people/attendance/record | people-attendance | routes/people-attendance.js:131 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | no | yes | no | yes |
 | POST | /api/people/attendance/reopen | people-attendance | routes/people-attendance.js:139 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | no | yes | no | yes |
 | POST | /api/people/pay-calc | people | routes/people.js:161 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | no | yes | no | yes |
-| POST | /api/people/pay-run | people | routes/people.js:187 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | no | yes | no | yes |
+| POST | /api/people/pay-run | people | routes/people.js:187 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | partial | yes | yes | no | no | no | yes | no | yes | no | yes |
 | POST | /api/pricing/price | pricing | routes/pricing.js:70 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
 | POST | /api/privacy/me/consent | privacy | routes/privacy.js:75 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/privacy/me/requests | privacy | routes/privacy.js:89 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
@@ -1228,19 +1228,19 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: Nothing in -> we list the accountant packs built for this shop -> the packs (owner only).
 - errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 401, 403, 404, 500 · money n (derived)
 - effect: offline online-only · round trips 2 (wire 3; share cap-books.js 2/44) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): - · callers: cap-books.js · actions: -
+- reads (derived): cb_entity · writes (derived): - · callers: cap-books.js · actions: -
 
 **GET /api/books/packs/:id** · books · cb-accounting · meets standard
 - does: A pack id in -> we read its manifest and whether it has a file and was confirmed -> the pack (owner only).
 - errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-books.js 1/44) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): - · callers: cap-books.js · actions: -
+- reads (derived): cb_entity · writes (derived): - · callers: cap-books.js · actions: -
 
 **GET /api/books/packs/:id/file** · books · cb-accounting · meets standard
 - does: A pack id in -> we fetch the stored zip of that pack -> the zip file to download (owner only).
-- errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, PACK_NO_FILE] · statuses 401, 403, 404, 409, 422, 500 · money n (derived)
+- errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, PACK_NO_FILE] · statuses 401, 403, 404, 409, 422, 500 · money y (derived)
 - effect: offline online-only · round trips 3 (wire null) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): - · callers: - · actions: -
+- reads (derived): cb_entity · writes (derived): - · callers: - · actions: -
 
 **GET /api/books/party/:id/bills** · books · cb-accounting · meets standard
 - does: A party, a side and a filter in -> we read that party's bills with what is still owed, their age, mark and evidence flag -> one page of bills and the counts.
@@ -1386,7 +1386,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - effect: offline online-only · round trips 50 (wire null) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: - · actions: -
 
-**POST /api/books/bank/marks** · books · cb-accounting · meets standard
+**POST /api/books/bank/marks** · books · cb-accounting · partial
 - does: A bank account and marks (accept, undo, note, attach) in -> we append them to that account's reconciliation log -> the saved marks (editors).
 - errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 409, 422, 500, 503 · money n (derived)
 - effect: offline online-only · round trips 4 (wire null; share cap-bank-store.js 4/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
@@ -1400,13 +1400,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/books/bank/statement-files** · books · cb-accounting · meets standard
 - does: A bank account, its period, the file's text and its sha256 in -> we keep the file against that account and period (duplicate refused, overlap flagged) -> the kept file.
-- errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 · money n (derived)
+- errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 · money y (derived)
 - effect: offline online-only · round trips 8 (wire null; share cap-bank-statements.js 8/20) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities, ledger_account · writes (derived): - · callers: cap-bank-statements.js · actions: -
 
 **POST /api/books/bank/statements** · books · cb-accounting · meets standard
 - does: A bank account with its period, opening and closing balances in -> we store the reconciled statement in the log -> the saved statement (editors).
-- errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 400, 401, 403, 404, 409, 422, 500, 503 · money y (derived)
+- errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 400, 401, 403, 404, 409, 422, 500, 503 · money n (derived)
 - effect: offline online-only · round trips 4 (wire null; share cap-bank-store.js 4/14) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): bank_rec_log · callers: cap-bank-store.js · actions: -
 
@@ -1472,33 +1472,33 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/books/entries** · books · cb-accounting · meets standard
 - does: Typed journal lines in -> we post them as a manual journal entry -> the entry (owner only).
-- errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 400, 401, 403, 404, 409, 422, 500 · money n (derived)
+- errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 400, 401, 403, 404, 409, 422, 500 · money y (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-books.js 1/44) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): - · callers: cap-books.js · actions: -
+- reads (derived): cb_entity · writes (derived): - · callers: cap-books.js · actions: -
 
 **POST /api/books/entries/:id/reverse** · books · cb-accounting · meets standard
 - does: An entry id and a reason in -> we post its reversal and reopen the bills it settled, refusing a second reversal -> the reversal entry (the owner and the shop's Bookkeeper; held for the owner's OK when the shop asked).
-- errors: 3 code(s) [ALREADY_REVERSED, LEDGER_OFF, OWNER_ONLY] · statuses 401, 403, 404, 409, 422, 500 · money n (derived)
+- errors: 3 code(s) [ALREADY_REVERSED, LEDGER_OFF, OWNER_ONLY] · statuses 401, 403, 404, 409, 422, 500 · money y (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-entry.js 1/10) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): - · callers: cap-entry.js · actions: -
+- reads (derived): cb_entity · writes (derived): - · callers: cap-entry.js · actions: -
 
-**POST /api/books/events** · books · cb-accounting · meets standard
+**POST /api/books/events** · books · cb-accounting · partial
 - does: A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).
-- errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 409, 422, 500 · money n (derived)
+- errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 409, 422, 500 · money y (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-bank-post.js 1/2, cap-entry.js 1/10) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): - · callers: cap-bank-post.js, cap-entry.js · actions: -
+- reads (derived): cb_entity · writes (derived): - · callers: cap-bank-post.js, cap-entry.js · actions: -
 
 **POST /api/books/fx-rates** · books · cb-accounting · meets standard
 - does: A date, a currency and a rate in -> we add the rate, insert-only, so a correction is a newer row -> the rate (owner only).
 - errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 409, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-fx.js 1/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): - · callers: cap-fx.js · actions: -
+- reads (derived): cb_entity · writes (derived): - · callers: cap-fx.js · actions: -
 
 **POST /api/books/fx-rates/import** · books · cb-accounting · meets standard
 - does: A CSV of rates in -> we add the good rows and list the refused ones with why -> the count added, the refused lines and the rates (owner only).
 - errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 409, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-fx.js 1/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): - · callers: cap-fx.js · actions: -
+- reads (derived): cb_entity · writes (derived): - · callers: cap-fx.js · actions: -
 
 **POST /api/books/fx-revalue** · books · cb-accounting · meets standard
 - does: A year and month in -> we post the revaluation of foreign balances and its reversal once -> the entry numbers and the gain (owner only).
@@ -1550,9 +1550,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/books/opening** · books · cb-accounting · meets standard
 - does: Opening balance rows in -> we post the opening entry, with any difference going to Suspense -> the entry (owner only).
-- errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 400, 401, 403, 404, 409, 422, 500 · money n (derived)
+- errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 400, 401, 403, 404, 409, 422, 500 · money y (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-opening.js 1/13) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): - · callers: cap-opening.js · actions: -
+- reads (derived): cb_entity · writes (derived): - · callers: cap-opening.js · actions: -
 
 **POST /api/books/outbox/retry** · books · cb-accounting · meets standard
 - does: Nothing in -> we try again every posting that was waiting to reach the books -> how many were tried, posted and still waiting (owner only).
@@ -1562,9 +1562,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/books/packs** · books · cb-accounting · meets standard
 - does: A pack kind, year and period in -> we build the accountant's pack and store its file -> the pack id, checksum and manifest (owner only).
-- errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 401, 403, 404, 409, 422, 500 · money n (derived)
+- errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 401, 403, 404, 409, 422, 500 · money y (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-books.js 1/44) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): - · callers: cap-books.js · actions: -
+- reads (derived): cb_entity · writes (derived): - · callers: cap-books.js · actions: -
 
 **POST /api/books/packs/:id/ack** · books · cb-accounting · meets standard
 - does: A pack id in -> we record that the owner downloaded and confirmed the pack, and log it -> the pack (owner only).
@@ -1614,11 +1614,11 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - effect: offline online-only · round trips 1 (wire 3) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: - · actions: -
 
-**POST /api/books/preview** · books · cb-accounting · meets standard
+**POST /api/books/preview** · books · cb-accounting · partial
 - does: A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.
 - errors: 2 code(s) [LEDGER_OFF, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 409, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-entry.js 1/10) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): - · writes (derived): - · callers: cap-entry.js · actions: -
+- reads (derived): cb_entity · writes (derived): - · callers: cap-entry.js · actions: -
 
 **POST /api/books/recurring** · books · cb-accounting · meets standard
 - does: A name, an event, a frequency and a next date in -> we save a recurring entry template -> the template (owner only).
@@ -2716,13 +2716,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - effect: offline online-only · round trips 1 (wire 8; share cap-crm.js 1/9) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-crm.js · actions: -
 
-**GET /api/crm/parties** · crm · cb-crm · meets standard
+**GET /api/crm/parties** · crm · cb-crm · partial
 - does: Optional view, consent flag and page in -> we list the shop's customers, suppliers and leads with their balances and alerts -> a page of parties.
 - errors: 0 code(s) [-] · statuses 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 4 (wire 15; share cap-crm-leads.js 4/4, cap-crm.js 4/9, cap-finance-terms.js 4/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-crm-leads.js, cap-crm.js, cap-finance-terms.js, cap-opening-bills.js · actions: -
 
-**GET /api/crm/parties/:id** · crm · cb-crm · meets standard
+**GET /api/crm/parties/:id** · crm · cb-crm · partial
 - does: A party id in -> we read that party's record with its relationship totals, points and open follow-ups -> the party record, or not-your-party.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 14; share cap-books.js 1/44, cap-crm-groups-window.js 1/5, cap-crm-record.js 1/8) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
@@ -2734,7 +2734,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - effect: offline online-only · round trips 1 (wire 4; share cap-crm-privacy.js 1/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities, party_contact_pref · writes (derived): - · callers: cap-crm-privacy.js · actions: -
 
-**GET /api/crm/parties/:id/timeline** · crm · cb-crm · meets standard
+**GET /api/crm/parties/:id/timeline** · crm · cb-crm · partial
 - does: A party id and an optional page cursor in -> we gather their chits, messages, disputes, notes and follow-ups into one history -> a newest-first timeline page.
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 11; share cap-crm-record.js 1/8, cap-crm.js 1/9) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
@@ -4050,7 +4050,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - effect: offline online-only · round trips 5 (wire null) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: - · actions: -
 
-**POST /api/people/pay-run** · people · cb-people · meets standard
+**POST /api/people/pay-run** · people · cb-people · partial
 - does: POST pay-run in -> the pay run's people, hours, pay date, pay period and the basis shown at Preview -> pay worked out again on the server, posted through the one Pay run door (held for the owner when the shop asks) -> the posted entry, or the held action (202).
 - errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 409, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 11 (wire null) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
