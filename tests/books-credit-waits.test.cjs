@@ -154,7 +154,8 @@ function threeReturns({ closed = [], claimed = false, held = null, reversed }) {
   const facts = { rule: { claimIn: require('../lib/reg-au-v105').claimIn, lostBy: () => false }, periods, active: periods, stored, claimedBy: new Map(claimed ? [['e1', Q1P.key]] : []), held: new Map(held ? [['e1', held]] : []), open: periods.filter((period) => !period.closed), today: '2027-04-15' };
   const item = W.placeEntry({ id: 'e1', posting: '2026-08-10', reversed_on: reversed, tax_minor: 1500, lines }, facts);
   return periods.map((period) => {
-    const rows = (period.start <= '2026-08-10' && '2026-08-10' <= period.end ? buyRows() : []).concat(period.start <= reversed && reversed <= period.end ? backRows() : []);
+    const bought = period.start <= '2026-08-10' && '2026-08-10' <= period.end, undone = period.start <= reversed && reversed <= period.end;
+    const rows = bought && undone ? [{ code: '2310', role: 'gst_paid', dr_minor: 1500, cr_minor: 1500 }] : bought ? buyRows() : undone ? backRows() : []; /* one row a ledger, as the return's rows are */
     return net(W.adjust(rows, { currency: 'AUD', entries: [item] }, period, { pack: PACK }), 'gst_paid');
   });
 }
