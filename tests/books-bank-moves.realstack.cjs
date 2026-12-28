@@ -49,6 +49,12 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
       expect(now.partial && /still running/.test(now.change_why || '') && line(moves, 'closing').change_minor[1] === null, said([moves.columns, line(moves, 'closing')]));
       return said(now.change_why);
     });
+    /* by hand: Oct-Dec unticked, Jan-Mar stands beside Jul-Sep: money in 1,100.00 -> 0 (-1,100.00), last balance 660.00 -> 880.00 (+220.00) */
+    await kase('BM-5', 'a period unticked is not read, and the change is from the period shown before', async () => {
+      const moves = (await read('asOf=2026-03-31&by=quarter&count=3&moves=bank&hide=2025-10-01')).bank_moves || {};
+      expect((moves.columns || []).length === 2 && line(moves, 'in').change_minor[1] === -110000 && line(moves, 'closing').change_minor[1] === 22000, said([moves.columns, line(moves, 'in'), line(moves, 'closing')]));
+      return said(moves.columns);
+    });
   } finally { await pg.end(); }
   finish('GET /trial-balance bank money by period');
 })().catch((e) => { console.error(e); process.exit(2); });
