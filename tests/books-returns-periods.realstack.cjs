@@ -77,8 +77,8 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
     });
     /* NZ, AE: the periods are the return's own; 100.00 collected and 40.00 paid in the first, 20.00 collected in the second. India is not here: its GST return is made from the bills, not from these books (RETURN_FROM_RAIL), so GET /returns has nothing to set side by side */
     const OTHERS = [
-      { country: 'NZ', currency: 'NZD', fy_start_month: 4, timezone: 'Pacific/Auckland', number: '49091850', out: 'output_gst', input: 'input_gst', extra: { frequency: 'monthly' },particulars: { basis: 'invoice', period: 'monthly' }, late: '2025-26/5' },
-      { country: 'AE', currency: 'AED', fy_start_month: 1, timezone: 'Asia/Dubai', number: '100000000000003', out: 'output_vat', input: 'input_vat', extra: { stagger: '1' }, late: '2025/10' }
+      { country: 'NZ', currency: 'NZD', fy_start_month: 4, timezone: 'Pacific/Auckland', number: '49091850', out: 'output_gst', input: 'input_gst', extra: { frequency: 'monthly' },particulars: { basis: 'invoice', period: 'monthly' }, late: '2025-26/5', sale: 60000, buy: 20000 },
+      { country: 'AE', currency: 'AED', fy_start_month: 1, timezone: 'Asia/Dubai', number: '100000000000003', out: 'output_vat', input: 'input_vat', extra: { stagger: '1' }, late: '2025/10', sale: 180000, buy: 60000 }
     ];
     for (const item of OTHERS) {
       await kase(item.country + '-1', 'open period equals the return alone; closed and untouched agrees at 60.00; a later entry says changed', async () => {
@@ -94,9 +94,11 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
         const send = async (lines, ref, date) => ok(await j('/api/books/events', { method: 'POST', token: other.token, body: { event: { kind: 'journal', narration: 'tax ' + ref, date, lines, client_ref: RUN + item.country + ref } } }), ref);
         const ask = (more) => new URLSearchParams(Object.assign({}, item.extra, more)).toString();
         const get = async (more) => (await j('/api/books/returns?' + ask(more), { token: other.token })).b;
-        await send([{ code: roles.cash, dr_minor: 10000 }, { code: roles[item.out], cr_minor: 10000 }], 'out', '2025-08-10');
-        await send([{ code: roles[item.input], dr_minor: 4000 }, { code: roles.cash, cr_minor: 4000 }], 'in', '2025-08-10');
-        await send([{ code: roles.cash, dr_minor: 2000 }, { code: roles[item.out], cr_minor: 2000 }], 'next', '2025-11-10');
+        /* a sale and a purchase at the country's rate, never money against tax alone (that is a payment to the tax office, left out of the boxes): 90.00 collected - 30.00 paid */
+        const spentHere = await bought(other.entity);
+        await send([{ code: roles.cash, dr_minor: item.sale + 9000 }, { code: roles.sales, cr_minor: item.sale }, { code: roles[item.out], cr_minor: 9000 }], 'out', '2025-08-10');
+        await send([{ code: spentHere, dr_minor: item.buy }, { code: roles[item.input], dr_minor: 3000 }, { code: roles.cash, cr_minor: item.buy + 3000 }], 'in', '2025-08-10');
+        await send([{ code: roles.cash, dr_minor: item.sale + 9000 }, { code: roles.sales, cr_minor: item.sale }, { code: roles[item.out], cr_minor: 9000 }], 'next', '2025-11-10');
         const table = await get({});
         const holds = (day) => (table.periods || []).find((one) => one.start <= day && day <= one.end);
         const p1 = holds('2025-08-10'), p2 = holds('2025-11-10');
