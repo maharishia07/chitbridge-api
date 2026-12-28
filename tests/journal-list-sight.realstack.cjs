@@ -54,7 +54,7 @@ let base = '';
 async function call(who, method, route, opts) {
   const given = opts || {};
   const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': RUN + Math.random().toString(36).slice(2) };
-  if (given.member) Object.assign(headers, { 'x-books-for': given.member, 'x-books-role': 'adviser' });
+  if (given.member) Object.assign(headers, { 'x-books-for': given.member, 'x-books-role': given.role || 'adviser' });
   const res = await fetch(base + route, { method, headers, body: given.body === undefined ? undefined : JSON.stringify(given.body) });
   return { status: res.status, body: await res.json().catch(() => null) };
 }
@@ -132,6 +132,26 @@ async function main() {
       ok('the client\'s owner reads ' + label + ' whole', still.body.total_minor === view.total_minor && still.body.cost_hidden === undefined, still);
     }
 
+    /* an auditor on an access without costs reads the same way */
+    const audit = await call(ownerOf(closed), 'POST', '/api/books-grants', { body: { grantee: P.id, purpose: 'audit of the books', consent: true, preset: 'auditor', can_see_costs: false } });
+    const asAuditor = (path2) => call(B, 'GET', '/api/books-actions' + path2, { member: closed.id, role: 'auditor' });
+    const audited = await asAuditor('');
+    const auditedRow = ((audited.body && audited.body.actions) || []).find((view) => view.action_id === actionId);
+    const auditedOne = await asAuditor('/' + actionId);
+    ok('an auditor without costs: the queue and one journal carry no amount, lines or total', audit.status === 201 && cut(auditedRow) && audited.body.totals === undefined && carries(audited.body).length === 0 && cut(auditedOne.body), [audit, audited, auditedOne]);
+    const auditorApproves = await call(B, 'POST', '/api/books-actions/' + actionId + '/approve', { member: closed.id, role: 'auditor', body: Object.assign({ store_id: closed.id }, approval(mineRead.body)) });
+    ok('an auditor cannot approve', auditorApproves.status === 403 && (await posted()) === before, auditorApproves);
+
+    /* the business's own people: as before */
+    const keeper = Object.assign(await person(closed, 'k'), { hat: 'manager' });
+    await query("UPDATE identities SET hat = 'manager' WHERE identity_id = $1", [keeper.identity_id]);
+    for (const [label, got] of [['the owner', await owner(closed, 'GET', '')], ['the shop\'s own accountant', await call(keeper, 'GET', '/api/books-actions')]]) {
+      const row = ((got.body && got.body.actions) || []).find((view) => view.action_id === actionId);
+      ok(label + ' reads the queue whole, with its total', got.status === 200 && !!row && row.total_minor === 834200 && row.cost_hidden === undefined && (got.body.totals || []).length === 1, got);
+    }
+    const accepted = await owner(closed, 'POST', '/' + actionId + '/accept', approval(mineRead.body));
+    ok('the owner accepts as before', accepted.status === 200 && (await posted()) === before + 1, accepted);
+
     /* the client that shares costs: as before */
     const openDraft = await firm(A, open, 'POST', '/drafts', typed('open', 9900));
     const openWaiting = await firm(A, open, 'POST', '/drafts/' + openDraft.body.draft_id + '/send', {});
@@ -140,6 +160,14 @@ async function main() {
     ok('with shared costs the queue and one journal are whole', openRead.body.total_minor === 9900 && openRead.body.cost_hidden === undefined && openQueue.body.actions.some((view) => view.total_minor === 9900) && openQueue.body.totals.length === 1, [openQueue, openRead]);
     const done = await firm(B, open, 'POST', '/' + openWaiting.body.action_id + '/approve', approval(openWaiting.body));
     ok('with shared costs a second person approves', done.status === 200 && done.body.action.state === 'accepted', done);
+
+    /* the firm's list over both clients, page by page: one count, every row once */
+    const whole = (await call(B, 'GET', '/api/books-grants/journals?limit=100')).body || {};
+    const keyOf = (row) => [row.client.entity_id, row.entry_id || row.action_id || row.draft_id].join();
+    const pages = [];
+    for (let page = 1; page <= (whole.total || 0); page++) pages.push((await call(B, 'GET', '/api/books-grants/journals?limit=1&page=' + page)).body || {});
+    ok('the list mixes both clients and counts only what may be shown', whole.total === (whole.rows || []).length && whole.total > 1 && new Set(whole.rows.map((row) => row.client.entity_id)).size === 2 && whole.held_back === 1, whole);
+    ok('page by page: the same count, one row each, more until the last, the same rows in order', pages.every((one, at) => one.total === whole.total && one.rows.length === 1 && one.has_more === (at < whole.total - 1) && one.held_back === 1) && pages.map((one) => keyOf(one.rows[0])).join(';') === whole.rows.map(keyOf).join(';'), { total: whole.total, pages: pages.map((one) => [one.total, one.has_more, (one.rows || []).length]) });
   } finally {
     server.close();
   }
