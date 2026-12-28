@@ -188,7 +188,10 @@ H.run(async () => {
   const shut = await W.close();
   const before2 = figures(await W.both());
   await W.held();
-  H.is('held after the close: nothing moves in the closed quarter, 30.00 once in the next', [shut.status, before2, figures(await W.both())], [200, [0, 0, 1], [0, 3000, 0]]);
+  /* a closed quarter's credit is claimed in the first open quarter that holds the day the invoice is held, the real day: the quarters after the close add to 30.00 once */
+  const day = new Date().toISOString().slice(0, 10), after2 = await W.both();
+  const laterStill = day > '2026-12-31' ? (await credit(W.shop, day)).oneB : 0;
+  H.is('held after the close: nothing moves in the closed quarter, 30.00 once after it', [shut.status, before2, after2[0].oneB, after2[1].oneB + laterStill, after2[1].count], [200, [0, 0, 1], 0, 3000, 0]);
 
   /* the same, where the quarter was closed before a clearing journal's credit could wait: it was claimed in that close, which listed no id for it */
   const X = await clearInSeptember('x', 7);
@@ -196,7 +199,11 @@ H.run(async () => {
   evidence.claimingRead = () => ({ events: read().events, refLike: null });
   const older = await X.close();
   evidence.claimingRead = read;
-  await H.withEntity(X.shop.id, (h) => require(path.join(API, 'lib', 'books-store.js')).logChange(h, X.shop.id, { by: X.shop.id, table_name: 'tax_close', row_id: 'gstclose:' + X.quarter.period, field: 'credit_claimed', old: 'open', new: JSON.stringify({ v: 1, period: X.quarter.period, n: 0, ids: [] }) }));
+  /* the row the product's own close wrote, under its own key, written again as the older close wrote it: version 1 */
+  await H.withEntity(X.shop.id, async (h) => {
+    const wrote = (await h.query("SELECT row_id, new FROM books_change_log WHERE entity_id = $1 AND table_name = 'tax_close' AND field = 'credit_claimed' ORDER BY at DESC, id DESC LIMIT 1", [X.shop.id])).rows[0];
+    await require(path.join(API, 'lib', 'books-store.js')).logChange(h, X.shop.id, { by: X.shop.id, table_name: 'tax_close', row_id: wrote.row_id, field: 'credit_claimed', old: 'open', new: JSON.stringify(Object.assign(JSON.parse(wrote.new), { v: 1 })) });
+  });
   const stood = figures(await X.both());
   await X.held();
   H.is('claimed in a quarter closed before the rule: never waits, never comes again', [older.status, stood, figures(await X.both())], [200, [3000, 0, 0], [3000, 0, 0]]);
