@@ -83,4 +83,14 @@ const alone = firm([overdraft()]);
 same([alone.state, alone.statement_missing, Firm.tilesOf([alone], 0).not_checked], ['no_statement', false, 1], 'alone: no statement, nothing to do counted');
 same(firm([account('main'), overdraft({ books_minor: '0' })]).accounts.length, 1, 'no balance and no file: nothing to show');
 
+/* signed to a day inside the month: September signed to the last bank line, the 19th */
+const upTo = (main, second) => cell(periodFacts({ signedTo: new Map([['main', main], ['second', second]].filter((one) => one[1])), files: [].concat(...['main', 'second'].map((id) => [{ account_id: id, from: '2026-06-01', to: '2026-11-30', added_at: '2026-12-01T00:00:00.000Z' }])) }), '2026-09');
+same(upTo('2026-09-19', '2026-09-19'), { state: 'unchecked', words: 'signed off to 19 Sep 26' }, 'last line 19 September: said, and not finished');
+same(upTo('2026-09-15', '2026-09-30'), { state: 'unchecked', words: 'signed off to 15 Sep 26' }, 'half a month, the other account whole: the earliest day');
+same(upTo('2026-09-19', '2026-09-12'), { state: 'unchecked', words: 'signed off to 12 Sep 26' }, 'two part-signed: the earliest day');
+same(upTo('2026-09-30', null), { state: 'unchecked', words: 'not signed off' }, 'one account not signed at all');
+same(upTo('2026-09-19', '2026-08-31'), { state: 'unchecked', words: 'not signed off' }, 'a sign-off that ends before the month does not reach into it');
+same(upTo('2026-10-31', '2026-10-31'), { state: 'checked', words: 'signed off' }, 'the next month signed (same balance carried): September is whole');
+same(upTo('2026-09-30', '2026-09-30'), { state: 'checked', words: 'signed off' }, 'to the 30th exactly');
+
 console.log(ran + ' checks passed (one bank rule)');
