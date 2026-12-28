@@ -137,7 +137,7 @@ async function main() {
     const afterReview = await owner(closed, 'GET', '/' + actionId);
     ok('review without cost sight is refused 403 and no step is written', unreviewed.status === 403 && unreviewed.body.code === 'ACTION_OWNER_ACCEPTS' && afterReview.body.steps.length === 1, [unreviewed, afterReview]);
     const toReturn = await firm(A, closed, 'POST', '/', { kind: 'journal', client_ref: RUN + 'back', body: { date: day, narration: 'sight to return', lines: typed('back', 834200).lines } });
-    const returned = await firm(B, closed, 'POST', '/' + toReturn.body.action_id + '/return', { reason: 'please check the date' });
+    const returned = await firm(B, closed, 'POST', '/' + toReturn.body.action_id + '/return', { body_hash: toReturn.body.body_hash, reason: 'please check the date' });
     ok('a colleague\'s return is allowed and answers without the figures', toReturn.status === 201 && toReturn.body.total_minor === 834200 && returned.status === 200 && cut(returned.body.action || returned.body), [toReturn, returned]);
 
     /* an auditor on an access without costs reads the same way */
