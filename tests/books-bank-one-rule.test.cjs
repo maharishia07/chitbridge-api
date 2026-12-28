@@ -119,7 +119,7 @@ same(gist(practiceOf(1)), ['no_run', null, 'not_reconciled', 'one bank account i
 same(gist(practiceOf(2))[3], '2 bank accounts are not signed off', 'more than one');
 same([practiceOf(0).state, practiceOf(0).reconciled_to], ['reconciled', '2026-06-30'], 'both signed; card settlements that are not asked are not counted');
 const fyDays = Array.from({ length: 12 }, (_, index) => Files.monthBounds(index < 6 ? '2025-' + String(index + 7).padStart(2, '0') : '2026-' + String(index - 5).padStart(2, '0')).last);
-const yearOf = (bank) => Health.yearEndOf(fyDays.map((end, index) => ({ fiscal_year: 2025, period: index + 1, end_date: end, status: 'locked' })), bank, TODAY);
+const yearOf = (bank) => Health.yearEndOf(fyDays.map((end, index) => ({ fiscal_year: 2025, period: index + 1, end_date: end, status: 'hard_locked' })), bank, TODAY);
 same([yearOf(practiceOf(0)).complete, yearOf(practiceOf(1)).complete], [true, false], 'the year is complete only with every asked account signed');
 const unsigned = Practice.unsignedSql('$1');
 same([unsigned.includes('NOT IN (' + roles.TRANSIT_ROLES.map((role) => "'" + role + "'").join(',') + ')'), /NOT ue\.is_opening/.test(unsigned), /FROM bk WHERE/.test(unsigned)], [true, true, true], 'the count asks the one rule, entries, the run');
@@ -145,5 +145,13 @@ same(cell(signedFacts(['2026-10'], false, { signedSpans: new Map([['main', [{ fr
 /* the firm's list: a signed month without a kept file is not missing */
 const october = Firm.clientView({ entity_id: 'x', currency: 'AUD', currencies: 1, accounts: [account('main', { first_day: '2026-10-01', spans: null, statement_to: null, newest_to: null, closing_minor: null, statement_currency: null })], files: [], signed: [Object.assign({ account_id: 'main' }, span('2026-10'))], latest: null }, ['2026-10'], TODAY);
 same([october.accounts[0].missing_months, october.statement_missing], [[], false], 'firm list: October is not missing');
+
+/* a signed September says signed on Period end and on the firm's list, with the run (signed_to) and by its own period alone */
+const september = (latest) => Firm.clientView({ entity_id: 'x', currency: 'AUD', currencies: 1, accounts: [account('main', { first_day: '2026-09-01', spans: [['2026-09-01', '2026-09-30']] })], files: [], signed: [Object.assign({ account_id: 'main' }, span('2026-09'))], latest }, ['2026-09'], TODAY);
+for (const latest of [[{ account_id: 'main', period_to: '2026-09-30' }], null]) {
+  const seen = september(latest);
+  same([seen.accounts[0].missing_months, seen.statement_missing, seen.months[0].have], [[], false, true], 'firm list: September signed');
+}
+same(cell(signedFacts(['2026-09'], true, { files: [Object.assign({ account_id: 'main' }, span('2026-09'))] }), '2026-09').words, 'signed off', 'Period end: September signed');
 
 console.log(ran + ' checks passed (one bank rule)');
