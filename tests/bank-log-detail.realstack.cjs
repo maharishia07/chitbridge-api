@@ -6,7 +6,7 @@
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-log-detail.realstack.cjs
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('bld', 9);
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('bld', 7);
 
 H.run(async () => {
   const M = await H.shopOf('m'), C = M.acct;
