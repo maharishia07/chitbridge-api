@@ -52,6 +52,8 @@ async function call(who, method, route, opts) {
   const o = opts || {};
   const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': RUN + Math.random().toString(36).slice(2) };
   if (o.member) Object.assign(headers, { 'x-books-for': o.member, 'x-books-role': 'adviser' });
+  if (o.key !== undefined) headers['idempotency-key'] = o.key; /* one attempt sent again keeps its key */
+  if (o.key === null) delete headers['idempotency-key'];
   const res = await fetch(base + route, { method, headers, body: o.body === undefined ? undefined : JSON.stringify(o.body) });
   return { status: res.status, body: await res.json().catch(() => null) };
 }
@@ -195,6 +197,21 @@ async function main() {
     ok('walls: another shop sees 0 drafts', (await one(M2, 'SELECT count(*)::int AS n FROM books_journal_draft WHERE draft_id = $1', [d5.body.draft_id])).n === 0);
     ok('walls: UPDATE and DELETE on books_action_step are still refused', (await refusedBySql(M1, 'UPDATE books_action_step SET reason = reason WHERE store = $1', [M1.id])) !== '' && (await refusedBySql(M1, 'DELETE FROM books_action_step WHERE store = $1', [M1.id])) !== '');
     ok('walls: the client scope cannot insert a reviewed step as owner', (await refusedBySql(M1, "INSERT INTO books_action_step (action_id, store, step, kind, body_hash, actor_identity_id, role) VALUES (gen_random_uuid(), $1, 'reviewed', 'journal', 'x', $1, 'owner')", [M1.id])) !== '');
+    /* 6 one attempt, one draft: the answer was lost and Save as draft is pressed again (the firm's person, then the owner) */
+    const writers = [['firm', (key, body) => call(A, 'POST', '/api/books-actions/drafts', { member: M2.id, key, body: Object.assign({ store_id: M2.id }, body) })], ['owner', (key, body) => call(ownerOf(M2), 'POST', '/api/books-actions/drafts', { key, body: Object.assign({ store_id: M2.id }, body) })]];
+    for (const [who, keep] of writers) {
+      const kept = async () => (await one(M2, 'SELECT count(*)::int AS n FROM books_journal_draft WHERE store = $1', [M2.id])).n;
+      const before = await kept(), key = RUN + 'once-' + who;
+      const first = await keep(key, typed('once ' + who)), again = await keep(key, typed('once ' + who));
+      ok('6 ' + who + ': the same key twice keeps one draft and answers the same id', first.status === 201 && again.status === 201 && again.body.draft_id === first.body.draft_id && (await kept()) === before + 1, [first, again]);
+      const other = await keep(key, typed('other ' + who));
+      ok('6 ' + who + ': the same key with other words is IDEMPOTENCY_CONFLICT, nothing more kept', other.status === 422 && other.body.code === 'IDEMPOTENCY_CONFLICT' && (await kept()) === before + 1, other);
+      const second = await keep(key + '-b', typed('once ' + who));
+      ok('6 ' + who + ': another key keeps a second draft', second.status === 201 && second.body.draft_id !== first.body.draft_id && (await kept()) === before + 2, second);
+      const none = await keep(null, typed('no key ' + who));
+      ok('6 ' + who + ': no key is refused IDEMPOTENCY_KEY_REQUIRED, nothing kept', none.status === 422 && none.body.code === 'IDEMPOTENCY_KEY_REQUIRED' && (await kept()) === before + 2, none);
+    }
+
     await call(ownerOf(M1), 'POST', '/api/books-grants/' + g1.body.grant_id + '/revoke', { body: {} });
     ok('walls: after the grant ends the firm cannot save', (await firm(A, M1, 'POST', '/drafts', typed('gone'))).status === 403 && (await refusedBySql(M1, "UPDATE books_journal_draft SET updated_at = now() WHERE draft_id = $1", [d5.body.draft_id])) !== '');
   } finally {

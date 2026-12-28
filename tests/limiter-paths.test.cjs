@@ -195,6 +195,42 @@ const get = (port, p) => new Promise((resolve, reject) => http.get({ port, path:
     const missing = await get(port, '/api/no-such-door');
     it('SEC-82 · a non-401 answer does not carry it', () => assert.ok(missing.statusCode !== 401 && !missing.headers['www-authenticate']));
   } finally { srv.close(); }
+
+  /* ── the five decisions on a connection: ONE budget of their own, per business; the ask keeps its own ─────────── */
+  const DECIDE = ['approve', 'decline', 'suspend', 'resume', 'disconnect'];
+  const chainOf = (p) => find('POST', p).chain.map(norm).map((e) => e.fn);
+  const decideOf = (a) => chainOf('/api/network/connections/:id/' + a).filter((fn) => fn.limiterName === 'network-connection-decisions');
+  const shared = decideOf('approve')[0];
+  const askOwn = chainOf('/api/network/connections').find((fn) => fn.limiterName === 'api-network-connection-asks');
+  it('approve, decline, suspend, resume and disconnect carry ONE budget of 60 a minute, and the ask does not', () => {
+    assert.ok(shared, 'approve has no budget of its own');
+    DECIDE.forEach((a) => assert.deepStrictEqual(decideOf(a), [shared], a + ' does not share it'));
+    assert.deepStrictEqual(shared.limiterBudget, { windowMs: 60000, max: 60 });
+    assert.ok(askOwn && !chainOf('/api/network/connections').includes(shared), 'the ask is counted with the decisions');
+    DECIDE.forEach((a) => assert.ok(!chainOf('/api/network/connections/:id/' + a).includes(askOwn), a + ' passes the ask budget'));
+  });
+  const express = require(require.resolve('express', { paths: [API] }));
+  const mini = express();
+  const asBusiness = (req, res, next) => { req.identity = { identity_id: 'seat-' + req.query.business, parent_entity_id: req.query.business }; next(); };
+  mini.get('/decide', asBusiness, shared, (req, res) => res.end('ok'));
+  mini.get('/ask', asBusiness, askOwn, (req, res) => res.end('ok'));
+  const small = http.createServer(mini).listen(0);
+  try {
+    const at = small.address().port;
+    const answers = [];
+    for (let i = 0; i < 61; i++) answers.push((await get(at, '/decide?business=one')).statusCode);
+    const other = await get(at, '/decide?business=two');
+    const ask = await get(at, '/ask?business=one');
+    it('the sixty-first decision of a business in a minute is refused (429); the sixty before it are not', () => {
+      assert.deepStrictEqual(answers.slice(0, 60).filter((s) => s !== 200), []);
+      assert.strictEqual(answers[60], 429);
+    });
+    it('another business is not touched by it', () => assert.strictEqual(other.statusCode, 200));
+    it('the ask of that business still has its own whole budget', () => {
+      assert.strictEqual(ask.statusCode, 200);
+      assert.strictEqual(Number(ask.headers['ratelimit-remaining']), Number(ask.headers['ratelimit-limit']) - 1);
+    });
+  } finally { small.close(); }
   console.log('  ' + pass + ' checks');
   process.exit(process.exitCode || 0);
 })();

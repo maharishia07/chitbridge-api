@@ -314,6 +314,24 @@
    ]
   },
   {
+   "code": "ACTION_OWNER_ACCEPTS",
+   "status": "403",
+   "title": "The owner approves",
+   "shopkeeper": "This client's owner approves. The access does not let the firm post it.",
+   "hint": "Ask the owner to approve it.",
+   "fix": {
+    "action": "ask-owner",
+    "who": "owner",
+    "label": "Ask the owner to approve"
+   },
+   "owner_area": "network",
+   "since": "2026-12-28",
+   "raised_by": [
+    "POST /api/books-actions/:id/approve",
+    "POST /api/books-actions/:id/review"
+   ]
+  },
+  {
    "code": "ACTION_PARTY_NOT_IN_V1",
    "status": "422",
    "title": "Not for an adviser",
@@ -3009,6 +3027,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books-actions/:id/approve",
+    "POST /api/books-actions/drafts",
     "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/gst/pay",
     "POST /api/books/payments",
@@ -11427,6 +11446,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books-actions/:id/approve",
+    "POST /api/books-actions/drafts",
     "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/gst/pay",
     "POST /api/books/payments",
@@ -11458,6 +11478,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books-actions/:id/approve",
+    "POST /api/books-actions/drafts",
     "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/gst/pay",
     "POST /api/books/payments",
@@ -11491,6 +11512,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books-actions/:id/approve",
+    "POST /api/books-actions/drafts",
     "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/gst/pay",
     "POST /api/books/payments",

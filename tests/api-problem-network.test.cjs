@@ -66,7 +66,8 @@ const sources = () => ({
   membership: require(path.join(HERE, 'lib', 'network-membership'))
 });
 const contractModule = () => require(path.join(HERE, 'lib', 'network-contract.js'));
-const extrasList = () => scenes.extras({ OWNER, STAFF, SECRET_SQL, raising, answering, firstOf });
+const DECIDE_UNBOUND = '100000';
+const extrasList = () =>scenes.extras({ OWNER, STAFF, SECRET_SQL, raising, answering, firstOf });
 const AFTER = new Set(extrasList().filter((one) => one.after).map((one) => one.id));
 
 /** the network's own database (src/db.js: pool and withTx) answers through the same stand-in as the rest, before any route file loads */
@@ -254,11 +255,29 @@ async function checkForeignIds(port) {
   return { proved: recording.proved(), failures, asked: items.length };
 }
 
-process.on('unhandledRejection', (failure) => console.log('  (unhandled rejection: ' + String(failure && failure.message).slice(0, 80) + ')'));
+/**
+ * The five decisions on a connection have ONE budget of their own (routes/network.js decisionLimiter; the limit is read at each call). The sweep above runs with it set high; here it is
+ * set to one, so a business that has already decided is refused, on each of the five doors, and the 429 is counted among the statuses these scenarios cover.
+ */
+async function checkDecisionBudget(port, tested) {
+  console.log('\n-- the decisions on a connection: one budget, then 429 --');
+  Object.assign(world, { realAuth: false, who: OWNER, asKey: false, db: 'ok', sqlRows: memory({ lonely: true }).answer, jsonThrows: false, noCustomer: false });
+  process.env.NETWORK_DECIDE_PER_MIN = '1';
+  for (const verb of ['approve', 'decline', 'suspend', 'resume', 'disconnect']) {
+    const route = 'POST /api/network/connections/:id/' + verb;
+    const answer = await lab.send(port, 'POST', '/api/network/connections/' + EDGE + '/' + verb, {});
+    check(route + ': over the budget of the decisions is 429 RATE_LIMITED', answer.status === 429 && answer.json && answer.json.code === 'RATE_LIMITED', [answer.status, answer.json]);
+    tested[route] = new Set([...(tested[route] || []), answer.status]);
+  }
+  process.env.NETWORK_DECIDE_PER_MIN = DECIDE_UNBOUND;
+}
+
+process.on('unhandledRejection',(failure) => console.log('  (unhandled rejection: ' + String(failure && failure.message).slice(0, 80) + ')'));
 (async () => {
   if (lab.flagValue('--freeze')) return lab.freeze(lab.flagValue('--freeze'));
   lab.installStubs();
   standInTreeDb();
+  process.env.NETWORK_DECIDE_PER_MIN = DECIDE_UNBOUND; /* the sweep asks the decision doors many times in a minute; their budget is its own case below */
   const mounted = MOUNTS.map((mount) => ({ mount, router: require(path.join(HERE, ROUTE_FILES[mount])) }));
   const routes = Object.assign({}, ...mounted.map((one) => lab.routesOf(one.router, one.mount)));
   const server = lab.appOf(mounted).listen(0);
@@ -283,6 +302,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
     lab.compare(lab.flagValue('--compare'), recording);
     process.exit(0);
   }
+  await checkDecisionBudget(server.address().port, tested);
   const foreign = await checkForeignIds(server.address().port);
   server.close();
   offServer.close();

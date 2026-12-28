@@ -210,6 +210,8 @@ router.post(
   checked('POST /firm-invites/:id/cancel'),
   answer((req) => require('../../lib/firm-invite').cancelInvite({ entityId: auth.entityOf(req), inviteId: req.params.id }))
 );
+/* column rate_limited: the five decisions on a connection share ONE budget per business (a firm approving its 150 clients takes three minutes at most); it stands after the gates and the schema, so a refused call spends nothing */
+const decisionLimiter = require('../../lib/rate-limit').namedLimiter({ name: 'network-connection-decisions', perMin: 60, env: 'NETWORK_DECIDE_PER_MIN', by: 'business', message: 'Too many changes to connections in a short time. Try again in a minute.' });
 // @does A connection id in the address (business owner only) -> we approve that requested connection -> the connection now live.
 router.post(
   '/connections/:id/approve',
@@ -217,6 +219,7 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/approve'),
+  decisionLimiter,
   answer(async (req) => _answer(await network.approve({ edgeId: req.params.id }, await actorOf(req))))
 );
 // @does A connection id in the address (business owner only) -> we decline that requested connection -> the connection as declined.
@@ -226,6 +229,7 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/decline'),
+  decisionLimiter,
   answer(async (req) => {
     const edge = await network.decline({ edgeId: req.params.id }, await actorOf(req));
     /* the firm taking its own access ask back (the one who asked is the one who said no) is told no more than before */
@@ -248,6 +252,7 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/suspend'),
+  decisionLimiter,
   answer(async (req) => _answer(await network.suspend(req.params.id, await actorOf(req))))
 );
 // @does A connection id in the address (business owner only) -> we turn a suspended connection back on -> the connection as active.
@@ -257,6 +262,7 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/resume'),
+  decisionLimiter,
   answer(async (req) => _answer(await network.resume(req.params.id, await actorOf(req))))
 );
 // @does A connection id in the address (business owner only) -> we end that connection -> the connection as ended.
@@ -266,6 +272,7 @@ router.post(
   ownerDecides,
   gateWrite,
   checked('POST /connections/:id/disconnect'),
+  decisionLimiter,
   answer(async (req) => _answer(await network.disconnect({ edgeId: req.params.id, settle: !!(req.body || {}).settle, by: auth.entityOf(req) }, await actorOf(req))))
 );
 /** the answer of an edge route: both sides told, then the named keys only (network.edgeView) */

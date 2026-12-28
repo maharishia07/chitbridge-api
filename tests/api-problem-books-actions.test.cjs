@@ -141,6 +141,9 @@ const DRAFT_SCENES = [
   DRAFT('draft-switch-off', R('/drafts'), 404, { env: { CB_JOURNALS: null }, body: { lines: [] } }),
   DRAFT('draft-keep-db-fails', R('/drafts'), 500, { setup: BROKEN_TABLE, body: { lines: [] } }),
   DRAFT('draft-keep-no-table', R('/drafts'), 503, { patch: Object.assign({ drafts: { create: NO_DRAFT_TABLE } }, ON), body: { lines: [] } }),
+  /* S36: keeping a new draft carries a key of its own attempt. None sent is 422; the same attempt still running (the stand-in holds its row as in progress) is 409 */
+  DRAFT('draft-keep-no-key', R('/drafts'), 422, { headers: {}, body: { lines: [] } }),
+  DRAFT('draft-keep-attempt-still-running', R('/drafts'), 409, { setup: { sqlRows: firstOf(answering(/FROM idempotency_key/, [{ state: 'in_progress', req_hash: null, expired: false }]), DRAFT_TABLE) }, body: { lines: [] } }),
   DRAFT('draft-saved', P('/drafts/:id'), 200, { url: ONE_DRAFT, body: SAVE }),
   DRAFT('draft-save-unknown', P('/drafts/:id'), 404, { url: ONE_DRAFT, body: SAVE, setup: NONE_THERE }),
   DRAFT('draft-saved-by-another', P('/drafts/:id'), 409, { url: ONE_DRAFT, body: Object.assign({}, SAVE, { updated_at: '2026-11-15T09:00:00.000Z' }) }),

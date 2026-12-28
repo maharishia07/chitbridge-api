@@ -5,7 +5,10 @@
  * Run: node tests/bank-statement-kept.test.cjs */
 // @guard
 'use strict';
-const assert = require('assert');
+const asserts = require('assert');
+let checks = 0; /* one more as each check passes: the guard runner reads "<n> checks" */
+const counted = (name) => (...args) => { asserts[name](...args); checks += 1; };
+const assert = { ok: counted('ok'), strictEqual: counted('strictEqual'), deepStrictEqual: counted('deepStrictEqual') };
 const stub = (name, exports) => { const id = require.resolve(name); require.cache[id] = { id, filename: id, loaded: true, exports }; };
 stub('../lib/schema', { hasTable: async () => true, hasColumn: async () => true });
 stub('../lib/bank-last4', { readLast4: async () => new Map() });
@@ -58,5 +61,5 @@ const ask = (db, extra) => Page.list(db, 'e1', Object.assign({ accounts: ACCOUNT
 
   const full = Array.from({ length: StatementFile.MAX_FILES }, (_, n) => Object.assign({}, ALL[0], { id: 'f' + n }));
   assert.strictEqual((await ask(database({ kept: full }))).kept_capped, true, 'the ceiling is said');
-  console.log('  bank-statement-kept: passed');
+  console.log('  bank-statement-kept: ' + checks + ' checks');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

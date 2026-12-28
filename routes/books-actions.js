@@ -141,8 +141,8 @@ const drafts = () => require('../lib/books-journal-draft');
 const rightStoreIfNamed = (req, res, next) => (actingAdviser(req) || (req.body && req.body.store_id) ? rightStore(req, res, next) : next());
 // @does Optionally a page and limit in -> we list the unfinished journals this person may see in this client's books -> one page with the total.
 router.get('/drafts', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('GET /drafts'), door((req) => drafts().list(storeOf(req), journalWriter(req), req.query || {}, req.books)));
-// @does A store and what was typed of a journal in -> we keep it as a draft, nothing is posted and no number is given -> the draft.
-router.post('/drafts', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('POST /drafts'), rightStoreIfNamed, made((req) => drafts().create(storeOf(req), journalWriter(req), req.body, req.books)));
+// @does A store and what was typed of a journal in -> we keep it as a draft, once per attempt key; nothing is posted and no number is given -> the draft.
+router.post('/drafts', auth, noKey, firmOrOwner, onceOnly, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('POST /drafts'), rightStoreIfNamed, made((req) => drafts().create(storeOf(req), journalWriter(req), req.body, req.books)));
 // @does A draft id, the words typed and the updated_at that was read in -> we save the draft unless somebody saved it since -> the draft.
 router.put('/drafts/:id', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('PUT /drafts/:id'), rightStoreIfNamed, door((req) => drafts().update(storeOf(req), journalWriter(req), req.params.id, req.body, req.books)));
 // @does A draft id in -> we delete that draft; the books were never touched -> ok.
