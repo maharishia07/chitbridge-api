@@ -107,10 +107,16 @@ const firmActor = (req) => approval.firmActorOf(req); /* BB-P1-2: the ONE firm-p
 /** the caller of a queue or a read: the firm's person (tied to its grant) or the owner */
 const actorOf = (req) => (actingAdviser(req) ? firmActor(req) : Object.assign(ownerActor(req), { owner: !actingAuditor(req) && !approval.isBookkeeperSeat(req) }, actingAuditor(req) ? approval.ownOnly(req) : {})); /* PPL-68: only the owner seat (not an auditor, not the shop's accountant seat) reads a held pay run's body */ /* an auditor reads the whole store's record: no grant filter, as the owner */
 const ownerActor = (req) => ({ identity_id: req.identity.identity_id, name: req.identity.display_name });
+/** THE ONE PLACE an answer that carries an action is formed: a firm reader without cost sight gets somebody else's without its figures, whichever door answered */
+function shown(req, answer) {
+  if (!answer || !(answer.prepared || answer.action)) return answer;
+  const actor = actorOf(req);
+  return answer.action ? Object.assign({}, answer, { action: actions.figuresCut(answer.action, actor) }) : actions.figuresCut(answer, actor);
+}
 /** one handler: run `work`, answer its result (200), or the refusal in words */
 const door = (work) => async (req, res) => {
   try {
-    res.json(await work(req));
+    res.json(shown(req, await work(req)));
   } catch (err) {
     answer(req, res, err);
   }
@@ -118,7 +124,7 @@ const door = (work) => async (req, res) => {
 /** the same for the one door that creates (201) */
 const made = (work) => async (req, res) => {
   try {
-    res.status(201).json(await work(req));
+    res.status(201).json(shown(req, await work(req)));
   } catch (err) {
     answer(req, res, err);
   }

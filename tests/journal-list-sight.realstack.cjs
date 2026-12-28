@@ -132,6 +132,14 @@ async function main() {
       ok('the client\'s owner reads ' + label + ' whole', still.body.total_minor === view.total_minor && still.body.cost_hidden === undefined, still);
     }
 
+    /* a review is a word on the figures: refused like Approve; returning stays, and its answer carries no figures either */
+    const unreviewed = await firm(B, closed, 'POST', '/' + actionId + '/review', { body_hash: mineRead.body.body_hash });
+    const afterReview = await owner(closed, 'GET', '/' + actionId);
+    ok('review without cost sight is refused 403 and no step is written', unreviewed.status === 403 && unreviewed.body.code === 'ACTION_OWNER_ACCEPTS' && afterReview.body.steps.length === 1, [unreviewed, afterReview]);
+    const toReturn = await firm(A, closed, 'POST', '/', { kind: 'journal', client_ref: RUN + 'back', body: { date: day, narration: 'sight to return', lines: typed('back', 834200).lines } });
+    const returned = await firm(B, closed, 'POST', '/' + toReturn.body.action_id + '/return', { reason: 'please check the date' });
+    ok('a colleague\'s return is allowed and answers without the figures', toReturn.status === 201 && toReturn.body.total_minor === 834200 && returned.status === 200 && cut(returned.body.action || returned.body), [toReturn, returned]);
+
     /* an auditor on an access without costs reads the same way */
     const audit = await call(ownerOf(closed), 'POST', '/api/books-grants', { body: { grantee: P.id, purpose: 'audit of the books', consent: true, preset: 'auditor', can_see_costs: false } });
     const asAuditor = (path2) => call(B, 'GET', '/api/books-actions' + path2, { member: closed.id, role: 'auditor' });
