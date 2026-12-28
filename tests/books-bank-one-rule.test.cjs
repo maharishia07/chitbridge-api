@@ -124,4 +124,26 @@ same([yearOf(practiceOf(0)).complete, yearOf(practiceOf(1)).complete], [true, fa
 const unsigned = Practice.unsignedSql('$1');
 same([unsigned.includes('NOT IN (' + roles.TRANSIT_ROLES.map((role) => "'" + role + "'").join(',') + ')'), /NOT ue\.is_opening/.test(unsigned), /FROM bk WHERE/.test(unsigned)], [true, true, true], 'the count asks the one rule, entries, the run');
 
+/* October signed, September not: October's own sign-off counts, the month before is named */
+const span = (month) => ({ from: month + '-01', to: Files.monthBounds(month).last });
+const signedFacts = (months, withFile, more) => periodFacts(Object.assign({
+  accounts: [{ account_id: 'main', starts: '2026-09-01' }],
+  files: withFile ? [Object.assign({ account_id: 'main' }, span('2026-10'))] : [],
+  signedTo: new Map(),
+  signedSpans: new Map([['main', months.map(span)]])
+}, more || {}));
+for (const withFile of [true, false]) {
+  const alone = cell(signedFacts(['2026-10'], withFile), '2026-10');
+  same([alone.state, alone.words, alone.earlier.month], ['unchecked', 'signed off, an earlier month is not', '2026-09'], 'October signed alone, kept file: ' + withFile);
+}
+const bothSigned = signedFacts(['2026-09', '2026-10'], false, { signedTo: new Map([['main', '2026-10-31']]) });
+same([cell(bothSigned, '2026-09').words, cell(bothSigned, '2026-10').words], ['signed off', 'signed off'], 'September signed too');
+same(cell(signedFacts(['2026-09', '2026-10'], false), '2026-10').words, 'signed off', 'covered by their own periods, nothing earlier is open');
+const two = signedFacts(['2026-10'], false, { accounts: [{ account_id: 'main', starts: '2026-10-01' }, { account_id: 'second', starts: '2026-09-01' }], signedSpans: new Map([['main', [span('2026-10')]], ['second', [span('2026-10')]]]) });
+same(cell(two, '2026-10').earlier.month, '2026-09', 'two accounts: the one with a month before is named');
+same(cell(signedFacts(['2026-10'], false, { signedSpans: new Map([['main', [{ from: '2026-10-16', to: '2026-10-31' }]]]) }), '2026-10').state === 'checked', false, 'the later half alone does not cover October');
+/* the firm's list: a signed month without a kept file is not missing */
+const october = Firm.clientView({ entity_id: 'x', currency: 'AUD', currencies: 1, accounts: [account('main', { first_day: '2026-10-01', spans: null, statement_to: null, newest_to: null, closing_minor: null, statement_currency: null })], files: [], signed: [Object.assign({ account_id: 'main' }, span('2026-10'))], latest: null }, ['2026-10'], TODAY);
+same([october.accounts[0].missing_months, october.statement_missing], [[], false], 'firm list: October is not missing');
+
 console.log(ran + ' checks passed (one bank rule)');
