@@ -56,6 +56,11 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
       expect(first.boxes_note === 'changed' && first.boxes === null && first.net_minor === 6000, said(first));
       return said(first);
     });
+    await kase('RP-8', 'year on year: the same quarter of each year held, the one before the books said so', async () => {
+      const cols = ((await read('period=2025-Q2&count=5&every=year')).by_period || {}).columns || [];
+      expect(cols.length === 2 && cols[0].period === '2024-Q2' && cols[0].before_books === true && cols[1].period === '2025-Q2' && cols[1].net_change_minor === null, said(cols));
+      return said(cols.map((column) => column.period));
+    });
     await kase('RP-5', 'the page itself is the same with count', async () => {
       const bare = await read('period=2025-Q2'), counted = await read('period=2025-Q2&count=4');
       delete counted.by_period;
