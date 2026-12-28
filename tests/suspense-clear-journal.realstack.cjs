@@ -13,7 +13,7 @@
  * warns, with the name for the owner. The firm is matched on the item's whole 88.00 only (a second bill of 88.00), with no
  * name; a firm without cost sight is told nothing. */
 const path = require('path');
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('clr', 24, ['books-suspense.js', 'books-events-batch.js']);
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('clr', 25,['books-suspense.js', 'books-events-batch.js']);
 const { API } = require('./lib/in-realstack-shop.cjs');
 
 const park = (M, n, date, from, cents) => H.event(M, { kind: 'contra', date, from, to: M.acct.suspense, amount_minor: cents, narration: 'parked ' + n, client_ref: H.ref(n) });
@@ -119,6 +119,8 @@ H.run(async () => {
   H.is('two wait, the firm warned without a name; the owner is shown the item, what is open and whose bill', [one.status, two.status, warned, (review.body.clears || {}).entry_no, (review.body.clears || {}).open_minor, (review.body.clears || {}).warning], [201, 201, [BLIND], held.entry_no, 8800, NAMED]);
   const took = await accept(one), late = await accept(two);
   H.is('the first is posted, the second is more than is left, 38.00 open', [took.status, late.status, /more than is left/.test(says(late)), await open(N, held)], [200, 422, true, 3800]);
+  const repeat = await prepare('one', fees);
+  H.is('the same reference and body, sent again after the accept, is refused', [repeat.status, repeat.body.code, await open(N, held)], [409, 'ACTION_REF_POSTED', 3800]);
   const asEvent = await firm('POST', '/api/books-actions', { store_id: N.id, kind: 'event', body: Object.assign({ kind: 'journal', client_ref: H.ref(7) }, body(fees)), client_ref: 'ev-' + H.RUN });
   H.is('the firm cannot send it as a Day book event', asEvent.status, 422);
   let auditor = null;

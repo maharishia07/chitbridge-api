@@ -1658,9 +1658,10 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
     };
     Object.assign(event, require('../lib/bank-statement-undo').fileIdOf(entryBody)); /* b942: the statement file this journal was posted from */
     /* R12a, GOR-03: the same client_ref with ANOTHER journal is 409 EVENT_REF_REUSED naming the entry_no (the one compare, books-event-guard.onSeen, under the ref's lock); the same journal replays */
-    const door = require('../lib/books-suspense').doorFor(entity, req.books, entryBody, event, require('../lib/books-event-guard').guardOf(entity, event)); /* SUSPENSE: clears_suspense links a clear to its park; a free-hand 2900 line is refused */ const out = await BooksLib.postEntry(null, entity, event, door.opts);
+    const reader = entryBody.clears_suspense ? await billReader(req) : null;
+    const door = require('../lib/books-suspense').doorFor(entity, req.books, entryBody, event, require('../lib/books-event-guard').guardOf(entity, event), !reader /* no cost sight: no figure of the item in a refusal */); /* SUSPENSE: clears_suspense links a clear to its park; a free-hand 2900 line is refused */ const out = await BooksLib.postEntry(null, entity, event, door.opts);
     /* the writer's answer, key for key (a replay has duplicate and no doc_date; a switched-off ledger has off): named so the allow-list reads them */
-    res.json({ ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: [out.note, door.note(entryBody.clears_suspense ? await billReader(req) : null)].filter(Boolean).join(' ') || null || undefined });
+    res.json({ ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: [out.note, door.note(reader)].filter(Boolean).join(' ') || null || undefined });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
