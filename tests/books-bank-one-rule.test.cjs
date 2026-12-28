@@ -109,4 +109,19 @@ same([once.statement_missing, once.accounts[1].missing_months], [true, ['2026-07
 const askedSql = require('../lib/books-store').statementAskedSql('la', '$1', true);
 same([askedSql.includes('NOT IN (' + roles.TRANSIT_ROLES.map((role) => "'" + role + "'").join(',') + ')'), /bank_statement_file/.test(askedSql), /bank_rec_log/.test(askedSql)], [true, true, true], 'the twin');
 
+/* the practice list: an asked account with entries and no sign-off means not reconciled */
+const Practice = require('../lib/books-practice'),
+  Health = require('../lib/practice-health');
+const signedRow = { account_id: 'main', period_to: '2026-06-30', difference_minor: 0, currency: 'AUD' };
+const practiceOf = (unsigned) => Practice.bankOf({ accounts: 1, rows: [signedRow], any: [signedRow], unsigned });
+const gist = (bank) => [bank.state, bank.reconciled_to, bank.status, bank.words];
+same(gist(practiceOf(1)), ['no_run', null, 'not_reconciled', 'one bank account is not signed off'], 'two accounts, one signed');
+same(gist(practiceOf(2))[3], '2 bank accounts are not signed off', 'more than one');
+same([practiceOf(0).state, practiceOf(0).reconciled_to], ['reconciled', '2026-06-30'], 'both signed; card settlements that are not asked are not counted');
+const fyDays = Array.from({ length: 12 }, (_, index) => Files.monthBounds(index < 6 ? '2025-' + String(index + 7).padStart(2, '0') : '2026-' + String(index - 5).padStart(2, '0')).last);
+const yearOf = (bank) => Health.yearEndOf(fyDays.map((end, index) => ({ fiscal_year: 2025, period: index + 1, end_date: end, status: 'locked' })), bank, TODAY);
+same([yearOf(practiceOf(0)).complete, yearOf(practiceOf(1)).complete], [true, false], 'the year is complete only with every asked account signed');
+const unsigned = Practice.unsignedSql('$1');
+same([unsigned.includes('NOT IN (' + roles.TRANSIT_ROLES.map((role) => "'" + role + "'").join(',') + ')'), /NOT ue\.is_opening/.test(unsigned), /FROM bk WHERE/.test(unsigned)], [true, true, true], 'the count asks the one rule, entries, the run');
+
 console.log(ran + ' checks passed (one bank rule)');
