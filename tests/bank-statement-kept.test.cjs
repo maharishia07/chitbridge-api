@@ -3,6 +3,7 @@
  * Cases against a stand-in database: 30 statements over 3 accounts · a search that finds nothing · the next page · the read of older unsigned files · the file ceiling.
  * NOT proved here: the SQL itself on a real database (which older files the sign-off log leaves in).
  * Run: node tests/bank-statement-kept.test.cjs */
+// @guard
 'use strict';
 const assert = require('assert');
 const stub = (name, exports) => { const id = require.resolve(name); require.cache[id] = { id, filename: id, loaded: true, exports }; };
@@ -58,4 +59,4 @@ const ask = (db, extra) => Page.list(db, 'e1', Object.assign({ accounts: ACCOUNT
   const full = Array.from({ length: StatementFile.MAX_FILES }, (_, n) => Object.assign({}, ALL[0], { id: 'f' + n }));
   assert.strictEqual((await ask(database({ kept: full }))).kept_capped, true, 'the ceiling is said');
   console.log('  bank-statement-kept: passed');
-})().catch((error) => { console.error(error); process.exit(1); });
+})().catch((error) => { console.error(error); process.exitCode = 1; });
