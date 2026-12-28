@@ -12,7 +12,7 @@ H.run(async () => {
   const M = await H.shopOf('m'), C = M.acct;
   await H.event(M, { kind: 'expense', class: 'electricity', amount_minor: 100000, input_tax_minor: 10000, tax_invoice: 'not_asked', date: '2026-09-05', paid_from: C.cheque, client_ref: H.ref(1) });
   await H.post(M, 'journal', '/entries', { narration: 'Power', date: '2026-09-06', client_ref: H.ref(2), lines: [{ code: C.power, dr_minor: 22000 }, { code: C.cheque, cr_minor: 22000 }] });
-  await H.post(M, 'park', '/entries', { narration: 'Not known', date: '2026-09-07', client_ref: H.ref(3), lines: [{ code: C.suspense, dr_minor: 5000 }, { code: C.cheque, cr_minor: 5000 }] });
+  await H.event(M, { kind: 'contra', from: C.cheque, to: C.suspense, amount_minor: 5000, narration: 'Not known', date: '2026-09-07', client_ref: H.ref(3) });
   const route = '/bank/log?account=' + C.cheque + '&from=2026-09-01&to=2026-09-30';
   const plain = await H.get(M, route);
   H.ok('without detail the posted rows are as they were', plain.posted.length === 3 && plain.posted.every((row) => row.entry_id === undefined), plain.posted);
