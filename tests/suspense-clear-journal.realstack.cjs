@@ -10,9 +10,10 @@
  *   the firm against Suppliers: refused, in words that name the way out
  * A firm that posts clears 10.00 of the 110.00 at once (100.00), the shop's bookkeeper 10.00 more once the owner accepts (90.00).
  * An item of 7.00 that came from no statement line is refused. A supplier's bill of 50.00 is open: a clear of 50.00 into a cost
- * warns, with the name for the owner and without it for the firm. */
+ * warns, with the name for the owner. The firm is matched on the item's whole 88.00 only (a second bill of 88.00), with no
+ * name; a firm without cost sight is told nothing. */
 const path = require('path');
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('clr', 22,['books-suspense.js', 'books-events-batch.js']);
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('clr', 24, ['books-suspense.js', 'books-events-batch.js']);
 const { API } = require('./lib/in-realstack-shop.cjs');
 
 const park = (M, n, date, from, cents) => H.event(M, { kind: 'contra', date, from, to: M.acct.suspense, amount_minor: cents, narration: 'parked ' + n, client_ref: H.ref(n) });
@@ -99,7 +100,13 @@ H.run(async () => {
   const BLIND = 'A bill of the same amount is still open; ask the owner.';
   const NAMED = 'A bill of A$50.00 from Aqua Supplies is still open. If this is that bill, settle it against the bill, or the cost counts twice.';
   H.is('the owner is told whose bill', likeOf(await H.call(N.own, 'POST', '/api/books/preview', ask)), [NAMED]);
-  H.is('the firm is told without name or number', likeOf(await firm('POST', '/api/books/preview', ask)), [BLIND]);
+  H.is('the firm that sees costs, clearing part of the 88.00 at a bill\'s figure: no word', likeOf(await firm('POST', '/api/books/preview', ask)), []);
+  /* a second bill, of the item's whole open amount: the firm is told when it clears any part into a cost */
+  await H.event(N, { kind: 'expense', class: 'electricity', supplier: S.id, date: '2026-12-01', amount_minor: 8800, narration: 'second supplier bill', client_ref: 'bill2-' + H.RUN });
+  H.is('the firm is told without name or number, on the item\'s whole open amount', likeOf(await firm('POST', '/api/books/preview', ask)), [BLIND]);
+  await H.withEntity(N.id, (h) => h.query('UPDATE books_access_grant SET can_see_costs = false WHERE grantor_entity = $1', [N.id]));
+  H.is('a firm without cost sight is told nothing', likeOf(await firm('POST', '/api/books/preview', ask)), []);
+  await H.withEntity(N.id, (h) => h.query('UPDATE books_access_grant SET can_see_costs = true WHERE grantor_entity = $1', [N.id]));
 
   const supplier = await prepare('sup', [{ code: byRole(theirs, 'creditors'), dr_minor: 8800 }, { code: D.suspense, cr_minor: 8800 }]);
   H.is('the firm against Suppliers: refused with the way out', refused(supplier, /settle it against the bill/), NO);
