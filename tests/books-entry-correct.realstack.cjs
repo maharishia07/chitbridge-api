@@ -140,7 +140,7 @@ async function main() {
     const moved = await correct(billed, { reason: 'wrong ledger', client_ref: 'b1-' + RUN, lines: phone(12100) });
     const trio = [billed.entry_id, moved.body && moved.body.entry_id, moved.body && moved.body.reversal_id];
     const figures = moved.status === 200 ? [await netOf(trio, '6040'), await netOf(trio, '6070'), await netOf(trio, '2210'), await netOf(trio, B)] : [];
-    ok('bank line corrected: 6040 0, 6070 11000, 2210 1100, bank -12100', JSON.stringify(figures) === '[0,11000,1100,-12100]', said(moved) + JSON.stringify(figures));
+    ok('bank line corrected: 6040 0, 6070 11000, 2210 1100, bank -12100', JSON.stringify(figures) === '[0,11000,1100,-12100]', said(moved) + JSON.stringify(figures) + ' old lines ' + JSON.stringify((await withEntity(M.id, (h) => h.query('SELECT a.code, l.dr_minor::text AS dr, l.cr_minor::text AS cr, e.posting_date::text AS day FROM journal_line l JOIN ledger_account a ON a.entity_id = l.entity_id AND a.account_id = l.account_id JOIN journal_entry e ON e.entity_id = l.entity_id AND e.entry_id = l.entry_id WHERE l.entity_id = $1 AND l.entry_id = $2', [M.id, billed.entry_id]))).rows) + ' new bank ' + B + ' day ' + D);
     const held = await lineOf(1);
     ok('the line is still answered and points to the new entry', !!held && held.why === 'posted_before' && held.entry_id === moved.body.entry_id && held.reversed === false, JSON.stringify(held));
     const billed2 = await fromLine(2);
