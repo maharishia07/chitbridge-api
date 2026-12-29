@@ -27,7 +27,6 @@ const HELD_WORDS = 'The owner approves entries in this shop, and a correction is
 const answerRefusal = (req, res, err) =>
   err && err.words ? problem(req, res, { status: err.status, code: err.code, detail: err.words, legacy: { error: err.words, message: err.words } }) : problem(req, res, refusalOf(err, req));
 
-/** does this seat's work wait for the owner? asked for both halves of a correction */
 /** the request as the writer takes it: the lines read and checked as POST /entries reads them, before the transaction */
 async function askFrom(req, entity) {
   const body = req.body || {}, currency = require('../lib/books').curOf(req.books), Manual = require('../lib/books-manual');

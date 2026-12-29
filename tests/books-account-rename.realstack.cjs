@@ -37,7 +37,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 10;/* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 11; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -108,6 +108,14 @@ async function main() {
       table.push([list.body && list.body.can_rename, press.status !== 403]);
     }
     ok('can_rename agrees with the route: the owner alone', JSON.stringify(table) === '[[true,true],[false,false],[false,false]]', JSON.stringify(table));
+
+    /* a second receivables ledger beside Debtors is counted into what is owed BY ITS NAME (books-unnamed-owed): that name stays */
+    const debtors = first.find((a) => a.role === 'debtors' && !a.is_group);
+    const added = await call(O, 'POST', '/api/books/accounts', { name: 'Accounts Receivables', parent_code: first.find((a) => a.account_id === debtors.parent_id).code });
+    const sibling = (await chart()).find((a) => a.code === ((added.body || {}).account || {}).code);
+    if (!sibling) throw new Error('sibling ledger ' + said(added));
+    const counted = await rename(sibling, 'Old matters');
+    ok('a ledger counted by its name: refused with why, the name stays', counted.status >= 400 && counted.status < 500 && JSON.stringify(counted.body).includes('because of its name') && (await nameOf(sibling)).name === 'Accounts Receivables', said(counted));
 
     const codeOf = new Map(first.map((a) => [a.account_id, a.code]));
     const packRow = (a, name) => ({ code: a.code, name, is_group: false, nature: a.nature, role: a.role, parent_code: codeOf.get(a.parent_id), tally_group: a.tally_group, sch3_line: a.sch3_line, saft_grouping: a.saft_grouping });
