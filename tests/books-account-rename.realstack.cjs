@@ -13,6 +13,7 @@ const ALLOWED_HOSTS = /^(localhost|127\.0\.0\.1|db|sit-[a-z]+(\.[a-z0-9.-]+)?)$/
 const parts = /^postgres(?:ql)?:\/\/([^:@/]+):[^@]*@([^:/]+)/.exec(url);
 if (!parts || parts[1] !== 'cb_app' || !ALLOWED_HOSTS.test(parts[2])) { console.error('REFUSED: needs DATABASE_URL as cb_app on localhost, the compose db or a SIT host'); process.exit(3); }
 process.env.NODE_ENV = 'test';
+process.env.CB_TRIPS = '1';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'accountrename_test_secret_at_least_32_chars';
 const { shopDayAt } = require('./lib/shop-day.cjs');
 const path = require('path');
@@ -46,6 +47,7 @@ const RUN = 'ar' + (Date.now() % 1e10).toString(36).padStart(6, '0');
 async function call(who, method, route, body) {
   const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': 'ar-' + crypto.randomUUID() };
   const res = await fetch(base + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (res.ok && /\/(correct|rename)$/.test(route)) console.log('TRIPS ' + route.split('/').pop() + ' ' + res.headers.get('x-db-trips')); /* the measured round trips of an answer that did its work (round-trips.budget.json) */
   let answer = null;
   try { answer = await res.json(); } catch (_) { answer = null; }
   return { status: res.status, body: answer };
@@ -54,6 +56,7 @@ async function call(who, method, route, body) {
 async function main() {
   const app = express();
   app.use(express.json());
+  app.use(require(path.join(API, 'lib', 'trips')).middleware());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books', require(path.join(API, 'routes', 'books-correct.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
