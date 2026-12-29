@@ -1,6 +1,67 @@
 {
   "_doc": "DB10: round-trip ceiling per route the web client calls. trips = X-DB-Trips, wire = statements sent. Lower it when a route gets cheaper (node tests/round-trips-all.test.cjs --write); never raise without saying why. fired:false = placeholder ceiling, the route could not be fired offline (see why). basis:\"live from sit-in <date>\" = the line is the dearer of the offline stub and round-trips.live.json (a real shop with data); registered_only = a registered route the web does not call, fired too so trips_budgeted can be met. A fired:false line with a 4xx why is a placeholder: the stub only reached a floor and the route needs a live measure.",
   "routes": {
+    "GET /api/books-actions/drafts": {
+      "file": "books-actions.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "measured on the offline stub 27 Dec: the stub stops at the check before the read, so this is a floor; the signed-in cost is to measure live",
+      "extra": true
+    },
+    "POST /api/books-actions/drafts": {
+      "file": "books-actions.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "measured on the offline stub 27 Dec: the stub stops at the check before the read, so this is a floor; the signed-in cost is to measure live",
+      "extra": true
+    },
+    "PUT /api/books-actions/drafts/:id": {
+      "file": "books-actions.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "measured on the offline stub 27 Dec: the stub stops at the check before the read, so this is a floor; the signed-in cost is to measure live",
+      "extra": true
+    },
+    "DELETE /api/books-actions/drafts/:id": {
+      "file": "books-actions.js",
+      "trips": 2,
+      "wire": 6,
+      "fired": true,
+      "status": 422,
+      "basis": "measured on the offline stub 27 Dec: the stub stops at the check before the read, so this is a floor; the signed-in cost is to measure live",
+      "extra": true
+    },
+    "POST /api/books-actions/drafts/:id/send": {
+      "file": "books-actions.js",
+      "trips": 0,
+      "wire": 0,
+      "fired": true,
+      "basis": "measured on the offline stub 27 Dec: the stub stops at the check before the read, so this is a floor; the signed-in cost is to measure live",
+      "extra": true
+    },
+    "POST /api/books-actions/:id/approve": {
+      "file": "books-actions.js",
+      "trips": 0,
+      "wire": 0,
+      "fired": true,
+      "basis": "measured on the offline stub 27 Dec: the stub stops at the check before the read, so this is a floor; the signed-in cost is to measure live",
+      "extra": true
+    },
+    "GET /api/books-grants/journals": {
+      "file": "books-grants.js",
+      "trips": 0,
+      "wire": 0,
+      "fired": true,
+      "status": 404,
+      "basis": "measured on the offline stub 27 Dec: the stub stops at the check before the read, so this is a floor; the signed-in cost is to measure live",
+      "extra": true
+    },
     "DELETE /api/actors/:id/pin": {
       "file": "actors.js",
       "trips": 1,
@@ -653,6 +714,13 @@
       "fired": true,
       "status": 422,
       "basis": "live from sit-in 2026-11-06"
+    },
+    "GET /api/books/period-end": {
+      "file": "books.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422
     },
     "GET /api/books/overview": {
       "file": "books.js",
@@ -2246,6 +2314,14 @@
       "wire": 5,
       "fired": true,
       "status": 200
+    },
+    "GET /api/test/trouble": {
+      "file": "test-trouble.js",
+      "trips": 1,
+      "wire": 1,
+      "fired": true,
+      "status": 200,
+      "basis": "statements counted over the stand-in world, the door's own scenes, 26 Dec"
     },
     "GET /api/testing/cases": {
       "file": "testing.js",
@@ -4172,6 +4248,14 @@
       "status": 400,
       "extra": true
     },
+    "POST /api/governance/compliance/restore": {
+      "file": "governance.js",
+      "trips": 2,
+      "wire": 5,
+      "fired": true,
+      "status": 409,
+      "extra": true
+    },
     "POST /api/governance/conformance": {
       "file": "governance.js",
       "trips": 1,
@@ -4414,6 +4498,14 @@
       "fired": true,
       "status": 200,
       "basis": "live from sit-in 2026-11-06"
+    },
+    "POST /api/network/connections/:id/close": {
+      "file": "network.js",
+      "trips": 1,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "basis": "live from sit-in 2026-12-27: X-DB-Trips=1 on a real close (200), the two-seat walk with CB_TRIPS=1 on a joined site"
     },
     "POST /api/network/connections/:id/decline": {
       "file": "network.js",
@@ -4944,6 +5036,14 @@
       "fired": true,
       "status": 200,
       "basis": "live from sit-in 2026-11-06"
+    },
+    "POST /api/test/trouble/count": {
+      "file": "test-trouble.js",
+      "trips": 2,
+      "wire": 2,
+      "fired": true,
+      "status": 200,
+      "basis": "statements counted over the stand-in world, the door's own scenes, 26 Dec"
     },
     "POST /api/testing/cases/close": {
       "file": "testing.js",
@@ -5652,6 +5752,14 @@
         "since": "2026-11-14"
       }
     },
+    "POST /api/books/bank/last4": {
+      "file": "books-bank-last4.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "measured on the offline stub 27 Dec: the request stops before the write, so this is a floor; the signed-in cost is to measure live"
+    },
     "POST /api/books/bank/rules": {
       "file": "books.js",
       "trips": 8,
@@ -5662,6 +5770,18 @@
       "awaiting_client": {
         "pr": "payee memory web #1273: the Bank page keeps a taught payee rule on the server (bkrLoad/bkrTeach)",
         "since": "2026-12-18"
+      }
+    },
+    "POST /api/books/bank/rules/post": {
+      "file": "books.js",
+      "trips": 9,
+      "wire": null,
+      "fired": true,
+      "status": 503,
+      "basis": "hand count by reading the code path (no run): the two schema probes, the hold question, then one entity transaction for the rules (the column probes, one page of rules, the chart, open documents, names, the tax standing). Each money-out line a switched-on rule matches adds about 14: its own look, then the entry's write. Lines are those of one request. With the switch off the offline stub reaches 503; live measure pending",
+      "awaiting_client": {
+        "pr": "bank rules that post by themselves, the web panel (cap-bank-rules-post.js)",
+        "since": "2026-12-27"
       }
     },
     "POST /api/books/bank/statements": {

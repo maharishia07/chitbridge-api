@@ -33,6 +33,10 @@ const INFRA = [
   'books-bill-bands.js',
   'books-manual-bill-tax.js',
   'books-period-taxed.js',
+  'books-journal-list.js', /* ACC-677: the manual journals of every client a firm may read; each client is read in its own scope, no amount is added up */
+  'books-journal-approve.js', /* ACC-676: a second person for every manual journal; posts through books-action's settle, no figure of its own */
+  'books-journal-draft.js', /* ACC-676: unfinished journals (b979); nothing is posted here */
+  'books-action-bankfirst.js', /* the owner's record of an adviser's first bank write, moved out of books-action.js */
   'books-pay-run.js', /* BAS W1 / W2: reads the lines of the period's pay runs for the pack's returns.payg; no figure, no rule */
   'books-remit-heads.js', /* W-32: the ONE reader of what a BAS still owes (GST and the pack's remit heads) less what was paid naming the period; the heads and the form figures come from the pack and the return engine, this subtracts */
   'books-pay-replay.js', /* split out of books-period.js 2026-12-05, no behaviour change: the words a pay-run replay reads; no figure, no rule */
@@ -105,6 +109,7 @@ const INFRA = [
   'books-ledger-read.js', /* GET /ledger/:account in steps (account, opening, entries, figures, marks and checks, page keys), lifted out of routes/books.js: reads and returns the answer, no rule of its own */
   'books-statement-read.js', /* GET /party/:id/statement in steps (the engine's statement, each entry's source, the payment advice), lifted out of routes/books.js */
   'books-bs-read.js', /* GET /bs in steps (the chart's natures, the sheet at a day, the earlier months and years, the heads and totals), lifted out of routes/books.js */
+  'books-bs-months.js', /* ACC-475: GET /bs by month: which month ends to read and how to lay them out; every figure is books-bs-read's own sheet of that day */
   'tax-lines-notes.js', /* a month's tax-return ledger notes and the unlisted-rate check, moved out of tax-lines.js: pure readers, no sum, no rule */
   'folders-reads.js',
   'governance-plan.js',
@@ -171,6 +176,7 @@ const INFRA = [
   'books-movein-floor.js', /* MOVEIN-GAP-1 (16 Dec 2026): keeps the day after the last moved-in journal (one UPDATE, GREATEST); no posting or tax rule (INFRA) */
   'books-store-start.js', /* MOVEIN-PAST-YEAR-1 (16 Dec 2026): the SQL of a move-in's start day (facts of the window, live_from kept once) and the chit-purpose filter; no posting or tax rule (INFRA) */
   'bank-line-claim.js', /* FIN-207 (b971): the database holds one claim per bank line; no figure, no posting rule (INFRA) */
+  'bank-rule-conditions.js', /* requirement 10 (b980): what a written rule may hold, and its keeping; matching is the engine's (INFRA) */
   'books-store-locks.js', /* moved out of books-store.js (20 Nov): hasTrading read, fx-rate and source_ref advisory locks, no posting rule (INFRA) */
   'practice-switch-audit.js', /* H-h1 (20 Nov): the access_events row of a moved practice switch, no posting or tax rule (INFRA) */
   'signin-ask-cap.js', /* gorilla 20 Nov: the per-account send cap on the sign-in code request, a limiter, no rule of the books (INFRA) */
@@ -225,9 +231,27 @@ ENGINE.push('reg-au-v1022.js'); /* engines v1.177.0: AU pack 1.0.22 (the BAS rea
 PENDING.push('pay-list-read.js'); /* Payables page: a running figure and tile sums over datedSide's bills and written cheques, through MoneyOps; cb-capability's call whether it moves to an engine */
 PENDING.push('books-cashflow-promises.js'); /* what a customer promised to pay, less what was paid after: an engine question for cb-capability, like the other netting reads */
 PENDING.push('dues-list-read.js'); /* Dues page: tile and late sums over the rows' own ageing, through MoneyOps; same question */
+ENGINE.push('books-period-end.js', 'books-period-end-route.js', 'books-periods-read.js'); /* 26 Dec Period end: gathers the reads that own each fact; counts only, no amount */
+INFRA.push('period-end-contract.js'); /* the closed keys of the Period end answer: schema only */
 ENGINE.push('delivery-rows.js'); /* ORD-101: the row checks moved out of deliverline.js (ENGINE_OTHER), the parent's class, behaviour unchanged */
 PENDING.push('order-billing.js'); /* ORD-101: what of a sale order is billed, what is left and what a saved bill adds to delivered, in quantities: a rule over the order's own lines; cb-capability says whether it moves to an engine */
 INFRA.push('order-left.js'); /* ORD-107: which orders of a list are closed and what of a closed one is still unbilled; asks rail-status and order-billing, no rule of its own */
 ENGINE.push('chit-proposal-claim.js', 'chit-proposal-view.js'); /* ORD-107: split out of chit-proposal.js (ENGINE_OTHER) for its size, the parent's class: the one answer to a round, and the reader's view of it */
+INFRA.push(...require('./engine-manifest-late').INFRA); /* the Compliance list's lib files (26 Dec), each with its reason there */
 PENDING.push('order-bill-gate.js'); /* ORD-107 step 3b: the verdict on a bill of a closed order (the time first, then the quantity); cb-capability says whether it moves to an engine */
+ENGINE.push('books-credit-calendar.js'); /* GET /dues?by_day=1: the netted bills set on their due day, sums through MoneyOps; no database of its own */
+ENGINE.push('item-sales.js', 'risk-market.js'); /* Risk page: the one per-item sales read, and the Market rule (pure, money through the engine) */
+INFRA.push('books-grant-batch.js'); /* FIN-206: asks the same two tests a books door asks (bank lines only, the grant's outcome); no rule of its own */
+INFRA.push('test-trouble-contract.js'); /* the contract of GET /api/test/trouble: schema only */
+INFRA.push('books-pl-compare.js'); /* requirements 14-16: lays the engine's own P&L columns side by side; a change is movedOf, a share is shareOf: the class of books-pl-columns */
+PENDING.push('books-practice-bank.js'); /* ACC-675: bank less books per client and tile sums, through MoneyOps; cb-capability's call whether it moves to an engine */
+ENGINE.push('bank-recon.js', 'bank-recon-match.js'); /* engines v1.179.0: the bank matching, adopted */
+/* 27 Dec, the joined build's lib files */
+INFRA.push('bank-last4.js'); /* the last four digits of a bank account's number, one read and one write; no figure, no rule */
+INFRA.push('bank-line-in-books.js'); /* asks whether a statement line is already an entry: reads, no posting rule */
+INFRA.push('bank-rules-general.js'); /* a firm's general rules looked up in its client's chart: reads and writes rows of bank_rule; matching is the engine's */
+INFRA.push('bank-rules-post.js', 'bank-rules-post-route.js'); /* post-by-rule: asks the gates, locks the account and posts through the books' own door; no posting rule of its own */
+INFRA.push('client-access.js'); /* a firm asks a business for access and the owner's one yes gives it: plumbing between a screen and edge rows */
+INFRA.push('network-tree.js'); /* where a business sits in a tree (a loop is refused, a branch moves with its parent): edge and node rows, no money, tax or engine rule */
+PENDING.push('books-grant-posting.js'); /* who posts under an adviser grant and up to what amount per entry: a rule about authority; cb-capability says whether it moves to an engine */
 module.exports = { INFRA, PENDING, ENGINE };

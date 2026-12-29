@@ -26,7 +26,7 @@ const AGENT_OF = {
   notifications: 'cb-rail', offers: 'cb-catalogue', openapi: 'cb-api', people: 'cb-people', 'people-attendance': 'cb-people', pricing: 'cb-catalogue', privacy: 'cb-compliance',
   products: 'cb-catalogue', 'quick-keys': 'cb-counter', relationships: 'cb-crm', 'repeat-supply': 'cb-orders', schemas: 'cb-capability',
   server: 'cb-platform', service: 'cb-rail', signin: 'cb-security', 'screen-lock': 'cb-security', 'signin-provider': 'cb-security', simulator: 'cb-demo', supplies: 'cb-operations', tax: 'cb-accounting',
-  testing: 'cb-qa', till: 'cb-counter', work: 'cb-orders'
+  test: 'cb-security', 'test-trouble': 'cb-qa', 'books-bank-last4': 'cb-finance', testing: 'cb-qa', till: 'cb-counter', work: 'cb-orders'
 };
 const agentOf = (area) => AGENT_OF[area] || 'unassigned';
 

@@ -41,6 +41,9 @@ const lab = harness({
   routeFiles: { [MOUNT]: FILE },
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
   inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out',
+  /* which tables are there is remembered for a minute: the journals read asks afresh, not after a world with an empty database */
+  before: (scenario) => { if (scenario.id === 'journals-read') require(path.join(HERE, 'lib', 'schema.js'))._reset(); },
+  added: (route) => route === 'GET ' + MOUNT + '/journals',/* ACC-677: a route born after the sweep, so no refusal of it was ever frozen; it is still checked as a Problem body */
   notFrozen: (one, scenario) => one.status === 401 && scenario === 'signed-out'
 });
 const { check } = lab;
@@ -75,7 +78,20 @@ const refusing = (code, status, words) => async () => { throw Object.assign(new 
 const BASELINE_BODY = { client: PARENT, seen_to: '2026-11-17T10:00:00.000Z' };
 const PRACTICE = { rule: { source: 'the rule', help: { cash_days_below: 7, sales_down_pct: 30, loss_months_running: 3, receivables_over60_share_pct: 40 }, watch: { sales_down_pct: 15, receivables_over60_share_pct: 25, loss_this_quarter: true }, yoy_stale_days: 400 }, today: '2026-11-17', band: { clients: 0, queries: { clients: 0, on_client: 0, on_us: 0 }, return_due_30: 0, months_unlocked: 0, checked: { n: 0, of: 0, clients_behind: 0 }, grants_ending_30: 0, health: { good: 0, watch: 0, help: 0, none: 0 }, bank: { unexplained: 0, no_statement: 0, reconciled: 0 } }, clients: [], total: 0, page: 1, limit: 100, has_more: false, truncated: false, ended: 0, own_trade: false };
 const PRACTICE_HELD = Object.assign({}, PRACTICE, { clients: [PRACTICE_HELD_CLIENT], total: 1 });
+/* ACC-677 · GET /journals: the REAL lib/books-journal-list builds the rows from a stand-in posted entry carrying a column no answer may carry; the client list's reader stands in */
+const SWITCH_ON = { CB_JOURNALS: 'on' };
+const HELD_GRANT = { grant_id: GRANT_ID, grantor_entity: SHOP, grantor_name: 'Test client', can_see_costs: true, reader_blind: false };
+const READS = { practice: { readLiveClients: async () => ({ kept: [HELD_GRANT] }) }, ledger: { settingOf: async () => ({ enabled: true, currency: 'INR', country: 'IN' }) } };
+const TYPED_DRAFT = { draft_id: '12121212-1212-4212-8212-121212121212', body: { narration: 'fuel', date: '2026-11-16', lines: [], secret_line: 'a key of a kept body no answer may carry' }, author_name: 'Test staff', updated_at: '2026-11-16T10:00:00.000Z', secret_note: 'a column no answer may carry' };
+const ENTRY_ROW = { entry_id: '77777777-7777-4777-8777-777777777777', entry_no: 'JV-1', posting_date: '2026-11-15', narration: 'rent', total_minor: 1000, currency: 'INR', by_client: true, secret_note: 'a column no answer may carry' };
+const POSTED_ROWS = firstOf(answering(/SELECT table_name FROM information_schema\.tables/, [{ table_name: 'books_journal_draft' }]), answering(/FROM books_journal_draft WHERE store/, [TYPED_DRAFT]), answering(/SELECT entry_id, entry_no, posting_date/, [ENTRY_ROW]), answering(/AS posted/, [{ posted: 1, moved_in: 0 }]));
+const JOURNALS = (id, status, more) => X(id, 'GET /api/books-grants/journals', status, Object.assign({ setup: { who: FIRM_ADVISER, sqlRows: POSTED_ROWS }, env: SWITCH_ON, patch: READS }, more));
 const EXTRAS = [
+  JOURNALS('journals-read', 200),
+  JOURNALS('journals-switch-off', 404, { env: { CB_JOURNALS: null } }), /* the door's own 404: off until switched on */
+  JOURNALS('journals-state-unknown', 422, { url: MOUNT + '/journals?state=nonsense' }),
+  JOURNALS('journals-db-fails', 500, { patch: { practice: { readLiveClients: async () => { throw new Error(SECRET_SQL); } } } }),
+  JOURNALS('journals-not-switched-on', 503, { patch: { practice: { readLiveClients: refusing('BOOKS_GRANT_NOT_SWITCHED_ON', 503, 'Adviser bank work is not switched on yet. The owner adds these lines for now.') } } }),
   X('consent-asked-twice', 'GET /api/books-grants/consent', 422, { url: MOUNT + '/consent?can_see_costs=true&can_see_costs=false' }),
   X('consent-read-by-staff', 'GET /api/books-grants/consent', 200, { setup: { who: STAFF } }),
   X('consent-with-costs', 'GET /api/books-grants/consent', 200, { url: MOUNT + '/consent?can_see_costs=true' }),
@@ -97,6 +113,7 @@ const EXTRAS = [
   X('list-read-by-firm-adviser', 'GET /api/books-grants', 200, { setup: { who: FIRM_ADVISER, sqlRows: LISTED } }),
   X('list-read-by-firm-auditor', 'GET /api/books-grants', 200, { setup: { who: FIRM_AUDITOR, sqlRows: LISTED } }),
   X('give-no-consent', 'POST /api/books-grants', 422, { body: { grantee: PARENT, consent: false } }),
+  X('give-to-an-ask-that-is-not-mine', 'POST /api/books-grants', 404, { after: true, body: { ask_id: GRANT_ID, grantee: PARENT, consent: true, can_see_costs: false } }), /* NET-131; on a real database: tests/net-131-client-access.realstack.cjs part 4 */
   X('give-past-end-date', 'POST /api/books-grants', 422, { body: { grantee: PARENT, consent: true, expires_at: '2020-01-01T00:00:00.000Z' } }),
   X('give-too-short-a-purpose', 'POST /api/books-grants', 422, { body: { grantee: PARENT, consent: true, purpose: 'ab' } }),
   X('give-not-the-parent', 'POST /api/books-grants', 422, { body: GIVE_BODY, setup: { sqlRows: answering(/AS member/, [{ member: false }]) } }),
@@ -150,8 +167,12 @@ function checkCodesRegistered(recording) {
   const contract = require(path.join(HERE, 'lib', 'books-grants-contract.js'));
   const allowedBy = Object.fromEntries(Object.keys(contract.OPERATIONS).map((key) => [key, contract.allowedStatuses()(key)]));
   const allowed = capturing ? () => [] : (route) => allowedBy[route] || [];
-  const scenarios = lab.scenariosOf(routes, WORLDS, EXTRAS, { id: GRANT_ID });
-  const tested = await lab.checkRoutes(server.address().port, scenarios, recording, allowed, () => ({ practice: require(path.join(HERE, 'lib', 'books-practice.js')), baseline: require(path.join(HERE, 'lib', 'books-baseline.js')) }));
+  /* the journals door is off unless switched on: its database and nothing-found worlds switch it on, so they reach the readers and do not record the switch's 404 as their answer */
+  const scenarios = lab.scenariosOf(routes, WORLDS, EXTRAS, { id: GRANT_ID }).map((one) => {
+    if (one.route !== 'GET ' + MOUNT + '/journals' || !['db-fails', 'nothing-found'].includes(one.id)) return one;
+    return Object.assign({}, one, { env: SWITCH_ON }, one.id === 'nothing-found' ? { patch: Object.assign({}, READS, { practice: { readLiveClients: async () => ({ kept: [] }) } }) } : {});
+  });
+  const tested = await lab.checkRoutes(server.address().port, scenarios, recording, allowed, () => ({ ledger: require(path.join(HERE, 'lib', 'books.js')), practice: require(path.join(HERE, 'lib', 'books-practice.js')),baseline: require(path.join(HERE, 'lib', 'books-baseline.js')) }));
   server.close();
   if (capturing) {
     fs.writeFileSync(capturing, JSON.stringify(recording, null, 1));
@@ -160,6 +181,8 @@ function checkCodesRegistered(recording) {
   }
   checkContract(routes);
   checkCodesRegistered(recording);
+  const journals = recording['GET /api/books-grants/journals|journals-read'];
+  check('GET /journals: the posted entry and the draft are both rows, and nothing the store read beside them comes out', journals && journals.body && journals.body.rows.length === 2 && !JSON.stringify(journals.body).includes('secret'), journals && journals.body);
   check('a caller who is not signed in is refused with 401 on every route', Object.keys(recording).filter((key) => key.endsWith('|signed-out')).every((key) => recording[key].status === 401));
   check('a key is refused with 403 SIGN_IN_FOR_BOOKS_GRANT on every route but the consent words', Object.keys(recording).filter((key) => key.endsWith('|a-key-asks') && !key.includes('/consent')).every((key) => recording[key].status === 403 && recording[key].body && recording[key].body.code === 'SIGN_IN_FOR_BOOKS_GRANT'));
   check('a co-assist is refused with 403 on every route but the consent words (only the owner changes who reads the books)', Object.keys(recording).filter((key) => key.endsWith('|staff-asks') && !key.includes('/consent')).every((key) => recording[key].status === 403));

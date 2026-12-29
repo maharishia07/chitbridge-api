@@ -155,12 +155,12 @@ async function ensurePool() {
 // tests/rls-guard-baseline.test.cjs re-derives this same set from db/rls-baseline.json on every run, so the
 // next table this list forgets fails a test instead of waiting for the next outside review to find it.
 const RLS_TENANT_TABLES = ['access_events', 'account_balance', 'ai_usage', 'books_change_log', 'books_counter', 'books_outbox',
-  'books_pack', 'books_payment', 'books_bank_line', 'fixed_asset', 'recurring_entry', 'books_setting', 'fiscal_period', 'journal_entry', 'journal_line', 'ledger_account', 'ledger_reclass',
+  'books_pack', 'books_payment', 'books_bank_line', 'bank_rule', 'bank_rule_run', 'fixed_asset', 'recurring_entry', 'books_setting', 'fiscal_period', 'journal_entry', 'journal_line', 'ledger_account', 'ledger_reclass',
   'party_item', 'party_tax_id', 'pay_run_line', 'employee_pay', 'pay_item', 'party_interaction', 'party_followup', 'capture', 'catalogue_adoption', 'catalogue_face',
   'catalogue_item_schedule', 'catalogue_item_version', 'catalogue_items', 'cb_attachment', 'channel_binding',
   'channel_outbound', 'chit_detail', 'chit_disputes', 'chit_header', 'chit_line', 'chit_line_amendment',
   'chit_line_assignment', 'chit_line_cost', 'chit_line_delivery', 'chit_messages', 'chit_reads', 'chit_sla',
-  'chit_sla_pause', 'chit_status', 'combo_templates', 'connector_receipt', 'counter_hidden_item',
+  'chit_sla_pause', 'chit_status', 'combo_templates', 'compliance_paper_history', 'connector_receipt', 'counter_hidden_item',
   'counter_quick_key_state', 'customer_list', 'definition', 'definition_version', 'device_screen_config',
   'entity_compliance', 'entity_governance', 'entity_profile', 'entity_wallet', 'entity_work_routing',
   'erp_handoff', 'folder', 'folder_rule', 'form_instance', 'idempotency_key', 'identity_documents',
@@ -180,7 +180,7 @@ const RLS_TENANT_TABLES = ['access_events', 'account_balance', 'ai_usage', 'book
   /* b925 (3 Dec): the firm client list's stored health (the firm's own rows) and the per-client books stamp: both read and written only under withEntity */
   'client_health_summary', 'client_books_touch',
   /* l16 (baseline refreshed 15 Nov from the SIT census): every FORCE-RLS table the baseline now names, so tests/rls-guard-baseline.test.cjs holds. The read-wide ones sit in RLS_READ_WIDE below */
-  'bank_rec_log', 'bank_statement_file', 'bank_statement_file_event', 'books_access_grant', 'books_access_log', 'books_action_step', 'books_review_baseline', 'books_compare_part', 'catalogue_source', 'chit_currency_review', 'chit_currency_violation', 'chit_proposal', 'ctp_event_in', 'ctp_event_out', 'definition_status_log', 'entity_actor_settings', 'fx_rate', 'media_blobs', 'membership_certificate', 'memberships', 'move_in_import', 'network_revoked', 'party_contact', 'party_contact_pref', 'privacy_request', 'product_container', 'registry_change', 'registry_cursor', 'registry_entry', 'repeat_supply', 'schema_migrations', 'signin_events', 'signin_provider_link', 'source_penetration', 'standard_source', 'test_result_month',
+  'bank_rec_log', 'bank_statement_file', 'bank_statement_file_event', 'books_access_grant', 'books_access_log', 'books_action_step', 'books_journal_draft', 'books_review_baseline', 'books_compare_part', 'catalogue_source', 'chit_currency_review', 'chit_currency_violation', 'chit_proposal', 'ctp_event_in', 'ctp_event_out', 'definition_status_log', 'entity_actor_settings', 'fx_rate', 'media_blobs', 'membership_certificate', 'memberships', 'move_in_import', 'network_revoked', 'party_contact', 'party_contact_pref', 'privacy_request', 'product_container', 'registry_change', 'registry_cursor', 'registry_entry', 'repeat_supply', 'schema_migrations', 'signin_events', 'signin_provider_link', 'source_penetration', 'standard_source', 'test_result_month',
   /* round 1 (18 Nov): b868, b873, b876 carry entity_id + FORCE RLS (policy entity_id = app.current_entity); the baseline gained them in c206848e */
   'private_flag', 'review_mark', 'year_carry'];
 /* READ-WIDE BY POLICY, so a context-free READ is the design and not a forgotten withEntity: catalogue_source and standard_source (SELECT USING (true); only the owner writes: b855, b865),

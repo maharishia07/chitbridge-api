@@ -78,7 +78,7 @@ const live = (preset) => ({ preset, revoked_at: null, unexpired: true, edge_live
     }
   });
   await t('the proposal reads waiting_accept: no review step for the auditor role, one list for the state and the queue', () => {
-    assert.deepStrictEqual(action.NO_REVIEW_ROLES.slice().sort(), ['auditor', 'staff']);
+    assert.deepStrictEqual(action.NO_REVIEW_ROLES.slice().sort(), ['auditor', 'owner', 'staff']);
     const step = (extra) => Object.assign({ step_id: 1, action_id: 'a', store: 's', step: 'prepared', kind: 'journal', body: {}, body_hash: 'h', total_minor: 5000, currency: 'AUD', action_ref: 'r', role: 'auditor', grant_id: 'g', at: new Date() }, extra);
     assert.strictEqual(action.viewOf([step()], true).state, 'waiting_accept');
     assert.strictEqual(action.viewOf([step({ role: 'maker' })], true).state, 'waiting_review');
@@ -86,7 +86,7 @@ const live = (preset) => ({ preset, revoked_at: null, unexpired: true, edge_live
     assert.ok(!/p\.role = 'staff'/.test(read('lib', 'books-action-queue.js')), 'the queue must not spell the role list itself');
   });
   await t('an auditor grant with adviser_posts never auto-posts (the prepare skips delegation for an auditor)', () => {
-    assert.ok(/if \(!staff && !auditor && \(await delegatedFor\(/.test(read('lib', 'books-action.js')));
+    assert.ok(/if \(!staff && !auditor && !require\('\.\/books-journal-approve'\)\.waits\(input\.kind\) && \(await delegatedFor\(/.test(read('lib', 'books-action.js'))); /* ACC-676: a journal that waits for a second person is not delegated either */
   });
   await t('the auditor cannot review, accept or return: the routes keep their gates', () => {
     const src = read('routes', 'books-actions.js');

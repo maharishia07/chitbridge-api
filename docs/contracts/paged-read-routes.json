@@ -59,6 +59,22 @@
    "unasked": "bounded"
   },
   {
+   "key": "GET /api/books-actions/drafts",
+   "path": "/api/books-actions/drafts",
+   "mode": "offset",
+   "default": null,
+   "max": 200,
+   "unasked": "unknown"
+  },
+  {
+   "key": "GET /api/books-grants/journals",
+   "path": "/api/books-grants/journals",
+   "mode": "offset",
+   "default": 25,
+   "max": 100,
+   "unasked": "bounded"
+  },
+  {
    "key": "GET /api/books-grants/log",
    "path": "/api/books-grants/log",
    "mode": "keyset",

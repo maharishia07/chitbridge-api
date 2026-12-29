@@ -42,7 +42,7 @@ const call = (port, p) => new Promise((done) => {
   await X.store.saveSetting(X.db, AU, { enabled: false, country: 'AU' });
   await new Promise((done) => { const r = http.request({ host: '127.0.0.1', port, path: '/api/books/enable', method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': 2 } }, (res) => { res.resume(); res.on('end', done); }); r.end('{}'); });
   const ask = async (who, route, extra) => { WHO = who; GRANT = (extra && extra.grant) || null; KEY = (extra && extra.key) || null; try { return await call(port, '/api/books' + route); } finally { WHO = owner; GRANT = null; KEY = null; } };
-  const EDITOR = actor(1, { access_level: 'editor' }), AUDITOR = actor(3, { whole_entity: true });
+  const EDITOR = actor(1, { access_level: 'editor' }), AUDITOR = actor(3, { whole_entity: true, can_see_costs: true, access_level: 'commenter'/* requirement 21: the Auditor seat looks and notes */ });
   CAN[AUDITOR.identity_id] = true; CAN[EDITOR.identity_id] = true;
 
   for (const route of ['/loans', '/gst/lodged']) {
@@ -54,7 +54,7 @@ const call = (port, p) => new Promise((done) => {
     ok(route + ': a key-bearer is refused', key.status === 403 && key.body.code === 'OWNER_ONLY', String(key.status));
     const aud = await ask(AUDITOR, route);
     ok(route + ': the shop auditor reads the same answer', aud.status === 200 && JSON.stringify(aud.body) === JSON.stringify(base.body), String(aud.status));
-    const grant = await ask(actor(6, { whole_entity: true }), route, { grant: 'g1' });
+    const grant = await ask(actor(6, { whole_entity: true, can_see_costs: true /* the grant front sets it from the grant (middleware/books-grant) */ }), route, { grant: 'g1' });
     ok(route + ': a live auditor grant reads', grant.status === 200, String(grant.status));
   }
 

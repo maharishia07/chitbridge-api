@@ -39,8 +39,11 @@ const REVOKE = 'RUN-2026-11-16-sec-186-revoke-credential-columns.sql';
     await owner.query(`INSERT INTO connections (from_entity_id, from_display_name, from_bridge_id, to_entity_id, to_display_name, to_bridge_id, status) VALUES ($1, 'A', 'ba', $2, 'B', 'bb', 'accepted')`, [A, B]);
     await owner.query(`INSERT INTO books_access_grant (grantor_entity, grantee_entity, purpose, granted_by, expires_at) VALUES ($1, $2, 'sec186 test', $1, now() + interval '1 day')`, [A, FIRM]);
 
-    const rls = (await owner.query(`SELECT relrowsecurity r, relforcerowsecurity f, (SELECT count(*) FROM pg_policy WHERE polrelid=c.oid)::int p FROM pg_class c WHERE oid='public.identities'::regclass`)).rows[0];
-    ok('S-0 b860 + grant arm applied: RLS forced, 4 policies', rls.r && rls.f && rls.p === 4, JSON.stringify(rls));
+    const rls = (await owner.query(`SELECT relrowsecurity r, relforcerowsecurity f FROM pg_class c WHERE oid='public.identities'::regclass`)).rows[0];
+    rls.p = (await owner.query(`SELECT polname || ':' || polcmd::text AS p FROM pg_policy WHERE polrelid='public.identities'::regclass`)).rows.map((row) => row.p).sort();
+    /* the exact list, never a count: a policy nobody named here fails (identities_read_my_firm is b983's) */
+    const named = ['identities_created_by_me:*', 'identities_own_tree:*', 'identities_read_counterparty:r', 'identities_read_grant_party:r', 'identities_read_my_firm:r'];
+    ok('S-0 b860 + grant arm applied: RLS forced, exactly the named policies', rls.r && rls.f && JSON.stringify(rls.p) === JSON.stringify(named), JSON.stringify(rls));
     const blocked = (await owner.query(`SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='identities' AND NOT has_column_privilege('cb_app','public.identities',column_name,'SELECT') ORDER BY 1`)).rows.map((r) => r.column_name);
     ok('S-1 the columns cb_app cannot SELECT are EXACTLY otp_code, otp_code_hash, pin_hash (a new column added without a grant fails here)', JSON.stringify(blocked) === JSON.stringify(['otp_code', 'otp_code_hash', 'pin_hash']), JSON.stringify(blocked));
 

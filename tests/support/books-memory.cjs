@@ -6,7 +6,7 @@
 const ZERO = '00000000-0000-0000-0000-000000000000';
 let uid = 0; const id = () => '00000000-0000-4000-8000-' + String(++uid).padStart(12, '0');
 const clone = (x) => JSON.parse(JSON.stringify(x)), ymd = (v) => (v ? String(v).slice(0, 10) : null);
-const { todoOf, nameOf, openRowsOf } = require('./books-memory-outbox.cjs'); /* the outbox reads of the twin: the real store's TODO / NAME / OPEN_ROWS SQL */
+const { todoOf, nameOf, waitingReads } = require('./books-memory-outbox.cjs'); /* the outbox reads of the twin: the real store's TODO / NAME / OPEN_ROWS SQL */
 function create() {
   const T = { reclass: [], loanLocks: new Map(), setting: new Map(), accounts: [], periods: [], counters: new Map(), entries: [], lines: [], balances: new Map(), items: [], payments: [],
               outbox: [], changes: [], parties: [], packs: [], chits: [], disputes: [], identities: [], compare: [], fxRates: [], fxReady: true, fxLines: true };
@@ -122,6 +122,17 @@ function create() {
       return { lines: got.length, total_minor: got.reduce((sum, l) => sum + Number(l.cr_minor || 0) - Number(l.dr_minor || 0), 0) };
     },
     /* supply kind: the catalogue's 0% slabs with no kind and the items with a bare 0% (a test stands rows in: T.kindless = { slabs: [{ id, name }], items: n }) */
+    async zeroRateSalesByMonth(db, e, from, to, role, currency) {
+      const months = {};
+      for (const h of T.entries.filter((x) => x.entity_id === e && x.posting_date >= from && x.posting_date <= to && !x.reverses_entry_id && !T.entries.some((y) => y.entity_id === e && y.reverses_entry_id === x.entry_id))) {
+        for (const l of h.lines.filter((line) => line.currency === currency && /^0+([.]0+)?$/.test(String(line.tax_rate)) && (T.accounts.find((a) => a.account_id === line.account_id) || {}).role === role)) {
+          const month = String(h.posting_date).slice(0, 7), held = months[month] || (months[month] = { month, lines: 0, total_minor: 0 });
+          held.lines += 1;
+          held.total_minor += Number(l.cr_minor || 0) - Number(l.dr_minor || 0);
+        }
+      }
+      return Object.values(months);
+    },
     async zeroRateKindless(db, e) {
       const held = (T.kindless && T.kindless[e]) || { slabs: [], items: 0 };
       return { slabs: held.slabs.slice(0, 50), slab_count: held.slabs.length, item_count: held.items };
@@ -294,7 +305,7 @@ function create() {
       const money = (d, k) => (d.cur.size > 1 ? { minor: null, currency: '*mixed*' } : { minor: d[k], currency: [...d.cur][0] || null });
       return [...days.values()].sort((p, q) => p.day.localeCompare(q.day)).map((d) => ({ day: d.day, sold: money(d, 'sold'), taken: money(d, 'taken'), bills: d.bills }));
     },
-    ...Object.fromEntries(['soldEntriesSql','LOAN_HAS_INSTALMENTS_WORDS','loanRefSql','YOY_STATEMENT','accountMonthRowsSql','currencyCountSql','roleNetSql','ACCOUNT_GRAIN'].map((name) => [name, require('../../lib/books-store')[name]])) /* the SQL text and constants of the real store: nothing to twin (DRIFT R6 account-grain builders included) */,
+    ...Object.fromEntries(['soldEntriesSql','LOAN_HAS_INSTALMENTS_WORDS','loanRefSql','YOY_STATEMENT','accountMonthRowsSql','currencyCountSql','roleNetSql','ACCOUNT_GRAIN','accountNetAsAtSql','currencyOfSql','inRolesSql'].map((name) => [name, require('../../lib/books-store')[name]])) /* the SQL text and constants of the real store: nothing to twin (DRIFT R6 account-grain builders included) */,
     /* MIS A1: the in-memory twin of soldTotals (the SUM of this twin's soldByDay over each range; the real statement is held to soldByDay by tests/books-sold-totals.realstack.cjs) */
     async soldTotals(db, e, ranges) {
       const out = [];
@@ -423,11 +434,7 @@ function create() {
       if (open) { open.event = clone(o.event || {}); open.why = String(o.why || '').slice(0, 500); return; }
       T.outbox.push(Object.assign({ id: T.outbox.length + 1, entity_id: e, tries: 0, created_at: now(), done_at: null }, clone(o)));
     },
-    /* STD1: `todo` · `name` as the real store reads them — the row's data, else TODO_SQL's reading of a row parked before they existed; one row per bill (OPEN_ROWS_SQL: the newest) */
-    async waiting(db, e, limit, offset) { return clone(openRowsOf(T, e).sort((a, b) => a.tries - b.tries || a.id - b.id).slice(offset || 0, (offset || 0) + (limit || 100)))
-      .map((o) => Object.assign(o, { todo: todoOf(o), name: nameOf(o) })); },
-    async waitingCount(db, e) { const out = { total: 0, accept: 0, add_supplier: 0, record: 0 };
-      openRowsOf(T, e).forEach((o) => { out[todoOf(o)]++; out.total++; }); return out; },
+    ...waitingReads(T, clone), /* the waiting list, its counts and the rows that wait for an original */
     async lastPostedDay(db, e) { return T.entries.filter((x) => x.entity_id === e).map((x) => String(x.posting_date).slice(0, 10)).sort().pop() || null; }, async backfillTodo(db, e) { let n = 0; T.outbox.filter((o) => o.entity_id === e && !o.done_at && !(o.event && 'todo' in o.event)).forEach((o) => {
       o.event = Object.assign({}, o.event || {}, { todo: todoOf(o) }, nameOf(o) ? { name: nameOf(o) } : {}); n++; }); return n; },
     /* STD1: the one supplier-by-name resolver, over the parties table (supplier rows): exactly one by name / nickname; else ≤ 3 near */
@@ -467,27 +474,7 @@ function create() {
     async counterBills() { return []; }, async countersBilling() { return []; }, async unpostedChits() { return []; }, async unpostedInWindow() { return []; }, async unpostedCount() { return { count: 0, oldest: null }; }, async cancelledStillPosted() { return []; },
     async openDisputes(db, e, chit) { return T.disputes.filter((d) => d.entity_id === e && d.chit_id === chit && d.status === 'open').length; },
     /* ── M30 · the payment advice (b285): T.adviceReady = false stands in for "the migration has not run" ── */
-    async adviceReady() { return T.adviceReady !== false; },
-    async paymentsAdvice(db, e, ids) { return T.payments.filter((p) => p.entity_id === e && (ids || []).indexOf(p.payment_id) >= 0).map((p) => ({ payment_id: p.payment_id, advice_chit_id: p.advice_chit_id || null, advice_shared_at: p.advice_shared_at || null })); },
-    async setAdvice(db, e, pid, patch) {
-      const p = T.payments.find((x) => x.entity_id === e && x.payment_id === pid), q = patch || {}; if (!p) return null;
-      const pick = () => ({ payment_id: p.payment_id, advice_chit_id: p.advice_chit_id || null, advice_shared_at: p.advice_shared_at || null });
-      if (q.advice_chit_id && p.advice_chit_id && p.advice_chit_id !== q.advice_chit_id) return Object.assign({ conflict: true }, pick());
-      if (q.advice_chit_id && !p.advice_chit_id) p.advice_chit_id = q.advice_chit_id;
-      if (q.advice_shared_at && !p.advice_shared_at) p.advice_shared_at = q.advice_shared_at;
-      return pick();
-    },
-    async adviceStates(db, e, ids) { const o = {}; (ids || []).forEach((id) => { const c = T.chits.find((x) => x.chit_id === id && x.entity_id === e); if (c) o[id] = { status: c.status || 'delivered', disputed: T.disputes.some((d) => d.entity_id === e && d.chit_id === id && d.status === 'open') }; }); return o; },
-    async paymentsNeedingAdvice(db, e, limit) {
-      return T.payments.filter((p) => p.entity_id === e && !p.advice_chit_id && !p.advice_shared_at).filter((p) => {
-        const party = T.parties.find((x) => x.owner === e && x.party_id === p.party_id); if (!party || party.on_rail !== true) return false;
-        const o = T.entries.find((h) => h.entity_id === e && h.source_ref === 'pay:' + p.payment_id); if (!o) return false;
-        if (T.entries.some((h) => h.entity_id === e && h.reverses_entry_id === o.entry_id)) return false;
-        if (p.mode === 'cheque' && !T.items.some((i) => i.entity_id === e && i.payment_id === p.payment_id && i.ref_kind === 'status' && i.status === 'cleared')) return false;
-        return true;
-      }).map((p) => ({ payment_id: p.payment_id, party_id: p.party_id, name: (T.parties.find((x) => x.owner === e && x.party_id === p.party_id) || {}).name || null, direction: p.direction, amount_minor: p.amount_minor, currency: p.currency, mode: p.mode, received_at: p.received_at }))
-        .sort((a, b) => String(b.received_at).localeCompare(String(a.received_at))).slice(0, limit || 50);
-    },
+    ...require('./books-memory-advice.cjs')(T),
     /* PR1: the parallel-run snapshots (b309 stood in; insert-only, one row per snapshot part) */
     async compareReady() { return T.compareReady !== false; },
     async compareSnapshots(db, e) {

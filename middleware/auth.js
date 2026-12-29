@@ -114,15 +114,17 @@ async function judgeDevice(req, res, decoded) {
   mark(res, 'kind', 'person');
   return { sessRec };
 }
+const { noBranch, asksNoBranch } = require('../lib/owner');
 /** the co-assist's row: break_status and hat, plus every access column the database has (access_level, whole_entity, can_see_costs) in the ONE read */
 async function actorRow(identity_id) {
   const lvlCols = await schema.hasColumn('identities', 'access_level');
   const costCol = await schema.hasColumn('identities', 'can_see_costs'); // b145 — absent = the reader is cost-blind (fail closed)
   const found = await boundRead(query, identity_id,
-    `SELECT break_status, hat${lvlCols ? ', access_level, whole_entity' : ''}${costCol ? ', can_see_costs' : ''} FROM identities
+    `SELECT break_status, hat${lvlCols ? ', access_level, whole_entity' : ''}${costCol ? ', can_see_costs' : ''}, parent_entity_id::text AS parent_entity_id FROM identities
      WHERE identity_id = $1 AND identity_type = 'actor'`,
-    [identity_id]
-  );
+    [identity_id]);
+  const row = found.rows[0];
+  if (lvlCols && asksNoBranch(row)) row.no_branch = await noBranch(row.parent_entity_id, query, boundRead); /* bound to the BUSINESS: bound to the person, row security hides it */
   return found;
 }
 /** the co-assist half: removed or deactivated loses access NOW; the hat, level, reach and can_see_costs come from the database row → { actor } (null for an owner) or { refusal } */
@@ -245,7 +247,7 @@ function softShape(claims, actor) {
     access_level: claims.access_level, // an entity token's own level (identity-auth FX-L2C); a co-assist's is overwritten below from the database
     can_see_costs: claims.identity_type !== 'actor' || (!!actor && actor.can_see_costs === true)
   };
-  if (actor) Object.assign(shape, { hat: actor.hat || 'act', access_level: actor.access_level, whole_entity: actor.whole_entity === true });
+  if (actor) Object.assign(shape, { hat: actor.hat || 'act', access_level: actor.access_level, whole_entity: actor.whole_entity === true, no_branch: actor.no_branch === true });
   return shape;
 }
 /** readSoftIdentity(req) → the identity judge() proves, or null; see softIdentity */
@@ -285,6 +287,7 @@ function attachActorRow(identity, actor) {
   identity.hat = actor.hat || 'act';
   identity.access_level = actor.access_level;
   identity.whole_entity = actor.whole_entity === true;
+  identity.no_branch = actor.no_branch === true;
   identity.can_see_costs = actor.can_see_costs === true;
 }
 /** the auth gate: judge the token or key, attach req.identity, then hand on inside the actor's request scope (who is acting, for entries and change logs) */
@@ -610,8 +613,8 @@ function noteSeen(entity_id, jti, req) {
   try {
     if (!jti) return;
     const now = Date.now(),
-      was = _seenAt.get(jti) || 0;
-    if (now - was < 300000) return;
+      lastSeen = _seenAt.get(jti) || 0;
+    if (now - lastSeen < 300000) return;
     _seenAt.set(jti, now);
     const ip =
       String(req.ip || (req.headers['x-forwarded-for'] || '').split(',')[0] || '')

@@ -17,14 +17,14 @@ const { READ_MONEY_WORDS } = require('../lib/books-readers');
 const layer = tax.stack.find((item) => item.route && item.route.path === '/gstr');
 assert.ok(layer, 'GET /gstr exists');
 const names = layer.route.stack.map((item) => item.name + ':' + item.handle.toString().slice(0, 80));
-assert.ok(layer.route.stack.some((item) => /moneyReader\.\s*moneyReader|gates\.moneyReader/.test(item.handle.toString()) || item.handle === gates.moneyReader), 'the route carries the books money gate: ' + names.join(' | '));
+assert.ok(layer.route.stack.some((item) => /gates\.basReader/.test(item.handle.toString()) || item.handle === gates.basReader),'the route carries the books money gate: ' + names.join(' | '));
 assert.ok(layer.route.stack[0].handle === grant, 'the grant front is first (a firm header is decided before the route)');
 
 function ask(identity, extra) {
   const out = { next: false, status: null, body: null };
   const res = { statusCode: 200, status(c) { out.status = c; return this; }, setHeader() {}, set() { return this; }, type() { return this; }, json(b) { out.body = b; return this; }, send(b) { out.body = b; return this; }, end() { return this; }, locals: {} };
   const req = Object.assign({ identity, headers: {}, id: 'r1', method: 'GET', path: '/gstr', originalUrl: '/api/tax/gstr', get() { return undefined; } }, extra || {});
-  const gate = layer.route.stack.find((item) => item.handle !== grant && /moneyReader/.test(item.handle.toString()) || item.handle === gates.moneyReader).handle;
+  const gate = layer.route.stack.find((item) => item.handle !== grant && /basReader/.test(item.handle.toString()) || item.handle === gates.basReader) /* requirement 21: the returns ask the tax return's own read gate, one answer with the money gate */.handle;
   return Promise.resolve(gate(req, res, () => { out.next = true; })).then(() => out);
 }
 (async () => {

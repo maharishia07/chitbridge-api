@@ -124,7 +124,9 @@ const call = (port, method, p, body) => new Promise((done) => {
   const CAN = {}; const realQuery = X.db.query;
   X.db.query = async (t, p) => /SELECT can_see_costs FROM identities WHERE identity_id = [$]1/.test(String(t)) ? { rows: p[0] in CAN ? [{ can_see_costs: CAN[p[0]] }] : [] } : realQuery(t, p);
   const actor = (n, extra) => Object.assign({ identity_id: '5555555' + n + '-0000-4000-8000-000000000000', parent_entity_id: AU, identity_type: 'actor', whole_entity: true }, extra || {});
-  const AUDITOR = actor(1), REPORTS = actor(2), EDITOR = actor(3, { whole_entity: false, access_level: 'editor' }), VIEWER = actor(4, { whole_entity: false, access_level: 'viewer' }), NOROW = actor(5);
+  /* requirement 21: auth puts the row's level and cost flag on the login (middleware/auth), and the one gate reads them there; the Auditor preset is commenter + whole shop + sees costs */
+  const seat = (level, costs) => ({ access_level: level, can_see_costs: costs });
+  const AUDITOR = actor(1, seat('commenter', true)), REPORTS = actor(2, seat('commenter', false)), EDITOR = actor(3, Object.assign({ whole_entity: false }, seat('editor', true))), VIEWER = actor(4, Object.assign({ whole_entity: false }, seat('viewer', false))), NOROW = actor(5);
   CAN[AUDITOR.identity_id] = true; CAN[REPORTS.identity_id] = false; CAN[EDITOR.identity_id] = true; CAN[VIEWER.identity_id] = false;   /* NOROW has no identity row: fails closed */
   const as = async (who) => { WHO = who;  try { return await q('GET', '/returns'); } finally { WHO = owner(AU, 'Bondi Grocer'); } };
   r = await as(AUDITOR);
@@ -136,7 +138,10 @@ const call = (port, method, p, body) => new Promise((done) => {
   }
   WHO = Object.assign({}, owner(AU, 'Bondi Grocer'), { via_key: 'k' }); r = await q('GET', '/returns'); WHO = owner(AU, 'Bondi Grocer');
   ok('ACC-229 a key-bearer is refused (403)', r.status === 403 && r.body.code === 'OWNER_ONLY', String(r.status));
-  const BOOKKEEPER = actor(6, { whole_entity: false, access_level: 'editor', hat: 'manager' }); /* RC-7: the owner's own accountant seat reads the return, as the one money-reader gate says */
+  /* a return is a figure of the whole business: the owner's own accountant of the whole shop reads it, one of a part of it does not (requirement 21; the owner told 27 Dec) */
+  const BOOKKEEPER = actor(6, { access_level: 'editor', hat: 'manager', can_see_costs: true });
+  r = await as(actor(7, { whole_entity: false, access_level: 'editor', hat: 'manager' }));
+  ok('an in-house accountant of a part of the shop only is refused (403, the sentence)', r.status === 403 && r.body.code === 'OWNER_ONLY' && r.body.message === require('../lib/owner').BRANCH_ONLY_WORDS, String(r.status) + ' ' + JSON.stringify(r.body).slice(0, 200));
   r = await as(BOOKKEEPER);
   ok('the in-house accountant (manager hat + editor) reads the return: 200, the same as the owner', r.status === 200 && JSON.stringify([box(r, 'G1').amount_minor, box(r, '1A').amount_minor, box(r, '1B').amount_minor]) === owned, String(r.status));
   r = await as(AUDITOR); WHO = AUDITOR; const close = await q('POST', '/gst/close', { fy: '2026-27', period: '2026-Q1' }); WHO = owner(AU, 'Bondi Grocer');
@@ -176,7 +181,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   {
     let HELD = null; const withHeld = X.db.query;
     X.db.query = async (t, p) => /SELECT tax_registration FROM entity_governance/.test(String(t)) ? { rows: HELD ? [{ tax_registration: { registered: true, asked: HELD } }] : [] } : withHeld(t, p);
-    const AE_AUDITOR = { identity_id: '55555559-0000-4000-8000-000000000000', parent_entity_id: AE, identity_type: 'actor', whole_entity: true, can_see_costs: true /* the row auth read (SEC-119) */ };
+    const AE_AUDITOR = { identity_id: '55555559-0000-4000-8000-000000000000', parent_entity_id: AE, identity_type: 'actor', whole_entity: true, access_level: 'commenter', can_see_costs: true /* the row auth read (SEC-119) */ };
     const seat = async (who) => { WHO = who; try { return await q('GET', '/returns'); } finally { WHO = owner(AE, 'Deira Stores'); } };
     const boxesOf = (res) => JSON.stringify([1, 9, 14].map((n) => [box(res, n).amount_minor, box(res, n).tax_minor]));
     const want = JSON.stringify([[10000, 500], [40000, 2000], [null, -1500]]);

@@ -25,7 +25,7 @@ const ROLE_HEADER = 'x-books-role';
 
 /** GET routes of routes/books.js an auditor may read: the books' figures and lists, no party contact data, nothing that stores into the member's books */
 const GRANT_READS = new Set([
-  '/accounts', '/daybook', '/ledger/:account', '/trial-balance', '/pl', '/bs', '/dues', '/cashflow', '/periods', '/year/:fy/status',
+  '/accounts', '/daybook', '/ledger/:account', '/trial-balance', '/pl', '/bs', '/dues', '/cashflow', '/periods', '/period-end' /* the months with their open steps: counts and states from /periods, /returns and /bank/statement-files, all on this list; no amounts */, '/year/:fy/status',
   '/terms', '/fx-rates', '/health', '/cheques', '/returns',
   '/overview' /* DOORS SWEEP: the owner's How we are doing; every figure is the code of a page already listed here (/pl /dues /cashflow), cost-blind and cash by the seat (lib/books-mis.seatOf), so an auditor and an adviser read no more than their own pages show; the web header says owner · adviser · auditor; the classification guard was red on it */,
   '/party/:id/statement' /* PAST-YEARS (Athi 16 Nov): a customer's or supplier's ledger, READ ONLY, for the auditor's debtor and creditor confirmations; the same lines and the same cost-blind cut (forBooksDoor) as GET /ledger/:account?party=, no contact or bank data in it */,
@@ -71,7 +71,8 @@ const GRANT_HELD_BACK = {
  * THE ADVISER'S DOORS (ACC-176b), keyed by METHOD and the full path: the books the adviser may read (the auditor's list), the server's own preview, and the maker-checker action doors (prepare, review, return, and the queue).
  * Nothing else: an adviser has NO direct write on the books, and accept is the owner's own door (no grant is involved in it; under adviser_posts the server accepts for the owner inside the prepare, stamped delegated). A new books POST is born refused for an adviser as it is for an auditor.
  */
-const ADVISER_DOORS = new Set(['POST /api/books/preview', 'GET /api/books-actions', 'GET /api/books-actions/:id', 'POST /api/books-actions', 'POST /api/books-actions/:id/review', 'POST /api/books-actions/:id/return',
+const ADVISER_DOORS = new Set(['GET /api/books-actions/drafts', 'POST /api/books-actions/drafts', 'PUT /api/books-actions/drafts/:id', 'DELETE /api/books-actions/drafts/:id', 'POST /api/books-actions/drafts/:id/send', 'POST /api/books-actions/:id/approve', /* ACC-676: drafts and the second person (404 while CB_JOURNALS is off) */
+  'POST /api/books/preview', 'GET /api/books-actions', 'GET /api/books-actions/:id', 'POST /api/books-actions', 'POST /api/books-actions/:id/review', 'POST /api/books-actions/:id/return',
   /* l16 Statements box: an adviser may KEEP a statement file for the client (a file filed against an account and period; it writes no book row, the grant stamps the row), under the live grant row and X-Books-Role: adviser, whatever the posting policy: filing is not posting */
   'POST /api/books/bank/statement-files',
   /* FW4-04: the count of lines still to answer, kept against a statement file the adviser may keep (a count beside the file: no book row) */
@@ -94,7 +95,7 @@ const adviserReadsExtra = (path) => EXTRA_TESTS.some((item) => item.test.test(pa
  * The auditor never reaches any of these (GRANT_HELD_BACK and read_only stand), and the party doors stay the owner's (BOOKS_FOR_NOT_HERE).
  */
 const ADVISER_BANK_READS = new Set(['GET /api/books/bank/log', 'GET /api/books/bank/rail', 'GET /api/books/bank/answers', 'GET /api/books/bank/rules', 'GET /api/books/bank/statement-files'/* the box's list; its file download (:id) is the auditor list's own GRANT_READS pattern, which the adviser reads too */]);
-const ADVISER_BANK_WRITES = new Set(['POST /api/books/bank/marks', 'POST /api/books/bank/rules', 'POST /api/books/bank/statements', 'POST /api/books/events', 'POST /api/books/events/batch', 'POST /api/books/payments']); /* FIN-206: the batch is on this list ONLY together with its own body test in bankWriteBody */
+const ADVISER_BANK_WRITES = new Set(['POST /api/books/bank/marks', 'POST /api/books/bank/rules', 'POST /api/books/bank/rules/post', 'POST /api/books/bank/statements', 'POST /api/books/events', 'POST /api/books/events/batch', 'POST /api/books/payments', 'POST /api/books/tax-invoice/confirm', 'POST /api/books/bank/last4']); /* FIN-206: the batch is on this list ONLY together with its own body test in bankWriteBody; so is the confirm press (27 Dec) */
 const { bankEventBody, bankLineBody, bankBatchLines } = require('../lib/books-bank-body'); /* BB-P1-2: the ONE bank-body test (kinds, foreign keys, the bank: ref) */
 const noSlash = (path) => (path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path);
 const bankRoute = (set, req) => set.has(req.method + ' ' + noSlash(fullPathOf(req)));
@@ -127,16 +128,36 @@ function bankPaymentBody(body) {
   const hasChequeKey = Object.keys(body).some((key) => /^cheque/.test(key));
   return !!body.party_id && !body.party && !body.cheque && String(body.mode || '') !== 'cheque' && !hasChequeKey && !body.against_ref;
 }
+/** POST /bank/rules/post: the account, the currency, the lines and the statement's refs; no kind, no account to post to, no rule's words */
+const RULES_POST_KEYS = new Set(['account', 'currency', 'lines', 'statement_refs']);
+/** rulesPostBody(body) → true when the body is facts of statement lines and nothing beside them */
+const rulesPostBody = (body) => Array.isArray(body.lines) && Object.keys(body).every((key) => RULES_POST_KEYS.has(key));
+/** the bank doors whose body is judged by its own test: exact path → test of the request */
+const OWN_BODY_TESTS = new Map([
+  ['/api/books/bank/marks', () => true],
+  ['/api/books/bank/statements', () => true],
+  ['/api/books/bank/rules', () => true],
+  ['/api/books/bank/rules/post', (req) => rulesPostBody(req.body || {})],
+  ['/api/books/events/batch', (req) => proposeBodyOk(req)], /* FIN-206: every line of the list, and nothing beside it */
+  ['/api/books/tax-invoice/confirm', (req) => confirmBody(req.body)], /* which purchases, and nothing else */
+  ['/api/books/bank/last4', (req) => onlyKeys(req.body, LAST4_KEYS)], /* which account and its four digits, and nothing else */
+]);
+/** oneLineBody(door, body) → true when the body is one statement line's own event, or (at the payments door) its payment */
+function oneLineBody(door, body) {
+  if (!bankLineBody(body)) return false;
+  return door === '/api/books/payments' ? bankPaymentBody(body) : bankEventBody(body);
+}
 /** the bank page's own bodies only: an event is one of its four kinds, an event or a payment carries the line's client_ref 'bank:…' (so a journal, a drawing or a capital entry is never posted through here) */
 function bankWriteBody(req) {
   const door = noSlash(fullPathOf(req));
-  if (door === '/api/books/bank/marks' || door === '/api/books/bank/statements' || door === '/api/books/bank/rules') return true;
-  if (door === '/api/books/events/batch') return proposeBodyOk(req); /* FIN-206: every line of the list, and nothing beside it */
-  const body = req.body || {};
-  if (!bankLineBody(body)) return false;
-  if (door === '/api/books/payments') return bankPaymentBody(body);
-  return bankEventBody(body);
+  const ownTest = OWN_BODY_TESTS.get(door);
+  return ownTest ? ownTest(req) : oneLineBody(door, req.body || {});
 }
+/** the confirm press names purchases already posted: entry ids, or all of a date range; no other key */
+const CONFIRM_KEYS = new Set(['entry_ids', 'all', 'from', 'to']);
+const onlyKeys = (body, keys) => !!body && typeof body === 'object' && Object.keys(body).every((key) => keys.has(key));
+const confirmBody = (body) => onlyKeys(body, CONFIRM_KEYS);
+const LAST4_KEYS = new Set(['account_id', 'last4', 'only_if_empty']);
 /** the adviser door a request is, or null */
 const adviserDoor = (method, fullPath) => (ADVISER_TESTS.find((item) => item.test.test(method + ' ' + fullPath)) || {}).door || null;
 /** is this request one the role may make: an auditor reads the listed GETs; an adviser reads them too and passes through the adviser doors, and only those */

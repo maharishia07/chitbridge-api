@@ -1422,11 +1422,35 @@
   "GET /api/books/dues": {
    "status": 200,
    "example": {
+    "band_totals": {},
+    "pay_list": {},
     "currency": "INR",
     "asOf": "2027-04-10",
     "parties": [
      {
       "party_no": "P-00001",
+      "age_days": {},
+      "bill_nos": [
+       "B-1"
+      ],
+      "pattern": {},
+      "age_minor": {},
+      "late_minor": 0,
+      "days_late": null,
+      "late_band": "not_due",
+      "not_due_minor": 118000,
+      "last_contact": {
+       "kind": "call",
+       "day": "2027-04-01"
+      },
+      "promise": {
+       "day": "2027-04-15",
+       "amount_minor": 118000
+      },
+      "next_step": {
+       "step": "wait",
+       "day": "2027-04-15"
+      },
       "name": "Ravi",
       "party_id": "22222222-2222-4222-8222-222222222222",
       "side": "customer",
@@ -1739,6 +1763,20 @@
     }
    },
    "optional": [
+    "parties[].bill_nos",
+    "parties[].pattern",
+    "parties[].age_minor",
+    "parties[].days_late",
+    "parties[].late_band",
+    "parties[].not_due_minor",
+    "parties[].last_contact",
+    "parties[].promise",
+    "parties[].next_step",
+    "parties[].next_step.day",
+    "parties[].late_minor",
+    "band_totals",
+    "parties[].age_days",
+    "pay_list",
     "follow_up_total",
     "groups",
     "groups.coll",
@@ -1774,6 +1812,20 @@
     "tb_control.supplier.code"
    ],
    "also_optional": [
+    "parties[].bill_nos",
+    "parties[].pattern",
+    "parties[].age_minor",
+    "parties[].days_late",
+    "parties[].late_band",
+    "parties[].not_due_minor",
+    "parties[].last_contact",
+    "parties[].promise",
+    "parties[].next_step",
+    "parties[].next_step.day",
+    "parties[].late_minor",
+    "band_totals",
+    "parties[].age_days",
+    "pay_list",
     "parties[].payable.bills[].disputed",
     "parties[].payable.bills[].held_words",
     "tb_control",
@@ -1784,6 +1836,13 @@
     "tb_control.customer.tb_minor",
     "tb_control.supplier",
     "tb_control.supplier.code"
+   ],
+   "free": [
+    "parties[].pattern",
+    "parties[].age_minor",
+    "band_totals",
+    "parties[].age_days",
+    "pay_list"
    ]
   },
   "GET /api/books/events": {
@@ -2164,6 +2223,7 @@
     },
     "may_read_risk": true,
     "side_groups": { "rcv": { "count": 1, "total_minor": 118000 }, "cadv": { "count": 0, "total_minor": 0 }, "adv": { "count": 0, "total_minor": 0 }, "pay": { "count": 1, "total_minor": -59000 } },
+    "side_net": { "customer": { "owed_minor": 118000, "paid_ahead_minor": 0, "net_minor": 118000 }, "supplier": { "owed_minor": 59000, "paid_ahead_minor": 0, "net_minor": 59000 } },
     "cost_hidden": false,
     "sales": {
      "minor": null,
@@ -2261,6 +2321,7 @@
       "to": "2026-05-31",
       "running": false,
       "income_minor": 100000,
+      "expense_minor": 170000,
       "profit_minor": -70000
      }
     ],
@@ -3086,6 +3147,7 @@
     "asOf": "2027-03-31",
     "shown_as_at": "2027-03-31",
     "fy_from": "2026-04-01",
+    "can_open_from": true,
     "rows": [
      {
       "code": "1300",

@@ -6168,6 +6168,166 @@
       "request_id": "req-test",
       "field": "month"
      }
+    },
+    {
+     "scenario": "key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "ledger-staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
     }
    ]
   },
@@ -71193,78 +71353,6 @@
      }
     },
     {
-     "scenario": "staff-asks",
-     "status": 403,
-     "body_keys": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test",
-      "fix": {
-       "action": "ask-owner",
-       "who": "owner",
-       "label": "Ask the owner for access"
-      }
-     },
-     "fixture": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test",
-      "fix": {
-       "action": "ask-owner",
-       "who": "owner",
-       "label": "Ask the owner for access"
-      }
-     }
-    },
-    {
-     "scenario": "viewer-asks",
-     "status": 403,
-     "body_keys": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test",
-      "fix": {
-       "action": "ask-owner",
-       "who": "owner",
-       "label": "Ask the owner for access"
-      }
-     },
-     "fixture": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test",
-      "fix": {
-       "action": "ask-owner",
-       "who": "owner",
-       "label": "Ask the owner for access"
-      }
-     }
-    },
-    {
      "scenario": "ledger-off",
      "status": 404,
      "body_keys": {
@@ -71479,11 +71567,103 @@
        "label": "Fix the fields listed"
       }
      }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
     }
    ]
   },
   "GET /api/books/risk": {
    "answers": [
+    {
+     "scenario": "risk-no-country",
+     "status": 422,
+     "body_keys": {
+      "error": "Choose the country of the shop first.",
+      "message": "Choose the country of the shop first."
+     },
+     "fixture": {
+      "error": "Choose the country of the shop first.",
+      "message": "Choose the country of the shop first."
+     }
+    },
     {
      "scenario": "staff-asks",
      "status": 403,
@@ -71591,78 +71771,6 @@
      }
     },
     {
-     "scenario": "staff-asks",
-     "status": 403,
-     "body_keys": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test",
-      "fix": {
-       "action": "ask-owner",
-       "who": "owner",
-       "label": "Ask the owner for access"
-      }
-     },
-     "fixture": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test",
-      "fix": {
-       "action": "ask-owner",
-       "who": "owner",
-       "label": "Ask the owner for access"
-      }
-     }
-    },
-    {
-     "scenario": "viewer-asks",
-     "status": 403,
-     "body_keys": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test",
-      "fix": {
-       "action": "ask-owner",
-       "who": "owner",
-       "label": "Ask the owner for access"
-      }
-     },
-     "fixture": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test",
-      "fix": {
-       "action": "ask-owner",
-       "who": "owner",
-       "label": "Ask the owner for access"
-      }
-     }
-    },
-    {
      "scenario": "ledger-off",
      "status": 404,
      "body_keys": {
@@ -71761,6 +71869,86 @@
       "fix": {
        "none": true,
        "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
       }
      }
     }
@@ -72095,58 +72283,6 @@
      }
     },
     {
-     "scenario": "staff-asks",
-     "status": 403,
-     "body_keys": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test"
-     },
-     "fixture": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test"
-     }
-    },
-    {
-     "scenario": "viewer-asks",
-     "status": 403,
-     "body_keys": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test"
-     },
-     "fixture": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test"
-     }
-    },
-    {
      "scenario": "ledger-off",
      "status": 404,
      "body_keys": {
@@ -72274,6 +72410,86 @@
       "hint": "Use the day as YYYY-MM-DD, for example 2026-10-03.",
       "request_id": "req-test",
       "field": "from"
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
      }
     }
    ]
@@ -76395,6 +76611,40 @@
       "hint": "Try again later.",
       "request_id": "req-test"
      }
+    },
+    {
+     "scenario": "log-bad-cursor",
+     "status": 400,
+     "body_keys": {
+      "error": "That page marker is not one this list gave. Start again from the newest.",
+      "message": "That page marker is not one this list gave. Start again from the newest.",
+      "type": "https://chitbridge.com/problems/cursor_invalid",
+      "title": "Page marker not valid",
+      "status": 400,
+      "code": "CURSOR_INVALID",
+      "detail": "That page marker is not one this list gave. Start again from the newest.",
+      "hint": "Start again from the newest statements.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Start from the newest"
+      }
+     },
+     "fixture": {
+      "error": "That page marker is not one this list gave. Start again from the newest.",
+      "message": "That page marker is not one this list gave. Start again from the newest.",
+      "type": "https://chitbridge.com/problems/cursor_invalid",
+      "title": "Page marker not valid",
+      "status": 400,
+      "code": "CURSOR_INVALID",
+      "detail": "That page marker is not one this list gave. Start again from the newest.",
+      "hint": "Start again from the newest statements.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Start from the newest"
+      }
+     }
     }
    ]
   },
@@ -77173,6 +77423,32 @@
       "hint": "If it keeps happening, tell us the request id.",
       "request_id": "req-test"
      }
+    },
+    {
+     "scenario": "give-to-an-ask-that-is-not-mine",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such request to your business.",
+      "message": "There is no such request to your business.",
+      "type": "https://chitbridge.com/problems/edge_not_found",
+      "title": "Connection not found",
+      "status": 404,
+      "code": "EDGE_NOT_FOUND",
+      "detail": "There is no such request to your business.",
+      "hint": "Refresh the list; it may have been removed.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "There is no such request to your business.",
+      "message": "There is no such request to your business.",
+      "type": "https://chitbridge.com/problems/edge_not_found",
+      "title": "Connection not found",
+      "status": 404,
+      "code": "EDGE_NOT_FOUND",
+      "detail": "There is no such request to your business.",
+      "hint": "Refresh the list; it may have been removed.",
+      "request_id": "req-test"
+     }
     }
    ]
   },
@@ -77765,58 +78041,6 @@
      }
     },
     {
-     "scenario": "staff-asks",
-     "status": 403,
-     "body_keys": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test"
-     },
-     "fixture": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test"
-     }
-    },
-    {
-     "scenario": "viewer-asks",
-     "status": 403,
-     "body_keys": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test"
-     },
-     "fixture": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test"
-     }
-    },
-    {
      "scenario": "ledger-off",
      "status": 404,
      "body_keys": {
@@ -77955,6 +78179,86 @@
        }
       ]
      }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
     }
    ]
   },
@@ -77983,58 +78287,6 @@
       "code": "SIGN_IN_FOR_LEDGER",
       "detail": "Sign in to use the ledger.",
       "hint": "A counter or device key cannot use the ledger.",
-      "request_id": "req-test"
-     }
-    },
-    {
-     "scenario": "staff-asks",
-     "status": 403,
-     "body_keys": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test"
-     },
-     "fixture": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test"
-     }
-    },
-    {
-     "scenario": "viewer-asks",
-     "status": 403,
-     "body_keys": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
-      "request_id": "req-test"
-     },
-     "fixture": {
-      "error": "Not permitted",
-      "message": "Your access does not include costs, so the bank statements are hidden.",
-      "type": "https://chitbridge.com/problems/cost_blind",
-      "title": "Cost blind",
-      "status": 403,
-      "code": "COST_BLIND",
-      "detail": "Your access does not include costs, so the bank statements are hidden.",
-      "hint": "Ask the owner to give you Sees costs, or change availability only.",
       "request_id": "req-test"
      }
     },
@@ -78164,6 +78416,86 @@
       "detail": "The kept file could not be opened. Nothing was lost; try again in a minute.",
       "hint": "Try again in a moment. If it keeps happening, tell us this request id.",
       "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
      }
     }
    ]
@@ -86388,6 +86720,1814 @@
        "action": "fix-field",
        "label": "Fix the fields listed"
       }
+     }
+    }
+   ]
+  },
+  "GET /api/books/period-end": {
+   "answers": [
+    {
+     "scenario": "key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "ledger-off",
+     "status": 404,
+     "body_keys": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     },
+     "fixture": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     }
+    },
+    {
+     "scenario": "period-end-no-country",
+     "status": 422,
+     "body_keys": {
+      "code": "NO_COUNTRY",
+      "error": "Choose the country of the shop first.",
+      "message": "Choose the country of the shop first.",
+      "type": "https://chitbridge.com/problems/no_country",
+      "title": "No country set",
+      "status": 422,
+      "detail": "Choose the country of the shop first.",
+      "hint": "Set the country in Country setup.",
+      "request_id": "req-test",
+      "fix": {
+       "link": "/settings.html#/country",
+       "label": "Finish the setup"
+      }
+     },
+     "fixture": {
+      "code": "NO_COUNTRY",
+      "error": "Choose the country of the shop first.",
+      "message": "Choose the country of the shop first.",
+      "type": "https://chitbridge.com/problems/no_country",
+      "title": "No country set",
+      "status": 422,
+      "detail": "Choose the country of the shop first.",
+      "hint": "Set the country in Country setup.",
+      "request_id": "req-test",
+      "fix": {
+       "link": "/settings.html#/country",
+       "label": "Finish the setup"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/books/bank/rules/post": {
+   "answers": [
+    {
+     "scenario": "key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in to use the ledger.",
+      "message": "Sign in to use the ledger.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to use the ledger.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     },
+     "fixture": {
+      "error": "Sign in to use the ledger.",
+      "message": "Sign in to use the ledger.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to use the ledger.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "message": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "may": false,
+      "why": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "message": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "may": false,
+      "why": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Your access is view-only. You can read this chit but not change it.",
+      "message": "Your access is view-only. You can read this chit but not change it.",
+      "why": "read_only",
+      "type": "https://chitbridge.com/problems/read_only",
+      "title": "View only",
+      "status": 403,
+      "code": "READ_ONLY",
+      "detail": "Your access is view-only. You can read this chit but not change it.",
+      "hint": "Ask the owner for edit access.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Your access is view-only. You can read this chit but not change it.",
+      "message": "Your access is view-only. You can read this chit but not change it.",
+      "why": "read_only",
+      "type": "https://chitbridge.com/problems/read_only",
+      "title": "View only",
+      "status": 403,
+      "code": "READ_ONLY",
+      "detail": "Your access is view-only. You can read this chit but not change it.",
+      "hint": "Ask the owner for edit access.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "ledger-off",
+     "status": 404,
+     "body_keys": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     },
+     "fixture": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "account",
+      "errors": [
+       {
+        "field": "account",
+        "code": "MISSING_FIELD",
+        "detail": "account is needed."
+       },
+       {
+        "field": "currency",
+        "code": "MISSING_FIELD",
+        "detail": "currency is needed."
+       },
+       {
+        "field": "lines",
+        "code": "MISSING_FIELD",
+        "detail": "lines is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "account",
+      "errors": [
+       {
+        "field": "account",
+        "code": "MISSING_FIELD",
+        "detail": "account is needed."
+       },
+       {
+        "field": "currency",
+        "code": "MISSING_FIELD",
+        "detail": "currency is needed."
+       },
+       {
+        "field": "lines",
+        "code": "MISSING_FIELD",
+        "detail": "lines is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "stale-page",
+     "status": 409,
+     "body_keys": {
+      "error": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "message": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "type": "https://chitbridge.com/problems/store_mismatch",
+      "title": "Another store is open",
+      "status": 409,
+      "code": "STORE_MISMATCH",
+      "detail": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "hint": "Open the store again.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "message": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "type": "https://chitbridge.com/problems/store_mismatch",
+      "title": "Another store is open",
+      "status": 409,
+      "code": "STORE_MISMATCH",
+      "detail": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "hint": "Open the store again.",
+      "request_id": "req-test"
+     }
+    }
+   ]
+  },
+  "DELETE /api/books-actions/drafts/:id": {
+   "answers": [
+    {
+     "scenario": "a-key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in to work on the books.",
+      "message": "Sign in to work on the books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to work on the books.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     },
+     "fixture": {
+      "error": "Sign in to work on the books.",
+      "message": "Sign in to work on the books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to work on the books.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner and the adviser firm work on these actions.",
+      "message": "Only the owner and the adviser firm work on these actions.",
+      "type": "https://chitbridge.com/problems/action_not_for_you",
+      "title": "Not for you",
+      "status": 403,
+      "code": "ACTION_NOT_FOR_YOU",
+      "detail": "Only the owner and the adviser firm work on these actions.",
+      "hint": "Sign in as the owner or the firm.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the owner and the adviser firm work on these actions.",
+      "message": "Only the owner and the adviser firm work on these actions.",
+      "type": "https://chitbridge.com/problems/action_not_for_you",
+      "title": "Not for you",
+      "status": 403,
+      "code": "ACTION_NOT_FOR_YOU",
+      "detail": "Only the owner and the adviser firm work on these actions.",
+      "hint": "Sign in as the owner or the firm.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\".",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "id",
+      "errors": [
+       {
+        "field": "id",
+        "code": "WRONG_VALUE",
+        "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\"."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\".",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "id",
+      "errors": [
+       {
+        "field": "id",
+        "code": "WRONG_VALUE",
+        "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\"."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "draft-remove-unknown",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    }
+   ]
+  },
+  "GET /api/books-actions/drafts": {
+   "answers": [
+    {
+     "scenario": "a-key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in to work on the books.",
+      "message": "Sign in to work on the books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to work on the books.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     },
+     "fixture": {
+      "error": "Sign in to work on the books.",
+      "message": "Sign in to work on the books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to work on the books.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner and the adviser firm work on these actions.",
+      "message": "Only the owner and the adviser firm work on these actions.",
+      "type": "https://chitbridge.com/problems/action_not_for_you",
+      "title": "Not for you",
+      "status": 403,
+      "code": "ACTION_NOT_FOR_YOU",
+      "detail": "Only the owner and the adviser firm work on these actions.",
+      "hint": "Sign in as the owner or the firm.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the owner and the adviser firm work on these actions.",
+      "message": "Only the owner and the adviser firm work on these actions.",
+      "type": "https://chitbridge.com/problems/action_not_for_you",
+      "title": "Not for you",
+      "status": 403,
+      "code": "ACTION_NOT_FOR_YOU",
+      "detail": "Only the owner and the adviser firm work on these actions.",
+      "hint": "Sign in as the owner or the firm.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "drafts-switch-off",
+     "status": 404,
+     "body_keys": {
+      "error": "Not found",
+      "message": "Not found",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "Not found",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "Not found",
+      "message": "Not found",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "Not found",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/books-actions/:id/approve": {
+   "answers": [
+    {
+     "scenario": "a-key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in to work on the books.",
+      "message": "Sign in to work on the books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to work on the books.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     },
+     "fixture": {
+      "error": "Sign in to work on the books.",
+      "message": "Sign in to work on the books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to work on the books.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "message": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "type": "https://chitbridge.com/problems/action_firm_only",
+      "title": "Adviser firm only",
+      "status": 403,
+      "code": "ACTION_FIRM_ONLY",
+      "detail": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "hint": "Sign in as the adviser firm.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "message": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "type": "https://chitbridge.com/problems/action_firm_only",
+      "title": "Adviser firm only",
+      "status": 403,
+      "code": "ACTION_FIRM_ONLY",
+      "detail": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "hint": "Sign in as the adviser firm.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "message": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "type": "https://chitbridge.com/problems/action_firm_only",
+      "title": "Adviser firm only",
+      "status": 403,
+      "code": "ACTION_FIRM_ONLY",
+      "detail": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "hint": "Sign in as the adviser firm.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "message": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "type": "https://chitbridge.com/problems/action_firm_only",
+      "title": "Adviser firm only",
+      "status": 403,
+      "code": "ACTION_FIRM_ONLY",
+      "detail": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "hint": "Sign in as the adviser firm.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "message": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "type": "https://chitbridge.com/problems/action_firm_only",
+      "title": "Adviser firm only",
+      "status": 403,
+      "code": "ACTION_FIRM_ONLY",
+      "detail": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "hint": "Sign in as the adviser firm.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "message": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "type": "https://chitbridge.com/problems/action_firm_only",
+      "title": "Adviser firm only",
+      "status": 403,
+      "code": "ACTION_FIRM_ONLY",
+      "detail": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "hint": "Sign in as the adviser firm.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "message": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "type": "https://chitbridge.com/problems/action_firm_only",
+      "title": "Adviser firm only",
+      "status": 403,
+      "code": "ACTION_FIRM_ONLY",
+      "detail": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "hint": "Sign in as the adviser firm.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "message": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "type": "https://chitbridge.com/problems/action_firm_only",
+      "title": "Adviser firm only",
+      "status": 403,
+      "code": "ACTION_FIRM_ONLY",
+      "detail": "Only the adviser firm prepares and reviews. The owner accepts.",
+      "hint": "Sign in as the adviser firm.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "approve-unknown",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such journal.",
+      "message": "There is no such journal.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such journal.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "There is no such journal.",
+      "message": "There is no such journal.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such journal.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "approve-already-closed",
+     "status": 409,
+     "body_keys": {
+      "error": "This action is already returned.",
+      "message": "This action is already returned.",
+      "type": "https://chitbridge.com/problems/action_closed",
+      "title": "Action already moved on",
+      "status": 409,
+      "code": "ACTION_CLOSED",
+      "detail": "This action is already returned.",
+      "hint": "Open the queue again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "open-blocker",
+       "label": "Open the queue again"
+      }
+     },
+     "fixture": {
+      "error": "This action is already returned.",
+      "message": "This action is already returned.",
+      "type": "https://chitbridge.com/problems/action_closed",
+      "title": "Action already moved on",
+      "status": 409,
+      "code": "ACTION_CLOSED",
+      "detail": "This action is already returned.",
+      "hint": "Open the queue again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "open-blocker",
+       "label": "Open the queue again"
+      }
+     }
+    },
+    {
+     "scenario": "approve-no-total",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "total_minor",
+      "errors": [
+       {
+        "field": "total_minor",
+        "code": "MISSING_FIELD",
+        "detail": "total_minor is needed."
+       },
+       {
+        "field": "currency",
+        "code": "MISSING_FIELD",
+        "detail": "currency is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "total_minor",
+      "errors": [
+       {
+        "field": "total_minor",
+        "code": "MISSING_FIELD",
+        "detail": "total_minor is needed."
+       },
+       {
+        "field": "currency",
+        "code": "MISSING_FIELD",
+        "detail": "currency is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/books-actions/drafts": {
+   "answers": [
+    {
+     "scenario": "a-key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in to work on the books.",
+      "message": "Sign in to work on the books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to work on the books.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     },
+     "fixture": {
+      "error": "Sign in to work on the books.",
+      "message": "Sign in to work on the books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to work on the books.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner and the adviser firm work on these actions.",
+      "message": "Only the owner and the adviser firm work on these actions.",
+      "type": "https://chitbridge.com/problems/action_not_for_you",
+      "title": "Not for you",
+      "status": 403,
+      "code": "ACTION_NOT_FOR_YOU",
+      "detail": "Only the owner and the adviser firm work on these actions.",
+      "hint": "Sign in as the owner or the firm.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the owner and the adviser firm work on these actions.",
+      "message": "Only the owner and the adviser firm work on these actions.",
+      "type": "https://chitbridge.com/problems/action_not_for_you",
+      "title": "Not for you",
+      "status": 403,
+      "code": "ACTION_NOT_FOR_YOU",
+      "detail": "Only the owner and the adviser firm work on these actions.",
+      "hint": "Sign in as the owner or the firm.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "draft-switch-off",
+     "status": 404,
+     "body_keys": {
+      "error": "Not found",
+      "message": "Not found",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "Not found",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "Not found",
+      "message": "Not found",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "Not found",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/books-actions/drafts/:id/send": {
+   "answers": [
+    {
+     "scenario": "a-key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in to work on the books.",
+      "message": "Sign in to work on the books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to work on the books.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     },
+     "fixture": {
+      "error": "Sign in to work on the books.",
+      "message": "Sign in to work on the books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to work on the books.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner and the adviser firm work on these actions.",
+      "message": "Only the owner and the adviser firm work on these actions.",
+      "type": "https://chitbridge.com/problems/action_not_for_you",
+      "title": "Not for you",
+      "status": 403,
+      "code": "ACTION_NOT_FOR_YOU",
+      "detail": "Only the owner and the adviser firm work on these actions.",
+      "hint": "Sign in as the owner or the firm.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the owner and the adviser firm work on these actions.",
+      "message": "Only the owner and the adviser firm work on these actions.",
+      "type": "https://chitbridge.com/problems/action_not_for_you",
+      "title": "Not for you",
+      "status": 403,
+      "code": "ACTION_NOT_FOR_YOU",
+      "detail": "Only the owner and the adviser firm work on these actions.",
+      "hint": "Sign in as the owner or the firm.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\".",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "id",
+      "errors": [
+       {
+        "field": "id",
+        "code": "WRONG_VALUE",
+        "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\"."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\".",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "id",
+      "errors": [
+       {
+        "field": "id",
+        "code": "WRONG_VALUE",
+        "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\"."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "draft-send-unknown",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "draft-send-already-waiting",
+     "status": 409,
+     "body_keys": {
+      "error": "An action with this reference or this content is already waiting. Open it from the queue.",
+      "message": "An action with this reference or this content is already waiting. Open it from the queue.",
+      "type": "https://chitbridge.com/problems/action_ref_open",
+      "title": "Already waiting",
+      "status": 409,
+      "code": "ACTION_REF_OPEN",
+      "detail": "An action with this reference or this content is already waiting. Open it from the queue.",
+      "hint": "Open the waiting action.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "open-blocker",
+       "label": "Open the waiting action"
+      }
+     },
+     "fixture": {
+      "error": "An action with this reference or this content is already waiting. Open it from the queue.",
+      "message": "An action with this reference or this content is already waiting. Open it from the queue.",
+      "type": "https://chitbridge.com/problems/action_ref_open",
+      "title": "Already waiting",
+      "status": 409,
+      "code": "ACTION_REF_OPEN",
+      "detail": "An action with this reference or this content is already waiting. Open it from the queue.",
+      "hint": "Open the waiting action.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "open-blocker",
+       "label": "Open the waiting action"
+      }
+     }
+    }
+   ]
+  },
+  "PUT /api/books-actions/drafts/:id": {
+   "answers": [
+    {
+     "scenario": "a-key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in to work on the books.",
+      "message": "Sign in to work on the books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to work on the books.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     },
+     "fixture": {
+      "error": "Sign in to work on the books.",
+      "message": "Sign in to work on the books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to work on the books.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner and the adviser firm work on these actions.",
+      "message": "Only the owner and the adviser firm work on these actions.",
+      "type": "https://chitbridge.com/problems/action_not_for_you",
+      "title": "Not for you",
+      "status": 403,
+      "code": "ACTION_NOT_FOR_YOU",
+      "detail": "Only the owner and the adviser firm work on these actions.",
+      "hint": "Sign in as the owner or the firm.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the owner and the adviser firm work on these actions.",
+      "message": "Only the owner and the adviser firm work on these actions.",
+      "type": "https://chitbridge.com/problems/action_not_for_you",
+      "title": "Not for you",
+      "status": 403,
+      "code": "ACTION_NOT_FOR_YOU",
+      "detail": "Only the owner and the adviser firm work on these actions.",
+      "hint": "Sign in as the owner or the firm.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "id",
+      "errors": [
+       {
+        "field": "id",
+        "code": "WRONG_VALUE",
+        "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\"."
+       },
+       {
+        "field": "updated_at",
+        "code": "MISSING_FIELD",
+        "detail": "updated_at is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "id",
+      "errors": [
+       {
+        "field": "id",
+        "code": "WRONG_VALUE",
+        "detail": "id must match pattern \"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|[fF]{8}-[fF]{4}-[fF]{4}-[fF]{4}-[fF]{12})$\"."
+       },
+       {
+        "field": "updated_at",
+        "code": "MISSING_FIELD",
+        "detail": "updated_at is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "updated_at is needed.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "updated_at",
+      "errors": [
+       {
+        "field": "updated_at",
+        "code": "MISSING_FIELD",
+        "detail": "updated_at is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "updated_at is needed.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "updated_at",
+      "errors": [
+       {
+        "field": "updated_at",
+        "code": "MISSING_FIELD",
+        "detail": "updated_at is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "draft-save-unknown",
+     "status": 404,
+     "body_keys": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "error": "There is no such draft.",
+      "message": "There is no such draft.",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "There is no such draft.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "draft-saved-by-another",
+     "status": 409,
+     "body_keys": {
+      "error": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+      "message": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+      "type": "https://chitbridge.com/problems/draft_changed",
+      "title": "Changed by someone else",
+      "status": 409,
+      "code": "DRAFT_CHANGED",
+      "detail": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+      "hint": "Open the draft again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Open it again"
+      }
+     },
+     "fixture": {
+      "error": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+      "message": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+      "type": "https://chitbridge.com/problems/draft_changed",
+      "title": "Changed by someone else",
+      "status": 409,
+      "code": "DRAFT_CHANGED",
+      "detail": "Somebody else saved this draft since you opened it. Open it again. Nothing was saved.",
+      "hint": "Open the draft again.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Open it again"
+      }
+     }
+    }
+   ]
+  },
+  "GET /api/books-grants/journals": {
+   "answers": [
+    {
+     "scenario": "a-key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in as the owner to change who can read your books.",
+      "message": "Sign in as the owner to change who can read your books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_books_grant",
+      "title": "Sign in as the owner",
+      "status": 403,
+      "code": "SIGN_IN_FOR_BOOKS_GRANT",
+      "detail": "Sign in as the owner to change who can read your books.",
+      "hint": "A counter or device key cannot give or end access.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Sign in as the owner to change who can read your books.",
+      "message": "Sign in as the owner to change who can read your books.",
+      "type": "https://chitbridge.com/problems/sign_in_for_books_grant",
+      "title": "Sign in as the owner",
+      "status": 403,
+      "code": "SIGN_IN_FOR_BOOKS_GRANT",
+      "detail": "Sign in as the owner to change who can read your books.",
+      "hint": "A counter or device key cannot give or end access.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only a firm's owner, adviser or auditor can read the practice.",
+      "message": "Only a firm's owner, adviser or auditor can read the practice.",
+      "type": "https://chitbridge.com/problems/books_grant_not_for_you",
+      "title": "Not for this login",
+      "status": 403,
+      "code": "BOOKS_GRANT_NOT_FOR_YOU",
+      "detail": "Only a firm's owner, adviser or auditor can read the practice.",
+      "hint": "Sign in as the owner or as an auditor.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as the owner or auditor"
+      }
+     },
+     "fixture": {
+      "error": "Only a firm's owner, adviser or auditor can read the practice.",
+      "message": "Only a firm's owner, adviser or auditor can read the practice.",
+      "type": "https://chitbridge.com/problems/books_grant_not_for_you",
+      "title": "Not for this login",
+      "status": 403,
+      "code": "BOOKS_GRANT_NOT_FOR_YOU",
+      "detail": "Only a firm's owner, adviser or auditor can read the practice.",
+      "hint": "Sign in as the owner or as an auditor.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as the owner or auditor"
+      }
+     }
+    },
+    {
+     "scenario": "journals-state-unknown",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "state must be one of: draft, waiting, returned, withdrawn, posted, moved_in.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "state",
+      "errors": [
+       {
+        "field": "state",
+        "code": "WRONG_VALUE",
+        "detail": "state must be one of: draft, waiting, returned, withdrawn, posted, moved_in."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "state must be one of: draft, waiting, returned, withdrawn, posted, moved_in.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "state",
+      "errors": [
+       {
+        "field": "state",
+        "code": "WRONG_VALUE",
+        "detail": "state must be one of: draft, waiting, returned, withdrawn, posted, moved_in."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/books/bank/last4": {
+   "answers": [
+    {
+     "scenario": "last-four-two-digits",
+     "status": 400,
+     "body_keys": {
+      "error": "Give the last four digits of the account number: four digits, never the whole number.",
+      "message": "Give the last four digits of the account number: four digits, never the whole number."
+     },
+     "fixture": {
+      "error": "Give the last four digits of the account number: four digits, never the whole number.",
+      "message": "Give the last four digits of the account number: four digits, never the whole number."
+     }
+    },
+    {
+     "scenario": "key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in to use the ledger.",
+      "message": "Sign in to use the ledger.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to use the ledger.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     },
+     "fixture": {
+      "error": "Sign in to use the ledger.",
+      "message": "Sign in to use the ledger.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to use the ledger.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "message": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "may": false,
+      "why": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "message": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "may": false,
+      "why": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Your access is view-only. You can read this chit but not change it.",
+      "message": "Your access is view-only. You can read this chit but not change it.",
+      "why": "read_only",
+      "type": "https://chitbridge.com/problems/read_only",
+      "title": "View only",
+      "status": 403,
+      "code": "READ_ONLY",
+      "detail": "Your access is view-only. You can read this chit but not change it.",
+      "hint": "Ask the owner for edit access.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Your access is view-only. You can read this chit but not change it.",
+      "message": "Your access is view-only. You can read this chit but not change it.",
+      "why": "read_only",
+      "type": "https://chitbridge.com/problems/read_only",
+      "title": "View only",
+      "status": 403,
+      "code": "READ_ONLY",
+      "detail": "Your access is view-only. You can read this chit but not change it.",
+      "hint": "Ask the owner for edit access.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "ledger-off",
+     "status": 404,
+     "body_keys": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     },
+     "fixture": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "account_id",
+      "errors": [
+       {
+        "field": "account_id",
+        "code": "MISSING_FIELD",
+        "detail": "account_id is needed."
+       },
+       {
+        "field": "last4",
+        "code": "MISSING_FIELD",
+        "detail": "last4 is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "account_id",
+      "errors": [
+       {
+        "field": "account_id",
+        "code": "MISSING_FIELD",
+        "detail": "account_id is needed."
+       },
+       {
+        "field": "last4",
+        "code": "MISSING_FIELD",
+        "detail": "last4 is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "stale-page",
+     "status": 409,
+     "body_keys": {
+      "error": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "message": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "type": "https://chitbridge.com/problems/store_mismatch",
+      "title": "Another store is open",
+      "status": 409,
+      "code": "STORE_MISMATCH",
+      "detail": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "hint": "Open the store again.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "message": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "type": "https://chitbridge.com/problems/store_mismatch",
+      "title": "Another store is open",
+      "status": 409,
+      "code": "STORE_MISMATCH",
+      "detail": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "hint": "Open the store again.",
+      "request_id": "req-test"
      }
     }
    ]

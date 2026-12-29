@@ -47,11 +47,11 @@ const { clientRef } = require('../lib/books-input'); /* the one client_ref reade
 const BooksLib = require('../lib/books'), statementNotes = require('../lib/books-statement-notes'), statementLine = require('../lib/books-statement-line');
 const { flat, taggedFlat, sched3, bsTagged } = require('../lib/books-bs-shape'); /* the P&L and balance sheet shapes */
 const booksEngines = require('../lib/books-engines'); const moneyOps = require('../lib/books-money-ops');
-const Store = require('../lib/books-store'), LiveBill = require('../lib/books-live-bill'), LedgerMonths = require('../lib/ledger-months');
+const MonthsRead = require('../lib/books-periods-read'), Store = require('../lib/books-store'), LiveBill = require('../lib/books-live-bill'), LedgerMonths = require('../lib/ledger-months');
 const Evidence = require('../lib/books-evidence'); /* the source document and the files held on it, per row (one read per page) */
 const Needs = require('../lib/books-needs');
 const Dues = require('../lib/books-dues'); /* the ONE dues read: GET /dues and the owner's overview call it (REQ-MIS-SHOWCASE A2) */ /* who needs you, and why: the one list of reasons (W15-114) */
-const LedgerRead = require('../lib/books-ledger-read'), StatementRead = require('../lib/books-statement-read'), BsRead = require('../lib/books-bs-read');
+const LedgerRead = require('../lib/books-ledger-read'), StatementRead = require('../lib/books-statement-read'), BsSheet = require('../lib/books-bs-months');
 const OtherSide = require('../lib/books-other-side'); /* W15-89b: a ledger line's other side (the entry's other ledger, and the party it names) */
 const { marksIn } = require('../lib/mark-embed'); /* MARK & QUERY: the marks of the entries a list serves, in the list's own transaction */
 const ctx = (req) => auth.entityOf(req);
@@ -133,7 +133,7 @@ function owner(req, res, next) {
   next();
 }
 const { readers: booksReaders } = require('../lib/books-readers');
-const { mayReadMoney, moneyReader, periodsReader, stripFigures } = booksReaders({ isOwner, roleGate, problem, refusalOf, ctx, auditorMay }); /* SEC-161 / BOOKS-GATE / STAFF-BOOKS: who reads the ledger's money, who reads the months (lib/books-readers.js) */
+const { mayReadMoney, moneyReader, bankRecordReader, basReader, periodsReader, stripFigures } = booksReaders({ roleGate, problem, refusalOf }), { isTheAccountant } = require('../lib/books-readers'); /* SEC-161 / BOOKS-GATE / STAFF-BOOKS: who reads the ledger's money, who reads the months (lib/books-readers.js) */
 /** ⚠️ WX-P2P-15 (2026-10-13, the real stack): a VIEW-ONLY co-assist recorded a payment from Payables › Pay — the writes a co-assist may reach
  *  (payments · cheque steps · disputes) had no level gate, only the owner-only ones did. The rail engine's ladder decides (lib/rail.byLevel:
  *  viewer → read_only, commenter → comment_only, editor → allowed), in its own sentence — the same word PATCH /payments/:id already answers. */
@@ -297,8 +297,7 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
       pid = req.query.party_id ? String(req.query.party_id) : null,
       side = req.query.side === 'supplier' ? 'supplier' : 'customer';
     if (pid && !UUID.test(pid)) return notAnId(req, res); /* FIN-86: an id that is not an id names no party: the shared 404, never the database */
-    const migrated = await Terms.migrated(),
-      mayEdit = isOwner(req);
+    const migrated = await Terms.migrated(), mayEdit = isOwner(req);
     const out = await withEntity(e, async (handle) => {
       const dflt = migrated ? await Terms.shopTerms(handle, e) : {};
       const events = migrated ? await (pid ? Terms.partyEvents(handle, e, pid) : Terms.shopEvents(handle, e)) : [];
@@ -320,14 +319,15 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
       }
       return { dflt, party, events };
     });
-    res.json({
+    const terms = {
       terms_migrated: migrated,
       may_set: mayEdit,
       why_not: mayEdit ? null : 'Only the owner may set terms.',
       default: out.dflt,
       party: out.party,
       events: out.events
-    });
+    };
+    res.json(side === 'supplier' && pid ? await forBooksDoor(req, e, 'terms', terms) : terms);
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
 // @does A party or the shop default with credit limit, interest and early-pay terms in -> we save the terms and log each changed key -> the saved terms (owner only).
@@ -367,7 +367,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
     const pack = BooksLib.packOf(req.books),
       packs = booksEngines.packs(),
       fiscalYear = packs.fiscalYearOf(today(req), pack);
-    res.json({
+    const health = {
       enabled: true,
       currency: curOf(req),
       country: req.booksCountry || null,
@@ -377,7 +377,8 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
       year: { fiscal_year: fiscalYear, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
       ...pageLimit.pageOut('waiting', waiting.map(require('../lib/books-hooks').waitingRow), paging, counts.total),
       todo: { accept: counts.accept, add_supplier: counts.add_supplier, record: counts.record }
-    });
+    };
+    res.json(health.waiting.some((row) => row.short || /\d/.test(row.reason || '')) ? await forBooksDoor(req, e, 'waiting', health) : health);
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -523,6 +524,10 @@ router.get('/evidence/:id', auth, moneyReader, on, ...checked('GET /evidence/:id
     const e = ctx(req),
       id = String(req.params.id);
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
+    if ((await require('../lib/cost').isCostBlind(req, e)) && !(await withEntity(e, (handle) => Evidence.isSalesEvidence(handle, e, id)).catch(require('../lib/logger').orElse('books evidence: the sales check could not be read, the file stays closed', false, 'warn')))) {
+      await costBlindStops(req, res, e, REPORT_COST_BLIND_SAY); /* ACC-292 */
+      return;
+    }
     const held = await withEntity(e, (handle) => Evidence.isEvidence(handle, e, id));
     const file = held ? await require('../lib/storage').getBlob(id, e, { documentsOnly: true }) : null;
     if (!file) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such file behind these books.');
@@ -554,6 +559,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
   }
 });
 /**
+ * ?list=1 also gives each CUSTOMER row age_days { d0_30, d31_60, over60 } (the days late of the oldest late bill OF THAT AGE, null when none; the same bills as age_minor) and bill_count (its open bills). Other answers do not carry them.
  * GET /dues?asOf&side=customer|supplier → { currency, asOf, parties: [{ party_id, party_no, name, side, balance_minor (+ they owe
  * you, − you owe them), oldest_due, disputed_minor, buckets }], total_minor } — CBReceivables.outstanding → CBLedger.ageing.
  * ⭐ PG-1: ONE page of `parties` (?limit 1-200, default 100 · ?after= the cursor the last answer's `next` gave) → + total · limit · more · next; every total/aged_totals/needs/groups beside it is the WHOLE set's. Without `side`: both, one row per party (a party on both lists nets). ⚠️ A supplier's buckets are Schedule III's
@@ -652,7 +658,7 @@ router.get('/overview', auth, moneyReader, on, ...checked('GET /overview'), asyn
   }
 });
 
-/** GET /trial-balance?asOf → { currency, asOf, rows: [{ code, name, dr_minor, cr_minor }], total_dr_minor, total_cr_minor, balanced, bank?: [{ account_id, code, name, currency, state: reconciled|unexplained|earlier|none_by_date|no_run|never|not_shared, period_to, statement_minor, books_signed_minor, unexplained_minor (absolute), books_now_minor, moved_minor, signed_at }] (rank 9: one line per bank account, the Bank page's own newest-sign-off rule; absent before b864) } */
+/** GET /trial-balance?asOf&from (from: each row also says opening and period debit and credit; the closing columns stay dr_minor · cr_minor) → { currency, asOf, rows: [{ code, name, dr_minor, cr_minor }], total_dr_minor, total_cr_minor, balanced, bank?: [{ account_id, code, name, currency, state: reconciled|unexplained|earlier|none_by_date|no_run|never|not_shared, period_to, statement_minor, books_signed_minor, unexplained_minor (absolute), books_now_minor, moved_minor, signed_at }] (rank 9: one line per bank account, the Bank page's own newest-sign-off rule; absent before b864) } */
 // @does An as-at date in -> we read every account's debit and credit total -> the trial balance and whether it balances.
 router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balance'), async (req, res) => {
   try {
@@ -664,7 +670,7 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       kind = tbSeries.compareKindOf(req.query.compare); /* ACC-471: none · month_before · last_year (the default, unchanged) · trend12 · side12 · quarters (the list and its refusal sentence: lib/books-tb-series) */
     if (!kind) return refuse(req, res, 400, 'COMPARE_UNKNOWN', tbSeries.COMPARE_UNKNOWN_SAY);
     const earlier = tbSeries.earlierDayOf(kind, asOf);
-    const trialBalance = await withEntity(entityCtx, (handle) => tbSeries.readAll(BooksLib, Store, handle, entityCtx, { kind, asOf, currency: curOf(req) }));
+    const trialBalance = await withEntity(entityCtx, (handle) => tbSeries.readAll(BooksLib, Store, handle, entityCtx, { kind, asOf, currency: curOf(req), from: dateQ(req.query.from, null), ask: req }));
     res.json(await forBooksDoor(req, entityCtx, 'trial_balance', {
       currency: curOf(req),
       asOf,
@@ -676,7 +682,7 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       total_dr_minor: trialBalance.total_dr_minor,
       total_cr_minor: trialBalance.total_cr_minor,
       balanced: trialBalance.balanced,
-      ...tbSeries.bankKeysOf(trialBalance)
+      ...tbSeries.periodTotalsOf(trialBalance), ...tbSeries.bankKeysOf(trialBalance)
     }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -696,17 +702,10 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
   try {
     if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return;
     const e = ctx(req),
-      reportPeriod = require('../lib/books-report-period'),
-      shopDay = today(req),
-      fyMonth = Number(fyStart(req, shopDay).slice(5, 7));
-    /* ACC-357 (W15-118): a preset (This year to date · Last month · Quarter · Last year) stepped with ‹ ›, the pack's own year; or any from/to — and always the same range last year beside it (or the span before, ?compare=period) */
-    const startLib = require('../lib/books-start'),
-      picked = req.query.preset ? reportPeriod.periodOf({ preset: req.query.preset, step: req.query.step }, shopDay, fyMonth) : null;
-    const to = picked ? picked.to : dateQ(req.query.to, shopDay),
-      from = picked ? picked.from : dateQ(req.query.from, fyStart(req, to)),
-      compareKind = ['year', 'period', 'none'].includes(req.query.compare) ? req.query.compare : 'year';
-    const prior = compareKind === 'none' ? null : reportPeriod.priorOf({ from, to }, compareKind), colAsk = require('../lib/books-pl-columns').askOf(BooksLib, req, { from, to }); /* P-14: absent = no columns (today's answer unchanged); month | quarter = the range cut at the pack's own ends */
-    if (colAsk.refuse) return refuse(req, res, 400, colAsk.refuse.code, colAsk.refuse.message);
+      reportPeriod = require('../lib/books-report-period');
+    const { shopDay, many, picked, from, to, compareKind } = require('../lib/books-pl-compare').rangeOf(BooksLib, req, { shopDay: today(req), fyStartOf: (day) => fyStart(req, day), dateQ });
+    const prior = compareKind === 'none' ? null : reportPeriod.priorOf({ from, to }, compareKind), colAsk = require('../lib/books-pl-columns').askOf(BooksLib, req, { from, to }, many); /* P-14: absent = no columns (today's answer unchanged); month | quarter = the range cut at the pack's own ends */
+    if (colAsk.refuse) return refuse(req, res, colAsk.refuse.status || 400, colAsk.refuse.code, colAsk.refuse.message);
     const out = await withEntity(e, (handle) => plReads(handle, e, req, { from, to, prior, colAsk }));
     res.json(await forBooksDoor(req, e, 'pl', colAsk.finish(plAnswerOf({ currency: curOf(req), from, to, shopDay, out, picked, prior, compareKind }), out.columns, flat, curOf(req))));
   } catch (err) {
@@ -714,6 +713,16 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
   }
 });
 /* ⭐ THE ONE DUE FIGURE (R73/R76): a party's open documents below are the NETTED bills (booksEngines.dues → books-engines.netOpen — net of its receipts on account), so oldest_due, the age buckets, the interest and the early-pay offer all read what is really owed; balance_minor is the engine's by_party. */
+/** the whole dues answer this question reads, before the seat's cut and the page */
+async function duesWholeOf(req, { withFinance, sides, asOf }) {
+  const entity = ctx(req);
+  const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
+  const byDay = require('../lib/books-credit-calendar').asks(req.query, withFinance); /* the Credit calendar */
+  const { rows: dueRows, payables, tbControl, notItemised, calendar } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, byDay, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1', billSearch: req.query.list === '1' }));
+  return {
+    currency: curOf(req), asOf, calendar, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req), notItemised), ...(tbControl ? { tb_control: tbControl } : {})
+  };
+}
 /** the dues read: the page of parties (searched, sorted: lib/list-controls), or with idsOnly the ids of every party matching (the select-all of the list, at most 5,000) */
 const duesRoute = (idsOnly) => async (req, res) => {
   try {
@@ -723,16 +732,14 @@ const duesRoute = (idsOnly) => async (req, res) => {
     const sides = Dues.sidesOf(req.query.side), wrong = Dues.askRefusal(sides, req.query, withFinance);
     if (wrong) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', wrong, wrong); /* AX-F-07: a side that is neither was read as both */
     const entity = ctx(req), asOf = agedAt(req);
-    const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
-    const { rows: dueRows, payables, tbControl, notItemised } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1', billSearch: req.query.list === '1' }));
     /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
-    const whole = await forReader(req, entity, {
-        currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req), notItemised), ...(tbControl ? { tb_control: tbControl } : {})
-      });
+    const whole = await forReader(req, entity, await duesWholeOf(req, { withFinance, sides, asOf }));
     const listed = require('../lib/dues-list-read').forRoute(req, entity, whole, { asOf, currency: curOf(req) }); /* ?list=1: the Dues and Payables pages' extras; may set whole.parties */
     const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never ranks what was not sent */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
-    res.json(await listed.fill(Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after), Dues.lateHead(matched, req.query, curOf(req), whole.cost_hidden))));
+    const answer = Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after), Dues.lateHead(matched, req.query, curOf(req), whole.cost_hidden));
+    answer.parties = require('../lib/dues-list-read').daysForLate(answer.parties, asOf, curOf(req), req.query.late); /* the late list's Days late column, and each customer's money of the age asked */
+    res.json(await listed.fill(answer));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -804,7 +811,7 @@ function bsGroupsOf(list) {
   });
   return [...heads.values()];
 }
-/** GET /bs?asOf | ?kind&step → { as_at, net_assets_minor, net_assets_ok, compare: { month, year }, each ledger: prior_month_minor · prior_year_minor · group; currency, assets, liabilities, equity, total_assets_minor, total_liab_equity_minor, balanced, by_line,
+/** GET /bs?asOf | ?kind&step (with ?by=month&from=YYYY-MM&to=YYYY-MM, 13 months or fewer, one more key: by_month { months, first, balanced, totals, rows, groups }) → { as_at, net_assets_minor, net_assets_ok, compare: { month, year }, each ledger: prior_month_minor · prior_year_minor · group; currency, assets, liabilities, equity, total_assets_minor, total_liab_equity_minor, balanced, by_line,
  *  schedule_iii: { equity_and_liabilities: { heads, total_minor }, assets: { heads, total_minor }, balanced, difference_minor } } */
 // @does An as-at date in -> we read assets, liabilities and equity -> the balance sheet and whether it balances.
 router.get('/bs', auth, moneyReader, on, ...checked('GET /bs'), async (req, res) => {
@@ -816,8 +823,8 @@ router.get('/bs', auth, moneyReader, on, ...checked('GET /bs'), async (req, res)
       fyMonth = Number(fyStart(req, shopDay).slice(5, 7));
     /* ACC-357 (W15-119): "as at" a shopDay, or a kind (today · month end · year end) stepped with ‹ ›; the prior month and the prior year beside it, in ONE view (beyond QuickBooks, which cannot) */
     const picked = req.query.kind ? reportPeriod.asAtOf({ kind: req.query.kind, step: req.query.step }, shopDay, fyMonth) : null;
-    const asOf = picked ? picked.as_at : dateQ(req.query.asOf, shopDay);
-    const out = await withEntity(e, (handle) => BsRead.readBalanceSheet(handle, { req, entity: e, currency: curOf(req), asOf, groupsOf: bsGroupsOf }));
+    const asOf = picked ? picked.as_at : dateQ(req.query.count ? req.query.last : req.query.asOf, shopDay); /* with a count the sheet stands at the last period's day */
+    const out = await withEntity(e, (handle) => BsSheet.sheetWith(handle, { req, entity: e, currency: curOf(req), asOf, shopDay, groupsOf: bsGroupsOf })); /* ACC-475: the sheet, and by_month when asked */
     res.json(await forBooksDoor(req, e, 'bs', Object.assign({ currency: curOf(req), asOf, shown_as_at: asOf /* AUDBS: the day the figures are read at, the heading's day (not capped to today) */, fy_from: fyStart(req, asOf), as_at: picked || { kind: 'custom', step: 0, as_at: asOf, can_next: false } }, out)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -1096,7 +1103,7 @@ router.get('/payments/:id/advice', auth, noKey, on, ...checked('GET /payments/:i
  *   Who may call: any login of the shop with the Ledger on (a viewer reads; its Ask is greyed with the sentence). A key (counter) may not (noKey).
  */
 // @does A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.
-router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), async (req, res) => {
+router.get('/bank/rail', auth, bankRecordReader, on, ...checked('GET /bank/rail'), async (req, res) => {
   try {
     const entity = ctx(req),
       to = dateQ(req.query.to, today(req)),
@@ -1183,21 +1190,24 @@ require('../lib/bank-rec-reopen-route')(router, { auth, noKey, editor, bankWrite
 require('../lib/bank-statement-undo-route')(router, { auth, noKey, editor, bankWriter, on, declaresStatuses, checked, ctx, byOf, actingOf, withEntity, refusalOf, problem }); /* router.post('/bank/statements/:file_id/undo') is mounted from its own file (this one may not grow) */
 // router.get('/bank/statements/:file_id/undo') is mounted by the line above, from the same file (its dry run)
 // @does A bank account in -> we read the cost and income ledgers this shop's bank-posted lines were put in, counted by their statement words -> the answers the Bank page's guesses start from.
-require('../lib/bank-answers-route')(router, { auth, noKey, on, declaresStatuses, checked, costBlindStops, ctx, withEntity, bankAccountOf, refusalOf, problem }); /* router.get('/bank/answers') is mounted here from its own file (this one may not grow); the register reads the card from this line */
+require('../lib/bank-answers-route')(router, { auth, noKey, bankRecordReader, on, declaresStatuses, checked, costBlindStops, ctx, withEntity, bankAccountOf, refusalOf, problem }); /* router.get('/bank/answers') is mounted here from its own file (this one may not grow); the register reads the card from this line */
 // @does A page and limit in -> we read this book's live payee rules, newest answer per payee -> the rules (a read; the device only caches them).
-require('../lib/bank-rules-route')(router, { auth, noKey, on, declaresStatuses, checked, costBlindStops, ctx, withEntity, refusalOf, problem }); /* router.get('/bank/rules') is mounted here from its own file (this one may not grow) */
+require('../lib/bank-rules-route')(router, { auth, noKey, bankRecordReader, on, declaresStatuses, checked, costBlindStops, ctx, withEntity, refusalOf, problem }); /* router.get('/bank/rules') is mounted here from its own file (this one may not grow) */
 // @does Rules (teach, off, on, forget) in -> we append them to this book's insert-only log, who and when set by the server -> the rules those payees now hold (editors).
-require('../lib/bank-rules-save-route')(router, { auth, noKey, editor, bankWriter, on, declaresStatuses, checked, ctx, byOf, actingOf, withEntity, refusalOf, problem }); /* router.post('/bank/rules') is mounted here from its own file */
+require('../lib/bank-rules-post-route')(router, { auth, noKey, editor, bankWriter, on, declaresStatuses, checked, costBlindStops, ctx, byOf, curOf, partyNames, refusalOf, problem }); /* router.post('/bank/rules/post') is mounted here from its own file (this one may not grow) */
+require('../lib/bank-rules-save-route')(router, { auth, noKey, editor, bankWriter, on, declaresStatuses, checked, costBlindStops, ctx, byOf, actingOf, withEntity, refusalOf, problem }); /* router.post('/bank/rules') is mounted here from its own file */
 // @does Nothing in -> we gather what is late, short or to look at from each figure's own read -> five kinds, each saying whether it was looked at (owner or the shop's accountant).
 require('../lib/books-risk-route')(router, { auth, noKey, ownerOrAccountant, on, declaresStatuses, checked, ctx, withEntity, curOf, partyNames, refusalOf, problem, costBlindSay: REPORT_COST_BLIND_SAY }); /* router.get('/risk') is mounted here from its own file (this one may not grow); the register reads the card from this line */
+// @does A year (or none) in -> we read each month's entries, bank, things to clear up, return and lock from their own readers -> one line a month with its open steps (no amounts).
+require('../lib/books-period-end-route')(router, { auth, periodsReader, on, declaresStatuses, checked, ctx, withEntity, isOwner, curOf, ownerOnly: SAID.ownerOnly, refusalOf, problem }); /* router.get('/period-end') is mounted here */
 /** GET /bank/log?account&from&to[&marks_limit=0..5000&marks_before=<seq>] → (marks: the newest marks_limit, oldest first, marks_next = the cursor of the next older page or null) { currency, account: { account_id, code, name }, marks (oldest first), statements (newest first), posted: [{ ref, entry_no, posting_date, made_at, made_by }] (the bank lines already posted, both ref forms), exceptions: [{ code: POSTED_NOT_ACCEPTED, entry_no, amount_minor, currency, … }] } — any login with the Ledger on. One transaction. */
 // @does A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.
-router.get('/bank/log', auth, noKey, on, ...checked('GET /bank/log'), async (req, res) => {
+router.get('/bank/log', auth, noKey, bankRecordReader, on, ...checked('GET /bank/log'), async (req, res) => {
   try {
     const e = ctx(req), from = req.query.from ? dateQ(req.query.from) : null,
       to = req.query.to ? dateQ(req.query.to) : null,
       marksPage = BANK_LOG.marksPageOf(req.query.limit == null || req.query.limit === '' ? req.query : Object.assign({}, req.query, { limit: String(pageLimit.limitOf(req.query.limit, 200, 200)) })); /* the standard limit is a list page size (1 to 200, limitOf); marks_limit keeps its own 0 to 5000; the NEWEST marks, marks_limit=0 reads none (the Bank home) */
-    if (await costBlindStops(req, res, e)) return;
+    if (!isTheAccountant(req) && (await costBlindStops(req, res, e))) return;
     const out = await withEntity(e, async (handle) => {
       const account = await bankAccountOf(handle, e, req.query.account);
       const log = await BANK_LOG.read(handle, e, account, from, to, marksPage), newest = (log.statements || [])[0]; return Object.assign({ account: { account_id: account.account_id, code: account.code, name: account.name } }, log, { suspense_caveat: await suspenseCaveat(handle, e, req, newest && newest.period_to, account.account_id) });
@@ -1248,14 +1258,15 @@ async function statementFilesRead(req, handle, entity, months, asked) {
   const booksStart = await require('../lib/books-start').liveStartOf(handle, entity, await BooksLib.settingOf(handle, entity)); /* MOVEIN-PAST-YEAR-1: the live floor; PATTERN-A (W-15): the books' start, so the sign-off grid leaves out the months before it */
   return Object.assign(box, { accounts: await bankStatementFile.withStarts(handle, entity, box.accounts) /* FW4-02: each account's own first day, so the hub never asks for a month before it existed */, books_start: booksStart, months_due: bankStatementPage.monthsDueOf(months, booksStart, today(req)), unexplained: await BANK_LOG.unexplained(handle, entity), card_unsettled: await require('../lib/books-card-clearing').unsettledCard(handle, entity, chart, today(req), curOf(req)) }, req.query.asOf ? { signed_as_at: await BANK_LOG.signedAsAt(handle, entity, dateQ(req.query.asOf), chart) } : {}); /* the practice list's own rule (newest sign-off per account, in its currency): one figure per account and per currency, never added across */
 }
+const BANK_ACCOUNTS_ASKED_MAX = 200; /* 60 before 27 Dec 2026: a business with more bank accounts had the rest left off its Bank page without a word */
 /** GET /bank/statement-files?accounts=<codes>&months=6&to=YYYY-MM[&limit=25&after=<cursor>&q=<search>][&asOf=YYYY-MM-DD → also signed_as_at: { asOf, accounts: [{ account_id, currency, period_to, statement_minor, books_signed_minor, unexplained_minor (absolute: the remainder after the timing items, NOT statement minus books), tied, made_at }] } = the sign-off of each account on or before that day, newest period end first (the ONE rule, LATEST_SQL)] (the files are ALWAYS a page, newest first: limit 1 to 200, none asked = 50; lib/bank-statement-page; the cells and the count always cover the whole window) → { currency, today, months, books_start ('YYYY-MM-DD' | null: the day the books start, lib/books-start; a month whose last day is before it is "before your books", never a sign-off to do), card_unsettled: { threshold_days, accounts: [{ account_id, code, name, currency, balance_minor, aged_minor, since, age_days }] } (P2-11: card takings unsettled beyond threshold_days, oldest first in first out; empty when none), accounts: [{ account_id, code, name, label }], cells: [{ account_id, month, missing, file_ids }], unexplained: { accounts: [{ account_id, currency, unexplained_minor, to }], by_currency: [{ currency, unexplained_minor, to }], currency, unexplained_minor, to, count } (the newest sign-off of each account: the practice list's own rule), files: [{ id, account_id, label, period_from, period_to, name, size, source, overlaps, by_name, by_firm, for_client, added_at, read_at, reads }], older } — the page's own bank list names the accounts; a month with no file reads missing. Two reads. */
 // @does A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.
-router.get('/bank/statement-files', auth, noKey, on, ...checked('GET /bank/statement-files'), async (req, res) => {
+router.get('/bank/statement-files', auth, noKey, bankRecordReader, on, ...checked('GET /bank/statement-files'), async (req, res) => {
   try {
     const entity = ctx(req),
       months = bankStatementFile.windowOf(req.query, today(req)),
-      asked = textOf(req.query.accounts, { trim: false }).split(',').map((item) => item.trim()).filter(Boolean).slice(0, 60);
-    if (await costBlindStops(req, res, entity)) return;
+      asked = textOf(req.query.accounts, { trim: false }).split(',').map((item) => item.trim()).filter(Boolean).slice(0, BANK_ACCOUNTS_ASKED_MAX);
+    if (!isTheAccountant(req) && (await costBlindStops(req, res, entity))) return;
     const out = await withEntity(entity, (handle) => statementFilesRead(req, handle, entity, months, asked));
     res.json(Object.assign({ currency: curOf(req), today: today(req), may: { write: require('../lib/access').mayWrite(req), post: postVerdict(req) } /* W26: the Bank page draws Add / Match / Sign off from what the server says this seat may do */ }, out)); /* today = the shop's day (the one clock), so a month not over yet is told by the server's day, never the browser's */
   } catch (err) {
@@ -1266,11 +1277,11 @@ router.get('/bank/statement-files', auth, noKey, on, ...checked('GET /bank/state
 });
 /** GET /bank/statement-files/:id/file?use=read|download → the kept file's bytes (nosniff, a download, never cached: a revoked grant stops at the next request). `use=read` is the Bank page loading it into its reader. The owner and the adviser write the event; an auditor's look is the grant's own log. */
 // @does A kept statement's id in -> we serve its bytes and record who opened it -> the file.
-router.get('/bank/statement-files/:id/file', auth, noKey, on, ...checked('GET /bank/statement-files/:id/file'), async (req, res) => {
+router.get('/bank/statement-files/:id/file', auth, noKey, bankRecordReader, on, ...checked('GET /bank/statement-files/:id/file'), async (req, res) => {
   try {
     const entity = ctx(req),
       id = String(req.params.id);
-    if (await costBlindStops(req, res, entity)) return;
+    if (!isTheAccountant(req) && (await costBlindStops(req, res, entity))) return;
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such statement.');
     const out = await bankStatementFile.open(withEntity, entity, id, req.query.use === 'read' ? 'read' : 'download', stampOfReq(req));
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such statement in this shop.');
@@ -1812,10 +1823,6 @@ router.get('/move-in/imports', auth, owner, on, ...checked('GET /move-in/imports
    files, kept insert-only (b309 books_compare_part), NEVER posted. Who may: the money readers (moneyReader: the owner, the shop's accountant or bookkeeper, a live grant, the shop's auditor); the server answers may + why, the screen greys with the sentence. ── */
 const ParallelRun = require('../lib/parallel-run');
 const COMPARE_NOT_READY = waiting('The books comparison', false, 'It was not run and nothing was posted.');
-/** the shop's auditor: a whole-entity login whose identity row says can_see_costs (lib/access + lib/cost, read from the DB — never the preset's own flag). ONE test for compare and the returns. */
-async function auditorMay(req, e) {
-  return require('../lib/access').seesWholeEntity(req.identity) && (await require('../lib/cost').canRead(req, e));
-}
 /* compare and the returns read behind the ONE money-reader gate (moneyReader: owner, the shop's accountant or bookkeeper, a live grant, the auditor): READ_MONEY_WORDS is the sentence it answers with */
 const notMigrated = () => {
   const refusal = new Error(COMPARE_NOT_READY);
@@ -2078,31 +2085,18 @@ router.post('/year/:fy/reopen', auth, owner, on, ...checked('POST /year/:fy/reop
     res.json({ ok: year.ok, fiscal_year: year.fiscal_year, reopened: year.reopened });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
-/** the year's status answer: closed or not (with the closed year's evidence), what a close would refuse or warn, the months and the next step */
-function yearStatusAnswer(req, yearState, closedEvent) {
-  return {
-    fiscal_year: yearState.fiscal_year,
-    closed: yearState.closed,
-    ...(yearState.closed ? { closed_with: require('../lib/books-year-past').closedWith(closedEvent, yearState.rows, yearState.carry, req.reads_money, curOf(req)) } : {}), /* YE-F-06: the closed year's evidence */ returns_lodged: yearState.returns_lodged === true, reclosing: yearState.reclosing === true && !yearState.closed,
-    can_close: yearState.can_close && !yearState.closed, can_close_if_lodged: yearState.can_close_if_lodged && !yearState.closed,
-    refusals: yearState.closed ? [] : yearState.refusals,
-    warnings: yearState.closed ? [] : yearState.warnings || [],
-    months: yearState.months, ...(yearState.handled_outside ? { handled_outside: yearState.handled_outside } : {}), /* MOVEIN-PAST-YEAR-2: the one sentence why */
-    next: yearState.next
-  };
-}
-
 /** GET /year/:fy/status → { fiscal_year, closed, closed_with? { at, by, by_name, how, profit_minor? } (a closed year's evidence), can_close, can_close_if_lodged, reclosing, refusals, warnings, months, next } — what a close would say, nothing written */
 // @does A financial year in -> we read what a close would say, writing nothing -> closed, can_close, the refusals and the months.
 router.get('/year/:fy/status', auth, moneyReader, on, ...checked('GET /year/:fy/status'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ACC-292: a report holding costs is refused whole, before anything is looked up or built */
     if (!/^\d{4}(-\d{2})?$/.test(req.params.fy)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const e = ctx(req);
     const { yearState, closedEvent } = await withEntity(e, async (handle) => {
       const state = await BooksLib.yearState(handle, e, req.params.fy, { warn: true, req });
       return { yearState: state, closedEvent: state.closed ? await Store.yearCloseEvent(handle, e, state.fiscal_year) : null };
     });
-    res.json(yearStatusAnswer(req, yearState, closedEvent));
+    res.json(require('../lib/books-year-past').statusAnswer(req, yearState, closedEvent, curOf(req)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -2112,31 +2106,23 @@ router.get('/periods', auth, periodsReader, on, ...checked('GET /periods'), asyn
   try {
     const e = ctx(req);
     const yearAsked = req.query.fy ? String(req.query.fy) : null;
-    const { rows, figures, setting, taxStates, trail, marks } = await withEntity(e, async (handle) => {
-      const all = await Store.periods(handle, e, null),
-        books = await BooksLib.settingOf(handle, e);
-      const figures = await Store.periodFigures(handle, e, null); /* every year: the books start and the lock line are read across years, whatever year the page asks */
+    const { parts, marks } = await withEntity(e, async (handle) => {
+      const parts = await MonthsRead.read(handle, e, yearAsked), all = parts.rows, figures = parts.figures;
       /* REP-69 A: the months are chosen by entries, not by an SV sum: a bank-fed client has income and no SV entry. ONE-FIGURE: a month's "sales" is the profit and loss's income for that month (its total_income_minor: the sales ledgers, before tax) — the entry totals the store sums carry the tax in them, so they only count the entries */
       const byMonth = new Map(all.map((item) => [item.fiscal_year + '|' + Number(item.period), item]));
       const withSales = !req.reads_money ? [] : figures.filter((x) => x.entries > 0 && byMonth.get(x.fiscal_year + '|' + x.period) && Number(x.period) >= 1);
       const monthlyPl = await BooksLib.profitAndLossMonths(handle, e, withSales.map((x) => { const month = byMonth.get(x.fiscal_year + '|' + x.period); return { from: booksEngines.ymd(month.start_date), to: booksEngines.ymd(month.end_date) }; })); /* ONE read of the lines for every month, the P&L engine once per month */
       withSales.forEach((item, n) => { item.sales_minor = Number(monthlyPl[n].total_income_minor || 0); item.profit_minor = Number(monthlyPl[n].profit_minor || 0); /* C-F-01: income less expenses, before tax, from the same P&L read: a month of rent and fees is a loss, not "no income" */ });
       const marks = req.query.marks ? await require('../db').trySavepoint(handle, () => require('../lib/books-period-choices').checkedByMonth(handle, e, all, figures), null) : null; /* a read that fails inside the transaction is rolled back to its savepoint: the picker then names no count. ?marks=1: each month's checked n of m (review-mark's rule, one read) */
-      return { rows: all, figures, setting: books, taxStates: await Period().returnStatesFor(handle, e, books, all), trail: await Store.lockTrail(handle, e, yearAsked), marks };
+      return { parts, marks };
     });
-    /* the dates as dates ('YYYY-MM-DD'), never a Date through JSON — that is the day before, east of UTC */
-    const dated = rows.map((item) => Object.assign({}, item, { start_date: booksEngines.ymd(item.start_date), end_date: booksEngines.ymd(item.end_date) }));
-    /* ACC-204: the tax periods of every year the rows hold, each with its form, so a month's lock advice names the period it ends in */
-    const taxPeriods = [].concat(...Array.from(taxStates.values()).map((state) => state.periods.map((item) => Object.assign({ form: state.form }, item))));
-    /* M157: entries + sales per month, and what each month may do (the server's one rule — B.periodAdvice) */
-    const shopDay = require('../lib/books-hooks').dayOf(CLOCK.now(), setting),
+    const figures = parts.figures, setting = parts.setting,
       periodChoices = require('../lib/books-period-choices'),
-      lockLine = BooksLib.booksLockLine(dated, figures),
-      beginDay = require('../lib/books-start').floorOf(require('../lib/books-start').startDay(setting, lockLine.books_start), setting), /* MOVEIN-PAST-YEAR-1: the live floor; PATTERN-A: the ONE books' start (lib/books-start) marks the months before it */
-      advised = require('../lib/books-month-advice').seatAnswer(BooksLib.periodAdvice(dated, figures, shopDay, taxPeriods, trail, beginDay), { owner: isOwner(req), why: require('../lib/access').canEdit(req.identity) ? SAID.ownerOnly : 'View-only: you can read the books, not change them.' }); /* GREY-AU: Lock / Open again are the owner's: any other seat is told so, in its words */
+      { dated, shopDay, lockLine, beginDay, advised } = MonthsRead.advise(parts, { owner: isOwner(req), why: require('../lib/access').canEdit(req.identity) ? SAID.ownerOnly : 'View-only: you can read the books, not change them.' });
     /* the year under review ({ fy, from, to }) is the server's, from the months as stored: every view of a firm opens on it (W15 / W17) */
     const shown = stripFigures(req, req.query.marks ? periodChoices.withChecked(advised, marks) : advised); /* STAFF-BOOKS: the months without their figures for a seat that may not read them */
-    res.json(Object.assign({ return_name: require('../lib/pack-words').wordsFor(BooksLib.packOf(setting)).returnShort /* RW3-16: the client's own return word (BAS · VAT return), so a page with no pack registry names its tab; null = no word */, under_review: periodChoices.underReview(BooksLib.markBeforeBooks(dated, beginDay), shopDay), years: periodChoices.yearsOf(shown, shopDay), months_to_lock: BooksLib.monthsNotLocked(BooksLib.markBeforeBooks(shown, beginDay), shopDay) /* W4-13: the ONE count of months to lock (the practice read's own function), so Months and Month lock say what the year box says */, periods: shown.filter((item) => !yearAsked || item.fiscal_year === yearAsked) }, lockLine)); /* W22: books_start · lock_date · gaps, the one lock line */
+    const whole = (Object.assign({ return_name: require('../lib/pack-words').wordsFor(BooksLib.packOf(setting)).returnShort /* RW3-16: the client's own return word (BAS · VAT return), so a page with no pack registry names its tab; null = no word */, under_review: periodChoices.underReview(BooksLib.markBeforeBooks(dated, beginDay), shopDay), years: periodChoices.yearsOf(shown, shopDay), months_to_lock: BooksLib.monthsNotLocked(BooksLib.markBeforeBooks(shown, beginDay), shopDay) /* W4-13: the ONE count of months to lock (the practice read's own function), so Months and Month lock say what the year box says */, periods: shown.filter((item) => !yearAsked || item.fiscal_year === yearAsked) }, lockLine)); /* W22: books_start · lock_date · gaps, the one lock line */
+    res.json(req.reads_money ? await forBooksDoor(req, e, 'periods', whole) : whole); /* ACC-292: a month's profit is cost money */
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -2182,6 +2168,7 @@ router.get('/packs', auth, ownerOrAccountant, on, ...checked('GET /packs'), asyn
 // @does A pack kind, year and period in -> we build the accountant's pack and store its file -> the pack id, checksum and manifest (owner only).
 router.post('/packs', auth, ownerOrAccountant, on, ...checked('POST /packs'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ACC-292: a report holding costs is refused whole, before anything is looked up or built */
     const b = req.body || {};
     const r = await require('../lib/books-pack').build(ctx(req), { kind: b.kind, fiscal_year: b.fiscal_year, period: b.period, by: byOf(req) });
     res.json({ ok: true, pack: { pack_id: r.pack_id, sha256: r.sha256, stored: r.stored, bytes: r.bytes }, manifest: manifestView(r.manifest) });
@@ -2199,6 +2186,7 @@ router.post('/packs', auth, ownerOrAccountant, on, ...checked('POST /packs'), as
 // @does A pack id in -> we read its manifest and whether it has a file and was confirmed -> the pack (owner only).
 router.get('/packs/:id', auth, ownerOrAccountant, on, ...checked('GET /packs/:id'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ACC-292: a report holding costs is refused whole, before anything is looked up or built */
     const e = ctx(req),
       id = String(req.params.id);
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
@@ -2229,6 +2217,7 @@ router.get('/packs/:id', auth, ownerOrAccountant, on, ...checked('GET /packs/:id
 // @does A pack id in -> we fetch the stored zip of that pack -> the zip file to download (owner only).
 router.get('/packs/:id/file', auth, ownerOrAccountant, on, ...checked('GET /packs/:id/file'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ACC-292: a report holding costs is refused whole, before anything is looked up or built */
     if (!UUID.test(String(req.params.id))) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const downloaded = await require('../lib/books-pack').download(ctx(req), String(req.params.id));
     if (!downloaded.found) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
@@ -2437,6 +2426,7 @@ function returnFromRailAnswer(err) {
 // @does The shop's own return for one period read from its posted books, with the tax credit waiting for a tax invoice when the country pack holds one -> the return answer.
 router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ACC-292: a report holding costs is refused whole, before anything is looked up or built */
     const form = await Period().taxReturn(ctx(req), req.books, req.query || {});
     const movedNotes = await movedByLockNotes(ctx(req), form); /* AC-F-02 */
     if (movedNotes.length) form.notes = (form.notes || []).concat(movedNotes);
@@ -2459,6 +2449,7 @@ router.get('/loans', auth, moneyReader, on, ...checked('GET /loans'), async (req
 // @does Nothing in -> we read the stored tax close of each period of a year declared lodged -> the period, the net it carried and the close date.
 router.get('/gst/lodged', auth, moneyReader, on, ...checked('GET /gst/lodged'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ACC-292: a report holding costs is refused whole, before anything is looked up or built */
     res.json(await Period().lodgedPeriods(ctx(req), req.books));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2607,5 +2598,5 @@ module.exports._test = { isOwner, minorOf, flat, manifestView, sourceOf };
 /* the books' refusals answered the same way from another door (routes/chits.js POST /:chit_id/payment — drift D1) */
 module.exports.fail = fail;
 /* the gates every ledger route sits behind, for a sibling router that must keep the ledger's rules (routes/books-money.js) */
-module.exports.gates = { noKey, editor, on, owner, moneyReader, mayReadMoney, ownerOrAccountant, checked, refuse, bankWriter, statementFail, stampOfReq, ctx }; /* mayReadMoney: routes/crm hides dues from the seat this refuses (Y-F-05); the Home finance card the same (AF-F-03) */
+module.exports.gates = { reportStop: (req, res) => costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY), noKey, editor, on, owner, moneyReader, basReader, mayReadMoney, ownerOrAccountant, checked, refuse, bankWriter, statementFail, stampOfReq, ctx }; /* mayReadMoney: routes/crm hides dues from the seat this refuses (Y-F-05); the Home finance card the same (AF-F-03) */
 module.exports.alreadyPaid = alreadyPaid;

@@ -13,7 +13,7 @@ let n = 0; const ok = (c, m) => { assert(c, m); n++; console.log('  ok  ' + m); 
 ok(['Bookkeeper', 'Accountant', ' book-keeper ', 'ACCOUNTANT'].every((l) => access.labelHat(l, access.EDITOR) === 'manager'), 'Bookkeeper / Accountant label at editor level gives the manager hat');
 ok(access.labelHat('Bookkeeper', access.VIEWER) === null && access.labelHat('Accountant', access.COMMENTER) === null, 'a read-only level gets no hat from the label');
 ok(['Cashier', 'Senior accountant to the owner', '', null, undefined].every((l) => access.labelHat(l, access.EDITOR) === null), 'any other label changes nothing');
-const seat = { identity: { identity_type: 'actor', parent_entity_id: 'shop', hat: access.labelHat('Bookkeeper', access.EDITOR), access_level: 'editor' } };
+const seat = { identity: { identity_type: 'actor', parent_entity_id: 'shop', whole_entity: true /* requirement 21: with the whole business (the flag, or a shop with no branch) */, hat: access.labelHat('Bookkeeper', access.EDITOR), access_level: 'editor' } };
 ok(owner.isInHouseAccountant(seat) === true, 'the hat the label gives IS the in-house accountant seat the money doors ask for');
 const src = fs.readFileSync(path.join(__dirname, '..', 'routes', 'actors.js'), 'utf8');
 const fnAt = src.indexOf('async function hatForNewActor(');

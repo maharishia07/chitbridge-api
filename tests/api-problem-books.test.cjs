@@ -22,7 +22,6 @@ const fs = require('fs');
 const http = require('http');
 const crypto = require('crypto');
 const express = require('express');
-
 const HERE = path.join(__dirname, '..');
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
 process.env.NODE_ENV = 'test';
@@ -135,14 +134,6 @@ const ADVICE_PATCH = (ready) => ({
   store: { payment: async () => ({ payment_id: PARTY }), adviceReady: async () => ready },
   books: { adviceFor: async () => ({ may: { send_advice: { ok: false, why: 'already_sent', say: 'An advice is already sent.' }, share_advice: { ok: true } }, advice: { chit_id: '99999999-9999-4999-8999-999999999999' } }) }
 });
-/** a registered Indian shop: the identities row the tax routes read (its GSTIN makes a GSTR possible), and a held copy of one chit with its invoice block */
-const IN_SHOP = { sqlRows: (sql) => (/FROM identities/.test(sql) ? { rows: [{ identity_id: SHOP, gstn: '33AAAAA0000A1Z5', display_name: 'Ponni Stores', country: 'IN', policy_flags: {}, timezone: 'Asia/Kolkata' }], rowCount: 1 } : null) };
-/** the same shop with no GSTIN (unregistered), and one in Australia: the seller facts a handler answers as null */
-const shopWith = (extra) => ({ sqlRows: (sql) => (/FROM identities/.test(sql) ? { rows: [Object.assign({ identity_id: SHOP, gstn: null, display_name: null, country: 'IN', policy_flags: {}, timezone: 'Asia/Kolkata' }, extra)], rowCount: 1 } : null) });
-const NO_GSTIN_SHOP = shopWith({});
-const AU_SHOP = shopWith({ country: 'AU', timezone: 'Australia/Sydney' });
-const COPY_ENTRY = { chit_id: PARTY, direction: 'sent', sells: true, status: 'accepted', provisional: false, frozen: true, rated: 1, unrated: 0, seller: { LglNm: 'Ponni Stores' }, buyer: { LglNm: 'Ravi' }, invoice: { Version: '1.1', ValDtls: { AssVal: 100 }, ItemList: [] } };
-const COPY_PATCH = { cost: { isCostBlind: async () => false }, taxcopy: { copyOf: async () => ({ chit_id: PARTY }), invoiceOf: async () => require(path.join(HERE, 'lib', 'tax-copy')).invoiceFrom(COPY_ENTRY) } };
 const BAD_MONEY = { party_id: PARTY, amount_minor: 100, currency: 'USD', mode: 'cash' };
 /** the cash position of a shop with one drawer and nothing owed, made by the cash engine's own project() (the stand-in db cannot seat the ledgers read() needs) */
 const CASH_PATCH = {
@@ -157,7 +148,7 @@ const CASH_PATCH = {
 /* the READY side of the reads whose not-ready answer the stand-in db gives: the schema is learned from both branches of the handler (API-8 review) */
 /* the stand-in answers (the READY reads, the writes' literals, the ledger and statement patches, the Needs-you and opening rows): tests/support/api-problem-books-fixtures.cjs */
 const {
-  EVIDENCE_ROWS, RAIL_STOP, RETURN_BASE, RETURN_READY, RETURN_NEEDS, REVALUE_READY, ENTRY, ENTRY2, CHIT, DAY, ATTENTION_COUNTS, ATTENTION_ENTRIES, ATTENTION_PATCH, BILL_LATE, BILL_QUIET, PARTY_BILLS, BILLS_PATCH, PAY_ROW, JOURNAL, JOURNAL_MOVED, DUPLICATE, OFF, REVERSAL, REVERSAL_REOPENS, ALLOCATION, CHEQUE, PROPOSAL, PROPOSAL_SETTLES, ADVICE, RECORDED, RECORDED_SETTLES, REPLAY, OUTCOME, ENABLED, RETRIED, CHART, LEDGER_LINE, LEDGER_LINE_BARE, LEDGER_PATCH, LEDGER_PAGE_PATCH, packIN, ASSET_DISPOSED, COMPARE_READY, COMPARE_PATCH, STATEMENT_PATCH, MANUAL_PREVIEW, SHOP_TERMS, PAID, PAYMENT_PATCH, ADVICE_PATCH_READY, OPENING_REFUSAL, OPENING_PREVIEW, OPENING_SAVED, OPENING_CHANGE
+  EVIDENCE_ROWS, RAIL_STOP, RETURN_BASE, RETURN_READY, RETURN_NEEDS, REVALUE_READY, ENTRY, ENTRY2, CHIT, DAY, ATTENTION_COUNTS, ATTENTION_ENTRIES, ATTENTION_PATCH, BILL_LATE, BILL_QUIET, PARTY_BILLS, BILLS_PATCH, PAY_ROW, JOURNAL, JOURNAL_MOVED, DUPLICATE, OFF, REVERSAL, REVERSAL_REOPENS, ALLOCATION, CHEQUE, PROPOSAL, PROPOSAL_SETTLES, ADVICE, RECORDED, RECORDED_SETTLES, REPLAY, OUTCOME, ENABLED, RETRIED, CHART, LEDGER_LINE, LEDGER_LINE_BARE, LEDGER_PATCH, LEDGER_PAGE_PATCH, packIN, ASSET_DISPOSED, COMPARE_READY, COMPARE_PATCH, STATEMENT_PATCH, MANUAL_PREVIEW, SHOP_TERMS, PAID, PAYMENT_PATCH, ADVICE_PATCH_READY, OPENING_REFUSAL, OPENING_PREVIEW, OPENING_SAVED, OPENING_CHANGE, IN_SHOP, shopWith, NO_GSTIN_SHOP, AU_SHOP, COPY_ENTRY, COPY_PATCH
 } = require('./support/api-problem-books-fixtures.cjs')({ SHOP, PARTY, SETTING_ROW, HERE });
 const WRITES_READY = [
   /* l16: the opening balances page (routes/books-opening.js): the library's answers stand in, the route's own gates, schema and refusal mapping run for real */
@@ -386,6 +377,7 @@ const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
   X('gstr-month-words', 'GET /api/tax/gstr', 400, { setup: IN_SHOP, url: '/api/tax/gstr?month=abc' }),
   X('gstr-form-unknown', 'GET /api/tax/gstr', 400, { setup: IN_SHOP, url: '/api/tax/gstr?month=2026-10&form=gstr9' }),
   X('ledger-month-not-a-month', 'GET /api/tax/ledger', 400, { setup: IN_SHOP, url: '/api/tax/ledger?month=0001-01' }),
+  X('ledger-staff-asks', 'GET /api/tax/ledger', 403, { setup: Object.assign({ who: STAFF }, IN_SHOP), url: '/api/tax/ledger?month=2026-10' }),
   X('rated-lines-no-hsn', 'POST /api/tax/rate', 200, { setup: NO_GSTIN_SHOP, body: { lines: [{ name: 'tea', qty: 1 }] } }),
   X('computed-unregistered-seller', 'POST /api/tax/compute', 200, { setup: NO_GSTIN_SHOP, body: { lines: [{ name: 'tea', qty: 1, price: 10, gst_rate: 0 }] } }),
   X('computed-non-india-seller', 'POST /api/tax/compute', 200, { setup: AU_SHOP, body: { lines: [{ name: 'tea', qty: 1, price: 10, gst_rate: 10 }] } }),
@@ -403,6 +395,16 @@ const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
   X('advice-already-recorded', 'PATCH /api/books/payments/:id', 409, { body: { advice_chit_id: PARTY }, patch: ADVICE_PATCH(true) }),
   X('advice-not-ready', 'PATCH /api/books/payments/:id', 503, { body: { advice_chit_id: PARTY }, patch: ADVICE_PATCH(false) })
 ]).concat(require('./problem-books-dues-rows.cjs')(X, MOUNT, STAFF)).concat([X('import-running', 'POST /api/books/move-in/import', 409, { setup: { sqlRows: (sql) => (/pg_try_advisory_xact_lock/.test(sql) ? { rows: [{ got: false }], rowCount: 1 } : null) }, body: { confirm: true, decisions: [{ incoming: 'ContactName', field: 'name' }], kind: 'contacts', source: 'xero', csv: 'ContactName,PhoneNumber,EmailAddress\nAsha Traders,9999,a@x.in' } }), X('import-not-loaded', 'POST /api/books/move-in/import', 503, { body: { confirm: true, decisions: [{ incoming: 'ContactName', field: 'name' }], kind: 'contacts', source: 'xero', csv: 'ContactName,PhoneNumber,EmailAddress\nAsha Traders,9999,a@x.in' }, patch: { movein_apply: { world: async () => ({}), plan: () => ({ rows: [], counts: {}, notes: [] }), apply: async () => { throw Object.assign(new Error('canceling statement due to statement timeout'), { code: '57014' }); } } } }), X('preview-too-slow', 'POST /api/books/move-in/preview', 503, { body: { decisions: [{ incoming: 'ContactName', field: 'name' }], kind: 'contacts', source: 'xero', csv: 'ContactName,PhoneNumber,EmailAddress\nAsha Traders,9999,a@x.in' }, patch: { movein_apply: { world: async () => { throw Object.assign(new Error('canceling statement due to statement timeout'), { code: '57014' }); }, plan: () => ({ rows: [], counts: {}, notes: [] }), apply: async () => ({}) } } })]).concat(require('./support/api-problem-books-tax-invoice.cjs').rows(X, ENTRY)); /* FW5-02: the confirm door's rows go last too; the row goes last on purpose: the golden replay digests the idempotency keys, so an earlier row moves every later one */
+
+/* the two declared 503s of the bank page's doors, each raised once; played after everything (`last`), so no earlier recording moves */
+const LAST_503 = [
+  X('rules-post-not-ready', 'POST /api/books/bank/rules/post', 503, { body: { account: '1510', currency: 'INR', lines: [{ ref: 'bank:0123456789abcdef01234567-1', date: '2026-12-01', amount_minor: 4500, side: 'out' }] }, patch: { rulesPost: { postLines: async () => { throw Object.assign(new Error('The database update for bank rules has not been run yet. Nothing was posted.'), { code: 'BOOKS_NOT_MIGRATED', status: 503 }); } } } }),
+  X('last-four-not-ready', 'POST /api/books/bank/last4', 503, { body: { account_id: PARTY, last4: '1234' }, patch: { last4: { setLast4: async () => { throw BSF.refuse('The database update that keeps the last four digits has not been run yet. Nothing was saved.', 'BANK_LAST4_NOT_READY', 503); } } } }),
+  X('last-four-two-digits', 'POST /api/books/bank/last4', 400, { body: { account_id: PARTY, last4: '12' } }), /* the door's declared 400: refused before anything is read */
+  /* the declared 422 of the two reads: a refusal in words from the first library each asks */
+  X('risk-no-country', 'GET /api/books/risk', 422, { patch: { riskView: { view: async () => { throw Object.assign(new Error('Choose the country of the shop first.'), { code: 'NO_COUNTRY' }); } } } }),
+  X('period-end-no-country', 'GET /api/books/period-end', 422, { patch: { periodsRead: { read: async () => { throw Object.assign(new Error('Choose the country of the shop first.'), { code: 'NO_COUNTRY' }); } } } }),
+].map((one) => Object.assign(one, { last: true }));
 
 /* FIN-63: every call is its own attempt (a fresh Idempotency-Key: the money doors require one); `noKey` leaves it off to see the refusal */
 let attempts = 0;
@@ -445,14 +447,14 @@ function scenariosOf(routes) {
     });
     if (BODY_METHODS.includes(method) && route.includes(' ' + MOUNT + '/')) generic.push({ id: 'stale-page', route, url: urlOf(routes[route], false), body: {}, setup: {}, headers: { 'x-books-for': '88888888-8888-4888-8888-888888888888', 'x-books-store': '99999999-9999-4999-8999-999999999999' }, expect: 409 }); /* the stale-page world: a firm write whose page says client A while X-Books-For names B is 409 STORE_MISMATCH on every books write door */
   });
-  const extras = EXTRAS.map((one) => Object.assign({}, one, { url: one.url || urlOf(routes[one.route] || '', false), extra: true }));
-  return generic.concat(extras.filter((one) => routes[one.route])).sort((a, b) => (a.route === 'GET /api/books/risk') - (b.route === 'GET /api/books/risk')); /* /risk, added after the golden replay was recorded, is played LAST: a call's number is written into the statements of the writes after it, so in its sorted place it would move their recordings */
+  const extras = EXTRAS.concat(LAST_503).map((one) => Object.assign({}, one, { url: one.url || urlOf(routes[one.route] || '', false), extra: true })), late = (one) => (one.last ? 3 : generic.includes(one) && one.route === 'POST /api/books/bank/last4' ? 2 : Number(one.route === 'GET /api/books/risk'));
+  return generic.concat(extras.filter((one) => routes[one.route])).sort((a, b) => late(a) - late(b)); /* the last-four door's own worlds are played after everything, for the same reason as /risk. /risk, added after the golden replay was recorded, is played LAST: a call's number is written into the statements of the writes after it, so in its sorted place it would move their recordings */
 }
 
 /** a scenario that needs a row the stand-in db cannot make swaps one library function for its answer, then puts the real one back */
 function applyPatch(patch) {
   const lib = (name) => require(path.join(HERE, 'lib', name));
-  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), taxmark: lib('books-tax-invoice-mark'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), undo: lib('bank-statement-undo'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), rules: lib('bank-rules'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense'), movein_apply: lib('move-in') };
+  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), taxmark: lib('books-tax-invoice-mark'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), undo: lib('bank-statement-undo'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), rules: lib('bank-rules'), rulesPost: lib('bank-rules-post'), last4: lib('bank-last4'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense'), movein_apply: lib('move-in'), riskView: lib('risk-view'), periodsRead: lib('books-periods-read') };
   const undo = [];
   Object.keys(patch || {}).forEach((which) => Object.keys(patch[which]).forEach((name) => {
     undo.push([modules[which], name, modules[which][name]]);
@@ -470,9 +472,7 @@ async function runScenario(port, scenario) {
   restore();
   return answer;
 }
-
 const legacyOf = (key, scenario) => (JSON.parse(fs.readFileSync(LEGACY_FILE, 'utf8')).routes[key] || { answers: [] }).answers.find((answer) => answer.scenario === scenario);
-
 function checkProblemBody(label, answer) {
   check(label + ': content-type is application/problem+json', /application\/problem\+json/.test(answer.type), answer.type);
   check(label + ': has every Problem field', answer.json && REQUIRED_FIELDS.every((name) => answer.json[name] !== undefined), answer.json);
@@ -704,7 +704,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   const mounted = MOUNTS.map((mount) => ({ mount, router: require(path.join(HERE, ROUTE_FILES[mount])) }));
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-opening.js')) }); /* l16: the opening balances page's doors, its own file under the same mount */
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-money.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-suspense.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-evidence.js')) }); /* FW2-03 */ /* ACC-206 B: a second router under the same mount (the ledger's own gates, its own file) */
-  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-events-batch.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-tax-invoice.js')) }); /* FW5-02 */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-statement-count.js')) }); /* SPD bank Add: POST /events/batch, its own file under the same mount (1129) */
+  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-events-batch.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-tax-invoice.js')) }); /* FW5-02 */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-statement-count.js')) }); /* SPD bank Add: POST /events/batch, its own file under the same mount (1129) */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-bank-last4.js')) }); /* b985: its refusals and its closed answer */
   const routes = Object.assign({}, ...mounted.map((one) => routesOf(one.router, one.mount)));
   const app = express();
   app.use((req, res, next) => {

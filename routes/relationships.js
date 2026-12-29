@@ -342,6 +342,51 @@ function hideOwed(row) {
 }
 
 // List my suppliers — has_catalogue reflects an active default schema only
+/* ⭐ WHAT EACH SUPPLIER GIVES ME, ON THE LIST (Athi, 2026-09-06: "the customer knows without even clicking — special discount for you").
+   Per supplier: their live offers scoped to a group I am in or to me by name (lib/customer-groups), by the supplier's own names and the
+   engine's promise. Read in parallel; a supplier whose read fails simply shows no tag. A stranger gets [] everywhere. */
+async function addForYou(rows, owner, zoneOfSupplier) {
+  try {
+    const libs = { cg: require('../lib/customer-groups'), cv: require('../lib/catalogue-view'), eng: require('../lib/offers-engine').CBOffers };
+    await Promise.all(rows.map((item) => addForYouTo(item, owner, zoneOfSupplier, libs)));
+  } catch (e) {
+    log.fellBack('relationships GET /suppliers: did not parse — carried on without it', e, 'debug');
+  }
+}
+
+/** one supplier's live offers for me, onto its row as for_you; a read that fails leaves an empty list */
+async function addForYouTo(item, owner, zoneOfSupplier, { cg, cv, eng }) {
+  /* ⚠️ A LOCAL SUPPLIER HAS NO OFFERS AND NEVER WILL — they are not on the platform. Asking anyway costs two
+   reads per row and can only ever answer []; a shop whose suppliers are mostly local is exactly the shop
+   that would feel it. Skipping is cheaper AND more honest than an empty answer that looks computed. */
+  if (item.on_rail === false) {
+    item.for_you = [];
+    return;
+  }
+  try {
+    const [groups, all] = await Promise.all([
+      cg.groupsOf({ seller_id: item.supplier_entity_id, viewer_id: owner, withEntity }),
+      cv.liveOffers({ entity_id: item.supplier_entity_id, withEntity, all: true })
+    ]);
+    item.for_you = cg
+      .offersFor(all, groups)
+      .filter((x) => x.customer_group)
+      .map((x) => {
+        let p = null;
+        try {
+          p =
+            eng && eng.promise ? eng.promise(x, { now: new Date(), timezone: zoneOfSupplier[item.supplier_entity_id], money: (n) => offerMoney(n, item.supplier_money), customer_groups: groups }) : null;
+        } catch (e) {
+          log.fellBack('relationships GET /suppliers: did not parse — carried on without it', e, 'debug');
+        }
+        return { label: x.label, promise: p || null, scope: x.scope || 'line', exclusive: !!x.exclusive };
+      });
+  } catch (e) {
+    log.fellBack('relationships GET /suppliers: did not parse — answered with none', e, 'debug');
+    item.for_you = [];
+  }
+}
+
 // @does Nothing but the signed-in shop -> we list its suppliers with what each publicly shares and whether they have a catalogue -> the suppliers.
 router.get('/suppliers', grantFront, auth, ...checked('GET /suppliers'), async (req, res) => {
   try {
@@ -360,49 +405,7 @@ router.get('/suppliers', grantFront, auth, ...checked('GET /suppliers'), async (
       o.facts = facts;
       return o;
     });
-    /* ⭐ WHAT EACH SUPPLIER GIVES ME, ON THE LIST (Athi, 2026-09-06: "the customer knows without even clicking — special discount for you").
-       Per supplier: their live offers scoped to a group I am in or to me by name (lib/customer-groups), by the supplier's own names and the
-       engine's promise. Read in parallel; a supplier whose read fails simply shows no tag. A stranger gets [] everywhere. */
-    try { if (req.acting_for_grant) throw new Error('grant'); /* CON-165: the offers a supplier gives are cut from a firm's answer: skip the reads */
-      const cg = require('../lib/customer-groups');
-      const cv = require('../lib/catalogue-view');
-      const eng = require('../lib/offers-engine').CBOffers;
-      await Promise.all(
-        rows.map(async (item) => {
-          /* ⚠️ A LOCAL SUPPLIER HAS NO OFFERS AND NEVER WILL — they are not on the platform. Asking anyway costs two
-           reads per row and can only ever answer []; a shop whose suppliers are mostly local is exactly the shop
-           that would feel it. Skipping is cheaper AND more honest than an empty answer that looks computed. */
-          if (item.on_rail === false) {
-            item.for_you = [];
-            return;
-          }
-          try {
-            const [groups, all] = await Promise.all([
-              cg.groupsOf({ seller_id: item.supplier_entity_id, viewer_id: owner, withEntity }),
-              cv.liveOffers({ entity_id: item.supplier_entity_id, withEntity, all: true })
-            ]);
-            item.for_you = cg
-              .offersFor(all, groups)
-              .filter((x) => x.customer_group)
-              .map((x) => {
-                let p = null;
-                try {
-                  p =
-                    eng && eng.promise ? eng.promise(x, { now: new Date(), timezone: zoneOfSupplier[item.supplier_entity_id], money: (n) => offerMoney(n, item.supplier_money), customer_groups: groups }) : null;
-                } catch (e) {
-                  log.fellBack('relationships GET /suppliers: did not parse — carried on without it', e, 'debug');
-                }
-                return { label: x.label, promise: p || null, scope: x.scope || 'line', exclusive: !!x.exclusive };
-              });
-          } catch (e) {
-            log.fellBack('relationships GET /suppliers: did not parse — answered with none', e, 'debug');
-            item.for_you = [];
-          }
-        })
-      );
-    } catch (e) {
-      log.fellBack('relationships GET /suppliers: did not parse — carried on without it', e, 'debug');
-    }
+    if (!req.acting_for_grant) await addForYou(rows, owner, zoneOfSupplier); /* CON-165: the offers a supplier gives are cut from a firm's answer: skip the reads */
     for (const row of rows) delete row.supplier_money; /* read above for the supplier's own offer wording; not part of the answer */
     await partyFields.decorate(withEntity, owner, rows, 'supplier_entity_id', 'supplier');
     /* RAIL-146l: what the shop owes a supplier is purchase money - a login without can_see_costs gets null + cost_hidden (lib/dues-view R2), as on GET /dues and the CRM list; ONE can_see_costs read, the owner pays none */

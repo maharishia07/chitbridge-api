@@ -16,7 +16,7 @@ const path = require('path');
 let n = 0;
 const contract = require('../lib/books-contract'), validate = require('../middleware/validate');
 const bound = contract.ROUTES['GET /pl'].queryBounds.by;
-assert.deepStrictEqual(bound.enum, ['month', 'quarter']); n++;
+assert.deepStrictEqual(bound.enum, ['month', 'quarter', 'half', 'year']); n++; /* requirements 16 (27 Dec): half years and years */
 const check = validate.urlEngine.compile({ type: 'object', properties: { by: bound } });
 assert.strictEqual(check({ by: 'month' }), true); n++;
 assert.deepStrictEqual(validate.errorsOf(check, { by: 'zz' }).map((item) => [item.field, item.code]), [['by', 'WRONG_VALUE']]); n++;

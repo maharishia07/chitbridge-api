@@ -6,7 +6,7 @@
  *   auto-assign          off = nobody is assigned · an unknown mode = nobody is assigned · a delegate chain that loops = nobody is assigned · a copy already held is left alone · a database that is down refuses and writes nothing.
  *   books-readers        a key never reads the books' money (not even an owner's) · the owner, a live grant and the shop's auditor do · a staff seat is refused (403 OWNER_ONLY) · a check that fails is refused, never let through.
  *   crm-followup-heir    the colleague chosen wins · else the shop's default assignee, unless that is the leaver or may not hold work · no settings row = the Unassigned bucket.
- *   own-limiters         four limiters, each its own name and max (40, 10, 30, 300), keyed by caller; the chit status limiter counts a PUT only.
+ *   own-limiters         five mounted limiters and two for the ask alone, each its own name and max, keyed by caller; the chit status limiter counts a PUT only.
  *   policy-signin        a sign-in text flag takes a string only (a list or an object is refused), control characters out, cut to its max.
  *   public-base          the configured base wins · a forged Host that is not loopback names nothing (relative links) · a loopback Host names itself.
  *   src/services/chit    an edge with an open chit is blocked; with none it is not; a connection that fails refuses (the error goes up, no silent "nothing open").
@@ -115,35 +115,26 @@ const norm = (sql) => String(sql).replace(/\s+/g, ' ').trim();
   /* ── books-readers ────────────────────────────────────────────────────────── */
   const { readers, READ_MONEY_WORDS } = require('../lib/books-readers');
   const refusals = [];
-  const gates = (who) =>
-    readers({
-      isOwner: (req) => !!req.owner,
-      roleGate: (_role, handler) => handler,
-      problem: (_req, _res, spec) => refusals.push(spec),
-      refusalOf: (err) => ({ status: 503, code: 'CHECK_FAILED', detail: err.message }),
-      ctx: () => ({}),
-      auditorMay: async (req) => {
-        if (who.fail) throw new Error('the check could not run');
-        return !!req.auditor;
-      }
-    });
-  const gate = gates({});
-  check('books-readers: the owner reads the money', (await gate.mayReadMoney({ owner: true })) === true);
-  check('books-readers: a live grant reads the money', (await gate.mayReadMoney({ acting_for_grant: 'g1' })) === true);
-  check("books-readers: the shop's auditor reads the money", (await gate.mayReadMoney({ auditor: true })) === true);
-  check('books-readers: a plain staff seat does not', (await gate.mayReadMoney({})) === false);
-  check("books-readers: a key never reads the money, not even the owner's", (await gate.mayReadMoney({ api_key: 'k', owner: true })) === false);
+  /* requirement 21: the gates read the request's own identity (lib/books-readers mayReadBooks), so the callers here are identities, not injected answers */
+  const person = (extra) => ({ identity: Object.assign({ identity_type: 'actor', parent_entity_id: 'shop', access_level: 'editor', hat: 'act', whole_entity: true }, extra) });
+  const OWNER_REQ = { identity: { identity_type: 'entity' } }, STAFF_REQ = () => person({});
+  const gates = () => readers({ roleGate: (_role, handler) => handler, problem: (_req, _res, spec) => refusals.push(spec), refusalOf: (err) => ({ status: 503, code: 'CHECK_FAILED', detail: err.message }) });
+  const gate = gates();
+  check('books-readers: the owner reads the money', (await gate.mayReadMoney(OWNER_REQ)) === true);
+  check('books-readers: a live grant reads the money', (await gate.mayReadMoney(Object.assign({ acting_for_grant: 'g1' }, person({})))) === true);
+  check("books-readers: the shop's auditor reads the money", (await gate.mayReadMoney(person({ access_level: 'commenter', can_see_costs: true }))) === true);
+  check('books-readers: a plain staff seat does not', (await gate.mayReadMoney(STAFF_REQ())) === false);
+  check("books-readers: a key never reads the money, not even the owner's", (await gate.mayReadMoney(Object.assign({ api_key: 'k' }, OWNER_REQ))) === false);
 
   let nextCalled = 0;
-  await gate.moneyReader({ owner: true }, {}, () => nextCalled++);
+  await gate.moneyReader(OWNER_REQ, {}, () => nextCalled++);
   check('books-readers: the money gate lets the owner through', nextCalled === 1 && refusals.length === 0);
-  await gate.moneyReader({}, {}, () => nextCalled++);
+  await gate.moneyReader(STAFF_REQ(), {}, () => nextCalled++);
   check('books-readers: the money gate refuses a staff seat 403 OWNER_ONLY in words', nextCalled === 1 && refusals.length === 1 && refusals[0].status === 403 && refusals[0].code === 'OWNER_ONLY' && refusals[0].detail === READ_MONEY_WORDS);
-  const broken = gates({ fail: true });
-  await broken.moneyReader({}, {}, () => nextCalled++);
+  await gate.moneyReader({ get identity() { throw new Error('the check could not run'); } }, {}, () => nextCalled++);
   check('books-readers: when the check itself fails the gate refuses, it never lets the request through (fail closed)', nextCalled === 1 && refusals.length === 2 && refusals[1].code === 'CHECK_FAILED');
 
-  const periodsReq = { owner: false };
+  const periodsReq = STAFF_REQ();
   await gate.periodsReader(periodsReq, {}, () => nextCalled++);
   check('books-readers: the months list opens to every signed-in seat and says whether this one reads the money', nextCalled === 2 && periodsReq.reads_money === false);
   await gate.periodsReader({ api_key: 'k' }, {}, () => nextCalled++);
@@ -176,11 +167,18 @@ const norm = (sql) => String(sql).replace(/\s+/g, ' ').trim();
   const app = { use: (route, limiter) => mounted.push({ route, limiter }) };
   mount(app, { rateLimit: (options) => options, intFromEnv: (_name, fallback) => fallback });
   const byName = Object.fromEntries(mounted.map((item) => [item.limiter.name, item]));
-  check('own-limiters: six limiters, each with its own name', mounted.length === 6 && ['api-governance-ai-draft', 'api-connector-reissue-code', 'api-connector-erp-test', 'api-chit-status', 'api-network-firm-invites', 'api-network-connection-asks'].every((name) => byName[name]));
+  check('own-limiters: five mounted limiters, each with its own name', mounted.length === 5 && ['api-governance-ai-draft', 'api-connector-reissue-code', 'api-connector-erp-test', 'api-chit-status', 'api-network-firm-invites'].every((name) => byName[name]));
+  const onTheAsk = require('../lib/own-limiters').askLimiters({ rateLimit: (options) => options, intFromEnv: (_name, fallback) => fallback });
+  check('own-limiters: two more stand on the ask alone, 60 per 15 minutes and 30 refusals a day', onTheAsk.map((item) => item.name).join() === 'api-network-connection-asks,api-network-connection-unknown' && onTheAsk[0].max === 60 && onTheAsk[0].windowMs === 15 * 60 * 1000 && onTheAsk[1].max === 30 && onTheAsk[1].windowMs === 24 * 60 * 60 * 1000 && onTheAsk.every((item) => typeof item.keyGenerator === 'function' && /try again/.test(item.message.message)));
+  process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-only-secret-for-readab-units';
+  const signIn = (identity, session) => ({ headers: { authorization: 'Bearer ' + require('jsonwebtoken').sign({ identity_id: identity, jti: session }, process.env.JWT_SECRET) }, ip: '10.0.0.1' });
+  const unknownKey = (request) => onTheAsk[1].keyGenerator(request);
+  check('own-limiters: the day of asks that named nobody is counted per business: two sign-ins of one share it, another business has its own', unknownKey(signIn('shop-1', 'a')) === unknownKey(signIn('shop-1', 'b')) && unknownKey(signIn('shop-1', 'a')) !== unknownKey(signIn('shop-2', 'a')));
+  check('own-limiters: the ask that named nobody counts a 404 only', onTheAsk[1].skipSuccessfulRequests === true && onTheAsk[1].requestWasSuccessful({}, { statusCode: 404 }) === false && onTheAsk[1].requestWasSuccessful({}, { statusCode: 200 }) === true);
   check('own-limiters: the maxima are 40, 10, 30 and 300 (each tighter than the global 500)', byName['api-governance-ai-draft'].limiter.max === 40 && byName['api-connector-reissue-code'].limiter.max === 10 && byName['api-connector-erp-test'].limiter.max === 30 && byName['api-chit-status'].limiter.max === 300);
   check('own-limiters: every limiter is keyed by the caller (a login cannot spend another login\'s allowance)', mounted.every((item) => typeof item.limiter.keyGenerator === 'function'));
   check('own-limiters: a refusal says too many requests, in words', mounted.every((item) => item.limiter.message.error === 'Too many requests' && /try again/.test(item.limiter.message.message)));
-  check('own-limiters: the firm door maxima are 10 (invitations) and 60 (asks), the ask counts a POST to the collection only', byName['api-network-firm-invites'].limiter.max === 10 && byName['api-network-connection-asks'].limiter.max === 60 && byName['api-network-connection-asks'].limiter.skip({ method: 'POST', path: '/' }) === false && byName['api-network-connection-asks'].limiter.skip({ method: 'POST', path: '/abc/approve' }) === true && byName['api-network-connection-asks'].limiter.skip({ method: 'GET', path: '/' }) === true);
+  check('own-limiters: the firm invitation is 10 per 15 minutes', byName['api-network-firm-invites'].limiter.max === 10);
   const statusLimiter = byName['api-chit-status'].limiter;
   check('own-limiters: the chit status limiter counts a PUT only (a read is skipped)', statusLimiter.skip({ method: 'GET' }) === true && statusLimiter.skip({ method: 'PUT' }) === false);
 

@@ -18,7 +18,7 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const SERVICE = 'src/services/network.js';
-const CALL = '  await refuseRemoteNodes([parent, child]);\n';
+const CALL = '  await refuseRemoteNodes([parent, child], client);\n';
 const TEST = 'place.local === false';
 const BEFORE_ENSURE = '  await refuseRemote([identityId]);\n';
 const UNRESOLVED = 'place.resolved === false';

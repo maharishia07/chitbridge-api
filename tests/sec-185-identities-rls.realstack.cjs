@@ -32,8 +32,11 @@ const failsWith = async (fn) => { try { await fn(); return null; } catch (e) { r
   const planted = [];
   try {
     await owner.query(B860);
-    const state = (await owner.query(`SELECT relrowsecurity AS rls, relforcerowsecurity AS forced, (SELECT count(*) FROM pg_policy WHERE polrelid = c.oid)::int AS policies FROM pg_class c WHERE oid = 'public.identities'::regclass`)).rows[0];
-    ok('R-0 b860 applied: RLS on, FORCE on, three policies; a second run is harmless', state.rls && state.forced && state.policies === 3, JSON.stringify(state));
+    const state = (await owner.query(`SELECT relrowsecurity AS rls, relforcerowsecurity AS forced FROM pg_class c WHERE oid = 'public.identities'::regclass`)).rows[0];
+    state.policies = (await owner.query(`SELECT polname || ':' || polcmd::text AS p FROM pg_policy WHERE polrelid = 'public.identities'::regclass`)).rows.map((row) => row.p).sort();
+    /* the exact list, never a count: a policy nobody named here fails (identities_read_my_firm is b983's) */
+    const named = ['identities_created_by_me:*', 'identities_own_tree:*', 'identities_read_counterparty:r', 'identities_read_my_firm:r'];
+    ok('R-0 b860 applied: RLS on, FORCE on, exactly the named policies; a second run is harmless', state.rls && state.forced && JSON.stringify(state.policies) === JSON.stringify(named), JSON.stringify(state));
     await owner.query(B860);
     const role = (await query('SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user')).rows[0];
     ok('R-1 the api role is not a superuser and does not bypass row security (else FORCE is a silent no-op)', role.rolsuper === false && role.rolbypassrls === false, JSON.stringify(role));

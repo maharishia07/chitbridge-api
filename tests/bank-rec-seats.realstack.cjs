@@ -3,7 +3,7 @@
  * tests/bank-rec-seats.realstack.cjs - DRIFT R8 (29 Nov 2026): bank_rec_log, per-seat differential on REAL Postgres as cb_app (RLS on), through the real routes (harness of tests/books-balance-carry-seats.realstack.cjs).
  * HAND-COMPUTED  shop M1 signs May (difference 0), June (700) and, after an unsigned July-September hole, October (35432), all AUD: the unbroken run ends 30 June, so EVERY reader says 700 to 2026-06-30, never October's 35432.
  *   shop M2 signs October alone (35432, no hole before it): every reader says 35432 to 2026-10-31. Two sign-offs of the same period_to (M3: 100 then 250): the newest wins, 250.
- * The same question (trial balance bank line as of the day, the practice list, the To do) is asked by the owner, a manager (editor), staff (commenter), a cashier (viewer), the firm's adviser and auditor under a grant, and an outsider:
+ * The same question (trial balance bank line as of the day, the practice list, the To do) is asked by the owner, an editor and a viewer (each before and after the owner gives access), a commenter with the Auditor seat, the firm's adviser and auditor under a grant, and an outsider:
  * every seat that is let in answers the OWNER's figure, every seat that is not carries no figure; a revoked grant carries none. The cuts are the route gates, never a second reader.
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-rec-seats.realstack.cjs   CARD 16-finance/bank-reconciliation-and-bank-rail
  */
@@ -93,8 +93,8 @@ async function tbBank(who, M, asOf, role) {
 const todoBank = async (who, M, role) => {
   const r = await call(who, 'GET', '/api/books/todo', role ? { member: M.id, role } : {});
   if (r.status !== 200) return { status: r.status, body: r.body };
-  const m = /bank_unexplained[\s\S]{0,900}?"unexplained_minor":(\d+)/.exec(JSON.stringify(r.body));
-  return { unexplained_minor: m ? Number(m[1]) : null };
+  const said = JSON.stringify(r.body), m = /bank_unexplained[\s\S]{0,900}?"unexplained_minor":(\d+)/.exec(said);
+  return { unexplained_minor: m ? Number(m[1]) : null, row: said.includes('bank_unexplained'), carries: /unexplained_minor|difference_minor/.test(said) };
 };
 const practiceBank = (body, id) => { const c = ((body && body.clients) || []).find((x) => String(x.entity_id) === String(id)); return c && c.bank ? { reconciled_to: c.bank.reconciled_to, unexplained_minor: c.bank.unexplained_minor } : null; };
 
@@ -128,7 +128,7 @@ async function main() {
       const later = await tbBank(ownerOf(M1), M1, '2026-10-31');
       expect(later.state === 'earlier' && later.period_to === '2026-06-30', 'M1 as of October says ' + JSON.stringify(later));
     });
-    const seats = [['manager (editor actor)', S.editor, null], ['staff (commenter actor)', S.commenter, null], ['cashier (viewer actor)', S.viewer, null],
+    const seats = [['staff (commenter actor)', S.commenter, null],
       ['firm adviser (grant)', A, 'adviser'], ['firm auditor (grant)', U, 'auditor'], ['outsider (owner of another business)', ownerOf(X), 'auditor']];
     const ownerTodo = await todoBank(ownerOf(M1), M1);
     await kase('DRIFT-R8-02', 'owner To do says the same 700', async () => { expect(ownerTodo.unexplained_minor === 700, JSON.stringify(ownerTodo)); });
@@ -141,7 +141,25 @@ async function main() {
         if (d.status === undefined) { expect(!outsider, 'the outsider read the client To do'); expect(d.unexplained_minor === ownerTodo.unexplained_minor, name + ' To do ' + JSON.stringify(d)); } else { expect(noFigure(d), name + ' To do refused but carried a figure'); }
       });
     }
-    await kase('DRIFT-R8-04', 'the practice list quotes the same figure per client, only to the firm that holds the grant', async () => {
+    /* requirement 21: the books are read by the owner, an accountant and whoever the owner gave access; sight of costs alone is not that. The same two people, before and after the owner gives it */
+    const given = [['editor actor', S.editor, 'the manager mark (in-house accountant)', "UPDATE identities SET hat = 'manager' WHERE identity_id = $1", { hat: 'manager' }],
+      ['viewer actor', S.viewer, 'the Auditor seat', "UPDATE identities SET access_level = 'commenter' WHERE identity_id = $1", {}]];
+    for (const [name, who, what, sql, now] of given) {
+      await kase('DRIFT-R8-03 ' + name + ' before ' + what, 'trial balance refused; To do answers without the bank row and without a figure', async () => {
+        const t = await tbBank(who, M1, '2026-06-30', null);
+        expect(t.status === 403 && noFigure(t), name + ' TB ' + JSON.stringify(t).slice(0, 200));
+        const d = await todoBank(who, M1, null);
+        expect(d.status === undefined && d.row === false && d.carries === false, name + ' To do ' + JSON.stringify(d));
+      });
+      await kase('DRIFT-R8-03 ' + name + ' after ' + what, 'trial balance bank line and To do: the owner figure', async () => {
+        await query(sql, [who.identity_id]);
+        const same_person = Object.assign({}, who, now);
+        const t = await tbBank(same_person, M1, '2026-06-30', null), d = await todoBank(same_person, M1, null);
+        expect(same(t, want.m1), name + ' TB ' + JSON.stringify(t));
+        expect(d.unexplained_minor === ownerTodo.unexplained_minor, name + ' To do ' + JSON.stringify(d));
+      });
+    }
+    await kase('DRIFT-R8-04','the practice list quotes the same figure per client, only to the firm that holds the grant', async () => {
       const pr = await call(ownerOf(P), 'GET', '/api/books-grants/practice');
       expect(pr.status === 200, 'practice ' + pr.status + ' ' + JSON.stringify(pr.body).slice(0, 200));
       const a = practiceBank(pr.body, M1.id), b = practiceBank(pr.body, M2.id), c = practiceBank(pr.body, M3.id);

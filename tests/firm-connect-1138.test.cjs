@@ -117,7 +117,7 @@ async function inviteTests() {
   const { fakeInviteDb } = require('./lib/firm-invite-fake-db.cjs');
   const store = fakeInviteDb();
   const sent = [];
-  const deps = (delivered) => ({ query: store.query, sendEmail: async (to, subject, html) => { sent.push({ to, subject, html }); return { delivered }; } });
+  const deps = (delivered) => ({ query: store.query, practiceOf: async () => false, sendEmail: async (to, subject, html) => { sent.push({ to, subject, html }); return { delivered }; } });
   const first = await invite.sendFirmInvite({ entityId: 'owner1', email: 'partner@example.com', deps: deps(true) });
   ok('invite: delivered says sent: true', first.sent === true && first.delivered === true);
   ok('invite: the e-mail names the shop, its sign-in name and what to do, from a fixed template', /rao-stores/.test(sent[0].html) && /Rao/.test(sent[0].html) && /ask .* to connect/i.test(sent[0].html) && /Nothing is shared/.test(sent[0].html));

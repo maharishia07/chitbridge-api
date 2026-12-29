@@ -17,6 +17,9 @@ module.exports = function scenes(X, { DAY, SHOP, path, HERE }) {
     X('bank-rules-taught', POST, 201, { body, patch: { rules: { write: async () => ({ rules: [row], written: 1 }) } } }),
     X('bank-rules-refused', POST, 422, { body, patch: { rules: { write: async () => { throw refuse('A taught rule needs its answer: an object of ids and kind words.'); } } } }),
     X('bank-rules-bad-body', POST, 422, { body: { rules: 'x' } }),
-    X('bank-rules-write-before-migration', POST, 503, { body, patch: { rules: { write: async () => waiting() } } })
+    X('bank-rules-write-before-migration', POST, 503, { body, patch: { rules: { write: async () => waiting() } } }),
+    /* the two bank doors born with the rules: each needs one answer of its own, or its closed list of keys is held to nothing */
+    X('bank-rules-posted', 'POST /api/books/bank/rules/post', 200, { body: { account: '1010', currency: 'INR', lines: [{ ref: 'bank:0123456789abcdef01234567-1', date: DAY, amount_minor: 4500, side: 'out', description: 'HARBOUR FUEL' }] }, patch: { rulesPost: { postLines: async () => ({ posted: [], waits: [] }) } } }),
+    X('bank-last4-kept', 'POST /api/books/bank/last4', 200, { body: { account_id: '00000000-0000-4000-8000-000000000001', last4: '4417' }, patch: { last4: { setLast4: async () => ({ account_id: '00000000-0000-4000-8000-000000000001', last4: '4417', saved: true }) } } })
   ];
 };

@@ -105,12 +105,18 @@ function rightStore(req, res, next) {
 /** the firm's person: the real caller (never the store's synthetic identity), the firm and the grant from the live look; `named` = a person's own sign-in (an actor of the firm), not the firm's owner sign-in */
 const firmActor = (req) => approval.firmActorOf(req); /* BB-P1-2: the ONE firm-person reader lives beside the proposing gate (lib/books-approval) */
 /** the caller of a queue or a read: the firm's person (tied to its grant) or the owner */
-const actorOf = (req) => (actingAdviser(req) ? firmActor(req) : Object.assign(ownerActor(req), { owner: !actingAuditor(req) && !approval.isBookkeeperSeat(req) })); /* PPL-68: only the owner seat (not an auditor, not the shop's accountant seat) reads a held pay run's body */ /* an auditor reads the whole store's record: no grant filter, as the owner */
+const actorOf = (req) => (actingAdviser(req) ? firmActor(req) : Object.assign(ownerActor(req), { owner: !actingAuditor(req) && !approval.isBookkeeperSeat(req) }, actingAuditor(req) ? approval.ownOnly(req) : {})); /* PPL-68: only the owner seat (not an auditor, not the shop's accountant seat) reads a held pay run's body */ /* an auditor reads the whole store's record: no grant filter, as the owner */
 const ownerActor = (req) => ({ identity_id: req.identity.identity_id, name: req.identity.display_name });
+/** THE ONE PLACE an answer that carries an action is formed: a firm reader without cost sight gets somebody else's without its figures, whichever door answered */
+function shown(req, answer) {
+  if (!answer || !(answer.prepared || answer.action)) return answer;
+  const actor = actorOf(req);
+  return answer.action ? Object.assign({}, answer, { action: actions.figuresCut(answer.action, actor) }) : actions.figuresCut(answer, actor);
+}
 /** one handler: run `work`, answer its result (200), or the refusal in words */
 const door = (work) => async (req, res) => {
   try {
-    res.json(await work(req));
+    res.json(shown(req, await work(req)));
   } catch (err) {
     answer(req, res, err);
   }
@@ -118,7 +124,7 @@ const door = (work) => async (req, res) => {
 /** the same for the one door that creates (201) */
 const made = (work) => async (req, res) => {
   try {
-    res.status(201).json(await work(req));
+    res.status(201).json(shown(req, await work(req)));
   } catch (err) {
     answer(req, res, err);
   }
@@ -126,6 +132,23 @@ const made = (work) => async (req, res) => {
 
 // @does A state, mine, page in -> we list the adviser actions of this store (the firm's team and the owner) -> the page of actions with the total.
 router.get('/', auth, noKey, queueReaders, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /'), door((req) => actions.listActions(storeOf(req), req.query || {}, actorOf(req))));
+/* ACC-676: unfinished journals and the second person, while CB_JOURNALS is on (lib/books-journal-draft, -approve). The writer of a draft is the firm's person or the client's owner; never an auditor. */
+const journalWriter = (req) => (actingAdviser(req) ? firmActor(req) : Object.assign(ownerActor(req), { ownerWriter: true, owner: true }));
+const drafts = () => require('../lib/books-journal-draft');
+/** an acting firm always names the store (a stale tab is refused); the client's own page may leave it out: it works in the signed-in business only */
+const rightStoreIfNamed = (req, res, next) => (actingAdviser(req) || (req.body && req.body.store_id) ? rightStore(req, res, next) : next());
+// @does Optionally a page and limit in -> we list the unfinished journals this person may see in this client's books -> one page with the total.
+router.get('/drafts', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('GET /drafts'), door((req) => drafts().list(storeOf(req), journalWriter(req), req.query || {}, req.books)));
+// @does A store and what was typed of a journal in -> we keep it as a draft, once per attempt key; nothing is posted and no number is given -> the draft.
+router.post('/drafts', auth, noKey, firmOrOwner, onceOnly, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('POST /drafts'), rightStoreIfNamed, made((req) => drafts().create(storeOf(req), journalWriter(req), req.body, req.books)));
+// @does A draft id, the words typed and the updated_at that was read in -> we save the draft unless somebody saved it since -> the draft.
+router.put('/drafts/:id', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('PUT /drafts/:id'), rightStoreIfNamed, door((req) => drafts().update(storeOf(req), journalWriter(req), req.params.id, req.body, req.books)));
+// @does A draft id in -> we delete that draft; the books were never touched -> ok.
+router.delete('/drafts/:id', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('DELETE /drafts/:id'), rightStoreIfNamed, door((req) => drafts().remove(storeOf(req), journalWriter(req), req.params.id)));
+// @does A draft id in -> we prepare it as a journal waiting for a second person, and the draft goes with it -> the waiting action.
+router.post('/drafts/:id/send', auth, noKey, firmOrOwner, onceOnly, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('POST /drafts/:id/send'), rightStoreIfNamed, made((req) => drafts().send(storeOf(req), journalWriter(req), req.params.id, req.books)));
+// @does A waiting journal, the body hash and the total shown in -> a second named person of the firm posts it where the client lets the firm post -> the action and the entry numbered.
+router.post('/:id/approve', auth, noKey, firmOnly, onceOnly, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('POST /:id/approve'), rightStore, door((req) => require('../lib/books-journal-approve').approveByFirm(storeOf(req), firmActor(req), req.params.id, req.body)));
 // @does An action id in -> we read the action with every step (who, role, when, why returned) -> the action (the firm's team or the owner).
 router.get('/:id', auth, noKey, firmOrOwnerOrAuditor, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /:id'), door((req) => actions.getAction(storeOf(req), req.params.id, actorOf(req))));
 // @does A store, a kind, a body and a reference in -> we PREPARE the action, nothing is posted (the firm's team, or the shop's own Bookkeeper when the owner approves) -> the action waiting for review or for the owner's OK.

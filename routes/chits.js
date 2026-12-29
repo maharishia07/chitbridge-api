@@ -2051,7 +2051,7 @@ function sendBjFor(sendState, receiverId) {
  */
 function sendBillCopyFor(sendState, receiver) {
   const { counterBill, is_draft, sender_id, sender_display_name } = sendState;
-  if (!counterBill || is_draft || receiver.kind !== 'to' || !receiver.entity_id || String(receiver.entity_id) === String(sender_id)) return null;
+  if (!counterBill || !taxCopy.isCounterBillPurpose(sendState.purpose, sendState.business_json || {}) || is_draft || receiver.kind !== 'to' || !receiver.entity_id || String(receiver.entity_id) === String(sender_id)) return null;
   const copyBusiness = Object.assign({}, sendBjFor(sendState, receiver.entity_id), { counter_bill: true });
   /* ACC-252: what the bill comes to is the bill's own engine figure, picked by the ONE reader (counter-bill.pickOf: the carried invoice's TotInvVal, else summary_json.money.total), never what was paid (the parts) */
   const total = ownBill.pickOf({ summary_json: sendState.summary_json, business_json: copyBusiness }).total;
@@ -2239,30 +2239,7 @@ async function governedLineageOf(sender_id) {
   }
   return governed;
 }
-// ── ORDER-BINDING: fold the sender's HELD clearances into the chit (per-copy snapshot, FROZEN). The buyer sees, on
-//    THIS order, exactly the supplier's clearances met + their assurance rung; later changes never alter this copy.
-//    Best-effort — never blocks the send. ──
-async function foldedClearancesOf(sender_id) {
-  let folded_clearances = null;
-  try {
-    const readiness = await require('../lib/readiness').resolveReadiness(sender_id);
-    const held = (readiness.clearances || [])
-      .filter((item) => item.status === 'gathered' || item.status === 'expiring')
-      .map((item) => ({
-        standard: item.standard,
-        doc: item.doc,
-        title: item.title,
-        rung: item.rung,
-        valid_until: item.valid_until || null,
-        verified_at: item.verified_at || null,
-        verified_by: item.verified_by || null
-      }));
-    if (held.length) folded_clearances = { folded_at: new Date().toISOString(), items: held };
-  } catch (e) {
-    cbLog.fellBack('chits: the helper failed — carried on without it', e); /* best-effort */
-  }
-  return folded_clearances;
-}
+const foldedClearancesOf = require('../lib/folded-clearances'); /* ORDER-BINDING: the sender's held clearances, frozen onto the chit */
 // ── COMMERCIAL COVER fold — a trade order (one that carries clearances) also freezes its commercial-cover FRAMEWORK
 //    onto the buyer's copy: payment/transit/currency/credit cover by risk, and which is already evidenced on-rail
 //    (e.g. performance risk = the supplier's on-rail track record). Framework, not a secured instrument — honest.
@@ -6961,14 +6938,17 @@ async function withdrawOwnCopies(db, req, entity_id, chit_id, actor, reason) {
   const moved = [];
   for (const copyGate of gates) if (await copyGate.write()) moved.push({ copy: copyGate.copy, from: copyGate.from });
   if (!moved.length) return { refused: null, moved, replay: true }; /* RAIL-1128 F5a: a replay moved nothing: no second voided row, no second books call, no second message */
-  await db.query(
-    `INSERT INTO state_log (chit_id, entity_id, action, action_by_identity_id, action_by_display_name, new_status, detail)
-       VALUES ($1, $2, 'voided', $3, $4, 'cancelled', $5)`,
-    [chit_id, entity_id, req.identity.identity_id, req.identity.display_name, `Withdrawn: ${reason}`]
-  ); // own timeline only
+  await noteWithdrawn(db, [chit_id, entity_id, req.identity.identity_id, req.identity.display_name, `Withdrawn: ${reason}`]);
   await closeOwnCancel(db, entity_id, chit_id, { id: req.identity.identity_id, name: req.identity.display_name, reason }); /* ORD-107: the cancel's time, and my open round closed */
   return { refused: null, moved, books: await require('../lib/books-hooks').chitWithdrawn(db, entity_id, chit_id, reason, req.identity.identity_id) }; // H3
 }
+/** the withdrawal on my own timeline only: the history row keeps the word 'voided' */
+const noteWithdrawn = (db, row) =>
+  db.query(
+    `INSERT INTO state_log (chit_id, entity_id, action, action_by_identity_id, action_by_display_name, new_status, detail)
+       VALUES ($1, $2, 'voided', $3, $4, 'cancelled', $5)`,
+    row
+  );
 // PUT /chits/:chit_id/void — recorded withdrawal by the SENDER; works after acceptance.
 //
 // ⚠️⚠️ THIS HEADER SAID THE OPPOSITE OF WHAT THE CODE DOES, and said it in the one line anybody skims. It read

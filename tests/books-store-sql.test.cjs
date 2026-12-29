@@ -69,6 +69,7 @@ const CALLS = {
   zeroRateSales: [E, '2026-07-01', '2026-09-30', 'sales', 'AUD'],
   /* SUPPLY KIND: the catalogue's 0% slabs and items with no kind, one trip */
   zeroRateKindless: [E],
+  zeroRateSalesByMonth: [E, '2026-07-01', '2027-06-30', 'sales', 'AUD'],
   /* walk 16 Dec · the codes of the Sales ledgers by the group rule (the P&L gross profit asks it) */
   ledgerClassCodes: [E],
   /* ACC-206 B · the sales let through unbalanced, unresolved */
@@ -83,8 +84,10 @@ const CALLS = {
   lastPostedDay: [E],
   /* late switch-on (P-F-02) · the ledger's start moment moved earlier */
   lowerStart: [E, '2026-04-01T00:00:00Z'],
+  /* ACC-668 · the rows that wait for an original to post */
+  waitingOriginal: [E],
 };
-const PURE = { accountMonthRowsSql: (fn) => /FROM account_balance ab JOIN ledger_account la/.test(fn('$1')) && fn('$1').includes("ab.party_key = '00000000-0000-0000-0000-000000000000'::uuid"), currencyCountSql: (fn) => /count\(DISTINCT currency\)/.test(fn('$1')) && fn('$1').includes('party_key'), roleNetSql: (fn) => fn('$1', ['sales', "o'x"]).includes("IN ('sales','o''x')"), loanRefSql: (fn) => /^CASE WHEN a.source_ref LIKE 'loan:%' THEN /.test(fn('a')) && fn('a').indexOf('regexp_replace(substr(a.source_ref, 5)') > 0, reversalOfSql: (fn) => /LEFT JOIN LATERAL/.test(fn('h')) && /x\.entity_id = \$1 AND x\.reverses_entry_id = h\.entry_id ORDER BY x\.created_at LIMIT 1/.test(fn('h')) };   /* functions that only build SQL text: asserted on their text, not run against the stub db */
+const PURE = { accountNetAsAtSql: (fn) => { const sql = fn('$1', 'la.account_id', '$2'); return sql.includes('ab.entity_id = $1') && sql.includes('h.posting_date > $2') && sql.includes('r0.period = 0'); }, currencyOfSql: (fn) => /max\(currency\)/.test(fn('$1')) && fn('$1').includes('party_key'), inRolesSql: (fn) => fn('la', '$1', ['cash', "o'x"]).includes("IN ('cash','o''x')"),accountMonthRowsSql: (fn) => /FROM account_balance ab JOIN ledger_account la/.test(fn('$1')) && fn('$1').includes("ab.party_key = '00000000-0000-0000-0000-000000000000'::uuid"), currencyCountSql: (fn) => /count\(DISTINCT currency\)/.test(fn('$1')) && fn('$1').includes('party_key'), roleNetSql: (fn) => fn('$1', ['sales', "o'x"]).includes("IN ('sales','o''x')"), loanRefSql: (fn) => /^CASE WHEN a.source_ref LIKE 'loan:%' THEN /.test(fn('a')) && fn('a').indexOf('regexp_replace(substr(a.source_ref, 5)') > 0, reversalOfSql: (fn) => /LEFT JOIN LATERAL/.test(fn('h')) && /x\.entity_id = \$1 AND x\.reverses_entry_id = h\.entry_id ORDER BY x\.created_at LIMIT 1/.test(fn('h')) };   /* functions that only build SQL text: asserted on their text, not run against the stub db */
 
 (async () => {
   console.log('\n══ lib/books-store.js — every statement, inspected ══\n');

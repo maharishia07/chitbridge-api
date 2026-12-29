@@ -32,7 +32,7 @@ function answer(req, res, err) {
 }
 
 // @does Whether costs are shared in the query -> we give the words the owner reads (any signed-in shop session) before sharing the books -> the consent wording.
-router.get('/consent', auth, noKey, ...contract.checked('GET /consent'), (req, res) => res.json(contract.consentWords(req.query.can_see_costs !== 'false', req.query.preset)));
+router.get('/consent', auth, noKey, ...contract.checked('GET /consent'), (req, res) => res.json(contract.consentWords(req.query.can_see_costs !== 'false', req.query.preset, req.query.posting)));
 
 /**
  * who may read the list: the owner of the books (the grants he gave and the ones he holds) and, for the `received` side only, any person who may use a grant (a firm's team member or auditor): he learns which stores his own
@@ -78,6 +78,18 @@ router.get('/practice', auth, noKey, grantUserOnly, declaresStatuses([503]), ...
   }
 });
 
+// @does Optionally a state, page and limit in -> we read the manual journals of every client this firm may read, waiting first, then drafts and sent back, then posted, newest first; moved-in entries only when asked for (state=moved_in) -> one page of rows with a count per state, each in its client's currency, with no total of amounts (off unless CB_JOURNALS is on).
+router.get('/journals', auth, noKey, grantUserOnly, declaresStatuses([404, 503]), ...contract.checked('GET /journals'), async (req, res) => {
+  try {
+    const journals = require('../lib/books-journal-list');
+    if (!journals.on()) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found', message: 'Not found' } });
+    const owner = require('../lib/owner');
+    res.json(await journals.listJournals(entityOf(req), { roles: req.practice_roles, seats: req.practice_seats, actor: req.identity.identity_id, sees_costs: owner.personSeesCosts(req.identity), actor_name: req.identity.display_name, owner: !req.identity.parent_entity_id, manager: owner.isManager(req) }, req.query));
+  } catch (err) {
+    answer(req, res, err);
+  }
+});
+
 // @does A client and the check point the Day book showed in -> we store that this person has checked that client up to there (the count of changes starts again from it) -> the check point. No look is logged: the client never sees it.
 router.post('/practice/baseline', auth, noKey, grantUserOnly, declaresStatuses([503]), ...contract.checked('POST /practice/baseline'), async (req, res) => {
   try {
@@ -89,11 +101,14 @@ router.post('/practice/baseline', auth, noKey, grantUserOnly, declaresStatuses([
 });
 
 // @does An auditor, what they may see and consent true in -> we give them read access to the books -> the grant (owner only).
-router.post('/', auth, noKey, memberOnly, declaresStatuses([409, 503]), ...contract.checked('POST /'), async (req, res) => {
+router.post('/', auth, noKey, memberOnly, declaresStatuses([404, 409, 503]), ...contract.checked('POST /'), async (req, res) => {
   try {
     const body = req.body || {};
     if (body.consent !== true) throw grants.refusal('BOOKS_GRANT_CONSENT_NEEDED', 422, 'Read what your auditor can see, then say yes.');
-    res.status(201).json(await grants.give(entityOf(req), byOf(req), body));
+    const { ask_id, ...terms } = body;
+    res.status(201).json(ask_id
+      ? await require('../lib/client-access').yesWithAccess(entityOf(req), byOf(req), ask_id, terms)
+      : await grants.give(entityOf(req), byOf(req), terms));
   } catch (err) {
     answer(req, res, err);
   }

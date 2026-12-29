@@ -403,7 +403,7 @@ app.use('/api/ctp', ctpRouter); // POST /api/ctp/deliver
 app.use('/api/entities', entitiesRouter);
 app.use('/api/connections', connectionsRouter);
 app.use(require('./lib/job-read-guard').jobReadGuard); app.use('/api/chits', chitsRouter); /* H-h1-008: a seat reads no client job another person holds, at any by-id read door (chits · work · tax invoice · service · adopt): ONE guard in front of them all */
-app.use('/api/events', require('./routes/events'));
+app.use('/api/events', require('./routes/events')); app.use('/api/test', require('./routes/test-trouble')); /* the trouble maker's server lock: 404 unless a test server and a test shop */
 const serviceLimiter = () =>
   rateLimit({
     name: 'api-service', windowMs: 60 * 1000,
@@ -485,7 +485,7 @@ app.use('/api/tax', require('./routes/tax'));
    switch is on. ⚠️ Never called "accounting" on a screen (Athi). */
 app.use('/api/books', require('./routes/books-may')); app.use('/api/books', require('./routes/books')); // REQ-ACTION-GRANT: books-may answers BEFORE the books router so the grant front never logs a look for it
 app.use('/api/books', require('./routes/books-opening')); app.use('/api/books', require('./routes/books-events-batch')); app.use('/api/books', require('./routes/books-tax-invoice')); app.use('/api/books', require('./routes/books-suspense')); // l16: the opening balances page (preview · replace · the saved view · the year strip), beside routes/books.js
-app.use('/api/books', require('./routes/books-money')); app.use('/api/books', require('./routes/books-statement-count')); app.use('/api/books', require('./routes/books-evidence')); // FW2-03: a receipt beside an entry (routes/books-evidence.js) · ACC-206 B: closing an overridden sale's open item (the ledger's own gates, its own file)
+app.use('/api/books', require('./routes/books-money')); app.use('/api/books', require('./routes/books-statement-count')); app.use('/api/books', require('./routes/books-bank-last4')); app.use('/api/books', require('./routes/books-evidence')); // FW2-03: a receipt beside an entry (routes/books-evidence.js) · ACC-206 B: closing an overridden sale's open item (the ledger's own gates, its own file)
 app.use('/api/flags', require('./routes/flags')); app.use('/api/marks', require('./routes/marks')); /* flags: PRIVATE BOOKMARKS AND NOTES, the callers own organisation only, never the books-grant front, never X-Books-For (b876) · marks: MARK & QUERY, a reviewer's marks and queries on a record (the auditor's marks on journal entries first); the books-grant front, two write doors */
 app.use('/api/books-grants', require('./routes/books-grants')); app.use('/api/books-actions', require('./routes/books-actions')); // ACC-176: the member side of read-only access for its network parent (the auditor reads through /api/books with X-Books-For) · ACC-176b: maker-checker for an adviser firm in a store's books (the firm prepares and reviews, the owner accepts; the existing writers post)
 app.use('/api/facts', require('./routes/facts')); // N18 — what each Home card says (lib/home-facts.js): counts the server computes, never a cost value

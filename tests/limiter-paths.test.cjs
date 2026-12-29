@@ -134,10 +134,11 @@ it('signed-in traffic is not throttled by the new limiters: renew / logout / ses
     const l = find(k.split(' ')[0], k.split(' ')[1]);
     if (l) assert.ok(!limitersFor(l).length, k + ' must not carry a limiter: ' + maxOf(l));
   });
-  const OWN = ['/api/network/firm-invites', /* firm-connect-1138: the owner's invitation mail has its own 10 / 15 min per login (lib/own-limiters.js) */ '/api/books/year/:fy/reopen', '/api/books/periods/:fy/:p/reopen', /* rate_limited: the two reopens have their own 10 a minute per business (routes/books.js reopenLimiter) */ '/api/chits/jobs/open', '/api/chits/holds', '/api/chits/my-work', '/api/chits/hand-over-all', '/api/crm/followups', /* API-1118-REPORTED: signed-in doors with their OWN per-business budget (lib/rate-limit namedLimiter: 120, 120 per person, 30, 30 a minute) */ /* ASSIGN-1 + column 16: a signed-in door with its OWN limiter (10 a minute per business, routes/chits-jobs.js), by design */ '/api/till', '/api/offers', '/api/pricing', '/api/invoice', '/api/integrations', '/api/products', '/api/ctp', '/api/assist', '/api/governance/ai-draft', '/api/connectors/reissue-code', '/api/connectors/:actorId/erp-test', '/api/catalogue', '/deliver', '/query'];
+  const OWN = ['/api/test/trouble/count', /* a signed-in door of test shops with its OWN per-business budget (lib/rate-limit namedLimiter, 30 a minute; routes/test-trouble.js) */ '/api/network/firm-invites',/* firm-connect-1138: the owner's invitation mail has its own 10 / 15 min per login (lib/own-limiters.js) */ '/api/books/year/:fy/reopen', '/api/books/periods/:fy/:p/reopen', /* rate_limited: the two reopens have their own 10 a minute per business (routes/books.js reopenLimiter) */ '/api/chits/jobs/open', '/api/chits/holds', '/api/chits/my-work', '/api/chits/hand-over-all', '/api/crm/followups', /* API-1118-REPORTED: signed-in doors with their OWN per-business budget (lib/rate-limit namedLimiter: 120, 120 per person, 30, 30 a minute) */ /* ASSIGN-1 + column 16: a signed-in door with its OWN limiter (10 a minute per business, routes/chits-jobs.js), by design */ '/api/till', '/api/offers', '/api/pricing', '/api/invoice', '/api/integrations', '/api/products', '/api/ctp', '/api/assist', '/api/governance/ai-draft', '/api/connectors/reissue-code', '/api/connectors/:actorId/erp-test', '/api/catalogue', '/deliver', '/query'];
   const guarded = leaves.filter((l) => guardedBy(l) && !OWN.some((p) => l.path === p || l.path.startsWith(p + '/')));
   const M06 = ['POST /api/signin/pin', 'POST /api/actors/set-pin', 'PUT /api/session/pin', 'POST /api/session/pin/remove', 'POST /api/session/unlock', /* OWNER-LOCK: the screen-lock PIN doors, signed in but PIN-guessing (20 a minute per token) */ 'POST /api/signin/provider/link/start', 'DELETE /api/signin/provider/links/:link_id', /* SEC-112 connect: re-proof doors (PIN or code guesses) */   // signed-in but PIN-guessing doors: M06 put them in authLimiter on purpose
-    'POST /api/channels/:id/approve', 'POST /api/channels/:id/template-approve', 'POST /api/channels/:id/revoke'];   // R2-09: platform-key doors (x-cb-admin-key guesses), no signed-in user; they share the sign-in budget on purpose
+    'POST /api/channels/:id/approve', 'POST /api/channels/:id/template-approve', 'POST /api/channels/:id/revoke',
+    'POST /api/network/connections']; /* NET-131, cb-security: an ask that named nobody tells a caller which names are unknown, so it has a day's budget of 30 per business (lib/own-limiters); this ONE door, no other connection door */   // R2-09: platform-key doors (x-cb-admin-key guesses), no signed-in user; they share the sign-in budget on purpose
   const newlyLimited = guarded.filter((l) => !M06.includes(key(l))).filter((l) => limitersFor(l).some((e) => e.fn.__limiter.max <= 30 || /Too many attempts/.test(JSON.stringify(e.fn.__limiter.message || ''))));
   assert.deepStrictEqual(newlyLimited.map(key), [], 'a signed-in route sits behind a strict public limiter');
 });
@@ -194,6 +195,42 @@ const get = (port, p) => new Promise((resolve, reject) => http.get({ port, path:
     const missing = await get(port, '/api/no-such-door');
     it('SEC-82 · a non-401 answer does not carry it', () => assert.ok(missing.statusCode !== 401 && !missing.headers['www-authenticate']));
   } finally { srv.close(); }
+
+  /* ── the five decisions on a connection: ONE budget of their own, per business; the ask keeps its own ─────────── */
+  const DECIDE = ['approve', 'decline', 'suspend', 'resume', 'disconnect'];
+  const chainOf = (p) => find('POST', p).chain.map(norm).map((e) => e.fn);
+  const decideOf = (a) => chainOf('/api/network/connections/:id/' + a).filter((fn) => fn.limiterName === 'network-connection-decisions');
+  const shared = decideOf('approve')[0];
+  const askOwn = chainOf('/api/network/connections').find((fn) => fn.limiterName === 'api-network-connection-asks');
+  it('approve, decline, suspend, resume and disconnect carry ONE budget of 60 a minute, and the ask does not', () => {
+    assert.ok(shared, 'approve has no budget of its own');
+    DECIDE.forEach((a) => assert.deepStrictEqual(decideOf(a), [shared], a + ' does not share it'));
+    assert.deepStrictEqual(shared.limiterBudget, { windowMs: 60000, max: 60 });
+    assert.ok(askOwn && !chainOf('/api/network/connections').includes(shared), 'the ask is counted with the decisions');
+    DECIDE.forEach((a) => assert.ok(!chainOf('/api/network/connections/:id/' + a).includes(askOwn), a + ' passes the ask budget'));
+  });
+  const express = require(require.resolve('express', { paths: [API] }));
+  const mini = express();
+  const asBusiness = (req, res, next) => { req.identity = { identity_id: 'seat-' + req.query.business, parent_entity_id: req.query.business }; next(); };
+  mini.get('/decide', asBusiness, shared, (req, res) => res.end('ok'));
+  mini.get('/ask', asBusiness, askOwn, (req, res) => res.end('ok'));
+  const small = http.createServer(mini).listen(0);
+  try {
+    const at = small.address().port;
+    const answers = [];
+    for (let i = 0; i < 61; i++) answers.push((await get(at, '/decide?business=one')).statusCode);
+    const other = await get(at, '/decide?business=two');
+    const ask = await get(at, '/ask?business=one');
+    it('the sixty-first decision of a business in a minute is refused (429); the sixty before it are not', () => {
+      assert.deepStrictEqual(answers.slice(0, 60).filter((s) => s !== 200), []);
+      assert.strictEqual(answers[60], 429);
+    });
+    it('another business is not touched by it', () => assert.strictEqual(other.statusCode, 200));
+    it('the ask of that business still has its own whole budget', () => {
+      assert.strictEqual(ask.statusCode, 200);
+      assert.strictEqual(Number(ask.headers['ratelimit-remaining']), Number(ask.headers['ratelimit-limit']) - 1);
+    });
+  } finally { small.close(); }
   console.log('  ' + pass + ' checks');
   process.exit(process.exitCode || 0);
 })();

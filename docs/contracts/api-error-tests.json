@@ -6,6 +6,14 @@
   500,
   503
  ],
+ "DELETE /api/books-actions/drafts/:id": [
+  401,
+  403,
+  404,
+  422,
+  500,
+  503
+ ],
  "DELETE /api/books/recurring/:id": [
   401,
   403,
@@ -253,6 +261,13 @@
   500,
   503
  ],
+ "GET /api/books-actions/drafts": [
+  401,
+  403,
+  404,
+  500,
+  503
+ ],
  "GET /api/books-grants": [
   401,
   403,
@@ -263,6 +278,14 @@
   401,
   403,
   422
+ ],
+ "GET /api/books-grants/journals": [
+  401,
+  403,
+  404,
+  422,
+  500,
+  503
  ],
  "GET /api/books-grants/log": [
   400,
@@ -547,6 +570,13 @@
   404,
   500
  ],
+ "GET /api/books/period-end": [
+  401,
+  403,
+  404,
+  422,
+  500
+ ],
  "GET /api/books/periods": [
   401,
   403,
@@ -572,6 +602,13 @@
   404,
   500
  ],
+ "GET /api/books/risk": [
+  401,
+  403,
+  404,
+  422,
+  500
+ ],
  "GET /api/books/status": [
   401,
   403,
@@ -585,12 +622,6 @@
   500
  ],
  "GET /api/books/terms": [
-  401,
-  403,
-  404,
-  500
- ],
- "GET /api/books/risk": [
   401,
   403,
   404,
@@ -1404,6 +1435,20 @@
   403,
   500
  ],
+ "GET /api/people/payroll/calendar": [
+  401,
+  403,
+  409,
+  422,
+  500
+ ],
+ "GET /api/people/payroll/ytd": [
+  400,
+  401,
+  403,
+  409,
+  500
+ ],
  "GET /api/pricing/kinds": [
   500
  ],
@@ -1574,6 +1619,12 @@
  "GET /api/tax/ledger": [
   400,
   401,
+  403,
+  500
+ ],
+ "GET /api/test/trouble": [
+  401,
+  404,
   500
  ],
  "GET /api/testing/cases": [
@@ -2080,6 +2131,15 @@
   500,
   503
  ],
+ "POST /api/books-actions/:id/approve": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
  "POST /api/books-actions/:id/return": [
   401,
   403,
@@ -2098,9 +2158,28 @@
   500,
   503
  ],
+ "POST /api/books-actions/drafts": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
+ "POST /api/books-actions/drafts/:id/send": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
  "POST /api/books-grants": [
   401,
   403,
+  404,
   409,
   422,
   500,
@@ -2190,6 +2269,16 @@
   422,
   500
  ],
+ "POST /api/books/bank/last4": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
  "POST /api/books/bank/marks": [
   401,
   403,
@@ -2200,6 +2289,15 @@
   503
  ],
  "POST /api/books/bank/rules": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
+ "POST /api/books/bank/rules/post": [
   401,
   403,
   404,
@@ -3443,6 +3541,12 @@
   403,
   500
  ],
+ "POST /api/governance/compliance/restore": [
+  401,
+  403,
+  422,
+  500
+ ],
  "POST /api/governance/conformance": [
   401,
   403,
@@ -3673,6 +3777,16 @@
   403,
   404,
   409,
+  429,
+  500,
+  503
+ ],
+ "POST /api/network/connections/:id/close": [
+  400,
+  401,
+  403,
+  404,
+  409,
   500,
   503
  ],
@@ -3682,6 +3796,7 @@
   403,
   404,
   409,
+  429,
   500,
   503
  ],
@@ -3691,6 +3806,7 @@
   403,
   404,
   409,
+  429,
   500,
   503
  ],
@@ -3700,6 +3816,7 @@
   403,
   404,
   409,
+  429,
   500,
   503
  ],
@@ -3709,6 +3826,7 @@
   403,
   404,
   409,
+  429,
   500,
   503
  ],
@@ -3812,20 +3930,6 @@
   404,
   409,
   422,
-  500
- ],
- "GET /api/people/payroll/calendar": [
-  401,
-  403,
-  409,
-  422,
-  500
- ],
- "GET /api/people/payroll/ytd": [
-  400,
-  401,
-  403,
-  409,
   500
  ],
  "POST /api/pricing/price": [
@@ -4237,6 +4341,13 @@
   403,
   500
  ],
+ "POST /api/test/trouble/count": [
+  401,
+  404,
+  422,
+  429,
+  500
+ ],
  "POST /api/testing/cases/close": [
   400,
   401,
@@ -4584,6 +4695,15 @@
  "PUT /api/assist/region-override": [
   401,
   404,
+  422,
+  500,
+  503
+ ],
+ "PUT /api/books-actions/drafts/:id": [
+  401,
+  403,
+  404,
+  409,
   422,
   500,
   503

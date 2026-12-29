@@ -51,6 +51,8 @@ const queryOf = (firms, broken) => async (sql, params) => {
   check('orient answers exactly the keys parent, child, turned', JSON.stringify(Object.keys(wrong).sort()) === JSON.stringify(['child', 'parent', 'turned']) && JSON.stringify(Object.keys(none).sort()) === JSON.stringify(['child', 'parent', 'turned']));
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'services', 'network.js'), 'utf8');
   const askedEnds = source.indexOf("require('../../lib/firm-direction').orient");
-  check('requestConnect reads its ends through orient, before the open-edge check', askedEnds > 0 && askedEnds < source.indexOf('await _refuseOpenEdge(parent, child, type)') && /_askedEnds\(/.test(source));
+  const ask = source.slice(source.indexOf('async function requestConnect('), source.indexOf('async function requestEdgeOn('));
+  const insert = source.slice(source.indexOf('async function requestEdgeOn('));
+  check('requestConnect reads its ends through orient, then asks through requestEdgeOn, which makes the open-edge check before its insert', askedEnds > 0 && ask.indexOf('await _askedEnds(') > 0 && ask.indexOf('await _askedEnds(') < ask.indexOf('requestEdgeOn(') && insert.indexOf('await _refuseOpenEdge(') > 0 && insert.indexOf('await _refuseOpenEdge(') < insert.indexOf('insert into cb_edge('));
   process.exitCode = failed ? 1 : 0;
 })();

@@ -43,6 +43,7 @@ const lab = harness({
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
   inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out',
   notFrozen: (one, scenario) => (one.status === 401 && scenario === 'signed-out') || AFTER.has(scenario),
+  added: (route) => route === 'POST /api/network/connections/:id/close', /* a door made after the sweep: it has no answers from before it */
   cannotRide: (route, scenario) => (route === 'POST /api/connections/request' && scenario === 'handshake-already-there' ? ['status'] : []) /* the Problem owns `status`: the state rides in params.connection_status */
 });
 const { check, world } = lab;
@@ -65,7 +66,8 @@ const sources = () => ({
   membership: require(path.join(HERE, 'lib', 'network-membership'))
 });
 const contractModule = () => require(path.join(HERE, 'lib', 'network-contract.js'));
-const extrasList = () => scenes.extras({ OWNER, STAFF, SECRET_SQL, raising, answering, firstOf });
+const DECIDE_UNBOUND = '100000';
+const extrasList = () =>scenes.extras({ OWNER, STAFF, SECRET_SQL, raising, answering, firstOf });
 const AFTER = new Set(extrasList().filter((one) => one.after).map((one) => one.id));
 
 /** the network's own database (src/db.js: pool and withTx) answers through the same stand-in as the rest, before any route file loads */
@@ -135,7 +137,7 @@ function checkContractShape(routes) {
   const contract = contractModule();
   const operations = Object.keys(contract.OPERATIONS);
   check('every route the routers hold has an operation, and every operation a route (' + operations.length + ')', sameValue(operations.slice().sort(), Object.keys(routes).sort()), operations.filter((key) => !routes[key]));
-  check('the contract holds 25 operations: 16 tree, 7 design, 2 handshake', operations.length === 25 && operations.filter((key) => key.includes('/api/network/')).length === 16 && operations.filter((key) => key.includes('/api/network-design')).length === 7 && operations.filter((key) => key.includes('/api/connections')).length === 2, operations.length);
+  check('the contract holds 26 operations: 17 tree, 7 design, 2 handshake', operations.length === 26 && operations.filter((key) => key.includes('/api/network/')).length === 17 && operations.filter((key) => key.includes('/api/network-design')).length === 7 && operations.filter((key) => key.includes('/api/connections')).length === 2, operations.length);
   const respond = contract.OPERATIONS['PUT /api/connections/:id/respond'].requestBody.content['application/json'].schema;
   check('a body keeps its typed fields and its required list (the answer to a request is accept or reject)', sameValue(respond.required, ['action']) && respond.properties.action.type === 'string', respond);
   check('a malformed id is still a 404, never a 400: the path argument is plain text', contract.OPERATIONS['POST /api/network/connections/:id/approve'].parameters[0].schema.type === 'string' && !contract.OPERATIONS['POST /api/network/connections/:id/approve'].parameters[0].schema.pattern);
@@ -167,7 +169,7 @@ const FOREIGN_ROUTES = () => {
   const edge = (verb) => '/api/network/connections/' + EDGE + '/' + verb;
   const reads = ['subtree', 'connections'].map((verb) => ({ route: 'GET /api/network/entities/:id/' + verb, url: node(verb), request: REQUEST('GET') }));
   const claim = { route: 'POST /api/network/entities/:id/claim', url: node('claim'), request: REQUEST('POST', {}) };
-  const edges = ['approve', 'decline', 'disconnect', 'resume', 'suspend'].map((verb) => ({ route: 'POST /api/network/connections/:id/' + verb, url: edge(verb), request: REQUEST('POST', {}) }));
+  const edges = ['approve', 'close', 'decline', 'disconnect', 'resume', 'suspend'].map((verb) => ({ route: 'POST /api/network/connections/:id/' + verb, url: edge(verb), request: REQUEST('POST', {}) }));
   const respond = { route: 'PUT /api/connections/:id/respond', url: '/api/connections/' + CONNECTION + '/respond', request: REQUEST('PUT', { action: 'accept' }) };
   return reads.concat([claim], edges, [respond]);
 };
@@ -253,11 +255,29 @@ async function checkForeignIds(port) {
   return { proved: recording.proved(), failures, asked: items.length };
 }
 
-process.on('unhandledRejection', (failure) => console.log('  (unhandled rejection: ' + String(failure && failure.message).slice(0, 80) + ')'));
+/**
+ * The five decisions on a connection have ONE budget of their own (routes/network.js decisionLimiter; the limit is read at each call). The sweep above runs with it set high; here it is
+ * set to one, so a business that has already decided is refused, on each of the five doors, and the 429 is counted among the statuses these scenarios cover.
+ */
+async function checkDecisionBudget(port, tested) {
+  console.log('\n-- the decisions on a connection: one budget, then 429 --');
+  Object.assign(world, { realAuth: false, who: OWNER, asKey: false, db: 'ok', sqlRows: memory({ lonely: true }).answer, jsonThrows: false, noCustomer: false });
+  process.env.NETWORK_DECIDE_PER_MIN = '1';
+  for (const verb of ['approve', 'decline', 'suspend', 'resume', 'disconnect']) {
+    const route = 'POST /api/network/connections/:id/' + verb;
+    const answer = await lab.send(port, 'POST', '/api/network/connections/' + EDGE + '/' + verb, {});
+    check(route + ': over the budget of the decisions is 429 RATE_LIMITED', answer.status === 429 && answer.json && answer.json.code === 'RATE_LIMITED', [answer.status, answer.json]);
+    tested[route] = new Set([...(tested[route] || []), answer.status]);
+  }
+  process.env.NETWORK_DECIDE_PER_MIN = DECIDE_UNBOUND;
+}
+
+process.on('unhandledRejection',(failure) => console.log('  (unhandled rejection: ' + String(failure && failure.message).slice(0, 80) + ')'));
 (async () => {
   if (lab.flagValue('--freeze')) return lab.freeze(lab.flagValue('--freeze'));
   lab.installStubs();
   standInTreeDb();
+  process.env.NETWORK_DECIDE_PER_MIN = DECIDE_UNBOUND; /* the sweep asks the decision doors many times in a minute; their budget is its own case below */
   const mounted = MOUNTS.map((mount) => ({ mount, router: require(path.join(HERE, ROUTE_FILES[mount])) }));
   const routes = Object.assign({}, ...mounted.map((one) => lab.routesOf(one.router, one.mount)));
   const server = lab.appOf(mounted).listen(0);
@@ -282,6 +302,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
     lab.compare(lab.flagValue('--compare'), recording);
     process.exit(0);
   }
+  await checkDecisionBudget(server.address().port, tested);
   const foreign = await checkForeignIds(server.address().port);
   server.close();
   offServer.close();
@@ -304,7 +325,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   check('a NUL byte in a name of the drawing is a 400 in words that say nothing of the database', savedJunk.length === 2 && savedJunk.every((key) => recording[key].status === 400 && /Type it again/.test(JSON.stringify(recording[key].body)) && !/byte sequence|Unicode escape|22021|22P05/.test(JSON.stringify(recording[key].body))), savedJunk.map((key) => recording[key]));
   const searchJunk = junkKeys.filter((key) => /availability/.test(key));
   check('a search for text holding a NUL byte answers as one that finds nothing: 200 with no degraded mark', searchJunk.length === 1 && searchJunk.every((key) => recording[key].status === 200 && recording[key].body && recording[key].body.degraded === undefined), searchJunk.map((key) => recording[key]));
-  check('the writes switched off answer 503 on all ten writes of the tree', Object.keys(recording).filter((key) => key.endsWith('|writes-switched-off')).length === 10 && Object.keys(recording).filter((key) => key.endsWith('|writes-switched-off')).every((key) => recording[key].status === 503));
+  check('the writes switched off answer 503 on all eleven writes of the tree', Object.keys(recording).filter((key) => key.endsWith('|writes-switched-off')).length === 11 && Object.keys(recording).filter((key) => key.endsWith('|writes-switched-off')).every((key) => recording[key].status === 503));
   const allowHeld = ALLOW.checkAllowList(recording, contractModule().OPERATIONS, check);
   const coverage = lab.coverageOf(tested);
   const onDisk = JSON.parse(fs.readFileSync(TESTED_FILE, 'utf8'));
