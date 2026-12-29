@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: contract
+// @guard
 /**
  * api-problem-books-correct.test.cjs - the API-4 proof for the two doors of routes/books-correct.js: POST /entries/:id/correct and POST /accounts/:id/rename.
  *
@@ -158,8 +159,8 @@ const playFor = (port, route, modules) => async (who, planted) => {
   }
   console.log('\n  ' + lab.count.passed + ' checks, ' + lab.count.failed + ' failed');
   server.close();
-  process.exit(lab.count.failed ? 1 : 0);
+  process.exitCode = lab.count.failed ? 1 : 0;
 })().catch((failure) => {
   console.log('  FAIL  the test itself failed: ' + (failure && failure.stack ? failure.stack.split('\n').slice(0, 3).join(' | ') : failure));
-  process.exit(1);
+  process.exitCode = 1;
 });
