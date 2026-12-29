@@ -434,6 +434,14 @@
     422
    ]
   },
+  "GET /api/books/bank/transfers": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/books/bs": {
    "cases": 2,
    "failed": 0,
@@ -2443,6 +2451,14 @@
    ]
   },
   "POST /api/books/bank/statements/:seq/reopen": {
+   "cases": 6,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/books/bank/transfers/accept": {
    "cases": 6,
    "failed": 0,
    "missing_input_ok": true,

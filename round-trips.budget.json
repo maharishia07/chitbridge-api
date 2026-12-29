@@ -5766,6 +5766,22 @@
         "since": "2026-11-14"
       }
     },
+    "GET /api/books/bank/transfers": {
+      "file": "books-bank-transfers.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "measured on the offline stub 28 Dec: the request stops early, so this is a floor; the signed-in cost is to measure live"
+    },
+    "POST /api/books/bank/transfers/accept": {
+      "file": "books-bank-transfers.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "measured on the offline stub 28 Dec: the request stops before the write, so this is a floor; the signed-in cost is to measure live"
+    },
     "POST /api/books/bank/last4": {
       "file": "books-bank-last4.js",
       "trips": 1,

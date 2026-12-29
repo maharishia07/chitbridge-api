@@ -18,6 +18,7 @@ const ledger = require('../lib/books');
 const countrySetup = require('../lib/country-setup');
 const actions = require('../lib/books-action');
 const contract = require('../lib/books-actions-contract');
+const { forBooksDoor } = require('../lib/seat-cut'); /* a person without cost sight reads the queue as they read the day book */
 const storeRight = require('../lib/right-store'); /* the ONE stale-page test (also the front of every firm write in middleware/books-grant) */
 const approval = require('../lib/books-approval'); /* SHOPBK-B: the shop's own Bookkeeper's held entries, the same queue */
 /* S36: the accept POSTS to the ledger, so it is a money write: one Idempotency-Key per attempt, a replay answers the FIRST answer (never a 409 on a post that succeeded) */
@@ -130,8 +131,22 @@ const made = (work) => async (req, res) => {
   }
 };
 
+/** one action as THIS reader is shown it (the books' own cut); nobody attests what they are not shown, so review and approve ask it first */
+const shownTo = async (req, view) => forBooksDoor(req, storeOf(req), 'action', view);
+const HIDDEN_WORDS = 'This entry shows costs, and your sign-in does not. Somebody who sees costs has to review or approve it. Nothing was changed.';
+async function seenWhole(req, res, next) {
+  try {
+    if (!(await shownTo(req, await actions.getAction(storeOf(req), req.params.id, actorOf(req)))).cost_hidden) return next();
+    return problem(req, res, { status: 403, code: 'ACTION_NOT_FOR_YOU', detail: HIDDEN_WORDS, legacy: { error: HIDDEN_WORDS, message: HIDDEN_WORDS } });
+  } catch (err) {
+    return answer(req, res, err);
+  }
+}
+
 // @does A state, mine, page in -> we list the adviser actions of this store (the firm's team and the owner) -> the page of actions with the total.
-router.get('/', auth, noKey, queueReaders, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /'), door((req) => actions.listActions(storeOf(req), req.query || {}, actorOf(req))));
+/** what this caller may be told of a supplier's open bill, carried on the actor (a clearing journal's warning); absent = nothing is said */
+const withReader = async (req, actor) => Object.assign(actor, { reader: await require('../lib/books-suspense').readerOf(req, storeOf(req)) });
+router.get('/', auth, noKey, queueReaders, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /'), door(async (req) => forBooksDoor(req, storeOf(req), 'actions', await actions.listActions(storeOf(req), req.query || {}, actorOf(req)))));
 /* ACC-676: unfinished journals and the second person, while CB_JOURNALS is on (lib/books-journal-draft, -approve). The writer of a draft is the firm's person or the client's owner; never an auditor. */
 const journalWriter = (req) => (actingAdviser(req) ? firmActor(req) : Object.assign(ownerActor(req), { ownerWriter: true, owner: true }));
 const drafts = () => require('../lib/books-journal-draft');
@@ -146,19 +161,19 @@ router.put('/drafts/:id', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([
 // @does A draft id in -> we delete that draft; the books were never touched -> ok.
 router.delete('/drafts/:id', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('DELETE /drafts/:id'), rightStoreIfNamed, door((req) => drafts().remove(storeOf(req), journalWriter(req), req.params.id)));
 // @does A draft id in -> we prepare it as a journal waiting for a second person, and the draft goes with it -> the waiting action.
-router.post('/drafts/:id/send', auth, noKey, firmOrOwner, onceOnly, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('POST /drafts/:id/send'), rightStoreIfNamed, made((req) => drafts().send(storeOf(req), journalWriter(req), req.params.id, req.books)));
+router.post('/drafts/:id/send', auth, noKey, firmOrOwner, onceOnly, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('POST /drafts/:id/send'), rightStoreIfNamed, made(async (req) => drafts().send(storeOf(req), await withReader(req, journalWriter(req)), req.params.id, req.books)));
 // @does A waiting journal, the body hash and the total shown in -> a second named person of the firm posts it where the client lets the firm post -> the action and the entry numbered.
-router.post('/:id/approve', auth, noKey, firmOnly, onceOnly, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('POST /:id/approve'), rightStore, door((req) => require('../lib/books-journal-approve').approveByFirm(storeOf(req), firmActor(req), req.params.id, req.body)));
+router.post('/:id/approve', auth, noKey, firmOnly, onceOnly, ledgerOn, declaresStatuses([404, 503]), ...contract.checked('POST /:id/approve'), rightStore, seenWhole, door((req) => require('../lib/books-journal-approve').approveByFirm(storeOf(req), firmActor(req), req.params.id, req.body)));
 // @does An action id in -> we read the action with every step (who, role, when, why returned) -> the action (the firm's team or the owner).
-router.get('/:id', auth, noKey, firmOrOwnerOrAuditor, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /:id'), door((req) => actions.getAction(storeOf(req), req.params.id, actorOf(req))));
+router.get('/:id', auth, noKey, firmOrOwnerOrAuditor, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /:id'), door(async (req) => shownTo(req, await actions.getAction(storeOf(req), req.params.id, await withReader(req, actorOf(req))))));
 // @does A store, a kind, a body and a reference in -> we PREPARE the action, nothing is posted (the firm's team, or the shop's own Bookkeeper when the owner approves) -> the action waiting for review or for the owner's OK.
-router.post('/', auth, noKey, firmOrBookkeeper, ledgerOn, declaresStatuses([503]), ...contract.checked('POST /'), rightStore, made((req) => actions.prepareAction(storeOf(req), preparerOf(req), req.body, req.books)));
+router.post('/', auth, noKey, firmOrBookkeeper, ledgerOn, declaresStatuses([503]), ...contract.checked('POST /'), rightStore, made(async (req) => shownTo(req, await actions.prepareAction(storeOf(req), await withReader(req, preparerOf(req)), Object.assign({}, req.body, { draft: undefined }), req.books)))); /* a draft is named by its own door only */
 // @does An action id and the body hash shown in -> a DIFFERENT person of the firm reviews that very body -> the action waiting for the owner to accept.
-router.post('/:id/review', auth, noKey, firmOnly, ledgerOn, declaresStatuses([503]), ...contract.checked('POST /:id/review'), rightStore, door((req) => actions.reviewAction(storeOf(req), firmActor(req), req.params.id, req.body)));
+router.post('/:id/review', auth, noKey, firmOnly, ledgerOn, declaresStatuses([503]), ...contract.checked('POST /:id/review'), rightStore, seenWhole, door((req) => actions.reviewAction(storeOf(req), firmActor(req), req.params.id, req.body)));
 // @does An action id, the body hash and a reason in -> we end the round, nothing is posted (a colleague of the firm or the owner) -> the action returned.
-router.post('/:id/return', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([503]), ...contract.checked('POST /:id/return'), rightStore, door((req) => {
+router.post('/:id/return', auth, noKey, firmOrOwner, ledgerOn, declaresStatuses([503]), ...contract.checked('POST /:id/return'), rightStore, door(async (req) => {
   const byFirm = actingAdviser(req);
-  return actions.returnAction(storeOf(req), byFirm ? firmActor(req) : ownerActor(req), req.params.id, req.body, !byFirm);
+  return shownTo(req, await actions.returnAction(storeOf(req), byFirm ? firmActor(req) : ownerActor(req), req.params.id, req.body, !byFirm));
 }));
 /** FW4-01: accepting a held Day book event that said tax_invoice 'held' keeps that word as the OWNER's (the same helper POST /events uses; the owner accepted the body that carries it) */
 // @does An action id, the body hash and the confirmed total in -> the owner accepts the held action and its tax invoice word is kept -> the action and the entry numbered.

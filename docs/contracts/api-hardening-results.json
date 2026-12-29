@@ -5332,6 +5332,21 @@
     "why": "not reached: the caller's own id answered 404 too"
    }
   },
+  "GET /api/books/bank/transfers": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
+  "POST /api/books/bank/transfers/accept": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
   "POST /api/books/bank/last4": {
    "strict_input": {
     "pass": true

@@ -42,27 +42,28 @@ function rig(prefix) {
   const state = { pass: 0, fail: 0, base: '' };
   const RUN = prefix + (Date.now() % 1e10).toString(36).padStart(6, '0');
   const ok = (what, cond, info) => { if (cond) { state.pass++; console.log('  ok   ' + what); } else { state.fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
-  async function business(tag) {
+  async function business(tag, { country = 'IN', currency = 'INR' } = {}) {
     const bridgeId = 'CB' + RUN + tag;
-    const { rows: [identity] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'IN', 'INR', $3) RETURNING identity_id, display_name", [bridgeId, prefix + ' shop ' + tag + ' ' + RUN, bridgeId.toLowerCase()]);
+    const { rows: [identity] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', $4, $5, $3) RETURNING identity_id, display_name", [bridgeId, prefix + ' shop ' + tag + ' ' + RUN, bridgeId.toLowerCase(), country, currency]);
     return { tag, bridgeId, id: identity.identity_id, name: identity.display_name, node: await net.nodeOf(identity.identity_id, { ensure: true }) };
   }
   /** the country set-up answers saved through the one door (lib/country-setup.save), whatever the country: the body is the same shape the set-up screen sends */
   const setup = (shop, body) => withEntity(shop.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, shop.id, body, shop.id));
   /** a registered regular India shop, GSTIN `number`, FY from April */
   const registered = (shop, number) => setup(shop, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', tax: { registered: true, number, scheme: 'regular' }, source: { tax: 'typed' } });
-  async function call(who, method, route, body) {
+  async function call(who, method, route, body, member) {
     const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': prefix + '-' + crypto.randomUUID() };
+    if (member) Object.assign(headers, { 'x-books-for': member, 'x-books-role': 'adviser' }); /* a firm's person acting for a client */
     const res = await fetch(state.base + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     let out = null;
     try { out = await res.json(); } catch (_) { out = null; }
     return { status: res.status, body: out };
   }
-  /** the app with the routes asked for ({ '/api/books': 'books.js' }), listening on a free port */
+  /** the app with the routes asked for ({ '/api/books': 'books.js' }, or a list of files for one mount as server.js does), listening on a free port */
   async function serve(mounts) {
     const app = express();
-    app.use(express.json());
-    Object.keys(mounts).forEach((mount) => app.use(mount, require(path.join(API, 'routes', mounts[mount]))));
+    app.use(express.json({ limit: '2mb' }));
+    Object.keys(mounts).forEach((mount) => [].concat(mounts[mount]).forEach((file) => app.use(mount, require(path.join(API, 'routes', file)))));
     const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
     state.base = 'http://127.0.0.1:' + server.address().port;
     return server;
@@ -71,4 +72,4 @@ function rig(prefix) {
   return { RUN, ok, business, setup, registered, call, serve, finish, state };
 }
 
-module.exports = { gstin, ownerOf, rig, query, withEntity, API };
+module.exports = { gstin, ownerOf, rig, query, withEntity, API, net };

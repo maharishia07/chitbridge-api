@@ -143,6 +143,45 @@ t('fail closed: a pack without a rule is untouched and a missing position adds n
   assert.strictEqual(W.holdBackAt(null, '2026-09-30'), 0);
   assert.deepStrictEqual(W.claimsOfClose(null, Q1), []);
 });
+/* TX5 (28 Dec): a purchase written up late and reversed. HAND, worked before the code ran: GST 15.00 on a 10 Aug purchase (Q1), reversed in Q1, Q2 or Q3. Each row is [1B of Q1, Q2, Q3] and every row adds to 0.00, the
+ * reversed purchase's own ledger. 'before' / 'after' is when the invoice was RECORDED against the reversal's date. Basis: an expense paid at once reads alike on accrual and on cash; a supplier bill on cash is the engine's. */
+const QUARTERS = [Q1P, Q2P, { key: 'BAS:2026-Q3', start: '2027-01-01', end: '2027-03-31' }];
+const REV = { Q1: '2026-09-10', Q2: '2026-11-15', Q3: '2027-01-05' };
+const buyRows = () => [{ code: '2310', role: 'gst_paid', dr_minor: 1500, cr_minor: 0 }], backRows = () => [{ code: '2310', role: 'gst_paid', dr_minor: 0, cr_minor: 1500 }];
+function threeReturns({ closed = [], claimed = false, held = null, reversed }) {
+  const periods = QUARTERS.map((period) => Object.assign({ closed: closed.includes(period.key) }, period));
+  const stored = new Map(closed.map((key) => [key, new Set(claimed && key === Q1P.key ? ['e1'] : [])]));
+  const facts = { rule: { claimIn: require('../lib/reg-au-v105').claimIn, lostBy: () => false }, periods, active: periods, stored, claimedBy: new Map(claimed ? [['e1', Q1P.key]] : []), held: new Map(held ? [['e1', held]] : []), open: periods.filter((period) => !period.closed), today: '2027-04-15' };
+  const item = W.placeEntry({ id: 'e1', posting: '2026-08-10', reversed_on: reversed, tax_minor: 1500, lines }, facts);
+  return periods.map((period) => {
+    const bought = period.start <= '2026-08-10' && '2026-08-10' <= period.end, undone = period.start <= reversed && reversed <= period.end;
+    const rows = bought && undone ? [{ code: '2310', role: 'gst_paid', dr_minor: 1500, cr_minor: 1500 }] : bought ? buyRows() : undone ? backRows() : []; /* one row a ledger, as the return's rows are */
+    return net(W.adjust(rows, { currency: 'AUD', entries: [item] }, period, { pack: PACK }), 'gst_paid');
+  });
+}
+const LATE = '2027-02-01', EARLY = '2026-08-10';
+[
+  ['home open, reversed Q1, recorded before', { held: EARLY, reversed: REV.Q1 }, [0, 0, 0]],
+  ['home open, reversed Q1, recorded after', { held: LATE, reversed: REV.Q1 }, [0, 0, 0]],
+  ['home open, reversed Q1, never recorded', { reversed: REV.Q1 }, [0, 0, 0]],
+  ['home open, reversed Q2, recorded before', { held: EARLY, reversed: REV.Q2 }, [1500, -1500, 0]],
+  ['home open, reversed Q2, recorded after (TX5)', { held: LATE, reversed: REV.Q2 }, [1500, -1500, 0]],
+  ['home open, reversed Q2, never recorded', { reversed: REV.Q2 }, [0, 0, 0]],
+  ['home open, reversed Q3, recorded before', { held: EARLY, reversed: REV.Q3 }, [1500, 0, -1500]],
+  ['home open, reversed Q3, recorded after', { held: LATE, reversed: REV.Q3 }, [1500, 0, -1500]],
+  ['home open, reversed Q3, never recorded', { reversed: REV.Q3 }, [0, 0, 0]],
+  ['home lodged with the claim, reversed Q2', { closed: [Q1P.key], claimed: true, reversed: REV.Q2 }, [1500, -1500, 0]],
+  ['home lodged with the claim, reversed Q3', { closed: [Q1P.key], claimed: true, reversed: REV.Q3 }, [1500, 0, -1500]],
+  ['home lodged without it, recorded in Q2 before a Q2 reversal', { closed: [Q1P.key], held: '2026-10-10', reversed: REV.Q2 }, [0, 0, 0]],
+  ['home lodged without it, recorded in Q2 before a Q3 reversal', { closed: [Q1P.key], held: '2026-10-10', reversed: REV.Q3 }, [0, 1500, -1500]],
+  ['home lodged without it, recorded after the reversal', { closed: [Q1P.key], held: LATE, reversed: REV.Q2 }, [0, 0, 0]],
+  ['home open, the reversal\'s quarter lodged, recorded after (kept as it was)', { closed: [Q2P.key], held: LATE, reversed: REV.Q2 }, [0, 0, 0]]
+].forEach(([name, given, want]) => t('TX5 grid: ' + name + ' -> ' + want.join(' / '), () => {
+  const got = threeReturns(given);
+  assert.deepStrictEqual(got, want);
+  assert.strictEqual(got[0] + got[1] + got[2], 0, 'the returns together say what the ledger says');
+}));
+
 W.record({}, 'e', 'u', 'gstclose:BAS:2026-Q1', 'BAS:2026-Q1', new Array(W.MAX_CLAIMED + 1).fill('x')).then(() => t('fail closed: an over-long claim list is refused', () => assert.fail('it was written')), (err) => t('fail closed: an over-long claim list is refused and writes no row', () => assert.strictEqual(err.code, 'CREDIT_CLAIMS_TOO_MANY'))).then(() => {
   console.log(`books-credit-waits: ${pass} ok, ${fail} failed`);
   process.exitCode = fail ? 1 : 0;

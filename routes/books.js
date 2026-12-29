@@ -327,7 +327,7 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
       party: out.party,
       events: out.events
     };
-    res.json(side === 'supplier' && pid ? await forBooksDoor(req, e, 'terms', terms) : terms);
+    res.json(await require('../lib/seat-cut').forTerms(req, e, side, pid, terms));
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
 // @does A party or the shop default with credit limit, interest and early-pay terms in -> we save the terms and log each changed key -> the saved terms (owner only).
@@ -683,7 +683,8 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       total_dr_minor: trialBalance.total_dr_minor,
       total_cr_minor: trialBalance.total_cr_minor,
       balanced: trialBalance.balanced,
-      ...tbSeries.periodTotalsOf(trialBalance), ...tbSeries.bankKeysOf(trialBalance)
+      ...tbSeries.periodTotalsOf(trialBalance), ...tbSeries.bankKeysOf(trialBalance),
+      ...(trialBalance.bankMoves ? { bank_moves: trialBalance.bankMoves } : {})
     }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -740,6 +741,7 @@ const duesRoute = (idsOnly) => async (req, res) => {
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
     const answer = Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after), Dues.lateHead(matched, req.query, curOf(req), whole.cost_hidden));
     answer.parties = require('../lib/dues-list-read').daysForLate(answer.parties, asOf, curOf(req), req.query.late); /* the late list's Days late column, and each customer's money of the age asked */
+    if (req.query.count) answer.by_period = await require('../lib/books-dues-periods').columnsOf(req, entity, { asOf, sides, currency: curOf(req) }); /* requirement 17: the same ages at each period's end, under this route's own gate */
     res.json(await listed.fill(answer));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -1211,7 +1213,7 @@ router.get('/bank/log', auth, noKey, bankRecordReader, on, ...checked('GET /bank
     if (!isTheAccountant(req) && (await costBlindStops(req, res, e))) return;
     const out = await withEntity(e, async (handle) => {
       const account = await bankAccountOf(handle, e, req.query.account);
-      const log = await BANK_LOG.read(handle, e, account, from, to, marksPage), newest = (log.statements || [])[0]; return Object.assign({ account: { account_id: account.account_id, code: account.code, name: account.name } }, log, { suspense_caveat: await suspenseCaveat(handle, e, req, newest && newest.period_to, account.account_id) });
+      const log = await BANK_LOG.read(handle, e, account, from, to, marksPage), newest = (log.statements || [])[0]; return Object.assign({ account: { account_id: account.account_id, code: account.code, name: account.name } }, log, { suspense_caveat: await suspenseCaveat(handle, e, req, newest && newest.period_to, account.account_id) }, req.query.detail === '1' ? { posted: await require('../lib/bank-log-lines').detail(handle, e, account, log.posted, { pack: BooksLib.packOf(await BooksLib.settingOf(handle, e)), currency: curOf(req) }) } : {});
     });
     res.json(Object.assign({ currency: curOf(req) }, out));
   } catch (err) {
@@ -1615,17 +1617,19 @@ router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, re
 // @does A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.
 router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req, res) => {
   try {
-    const out = await manualBook().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, reads: isOwner(req) || isInHouseAccountant(req) || !!req.acting_for_grant /* SEC-220 */, by: byOf(req) });
+    const out = await manualBook().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, reads: isOwner(req) || isInHouseAccountant(req) || !!req.acting_for_grant /* SEC-220 */, by: byOf(req), firm: !!req.acting_for_grant, reader: await billReader(req), auditor: !!req.acting_for_grant && req.identity.acting_preset === 'auditor' });
     res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, payee_id: out.payee_id, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate, owed_minor: out.owed_minor /* PPL-54c: beside a staff_payment refusal, absent otherwise */ });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
 });
 /** POST /events { event: kind, …fields, client_ref } → the entry (MJ/<fy>/<n>, its voucher type kept). The owner and the shop's Bookkeeper; the same client_ref answers the first entry, duplicate: true. SHOPBK-B: when the shop asked the owner to approve (policy_flags.books_owner_approves), the BOOKKEEPER's press answers 202 with the held action (nothing is posted; the owner accepts it in the queue); the owner's own post and the setting off are unchanged. */
+/** what this caller may be told of a supplier's open bill (a clearing journal) */
+const billReader = (req) => require('../lib/books-suspense').readerOf(req, ctx(req));
 // @does A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).
 router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), require('../lib/books-approval').grantProposeGate(refusalOf), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
   try {
-    const out = await manualBook().post(ctx(req), req.books, req.body || {}, byOf(req));
+    const out = await manualBook().post(ctx(req), req.books, req.body || {}, byOf(req), { reader: (req.body || {}).clears_suspense ? await billReader(req) : null });
     const kept = await require('../lib/books-tax-invoice-mark').recordHeld(req, [{ word: (req.body || {}).tax_invoice, out }]); /* W-42: the owner's word that the tax invoice is held is kept (who, when); said in the note when it is not */
     res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, place_of_supply: out.place_of_supply, payee_id: out.payee_id, note: kept.said ? [out.note, kept.said].filter(Boolean).join(' ') : out.note, warnings: out.warnings });
   } catch (err) {
@@ -1657,9 +1661,10 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
     };
     Object.assign(event, require('../lib/bank-statement-undo').fileIdOf(entryBody)); /* b942: the statement file this journal was posted from */
     /* R12a, GOR-03: the same client_ref with ANOTHER journal is 409 EVENT_REF_REUSED naming the entry_no (the one compare, books-event-guard.onSeen, under the ref's lock); the same journal replays */
-    const door = require('../lib/books-suspense').doorFor(entity, req.books, entryBody, event, require('../lib/books-event-guard').guardOf(entity, event)); /* SUSPENSE: clears_suspense links a clear to its park; a free-hand 2900 line is refused */ const out = await BooksLib.postEntry(null, entity, event, door.opts);
+    const reader = entryBody.clears_suspense ? await billReader(req) : null;
+    const door = require('../lib/books-suspense').doorFor(entity, req.books, entryBody, event, require('../lib/books-event-guard').guardOf(entity, event), !reader /* no cost sight: no figure of the item in a refusal */); /* SUSPENSE: clears_suspense links a clear to its park; a free-hand 2900 line is refused */ const out = await BooksLib.postEntry(null, entity, event, door.opts);
     /* the writer's answer, key for key (a replay has duplicate and no doc_date; a switched-off ledger has off): named so the allow-list reads them */
-    res.json({ ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: out.note || door.note() || undefined });
+    res.json({ ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: [out.note, door.note(reader)].filter(Boolean).join(' ') || null || undefined });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -2431,7 +2436,9 @@ router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async 
     const form = await Period().taxReturn(ctx(req), req.books, req.query || {});
     const movedNotes = await movedByLockNotes(ctx(req), form); /* AC-F-02 */
     if (movedNotes.length) form.notes = (form.notes || []).concat(movedNotes);
-    res.json(require('../lib/books-box-rows').returnReply(form)); /* the pack's return, every key it can carry named (S34) */
+    const reply = require('../lib/books-box-rows').returnReply(form); /* the pack's return, every key it can carry named (S34) */
+    if (req.query.count) reply.by_period = await require('../lib/books-returns-periods').columnsOf(ctx(req), req.books, req.query, form, today(req)); /* requirement 17: the last N returns, each as it reads alone */
+    res.json(reply);
   } catch (err) {
     if (err && err.code === 'RETURN_FROM_RAIL') return res.json(returnFromRailAnswer(err));
     problem(req, res, refusalOf(err, req));
@@ -2599,5 +2606,5 @@ module.exports._test = { isOwner, minorOf, flat, manifestView, sourceOf };
 /* the books' refusals answered the same way from another door (routes/chits.js POST /:chit_id/payment — drift D1) */
 module.exports.fail = fail;
 /* the gates every ledger route sits behind, for a sibling router that must keep the ledger's rules (routes/books-money.js) */
-module.exports.gates = { reportStop: (req, res) => costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY), noKey, editor, on, owner, moneyReader, basReader, mayReadMoney, ownerOrAccountant, checked, refuse, bankWriter, statementFail, stampOfReq, ctx }; /* mayReadMoney: routes/crm hides dues from the seat this refuses (Y-F-05); the Home finance card the same (AF-F-03) */
+module.exports.gates = { reportStop: (req, res) => costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY), noKey, editor, on, owner, moneyReader, basReader, mayReadMoney, ownerOrAccountant, checked, refuse, bankWriter, bankRecordReader, costBlindStops, statementFail, stampOfReq, ctx }; /* mayReadMoney: routes/crm hides dues from the seat this refuses (Y-F-05); the Home finance card the same (AF-F-03) */
 module.exports.alreadyPaid = alreadyPaid;
