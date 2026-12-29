@@ -28,8 +28,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HELD_WORDS = 'The owner approves entries in this shop, and a correction is two entries that must stand together. Ask the owner to make this correction, or reverse the entry and write the new one: each then waits for the owner.';
 
 /** the door's refusals: one that carries its own status and words answers as it is, the rest go through the books' one mapper */
-const answerRefusal = (req, res, err) =>
-  err && err.words ? problem(req, res, { status: err.status, code: err.code, detail: err.words }) : problem(req, res, refusalOf(err, req));
+function answerRefusal(req, res, err) {
+  return err && err.words ? problem(req, res, { status: err.status, code: err.code, detail: err.words }) : problem(req, res, refusalOf(err, req));
+}
 
 /** the request as the writer takes it: the lines read and checked as POST /entries reads them, before the transaction */
 async function askFrom(req, entity) {
