@@ -3,7 +3,7 @@
  * routes/books-correct.js — THE TWO CORRECTIONS OF THE DAY BOOK AND LEDGERS PAGES
  * OWNS      POST /api/books/entries/:id/correct · POST /api/books/accounts/:id/rename
  * CALLED BY server.js (mounted beside routes/books.js at /api/books)
- * FLOW      auth → owner or the shop's accountant → on → schemaValidate → live-bill guard → a held seat is refused in words → lib/books-correct (ONE transaction) → the answer
+ * FLOW      auth → owner or the shop's accountant → (correct: one key per attempt) → on → schemaValidate → live-bill guard → a held seat is refused in words → lib/books-correct (ONE transaction) → the answer
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
  * Its own file so routes/books.js gains nothing. The seats and guards are those of POST /entries/:id/reverse; a firm's grant is refused by the grant front, as it is for a reversal.
  */
@@ -20,6 +20,8 @@ const LiveBill = require('../lib/books-live-bill');
 const Correct = require('../lib/books-correct');
 const Rename = require('../lib/books-account-rename');
 const ROUTES = ['POST /entries/:id/correct', 'POST /accounts/:id/rename'];
+/* correct posts: one Idempotency-Key per attempt (the web sends a new one each press); client_ref still names the correction itself */
+const onceOnly = require('../middleware/idempotency').requireKey();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HELD_WORDS = 'The owner approves entries in this shop, and a correction is two entries that must stand together. Ask the owner to make this correction, or reverse the entry and write the new one: each then waits for the owner.';
 
@@ -38,7 +40,7 @@ async function askFrom(req, entity) {
 }
 
 // @does An entry id, a reason and the right lines in -> we post the new journal and reverse the old entry in one transaction, or neither -> both numbers (the owner and the shop's accountant).
-router.post('/entries/:id/correct', auth, ownerOrAccountant, on, schemaValidate(operationFor(ROUTES[0])), LiveBill.refuseLiveBill, async (req, res) => {
+router.post('/entries/:id/correct', auth, ownerOrAccountant, onceOnly, on, schemaValidate(operationFor(ROUTES[0])), LiveBill.refuseLiveBill, async (req, res) => {
   try {
     if (!UUID.test(String(req.params.id))) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found' });
     const entity = auth.entityOf(req);

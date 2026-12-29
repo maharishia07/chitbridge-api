@@ -15,7 +15,7 @@
 'use strict';
 const path = require('path');
 const fs = require('fs');
-const { harness, OWNER, STAFF, SHOP, sameValue, SECRET_SQL } = require('./lib/problem-world.cjs');
+const { harness, OWNER, STAFF, SHOP, sameValue, answering, SECRET_SQL } = require('./lib/problem-world.cjs');
 const allowlistWorld = require('./lib/allowlist-world.cjs');
 const FOREIGN = require('./lib/foreign-id-world.cjs');
 
@@ -59,7 +59,10 @@ const OFF = Object.assign({}, ON, { ledger: { settingOf: stub({ enabled: false }
 const MADE = { ok: true, reversal_no: 'JV-2', reversal_id: ID, entry_no: 'JV-3', entry_id: ID, posting_date: '2026-11-15', reopened: null };
 const RENAMED = { ok: true, changed: true, account_id: ID, code: '5000', name: 'Office rent', old_name: 'Rent' };
 const writer = (more) => Object.assign({}, ON, { correct: Object.assign({}, ON.correct, more) });
-const X = (id, route, status, patch, more) => Object.assign({ id, route, expect: status, url: URL_OF[route], body: BODY[route], setup: {}, patch }, more);
+/* correct posts, so it takes one Idempotency-Key per attempt: every scene is its own attempt unless it says otherwise */
+let attempts = 0;
+const keyed = () => ({ 'idempotency-key': 'attempt-' + ++attempts });
+const X = (id, route, status, patch, more) => Object.assign({ id, route, expect: status, url: URL_OF[route], body: BODY[route], setup: {}, headers: keyed(), patch }, more);
 
 const EXTRAS = [
   X('made', CORRECT, 200, writer({ correct: stub(MADE) })),
@@ -75,6 +78,8 @@ const EXTRAS = [
   X('month-signed-off', CORRECT, 409, writer({ correct: fails(coded('ENTRY_MONTH_SIGNED_OFF', 409, 'The bank statement is signed off, so the entry was not changed.')) })),
   X('writer-fails', CORRECT, 500, writer({ correct: fails(new Error(SECRET_SQL)) })),
   X('ledger-off', CORRECT, 404, OFF),
+  X('no-key', CORRECT, 422, ON, { headers: {} }),
+  X('attempt-still-running', CORRECT, 409, ON, { setup: { sqlRows: answering(/FROM idempotency_key/, [{ state: 'in_progress', req_hash: null, expired: false }]) } }),
   X('renamed', RENAME, 200, Object.assign({}, ON, { rename: { rename: stub(RENAMED) } })),
   X('no-name', RENAME, 422, ON, { body: {} }),
   X('unknown-key', RENAME, 422, ON, { body: { name: 'Rent', code: '1' } }),
@@ -92,7 +97,7 @@ const WORLDS = [
   { id: 'db-fails', setup: { db: 'fail' } }
 ];
 /* a generic world that passes the sign-in carries a whole body, so what answers is the door itself */
-const whole = (scenario) => (scenario.extra ? scenario : Object.assign({}, scenario, { body: BODY[scenario.route] }, scenario.id === 'db-fails' ? {} : { patch: ON }, scenario.id === 'bad-id' ? { badId: true } : {}));
+const whole = (scenario) => (scenario.extra ? scenario : Object.assign({}, scenario, { body: BODY[scenario.route], headers: keyed() }, scenario.id === 'db-fails' ? {} : { patch: ON }, scenario.id === 'bad-id' ? { badId: true } : {}));
 
 /* another shop's id (S35): the REAL writers read a stand-in table that holds the row only for the shop that owns it */
 const STRANGER = Object.assign({}, OWNER, { identity_id: '12121212-1212-4212-8212-121212121212', display_name: 'Shop B' });
@@ -107,7 +112,7 @@ const playFor = (port, route, modules) => async (who, planted) => {
   const real = { country: ON.country, ledger: ON.ledger, lines: ON.lines, correct: ON.correct };
   const undo = Object.keys(real).flatMap((name) => Object.keys(real[name]).map((fn) => { const held = [modules()[name], fn, modules()[name][fn]]; modules()[name][fn] = real[name][fn]; return held; }));
   require(path.join(HERE, 'lib', 'country-setup.js')).forget(SHOP);
-  const answer = await lab.send(port, 'POST', URL_OF[route], BODY[route]);
+  const answer = await lab.send(port, 'POST', URL_OF[route], BODY[route], undefined, keyed());
   undo.forEach(([owner, fn, original]) => (owner[fn] = original));
   return answer;
 };
