@@ -203,63 +203,6 @@ function reachableText(source, fileText, fileAbs, depth) {
   return parts.join('\n');
 }
 
-/*
- * THE MONEY WRITE DONE IN A LIB (cb-api 29 Dec): a route is judged by what it CALLS, however deep, not by its path words or the SQL in its own file.
- * A posting is an INSERT into one of MONEY_TABLES; the walk follows function calls (same file, a required module, require('./x').name()) until it finds one.
- */
-const MONEY_TABLES = /\bINSERT\s+INTO\s+(?:\w+\.)?"?(journal_entry|books_payment)\b/i;
-
-/** the functions a piece of one file's source calls, as [file, name] */
-function calledFrom(piece, file, text) {
-  const modules = requiresOf(text, file);
-  const { plain, member } = callsIn(blankLiterals(piece));
-  const found = [...plain].map((name) => [modules.get(name) || file, name]);
-  for (const [owner, name] of member) if (modules.has(owner)) found.push([modules.get(owner), name]);
-  for (const match of piece.matchAll(/require\(\s*['"](\.[^'"]+)['"]\s*\)\s*\.\s*([A-Za-z_$][\w$]*)/g)) {
-    try {
-      found.push([require.resolve(path.resolve(path.dirname(file), match[1])), match[2]]);
-    } catch (failure) {
-      logger.debug('api-card: a require that does not resolve', { from: file, to: match[1] });
-    }
-  }
-  for (const match of piece.matchAll(/\b([A-Za-z_$][\w$]*)\(\)\s*\.\s*([A-Za-z_$][\w$]*)\s*\(/g)) {
-    const made = new RegExp('(?:const|let|var)\\s+' + match[1] + '\\s*=\\s*\\(\\)\\s*=>\\s*require\\(\\s*[\'"](\\.[^\'"]+)[\'"]').exec(text); /* manualBook().post( : the module a one-line factory hands out */
-    if (made) found.push([require.resolve(path.resolve(path.dirname(file), made[1])), match[2]]);
-  }
-  return found.filter(([, name]) => !NOT_HELPERS.includes(name));
-}
-
-/** the whole statement that declares a route, from its line: a handler handed to a wrapper (route('post', path, fn)) is read here, since the wrapper is what express holds */
-function statementAt(text, line) {
-  const from = text.split('\n').slice(0, line - 1).join('\n').length + (line > 1 ? 1 : 0);
-  const blank = blankLiterals(text);
-  let depth = 0;
-  for (let at = from; at < text.length; at++) {
-    if (blank[at] === '(') depth++;
-    else if (blank[at] === ')' && --depth === 0) return text.slice(from, at + 1);
-  }
-  return '';
-}
-
-/** the first posting a handler reaches: 'lib/file.js name' or '' */
-function moneyWriteReached(source, fileText, fileAbs) {
-  const texts = new Map([[fileAbs, fileText]]);
-  const textOf = (file) => (texts.has(file) ? texts.get(file) : (texts.set(file, fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : ''), texts.get(file)));
-  const queue = calledFrom(source, fileAbs, fileText);
-  const seen = new Set();
-  while (queue.length) {
-    const [file, name] = queue.shift();
-    if (seen.has(file + '#' + name)) continue;
-    seen.add(file + '#' + name);
-    const text = textOf(file);
-    const body = functionText(text, name, true);
-    if (!body) continue;
-    if (sqlStrings(body).some((sql) => MONEY_TABLES.test(sql))) return path.basename(file) + ' ' + name;
-    queue.push(...calledFrom(body, file, text));
-  }
-  return '';
-}
-
 /** string literals that hold SQL: a quote, apostrophe or template holding an upper-case SQL verb */
 const sqlStrings = (text) => (text.match(/`[^`]*`|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/g) || []).filter((literal) => /\b(SELECT|INSERT|UPDATE|DELETE|WITH)\b/.test(literal));
 
@@ -418,4 +361,4 @@ function renderCards(rows) {
 /** routes with no @does (the ratchet's count; it may only go down) */
 const withoutDoes = (rows) => rows.filter((row) => !row.does).length;
 
-module.exports = { moneyWriteReached, statementAt, reachableText, privateHelper, agentOf, tagAbove, actionsAbove, knownTables, functionText, tablesOf, moneyOf, errorsOf, cardOf, readCallers, readQueueable, offlineOf, roundTripsOf, unmeasured, writeCallers, renderCards, withoutDoes, shapeOf };
+module.exports = { requiresOf, callsIn, blankLiterals, sqlStrings, NOT_HELPERS, reachableText, privateHelper, agentOf, tagAbove, actionsAbove, knownTables, functionText, tablesOf, moneyOf, errorsOf, cardOf, readCallers, readQueueable, offlineOf, roundTripsOf, unmeasured, writeCallers, renderCards, withoutDoes, shapeOf };
