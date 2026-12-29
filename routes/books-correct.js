@@ -25,7 +25,7 @@ const HELD_WORDS = 'The owner approves entries in this shop, and a correction is
 
 /** the door's refusals: one that carries its own status and words answers as it is, the rest go through the books' one mapper */
 const answerRefusal = (req, res, err) =>
-  err && err.words ? problem(req, res, { status: err.status, code: err.code, detail: err.words, legacy: { error: err.words, message: err.words } }) : problem(req, res, refusalOf(err, req));
+  err && err.words ? problem(req, res, { status: err.status, code: err.code, detail: err.words }) : problem(req, res, refusalOf(err, req));
 
 /** the request as the writer takes it: the lines read and checked as POST /entries reads them, before the transaction */
 async function askFrom(req, entity) {
@@ -42,7 +42,7 @@ router.post('/entries/:id/correct', auth, ownerOrAccountant, on, schemaValidate(
   try {
     if (!UUID.test(String(req.params.id))) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found' });
     const entity = auth.entityOf(req);
-    if (await Correct.heldSeat(req, entity, req.params.id, req.body)) return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: HELD_WORDS, legacy: { error: HELD_WORDS, message: HELD_WORDS } });
+    if (await Correct.heldSeat(req, entity, req.params.id, req.body)) return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: HELD_WORDS });
     const ask = await askFrom(req, entity);
     const out = await withEntity(entity, (handle) => Correct.correct(handle, entity, ask));
     res.json({ ok: out.ok, duplicate: out.duplicate, reversal_no: out.reversal_no, reversal_id: out.reversal_id, entry_no: out.entry_no, entry_id: out.entry_id, posting_date: out.posting_date, reopened: out.reopened });

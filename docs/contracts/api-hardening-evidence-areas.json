@@ -1663,6 +1663,10 @@
    "output_allowlist_basis": "recordings",
    "foreign_id_404": true
   },
+  "POST /api/books/accounts/:id/rename": {
+   "output_allowlist": true,
+   "foreign_id_404": true
+  },
   "POST /api/books/accruals": {
    "output_allowlist_basis": "recordings",
    "output_allowlist": true,
@@ -1786,6 +1790,10 @@
   "POST /api/books/entries": {
    "output_allowlist": true,
    "junk_fuzz": true
+  },
+  "POST /api/books/entries/:id/correct": {
+   "output_allowlist": true,
+   "foreign_id_404": true
   },
   "POST /api/books/entries/:id/reverse": {
    "output_allowlist": true,

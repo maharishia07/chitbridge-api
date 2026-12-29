@@ -2217,6 +2217,14 @@
   422,
   500
  ],
+ "POST /api/books/accounts/:id/rename": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
  "POST /api/books/accruals": [
   400,
   401,
@@ -2418,6 +2426,15 @@
   500
  ],
  "POST /api/books/entries": [
+  400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
+ "POST /api/books/entries/:id/correct": [
   400,
   401,
   403,
