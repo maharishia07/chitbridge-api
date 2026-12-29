@@ -108,8 +108,9 @@ async function main() {
       const said1 = JSON.stringify(after[what].body);
       ok(what + ': the new name, and nothing else differs', after[what].status === 200 && said1.includes('"' + newName + '"') && asBefore(said1) === JSON.stringify(before[what].body), said(after[what]));
     }
-    const exported = await require(path.join(API, 'lib', 'books-pack.js')).build(M.id, { kind: 'exit', by: M.id });
-    const inside = exported.zip ? exported.zip.toString('utf8') : '';
+    const Pack = require(path.join(API, 'lib', 'books-pack.js'));
+    const exported = await Pack.build(M.id, { kind: 'exit', by: M.id });
+    const inside = String((exported.zip || (await Pack.download(M.id, exported.pack_id)).bytes || Buffer.alloc(0)).toString('utf8')); /* a stored pack is read back */
     ok('the export of the books carries the new names', inside.includes('Office rent') && inside.includes('Main cheque account'), JSON.stringify({ files: (exported.manifest.files || []).map((f) => f.file), rent: inside.includes('Office rent'), cheque: inside.includes('Main cheque account'), oldL: [L.name, inside.includes(L.name)], oldB: [B.name, inside.includes(B.name)], lines: inside.split('\n').filter((l) => l.includes(String(L.code))).slice(0, 4) }));
     const read = await call(O, 'GET', '/api/books/accounts');
     const row = (read.body.accounts || []).find((a) => a.account_id === L.account_id);
