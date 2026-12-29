@@ -399,6 +399,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | ENTITY_QUOTA | 409 | Shop limit reached | This installation cannot add another shop on its plan. | Choose a plan with room for more shops. | - | governance | 2026-10-23 |
 | ENTITY_SEALED | 403 | Protected business | This business is protected and cannot be erased. | Nothing to do: protected businesses stay. | - | entities | 2026-10-23 |
 | ENTRY_HAS_REPAYMENTS | 409 | Instalments still live | This loan has instalments. Reverse its instalments first. | Reverse the loan instalments, newest first, then reverse the loan. | action:open-blocker ~ Open the loan instalments | books | 2026-11-18 |
+| ENTRY_MONTH_SIGNED_OFF | 409 | Month signed off | The bank statement for this month is signed off, so the entry was not changed. | Re-open the sign-off on the Bank page, then correct the entry. | link:/accounts.html#bank ~ Open the Bank page | books | 2026-12-29 |
 | ENTRY_OF_LIVE_BILL | 409 | Bill still live | This entry is a bill that is still live. Make a credit note instead. | Open the bill and make a credit note to take it back. | action:open-blocker ~ Open the bill | books | 2026-11-14 |
 | ERR | 500 | Something went wrong | Something went wrong on our side. Try again in a moment. | If it keeps happening, tell us the request id. | - | network | 2026-10-23 |
 | EVENTS_NOT_SIGNED_IN | 401 | Not signed in to live updates | Sign in to get live updates. | Sign in, then try again. | - | events | 2026-10-23 |
