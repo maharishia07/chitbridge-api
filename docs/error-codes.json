@@ -9978,6 +9978,20 @@
    ]
   },
   {
+   "code": "ENTRY_BANK_LINE_CHANGES",
+   "status": "409",
+   "title": "Bank line would change",
+   "shopkeeper": "This entry answers a bank statement line, so its bank ledger, side, amount and date stay as they are. Nothing was changed.",
+   "hint": "Undo the line on the Bank page, then post it again.",
+   "fix": {
+    "link": "/accounts.html#bank",
+    "label": "Open the Bank page"
+   },
+   "owner_area": "books",
+   "since": "2026-12-29",
+   "raised_by": []
+  },
+  {
    "code": "ENTRY_HAS_REPAYMENTS",
    "status": "409",
    "title": "Instalments still live",

@@ -95,7 +95,7 @@ async function main() {
     ok('net of the three: X 0, Y 8000, bank -8000', nets[0] === 0 && nets[1] === 8000 && nets[2] === -8000, JSON.stringify(nets));
     const words = (await withEntity(M.id, (h) => h.query('SELECT entry_id, narration FROM journal_entry WHERE entity_id = $1 AND entry_id = ANY($2::uuid[])', [M.id, ids]))).rows;
     const narrationOf = (id) => String((words.find((row) => row.entry_id === id) || {}).narration);
-    ok('the two name each other', narrationOf(done.body.entry_id).includes(first.entry_no) && narrationOf(done.body.reversal_id).includes(done.body.entry_no), JSON.stringify(words));
+    ok('the new entry names the old one and its reversal', narrationOf(done.body.entry_id).includes(first.entry_no) && narrationOf(done.body.entry_id).includes(done.body.reversal_no), JSON.stringify(words));
 
     const again = await correct(first, asked);
     ok('the same press again: the same numbers, nothing new', again.status === 200 && again.body.duplicate === true && again.body.entry_no === done.body.entry_no && again.body.reversal_no === done.body.reversal_no && (await count()) === before + 2, said(again));
@@ -125,6 +125,28 @@ async function main() {
     const held = await correct(second, body, await person('k', 'accountant'));
     ok('the owner approves entries: the accountant gets 403, nothing new', held.status === 403 && (await count()) === afterSecond && (await reversedOf(second.entry_id)) === 0, said(held));
     await policy.set(M.id, { books_owner_approves: 'off' });
+
+    /* A BANK LINE. Phone bill 121.00 from the bank, tax invoice held: Dr 6040 110.00 · Dr 2210 11.00 · Cr B 121.00. Corrected to 6070: 6040 0.00 · 6070 110.00 · 2210 11.00 · B -121.00 over the three, and the line points to the new entry */
+    const lineRef = (n) => 'bank:' + crypto.createHash('sha256').update(RUN).digest('hex').slice(0, 24) + '-' + n;
+    const fromLine = async (n) => {
+      const made = await call(O, 'POST', '/api/books/events', { kind: 'expense', class: '6040', date: D, amount_minor: 12100, paid_from: 'bank', input_tax_minor: 1100, tax_invoice: 'held', client_ref: lineRef(n) });
+      if (!made.body || !made.body.entry_id) throw new Error('bank expense ' + said(made));
+      return made.body;
+    };
+    const phone = (total) => [{ account: '6070', dr_minor: total - 1100 }, { account: '2210', dr_minor: 1100 }, { account: B, cr_minor: total }];
+    const bankId = (await withEntity(M.id, (h) => h.query('SELECT account_id FROM ledger_account WHERE entity_id = $1 AND code = $2', [M.id, B]))).rows[0].account_id;
+    const lineOf = (n) => withEntity(M.id, (h) => require(path.join(API, 'lib', 'bank-line-in-books.js')).lineInBooks(h, M.id, { ref: lineRef(n), account_id: bankId, side: 'out', amount_minor: 12100, date: D, days: 3, statement_refs: [lineRef(n)] }));
+    const billed = await fromLine(1);
+    const moved = await correct(billed, { reason: 'wrong ledger', client_ref: 'b1-' + RUN, lines: phone(12100) });
+    const trio = [billed.entry_id, moved.body && moved.body.entry_id, moved.body && moved.body.reversal_id];
+    const figures = moved.status === 200 ? [await netOf(trio, '6040'), await netOf(trio, '6070'), await netOf(trio, '2210'), await netOf(trio, B)] : [];
+    ok('bank line corrected: 6040 0, 6070 11000, 2210 1100, bank -12100', JSON.stringify(figures) === '[0,11000,1100,-12100]', said(moved) + JSON.stringify(figures));
+    const held = await lineOf(1);
+    ok('the line is still answered and points to the new entry', !!held && held.why === 'posted_before' && held.entry_id === moved.body.entry_id && held.reversed === false, JSON.stringify(held));
+    const billed2 = await fromLine(2);
+    const unchanged = await count();
+    const less = await correct(billed2, { reason: 'r', client_ref: 'b2-' + RUN, lines: phone(12000) });
+    ok('another amount on a bank line: 409, nothing changed', less.status === 409 && less.body.code === 'ENTRY_BANK_LINE_CHANGES' && (await count()) === unchanged && (await reversedOf(billed2.entry_id)) === 0, said(less));
 
     const net2 = await netOf((await withEntity(M.id, (h) => h.query('SELECT entry_id FROM journal_entry WHERE entity_id = $1', [M.id]))).rows.map((row) => row.entry_id), B);
     const sign = await call(O, 'POST', '/api/books/bank/statements', { account: B, period_from: D, period_to: D, opening_minor: 0, closing_bank_minor: net2, closing_books_minor: net2, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0, currency: 'AUD', file_hash: crypto.randomBytes(8).toString('hex') });
