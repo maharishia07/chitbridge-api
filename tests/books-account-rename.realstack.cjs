@@ -110,7 +110,7 @@ async function main() {
     }
     const exported = await require(path.join(API, 'lib', 'books-pack.js')).build(M.id, { kind: 'exit', by: M.id });
     const inside = exported.zip ? exported.zip.toString('utf8') : '';
-    ok('the export of the books carries the new names', inside.includes('Office rent') && inside.includes('Main cheque account'), JSON.stringify(Object.keys(exported)));
+    ok('the export of the books carries the new names', inside.includes('Office rent') && inside.includes('Main cheque account'), JSON.stringify({ files: (exported.manifest.files || []).map((f) => f.file), rent: inside.includes('Office rent'), cheque: inside.includes('Main cheque account'), oldL: [L.name, inside.includes(L.name)], oldB: [B.name, inside.includes(B.name)], lines: inside.split('\n').filter((l) => l.includes(String(L.code))).slice(0, 4) }));
     const read = await call(O, 'GET', '/api/books/accounts');
     const row = (read.body.accounts || []).find((a) => a.account_id === L.account_id);
     ok('the chart says the name before and its day', !!row && !!row.was && row.was.name === 'Office rnet' && row.was.on === shopDayAt(0, 'Australia/Sydney'), JSON.stringify(row));
