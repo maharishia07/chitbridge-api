@@ -10,6 +10,14 @@
     400
    ]
   },
+  "DELETE /api/books-actions/drafts/:id": {
+   "cases": 5,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "DELETE /api/books/recurring/:id": {
    "cases": 3,
    "failed": 0,
@@ -306,8 +314,24 @@
     422
    ]
   },
+  "GET /api/books-actions/drafts": {
+   "cases": 3,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/books-grants/consent": {
    "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "GET /api/books-grants/journals": {
+   "cases": 3,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -594,6 +618,14 @@
     422
    ]
   },
+  "GET /api/books/period-end": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/books/periods": {
    "cases": 2,
    "failed": 0,
@@ -619,6 +651,14 @@
    ]
   },
   "GET /api/books/returns": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "GET /api/books/risk": {
    "cases": 2,
    "failed": 0,
    "missing_input_ok": true,
@@ -2202,6 +2242,14 @@
     422
    ]
   },
+  "POST /api/books-actions/:id/approve": {
+   "cases": 12,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "POST /api/books-actions/:id/return": {
    "cases": 10,
    "failed": 0,
@@ -2218,8 +2266,24 @@
     422
    ]
   },
+  "POST /api/books-actions/drafts": {
+   "cases": 6,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/books-actions/drafts/:id/send": {
+   "cases": 5,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "POST /api/books-grants": {
-   "cases": 13,
+   "cases": 14,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -2314,6 +2378,14 @@
     422
    ]
   },
+  "POST /api/books/bank/last4": {
+   "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "POST /api/books/bank/marks": {
    "cases": 4,
    "failed": 0,
@@ -2324,6 +2396,14 @@
   },
   "POST /api/books/bank/rules": {
    "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/books/bank/rules/post": {
+   "cases": 9,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -3634,6 +3714,14 @@
     422
    ]
   },
+  "POST /api/governance/compliance/restore": {
+   "cases": 8,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "POST /api/governance/conformance": {
    "cases": 4,
    "failed": 0,
@@ -3875,7 +3963,7 @@
    ]
   },
   "POST /api/network/connections": {
-   "cases": 2,
+   "cases": 3,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -3883,6 +3971,14 @@
    ]
   },
   "POST /api/network/connections/:id/approve": {
+   "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    400
+   ]
+  },
+  "POST /api/network/connections/:id/close": {
    "cases": 4,
    "failed": 0,
    "missing_input_ok": true,
@@ -4506,6 +4602,14 @@
     422
    ]
   },
+  "POST /api/test/trouble/count": {
+   "cases": 3,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "POST /api/testing/cases/close": {
    "cases": 5,
    "failed": 0,
@@ -4924,6 +5028,14 @@
   },
   "PUT /api/assist/region-override": {
    "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "PUT /api/books-actions/drafts/:id": {
+   "cases": 10,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [

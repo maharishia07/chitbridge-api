@@ -326,6 +326,9 @@
   "POST /api/events/ticket": {
    "output_allowlist": true
   },
+  "POST /api/test/trouble/count": {
+   "strict_input": true
+  },
   "GET /api/offers/kinds": {
    "output_allowlist": true
   },
@@ -1134,6 +1137,9 @@
    "strict_input": true,
    "output_allowlist": true
   },
+  "POST /api/governance/compliance/restore": {
+   "strict_input": true
+  },
   "POST /api/governance/verify": {
    "strict_input": true
   },
@@ -1234,6 +1240,11 @@
    "foreign_id_404": true
   },
   "POST /api/network/connections/:id/decline": {
+   "strict_input": true,
+   "output_allowlist": true,
+   "foreign_id_404": true
+  },
+  "POST /api/network/connections/:id/close": {
    "strict_input": true,
    "output_allowlist": true,
    "foreign_id_404": true
@@ -1664,6 +1675,9 @@
   "POST /api/books/bank/statements/:file_id/undo": {
    "strict_input": true
   },
+  "POST /api/books/bank/rules/post": {
+   "strict_input": true
+  },
   "POST /api/books/bank/rules": {
    "strict_input": true
   },
@@ -1817,6 +1831,9 @@
   "POST /api/books/bank/statement-files/:id/count": {
    "strict_input": true
   },
+  "POST /api/books/bank/last4": {
+   "strict_input": true
+  },
   "POST /api/books/evidence": {
    "strict_input": true
   },
@@ -1881,6 +1898,21 @@
   "POST /api/books-grants/:id/revoke": {
    "strict_input": true,
    "foreign_id_404": true
+  },
+  "POST /api/books-actions/drafts": {
+   "strict_input": true
+  },
+  "PUT /api/books-actions/drafts/:id": {
+   "strict_input": true
+  },
+  "DELETE /api/books-actions/drafts/:id": {
+   "strict_input": true
+  },
+  "POST /api/books-actions/drafts/:id/send": {
+   "strict_input": true
+  },
+  "POST /api/books-actions/:id/approve": {
+   "strict_input": true
   },
   "POST /api/books-actions": {
    "strict_input": true
