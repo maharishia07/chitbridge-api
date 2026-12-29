@@ -129,14 +129,14 @@ async function main() {
     ok('the owner approves entries: the accountant gets 403, nothing new', waits.status === 403 && waits.body.code === 'OWNER_ONLY' && (await count()) === afterSecond && (await reversedOf(second.entry_id)) === 0, said(waits));
     await policy.set(M.id, { books_owner_approves: 'off' });
 
-    /* THE PAGES' FIELD AND THE ROUTE. A press with no reason writes nothing: 403 = the route's gate or hold stops this person, any other refusal = it lets them through */
+    /* THE PAGES' FIELD AND THE ROUTE. A press with a blank reason writes nothing: 403 = the route's gate or hold stops this person, any other refusal = it lets them through */
     const seats = [['owner', O], ['accountant', await person('m', 'manager')], ['manager of a part', await person('p', 'manager', false)], ['staff', await person('t', 'act')]];
     const asSeen = async () => {
       const table = [];
       for (const [name, who] of seats) {
         const day = await call(who, 'GET', '/api/books/daybook?from=' + D + '&to=' + D);
         const led = await call(who, 'GET', '/api/books/ledger/' + Y + '?from=' + D + '&to=' + D);
-        const press = await correct(second, { client_ref: 'f-' + crypto.randomUUID(), lines: journal(Y, 8000) }, who);
+        const press = await correct(second, { reason: ' ', client_ref: 'f-' + crypto.randomUUID(), lines: journal(Y, 8000) }, who); /* every field is sent: a missing one is the contract's 422 before the hold is asked */
         const said2 = [day, led].map((r) => (r.status === 200 ? r.body.can_correct : r.status));
         table.push([name, said2[0], said2[1], press.status !== 403]);
       }
