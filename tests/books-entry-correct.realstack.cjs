@@ -40,7 +40,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 16;/* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 18; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -113,8 +113,8 @@ async function main() {
     const noRef = await correct(second, { reason: 'r', lines: journal(Y, 8000) });
     ok('no client_ref: refused', noRef.status >= 400 && noRef.status < 500 && (await count()) === afterSecond, said(noRef));
 
-    const person = async (tag, hat) => {
-      const { rows: [row] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, 'editor', true, true, $5) RETURNING identity_id, display_name", [bridgeId + tag, 'Person ' + tag + ' ' + RUN, M.id, (bridgeId + tag).toLowerCase(), hat]);
+    const person = async (tag, hat, whole = true) => {
+      const { rows: [row] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, 'editor', $6, true, $5) RETURNING identity_id, display_name", [bridgeId + tag, 'Person ' + tag + ' ' + RUN, M.id, (bridgeId + tag).toLowerCase(), hat, whole]);
       return { identity_id: row.identity_id, identity_type: 'actor', parent_entity_id: M.id, bridge_id: bridgeId, display_name: row.display_name };
     };
     const body = { reason: 'r', client_ref: 'c5-' + RUN, lines: journal(Y, 8000) };
@@ -126,10 +126,31 @@ async function main() {
     ok('the owner approves entries: the accountant gets 403, nothing new', waits.status === 403 && waits.body.code === 'OWNER_ONLY' && (await count()) === afterSecond && (await reversedOf(second.entry_id)) === 0, said(waits));
     await policy.set(M.id, { books_owner_approves: 'off' });
 
+    /* THE PAGES' FIELD AND THE ROUTE. A press with no reason writes nothing: 403 = the route's gate or hold stops this person, any other refusal = it lets them through */
+    const seats = [['owner', O], ['accountant', await person('m', 'manager')], ['manager of a part', await person('p', 'manager', false)], ['staff', await person('t', 'act')]];
+    const asSeen = async () => {
+      const table = [];
+      for (const [name, who] of seats) {
+        const day = await call(who, 'GET', '/api/books/daybook?from=' + D + '&to=' + D);
+        const led = await call(who, 'GET', '/api/books/ledger/' + Y + '?from=' + D + '&to=' + D);
+        const press = await correct(second, { client_ref: 'f-' + crypto.randomUUID(), lines: journal(Y, 8000) }, who);
+        const said2 = [day, led].map((r) => (r.status === 200 ? r.body.can_correct : r.status));
+        table.push([name, said2[0], said2[1], press.status !== 403]);
+      }
+      return table;
+    };
+    const agrees = (table, may) => table.every(([, day, led, through], i) => through === may[i] && [day, led].every((v) => (v === 403 ? may[i] === false : v === may[i])));
+    const free = await asSeen();
+    ok('can_correct agrees with the route: owner and accountant yes, the other two no', agrees(free, [true, true, false, false]) && (await count()) === afterSecond, JSON.stringify(free));
+    await policy.set(M.id, { books_owner_approves: 'on' });
+    const held2 = await asSeen();
+    await policy.set(M.id, { books_owner_approves: 'off' });
+    ok('can_correct agrees with the route when the owner approves entries: the owner alone', agrees(held2, [true, false, false, false]) && (await count()) === afterSecond, JSON.stringify(held2));
+
     /* A BANK LINE. Phone bill 121.00 from the bank, tax invoice held: Dr 6040 110.00 · Dr 2210 11.00 · Cr B 121.00. Corrected to 6070: 6040 0.00 · 6070 110.00 · 2210 11.00 · B -121.00 over the three, and the line points to the new entry */
     const lineRef = (n) => 'bank:' + crypto.createHash('sha256').update(RUN).digest('hex').slice(0, 24) + '-' + n;
     const fromLine = async (n) => {
-      const made = await call(O, 'POST', '/api/books/events', { kind: 'expense', class: '6040', date: D, amount_minor: 12100, paid_from: 'bank', input_tax_minor: 1100, tax_invoice: 'held', client_ref: lineRef(n) });
+      const made = await call(O, 'POST', '/api/books/events', { kind: 'expense', class: '6040', date: D, amount_minor: 11000 /* before tax: 121.00 leaves the bank */, paid_from: 'bank', input_tax_minor: 1100, tax_invoice: 'held', client_ref: lineRef(n) });
       if (!made.body || !made.body.entry_id) throw new Error('bank expense ' + said(made));
       return made.body;
     };

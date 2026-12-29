@@ -37,7 +37,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 9; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 10;/* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -100,6 +100,14 @@ async function main() {
     const { rows: [person] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, 'editor', true, true, 'manager') RETURNING identity_id, display_name", [bridgeId + 'k', 'Person k ' + RUN, M.id, (bridgeId + 'k').toLowerCase()]);
     const seat = await rename(L, 'Rent', { identity_id: person.identity_id, identity_type: 'actor', parent_entity_id: M.id, bridge_id: bridgeId, display_name: person.display_name });
     ok('the accountant: 403, owner only', seat.status === 403 && (await nameOf(L)).name === 'Office rent', said(seat));
+    const { rows: [clerk] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, 'editor', true, true, 'act') RETURNING identity_id, display_name", [bridgeId + 't', 'Person t ' + RUN, M.id, (bridgeId + 't').toLowerCase()]);
+    const table = [];
+    for (const who of [O, ...[person, clerk].map((p) => ({ identity_id: p.identity_id, identity_type: 'actor', parent_entity_id: M.id, bridge_id: bridgeId, display_name: p.display_name }))]) {
+      const list = await call(who, 'GET', '/api/books/accounts');
+      const press = await rename(L, 'Office rent', who); /* the name it has: nothing to write */
+      table.push([list.body && list.body.can_rename, press.status !== 403]);
+    }
+    ok('can_rename agrees with the route: the owner alone', JSON.stringify(table) === '[[true,true],[false,false],[false,false]]', JSON.stringify(table));
 
     const codeOf = new Map(first.map((a) => [a.account_id, a.code]));
     const packRow = (a, name) => ({ code: a.code, name, is_group: false, nature: a.nature, role: a.role, parent_code: codeOf.get(a.parent_id), tally_group: a.tally_group, sch3_line: a.sch3_line, saft_grouping: a.saft_grouping });
