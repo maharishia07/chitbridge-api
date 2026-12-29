@@ -73,9 +73,9 @@
  ],
  "GET /api/books/accounts|key-asks": [
   200,
-  "f80c7a28c7780081af8b273543b91fc9a1f29fbe2891e5f67218e4952bd2154a",
-  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
-  4
+  "574c0944a55129e8a55d610fc995b198605c08a5b9800ca08a00857abef56190",
+  "69b6b117ca39b73c59f35930695eeb7b511a73af72cb2d3907f9d7c06716d28b",
+  5
  ],
  "GET /api/books/accounts|ledger-off": [
   404,
@@ -85,9 +85,9 @@
  ],
  "GET /api/books/accounts|nothing-found": [
   200,
-  "f80c7a28c7780081af8b273543b91fc9a1f29fbe2891e5f67218e4952bd2154a",
-  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
-  4
+  "2a434895a0d110c6b9ec1426560d0b504b12936ce1ad981f2351d8462d7e2c54",
+  "69b6b117ca39b73c59f35930695eeb7b511a73af72cb2d3907f9d7c06716d28b",
+  5
  ],
  "GET /api/books/accounts|signed-out": [
   401,
@@ -97,15 +97,15 @@
  ],
  "GET /api/books/accounts|staff-asks": [
   200,
-  "f80c7a28c7780081af8b273543b91fc9a1f29fbe2891e5f67218e4952bd2154a",
-  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
-  4
+  "574c0944a55129e8a55d610fc995b198605c08a5b9800ca08a00857abef56190",
+  "69b6b117ca39b73c59f35930695eeb7b511a73af72cb2d3907f9d7c06716d28b",
+  5
  ],
  "GET /api/books/accounts|viewer-asks": [
   200,
-  "f80c7a28c7780081af8b273543b91fc9a1f29fbe2891e5f67218e4952bd2154a",
-  "681d429302b7e0d2853dede30ea856e3c90a6cc28d6c0e6707470b69bf87fabb",
-  4
+  "574c0944a55129e8a55d610fc995b198605c08a5b9800ca08a00857abef56190",
+  "69b6b117ca39b73c59f35930695eeb7b511a73af72cb2d3907f9d7c06716d28b",
+  5
  ],
  "GET /api/books/assets/:id/missed-years|asset-missed-years-previewed": [
   200,
@@ -1057,7 +1057,7 @@
  ],
  "GET /api/books/daybook|nothing-found": [
   200,
-  "9ffbba54b664e25497d6e8aa4ccbc88396b4b4cd4574b6a83c6b808f1aa8a2d5",
+  "842300fff4c060ae8b6a5232811c984a13bfbf2780e69720a8b6a279d718ded3",
   "890dc4a66bc78024c783f17bc8dafad4549eb22337b7a163c6f09d1d7bbb1f3b",
   9
  ],
@@ -1573,19 +1573,19 @@
  ],
  "GET /api/books/ledger/:account|ledger-page": [
   200,
-  "bff5eb4484ce1cb1c5c7fb6b35aa84b05c941d38d0e7965f8ddddd1661895661",
+  "acb68a6bc652b50e99fd185cbd5219c4d5fa3a0eda9ebb2b82396f9aca42a009",
   "7c88919ade78f5352eff85ea51bf566a55415ad194be82b2b28f5ff07fc8f164",
   4
  ],
  "GET /api/books/ledger/:account|ledger-read": [
   200,
-  "267a1122a1ee682911152625eafed334f73c5a8a3ceaec3fe8c58f7eae420197",
+  "348f3a27f26f481b2e3b1145c22eb17bb7a875fbd4f79bce9e8ea420293dfad2",
   "cc0adc34941da9aba6993e41fbfec1ebbfce0049d650d766ac7409db6f3c634b",
   6
  ],
  "GET /api/books/ledger/:account|ledger-read-party": [
   200,
-  "391d6d58bf1a7048db8669ad35ad71ff124fe23dfa1bab3cd1684e7ea839e434",
+  "87fb902a27a22f801464072bc0021aa16a1c689ae62759b81deaaae49f3fda3c",
   "bf06d83d667cc17d517aa9b66e866a79fb4a2963ca78c591d15b9af46a65075f",
   6
  ],
