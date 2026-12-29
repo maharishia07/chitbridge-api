@@ -122,8 +122,8 @@ async function main() {
     ok('a staff person: 403, nothing new', staff.status === 403 && (await count()) === afterSecond, said(staff));
     const policy = require(path.join(API, 'lib', 'policy.js'));
     await policy.set(M.id, { books_owner_approves: 'on' });
-    const held = await correct(second, body, await person('k', 'accountant'));
-    ok('the owner approves entries: the accountant gets 403, nothing new', held.status === 403 && (await count()) === afterSecond && (await reversedOf(second.entry_id)) === 0, said(held));
+    const waits = await correct(second, body, await person('k', 'manager')); /* the shop's accountant is a manager who edits and holds the whole business */
+    ok('the owner approves entries: the accountant gets 403, nothing new', waits.status === 403 && waits.body.code === 'OWNER_ONLY' && (await count()) === afterSecond && (await reversedOf(second.entry_id)) === 0, said(waits));
     await policy.set(M.id, { books_owner_approves: 'off' });
 
     /* A BANK LINE. Phone bill 121.00 from the bank, tax invoice held: Dr 6040 110.00 · Dr 2210 11.00 · Cr B 121.00. Corrected to 6070: 6040 0.00 · 6070 110.00 · 2210 11.00 · B -121.00 over the three, and the line points to the new entry */

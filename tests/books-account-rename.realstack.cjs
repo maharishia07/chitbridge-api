@@ -97,7 +97,7 @@ async function main() {
     const group = first.find((a) => a.is_group);
     const onGroup = await rename(group, 'Another group name');
     ok('a group: refused', onGroup.status >= 400 && onGroup.status < 500 && (await nameOf(group)).name === group.name, said(onGroup));
-    const { rows: [person] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, 'editor', true, true, 'accountant') RETURNING identity_id, display_name", [bridgeId + 'k', 'Person k ' + RUN, M.id, (bridgeId + 'k').toLowerCase()]);
+    const { rows: [person] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, 'editor', true, true, 'manager') RETURNING identity_id, display_name", [bridgeId + 'k', 'Person k ' + RUN, M.id, (bridgeId + 'k').toLowerCase()]);
     const seat = await rename(L, 'Rent', { identity_id: person.identity_id, identity_type: 'actor', parent_entity_id: M.id, bridge_id: bridgeId, display_name: person.display_name });
     ok('the accountant: 403, owner only', seat.status === 403 && (await nameOf(L)).name === 'Office rent', said(seat));
 
