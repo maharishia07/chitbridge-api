@@ -440,13 +440,13 @@ function knownKeysTyped(operation) {
 }
 
 /** the thirteen machine columns of one route, each true or false */
-function machineColumns({ source, helperText, helperStatusText, declared, facts, legacyEntry, leaf, tested, registered, operation, result, scope, evidence, budget }) {
+function machineColumns({ source, legacySource, helperText, helperStatusText, declared, facts, legacyEntry, leaf, tested, registered, operation, result, scope, evidence, budget }) {
   const key = leaf.method + ' ' + leaf.path;
   const answered = source + '\n' + (helperText || ''); /* the handler and the same-file helpers that answer with problem( */
   const codes = codesWritten(answered);
   const usesProblem = /\bproblem\(|\bfromError\(|\bsoftFault\(|next\(\s*(?:err|e|error)\s*\)/.test(answered);
   /* a `legacy:` that is a problem spec's frozen body needs its entry in api-legacy.json; a boolean ANSWER key of that name (GET /api/signin/sessions says legacy: !req.session, a token from before M05) is data, not a frozen body */
-  const legacyOk = !/\blegacy:(?!\s*(?:!|true\b|false\b))/.test(source) || !!legacyEntry;
+  const legacyOk = !/\blegacy:(?!\s*(?:!|true\b|false\b))/.test(legacySource) || !!legacyEntry;
   return {
     schema_in: schemaInColumn(operation, leaf, facts),
     schema_out: schemaOutColumn(operation),
@@ -490,7 +490,9 @@ function rowOf(leaf, context) {
   const declared = Object.keys((operation && operation.responses) || {}).map(Number).filter((status) => status >= 400 && !documentedOnly.includes(status));
   const facts = stackFactsOf(leaf, context.shared);
   const legacyEntry = context.legacy[key];
-  const columns = machineColumns({ source, helperText, helperStatusText, declared, facts, legacyEntry, leaf, tested: testedStatuses(context, key), registered: context.registered, operation, result: context.contract[key], scope: context.scope, evidence: context.evidence[key], budget: context.budget });
+  /* a gate borrowed from another route file keeps its old keys for the routes that file had before the standard, frozen there: a route that only borrows the gate froze nothing and owes no api-legacy.json entry. Its own gates and its answering handler are still asked. */
+  const legacySource = ownHandlers.filter((fn) => fn === leaf.fns[leaf.fns.length - 1] || fileText.includes(fn.toString())).map((fn) => fn.toString()).join('\n');
+  const columns = machineColumns({ source, legacySource, helperText, helperStatusText, declared, facts, legacyEntry, leaf, tested: testedStatuses(context, key), registered: context.registered, operation, result: context.contract[key], scope: context.scope, evidence: context.evidence[key], budget: context.budget });
   const hashSource = ownHandlers.map(normalise).join('|') + '#' + leaf.fns.filter(isValidationChain).map(chainRules).join('|') + '#' + JSON.stringify(withoutSeats(operation));
   HASH_PARTS.set(key, hashPartsOf(leaf, ownHandlers, context.shared, operation, info.file)); /* for tools/api-resign-moves.cjs (--parts F): what the hash is made of, never written to the register */
   const line = lineOf(fileText, leaf);
