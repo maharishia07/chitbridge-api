@@ -173,7 +173,8 @@ function partDoors() {
   t('owner | the Mark-paid 409 says the figure', [owner['markpaid.out'].status, /42,425/.test(JSON.stringify(owner['markpaid.out'].body))], [409, true]);
   t("owner | the books' error carries the side", owner.thrown.filter((x, i, all) => all.indexOf(x) === i).sort(), ['ALREADY_PAID:in', 'ALREADY_PAID:out']);
   t('owner | no marker, no flag read', [JSON.stringify(Object.assign({}, owner, { extra: undefined })).includes('cost_hidden'), owner.reads],[false, [0, 0, 0, 0, 0, 0, 0, 0]]);
-  for (const door of DOORS) t('cost-allowed | ' + door + ': byte-identical to the owner', sameBytes(allowed[door], owner[door]), true);
+  const noCanCorrect = (r) => (r && r.body ? Object.assign({}, r, { body: Object.assign({}, r.body, { can_correct: undefined }) }) : r); /* can_correct says who may press, so it differs by reader by design */
+  for (const door of DOORS) t('cost-allowed | ' + door + ': byte-identical to the owner', sameBytes(noCanCorrect(allowed[door]), noCanCorrect(owner[door])), true);
   /* 74a07e466 + DEC-268: every books read that shows money takes the one moneyReader gate, so a whole-entity login WITHOUT can_see_costs (and one with no row at all) is refused 403 OWNER_ONLY in words, on the customer side too: nothing is blinded any more on these reads */
   const READ_DOORS = DOORS.filter((door) => !/^markpaid/.test(door));
   for (const door of READ_DOORS) {
