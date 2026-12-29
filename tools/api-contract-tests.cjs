@@ -444,8 +444,10 @@ function hardeningFacts(app) {
   const register = require('./api-register.cjs');
   const scope = register.hardeningScope();
   const seen = new Set();
+  const leaves = require('./load-app.cjs').leavesOf(app, true).filter((leaf) => !seen.has(leaf.method + ' ' + leaf.path) && seen.add(leaf.method + ' ' + leaf.path));
+  register.addPostingRoutes(scope, leaves, register.routerFilesOf(), app); /* a posting done in a lib makes the route a money write, as in the register */
   return {
-    leaves: require('./load-app.cjs').leavesOf(app, true).filter((leaf) => !seen.has(leaf.method + ' ' + leaf.path) && seen.add(leaf.method + ' ' + leaf.path)),
+    leaves,
     operations: register.operationsOfApp(),
     appliesOf: (leaf, operation) => register.hardeningApplies(leaf, operation, scope),
     fieldsOf: (operation) => register.successSchemas(operation).reduce((fields, schema) => declaredFields(schema, fields), {})
