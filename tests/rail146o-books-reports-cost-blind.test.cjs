@@ -142,7 +142,8 @@ function partDoors() {
   t('blind | daybook: the refusal is in words', typeof blind.day.body.detail === 'string' && blind.day.body.detail.length > 10, true);
   t('owner | a paged daybook carries range totals (the purchase included)', [owner.dayPaged.body.totals !== undefined && owner.dayPaged.body.totals.dr_minor !== null, 'cost_hidden' in owner.dayPaged.body], [true, false]);
   t('blind | a paged daybook is refused the same way, no planted figure', [blind.dayPaged.status, /424250000|4242500/.test(JSON.stringify(blind.dayPaged.body))], [403, false]);
-  t('cost-allowed | daybook byte-identical to the owner', JSON.stringify(allowed.day.body) === JSON.stringify(owner.day.body), true);
+  const noCanCorrect = (body) => JSON.stringify(Object.assign({}, body, { can_correct: undefined })); /* can_correct says who may press, so it differs by reader by design */
+  t('cost-allowed | daybook byte-identical to the owner', noCanCorrect(allowed.day.body) === noCanCorrect(owner.day.body), true);
 }
 
 async function partCanRead() {

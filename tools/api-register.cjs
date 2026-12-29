@@ -16,7 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const card = require('./api-card.cjs');
+const card = require('./api-card.cjs'), rules = require('./api-register-rules.cjs');
 const reported = require('./api-reported.cjs');
 
 const TOOLS_DIR = __dirname;
@@ -490,9 +490,7 @@ function rowOf(leaf, context) {
   const declared = Object.keys((operation && operation.responses) || {}).map(Number).filter((status) => status >= 400 && !documentedOnly.includes(status));
   const facts = stackFactsOf(leaf, context.shared);
   const legacyEntry = context.legacy[key];
-  /* a gate borrowed from another route file keeps its old keys for the routes that file had before the standard, frozen there: a route that only borrows the gate froze nothing and owes no api-legacy.json entry. Its own gates and its answering handler are still asked. */
-  const legacySource = ownHandlers.filter((fn) => fn === leaf.fns[leaf.fns.length - 1] || fileText.includes(fn.toString())).map((fn) => fn.toString()).join('\n');
-  const columns = machineColumns({ source, legacySource, helperText, helperStatusText, declared, facts, legacyEntry, leaf, tested: testedStatuses(context, key), registered: context.registered, operation, result: context.contract[key], scope: context.scope, evidence: context.evidence[key], budget: context.budget });
+  const columns = machineColumns({ source, legacySource: rules.legacySource(ownHandlers, leaf, fileText), helperText, helperStatusText, declared, facts, legacyEntry, leaf, tested: testedStatuses(context, key), registered: context.registered, operation, result: context.contract[key], scope: context.scope, evidence: context.evidence[key], budget: context.budget });
   const hashSource = ownHandlers.map(normalise).join('|') + '#' + leaf.fns.filter(isValidationChain).map(chainRules).join('|') + '#' + JSON.stringify(withoutSeats(operation));
   HASH_PARTS.set(key, hashPartsOf(leaf, ownHandlers, context.shared, operation, info.file)); /* for tools/api-resign-moves.cjs (--parts F): what the hash is made of, never written to the register */
   const line = lineOf(fileText, leaf);
@@ -606,36 +604,6 @@ function foldAliases(all) {
 }
 
 /** walk the real app and build the whole register: one row per method and path, counts, hashes */
-/**
- * THE POSTING IS A MONEY WRITE, WHEREVER IT IS WRITTEN (S36, cb-api 29 Dec). A mutating route whose calls reach a posting (card.moneyWriteReached: an INSERT into the journal or the
- * payments, however many libs deep) is added to scope.money by what it does, so no name has to be added by hand. Two ways out, both written down with the file:
- * money_reviewed_not (it writes no money: a preview, a prepare) and money_posting_to_judge (posted before this rule, not yet given its key: the list only shrinks).
- * → { key: 'lib file and function' } of every posting route, classified or not.
- */
-function addPostingRoutes(scope, leaves, routerFiles, app) {
-  const shared = sharedFunctions(), texts = new Map(), posting = {};
-  const textOf = (file) => (texts.has(file) ? texts.get(file) : (texts.set(file, fs.readFileSync(path.join(ROOT, file), 'utf8')), texts.get(file)));
-  for (const leaf of leaves) {
-    const file = (routerFiles.get(leaf.router) || { file: leaf.router === app ? 'server.js' : '' }).file;
-    if (leaf.method === 'GET' || !file) continue;
-    const fileText = textOf(file), key = leaf.method + ' ' + leaf.path;
-    const handlers = ownFunctions(leaf.fns, fileText, shared, otherRouteTexts(file)).map((fn) => fn.toString()).join('\n');
-    const reached = card.moneyWriteReached(handlers + '\n' + card.statementAt(fileText, lineOf(fileText, leaf)), fileText, path.join(ROOT, file));
-    if (!reached) continue;
-    posting[key] = reached;
-    if (!scope.notMoney.has(key) && !scope.toJudge.has(key)) scope.money.add(key);
-  }
-  return posting;
-}
-
-/** the sentences for money_posting_to_judge: each a route that still posts, in no other list, and no more of them than the ceiling */
-function toJudgeProblems(file, posting) {
-  const list = file.money_posting_to_judge || [];
-  const found = list.flatMap((key) => [posting[key] ? '' : 'money_posting_to_judge: "' + key + '" is not a route that posts: take it off', (file.money_writes || []).includes(key) || (file.money_reviewed_not || []).includes(key) ? 'money_posting_to_judge: "' + key + '" is already classified: take it off' : ''].filter(Boolean));
-  if (!(list.length <= file.money_posting_to_judge_ceiling)) found.push('money_posting_to_judge has ' + list.length + ' doors, above its ceiling ' + file.money_posting_to_judge_ceiling + ' (the list only shrinks)');
-  return found.map((sentence) => 'docs/contracts/api-hardening-scope.json ' + sentence);
-}
-
 function buildRegister() {
   const loader = require(path.join(TOOLS_DIR, 'load-app.cjs'));
   loader.stubDatabase(ROOT);
@@ -644,9 +612,8 @@ function buildRegister() {
   /* a code counts as registered once its shopkeeper sentence is written: a PENDING row is a seed, not a finished entry (S14) */
   const registered = new Set(readJson('docs/error-codes.json', { codes: [] }).codes.filter((row) => row.shopkeeper !== 'PENDING').map((row) => row.code));
   const context = { tables: card.knownTables(ROOT), app, routerFiles, shared: sharedFunctions(), operations: operationsOfApp(), legacy: legacyRoutes(), scope: hardeningScope(), budget: readJson('round-trips.budget.json', { routes: {} }).routes, evidence: hardeningEvidence(), errorTests: readJson('docs/contracts/api-error-tests.json', {}), contract: readJson('docs/contracts/api-contract-results.json', { routes: {} }).routes, registered };
-  const seen = new Set();
-  const { leaves, aliasesOf } = foldAliases(loader.leavesOf(app, true).filter((leaf) => !seen.has(leaf.method + ' ' + leaf.path) && seen.add(leaf.method + ' ' + leaf.path)));
-  const posting = addPostingRoutes(context.scope, leaves, routerFiles, app);
+  const { leaves, aliasesOf } = foldAliases(rules.uniqueLeaves(loader, app));
+  const posting = rules.addPostingRoutes({ ROOT, sharedFunctions, ownFunctions, otherRouteTexts, lineOf }, context.scope, leaves, routerFiles, app);
   const rows = leaves
     .map((leaf) => Object.assign(rowOf(leaf, context), aliasesOf.has(leaf) ? { aliases: aliasesOf.get(leaf) } : {}))
     .sort((left, right) => (left.key < right.key ? -1 : 1));
@@ -739,7 +706,7 @@ function check(register) {
   const scopeFound = scopeProblems(readJson('docs/contracts/api-hardening-scope.json', {}), register.routes);
   const overrides = evidenceOverrides(readJson('docs/contracts/api-hardening-results.json', { routes: {} }).routes, readJson('docs/contracts/api-hardening-evidence-areas.json', { routes: {} }).routes);
   if (overrides.length) console.log(overrides.length + ' column(s) proved by an area test where the generated case failed (review each):\n  ' + overrides.join('\n  '));
-  return problems.concat(codes.problems, unsaid, scopeFound, toJudgeProblems(readJson('docs/contracts/api-hardening-scope.json', {}), register.posting), signoffProblems(readSignoffs(), register.routes));
+  return problems.concat(codes.problems, unsaid, scopeFound, rules.toJudgeProblems(readJson('docs/contracts/api-hardening-scope.json', {}), register.posting), signoffProblems(readSignoffs(), register.routes));
 }
 
 /** command line: no flag writes both files; --check compares; --json writes one json file for the ratchet; --parts F (with --json) also writes each route's hash parts for the move proof */
@@ -768,4 +735,4 @@ if (require.main === module) {
   main(process.argv.slice(2));
   process.exit(process.exitCode || 0); /* routers start no timers we need; do not wait for any a route file opened on load */
 }
-module.exports = { addPostingRoutes, toJudgeProblems, routerFilesOf, helpersCalledBy, lineOf, statusOf, MACHINE_COLUMNS, signedAtStage, SIGNOFF_STAGE_FROM, refusesUnknownKeys, basisOf, addEffect, mergeHuman, humanFromEntry, signoffProblems, hardeningEvidence, evidenceUnion, evidenceOverrides, STAGE, operationsOfApp, successSchemas, hardeningApplies, hardeningScope, knownKeysTyped, scopeProblems, tripsBudgetedColumn, HARDENING_COLUMNS, strictInputColumn, outputAllowlistColumn, foreignIdColumn, idempotentMoneyColumn, machineKeyedOf, machineKeyedProblems, inboundColumn, unclassifiedMoney, buildRegister, renderMarkdown, normalise, check, schemaOutColumn };
+module.exports = { ROOT, sharedFunctions, ownFunctions, otherRouteTexts, routerFilesOf, toJudgeProblems: rules.toJudgeProblems, helpersCalledBy, lineOf, statusOf, MACHINE_COLUMNS, signedAtStage, SIGNOFF_STAGE_FROM, refusesUnknownKeys, basisOf, addEffect, mergeHuman, humanFromEntry, signoffProblems, hardeningEvidence, evidenceUnion, evidenceOverrides, STAGE, operationsOfApp, successSchemas, hardeningApplies, hardeningScope, knownKeysTyped, scopeProblems, tripsBudgetedColumn, HARDENING_COLUMNS, strictInputColumn, outputAllowlistColumn, foreignIdColumn, idempotentMoneyColumn, machineKeyedOf, machineKeyedProblems, inboundColumn, unclassifiedMoney, buildRegister, renderMarkdown, normalise, check, schemaOutColumn };

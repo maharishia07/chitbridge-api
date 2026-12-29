@@ -54,7 +54,7 @@ t('idempotent_money_write: a money write must REQUIRE the header and pass its ge
 t('inbound_validated: a peer door needs a schemaValidate check with a body schema', !register.inboundColumn(true, bodyOp({}), { hasSchemaCheck: false }) && register.inboundColumn(true, bodyOp({}), { hasSchemaCheck: true }) && register.inboundColumn(false, undefined, {}));
 t('a mutating route that looks like money and is in neither list is named', register.unclassifiedMoney([{ key: 'POST /api/x/refund', method: 'POST', path: '/api/x/refund' }], { money: new Set(), notMoney: new Set() }).length === 1);
 /* the money write done in a lib (S36): found by what the handler calls, not by the path's words */
-const reached = (handler) => require(path.join(API, 'tools', 'api-card.cjs')).moneyWriteReached(handler, "const manual = () => require('../lib/books-manual');\n", path.join(API, 'routes', 'books.js'));
+const reached = (handler) => require(path.join(API, 'tools', 'api-register-rules.cjs')).moneyWriteReached(handler, "const manual = () => require('../lib/books-manual');\n", path.join(API, 'routes', 'books.js'));
 t('a posting called in a lib is found', !!reached("async (req) => require('../lib/books').postEntry(null, e, event)"));
 t('a posting behind a one-line factory is found', !!reached('async (req) => manual().post(e, s, req.body, by)'));
 t('a route that only reads reaches no posting', !reached("async (req) => require('../lib/books-input').narration(req.body.narration)"));
