@@ -3077,6 +3077,9 @@
           "accounts"
         ],
         "properties": {
+          "can_rename": {
+            "type": "boolean"
+          },
           "accounts": {}
         },
         "additionalProperties": false
@@ -5191,6 +5194,9 @@
           "count"
         ],
         "properties": {
+          "can_correct": {
+            "type": "boolean"
+          },
           "currency": {
             "type": "string"
           },
@@ -42472,6 +42478,9 @@
           "closing_minor"
         ],
         "properties": {
+          "can_correct": {
+            "type": "boolean"
+          },
           "currency": {
             "type": "string"
           },

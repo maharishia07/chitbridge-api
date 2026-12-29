@@ -2994,6 +2994,13 @@
       "fired": true,
       "status": 422
     },
+    "POST /api/books/accounts/:id/rename": {
+      "file": "books-correct.js",
+      "trips": 50,
+      "wire": null,
+      "fired": false,
+      "why": "stub answered 422 (a floor); needs a live measure on sit-in"
+    },
     "POST /api/books/accruals": {
       "file": "books.js",
       "trips": 4,
@@ -3116,6 +3123,13 @@
       "wire": 3,
       "fired": true,
       "status": 422
+    },
+    "POST /api/books/entries/:id/correct": {
+      "file": "books-correct.js",
+      "trips": 50,
+      "wire": null,
+      "fired": false,
+      "why": "stub answered 422 (a floor); needs a live measure on sit-in"
     },
     "POST /api/books/entries/:id/reverse": {
       "file": "books.js",

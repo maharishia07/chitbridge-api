@@ -499,6 +499,15 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bank-rule-conditions.realstack.cjs
+      - name: CORRECT AN ENTRY AND RENAME A LEDGER (29 Dec) · reversal and new entry together or neither, a bank line keeps its entry, the name only changes - real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: |
+          node tests/books-entry-correct.realstack.cjs
+          node tests/books-account-rename.realstack.cjs
       - name: B947 RE-RUN (17 Dec) · the source_gen migration run again on a database that has it is a no-op, real Postgres
         env:
           API_BASE: http://127.0.0.1:3000

@@ -373,6 +373,7 @@
   "GET /api/books/accounts": {
    "status": 200,
    "example": {
+    "can_rename": true,
     "accounts": [
      {
       "account_id": "00000000-0000-4000-8000-000000000030",
@@ -1304,6 +1305,7 @@
    "status": 200,
    "note": "RAIL-146o: a cost-blind reader gets the same shape with every *_minor null and cost_hidden:true (a daybook keeps its sales entries); a client branches on cost_hidden and never prints null as 0 (see cost_blind_example)",
    "example": {
+    "can_correct": true,
     "currency": "INR",
     "country": "IN",
     "timezone": "Asia/Kolkata",
@@ -2110,6 +2112,7 @@
   "GET /api/books/ledger/:account": {
    "status": 200,
    "example": {
+    "can_correct": true,
     "currency": "INR",
     "account": {
      "code": "1300",
