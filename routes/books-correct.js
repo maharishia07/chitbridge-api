@@ -1,7 +1,7 @@
 'use strict';
 /**
  * routes/books-correct.js — THE TWO CORRECTIONS OF THE DAY BOOK AND LEDGERS PAGES
- * OWNS      POST /api/books/entries/:id/correct
+ * OWNS      POST /api/books/entries/:id/correct · POST /api/books/accounts/:id/rename
  * CALLED BY server.js (mounted beside routes/books.js at /api/books)
  * FLOW      auth → owner or the shop's accountant → on → schemaValidate → live-bill guard → a held seat is refused in words → lib/books-correct (ONE transaction) → the answer
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
@@ -15,10 +15,11 @@ const { withEntity } = require('../db');
 const { problem } = require('../lib/problem');
 const { schemaValidate } = require('../middleware/validate');
 const { refusalOf, operationFor, pathsOf } = require('../lib/books-contract');
-const { ownerOrAccountant, on } = require('./books').gates;
+const { owner, ownerOrAccountant, on } = require('./books').gates;
 const LiveBill = require('../lib/books-live-bill');
 const Correct = require('../lib/books-correct');
-const ROUTES = ['POST /entries/:id/correct'];
+const Rename = require('../lib/books-account-rename');
+const ROUTES = ['POST /entries/:id/correct', 'POST /accounts/:id/rename'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HELD_WORDS = 'The owner approves entries in this shop, and a correction is two entries that must stand together. Ask the owner to make this correction, or reverse the entry and write the new one: each then waits for the owner.';
 
@@ -51,6 +52,17 @@ router.post('/entries/:id/correct', auth, ownerOrAccountant, on, schemaValidate(
     const ask = await askFrom(req, entity);
     const out = await withEntity(entity, (handle) => Correct.correct(handle, entity, ask));
     res.json({ ok: out.ok, duplicate: out.duplicate, reversal_no: out.reversal_no, reversal_id: out.reversal_id, entry_no: out.entry_no, entry_id: out.entry_id, posting_date: out.posting_date, reopened: out.reopened });
+  } catch (err) {
+    answerRefusal(req, res, err);
+  }
+});
+
+// @does A ledger and a new name in -> we change the name only, keep the old one and refuse a name another ledger has -> the ledger (owner only).
+router.post('/accounts/:id/rename', auth, owner, on, schemaValidate(operationFor(ROUTES[1])), async (req, res) => {
+  try {
+    if (!UUID.test(String(req.params.id))) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found' });
+    const entity = auth.entityOf(req);
+    res.json(await withEntity(entity, (handle) => Rename.rename(handle, entity, { accountId: req.params.id, name: (req.body || {}).name, by: (req.identity && req.identity.identity_id) || null })));
   } catch (err) {
     answerRefusal(req, res, err);
   }
