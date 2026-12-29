@@ -6,6 +6,7 @@
  *   the same name again: changed false, no line in the change log
  *   empty name: refused · N's name in other letters' case: refused, naming N's number · a group: refused · the shop's accountant: 403
  *   the pack re-laid over the chart: L keeps "Office rent", N takes the pack's name
+ *   P&L, trial balance, balance sheet and the books export say the new names of L and B, every other byte of the three reports as before; no rename = the chart untouched
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/books-account-rename.realstack.cjs
  */
 const url = process.env.DATABASE_URL || '';
@@ -38,7 +39,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 11; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 16; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -83,10 +84,33 @@ async function main() {
     const rename = (ledger, name, who) => call(who || O, 'POST', '/api/books/accounts/' + ledger.account_id + '/rename', { name });
     const nameOf = async (ledger) => (await chart()).find((a) => a.account_id === ledger.account_id);
 
+    /* THE REPORTS AND THE EXPORT, before any rename */
+    const D = shopDayAt(-10, 'Australia/Sydney');
+    const reports = async () => ({
+      'P&L': await call(O, 'GET', '/api/books/pl?from=' + D + '&to=' + D),
+      'trial balance': await call(O, 'GET', '/api/books/trial-balance'),
+      'balance sheet': await call(O, 'GET', '/api/books/bs?asOf=' + D),
+    });
+    const Books = require(path.join(API, 'lib', 'books.js'));
+    const Rename = require(path.join(API, 'lib', 'books-account-rename.js'));
+    const untouched = await withEntity(M.id, async (h) => { const rows = await Store.accounts(h, M.id); return (await Rename.marked(h, M.id, Books.packOf(await Books.settingOf(h, M.id)), rows)) === rows; });
+    ok('a shop without a rename: the chart is handed on as it is', untouched);
+    const before = await reports();
+
     await rename(L, 'Office rnet');
     const fixed = await rename(L, '  Office rent ');
     const now = await nameOf(L);
     ok('renamed: the name only', fixed.status === 200 && fixed.body.changed === true && fixed.body.old_name === 'Office rnet' && now.name === 'Office rent' && facts(now) === facts(L) && (await balance()) === 10000, said(fixed) + JSON.stringify(now));
+    await rename(B, 'Main cheque account');
+    const after = await reports();
+    const asBefore = (text) => text.split('Office rent').join(L.name).split('Main cheque account').join(B.name);
+    for (const [what, newName] of [['P&L', 'Office rent'], ['trial balance', 'Office rent'], ['balance sheet', 'Main cheque account']]) {
+      const said1 = JSON.stringify(after[what].body);
+      ok(what + ': the new name, and nothing else differs', after[what].status === 200 && said1.includes('"' + newName + '"') && asBefore(said1) === JSON.stringify(before[what].body), said(after[what]));
+    }
+    const exported = await require(path.join(API, 'lib', 'books-pack.js')).build(M.id, { kind: 'exit', by: M.id });
+    const inside = exported.zip ? exported.zip.toString('utf8') : '';
+    ok('the export of the books carries the new names', inside.includes('Office rent') && inside.includes('Main cheque account'), JSON.stringify(Object.keys(exported)));
     const read = await call(O, 'GET', '/api/books/accounts');
     const row = (read.body.accounts || []).find((a) => a.account_id === L.account_id);
     ok('the chart says the name before and its day', !!row && !!row.was && row.was.name === 'Office rnet' && row.was.on === shopDayAt(0, 'Australia/Sydney'), JSON.stringify(row));
