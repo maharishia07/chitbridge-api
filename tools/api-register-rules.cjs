@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 /*
+ * tools/api-register-rules.cjs — the API register's two judgements that need more than one route file.
+ * OWNER     cb-api
  * OWNS      two judgements of the API register (tools/api-register.cjs): the money write done in a lib a route calls (S36), and whose old answer keys a route owes a frozen entry for (S2).
  * CALLED BY tools/api-register.cjs (the rows and --check) and tools/api-contract-tests.cjs (which routes get the idempotent_money_write case).
  * FLOW      a route's handlers and its declaration ──▶ the calls followed file by file ──▶ a posting found: the route joins scope.money, unless the scope file says otherwise
