@@ -2,26 +2,26 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 755,
-  "no_does": 4,
+  "routes": 759,
+  "no_does": 5,
   "not_started": 0,
   "partial": 0,
-  "meets": 755,
+  "meets": 759,
   "columns": {
    "strict_input": {
-    "applies": 394,
+    "applies": 397,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 755,
+    "applies": 759,
     "failing": 0
    },
    "foreign_id_404": {
-    "applies": 231,
+    "applies": 233,
     "failing": 0
    },
    "idempotent_money_write": {
-    "applies": 11,
+    "applies": 13,
     "failing": 0
    },
    "inbound_validated": {
@@ -29,13 +29,13 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 755,
+    "applies": 759,
     "failing": 0
    }
   },
   "reported": {
    "bfla_role_check": {
-    "applies": 100,
+    "applies": 102,
     "failing": 0
    },
    "parameterised_query": {
@@ -43,32 +43,32 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 755,
-    "failing": 559
+    "applies": 759,
+    "failing": 563
    },
    "role_matrix": {
-    "applies": 755,
-    "failing": 690
+    "applies": 759,
+    "failing": 694
    },
    "junk_fuzz": {
-    "applies": 755,
-    "failing": 114
+    "applies": 759,
+    "failing": 118
    },
    "resource_cap": {
-    "applies": 755,
+    "applies": 759,
     "failing": 0
    },
    "audit_logged": {
-    "applies": 442,
-    "failing": 383
+    "applies": 445,
+    "failing": 384
    },
    "stale_write_refused": {
     "applies": 68,
     "failing": 67
    },
    "documented_example": {
-    "applies": 755,
-    "failing": 753
+    "applies": 759,
+    "failing": 755
    },
    "paged_read": {
     "applies": 85,
@@ -260,7 +260,7 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 147,
+   "line": 170,
    "hash": "247106a4575c280e",
    "does": "A draft id in -> we delete that draft; the books were never touched -> ok.",
    "errors": {
@@ -394,7 +394,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2310,
+   "line": 2316,
    "hash": "fee35cfd19798f0e",
    "does": "A template id in -> we stop it, deleting nothing that it posted -> the stopped template (owner only).",
    "errors": {
@@ -5819,9 +5819,9 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 134,
+   "line": 157,
    "hash": "68ead880fd3cfa56",
-   "does": "A state, mine, page in -> we list the adviser actions of this store (the firm's team and the owner) -> the page of actions with the total.",
+   "does": "",
    "errors": {
     "count": 2,
     "statuses": [
@@ -5958,7 +5958,7 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 153,
+   "line": 176,
    "hash": "be8078ff4c616dc8",
    "does": "An action id in -> we read the action with every step (who, role, when, why returned) -> the action (the firm's team or the owner).",
    "errors": {
@@ -6096,7 +6096,7 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 141,
+   "line": 164,
    "hash": "1495c6d74880bfde",
    "does": "Optionally a page and limit in -> we list the unfinished journals this person may see in this client's books -> one page with the total.",
    "errors": {
@@ -6913,7 +6913,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 407,
-   "hash": "2030dfb6397c5c9b",
+   "hash": "21d4e7df45915544",
    "does": "Nothing in -> we read the shop's chart of accounts, leaving out parked rows of a corrected country -> the accounts with code, name, group and nature.",
    "errors": {
     "count": 1,
@@ -7012,7 +7012,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: one field added, can_rename (the rename door's own owner test), and a renamed ledger carries its earlier name and day (was); one more read of the change log; gate unchanged; additive. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -7049,7 +7049,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2365,
+   "line": 2371,
    "hash": "86f5b660982d78ac",
    "does": "An as-at date in -> we read the fixed-asset register with depreciation and written-down value -> the assets and the net block per class (owner only).",
    "errors": {
@@ -7184,7 +7184,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2378,
+   "line": 2384,
    "hash": "cd833daee2dd70dd",
    "does": "An asset id in -> we work out each missed year from the method the person chose, oldest first -> the years and what each would charge (nothing posted).",
    "errors": {
@@ -7315,7 +7315,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 601,
+   "line": 602,
    "hash": "e1e5d951efdc978d",
    "does": "A date range (and one kind) in -> we count the entries with no tax invoice, no file, no source and the open queries, or list those behind one -> the counts, or a page of entries.",
    "errors": {
@@ -7575,7 +7575,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1193,
+   "line": 1196,
    "hash": "abb01141bf5e47e8",
    "does": "A bank account in -> we read the cost and income ledgers this shop's bank-posted lines were put in, counted by their statement words -> the answers the Bank page's guesses start from.",
    "errors": {
@@ -7707,8 +7707,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1205,
-   "hash": "053b0f5f4ae8fe81",
+   "line": 1208,
+   "hash": "41a5483120e483d8",
    "does": "A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.",
    "errors": {
     "count": 3,
@@ -7825,7 +7825,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: contract row and handler read: who may read (the one books-readers test), the cost stop before any lookup, the 403 declared, seats as the route runs them. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: new optional query detail=1; the added line detail reads entries, rules, proof flags and suspense under the same shop id and the same readers. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -7856,7 +7856,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1106,
+   "line": 1109,
    "hash": "32bbad9aaa8151a0",
    "does": "A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.",
    "errors": {
@@ -7994,8 +7994,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1195,
-   "hash": "98d2585732b7e128",
+   "line": 1198,
+   "hash": "53f0768864dba6e7",
    "does": "A page and limit in -> we read this book's live payee rules, newest answer per payee -> the rules (a read; the device only caches them).",
    "errors": {
     "count": 2,
@@ -8101,7 +8101,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: handler, contract row and gate read; declared seats compared with the gates; refusal statuses have their cases. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: new optional query posted, paged by page and limit; adds posted_runs; same gate. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -8126,7 +8126,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1264,
+   "line": 1267,
    "hash": "d5db3d672488b90b",
    "does": "A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.",
    "errors": {
@@ -8268,7 +8268,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1280,
+   "line": 1283,
    "hash": "6cc796ec33eb7402",
    "does": "A kept statement's id in -> we serve its bytes and record who opened it -> the file.",
    "errors": {
@@ -8407,7 +8407,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1191,
+   "line": 1194,
    "hash": "4b6903d3695b225a",
    "does": "",
    "errors": {
@@ -8534,14 +8534,145 @@
    }
   },
   {
+   "key": "GET /api/books/bank/transfers",
+   "method": "GET",
+   "path": "/api/books/bank/transfers",
+   "owner_area": "books-bank-transfers",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books-bank-transfers.js",
+   "line": 30,
+   "hash": "2c7c72209d288189",
+   "does": "A from and a to day in -> we read the moves between this shop's own bank accounts and which side a statement line has shown -> the accounts and the moves.",
+   "errors": {
+    "count": 1,
+    "statuses": [
+     401,
+     403,
+     404,
+     422,
+     500,
+     503
+    ],
+    "codes": [
+     "SIGN_IN_FOR_LEDGER"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    422,
+    500,
+    503
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": true,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": true,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "single",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": "no rows answered"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · dd6b828bb, re-sign: the contract row declares the bank record gate the route already has (no gate change); the example names no country currency. Route and contract diff against develop read; 13 machine columns passed on the server register run of 3ba540982.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 1,
+    "wire": 3,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "GET /api/books/bs",
    "method": "GET",
    "path": "/api/books/bs",
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 817,
-   "hash": "1c3d934677b25e77",
+   "line": 820,
+   "hash": "0b049b3f7d1bad15",
    "does": "An as-at date in -> we read assets, liabilities and equity -> the balance sheet and whether it balances.",
    "errors": {
     "count": 2,
@@ -8647,7 +8778,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: handler diff against develop read: periods and read gate; additive answer; declared statuses. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: new optional query hide; each column also says its first day; refusals keep their words and now carry one code (BY_OR_DATES, BY_NEEDED). Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -8678,7 +8809,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 626,
+   "line": 627,
    "hash": "335a734a6c7edf93",
    "does": "A horizon in days and a date in -> we read the cash held and what falls due in and out -> the cash position (owner only).",
    "errors": {
@@ -8812,7 +8943,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1499,
+   "line": 1502,
    "hash": "c795cfb88f96079b",
    "does": "Optionally all in -> we read the cheques received and issued with their status and reminders for post-dated ones -> the cheque list.",
    "errors": {
@@ -8945,7 +9076,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1834,
+   "line": 1840,
    "hash": "10dcab1a7b1b9b1c",
    "does": "Nothing in -> we list the parallel-run snapshots loaded from the old package -> the snapshots and whether the caller may load more.",
    "errors": {
@@ -9077,7 +9208,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2018,
+   "line": 2024,
    "hash": "45a4c1ac3c8bbd03",
    "does": "A snapshot id in -> we compare each line of the old package's report with our books and name the cause of each difference -> the comparison.",
    "errors": {
@@ -9213,7 +9344,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2028,
+   "line": 2034,
    "hash": "9e748dc872efae48",
    "does": "A snapshot id in -> we make the same comparison as above -> a CSV file for the auditor.",
    "errors": {
@@ -9344,8 +9475,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 479,
-   "hash": "07669ce1321830d0",
+   "line": 480,
+   "hash": "93ad877da1c5e6a1",
    "does": "A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.",
    "errors": {
     "count": 1,
@@ -9452,7 +9583,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register. RE-SIGN 2026-12-18 PR#1951 84d123b96: hash unchanged; each evidence row of this answer may now carry evidence.doc_held (boolean, present only when true, never false: lib/books-evidence heldMark; the entry is posted from a bill the product holds, lib/chit-document, so the chip says held, not No file). Rows are open (array items, like evidence.bank_line), so no contract entry or fixture is needed and an older reader ignores the key; optional boolean in FIELDS.md (the row names daybook only; the same evidence object is served on ledger lines and party-bill rows, so the row should say Day book / ledger / bills evidence); one extra chit_header read inside the existing transaction and only when a row has a held-event entry with no file, so no new round trip; no other key, gate, status or problem() code changed; register 725 of 725 meet.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: one field added, can_correct (the correct door's gate and owner-approval hold, never true for a firm seat); gate and input unchanged; additive. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -9483,7 +9614,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2388,
+   "line": 2394,
    "hash": "eee11f0d14083206",
    "does": "A financial year and a day in -> we work out each asset's depreciation to that day and what is still to post -> the schedule, nothing posted (owner only).",
    "errors": {
@@ -9614,8 +9745,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 748,
-   "hash": "8c2d1ea61a83f814",
+   "line": 751,
+   "hash": "bf7abf27e4415b8e",
    "does": "Customer or supplier side, optionally the finance view, a search and a sort in -> we read who owes what by age (limits and interest for the owner only) -> one page of the dues list.",
    "errors": {
     "count": 1,
@@ -9722,7 +9853,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: handler diff against develop read: periods and read gate; additive answer; declared statuses. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: optional count, by, every adds by_period; the supplier column is left out for a reader without cost sight and cost_hidden says so. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -9757,7 +9888,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 750,
+   "line": 753,
    "hash": "a1697db7409ee11a",
    "does": "The same side, finance view and search in -> we read the same dues and hand out the party ids of everyone matching, at most 5,000 -> the ids and their count.",
    "errors": {
@@ -9888,7 +10019,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1602,
+   "line": 1605,
    "hash": "48b8a1f62ad19341",
    "does": "Nothing in -> we list the kinds of manual entry the shop can post and their fields -> the grid of events.",
    "errors": {
@@ -10022,7 +10153,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 522,
+   "line": 523,
    "hash": "559696e7174bf50b",
    "does": "A file id in -> we serve it when it is a document file behind an entry of these books (read only, logged as a look under a grant) -> the file bytes.",
    "errors": {
@@ -10159,7 +10290,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2498,
+   "line": 2506,
    "hash": "db143750c822a5af",
    "does": "Optionally a currency in -> we read the exchange rates the owner typed or imported -> the rates and whether the caller may add one.",
    "errors": {
@@ -10293,7 +10424,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2556,
+   "line": 2564,
    "hash": "0239d74184f4abd8",
    "does": "A year and month in -> we work out the gain or loss on foreign balances without posting -> the revaluation preview (owner only).",
    "errors": {
@@ -10312,9 +10443,11 @@
      "SIGN_IN_FOR_LEDGER"
     ]
    },
-   "reads": [],
+   "reads": [
+    "cb_entity"
+   ],
    "writes": [],
-   "money": false,
+   "money": true,
    "actions": [],
    "derived": [
     "reads",
@@ -10430,7 +10563,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2450,
+   "line": 2458,
    "hash": "8006fab81b9f4b00",
    "does": "Nothing in -> we read the stored tax close of each period of a year declared lodged -> the period, the net it carried and the close date.",
    "errors": {
@@ -10700,8 +10833,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 504,
-   "hash": "d150dfca5a96f555",
+   "line": 505,
+   "hash": "0ea51de93b8f9341",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -10808,7 +10941,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (handler body lifted to lib/books-ledger-read (askedOf + readLedger): same order (to, from, pageQ, party by UUID test of textOf trim:false), same statement order inside the one withEntity (accounts, ledgerOf, taxRoles, entryPage/pageSums/entryLines, linesOf, closing, narration, evidence, marks, parties-check, return_reading, chart_account, paging), same 404 NOT_FOUND \"No such ledger.\"; gates auth, moneyReader, on unchanged); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register. RE-SIGN 2026-12-18 PR#1951 84d123b96: hash unchanged; each evidence row of this answer may now carry evidence.doc_held (boolean, present only when true, never false: lib/books-evidence heldMark; the entry is posted from a bill the product holds, lib/chit-document, so the chip says held, not No file). Rows are open (array items, like evidence.bank_line), so no contract entry or fixture is needed and an older reader ignores the key; optional boolean in FIELDS.md (the row names daybook only; the same evidence object is served on ledger lines and party-bill rows, so the row should say Day book / ledger / bills evidence); one extra chit_header read inside the existing transaction and only when a row has a held-event entry with no file, so no new round trip; no other key, gate, status or problem() code changed; register 725 of 725 meet. RE-SIGN 2026-12-23 PR#2080 cb-api (lane cov-errcap-1223): no handler change, hash d150dfca5a96f555 unchanged on the regenerated register; read the diff (lib/list-allowance.js BOUNDED_BEHIND_A_LIB entry books.js /ledger/:account default 500 max 500, regenerated docs/contracts/paged-read-routes.json, one test line): the proof is real, routes/books.js reads lib/books-ledger-read which calls pageQ(req.query) and pageQ returns pageLimit.limitOf(query.limit, store.PAGE_MAX=500, 500) or at most PAGE_MAX ids for ?entries=; the gate admits limit up to LIMIT_MAX 200 so 500 is a safe ceiling; page keys (limit, next) already ride on the answer; no status, code, input or output key changed, 13 of 13 columns stay true.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: one field added, can_correct (the correct door's gate and owner-approval hold, never true for a firm seat); gate and input unchanged; additive. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -10843,7 +10976,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2441,
+   "line": 2449,
    "hash": "13cc3e3b8c48abad",
    "does": "Optionally a page and a limit in -> we read each loan's opening and what is still owed from the posted journal -> the loans, a page at a time.",
    "errors": {
@@ -11100,7 +11233,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1813,
+   "line": 1819,
    "hash": "03c6c34fe8fea995",
    "does": "Nothing in -> we read the latest 20 move-in imports with their match proof -> the list of imports (owner only).",
    "errors": {
@@ -11490,7 +11623,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 647,
+   "line": 648,
    "hash": "95db87cdc4c9e4a5",
    "does": "A period word in -> we read sales, profit, owed, owing and cash ahead once, each by its own page's rule -> the overview for this reader.",
    "errors": {
@@ -11622,8 +11755,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2146,
-   "hash": "88c180f4a2bce639",
+   "line": 2152,
+   "hash": "b0f53aebf4b34313",
    "does": "Nothing in -> we list the accountant packs built for this shop -> the packs (owner only).",
    "errors": {
     "count": 2,
@@ -11727,7 +11860,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: only the shared owner-or-accountant gate moved: the same two tests now sit in one helper (lib/books-may ownerOrBookkeeperAct), so who is let in is unchanged; handler, input, codes and answer unchanged. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11756,8 +11889,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2187,
-   "hash": "6ec604ed1b0006c5",
+   "line": 2193,
+   "hash": "880479aa0f4db1fa",
    "does": "A pack id in -> we read its manifest and whether it has a file and was confirmed -> the pack (owner only).",
    "errors": {
     "count": 3,
@@ -11778,7 +11911,7 @@
     "cb_entity"
    ],
    "writes": [],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -11864,7 +11997,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: contract row and handler read: who may read (the one books-readers test), the cost stop before any lookup, the 403 declared, seats as the route runs them. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: only the shared owner-or-accountant gate moved: the same two tests now sit in one helper (lib/books-may ownerOrBookkeeperAct), so who is let in is unchanged; handler, input, codes and answer unchanged. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11893,8 +12026,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2218,
-   "hash": "b675f82765217be0",
+   "line": 2224,
+   "hash": "09af95eafb232de5",
    "does": "A pack id in -> we fetch the stored zip of that pack -> the zip file to download (owner only).",
    "errors": {
     "count": 4,
@@ -11917,7 +12050,7 @@
     "cb_entity"
    ],
    "writes": [],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -12004,7 +12137,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: contract row and handler read: who may read (the one books-readers test), the cost stop before any lookup, the 403 declared, seats as the route runs them. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: only the shared owner-or-accountant gate moved: the same two tests now sit in one helper (lib/books-may ownerOrBookkeeperAct), so who is let in is unchanged; handler, input, codes and answer unchanged. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -12029,7 +12162,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 580,
+   "line": 581,
    "hash": "cb2aaf2aff73e790",
    "does": "A party, a side and a filter in -> we read that party's bills with what is still owed, their age, mark and evidence flag -> one page of bills and the counts.",
    "errors": {
@@ -12159,7 +12292,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 547,
+   "line": 548,
    "hash": "e2a10799fa94f910",
    "does": "A customer or supplier and a date range in -> we read what they were billed and paid, with the advice state of each payment -> their statement.",
    "errors": {
@@ -12292,7 +12425,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1078,
+   "line": 1081,
    "hash": "27162709ac61c51d",
    "does": "A payment id in -> we read whether a payment advice was sent to the other party and what may be done next -> the advice state.",
    "errors": {
@@ -12426,7 +12559,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1202,
+   "line": 1205,
    "hash": "efeee93cae06a5d2",
    "does": "A year (or none) in -> we read each month's entries, bank, things to clear up, return and lock from their own readers -> one line a month with its open steps (no amounts).",
    "errors": {
@@ -12555,7 +12688,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2105,
+   "line": 2111,
    "hash": "df57966fe549ebd0",
    "does": "Optionally a year in -> we read each month's lock state, figures (sales_minor is ex-tax, the P&L's income, since 15 Nov 2026), tax return state and change trail -> the periods.",
    "errors": {
@@ -12692,8 +12825,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 701,
-   "hash": "95ec084584d946c0",
+   "line": 703,
+   "hash": "9d01ae145c076345",
    "does": "A date range in -> we read the income and expense accounts for the period -> the profit and loss with the profit.",
    "errors": {
     "count": 2,
@@ -12799,7 +12932,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: handler diff against develop read: periods and read gate; additive answer; declared statuses. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: new optional query hide (periods unticked; all unticked keeps all). Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -12830,7 +12963,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2276,
+   "line": 2282,
    "hash": "5050b6839ab2a636",
    "does": "Nothing in -> we list the recurring entries with their next date and whether one is due -> the list (owner only).",
    "errors": {
@@ -12964,8 +13097,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2427,
-   "hash": "66db158bad70de04",
+   "line": 2433,
+   "hash": "93bcc4f2c923a1e0",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 2,
@@ -13069,7 +13202,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: contract row and handler read: who may read (the one books-readers test), the cost stop before any lookup, the 403 declared, seats as the route runs them. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: optional count, hide, every adds by_period: a closed period shows what was lodged, boxes only where they still agree. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -13098,8 +13231,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1200,
-   "hash": "31f26535195a9c9a",
+   "line": 1203,
+   "hash": "98a28a75315c5164",
    "does": "Nothing in -> we gather what is late, short or to look at from each figure's own read -> five kinds, each saying whether it was looked at (owner or the shop's accountant).",
    "errors": {
     "count": 3,
@@ -13116,7 +13249,9 @@
      "SIGN_IN_FOR_LEDGER"
     ]
    },
-   "reads": [],
+   "reads": [
+    "cb_entity"
+   ],
    "writes": [],
    "money": false,
    "actions": [],
@@ -13205,7 +13340,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-28 · S · onev head c0ca190e2, re-sign: since the version signed at 40536208b only the published answer shape moved (summary next and short declared as sent, next names its period; groups and items declared as points); handler, input, gate, codes and statuses unchanged. A column that reads no before the generate step must read yes after it. Read only, no test run.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: only the shared owner-or-accountant gate moved: the same two tests now sit in one helper (lib/books-may ownerOrBookkeeperAct), so who is let in is unchanged; handler, input, codes and answer unchanged. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -13360,7 +13495,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-suspense.js",
    "line": 23,
-   "hash": "d3356002ca05d492",
+   "hash": "d67a86d2327ebac3",
    "does": "A day in -> we read the Suspense ledger's postings and link each clear to its park -> the aged items and their total (which must equal the 2900 balance).",
    "errors": {
     "count": 1,
@@ -13466,7 +13601,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · dd6b828bb, re-sign: the declared answer now lists may_clear, the field the route already sends. Route and contract diff against develop read; 13 machine columns passed on the server register run of 3ba540982.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -13492,7 +13627,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 293,
-   "hash": "d6f4601514432690",
+   "hash": "44c10aba3c1a8361",
    "does": "Optional party and side in -> we read the credit limit, interest and early-pay terms of one customer or supplier, else the shop default -> those terms.",
    "errors": {
     "count": 3,
@@ -13597,7 +13732,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: route and contract diff against develop read: the cost and seat cut, or a same-behaviour move into a function; output list closed; period-end (new) carries no amounts. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: a supplier limit is now cut, history included, for a reader without cost sight (tighter, same shape). Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -13628,7 +13763,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2342,
+   "line": 2348,
    "hash": "188e281e22a2a29a",
    "does": "Nothing in -> we read what needs doing in the books and the action for each -> a list of to-do kinds with counts.",
    "errors": {
@@ -13764,8 +13899,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 663,
-   "hash": "42b34a1882327558",
+   "line": 664,
+   "hash": "ec5699161418a9bb",
    "does": "An as-at date in -> we read every account's debit and credit total -> the trial balance and whether it balances.",
    "errors": {
     "count": 2,
@@ -13871,7 +14006,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: handler diff against develop read: periods and read gate; additive answer; declared statuses. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: new optional hide and moves=bank; adds bank_moves only when asked. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -13902,7 +14037,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2090,
+   "line": 2096,
    "hash": "73fb70bbcce71cac",
    "does": "A financial year in -> we read what a close would say, writing nothing -> closed, can_close, the refusals and the months.",
    "errors": {
@@ -44718,7 +44853,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1363,
+   "line": 1366,
    "hash": "324bc4a849c520d5",
    "does": "A payment id and an advice chit in -> we link or unlink the advice that went with that payment -> the payment's advice state.",
    "errors": {
@@ -44858,7 +44993,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2299,
+   "line": 2305,
    "hash": "c246a7b2dc739b82",
    "does": "A template id and the fields to change in -> we change only those fields -> the template (owner only).",
    "errors": {
@@ -49681,7 +49816,7 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 155,
+   "line": 178,
    "hash": "c78c05e561c72875",
    "does": "A store, a kind, a body and a reference in -> we PREPARE the action, nothing is posted (the firm's team, or the shop's own Bookkeeper when the owner approves) -> the action waiting for review or for the owner's OK.",
    "errors": {
@@ -49823,7 +49958,7 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 171,
+   "line": 194,
    "hash": "577d1804f2156c0e",
    "does": "",
    "errors": {
@@ -49963,11 +50098,11 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 151,
-   "hash": "3b2ef76f9c990b50",
+   "line": 174,
+   "hash": "76a8ebbe0cf053ba",
    "does": "A waiting journal, the body hash and the total shown in -> a second named person of the firm posts it where the client lets the firm post -> the action and the entry numbered.",
    "errors": {
-    "count": 3,
+    "count": 4,
     "statuses": [
      401,
      403,
@@ -49979,6 +50114,7 @@
     ],
     "codes": [
      "ACTION_FIRM_ONLY",
+     "ACTION_NOT_FOR_YOU",
      "LEDGER_OFF",
      "SIGN_IN_FOR_LEDGER"
     ]
@@ -50074,7 +50210,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-28 · S · onev head a4f513a47, re-sign of the version signed at 40536208b: the only handler change is that the answer passes through shown(req, answer), which takes the figures out of another writer's action for a firm reader without cost sight (cost_hidden is in the answer schema, list totals are optional); review and approve weigh cost sight after the lookup, so an unknown id stays 404; lost-answer repeats are refused by the body, reference or state. Columns that read no in a register made before the generate step must read yes after it. Read only, no test run.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · fbd3081a4, re-sign: a person without cost sight is refused 403 before approving what they cannot see; an unknown id stays 404; a reader with sight is no longer read for before the door. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50099,7 +50235,7 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 159,
+   "line": 182,
    "hash": "8a791a0fbeb8567e",
    "does": "An action id, the body hash and a reason in -> we end the round, nothing is posted (a colleague of the firm or the owner) -> the action returned.",
    "errors": {
@@ -50239,11 +50375,11 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 157,
-   "hash": "dd184ffc2ec22ff8",
+   "line": 180,
+   "hash": "558222d388514260",
    "does": "An action id and the body hash shown in -> a DIFFERENT person of the firm reviews that very body -> the action waiting for the owner to accept.",
    "errors": {
-    "count": 3,
+    "count": 4,
     "statuses": [
      401,
      403,
@@ -50255,6 +50391,7 @@
     ],
     "codes": [
      "ACTION_FIRM_ONLY",
+     "ACTION_NOT_FOR_YOU",
      "LEDGER_OFF",
      "SIGN_IN_FOR_LEDGER"
     ]
@@ -50350,7 +50487,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-28 · S · onev head a4f513a47, re-sign of the version signed at 40536208b: the only handler change is that the answer passes through shown(req, answer), which takes the figures out of another writer's action for a firm reader without cost sight (cost_hidden is in the answer schema, list totals are optional); review and approve weigh cost sight after the lookup, so an unknown id stays 404; lost-answer repeats are refused by the body, reference or state. Columns that read no in a register made before the generate step must read yes after it. Read only, no test run.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · fbd3081a4, re-sign: as approve: 403 without cost sight, an unknown id stays 404; a reader with sight is no longer read for before the door. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50379,8 +50516,8 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 143,
-   "hash": "059d4dcd0231d1a6",
+   "line": 166,
+   "hash": "d3689aa215784e54",
    "does": "A store and what was typed of a journal in -> we keep it as a draft, once per attempt key; nothing is posted and no number is given -> the draft.",
    "errors": {
     "count": 3,
@@ -50490,7 +50627,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-28 · S · onev head c0ca190e2, re-sign: the door now requires the once-per-attempt key before the ledger check, as sending a draft does, so a repeat after a lost answer makes no second draft (409 declared); the answer also passes through shown(); needs the web that sends the key. Columns that read no before the generate step must read yes after it. Read only, no test run.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: new optional body field clears_suspense. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50515,7 +50652,7 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 149,
+   "line": 172,
    "hash": "5781f0d2f8ba1753",
    "does": "A draft id in -> we prepare it as a journal waiting for a second person, and the draft goes with it -> the waiting action.",
    "errors": {
@@ -51066,7 +51203,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 437,
+   "line": 438,
    "hash": "1281467307138d81",
    "does": "A name and a parent account in -> we add a new account to the chart and log it -> the new account (owner only).",
    "errors": {
@@ -51206,7 +51343,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 465,
+   "line": 466,
    "hash": "51ec4b748a2d0bd8",
    "does": "A ledger, a group and a reason in -> we count the ledger in that group from next month, leaving earlier months as they were -> the day it starts and what stays the same (owner only).",
    "errors": {
@@ -51333,13 +51470,146 @@
    }
   },
   {
+   "key": "POST /api/books/accounts/:id/rename",
+   "method": "POST",
+   "path": "/api/books/accounts/:id/rename",
+   "owner_area": "books-correct",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books-correct.js",
+   "line": 60,
+   "hash": "ce20f3241f248acd",
+   "does": "A ledger and a new name in -> we change the name only, keep the old one and refuse a name another ledger has -> the ledger (owner only).",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500
+    ],
+    "codes": [
+     "NOT_FOUND",
+     "OWNER_ONLY"
+    ]
+   },
+   "reads": [],
+   "writes": [
+    "ledger_account"
+   ],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "action"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, sign: new route: owner only; an id of another shop or a malformed id is 404; name is the only input; the change is logged with old and new name; answer closed. Route and contract diff against develop read; 13 machine columns pass on the register run.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 4,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "POST /api/books/accruals",
    "method": "POST",
    "path": "/api/books/accruals",
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2465,
+   "line": 2473,
    "hash": "4b77f6537373f014",
    "does": "A reference, kind, class, amount and date in -> we post an accrual and schedule its reversal -> the entry (owner only).",
    "errors": {
@@ -51476,7 +51746,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2467,
+   "line": 2475,
    "hash": "dea27b0283694576",
    "does": "An accrual reference in -> we post the reversal of that accrual -> the entry (owner only).",
    "errors": {
@@ -51613,7 +51883,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2375,
+   "line": 2381,
    "hash": "b98a2993076754e9",
    "does": "An asset's name, class, cost and date in -> we post the purchase and add it to the register -> the entry and register row (owner only).",
    "errors": {
@@ -51750,7 +52020,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2385,
+   "line": 2391,
    "hash": "8585d88cdd17075a",
    "does": "An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).",
    "errors": {
@@ -51887,7 +52157,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2382,
+   "line": 2388,
    "hash": "f6170adc63b21ae0",
    "does": "An asset id and a method in -> we keep the person's choice on that asset while nothing is posted for it -> the asset and its method (owner or accountant seat only).",
    "errors": {
@@ -52020,7 +52290,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2380,
+   "line": 2386,
    "hash": "417e21b9a258872c",
    "does": "An asset id and the years the preview showed in -> we post each missed year as its own entry and add it to the register -> the entries (owner or accountant seat only).",
    "errors": {
@@ -52428,8 +52698,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1144,
-   "hash": "748b012beea54b80",
+   "line": 1147,
+   "hash": "806b4fc4e442cc15",
    "does": "A bank account and marks (accept, undo, note, attach) in -> we append them to that account's reconciliation log -> the saved marks (editors).",
    "errors": {
     "count": 3,
@@ -52540,7 +52810,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: an accept that names bank_line now claims that line, 409 when another entry holds it; classed as not a money write: it writes the reconciliation log and the line claim, no journal or payment row. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -52569,8 +52839,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1198,
-   "hash": "6e250513d0343a27",
+   "line": 1201,
+   "hash": "7c489609dd349080",
    "does": "",
    "errors": {
     "count": 3,
@@ -52679,7 +52949,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: handler, contract row and gate read; declared seats compared with the gates; refusal statuses have their cases. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: new optional first; two new 422 codes with sentences (rule already there, rule against another). Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -52704,7 +52974,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1197,
+   "line": 1200,
    "hash": "cc6a93baf42a9c6e",
    "does": "Rules (teach, off, on, forget) in -> we append them to this book's insert-only log, who and when set by the server -> the rules those payees now hold (editors).",
    "errors": {
@@ -52840,7 +53110,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1236,
+   "line": 1239,
    "hash": "f6c2558299cd7cac",
    "does": "A bank account, its period, the file's text and its sha256 in -> we keep the file against that account and period (duplicate refused, overlap flagged) -> the kept file.",
    "errors": {
@@ -53129,7 +53399,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1175,
+   "line": 1178,
    "hash": "55b679386be9629a",
    "does": "A bank account with its period, opening and closing balances in -> we store the reconciled statement in the log -> the saved statement (editors).",
    "errors": {
@@ -53272,7 +53542,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1190,
+   "line": 1193,
    "hash": "1a5fcc07ca29d1b1",
    "does": "A kept statement's id, the list of its entries the person saw and a reason in -> we reverse exactly those entries in one go (nothing deleted) -> the reversals.",
    "errors": {
@@ -53407,7 +53677,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1188,
+   "line": 1191,
    "hash": "f82e038b9d50e2f0",
    "does": "A bank account, a sign-off number and a reason in -> we record that the sign-off was re-opened (who, when, why), the sign-off itself kept -> the re-open.",
    "errors": {
@@ -53524,6 +53794,140 @@
    "status": "meets standard",
    "callers": [],
    "offline": "online-only",
+   "round_trips": {
+    "trips": 1,
+    "wire": 3,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/books/bank/transfers/accept",
+   "method": "POST",
+   "path": "/api/books/bank/transfers/accept",
+   "owner_area": "books-bank-transfers",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books-bank-transfers.js",
+   "line": 40,
+   "hash": "c72d7da4598c8e0a",
+   "does": "Pairs of statement lines a person ticked in -> each pair posts one move between the two accounts, or claims the one already there -> what was done and what was refused, in words.",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500,
+     503
+    ],
+    "codes": [
+     "OWNER_ONLY",
+     "SIGN_IN_FOR_LEDGER"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": true,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": true,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500,
+    503
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": true,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": true,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "money-posting"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · dd6b828bb, re-sign: the example names no country currency; declared seats are the stricter of its two gates. Route and contract diff against develop read; 13 machine columns passed on the server register run of 3ba540982.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "idempotent",
    "round_trips": {
     "trips": 1,
     "wire": 3,
@@ -53676,7 +54080,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1541,
+   "line": 1544,
    "hash": "6e391366cd7900f6",
    "does": "A cheque id and deposited, cleared or bounced in -> we move the cheque on in order and post it when it clears -> the new status (editors).",
    "errors": {
@@ -53813,7 +54217,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2400,
+   "line": 2406,
    "hash": "c6e1def2cc203310",
    "does": "A date and a stock value, typed or valued from the stock ledger, in -> we post the closing stock entry -> the entry (owner only).",
    "errors": {
@@ -53950,7 +54354,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1856,
+   "line": 1862,
    "hash": "9062b0dfd1a36d8f",
    "does": "A report file (CSV, Excel or Tally XML) from the old package in -> we read its columns and guess the fields -> the headers and guesses.",
    "errors": {
@@ -54087,7 +54491,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1874,
+   "line": 1880,
    "hash": "0d63f7072414de0f",
    "does": "A report file with its label, part and period in -> we store it as a snapshot part for the parallel run, insert-only -> the snapshot id and its lines.",
    "errors": {
@@ -54224,7 +54628,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2470,
+   "line": 2478,
    "hash": "fceedf7daaa210c4",
    "does": "A from account, a to account, an amount and a date in -> we post the transfer between cash, bank and UPI -> the entry (owner only).",
    "errors": {
@@ -54357,7 +54761,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2397,
+   "line": 2403,
    "hash": "12113e28d8010046",
    "does": "A financial year and an optional day in -> we post the depreciation to that day from the register in one entry, once per day -> the entry (owner only).",
    "errors": {
@@ -54510,7 +54914,9 @@
      "OWNER_ONLY"
     ]
    },
-   "reads": [],
+   "reads": [
+    "cb_entity"
+   ],
    "writes": [],
    "money": false,
    "actions": [],
@@ -54627,8 +55033,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1637,
-   "hash": "5aaf6b8100422f6f",
+   "line": 1642,
+   "hash": "aec8ed6c5f158a46",
    "does": "Typed journal lines in -> we post them as a manual journal entry -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -54650,7 +55056,7 @@
     "cb_entity"
    ],
    "writes": [],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -54738,7 +55144,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: clears_suspense needs cost sight to show a bill or a figure in its words; no new required field. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -54761,14 +55167,147 @@
    }
   },
   {
+   "key": "POST /api/books/entries/:id/correct",
+   "method": "POST",
+   "path": "/api/books/entries/:id/correct",
+   "owner_area": "books-correct",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books-correct.js",
+   "line": 46,
+   "hash": "4e538067d71b1c7e",
+   "does": "An entry id, a reason and the right lines in -> we post the new journal and reverse the old entry in one transaction, or neither -> both numbers (the owner and the shop's accountant).",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500
+    ],
+    "codes": [
+     "NOT_FOUND",
+     "OWNER_ONLY"
+    ]
+   },
+   "reads": [
+    "books_change_log"
+   ],
+   "writes": [],
+   "money": true,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "money-posting"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, sign: new route: owner or the shop accountant, one Idempotency-Key, live-bill guard, one transaction (reversal and new journal or neither); 404 for another shop; answer closed. Route and contract diff against develop read; 13 machine columns pass on the register run.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "idempotent",
+   "round_trips": {
+    "trips": 6,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "POST /api/books/entries/:id/reverse",
    "method": "POST",
    "path": "/api/books/entries/:id/reverse",
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1670,
-   "hash": "73642b261a6db03f",
+   "line": 1676,
+   "hash": "15aa12f11a0aa9db",
    "does": "An entry id and a reason in -> we post its reversal and reopen the bills it settled, refusing a second reversal -> the reversal entry (the owner and the shop's Bookkeeper; held for the owner's OK when the shop asked).",
    "errors": {
     "count": 3,
@@ -54790,7 +55329,7 @@
     "cb_entity"
    ],
    "writes": [],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -54877,7 +55416,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (handler rename only; chunk differs because writeOffEvent sits after it); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: only the shared owner-or-accountant gate moved: the same two tests now sit in one helper (lib/books-may ownerOrBookkeeperAct), so who is let in is unchanged; handler, input, codes and answer unchanged. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -54906,8 +55445,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1625,
-   "hash": "aa43caf420e4df83",
+   "line": 1630,
+   "hash": "2768c2bdc3ea6a48",
    "does": "A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).",
    "errors": {
     "count": 3,
@@ -54929,7 +55468,7 @@
     "cb_entity"
    ],
    "writes": [],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -55016,7 +55555,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-23 PR#2065 RE-SIGN (hash aa43caf420e4df83 unchanged, lib-only; independent review, not the builder; area books, behaviour owner cb-finance): lib/books-manual.js endOf and lib/books-pay-account.js endOf/ledgerEnd: paid_from (expense) and into (other_income, bank_sale) take a pack mode as before, else the code of a cash or bank ledger of the shop through the same mustFit as a payment account (active, not a group, cash or bank, same currency), refused in words with BANK_ACCOUNT_INVALID (422, registered) or the pack-mode question; no new key, status or code on the route; 13 machine columns true on the regenerated register. | prior: cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; kind staff_payment now accepts pays=payg (+fy, period) as the BAS door own tax_payment; body keys unchanged (fy, period, part already in EVENT_BODY), refusals still 409 with registered codes, replay of a stored PAYG payment no longer a false conflict (storedPayment), GST overpay check reads tax heads only; PAYG part payment allowed without part:true is documented in the lib header; business rules signed by cb-accounting stage2",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: new optional fields (line_account, same_entry, another_than, clears_suspense) and new refusals in words for a move already in the books; nothing required changed. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55048,7 +55587,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-events-batch.js",
    "line": 25,
-   "hash": "47d80d52899b0f83",
+   "hash": "beb22cde96ae1015",
    "does": "A list of up to 100 events in -> we post each one through the one event writer -> one result per line (owner or accountant).",
    "errors": {
     "count": 1,
@@ -55154,7 +55693,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-27 · M · api #2196 b2df7a78a2 (hash moved 3f873094a6ffd90e -> 47d80d52899b0f83): an adviser firm may post a batch of 1 to 100 bank lines under its posting terms; a line that another entry already holds is refused 409 and may name that entry; the answer may carry note; declared in the shape, FIELDS and API-CHANGELOG. Request body and existing answer keys unchanged. Read only: no test run here. || cb-api (independent reviewer, not the builder) 2026-12-24 · M · api #2118 stage2 re-sign at 3f873094a6ffd90e: route and lib diffs read after merging develop (#2101, #2117; no conflict, route and books contract untouched by it). The hold now asks books-approval.batchHeld over the rows: 409 BOOKS_BATCH_HELD (already declared, whole batch, nothing posted) also when pay approval is on and any row is a pay run, by every spelling the writer takes; keys, statuses and schema unchanged, only the detail words moved. Register row (CI api-register artifact at fbfe29b65): 13 of 13. ; cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: only the shared owner-or-accountant gate moved: the same two tests now sit in one helper (lib/books-may ownerOrBookkeeperAct), so who is let in is unchanged; handler, input, codes and answer unchanged. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55319,8 +55858,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2526,
-   "hash": "a44a2573ab875720",
+   "line": 2534,
+   "hash": "84fc5f6a48fe03fe",
    "does": "A date, a currency and a rate in -> we add the rate, insert-only, so a correction is a newer row -> the rate (owner only).",
    "errors": {
     "count": 3,
@@ -55429,7 +55968,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: only the shared owner-or-accountant gate moved: the same two tests now sit in one helper (lib/books-may ownerOrBookkeeperAct), so who is let in is unchanged; handler, input, codes and answer unchanged. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55458,8 +55997,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2536,
-   "hash": "42126608f7b28232",
+   "line": 2544,
+   "hash": "8c4069719ee6b44f",
    "does": "A CSV of rates in -> we add the good rows and list the refused ones with why -> the count added, the refused lines and the rates (owner only).",
    "errors": {
     "count": 3,
@@ -55568,7 +56107,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (handler rename only; chunk differs because fxPeriod sits before it); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: only the shared owner-or-accountant gate moved: the same two tests now sit in one helper (lib/books-may ownerOrBookkeeperAct), so who is let in is unchanged; handler, input, codes and answer unchanged. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55597,7 +56136,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2584,
+   "line": 2592,
    "hash": "17cc59f11fffbec2",
    "does": "A year and month in -> we post the revaluation of foreign balances and its reversal once -> the entry numbers and the gain (owner only).",
    "errors": {
@@ -55617,9 +56156,11 @@
      "SIGN_IN_FOR_LEDGER"
     ]
    },
-   "reads": [],
+   "reads": [
+    "cb_entity"
+   ],
    "writes": [],
-   "money": false,
+   "money": true,
    "actions": [],
    "derived": [
     "reads",
@@ -55736,7 +56277,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2403,
+   "line": 2409,
    "hash": "7844717f8bfa49ab",
    "does": "A year and tax period in -> we set the month's input tax against output tax and post what is payable or carried -> the amounts and entry number (owner only).",
    "errors": {
@@ -55873,7 +56414,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2405,
+   "line": 2411,
    "hash": "7db7da5c2dfbe30e",
    "does": "A period, the amounts, the bank and a challan number in -> we post the tax payment once per attempt -> the entry (owner only).",
    "errors": {
@@ -56010,7 +56551,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2460,
+   "line": 2468,
    "hash": "2dac5963d514b9de",
    "does": "A lender, an amount and the account it landed in -> we post the loan taken -> the entry (owner only).",
    "errors": {
@@ -56143,7 +56684,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2462,
+   "line": 2470,
    "hash": "60ec7a2e983f10cd",
    "does": "A loan reference with principal, interest and a date in -> we post the instalment split between them -> the entry (owner only).",
    "errors": {
@@ -56409,7 +56950,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1793,
+   "line": 1799,
    "hash": "a3bfe19b420e709c",
    "does": "The same file with confirm true in -> we add and merge the parties or items in one transaction and keep a match proof -> the counts and the proof (owner only).",
    "errors": {
@@ -56550,7 +57091,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1750,
+   "line": 1756,
    "hash": "1fce681463e12370",
    "does": "A customer, supplier or item file from another package in -> we read its columns and guess which field each is -> the headers, guesses and sample rows (owner only).",
    "errors": {
@@ -56686,7 +57227,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1775,
+   "line": 1781,
    "hash": "3279babdb6b7dcbf",
    "does": "The file and the owner's column choices in -> we plan the move-in without writing anything -> what would be added, merged, skipped or held (owner only).",
    "errors": {
@@ -56825,8 +57366,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1726,
-   "hash": "20ed80786da1acb6",
+   "line": 1732,
+   "hash": "3ed44825c5e60b42",
    "does": "Opening balance rows in -> we post the opening entry, with any difference going to Suspense -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -56936,7 +57477,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: only the shared owner-or-accountant gate moved: the same two tests now sit in one helper (lib/books-may ownerOrBookkeeperAct), so who is let in is unchanged; handler, input, codes and answer unchanged. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -57375,8 +57916,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2169,
-   "hash": "811c054e71413ddb",
+   "line": 2175,
+   "hash": "a690a11840f2637c",
    "does": "A pack kind, year and period in -> we build the accountant's pack and store its file -> the pack id, checksum and manifest (owner only).",
    "errors": {
     "count": 3,
@@ -57398,7 +57939,7 @@
     "cb_entity"
    ],
    "writes": [],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -57485,7 +58026,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: contract row and handler read: who may read (the one books-readers test), the cost stop before any lookup, the 403 declared, seats as the route runs them. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: only the shared owner-or-accountant gate moved: the same two tests now sit in one helper (lib/books-may ownerOrBookkeeperAct), so who is let in is unchanged; handler, input, codes and answer unchanged. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -57514,7 +58055,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2250,
+   "line": 2256,
    "hash": "3e8272d205fda352",
    "does": "A pack id in -> we record that the owner downloaded and confirmed the pack, and log it -> the pack (owner only).",
    "errors": {
@@ -57651,7 +58192,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1584,
+   "line": 1587,
    "hash": "e3347a35f9d344e2",
    "does": "A party, a bill and disputed true or false in -> we mark or release that bill as disputed so it takes no payment -> the updated bill state (editors).",
    "errors": {
@@ -57788,7 +58329,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1055,
+   "line": 1058,
    "hash": "b77c9fdbe37d63bb",
    "does": "A party, amount and mode in -> we record money received or paid and settle open bills (a cheque waits until it clears); a repeat is ignored -> the payment and what it settled (editors).",
    "errors": {
@@ -57930,7 +58471,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1453,
+   "line": 1456,
    "hash": "dda8330d7e895b6c",
    "does": "A payment id and the chosen allocations in -> we post the settlement of those bills once, a repeat answers the first -> the allocated items (editors).",
    "errors": {
@@ -58065,7 +58606,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1384,
+   "line": 1387,
    "hash": "1de5ecf6354c8b1a",
    "does": "A payment id in -> we propose which open bills it should settle, oldest first -> the proposed lines and the amount left on account (editors).",
    "errors": {
@@ -58197,7 +58738,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 945,
+   "line": 948,
    "hash": "086a045cd60d7c07",
    "does": "A party, amount and mode in -> we work out how the payment would settle the open bills, posting nothing -> a preview with the proposed split and warnings.",
    "errors": {
@@ -58335,7 +58876,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2051,
+   "line": 2057,
    "hash": "fc32f0f9a1e6cbf7",
    "does": "A year, a month and lock or unlock in -> we lock (soft or hard) or reopen that month with a reason -> the month's status (owner only).",
    "errors": {
@@ -58465,7 +59006,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2042,
+   "line": 2048,
    "hash": "03d6a3355dadf28f",
    "does": "A hard-locked month and a reason in -> we open it again if it is the last locked month, and log it -> the month (owner only).",
    "errors": {
@@ -58597,8 +59138,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1615,
-   "hash": "d6a896f588631182",
+   "line": 1618,
+   "hash": "cab914c7a998a905",
    "does": "A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.",
    "errors": {
     "count": 2,
@@ -58706,7 +59247,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-22 PR#2062 re-sign (hash moved): diff read (super-due, books-bs-read, books-staff-payment, books-period, shapes, budget); 13 of 13 columns true on the regenerated register in a throwaway tree; same composed event as /events via previewGate (no write); pays=payg, fy, period are existing body keys; same codes and statuses; no new answer key stage2 | cb-api 2026-12-25 PR#2145 re-sign (hash moved, SEC-220): read routes/books.js POST /preview, lib/books-manual.js preview + blankPreview, the closed output schema and books-grant.js acting_for_grant. Input unchanged. A seat that may post (owner, Bookkeeper) is unchanged; a seat under a live grant still gets the lines with ok:false 'Only the owner may record this.'; any other seat now gets 200 with the same required keys, empty (kind/voucher/date null, lines [], totals 0, that one refusal, code null) before any read; no new key, status or code; web-api.json still holds; 13 of 13 columns true at d6a896f588631182 · S · api #2145",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: takes the same new optional fields as events; posts nothing. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -58735,7 +59276,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2288,
+   "line": 2294,
    "hash": "a59635003e7ed170",
    "does": "A name, an event, a frequency and a next date in -> we save a recurring entry template -> the template (owner only).",
    "errors": {
@@ -58871,7 +59412,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2321,
+   "line": 2327,
    "hash": "90a38ad0d1e20626",
    "does": "A template id in -> we post the due day as a journal entry once and move the template on -> what was posted (owner only).",
    "errors": {
@@ -59007,7 +59548,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2331,
+   "line": 2337,
    "hash": "ce551d8dc629217d",
    "does": "A template id in -> we skip the due day without posting and move the template on -> the skipped day (owner only).",
    "errors": {
@@ -59280,7 +59821,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-tax-invoice.js",
    "line": 24,
-   "hash": "499621c886c927ce",
+   "hash": "169cdcdb83271195",
    "does": "A list of entries (or a date range) in -> we keep the word that the tax invoice is held for those still flagged -> how many were confirmed.",
    "errors": {
     "count": 1,
@@ -59387,7 +59928,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-sign-2076) 2026-12-23 PR#2076 head e135e560d: 13 of 13 machine columns on the CI register; error_tests 400/401/403/404/409/422/500 from real scenes; output_allowlist from two real 200 scenes; money_reviewed_not agreed (records a word, posts no journal); 14 payment-family golden SQL digests moved by the attempt-N counter only",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: only the shared owner-or-accountant gate moved: the same two tests now sit in one helper (lib/books-may ownerOrBookkeeperAct), so who is let in is unchanged; handler, input, codes and answer unchanged. Read only, no test run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -59554,7 +60095,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1702,
+   "line": 1708,
    "hash": "fe6dab02e21c2386",
    "does": "A customer and an amount in -> we post a bad-debt write-off once per client_ref -> the entry (owner only).",
    "errors": {
@@ -59688,7 +60229,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2065,
+   "line": 2071,
    "hash": "fa9ffb4c91c49f54",
    "does": "A financial year in -> we close the year, carry the opening balances forward and lock it, or refuse with plain reasons -> the result (owner only).",
    "errors": {
@@ -59826,7 +60367,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2081,
+   "line": 2087,
    "hash": "9b7937968981818f",
    "does": "A closed year and a reason in -> we open that year again if it is the newest closed one, and log it -> the year (owner only).",
    "errors": {
@@ -96613,8 +97154,8 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 145,
-   "hash": "915d79a2cc7b2f2a",
+   "line": 168,
+   "hash": "e9d316d221b10bfb",
    "does": "A draft id, the words typed and the updated_at that was read in -> we save the draft unless somebody saved it since -> the draft.",
    "errors": {
     "count": 3,
@@ -96722,7 +97263,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-28 · S · onev head a4f513a47, re-sign of the version signed at 40536208b: the only handler change is that the answer passes through shown(req, answer), which takes the figures out of another writer's action for a firm reader without cost sight (cost_hidden is in the answer schema, list totals are optional); review and approve weigh cost sight after the lookup, so an unknown id stays 404; lost-answer repeats are refused by the body, reference or state. Columns that read no in a register made before the generate step must read yes after it. Read only, no test run.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: new optional body field clears_suspense. Route and contract diff against develop read; 13 machine columns pass on the register run.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
