@@ -307,7 +307,9 @@
     "GET /api/books-actions",
     "GET /api/books-actions/:id",
     "GET /api/books-actions/drafts",
+    "POST /api/books-actions/:id/approve",
     "POST /api/books-actions/:id/return",
+    "POST /api/books-actions/:id/review",
     "POST /api/books-actions/drafts",
     "POST /api/books-actions/drafts/:id/send",
     "PUT /api/books-actions/drafts/:id"
@@ -2780,6 +2782,40 @@
    "mark": "not-an-error"
   },
   {
+   "code": "BANK_RULE_AGAINST_ANOTHER",
+   "status": "422",
+   "title": "Rule goes against another",
+   "shopkeeper": "This rule goes against another rule: both take the same lines, with different answers. Nothing was kept.",
+   "hint": "Change one of them, or say that this one comes first.",
+   "fix": {
+    "link": "/accounts.html#bank",
+    "label": "Open the Bank page"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-30",
+   "raised_by": [
+    "POST /api/books/bank/rules",
+    "POST /api/books/bank/rules/post"
+   ]
+  },
+  {
+   "code": "BANK_RULE_THERE_ALREADY",
+   "status": "422",
+   "title": "Rule is there already",
+   "shopkeeper": "This rule is there already, so no second rule was made.",
+   "hint": "Change the rule that is there.",
+   "fix": {
+    "link": "/accounts.html#bank",
+    "label": "Open the Bank page"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-30",
+   "raised_by": [
+    "POST /api/books/bank/rules",
+    "POST /api/books/bank/rules/post"
+   ]
+  },
+  {
    "code": "BANK_SIGNOFF_ALREADY_REOPENED",
    "status": "409",
    "title": "Sign-off already re-opened",
@@ -2951,25 +2987,8 @@
    },
    "owner_area": "finance",
    "since": "2026-12-17",
-   "raised_by": [
-    "GET /api/books/daybook",
-    "GET /api/books/todo",
-    "GET /api/chits/:chit_id",
-    "GET /health",
-    "POST /api/books/backfill",
-    "POST /api/books/bank/statements",
-    "POST /api/books/check",
-    "POST /api/books/enable",
-    "POST /api/books/outbox/retry",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
-    "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "POST /api/repeat/:id/accept",
-    "POST /api/repeat/:id/decline",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
-   ]
+   "raised_by": [],
+   "mark": "dead"
   },
   {
    "code": "BANK_TRANSFER_STANDS",
@@ -2992,6 +3011,7 @@
     "POST /api/books/bank/transfers/accept",
     "POST /api/books/check",
     "POST /api/books/entries",
+    "POST /api/books/entries/:id/correct",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
@@ -3035,6 +3055,7 @@
     "POST /api/books-actions/:id/approve",
     "POST /api/books-actions/drafts",
     "POST /api/books-actions/drafts/:id/send",
+    "POST /api/books/bank/transfers/accept",
     "POST /api/books/entries/:id/correct",
     "POST /api/books/gst/pay",
     "POST /api/books/payments",
@@ -3335,6 +3356,7 @@
     "GET /api/books-actions/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/:id/approve",
     "POST /api/books-actions/:id/return",
     "POST /api/books-actions/:id/review",
     "POST /api/books-actions/drafts/:id/send",
@@ -3814,6 +3836,7 @@
    "raised_by": [
     "DELETE /api/crm/parties/:id",
     "DELETE /api/relationships/suppliers/:id",
+    "GET /api/books-actions/:id",
     "GET /api/books-actions/drafts",
     "GET /api/books-grants/journals",
     "GET /api/books-grants/practice",
@@ -3880,6 +3903,8 @@
     "PATCH /api/relationships/suppliers/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/:id/approve",
+    "POST /api/books-actions/:id/review",
     "POST /api/books-actions/drafts",
     "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/accounts",
@@ -4854,6 +4879,7 @@
    "raised_by": [
     "DELETE /api/crm/parties/:id",
     "DELETE /api/relationships/suppliers/:id",
+    "GET /api/books-actions/:id",
     "GET /api/books-actions/drafts",
     "GET /api/books-grants/journals",
     "GET /api/books-grants/practice",
@@ -4915,6 +4941,8 @@
     "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/:id/approve",
+    "POST /api/books-actions/:id/review",
     "POST /api/books-actions/drafts",
     "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/accounts",
@@ -7065,8 +7093,8 @@
     "PATCH /api/products/:id",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/rules/post",
-    "POST /api/books/packs",
     "POST /api/books/bank/transfers/accept",
+    "POST /api/books/packs",
     "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
@@ -8482,6 +8510,7 @@
    "owner_area": "chits",
    "since": "2026-11-09",
    "raised_by": [
+    "GET /api/books-actions/:id",
     "GET /api/books-grants/journals",
     "GET /api/books/assets/:id/missed-years",
     "GET /api/books/daybook",
@@ -8493,6 +8522,8 @@
     "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/:id/approve",
+    "POST /api/books-actions/:id/review",
     "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/accruals",
     "POST /api/books/accruals/:ref/reverse",
@@ -11524,6 +11555,7 @@
     "POST /api/books-actions/:id/approve",
     "POST /api/books-actions/drafts",
     "POST /api/books-actions/drafts/:id/send",
+    "POST /api/books/bank/transfers/accept",
     "POST /api/books/entries/:id/correct",
     "POST /api/books/gst/pay",
     "POST /api/books/payments",
@@ -11557,6 +11589,7 @@
     "POST /api/books-actions/:id/approve",
     "POST /api/books-actions/drafts",
     "POST /api/books-actions/drafts/:id/send",
+    "POST /api/books/bank/transfers/accept",
     "POST /api/books/entries/:id/correct",
     "POST /api/books/gst/pay",
     "POST /api/books/payments",
@@ -11592,6 +11625,7 @@
     "POST /api/books-actions/:id/approve",
     "POST /api/books-actions/drafts",
     "POST /api/books-actions/drafts/:id/send",
+    "POST /api/books/bank/transfers/accept",
     "POST /api/books/entries/:id/correct",
     "POST /api/books/gst/pay",
     "POST /api/books/payments",
@@ -13922,6 +13956,30 @@
    "mark": "not-an-error"
   },
   {
+   "code": "LOOKS_LIKE_OPEN_BILL",
+   "status": "200",
+   "title": "A bill of this amount is still open",
+   "shopkeeper": "A supplier bill of the same amount is still open. If this is that bill, settle it against the bill, or the cost counts twice.",
+   "hint": "Settle the item against the open bill if it is that bill.",
+   "fix": {
+    "action": "open-blocker",
+    "label": "Open the bill"
+   },
+   "owner_area": "accounting",
+   "since": "2026-12-28",
+   "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/drafts/:id/send",
+    "POST /api/books/bank/transfers/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
+   ],
+   "mark": "not-an-error"
+  },
+  {
    "code": "MARKS_CURSOR_INVALID",
    "status": "400",
    "title": "Marks cursor not valid",
@@ -14546,6 +14604,7 @@
    "raised_by": [
     "DELETE /api/crm/parties/:id",
     "DELETE /api/relationships/suppliers/:id",
+    "GET /api/books-actions/:id",
     "GET /api/books-actions/drafts",
     "GET /api/books-grants/journals",
     "GET /api/books-grants/practice",
@@ -14613,6 +14672,8 @@
     "PATCH /api/relationships/suppliers/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/:id/approve",
+    "POST /api/books-actions/:id/review",
     "POST /api/books-actions/drafts",
     "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/accounts",
@@ -21826,6 +21887,7 @@
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
     "GET /api/books/gst/lodged",
+    "GET /api/books/ledger/:account",
     "GET /api/books/overview",
     "GET /api/books/period-end",
     "GET /api/books/periods",
@@ -21919,6 +21981,7 @@
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
     "GET /api/books/gst/lodged",
+    "GET /api/books/ledger/:account",
     "GET /api/books/overview",
     "GET /api/books/period-end",
     "GET /api/books/periods",
@@ -24167,6 +24230,7 @@
     "DELETE /api/relationships/suppliers/:id",
     "GET /api/books/assets/:id/missed-years",
     "GET /api/books/attention",
+    "GET /api/books/bank/log",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
     "GET /api/books/daybook",
