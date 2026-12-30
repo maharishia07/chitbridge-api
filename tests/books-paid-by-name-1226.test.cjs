@@ -188,6 +188,16 @@ const it = async (name, run) => {
     assert.strictEqual((await Closed.capToPeriod(deps, { handle: {}, entity: 'e1', shop: SHOP, span: { key: 'nov', start: NOV.start } }, several, refuse)).owed, several);
     CashReturn.returnPeriodFigure = figure;
   });
+  await it('tax owed from before the books (an opening balance) is still payable under the first period: the close figure stands, no cap', async () => {
+    fresh({ ledger: 150000 });
+    const start = Start.owedFromOf;
+    Start.owedFromOf = async () => ({ day: '2026-10-01' });
+    const owed = { heads: { gst_minor: 130000 } };
+    const deps = { namedPayments: Periods.namedPayments, gstStillOwed: async () => null, today: () => TODAY, taxReturn: Periods.taxReturn };
+    const capped = await Closed.capToPeriod(deps, { handle: {}, entity: 'e1', shop: SHOP, span: { key: 'oct', start: OCT.start } }, owed, (words) => new Error(words));
+    assert.strictEqual(capped.owed, owed);
+    Start.owedFromOf = start;
+  });
   console.log(pass + ' passed');
 })().catch((error) => {
   console.error(error);
