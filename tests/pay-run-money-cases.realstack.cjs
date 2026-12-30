@@ -1,9 +1,10 @@
 'use strict';
 /**
- * tests/pay-run-money-cases.realstack.cjs — the money of a pay run through the routes on the REAL stack (payroll 1e, cases S1 to S6). OWNER cb-people · RISK money
+ * tests/pay-run-money-cases.realstack.cjs — the money of a pay run through the routes on the REAL stack (payroll 1e, cases S1 to S9). OWNER cb-people · RISK money
  * HAND FIGURES (A$ minor units, worked BEFORE the build; HAND-1230.md): a run of one person, gross 100.00 with no tax, so net 100.00; then redone at 20.00, 10.00, 20.00, 120.00.
  *   S1 advance 80.00, then 90.00 (never 170.00), back to 80.00, then 0 with 20.00 owed · S2 the payment reversed after a redo: the advance falls with it · S3 money that names nobody: a redo is refused until it is named ·
- *   S4 the reversal and the new run are posted on one day · S5 two redos at once: the second stops · S6 reversed alone, then the same days run again: the advance comes back first.
+ *   S4 the reversal and the new run are posted on one day · S5 two redos at once: the second stops · S6 reversed alone, then the same days run again: the advance comes back first ·
+ *   S7 two people of one name · S8 a changed name is the same person · S9 a row known by name alone takes no money against a person.
  * ALWAYS TRUE, checked after every step: per person paid = settled net + advance; money out of the bank = the sum over persons + what names nobody.
  * Run: the realstack runner (API_BASE, TRUTH_DB). Writes through routes only; the database is read with SELECT.
  */
@@ -24,19 +25,23 @@ const code = (r) => r.b && (r.b.code || (r.b.problem && r.b.problem.code));
 const said = (x) => JSON.stringify(x).slice(0, 240);
 let pg = null;
 
-const run = (shop, gross, more) => event(shop, Object.assign({ kind: 'pay_run', class: 'wages', period_from: DAY, period_to: DAY, employees: [{ id: 'kit', name: 'Kit Lowen', gross_minor: gross, withheld_minor: 0, super_minor: 0 }] }, more));
+/* money is per person only for a person with an id; a row known by name alone is money not said to whom */
+const KIT = '11111111-1111-4111-8111-111111111111', SAM_A = '22222222-2222-4222-8222-222222222222', SAM_B = '33333333-3333-4333-8333-333333333333';
+const person = (id, name, gross) => Object.assign({ name, gross_minor: gross, withheld_minor: 0, super_minor: 0 }, id ? { employee_id: id } : {});
+const run = (shop, gross, more) => event(shop, Object.assign({ kind: 'pay_run', class: 'wages', period_from: DAY, period_to: DAY, employees: [person(KIT, 'Kit Lowen', gross)] }, more));
 const pay = (shop, minor, more) => event(shop, Object.assign({ kind: 'staff_payment', pays: 'net_wages', amount_minor: minor, paid_from: 'bank' }, more));
-const named = (shop, runId, minor) => pay(shop, minor, { run_id: runId, people: [{ person: 'kit', amount_minor: minor }] });
+const named = (shop, runId, minor) => pay(shop, minor, { run_id: runId, people: [{ person: KIT, amount_minor: minor }] });
 const reverse = (shop, entryId) => books(shop.token, '/entries/' + entryId + '/reverse', { method: 'POST', body: { reason: 'wrong' } });
 const posted = (reply, what) => ok(reply, what).b.entry_id;
 
 /** the person's money rows that are live, and what the ledgers say */
 async function state(shop) {
-  const rows = (await pg.query('SELECT m.kind, m.amount_minor::bigint AS minor FROM pay_run_money m WHERE m.entity_id = $1 AND NOT EXISTS (SELECT 1 FROM journal_entry r WHERE r.entity_id = m.entity_id AND r.reverses_entry_id = m.entry_id)', [shop.entity])).rows;
+  const rows = (await pg.query('SELECT m.kind, m.amount_minor::bigint AS minor, m.employee_id::text AS who FROM pay_run_money m WHERE m.entity_id = $1 AND NOT EXISTS (SELECT 1 FROM journal_entry r WHERE r.entity_id = m.entity_id AND r.reverses_entry_id = m.entry_id)', [shop.entity])).rows;
   const sum = (kind) => rows.filter((row) => row.kind === kind).reduce((total, row) => total + Number(row.minor), 0);
   const closing = async (account) => Math.abs(ok(await books(shop.token, '/ledger/' + account + '?from=' + DAY + '&to=' + DAY), 'ledger ' + account).b.closing_minor);
   const owed = ok(await books(shop.token, '/bs?asOf=' + DAY), 'balance sheet').b.wages_owed.wages_payable_minor;
-  return { paid: sum('paid'), advance: sum('to_advance') - sum('from_advance'), ledgerAdvance: await closing(shop.advance), bankOut: await closing('bank'), owed };
+  const whose = (id) => rows.filter((row) => row.who === id && row.kind === 'paid').reduce((total, row) => total + Number(row.minor), 0);
+  return { whose, paid: sum('paid'), advance: sum('to_advance') - sum('from_advance'), ledgerAdvance: await closing(shop.advance), bankOut: await closing('bank'), owed };
 }
 /** the always-true check, then the step's hand figures; `net` = the net of the live run, `unnamed` = money out naming nobody */
 async function holds(shop, net, want, unnamed) {
@@ -92,7 +97,7 @@ async function paidShop(tag) {
     const early = await run(shop, 2000, { replaces: first });
     expect(early.status === 409 && code(early) === 'PAY_RUN_UNNAMED_MONEY', 'expected PAY_RUN_UNNAMED_MONEY, got ' + early.status + ' ' + said(early.b));
     await holds(shop, 10000, { paid: 0, advance: 0, owed: 0 }, 10000);
-    ok(await books(shop.token, '/pay-runs/' + first + '/money', { method: 'POST', body: { payment_entry_id: payment, people: [{ person: 'kit', amount_minor: 10000 }], client_ref: ref() } }), 'name it');
+    ok(await books(shop.token, '/pay-runs/' + first + '/money', { method: 'POST', body: { payment_entry_id: payment, people: [{ person: KIT, amount_minor: 10000 }], client_ref: ref() } }), 'name it');
     posted(await run(shop, 2000, { replaces: first }), 'redo');
     await holds(shop, 2000, { paid: 10000, advance: 8000, owed: 0 });
     return 'ok';
@@ -123,6 +128,34 @@ async function paidShop(tag) {
     posted(await run(shop, 2000), 'the same days again');
     await holds(shop, 2000, { paid: 10000, advance: 8000, owed: 0 });
     return 'ok';
+  });
+  await kase('S7', 'two people of one name on one run are two people: paid and advance stay with each', async () => {
+    const shop = await shopWith('s7');
+    const both = (a, b) => ({ employees: [person(SAM_A, 'Sam Reid', a), person(SAM_B, 'Sam Reid', b)] });
+    const first = posted(await run(shop, 0, both(10000, 6000)), 'a run of two people named alike');
+    ok(await pay(shop, 6000, { run_id: first, people: [{ person: SAM_B, amount_minor: 6000 }], part: true }), 'pay the second');
+    posted(await run(shop, 0, Object.assign({ replaces: first }, both(10000, 1000))), 'redo');
+    await holds(shop, 11000, { paid: 6000, advance: 5000, owed: 10000 });
+    const got = await state(shop);
+    expect(got.whose(SAM_B) === 6000 && got.whose(SAM_A) === 0, 'the money is the second person\'s alone');
+    return 'ok';
+  });
+  await kase('S8', 'a changed name is the same person: the same days cannot be paid twice', async () => {
+    const shop = await paidShop('s8');
+    const again = await run(shop, 0, { employees: [person(KIT, 'Kit Lowen-Park', 10000)] });
+    expect(again.status === 409 && code(again) === 'BOOKS_CONFLICT', 'expected the overlap refusal for the same person under the new name, got ' + again.status + ' ' + said(again.b));
+    posted(await run(shop, 0, { replaces: shop.run, employees: [person(KIT, 'Kit Lowen-Park', 2000)] }), 'redo under the new name');
+    await holds(shop, 2000, { paid: 10000, advance: 8000, owed: 0 });
+    return 'ok';
+  });
+  await kase('S9', 'a row known by name alone is not linked to a person: no money is put against it', async () => {
+    const shop = await shopWith('s9');
+    const first = posted(await run(shop, 0, { employees: [person(null, 'Kit Lowen', 10000)] }), 'run by name alone');
+    const byName = await pay(shop, 10000, { run_id: first, people: [{ person: 'kit lowen', amount_minor: 10000 }] });
+    expect(byName.status === 409 && code(byName) === 'STAFF_PAYMENT_PERSON_NOT_LINKED', 'expected STAFF_PAYMENT_PERSON_NOT_LINKED, got ' + byName.status + ' ' + said(byName.b));
+    ok(await pay(shop, 10000), 'paid, said to nobody');
+    await holds(shop, 10000, { paid: 0, advance: 0, owed: 0 }, 10000);
+    return code(byName);
   });
   await pg.end();
 })().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => finish('pay-run-money-cases', process.env.PR_JSON || null));
