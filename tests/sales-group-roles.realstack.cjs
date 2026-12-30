@@ -5,7 +5,7 @@
  *   ledgers: Sales (role sales) · Gross Receipts (no role, income, Sales group) · Insurance Recoveries (no role, income, OTHER income group) · Misc fee (no role, EXPENSE, Sales group) · Old (no role, income, no parent) · a role-less sub-group head in the Sales group
  *   this year (1 Jul..10 Dec 2026): Sales 100000 + Gross Receipts 64950 (a hand journal, as the move-in posts) = 164950; last year (1 Jul..10 Dec 2025): Gross Receipts 30000, Insurance Recoveries 1200 → 30000
  *   Sales by role alone read 100000 this year and 0 last year (the finding); the group rule reads 164950 and 30000. A Xero-like shop with no role-less Sales ledger reads the same as before.
- * It runs the SAME text the app runs: books-store.YOY_STATEMENT, books-store-sql.salesLedgerSql over the month rows, books-day-sales.COLUMN, books-store.salesLedgerCodes, inRolesSql with a quote in a role.
+ * It runs the SAME text the app runs: books-store.YOY_STATEMENT, books-store-sql.salesLedgerSql over the month rows, books-day-sales.RANGE_SQL, books-store.salesLedgerCodes, inRolesSql with a quote in a role.
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway migrated db> node tests/sales-group-roles.realstack.cjs   (no DATABASE_URL: skipped)
  */
 if (!process.env.DATABASE_URL) { console.log('skipped: needs DATABASE_URL (a throwaway migrated database)'); process.exit(0); }
@@ -58,7 +58,7 @@ const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + n
     await c.query("SELECT set_config('app.current_entity', $1, false)", [A.E]);
     const months = (await c.query(`SELECT COALESCE(sum(CASE WHEN ${Sql.salesLedgerSql('ab', '$1::uuid')} THEN ab.cr_minor - ab.dr_minor ELSE 0 END), 0)::bigint AS sales FROM (${S.accountMonthRowsSql('$1::uuid')}) ab`, [A.E])).rows[0];
     ok('the practice month sum (the same predicate over the month rows): 100000 + 64950 = 164950', Number(months.sales) === 164950, JSON.stringify(months));
-    const day = (await c.query(`SELECT 1 AS one ${DaySales.COLUMN}`, [A.E, '2025-01-01', '2026-12-31'])).rows[0];
+    const day = (await c.query(DaySales.RANGE_SQL, [A.E, '2025-01-01', '2026-12-31', null, null])).rows[0];
     const byDay = DaySales.byDay(day.sales_by_day);
     ok('the Day book per day: 1 Aug 100000 · 1 Sep 64950 · 1 Sep 2025 30000, no 1 Oct 2025 (other income)', byDay['2026-08-01'] === 100000 && byDay['2026-09-01'] === 64950 && byDay['2025-09-01'] === 30000 && byDay['2025-10-01'] === undefined, JSON.stringify(byDay));
     const quote = await c.query(`SELECT count(*)::int AS n FROM ledger_account la WHERE la.entity_id = $1 AND ${Sql.inRolesSql('la', '$1', ["o'x", 'cash'])}`, [A.E]);

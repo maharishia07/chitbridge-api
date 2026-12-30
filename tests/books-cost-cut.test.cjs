@@ -113,7 +113,7 @@ async function asReader(reader) {
     if (reader !== 'owner') who.current = { identity_id: '55555555-5555-4555-8555-555555555555', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', hat: 'manager', whole_entity: true, can_see_costs: false, display_name: 'Ramesh' };
     const span = 'from=2026-04-01&to=2026-10-30';
     const more = (base, list) => list.map((extra) => base + extra);
-    const dues = ['', '?side=supplier', '?side=customer', '?finance=1', '?finance=1&side=supplier', '?finance=1&side=customer', '?list=1', '?list=1&side=supplier', '?finance=1&list=1&side=supplier', '?finance=1&pattern=1&side=supplier', '?finance=1&pattern=1&side=customer', '?finance=1&by_day=1&side=customer', '?late=any', '?side=supplier&late=any', '?finance=1&side=supplier&limit=1', '?side=supplier&limit=1', '?control=1', '?finance=1&control=1&side=supplier'];
+    const dues = ['', '?side=supplier', '?side=customer', '?finance=1', '?finance=1&side=supplier', '?finance=1&side=customer', '?list=1', '?list=1&side=supplier', '?side=supplier&bill_nos=1','?finance=1&list=1&side=supplier', '?finance=1&pattern=1&side=supplier', '?finance=1&pattern=1&side=customer', '?finance=1&by_day=1&side=customer', '?late=any', '?side=supplier&late=any', '?finance=1&side=supplier&limit=1', '?side=supplier&limit=1', '?control=1', '?finance=1&control=1&side=supplier'];
     const variants = {
       '/dues': more('/dues', dues),
       '/dues/ids': more('/dues/ids', dues),

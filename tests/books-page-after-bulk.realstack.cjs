@@ -155,6 +155,30 @@ const said = (rows) => rows.map((row) => [row.entry_id, row.entry_no, row.line_n
       console.log('       rows: ' + told.join(' · '));
       expect(reversals > 0, 'no page held the reversal, so it was not compared');
     });
+    await kase('PB-3', 'ACC-649: 5,000 entries (10,000 lines) added and not analysed: the Day book answers within 1000 ms of sums, and its totals and per-day figures are the database owner\'s own, to the cent', async () => {
+      for (const table of TABLES) await pg.query('ANALYZE ' + table);
+      const big = await bulkShop(pg, 'sums', 5000);
+      let sums = null, ms = null;
+      await withEntity(big.entity, async (handle) => { const at = Date.now(); sums = await Store.pageSums(handle, big.entity, FROM, TO, null, null, { date: '2026-11-10', no: 'CL/000100' }, false, true); ms = Date.now() - at; });
+      console.log('       time: the day book sums of 5,000 entries ' + ms + ' ms');
+      const http = await j('/api/books/daybook?from=' + FROM + '&to=' + TO + '&limit=100', { token: big.token });
+      expect(http.status === 200 && ms <= 1000, 'status ' + http.status + ', sums ' + ms + ' ms');
+      /* BY HAND, from the lines made up above: 5,000 sales of 100.00 = 500,000.00 each side. Days: copy n goes (n % 40) days back, the last three of 4,999 stay on 30 Nov, the first sale is on 30 Nov:
+         30 Nov = 124 (n%40=0) + 1 + 3 = 128; 1..36 days back 125 each; 37..39 back 124 each (128 + 4500 + 372 = 5000). Before the cursor 10 Nov CL/000100: 21..39 days back = 16 x 125 + 3 x 124 = 2372, and n = 20, 60, 100 = 3, together 2375. */
+      expect(sums.dr === 50000000 && sums.cr === 50000000 && sums.before_dr === 23750000 && sums.before_cr === 23750000, 'by hand ' + JSON.stringify([sums.dr, sums.cr, sums.before_dr, sums.before_cr]));
+      expect(sums.entries_by_day['2026-11-30'] === 128 && sums.entries_by_day['2026-11-29'] === 125 && sums.entries_by_day['2026-10-22'] === 124 && sums.sales_by_day['2026-11-30'] === 1280000 && Object.values(sums.sales_by_day).reduce((total, minor) => total + minor, 0) === 50000000, 'by hand per day ' + JSON.stringify([sums.entries_by_day['2026-11-30'], sums.entries_by_day['2026-11-29'], sums.entries_by_day['2026-10-22'], sums.sales_by_day['2026-11-30']]));
+      for (const table of TABLES) await pg.query('ANALYZE ' + table);
+      const days = (await pg.query(`SELECT h.posting_date::text AS day, SUM(l.dr_minor)::bigint AS dr, SUM(l.cr_minor)::bigint AS cr, COUNT(DISTINCT h.entry_id)::int AS n,
+          SUM(l.dr_minor) FILTER (WHERE (h.posting_date, h.entry_no) <= (DATE '2026-11-10', 'CL/000100'))::bigint AS bdr
+          FROM journal_entry h JOIN journal_line l ON l.entry_id = h.entry_id WHERE h.entity_id = $1 AND h.posting_date >= $2::date AND h.posting_date <= $3::date GROUP BY h.posting_date`, [big.entity, FROM, TO])).rows;
+      const add = (key) => days.reduce((total, row) => total + Number(row[key] || 0), 0);
+      expect(sums.entries === 5000 && add('n') === 5000, 'entries ' + sums.entries + ' / ' + add('n'));
+      expect(sums.dr === add('dr') && sums.cr === add('cr') && sums.before_dr === add('bdr') && sums.dr > 0, JSON.stringify([sums.dr, add('dr'), sums.cr, add('cr'), sums.before_dr, add('bdr')]));
+      for (const row of days) {
+        expect(sums.drcr_by_day[row.day] && sums.drcr_by_day[row.day].dr_minor === Number(row.dr) && sums.drcr_by_day[row.day].cr_minor === Number(row.cr) && sums.entries_by_day[row.day] === row.n, row.day + ' ' + JSON.stringify([sums.drcr_by_day[row.day], row]));
+      }
+      expect(Object.keys(sums.drcr_by_day).length === days.length && Object.values(sums.sales_by_day).reduce((total, minor) => total + minor, 0) !== 0, 'days ' + Object.keys(sums.drcr_by_day).length + ' / ' + days.length);
+    });
     if (process.env.MEASURE || process.argv.includes('--measure')) {
       for (const size of [450, 2000, 10000]) {
         const big = await bulkShop(pg, 'm' + size, size);

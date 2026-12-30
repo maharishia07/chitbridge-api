@@ -89908,7 +89908,7 @@
       "title": "Ledger update pending",
       "status": 503,
       "code": "BOOKS_NOT_MIGRATED",
-      "detail": "Batch upload is not switched on yet. Nothing was started.",
+      "detail": "Batch upload arrives after the next update. Nothing was started.",
       "hint": "Try again after the next update.",
       "request_id": "req-test",
       "fix": {
@@ -89921,7 +89921,7 @@
       "title": "Ledger update pending",
       "status": 503,
       "code": "BOOKS_NOT_MIGRATED",
-      "detail": "Batch upload is not switched on yet. Nothing was started.",
+      "detail": "Batch upload arrives after the next update. Nothing was started.",
       "hint": "Try again after the next update.",
       "request_id": "req-test",
       "fix": {

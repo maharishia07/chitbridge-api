@@ -30,7 +30,7 @@ const fakeAuth = async (req, res, next) => { try { req.identity = JSON.parse(Str
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 16; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 17; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 700))); } };
 const RUN = 'lb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -133,6 +133,16 @@ async function main() {
     const from = process.hrtime.bigint();
     for (let at = 0; at < 20; at++) await askMany();
     console.log('  time of one look with 500 equal entries near the day: ' + (Number(process.hrtime.bigint() - from) / 20e6).toFixed(1) + ' ms');
+
+    /* one rule in two places (JS bankRefIn, SQL bankRefSql): the database reads every form as the code does */
+    const { bankRefIn, bankRefSql } = require(path.join(API, 'lib', 'bank-source-ref.js'));
+    const sources = [null, '', 'pay:7f', 'chit:7f', 'manual:' + ref(1), 'contra:' + ref(2), 'ev:expense:' + ref(3), 'ev:expense:bank:9f8e7d:3', 'manual:bank:9f8e7d:3', 'manual:bank:short-1', 'other:' + ref(4)];
+    const payRefs = [null, '', 'abc', ref(5), 'bank:9f8e7d:3', 'bank:junk'];
+    sources.push('emi:loan-1:' + ref(6).replace('bank:', 'bank~'), 'emi:loan-1:2031-05'); /* FIN-259: a loan instalment booked from a bank line, and one that was not */
+    const forms = sources.flatMap((source) => payRefs.map((payRef) => [source, payRef]));
+    const read = (await query(`SELECT ${bankRefSql('f.s', 'f.p')} AS found FROM unnest($1::text[], $2::text[]) WITH ORDINALITY AS f(s, p, at) ORDER BY f.at`, [forms.map((one) => one[0]), forms.map((one) => one[1])])).rows;
+    const apart = forms.filter((one, at) => read[at].found !== bankRefIn(one[0], one[1]));
+    ok('R the line an entry came from reads the same in the database as in the code, for all ' + forms.length + ' forms', read.length === forms.length && apart.length === 0, apart);
 
     let refused = null;
     await look({ amount_minor: 1000, days: null }).catch((failure) => { refused = failure.message; });

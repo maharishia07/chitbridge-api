@@ -5286,6 +5286,35 @@
     "why": "not reached: answered 404"
    }
   },
+  "POST /api/books/entries/:id/correct": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   },
+   "foreign_id_404": {
+    "pass": false,
+    "why": "not reached: the caller's own id answered 404 too"
+   },
+   "idempotent_money_write": {
+    "pass": true
+   }
+  },
+  "POST /api/books/accounts/:id/rename": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   },
+   "foreign_id_404": {
+    "pass": false,
+    "why": "not reached: the caller's own id answered 404 too"
+   }
+  },
   "POST /api/books/events/batch": {
    "strict_input": {
     "pass": true
@@ -5339,6 +5368,24 @@
    "output_allowlist": {
     "pass": false,
     "why": "not reached: answered 404"
+   }
+  },
+  "GET /api/books/bank/transfers": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
+  "POST /api/books/bank/transfers/accept": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   },
+   "idempotent_money_write": {
+    "pass": true
    }
   },
   "POST /api/books/evidence": {

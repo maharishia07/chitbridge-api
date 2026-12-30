@@ -187,10 +187,10 @@
     return function (path, body, token) {
       var headers = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = 'Bearer ' + token;
-      var dev = deviceOf(c);
-      if (dev) {
-        headers['X-Device-Id'] = dev;
-        body = Object.assign({}, body, { device_id: dev, surface: c.surface || 'web' });
+      var device = deviceOf(c);
+      if (device) {
+        headers['X-Device-Id'] = device;
+        body = Object.assign({}, body, { device_id: device, surface: c.surface || 'web' });
       }
       return root
         .fetch((c.apiBase || '') + path, { method: 'POST', headers: headers, body: JSON.stringify(body), cache: 'no-store' })
@@ -614,9 +614,9 @@
     };
     return '<h2>' + esc(words.which) + '</h2>' + refusal + state.choices.map(btn).join('') + '<button data-cbsid="SCR054-B04" type="button" class="cbsi-ln" data-cbsi="back" data-testid="signin-back">' + esc(words.back) + '</button>';
   }
-  /** the provider door of the sign-in window: { top: live provider buttons then "or", more: the greyed doors } — none for the till, a shop's customer, or a person who already holds a provider ticket */
+  /** the provider door of the sign-in window: { top: live provider buttons then "or", more: the greyed doors } — none where the host says providers: false (leaving the page would lose what it holds), for the till, a shop's customer, or a person who already holds a provider ticket */
   function signinDoor(m, c, state) {
-    var plain = state.connect || c.need === 'customer' || c.surface === 'till' || c.surface === 'shop';
+    var plain = c.providers === false || state.connect || c.need === 'customer' || c.surface === 'till' || c.surface === 'shop';
     return plain ? { top: '', more: '' } : soonParts('signin', m.methods(), state.live);
   }
   function paint(host, m, c) {
