@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * bill-checks.test.js — the BILL's data checks (walk 2026-10-09, BF1–BF4, TB1, TB4, TB9, K1).
  *
