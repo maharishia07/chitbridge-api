@@ -971,7 +971,7 @@
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) arabic[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-ar: the screen was not repainted with the new words', failure); }
 })();
 
 /**
@@ -1001,7 +1001,7 @@
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) arabic[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-ar: the screen was not repainted with the new words', failure); }
 })();
 
 /**
@@ -1045,7 +1045,7 @@
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) arabic[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-ar: the screen was not repainted with the new words', failure); }
 })();
 
 /* The worklist screen — the busiest surface, and the least covered because app.html runs --safe. */
@@ -1095,7 +1095,7 @@
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) target[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-ar: the screen was not repainted with the new words', failure); }
 })();
 
 /* The Tax month's left-out bills line (api #1180); the plural category is the gettext key (msgid, a separator, then the plural category). */
@@ -1525,6 +1525,27 @@
     'Half year': 'Half year',
     'Your books begin': 'Your books begin',
     'no change shown': 'no change shown',
+    /* TO TRANSLATE: the one Compare button's words of 29 Dec, English until a translation is given */
+    'off': 'off',
+    'up to': 'up to',
+    'up to today': 'up to today',
+    'today': 'today',
+    'Up to': 'Up to',
+    'Of which': 'Of which',
+    'You will see': 'You will see',
+    'nothing in the books': 'nothing in the books',
+    'Nothing in': 'Nothing in',
+    'Hide': 'Hide',
+    'new': 'new',
+    'Change between them': 'Change between them',
+    '2, this year and last': '2, this year and last',
+    'One fewer': 'One fewer',
+    'One more': 'One more',
+    'year on year': 'year on year',
+    'months': 'months',
+    'quarters': 'quarters',
+    'half years': 'half years',
+    'years': 'years',
   };
   for (var said in pack) if (Object.prototype.hasOwnProperty.call(pack, said)) target[said] = pack[said];
   try {
