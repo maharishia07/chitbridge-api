@@ -127,6 +127,7 @@ function noKey(req, res, next) {
   next();
 }
 const ownerOrAccountant = (req, res, next) => (booksMay.ownerOrBookkeeperAct(req, req.method) || req.acting_bank_propose === true /* BB-P1-2: a firm's PROPOSAL, stamped by the grant front on POST /events and /events/batch only; grantProposeGate is terminal */ ? next() : owner(req, res, next)); /* RC-7: events, entries and the opening are the owner's and the owner's own accountant's; every other `owner` door stays the owner's */
+const payPeople = require('../lib/pay-run-people').seatGate((req) => isOwner(req)); /* naming who was paid, and taking a pay run back */
 const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: the seat gates live beside the owner-approves gate */
 function owner(req, res, next) {
   if (!booksMay.ownerAct(req, req.method)) /* REQ-ACTION-GRANT: the ONE owner predicate, lib/books-may.js (the screen's may answer calls the same function). l16: the bank page's writes under adviser_posts (middleware/books-grant, from the live grant row) */ return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: SAID.ownerOnly, legacy: { error: SAID.ownerOnly, message: SAID.ownerOnly } }); /* ACC-176b: the owner's READS are the adviser's too (acting_preset comes from the live grant row only; the grant front lets an adviser GET through only on its read list) */
@@ -1615,7 +1616,7 @@ router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, re
  * Composed by lib/books.js composeEntry — the writer's own function. Writes nothing, takes no counter. A co-assist who may not post is told so and reads nothing (SEC-220).
  */
 // @does A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.
-router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req, res) => {
+router.post('/preview', auth, noKey, on, ...checked('POST /preview'), payPeople, async (req, res) => {
   try {
     const out = await manualBook().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, reads: isOwner(req) || isInHouseAccountant(req) || !!req.acting_for_grant /* SEC-220 */, by: byOf(req), firm: !!req.acting_for_grant, reader: await billReader(req), auditor: !!req.acting_for_grant && req.identity.acting_preset === 'auditor' });
     res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, payee_id: out.payee_id, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate, owed_minor: out.owed_minor /* PPL-54c: beside a staff_payment refusal, absent otherwise */ });
@@ -1627,7 +1628,7 @@ router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req
 /** what this caller may be told of a supplier's open bill (a clearing journal) */
 const billReader = (req) => require('../lib/books-suspense').readerOf(req, ctx(req));
 // @does A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).
-router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), require('../lib/books-approval').grantProposeGate(refusalOf), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
+router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), payPeople, require('../lib/books-approval').grantProposeGate(refusalOf), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
   try {
     const paper = await require('../lib/books-evidence-attach').paperOf(req, ctx(req)); if (paper && paper.refuse) return problem(req, res, paper.refuse); /* a paper sent with the entry is checked before anything is posted */
     const out = await manualBook().post(ctx(req), req.books, req.body || {}, byOf(req), { reader: (req.body || {}).clears_suspense ? await billReader(req) : null }); const lost = paper ? await paper.keep(out) : null;
@@ -1666,6 +1667,18 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
     const door = require('../lib/books-suspense').doorFor(entity, req.books, entryBody, event, require('../lib/books-event-guard').guardOf(entity, event), !reader /* no cost sight: no figure of the item in a refusal */); /* SUSPENSE: clears_suspense links a clear to its park; a free-hand 2900 line is refused */ const out = await BooksLib.postEntry(null, entity, event, door.opts);
     /* the writer's answer, key for key (a replay has duplicate and no doc_date; a switched-off ledger has off): named so the allow-list reads them */
     res.json({ ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: [out.note, door.note(reader)].filter(Boolean).join(' ') || null || undefined });
+  } catch (err) {
+    problem(req, res, refusalOf(err, req));
+  }
+});
+/** POST /pay-runs/:run_id/money { payment_entry_id, people, client_ref } → { ok, duplicate } · who money already paid was for (b994): rows only, no entry; the pay seat (payPeople) */
+// @does A pay run, a payment already made and who it paid in -> we keep the money against each person -> ok (owner or the shop's accountant).
+router.post('/pay-runs/:run_id/money', auth, noKey, ownerOrAccountant, onceOnly, on, ...checked('POST /pay-runs/:run_id/money'), payPeople, async (req, res) => {
+  try {
+    if (!UUID.test(String(req.params.run_id))) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
+    const role = require('../lib/wages-owed').rolesOf(BooksLib.packOf(req.books)).wages_payable_minor;
+    const out = await withEntity(ctx(req), (handle) => require('../lib/pay-run-people').name(handle, ctx(req), String(req.params.run_id).toLowerCase(), req.body || {}, { currency: curOf(req), role }));
+    res.json({ ok: out.ok, duplicate: out.duplicate });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
