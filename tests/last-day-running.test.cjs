@@ -3,7 +3,13 @@
  * tests/last-day-running.test.cjs: a period is still running until the shop's day is past its last day (books-report-period.stillRunning), asked of every reader that marks a running period.
  * Fixed days only, for a month, a quarter and a year: the day before the last, the last day, the day after. The clock never decides.
  */
-const assert = require('assert');
+const strict = require('assert');
+let checks = 0;
+const counted = (name) => (...args) => {
+  strict[name](...args); /* throws on a difference, so only a proved answer is counted */
+  checks += 1;
+};
+const assert = { ok: counted('ok'), strictEqual: counted('strictEqual'), deepStrictEqual: counted('deepStrictEqual') };
 const { stillRunning } = require('../lib/books-report-period');
 const { lastAsk } = require('../lib/books-pl-compare');
 const { quarterPlan } = require('../lib/books-tb-series');
@@ -44,4 +50,24 @@ assert.deepStrictEqual([month('2026-12-31').as_at, month('2027-01-01').as_at], [
 const second = (asOf, shopDay) => quarterPlan(pack, asOf, shopDay)[1]; /* AU: October to December */
 assert.deepStrictEqual(second('2026-12-31', '2026-12-31'), { day: '2026-12-31', to_date: true });
 assert.deepStrictEqual(second('2026-12-31', '2027-01-01'), { day: '2026-12-31' });
-console.log('last-day-running: ok');
+
+/* a period is not closed or locked on its own last day (today's takings would be refused), and the period list says "ended" only the day after */
+const clock = require('../lib/shop-clock');
+const realToday = clock.today;
+const { refuseUnfinished } = require('../lib/books-period');
+const { withStates } = require('../lib/books-year-past');
+const refusedOn = (day) => {
+  clock.today = () => day;
+  try {
+    refuseUnfinished('FY27 Dec 2026', '2026-12-31', {});
+    return null;
+  } catch (err) {
+    return err.code;
+  } finally {
+    clock.today = realToday;
+  }
+};
+assert.deepStrictEqual(['2026-12-30', '2026-12-31', '2027-01-01'].map(refusedOn), ['PERIOD_NOT_ENDED', 'PERIOD_NOT_ENDED', null]);
+const endedOn = (day) => withStates([{ period: '2026-12', start: '2026-12-01', end: '2026-12-31' }], [], day, null)[0].ended;
+assert.deepStrictEqual(['2026-12-30', '2026-12-31', '2027-01-01'].map(endedOn), [false, false, true]);
+console.log('last-day-running: ' + checks + ' checks');
