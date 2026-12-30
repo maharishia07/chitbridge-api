@@ -1670,7 +1670,7 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
     problem(req, res, refusalOf(err, req));
   }
 });
-require('./books-pay-runs')(router, { auth, noKey, ownerOrAccountant, onceOnly, on, checked, isOwner, ctx, curOf, packOf: (books) => BooksLib.packOf(books), withEntity, refusalOf, problem }); /* router.post('/pay-runs/:run_id/money') is mounted from its own file */
+require('./books-pay-runs')(router, { auth, noKey, ownerOrAccountant, onceOnly, on, checked, ctx, curOf, packOf: (books) => BooksLib.packOf(books), withEntity, refusalOf, problem }); /* router.post('/pay-runs/:run_id/money') is mounted from its own file */
 /** POST /entries/:id/reverse { reason } → the mirror entry (never an edit) and, in the SAME transaction, the party rows that reopen the bills it had settled:
  *  { ok, entry_id, entry_no, posting_date, moved, reverses, reverses_entry_id, items, reopened: [{ against_ref, bill_no }], words }.
  *  M29: an entry already reversed answers 409 ALREADY_REVERSED naming the reversal (a second Reverse is not a replay — it would be a second correction). */

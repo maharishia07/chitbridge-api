@@ -17,7 +17,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 module.exports = function mountPayRuns(router, deps) {
   const People = require('../lib/pay-run-people');
   // @does A pay run, a payment already made and who it paid in -> we keep the money against each person -> ok (owner or the shop's accountant).
-  router.post('/pay-runs/:run_id/money', deps.auth, deps.noKey, deps.ownerOrAccountant, deps.onceOnly, deps.on, ...deps.checked('POST /pay-runs/:run_id/money'), People.seatGate(deps.isOwner), async (req, res) => {
+  router.post('/pay-runs/:run_id/money', deps.auth, deps.noKey, deps.ownerOrAccountant, deps.onceOnly, deps.on, People.doorGate, ...deps.checked('POST /pay-runs/:run_id/money'), async (req, res) => {
     try {
       const runId = String(req.params.run_id).toLowerCase();
       if (!UUID.test(runId)) return deps.problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found' });
