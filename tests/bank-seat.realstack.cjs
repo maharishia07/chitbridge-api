@@ -230,6 +230,8 @@ async function main() {
     const version2 = async () => (await call(shop.token, 'GET', PROFILE)).body.vault_version;
     const sectionType = async (token, key, type) => call(token, 'PUT', VAULT, { version: await version2(), patch: { sections: { [key]: { type } } } });
     const shape = async () => (await call(shop.token, 'GET', PROFILE)).body.vault.sections.map((section) => section.type + '|' + section.label).join(' ');
+    /* the untagged row counts only inside a bank section, so it would refuse a change of kind by itself: the owner takes it out first */
+    await call(shop.token, 'PUT', VAULT, await rowPatch('n:Old account', null));
     let shapeBefore = await shape();
     got = await newRows(() => sectionType(staff, 'bank|Domestic', 'other'));
     ok('section type · staff turning a bank section into another kind is refused', got.answer.status === 403 && (await shape()) === shapeBefore && got.rows.length === 0, got.answer.status + ' ' + (await shape()));
