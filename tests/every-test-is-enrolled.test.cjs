@@ -32,7 +32,7 @@ const KNOWN_NOT_ENROLLED = {
   'type-tokens.test.js': 'QA-122: the type scale moved to appearanceApply; raw pixel sizes in 26 capability files become a budget (UX pack 12)'
 };
 /** the list may not grow: lower this when a row is deleted */
-const MAX_KNOWN = 4;
+const MAX_KNOWN = 3;
 
 const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '');
 const guardsText = require('./support/guards-list-text.cjs').guardsListText();
