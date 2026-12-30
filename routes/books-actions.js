@@ -131,12 +131,19 @@ const made = (work) => async (req, res) => {
   }
 };
 
-/** one action as THIS reader is shown it (the books' own cut); nobody attests what they are not shown, so review and approve ask it first */
-const shownTo = async (req, view) => forBooksDoor(req, storeOf(req), 'action', view);
+/** what THIS reader is shown of an action or the queue: one rule per reader. A firm's person is cut by the action store's own figuresCut (their own work stays whole); the store's own people by the books' cut */
+const shownTo = async (req, view, kind = 'action') => (actingAdviser(req) ? view : forBooksDoor(req, storeOf(req), kind, view));
 const HIDDEN_WORDS = 'This entry shows costs, and your sign-in does not. Somebody who sees costs has to review or approve it. Nothing was changed.';
+/** nobody attests what they are not shown: review and approve ask first. An id the reader cannot open (an owner-written journal among them) is left to the door's own gates, which refuse a reader without sight themselves */
 async function seenWhole(req, res, next) {
   try {
-    if (!(await shownTo(req, await actions.getAction(storeOf(req), req.params.id, actorOf(req)))).cost_hidden) return next();
+    const actor = firmActor(req);
+    const view = await actions.getAction(storeOf(req), req.params.id, actor).catch((failure) => {
+      if (failure.status === 404) return null;
+      throw failure;
+    });
+    if (!view || !(await forBooksDoor(req, storeOf(req), 'action', view)).cost_hidden) return next();
+    actions.refuseNoSight(actor);
     return problem(req, res, { status: 403, code: 'ACTION_NOT_FOR_YOU', detail: HIDDEN_WORDS, legacy: { error: HIDDEN_WORDS, message: HIDDEN_WORDS } });
   } catch (err) {
     return answer(req, res, err);
@@ -146,7 +153,7 @@ async function seenWhole(req, res, next) {
 // @does A state, mine, page in -> we list the adviser actions of this store (the firm's team and the owner) -> the page of actions with the total.
 /** what this caller may be told of a supplier's open bill, carried on the actor (a clearing journal's warning); absent = nothing is said */
 const withReader = async (req, actor) => Object.assign(actor, { reader: await require('../lib/books-suspense').readerOf(req, storeOf(req)) });
-router.get('/', auth, noKey, queueReaders, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /'), door(async (req) => forBooksDoor(req, storeOf(req), 'actions', await actions.listActions(storeOf(req), req.query || {}, actorOf(req)))));
+router.get('/', auth, noKey, queueReaders, ledgerOn, declaresStatuses([503]), ...contract.checked('GET /'), door(async (req) => shownTo(req, await actions.listActions(storeOf(req), req.query || {}, actorOf(req)), 'actions')));
 /* ACC-676: unfinished journals and the second person, while CB_JOURNALS is on (lib/books-journal-draft, -approve). The writer of a draft is the firm's person or the client's owner; never an auditor. */
 const journalWriter = (req) => (actingAdviser(req) ? firmActor(req) : Object.assign(ownerActor(req), { ownerWriter: true, owner: true }));
 const drafts = () => require('../lib/books-journal-draft');
