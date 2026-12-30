@@ -233,5 +233,23 @@ async function paidShop(tag) {
     for (const at of [3, 2]) posted(await redo(at), 'run ' + (at + 1) + ' is still owed, so it is redone');
     return 'ok';
   });
+  await kase('S15', 'one press is counted once: sent twice at the same moment, sent again after its answer was not read, and again after the once-only record is gone', async () => {
+    const shop = await shopWith('s15');
+    const first = posted(await run(shop, 10000), 'run');
+    const payment = posted(await pay(shop, 10000), 'pay, nobody named');
+    const kept = async () => Number((await pg.query('SELECT COALESCE(SUM(amount_minor), 0)::bigint AS minor FROM pay_run_money WHERE entity_id = $1 AND entry_id = $2', [shop.entity, payment])).rows[0].minor);
+    const send = (minor, key) => raw('/api/books/pay-runs/' + first + '/money', shop.token, { method: 'POST', headers: { 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify({ payment_entry_id: payment, people: [{ person: KIT, amount_minor: minor }] }) });
+    const pair = await Promise.all([send(1000, RUN + '-s15a'), send(1000, RUN + '-s15a')]);
+    expect(pair.some((r) => r.status === 200) && pair.every((r) => r.status === 200 || r.status === 409) && (await kept()) === 1000, 'two at once keep 10.00 once: ' + pair.map((r) => r.status) + ' kept ' + (await kept()));
+    await send(2000, RUN + '-s15b'); /* the answer is not read: the caller does not know it landed, and presses again */
+    expect((await send(2000, RUN + '-s15b')).status === 200 && (await kept()) === 3000, 'the retry adds nothing: kept ' + (await kept()));
+    /* the once-only record is in another transaction: it goes when the server died before closing it, and after 48 hours */
+    const gone = await pg.query('DELETE FROM idempotency_key WHERE entity_id = $1 AND idem_key = $2', [shop.entity, RUN + '-s15b']);
+    expect(gone.rowCount === 1, 'the once-only record was there to remove: ' + gone.rowCount);
+    const late = await send(2000, RUN + '-s15b');
+    const said15 = await late.json();
+    expect(late.status === 200 && said15.duplicate === true && (await kept()) === 3000, 'the late retry is known by its key and adds nothing: ' + late.status + ' ' + said(said15) + ' kept ' + (await kept()));
+    return 'ok';
+  });
   await pg.end();
 })().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => finish('pay-run-money-cases', process.env.PR_JSON || null));
