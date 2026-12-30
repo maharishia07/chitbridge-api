@@ -3,11 +3,11 @@
  * tests/pay-run-money-fresh-db.test.cjs — b994 pay_run_money and the two new pay_run_line columns on a REAL Postgres built from migrations/. Asked of the database itself, in one rolled-back transaction:
  *   insert-only (UPDATE and DELETE refused) · a row past retention goes by the ONE purge, one inside it stays · the CHECKs (kind, amount above nothing, currency, an advance names its ledger) · the same money row twice is refused ·
  *   two redos of one entry cannot both land · cb_app may only select and insert · the shop wall is forced.
- * Run: CB_FRESH_DB_URL=postgres://… node tests/pay-run-money-fresh-db.test.cjs   (no URL → skipped, exit 0)
+ * Run: CB_FRESH_DB_URL=postgres://… node tests/pay-run-money-fresh-db.test.cjs   (no URL → skipped, exit 0; on a box the realstack runner's owner URL of its throwaway copy, CB_OWNER_DB_URL, is the same thing)
  */
 'use strict';
 const path = require('path'), crypto = require('crypto');
-const URL = process.env.CB_FRESH_DB_URL || process.env.DATABASE_URL_FRESH;
+const URL = process.env.CB_FRESH_DB_URL || process.env.DATABASE_URL_FRESH || process.env.CB_OWNER_DB_URL;
 if (!URL) { console.log('  - pay-run-money-fresh-db: CB_FRESH_DB_URL not set — skipped\n\n  0 checks'); process.exitCode = 0; return; }
 const { Pool } = require(path.join(__dirname, '..', 'node_modules', 'pg'));
 let pass = 0, fail = 0;
