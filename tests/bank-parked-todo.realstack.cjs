@@ -63,8 +63,8 @@ H.run(async () => {
   await park(P, 9, '2026-10-12', 5000);
   await park(P, 10, '2026-10-20', 3000);
   const october = await H.keep(P, E.cheque, '2026-10-01', '2026-10-31', 992000, 0);
-  const signed = await H.sign(P, october, 1000000, 992000, 992000), said = signed.body.suspense_caveat || {};
+  const signed = await H.sign(P, october, 1000000, 992000, 992000), caveat = signed.body.suspense_caveat || {};
   H.is('October is signed with two lines in Suspense, difference nil', [signed.status, signed.body.statement && signed.body.statement.difference_minor], [201, 0]);
-  H.is('the sign-off says what sits in Suspense', [said.count, (said.items || []).map((i) => i.amount_minor)], [2, [5000, 3000]]);
+  H.is('the sign-off says what sits in Suspense', [caveat.count, (caveat.items || []).map((i) => i.amount_minor)], [2, [5000, 3000]]);
   H.is('Suspense still shows 80.00', H.netOf(await H.trial(P, '2026-10-31'), E.suspense), 8000);
 });
