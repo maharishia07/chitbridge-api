@@ -3066,9 +3066,9 @@
   {
    "code": "BATCH_ALREADY_RUNNING",
    "status": "409",
-   "title": "Already being added",
-   "shopkeeper": "A batch is still adding this statement.",
-   "hint": "Pause it in Batch upload, or wait until it is done.",
+   "title": "Batch not finished",
+   "shopkeeper": "This statement has a batch that is not finished.",
+   "hint": "Open Batch upload and let it finish.",
    "fix": {
     "link": "/accounts.html#bankbatch",
     "label": "Open Batch upload"

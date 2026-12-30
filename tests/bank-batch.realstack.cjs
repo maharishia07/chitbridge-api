@@ -144,8 +144,8 @@ async function main() {
     const refusedStart = await call(staff, 'POST', '/api/books/bank/batches', { account: bank, file_id: fileId });
     ok('a seat without access: 403, no row and no count', refusedList.status === 403 && refusedList.body.rows === undefined && refusedList.body.running === undefined && refusedStart.status === 403, [refusedList, refusedStart]);
 
-    const back7 = day(200).slice(0, 7), monthEnd = new Date(Date.UTC(Number(back7.slice(0, 4)), Number(back7.slice(5, 7)), 0)).toISOString().slice(0, 10);
-    const signed = await call(M.own, 'POST', '/api/books/bank/statements', { account: bank, period_from: back7 + '-01', period_to: monthEnd, opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, unmatched_lines: 0, currency: 'AUD' });
+    const back7 = day(100).slice(0, 7), /* inside this financial year, a month with no entry: it signs at zero */ monthEnd = new Date(Date.UTC(Number(back7.slice(0, 4)), Number(back7.slice(5, 7)), 0)).toISOString().slice(0, 10);
+    const signed = await call(M.own, 'POST', '/api/books/bank/statements', { account: bank, period_from: back7 + '-01', period_to: monthEnd, opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, unmatched_lines: 0, currency: 'AUD', file_hash: 'a'.repeat(64) });
     const oldLines = [{ date: back7 + '-10', words: 'PAPERCO OLD A', cents: -1400 }, { date: back7 + '-11', words: 'PAPERCO OLD B', cents: -1500 }];
     const oldBatch = await start(await keep('old.csv', oldLines));
     await drain();
