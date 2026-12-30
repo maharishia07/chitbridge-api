@@ -34,7 +34,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
-const EXPECTED = 25; /* the checks below, counted: 7 entries, correct, invoice, 3 statement, second account, paper,switch-on, month, 2 deletes, 2 undo, 5 registration; fewer ran = a failure *//* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 25; /* the checks below, counted: 7 entries, correct, invoice, 3 statement, second account, paper,switch-on, month, 2 deletes, 2 undo, 5 registration; fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -55,7 +55,7 @@ async function shop(tag, tax) {
   const { rows: [identity] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id, display_name", [bridgeId, 'Rules tax ' + tag + ' ' + RUN, bridgeId.toLowerCase()]);
   const id = identity.identity_id, who = { identity_id: id, bridge_id: bridgeId, identity_type: 'entity', parent_entity_id: null, display_name: identity.display_name };
   await net.nodeOf(id, { ensure: true });
-  const say = (answer) => withEntity(id, (h) => Setup.save(h, id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: answer, source: { tax: 'typed' } }, id));
+  const say = (answer, more) => withEntity(id, (h) => Setup.save(h, id, Object.assign({ country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: answer, source: { tax: 'typed' } }, more), id));
   if (tax) await say(tax);
   const on = await call(who, 'POST', '/api/books/enable', {});
   if (on.status !== 200) throw new Error('enable ' + said(on));
@@ -88,7 +88,8 @@ async function main() {
   const app = express();
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
-  app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
+  app.use('/api/books', require(path.join(API, 'routes', 'books-correct.js')));
+  app.use('/api/books-grants',require(path.join(API, 'routes', 'books-grants.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   const INPUT = require(path.join(API, 'lib', 'country')).packFor('AU').taxLedgers.gst.input;
@@ -190,7 +191,7 @@ async function main() {
     const before = await late.post(late.line(5500, 'alphaco'));
     ok('a line before the registration began waits', waitOf(before) === 'RULE_WAIT_GST', said(before));
 
-    await M.say({ registered: false });
+    await M.say({ registered: false }, { confirm_deregister: true });
     const stopped = await M.post(M.line(7700, 'alphaco'));
     ok('not registered now, tax already on the books: waits', waitOf(stopped) === 'RULE_WAIT_GST', said(stopped));
 

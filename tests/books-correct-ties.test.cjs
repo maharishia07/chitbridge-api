@@ -68,9 +68,10 @@ const refused = async (work, want) => {
     const books = { code: 'BOOKS_REFUSED' };
     await refused(Ties.refuseBefore({}, E, Object.assign({}, OLD, { source_ref: 'chit:x' }), {}, {}, 'AUD'), books);
     await refused(Ties.refuseBefore({}, E, Object.assign({}, OLD, { source_ref: 'pay:' + PAY }), { ownRef: REF }, {}, 'AUD'), { status: 409, code: Ties.MOVES_CODE });
-    await Ties.refuseBefore({}, E, OLD, { ownRef: null }, {}, 'AUD');
+    const SHOP = { country: 'AU' }; /* the books never open on a guess: the pack is the shop's own */
+    await Ties.refuseBefore({}, E, OLD, { ownRef: null }, SHOP, 'AUD');
     Evidence.flaggedAmong = async () => [{ entry_id: OLD.entry_id }];
-    await refused(Ties.refuseBefore({}, E, OLD, { ownRef: null }, {}, 'AUD'), books);
+    await refused(Ties.refuseBefore({}, E, OLD, { ownRef: null }, SHOP, 'AUD'), books);
   });
   await t('a tied entry keeps its bank ledger, side, amount and day; the other side may change', async () => {
     const tied = { tied: true }, moved = { status: 409, code: Ties.MOVES_CODE };
