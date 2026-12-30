@@ -8,7 +8,7 @@
 -- ORDER. After b955 and b970; where either has not run it does nothing (run it again after them). No api change goes with it.
 -- LOOKED AT (DISCIPLINES 4a): b955 books_touch_key (SECURITY DEFINER, EXECUTE revoked from PUBLIC: a trigger needs none), client_books_touch (own-entity RLS; the definer writes it), b970 columns.
 -- RE-RUN is safe. LOCK. lock_timeout 5s. No backfill: a stored row that missed an older promise is recomputed by the daily floor within 20 h.
--- ROLL BACK: BEGIN; DROP TRIGGER IF EXISTS books_touch_ins ON public.party_followup; DROP TRIGGER IF EXISTS books_touch_upd ON public.party_followup; DROP TRIGGER IF EXISTS books_touch_del ON public.party_followup; COMMIT;
+-- ROLL BACK: BEGIN; SET LOCAL lock_timeout = '5s'; DROP TRIGGER IF EXISTS books_touch_ins ON public.party_followup; DROP TRIGGER IF EXISTS books_touch_upd ON public.party_followup; DROP TRIGGER IF EXISTS books_touch_del ON public.party_followup; COMMIT;
 -- CHECK (read-only, must read ok = true):
 --    SELECT 'three promise stamps' AS what, count(*) = 3 AS ok FROM pg_trigger WHERE tgrelid = 'public.party_followup'::regclass AND tgname LIKE 'books_touch_%' AND NOT tgisinternal;
 BEGIN;
