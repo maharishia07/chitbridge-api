@@ -6,6 +6,9 @@
  *   X  a fee 1000 posted from line x on D                -> asked with x: posted_before · another line y that knows x as its own statement: null · y without it: held_by_line (one money leg)
  *   C  a transfer 20000 bank -> cash posted from line c  -> the cash side asked with line d: same_payment (the other leg is free) · taken: null
  *   x reversed                                           -> asked with x: still posted_before, reversed
+ *   E1-E4 a statement of 25 equal lines, 24 posted from their lines on D, the 25th paid by hand (same day · 9 days before) -> same_payment, the hand entry; a reversed one is nothing
+ *   O  25 entries of 1300 from another statement's lines 10 days before D, one of 1300 typed 20 days before D             -> the typed one (a posted line reaches 3 days only)
+ *   P  500 equal entries of its own statement and nothing by hand -> null, and the time of one look is printed
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-line-in-books.realstack.cjs
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
@@ -27,7 +30,7 @@ const fakeAuth = async (req, res, next) => { try { req.identity = JSON.parse(Str
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 10; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 16; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 700))); } };
 const RUN = 'lb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -91,6 +94,46 @@ async function main() {
     const reversed = await call(M.own, 'POST', '/api/books/entries/' + own.entry_id + '/reverse', { reason: 'wrong' });
     const after = await look({ ref: ref(1), amount_minor: 1000 });
     ok('x reversed: the same line is still posted_before, marked reversed', reversed.status === 200 && after && after.why === 'posted_before' && after.reversed === true, [reversed.status, after]);
+    /* many equal amounts: the look must leave this statement's own lines out BEFORE it takes the nearest 20 */
+    const spend = (amount_minor, date, narration, client_ref) => post(Object.assign({ kind: 'expense', class: 'bank_charges', date, amount_minor, narration, paid_from: 'bank' }, client_ref ? { client_ref } : {}));
+    /* 25 equal lines of one statement, the first 24 posted from their lines on D; the 25th was paid by hand */
+    const statementOf = async (base, amount_minor) => {
+      const refs = Array.from({ length: 25 }, (_, at) => ref(base + at));
+      const posted = [];
+      for (const one of refs.slice(0, 24)) posted.push(await spend(amount_minor, D, 'Equal fee', one));
+      return { refs, posted, last: () => look({ ref: refs[24], amount_minor, statement_refs: refs }) };
+    };
+    const reverse = (entry) => call(M.own, 'POST', '/api/books/entries/' + entry.entry_id + '/reverse', { reason: 'wrong' });
+
+    const sameDay = await statementOf(101, 1100);
+    const byHand = await spend(1100, D, 'Equal fee paid by hand');
+    const found = await sameDay.last();
+    ok('E1 24 of 25 equal lines posted, one paid by hand the same day: the hand entry is found', !!found && found.why === 'same_payment' && found.entry_id === byHand.entry_id, found);
+    const otherDay = await statementOf(201, 1150);
+    const byHandEarlier = await spend(1150, dayBack(29), 'Equal fee paid by hand earlier');
+    const foundEarlier = await otherDay.last();
+    ok('E2 the same, paid by hand 9 days before: the hand entry is found', !!foundEarlier && foundEarlier.why === 'same_payment' && foundEarlier.entry_id === byHandEarlier.entry_id, foundEarlier);
+    const undone = await statementOf(301, 1200);
+    const wrong = await spend(1200, D, 'Paid by hand, then taken back');
+    const back = await reverse(wrong);
+    ok('E3 the hand entry reversed: nothing stands for the 25th line', back.status === 200 && (await undone.last()) === null, back.status);
+    await reverse(undone.posted[0]);
+    const again = await look({ ref: undone.refs[0], amount_minor: 1200, statement_refs: undone.refs });
+    ok('E4 one of the 24 reversed: its own line is still posted_before, reversed', !!again && again.why === 'posted_before' && again.reversed === true, again);
+
+    for (let at = 0; at < 25; at++) await spend(1300, dayBack(30), 'Older statement fee', ref(401 + at));
+    const typedOld = await spend(1300, dayBack(40), 'Typed long ago');
+    const older = await look({ ref: ref(9), amount_minor: 1300 });
+    ok('O entries of another statement outside their 3 days do not hide a typed one', !!older && older.why === 'same_payment' && older.entry_id === typedOld.entry_id, older);
+
+    const many = Array.from({ length: 500 }, (_, at) => ref(1001 + at));
+    for (const one of many) await spend(1700, D, 'Many equal', one);
+    const askMany = () => look({ ref: ref(9000), amount_minor: 1700, statement_refs: many.concat(ref(9000)) });
+    ok('P 500 equal entries of its own statement and nothing by hand: null', (await askMany()) === null);
+    const from = process.hrtime.bigint();
+    for (let at = 0; at < 20; at++) await askMany();
+    console.log('  time of one look with 500 equal entries near the day: ' + (Number(process.hrtime.bigint() - from) / 20e6).toFixed(1) + ' ms');
+
     let refused = null;
     await look({ amount_minor: 1000, days: null }).catch((failure) => { refused = failure.message; });
     ok('no days given: refused, nothing assumed', /days/.test(String(refused)), refused);
