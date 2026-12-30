@@ -141,6 +141,17 @@ ok('standardWords: a paging word the list cannot honour (page, offset) is REFUSE
     assert.strictEqual(PL.TOTAL_COLUMN, 'total_rows');
     n++; console.log('  ok  totalOf: first row · past the end re-asks · page 1 empty = 0 · never NaN');
   } catch (e) { fail++; console.log('  FAIL totalOf\n      ' + e.message); }
+  /* keysetAll: 5 rows, pages of 2. Read to the end = 3 reads after null · 2 · 4; capped at 2 pages = 4 rows and more; exactly 4 rows = a third, empty read and nothing more */
+  const readerOf = (rows, seen) => async (after) => { seen.push(after); return { rows: rows.filter((row) => after === null || row.id > after).slice(0, 2) }; };
+  try {
+    let seen = [];
+    assert.deepStrictEqual(await PL.keysetAll(readerOf(ROWS.slice(0, 5), seen), { size: 2, pages: 20, key: 'id' }), { rows: ROWS.slice(0, 5), more: false }); assert.deepStrictEqual(seen, [null, 2, 4]);
+    seen = [];
+    assert.deepStrictEqual(await PL.keysetAll(readerOf(ROWS.slice(0, 5), seen), { size: 2, pages: 2, key: 'id' }), { rows: ROWS.slice(0, 4), more: true }); assert.deepStrictEqual(seen, [null, 2]);
+    seen = [];
+    assert.deepStrictEqual(await PL.keysetAll(readerOf(ROWS.slice(0, 4), seen), { size: 2, pages: 20, key: 'id' }), { rows: ROWS.slice(0, 4), more: false }); assert.deepStrictEqual(seen, [null, 2, 4]);
+    n++; console.log('  ok  keysetAll: to the end · the page cap says more · a full last page asks once more');
+  } catch (e) { fail++; console.log('  FAIL keysetAll\n      ' + e.message); }
   console.log('\n' + n + ' checks' + (fail ? ', ' + fail + ' FAILED' : ''));
   if (fail) process.exitCode = 1;
 })();
