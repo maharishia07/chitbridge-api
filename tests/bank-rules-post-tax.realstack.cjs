@@ -195,11 +195,9 @@ async function main() {
     const stopped = await M.post(M.line(7700, 'alphaco'));
     ok('not registered now, tax already on the books: waits', waitOf(stopped) === 'RULE_WAIT_GST', said(stopped));
 
-    const K = await shop('k', null);
-    const unsaid = await K.rule('noneco', null);
-    await K.switchOn(unsaid);
-    const nobody = await K.post(K.line(2400, 'noneco'));
-    ok('nobody has said whether the shop is registered: waits', waitOf(nobody) === 'RULE_WAIT_GST', said(nobody));
+    /* nobody has said whether the shop is registered: its books do not open at all, so nothing can post (the line's own wait for it is in tests/bank-rules-post-tax.test.cjs) */
+    const unopened = await shop('k', null).then(() => 'opened', (e) => e.message);
+    ok('nobody has said whether the shop is registered: the books do not open', /COUNTRY_SETUP_PENDING/.test(unopened), unopened);
   } finally {
     server.close();
   }
