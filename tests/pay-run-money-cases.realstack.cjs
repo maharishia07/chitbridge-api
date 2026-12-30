@@ -24,7 +24,7 @@ const code = (r) => r.b && (r.b.code || (r.b.problem && r.b.problem.code));
 const said = (x) => JSON.stringify(x).slice(0, 240);
 let pg = null;
 
-const run = (shop, gross, more) => event(shop, Object.assign({ kind: 'pay_run', class: 'wages', period_from: DAY, period_to: DAY, employees: [{ id: 'kit', name: 'Kit Lowen', gross_minor: gross, withheld_minor: 0 }] }, more));
+const run = (shop, gross, more) => event(shop, Object.assign({ kind: 'pay_run', class: 'wages', period_from: DAY, period_to: DAY, employees: [{ id: 'kit', name: 'Kit Lowen', gross_minor: gross, withheld_minor: 0, super_minor: 0 }] }, more));
 const pay = (shop, minor, more) => event(shop, Object.assign({ kind: 'staff_payment', pays: 'net_wages', amount_minor: minor, paid_from: 'bank' }, more));
 const named = (shop, runId, minor) => pay(shop, minor, { run_id: runId, people: [{ person: 'kit', amount_minor: minor }] });
 const reverse = (shop, entryId) => books(shop.token, '/entries/' + entryId + '/reverse', { method: 'POST', body: { reason: 'wrong' } });
