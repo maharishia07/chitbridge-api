@@ -19,7 +19,7 @@ assert.deepStrictEqual(words(null), { collects: 'unknown', claims: 'unknown', as
 assert.deepStrictEqual(['regular', 'composition', 'unregistered', 'unknown', null].map(facts.inputCreditOf), [true, false, false, null, null]);
 
 /* the vendored engines carry their own rule and go by release */
-const VENDORED = ['lib/posting.js', 'lib/reg-in.js', 'lib/tax.js', 'lib/tax-engine.browser.js', 'lib/bank-recon.js'];
+const VENDORED = ['lib/posting.js', 'lib/reg-in.js', 'lib/tax.js', 'lib/tax-engine.browser.js', 'lib/bank-recon.js', 'lib/bank-entry.js', 'lib/bank-entry-rated.js'];
 const OWNERS = ['lib/tax-facts.js', 'lib/country-setup.js'];
 const COMPARE = /(===|!==)\s*'(regular|composition|unregistered)'|input_credit\s*(===|!==)|answer\s*(===|!==)\s*'unknown'/;
 const MAY_ONLY_SHRINK = {

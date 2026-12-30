@@ -1354,7 +1354,8 @@
         "cr_minor": 0,
         "counter": null,
         "rate": 18,
-        "fx": null
+        "fx": null,
+        "note": null
        }
       ],
       "evidence": {
@@ -2152,6 +2153,7 @@
       "made_by": null,
       "recorded_at": "2026-09-29T10:00:03.000Z",
       "party_id": "22222222-2222-4222-8222-222222222222",
+      "note": null,
       "party_name": null,
       "other": null,
       "dr_minor": 118000,
