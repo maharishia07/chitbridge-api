@@ -72,6 +72,10 @@ const DAY = shopDayAt(-1, 'Australia/Sydney');
     expect(!!side && !!tile && tile.owed_minor === side.owed_minor && tile.paid_ahead_minor === side.paid_ahead_minor && tile.owed_minor === 23100 && tile.paid_ahead_minor === 900,
       'overview says ' + JSON.stringify(tile) + ' and Dues says ' + JSON.stringify(side) + '; by hand owed 23100, paid ahead 900');
   });
+  await kase('CS-4c', 'the Home card says the same: 231.00 owed by customers, 9.00 paid ahead on its own line', async () => {
+    const card = (await j('/api/facts/finance', { token: shop.token })).b, lines = (card.lines || []).map((line) => [line.text, line.value]);
+    expect(JSON.stringify(lines.slice(0, 2)) === JSON.stringify([['Customers owe you {money}', 23100], ['Paid ahead by customers {money}', 900]]), 'Home says ' + JSON.stringify(lines));
+  });
   await kase('CS-4','the Overview tile says the same To collect as Home (books-dues.controlTotals, BIZ-new-2): the books net 22200, counted over the 2 parties who owe', async () => {
     const view = (await j('/api/books/overview?period=ytd', { token: shop.token })).b, tile = view && view.to_collect;
     expect(tile && tile.minor === 22200 && tile.parties === 2, 'overview to_collect is ' + JSON.stringify(tile) + ', Home reads the debtors control net 22200 (22000 + 1100 - 900 paid ahead), the party count stays the 2 who owe');
