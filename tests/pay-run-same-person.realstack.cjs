@@ -46,6 +46,15 @@ const refusedOverlap = (r) => expect(r.status === 409 && code(r) === 'BOOKS_CONF
     expect(r.status >= 400 && r.status < 500 && /Row 2 /.test(r.b.detail || r.b.message || ''), 'expected a refusal naming Row 2, got ' + r.status + ' ' + said(r.b));
     return code(r);
   });
+  await kase('SP5', 'a person with no super is refused 400 in words through the door, and a preview says the same', async () => {
+    const shop = await shopWith('e');
+    const without = Object.assign(row('Kit Lowen', KIT), { super_minor: undefined });
+    const posted = await run(shop, [without]);
+    const seen = await j('/api/books/preview', { method: 'POST', token: shop.token, body: { event: { kind: 'pay_run', class: 'wages', date: DAY, client_ref: RUN + '-p', period_from: DAY, period_to: DAY, employees: [without] } } });
+    expect(posted.status === 400 && /Row 1 needs the super/.test(posted.b.detail || posted.b.message || ''), 'post: expected 400, got ' + posted.status + ' ' + said(posted.b));
+    expect(/Row 1 needs the super/.test(JSON.stringify(seen.b)), 'preview: ' + seen.status + ' ' + said(seen.b));
+    return 'refused';
+  });
   await kase('SP4', 'a run entered by name alone blocks the same days under that name with the person chosen', async () => {
     const shop = await shopWith('d');
     ok(await run(shop, [row('Kit Lowen')]), 'run by name alone');

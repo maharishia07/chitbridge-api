@@ -73,7 +73,7 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
   await it('a person with no super is refused 400 naming the row and the field, never a 500 and never quietly nil; a keyed 0 is accepted', async () => {
     const people = [{ name: 'Ava', gross: 700, withheld: 65, super: 84 }, { name: 'Ben', gross: 950, withheld: 122 }];
     let failure = null;
-    try { await staff.staffRun(shop, Object.assign({ employees: people }, WEEK)); } catch (e) { failure = e; }
+    try { staff.superGiven((await staff.staffRun(shop, Object.assign({ employees: people }, WEEK))).employees); } catch (e) { failure = e; }
     assert.ok(failure && failure.code === 'BOOKS_BAD_REQUEST' && /^Row 2 needs the super\./.test(failure.message) && !/Ben|950/.test(failure.message), failure ? failure.code + ' ' + failure.message : 'accepted');
     const run = await staff.staffRun(shop, Object.assign({ employees: [people[0], Object.assign({ super: 0 }, people[1])] }, WEEK));
     assert.strictEqual(run.employees[1].super, 0);
