@@ -4,6 +4,9 @@
     "money": "1.163.0",
     "bank-recon": "1.179.0",
     "bank-recon-match": "1.180.0",
+    "bank-entry": "1.175.0",
+    "bank-entry-rated": "1.160.0",
+    "bank-entry-takings": "1.160.0",
     "tax-packs": "1.111.4",
     "tax-slab": "1.112.0",
     "tax": "1.111.4",
@@ -99,6 +102,15 @@
     ],
     "bank-recon-match": [
       "lib/bank-recon-match.js"
+    ],
+    "bank-entry": [
+      "lib/bank-entry.js"
+    ],
+    "bank-entry-rated": [
+      "lib/bank-entry-rated.js"
+    ],
+    "bank-entry-takings": [
+      "lib/bank-entry-takings.js"
     ],
     "money": [
       "lib/money.js",
@@ -420,6 +432,9 @@
   "sha256": {
     "bank-recon": "f588859e9d92455aa43220237d3373f422b4980b79cd0daec7bf5193e3cf9d30",
     "bank-recon-match": "6196025df09ccf63949c52f68a4e96fa67c168e84160a95fa000eeb71973ddb1",
+    "bank-entry": "21978bdefe89ab6a91ad49a237f53cf4dc52820dd8ab69004fb7f563d205a36d",
+    "bank-entry-rated": "05f6b361d0d05d54b4c186870b0e647bbc7674aa68105cb37d106339aa237c29",
+    "bank-entry-takings": "564e0b54b71fbc778fe3d5930c8574ea59a9072fcbe8c7c882bc24fecaaaff3d",
     "money": "cd3f5e3c6816e5a616d3bf2ca94fcd2a8ab3268c86492f93a7b1035c6d41aa14",
     "tax-packs": "21c940119e567b2f5ede6b4369fd2ac2ee19524902f0ffcb296f2bdd590e399b",
     "tax-slab": "387e3756a90d9ec79fcfeb0477afc1699c6a2be7c08fc4aa47d37fa598906fd9",
