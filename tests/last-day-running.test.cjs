@@ -3,7 +3,13 @@
  * tests/last-day-running.test.cjs: a period is still running until the shop's day is past its last day (books-report-period.stillRunning), asked of every reader that marks a running period.
  * Fixed days only, for a month, a quarter and a year: the day before the last, the last day, the day after. The clock never decides.
  */
-const assert = require('assert');
+const strict = require('assert');
+let checks = 0;
+const counted = (name) => (...args) => {
+  strict[name](...args); /* throws on a difference, so only a proved answer is counted */
+  checks += 1;
+};
+const assert = { ok: counted('ok'), strictEqual: counted('strictEqual'), deepStrictEqual: counted('deepStrictEqual') };
 const { stillRunning } = require('../lib/books-report-period');
 const { lastAsk } = require('../lib/books-pl-compare');
 const { quarterPlan } = require('../lib/books-tb-series');
@@ -64,4 +70,4 @@ const refusedOn = (day) => {
 assert.deepStrictEqual(['2026-12-30', '2026-12-31', '2027-01-01'].map(refusedOn), ['PERIOD_NOT_ENDED', 'PERIOD_NOT_ENDED', null]);
 const endedOn = (day) => withStates([{ period: '2026-12', start: '2026-12-01', end: '2026-12-31' }], [], day, null)[0].ended;
 assert.deepStrictEqual(['2026-12-30', '2026-12-31', '2027-01-01'].map(endedOn), [false, false, true]);
-console.log('last-day-running: ok');
+console.log('last-day-running: ' + checks + ' checks');
