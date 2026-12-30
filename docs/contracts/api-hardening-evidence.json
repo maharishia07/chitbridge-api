@@ -1834,9 +1834,6 @@
   "POST /api/books/bank/last4": {
    "strict_input": true
   },
-  "POST /api/books/bank/transfers/accept": {
-   "strict_input": true
-  },
   "POST /api/books/evidence": {
    "strict_input": true
   },
