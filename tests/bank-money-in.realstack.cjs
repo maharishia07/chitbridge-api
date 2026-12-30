@@ -32,7 +32,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
-const EXPECTED = 8; /* the checks below, counted; fewer ran = a failure */
+const EXPECTED = 10; /* the checks below, counted; fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -51,6 +51,7 @@ async function main() {
   const app = express();
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
+  app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
@@ -93,6 +94,22 @@ async function main() {
     ok('the answer is kept with the name', kept.length === 1 && !!kept[0].by && kept[0].new === typed.body.entry_id, JSON.stringify(kept));
     const stray = await event({ kind: 'capital', amount_minor: 100, into: 'bank', supply_kind: 'gst_free', client_ref: lineRef() });
     ok('a sale kind on owner\'s money is refused, not ignored', stray.status === 422, said(stray));
+
+    /* held for the owner's OK: the same question is asked again at accept. The bookkeeper is a whole-business manager seat where the owner asked to approve. */
+    const { rows: [made] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, 'editor', true, true, 'manager') RETURNING identity_id, display_name", [bridgeId + 'k', 'Keeper ' + RUN, id, (bridgeId + 'k').toLowerCase()]);
+    const keeper = { identity_id: made.identity_id, identity_type: 'actor', parent_entity_id: id, bridge_id: bridgeId, display_name: made.display_name, hat: 'manager', access_level: 'editor', whole_entity: true, can_see_costs: true };
+    await require(path.join(API, 'lib', 'policy.js')).set(id, { books_owner_approves: 'on' });
+    const held440 = await call(keeper, 'POST', '/api/books/events', { kind: 'bank_sale', date: D, amount_minor: 40000, output_tax_minor: 4000, client_ref: lineRef() });
+    const meanwhile = await event({ kind: 'capital', amount_minor: 44000, into: 'bank', client_ref: 'meanwhile-' + RUN });
+    const entriesNow = async () => (await withEntity(id, (h) => h.query('SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1', [id]))).rows[0].n;
+    const before = await entriesNow();
+    const accept = (held) => call(who, 'POST', '/api/books-actions/' + held.body.action_id + '/accept', { store_id: id, body_hash: held.body.body_hash, total_minor: held.body.total_minor, currency: held.body.currency });
+    const lateYes = await accept(held440);
+    ok('held, then the same money typed in: the accept is refused and nothing is posted', held440.status === 202 && meanwhile.status === 200 && lateYes.status === 409 && /already in the books/.test(JSON.stringify(lateYes.body)) && (await entriesNow()) === before, said(held440) + said(lateYes));
+    const held550 = await call(keeper, 'POST', '/api/books/events', { kind: 'bank_sale', date: D, amount_minor: 50000, output_tax_minor: 5000, client_ref: lineRef() });
+    const yes = await accept(held550);
+    ok('held with nothing standing: accepted and posted once', held550.status === 202 && yes.status === 200 && (await entriesNow()) === before + 1, said(held550) + said(yes));
+    await require(path.join(API, 'lib', 'policy.js')).set(id, { books_owner_approves: 'off' });
   } finally {
     server.close();
   }
