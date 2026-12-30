@@ -2,7 +2,7 @@
 --
 -- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first, AFTER b946. Safe to repeat (DROP ... IF EXISTS first, then ADD). No code writes the row yet: run it before the code that does.
 -- THE ROW: entity_id = the shop · subject_identity_id = the shop · changed_by = who · at = when (the table's own clock) · action 'bank_changed' · before_value / after_value = {"field": "account_no", "last4": "8291"} (null on an add or a removal).
--- ⚠️ NEVER A FULL NUMBER: the second constraint refuses a 'bank_changed' row that carries five digits in a run anywhere in its values or reason.
+-- ⚠️ NEVER A FULL NUMBER: the second constraint refuses a 'bank_changed' row with no 'who', or with five digits in a run (spaces and dashes ignored) in its values or reason.
 -- Every action allowed before stays allowed; the list is b946's plus 'bank_changed'. Touches no rows.
 -- ROLL BACK (only while no row says 'bank_changed'; if one does, the ADD stops with an error and nothing changes; never delete audit rows):
 --   BEGIN; ALTER TABLE access_events DROP CONSTRAINT IF EXISTS access_events_bank_last4_only; ALTER TABLE access_events DROP CONSTRAINT IF EXISTS access_events_action_check; ALTER TABLE access_events ADD CONSTRAINT access_events_action_check CHECK (action IN ('created', 'hat_changed', 'costs_changed', 'break_changed', 'removed', 'reactivated', 'reach_changed', 'code_issued', 'books_grant_given', 'books_grant_changed', 'books_grant_revoked', 'books_delegated_first', 'books_delegated_unlock', 'books_delegated_year_close', 'followups_restored', 'practice_switch_changed', 'bank_statement_refused')); COMMIT;
@@ -15,5 +15,5 @@ ALTER TABLE access_events ADD CONSTRAINT access_events_action_check
   CHECK (action IN ('created', 'hat_changed', 'costs_changed', 'break_changed', 'removed', 'reactivated', 'reach_changed', 'code_issued', 'books_grant_given', 'books_grant_changed', 'books_grant_revoked', 'books_delegated_first', 'books_delegated_unlock', 'books_delegated_year_close', 'followups_restored', 'practice_switch_changed', 'bank_statement_refused', 'bank_changed'));
 ALTER TABLE access_events DROP CONSTRAINT IF EXISTS access_events_bank_last4_only;
 ALTER TABLE access_events ADD CONSTRAINT access_events_bank_last4_only
-  CHECK (action <> 'bank_changed' OR (coalesce(before_value::text, '') || ' ' || coalesce(after_value::text, '') || ' ' || coalesce(reason, '')) !~ '[0-9]{5}');
+  CHECK (action <> 'bank_changed' OR (changed_by IS NOT NULL AND regexp_replace(coalesce(before_value::text, '') || '|' || coalesce(after_value::text, '') || '|' || coalesce(reason, ''), '[ -]', '', 'g') !~ '[0-9]{5}'));
 COMMIT;
