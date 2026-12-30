@@ -53,7 +53,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | ALREADY_CLAIMED | 409 | Already claimed | This business has already been claimed. | Sign in with its claim code, or ask the network for a new one. | - | network | 2026-10-23 |
 | ALREADY_IN_BOX | 409 | Statement already kept | This statement file is already kept for this account. | Open the kept statement instead of adding it again. | action:open-blocker ~ Open the kept statement | books | 2026-11-17 |
 | BATCH_ALREADY_RUNNING | 409 | Batch not finished | This statement has a batch that is not finished. | Open Batch upload and let it finish. | link:/accounts.html#bankbatch ~ Open Batch upload | books | 2026-12-30 |
-| BATCH_CANNOT_STOP | 409 | Cannot stop this upload | This upload was not stopped. | Pause it first, then stop it. | refresh ~ Reload the list | 
+| BATCH_CANNOT_STOP | 409 | Cannot stop this upload | This upload was not stopped. | Pause it first, then stop it. | action:refresh ~ Reload the list | books | 2026-12-30 |
 | ALREADY_PAID | 409 | Already paid | This looks like a payment you already recorded. | Check the list, then confirm if it is really a new one. | action:open-blocker ~ Check the list of payments | books | 2026-10-22 |
 | ALREADY_RECORDED | 409 | Already recorded | That is already recorded. | Refresh the list: it is already there. | action:refresh ~ Reload the list | books | 2026-10-23 |
 | ALREADY_REVERSED | 409 | Already reversed | This entry was already reversed. | Open the reversal to see it. | action:open-blocker ~ Open the reversal to see it | books | 2026-10-22 |
