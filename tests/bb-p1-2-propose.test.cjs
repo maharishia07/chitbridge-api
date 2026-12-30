@@ -132,6 +132,15 @@ const asker = (extra) => Object.assign({ method: 'POST', listed: true, owner: tr
     assert.strictEqual(out.json.written, 0);
     assert(!out.nextCalled);
   });
+  await t('gate: a paper in a proposed line is not kept in the waiting item, and one line says so', async () => {
+    prepared.length = 0;
+    const paper = { attachment: { name: 'receipt.pdf', data: 'AAAA' } };
+    const one = await run(seatReq('/events', line(5, paper)));
+    await run(seatReq('/events/batch', { events: [line(6, paper)] }));
+    assert.strictEqual(prepared.length, 2);
+    assert(prepared.every((row) => !('attachment' in row.input.body)));
+    assert(/paper was not kept/.test(one.json.note), JSON.stringify(one.json));
+  });
   await t('gate: a bad body in the batch is refused whole (422); a viewer seat and an auditor are refused and never fall through', async () => {
     prepared.length = 0;
     writerReached = 0;
