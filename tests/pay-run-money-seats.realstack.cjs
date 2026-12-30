@@ -110,7 +110,8 @@ async function main() {
     const firmEvent = await call(firmStaff, 'POST', '/api/books/events', { member: M.id, body: Object.assign({ client_ref: RUN + '-f' }, named) });
     const firmPrepared = await call(firmStaff, 'POST', '/api/books-actions', { member: M.id, body: { store_id: M.id, kind: 'event', body: Object.assign({ client_ref: RUN + '-fp' }, named), client_ref: RUN + '-fp' } });
     ok('9 the firm\'s accountant names nobody through the event or prepared-action door', [firmEvent, firmPrepared].every((r) => r.status >= 400 && r.status < 500), said(firmEvent) + ' | ' + said(firmPrepared));
-    ok('10 and there is still no money row', (await rows()) === 0, String(await rows()));
+    ok('9b at the prepared-action door the firm\'s accountant is refused by the seat itself (403), before the body is read', firmPrepared.status === 403 && firmPrepared.body.code === 'OWNER_ONLY', said(firmPrepared));
+    ok('10 and there is still no money row',(await rows()) === 0, String(await rows()));
 
     const accountant = await person(M, 'w', 'editor', true, true);
     const byAccountant = await say(accountant);
