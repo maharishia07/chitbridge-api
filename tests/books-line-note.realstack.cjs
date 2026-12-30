@@ -29,7 +29,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
-const EXPECTED = 7; /* the checks below, counted; fewer ran = a failure */
+const EXPECTED = 8; /* the checks below, counted; fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -68,6 +68,8 @@ async function main() {
     const stored = async (entryId) => (await withEntity(id, (h) => h.query('SELECT note FROM journal_line WHERE entity_id = $1 AND entry_id = $2 ORDER BY line_no', [id, entryId]))).rows.map((r) => r.note);
     const want = JSON.stringify([RENT, null, DEBIT]);
 
+    const grid = await call(who, 'GET', '/api/books/events');
+    ok('the journal form is told the words are kept', grid.status === 200 && grid.body.events.some((e) => e.kind === 'journal' && e.line_note === true), said(grid));
     const made = await journal('  ' + RENT + '  ', 'one-' + RUN);
     ok('written, trimmed, and none where none was said', made.status === 200 && JSON.stringify(await stored(made.body.entry_id)) === want, said(made));
     const day = await call(who, 'GET', '/api/books/daybook?from=' + D + '&to=' + D);

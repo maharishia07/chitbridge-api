@@ -2309,5 +2309,6 @@ No new key. `XXX` (ISO 4217 "no currency") is refused in words by the major/mino
 | Route / table | Key | Meaning |
 |---|---|---|
 | table `journal_line` (b991, nullable text, at most 200) | `note` | what one line of a typed journal is for, one line of plain text, trimmed. No figure reads it. |
+| `GET /events` `events[kind=journal].line_note` | `line_note` | `true` once b991 has run, absent before: the form draws the description column only then. |
 | request `lines[].note` | `note` | optional. Longer than 200, not text, or with a line break: 422, nothing posted. Before b991 the journal posts and the words are not kept. |
 | `GET /ledger/:account` `lines[].note` · `GET /daybook` `entries[].lines[].note` | `note` | the stored words, `null` when there are none. A reversal keeps them; a correction carries what the correct form sends back. |

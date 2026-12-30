@@ -1605,7 +1605,7 @@ const manualBook = () => require('../lib/books-manual');
 router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, res) => {
   try {
     const grid = await require('../lib/books-manual-bill-tax').gridWithShopDefault(manualBook().catalogue(req.books), ctx(req), require('../db').query); /* ACC-514: the tax a new form starts on (one reader, fails open; the db query binds the read to the shop) */
-    res.json({ events: grid.events, picks: grid.picks, pending: grid.pending, golden: grid.golden, may: { post: postVerdict(req) } });
+    res.json({ events: await require('../lib/books-line-note').marked(grid.events), picks: grid.picks, pending: grid.pending, golden: grid.golden, may: { post: postVerdict(req) } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
