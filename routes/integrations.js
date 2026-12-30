@@ -1018,17 +1018,19 @@ async function sendsOtherTaxId(req) {
   return taxIdDoor.taxIdDiffers(current.gstin && current.gstin.value, sent);
 }
 // @does Shop profile fields read from their system, sent with a connector key -> we keep them with their source, refusing a different tax number -> the profile now held.
-router.post('/profile', auth, auth.requireScope('connector'), schemaValidate(PROFILE_OPERATION, KIT_REFUSAL(PROFILE_FIELDS_SAID())), ...filterFor('/profile', 'POST'), taxIdDoor.gate(sendsOtherTaxId), bankFacts.gate((req) => bankFacts.importChanges(auth.entityOf(req), req.body && req.body.fields)), taxIdDoor.homeGate((req) => require('../lib/tax-number-home').sendsOtherNumber(auth.entityOf(req), req.body && req.body.fields && req.body.fields.gstin, { fillEmpty: true })) /* ABN-HOME */ /* CTR-182: the tax number is the owner's; a connector key is not a person */, async (req, res) => {
+router.post('/profile', auth, auth.requireScope('connector'), schemaValidate(PROFILE_OPERATION, KIT_REFUSAL(PROFILE_FIELDS_SAID())), ...filterFor('/profile', 'POST'), taxIdDoor.gate(sendsOtherTaxId), bankFacts.gate((req) => !req.api_key && bankFacts.importChanges(auth.entityOf(req), req.body && req.body.fields)), taxIdDoor.homeGate((req) => require('../lib/tax-number-home').sendsOtherNumber(auth.entityOf(req), req.body && req.body.fields && req.body.fields.gstin, { fillEmpty: true })) /* ABN-HOME */ /* CTR-182: the tax number is the owner's; a connector key is not a person */, async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
     const posted = req.body || {};
     const P = require('../lib/profile');
     const source = String(posted.source || 'connector').slice(0, 40),
       as_of = posted.as_of && !isNaN(Date.parse(posted.as_of)) ? new Date(posted.as_of).toISOString() : new Date().toISOString();
+    /* a connector key leaves a new bank number out and takes the rest (lib/bank-facts) */
+    const held = await bankFacts.keyHeldBack(req, entity_id, posted.fields);
     const incoming = Object.entries(posted.fields || {})
-      .filter(([k]) => PM.FIELDS.some((item) => item.key === k))
+      .filter(([k]) => PM.FIELDS.some((item) => item.key === k) && !held.keys.includes(k))
       .map(([k, val]) => ({ key: k, value: val, source, as_of, rung: 'copied' }));
-    if (!incoming.length)
+    if (!incoming.length && !held.keys.length)
       return problem(req, res, { status: 400, code: 'INTEGRATION_BAD_REQUEST', detail: PROFILE_FIELDS_SAID(), legacy: { error: 'validation', message: PROFILE_FIELDS_SAID() } });
     const current = await P.profileValues(entity_id);
     const m = PM.merge(current, incoming);
@@ -1039,9 +1041,9 @@ router.post('/profile', auth, auth.requireScope('connector'), schemaValidate(PRO
     for (const k of Object.keys(a.fields))
       if (a.fields[k].derived && !m.values[k])
         m.values[k] = { value: a.fields[k].value, source: a.fields[k].source, as_of, rung: a.fields[k].rung || 'declared' };
-    const w = await P.applyProfileMap(entity_id, m.values, { source, as_of });
+    const w = incoming.length ? await P.applyProfileMap(entity_id, m.values, { source, as_of, by: req.identity && req.identity.identity_id }) : { rows: 0 };
     res.json(
-      Object.assign({ message: 'Profile updated from ' + source, written: m.written, kept: m.kept, rows: w.rows }, bankFacts.cutMap(req, PM.assess(await P.profileValues(entity_id))))
+      Object.assign({ message: (incoming.length ? 'Profile updated from ' + source : 'Nothing was updated') + held.words, written: m.written, kept: m.kept, rows: w.rows }, bankFacts.cutMap(req, PM.assess(await P.profileValues(entity_id))))
     );
   } catch (e) {
     fromError(req, res, e, FAILED_LEGACY);

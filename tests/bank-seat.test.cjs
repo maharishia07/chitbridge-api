@@ -58,3 +58,19 @@ assert.strictEqual((source('governance.js').match(/bankFacts\.cutVault\(req/g) |
 assert.strictEqual((source('integrations.js').match(/bankFacts\.cutMap\(req/g) || []).length, 2);
 assert.ok(/cutProfile\(req, profile\)/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'entities-me-read.js'), 'utf8')), 'the me include cuts too');
 console.log('  ok  each door asks the one helper');
+
+/* the history: what counts as a change, and a row the database refuses (b993 not run) */
+const history = require('../lib/bank-history');
+const accessEvents = require('../lib/access-events');
+const moved = JSON.parse(JSON.stringify(vault));
+moved.sections[0].rows[0].value = '60200355559402';
+assert.deepStrictEqual(history.changes(vault, respaced), [], 'spacing writes no history');
+assert.deepStrictEqual(history.changes(vault, moved), [{ before: { field: 'account_no', last4: '8291' }, after: { field: 'account_no', last4: '9402' } }]);
+assert.deepStrictEqual(history.changes(vault, { sections: [] }).map((one) => one.after), [null, null, null, null], 'a removal says so');
+(async () => {
+  const lost = accessEvents.lostCount();
+  const refusing = { query: async (sql) => { if (/INSERT INTO access_events/.test(sql)) throw Object.assign(new Error('action not allowed'), { code: '23514' }); return { rows: [] }; } };
+  await history.write(refusing, 'shop', 'who', history.changes(vault, moved));
+  assert.strictEqual(accessEvents.lostCount(), lost + 1, 'the row that could not be written is counted and logged, the save goes on');
+  console.log('  ok  the history of a change');
+})().catch((e) => { console.error(e); process.exit(1); });
