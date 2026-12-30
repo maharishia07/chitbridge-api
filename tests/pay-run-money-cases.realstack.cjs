@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/pay-run-money-cases.realstack.cjs — the money of a pay run through the routes on the REAL stack (payroll 1e, cases S1 to S12). OWNER cb-people · RISK money
+ * tests/pay-run-money-cases.realstack.cjs — the money of a pay run through the routes on the REAL stack (payroll 1e, cases S1 to S14). OWNER cb-people · RISK money
  * HAND FIGURES (A$ minor units, worked BEFORE the build; HAND-1230.md): a run of one person, gross 100.00 with no tax, so net 100.00; then redone at 20.00, 10.00, 20.00, 120.00.
  *   S1 advance 80.00, then 90.00 (never 170.00), back to 80.00, then 0 with 20.00 owed · S2 the payment reversed after a redo: the advance falls with it · S3 money that names nobody: a redo is refused until it is named ·
  *   S4 the reversal and the new run are posted on one day · S5 two redos at once: the second stops · S6 reversed alone, then the same days run again: the advance comes back first ·
@@ -10,7 +10,7 @@
  */
 const { Client } = require('pg');
 const H = require('./lib/truth-harness.cjs');
-const { j, ok, kase, expect, freshShop, finish } = H;
+const { j, raw, ok, kase, expect, freshShop, finish } = H;
 const { shopDayAt } = require('./lib/shop-day.cjs');
 
 const RUN = 'pm' + (Date.now() % 1e8).toString(36).padStart(6, '0');
@@ -195,6 +195,42 @@ async function paidShop(tag) {
     ok(await reverse(shop, second), 'reverse the 200 payment');
     const held = [await balance(shop, shop.advance), await balance(shop, other)];
     expect(held[0] === 40000 && held[1] === 0, 'expected 400 and nothing, got ' + said(held));
+    return 'ok';
+  });
+  await kase('S13', 'a payment of 100.00: 1.00 said first, 99.01 is too much, 99.00 more says it all and the redo is free; one press said twice adds nothing', async () => {
+    const shop = await shopWith('s13');
+    const first = posted(await run(shop, 10000), 'run');
+    const payment = posted(await pay(shop, 10000), 'pay, nobody named');
+    const kept = async () => Number((await pg.query('SELECT COALESCE(SUM(amount_minor), 0)::bigint AS minor FROM pay_run_money WHERE entity_id = $1 AND entry_id = $2', [shop.entity, payment])).rows[0].minor);
+    const press = async (minor, key) => {
+      const sent = await raw('/api/books/pay-runs/' + first + '/money', shop.token, { method: 'POST', headers: { 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify({ payment_entry_id: payment, people: [{ person: KIT, amount_minor: minor }] }) });
+      return { status: sent.status, b: await sent.json() };
+    };
+    ok(await press(100, RUN + '-s13a'), 'say 1.00');
+    ok(await press(100, RUN + '-s13a'), 'the same press again');
+    expect((await kept()) === 100, 'one press said twice keeps 1.00, got ' + (await kept()));
+    const over = await press(9901, RUN + '-s13b');
+    const words = over.b.detail || over.b.message || '';
+    expect(over.status === 409 && code(over) === 'STAFF_PAYMENT_ABOVE_PAYMENT' && words === 'The people add up to A$99.01 and A$99.00 of that payment is left to name. Nothing was posted.', 'expected both figures, got ' + over.status + ' ' + words);
+    ok(await press(9900, RUN + '-s13c'), 'say the other 99.00');
+    expect((await kept()) === 10000, 'all 100.00 is named, got ' + (await kept()));
+    posted(await run(shop, 2000, { replaces: first }), 'redo');
+    await holds(shop, 2000, { paid: 10000, advance: 8000, owed: 0 });
+    return 'ok';
+  });
+  await kase('S14', 'four runs of one date and 200.00 naming nobody: the two booked first are paid, the two booked later are still owed', async () => {
+    const shop = await shopWith('s14');
+    const days = [-3, -4, -5, -6].map((back) => shopDayAt(back, ZONE));
+    const of = (day) => ({ period_from: day, period_to: day });
+    const runs = [];
+    for (const day of days) runs.push(posted(await run(shop, 10000, of(day)), 'run ' + day));
+    posted(await pay(shop, 20000), 'pay 200.00, nobody named');
+    const redo = (at) => run(shop, 10000, Object.assign({ replaces: runs[at] }, of(days[at])));
+    for (const at of [0, 1]) {
+      const paidOne = await redo(at);
+      expect(paidOne.status === 409 && code(paidOne) === 'PAY_RUN_UNNAMED_MONEY', 'run ' + (at + 1) + ' was booked first, so it is paid: ' + paidOne.status + ' ' + code(paidOne));
+    }
+    for (const at of [3, 2]) posted(await redo(at), 'run ' + (at + 1) + ' is still owed, so it is redone');
     return 'ok';
   });
   await pg.end();

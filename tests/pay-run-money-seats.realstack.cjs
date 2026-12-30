@@ -121,11 +121,11 @@ async function main() {
     ok('10 and there is still no money row',(await rows()) === 0, String(await rows()));
 
     const accountant = await person(M, 'w', 'editor', true, true, 'manager');
-    /* all of the payment is said: money left naming nobody is laid on whichever run of one date sorts first, and would refuse the redo of case 15 */
-    const whole = [{ person: KIT, amount_minor: 10000 }];
-    const byAccountant = await say(accountant, { body: { payment_entry_id: paymentId, people: whole, client_ref: RUN + '-acc' } });
+    /* 1.00 by the accountant, the other 99.00 by the owner: a second naming adds, and no money is left naming nobody for the redo of case 15 */
+    const rest = [{ person: KIT, amount_minor: 9900 }];
+    const byAccountant = await say(accountant);
     ok('11 the shop\'s accountant (the whole business) may say it', byAccountant.status === 200 && byAccountant.body.ok === true, said(byAccountant));
-    const byOwner = await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people: whole, client_ref: RUN + '-own' } });
+    const byOwner = await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people: rest, client_ref: RUN + '-own' } });
     ok('12 the owner may say it', byOwner.status === 200, said(byOwner));
 
     /* the batch door works for the owner: a second run of another day, paid by name through it */
@@ -150,6 +150,10 @@ async function main() {
     const week = new Date(Date.parse(day) - 21 * 86400000).toISOString().slice(0, 10);
     const fourth = await event(owner, { kind: 'pay_run', class: 'wages', period_from: week, period_to: week, employees: [{ name: 'Kit Lowen', employee_id: KIT, gross_minor: 10000, withheld_minor: 0, super_minor: 0 }] });
     const pay = { kind: 'staff_payment', pays: 'net_wages', amount_minor: 10000, paid_from: 'bank', date: day, run_id: fourth.body.entry_id, people: [{ person: KIT, amount_minor: 10000 }], part: true /* other runs of this shop are still owed */, client_ref: RUN + '-ha' };
+    /* other runs of this shop are still owed, so 100.00 is a part: asked when it is prepared, not when the owner accepts */
+    const unsaid = Object.assign({}, pay, { part: undefined, client_ref: RUN + '-hn' });
+    const asked = await call(accountant, 'POST', '/api/books-actions', { body: { store_id: M.id, kind: 'event', body: unsaid, client_ref: RUN + '-hn' } });
+    ok('15b prepared without saying it is a part payment: asked at once, nothing held', asked.status === 409 && asked.body.code === 'STAFF_PAYMENT_NEEDS_PART' && asked.body.needs === 'part_payment', said(asked));
     const held = await call(accountant, 'POST', '/api/books-actions', { body: { store_id: M.id, kind: 'event', body: pay, client_ref: RUN + '-ha' } });
     const before16 = await rows();
     ok('16 the accountant\'s prepared payment naming Kit is held: no money row yet', held.status < 300 && held.body.total_minor === 10000, said(held));
