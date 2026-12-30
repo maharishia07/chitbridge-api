@@ -89,8 +89,8 @@ async function country([code, currency, timezone, fy], n) {
   const nine = ((moves.body && moves.body.moves) || []).find((one) => one.amount_minor === 90000);
   is('two days apart: dated the day the money left', later.status === 200 && later.body.done.length === 1 && !!nine && nine.posting_date === dayBefore(today, 5), said(later) + said(moves));
   is('the list says from which account to which, and matched', !!nine && nine.from === main.code && nine.to === savings && nine.to_name === 'Savings account' && nine.state === 'matched' && nine.currency === currency, JSON.stringify(nine));
-  const asked = (moves.body.accounts || []).filter((one) => one.code === main.code || one.code === savings);
-  is('each bank account says a statement is asked for it', asked.length === 2 && asked.every((one) => one.statement_asked === true), JSON.stringify(moves.body.accounts));
+  const own = (moves.body.accounts || []).filter((one) => one.code === main.code || one.code === savings);
+  is('each bank account says a statement is asked for it', own.length === 2 && own.every((one) => one.statement_asked === true), JSON.stringify(moves.body.accounts));
 
   await accept([pair(line(5, 1, 10000), line(6, 1, 10000))]);
   const twin = await accept([pair(line(7, 1, 10000), line(8, 1, 10000))]);
