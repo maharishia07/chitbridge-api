@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/bank-narration-entry-number.test.cjs: a bill with no number of its own reads as its entry number (OP-12). A bank narration names it by that whole number; the bare figure
  * "12" alone never does, so it cannot make a sure match by chance. The real matcher (lib/bank-recon), no database. Run: node tests/bank-narration-entry-number.test.cjs
@@ -18,4 +19,4 @@ for (const narration of ['DIRECT CREDIT 12', 'TRANSFER REF 12', 'PAYMENT 12 MAIN
   const answer = asked(narration);
   ok('"' + narration + '" names no bill', sure(answer) === null, answer);
 }
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

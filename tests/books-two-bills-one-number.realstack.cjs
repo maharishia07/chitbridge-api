@@ -106,7 +106,8 @@ async function main() {
 
     const paid = await supplier('c'), one = await bill(paid, 120);
     await bill(paid, 120);
-    await posted({ event: 'payment_made', party: paid, amount: 50, mode: 'cash', against_ref: 'CB-120' });
+    const paidOut = await call('POST', '/api/books/payments', { party_id: paid, direction: 'out', amount_minor: 5000, mode: 'cash', received_at: DAY, client_ref: RUN + 'pay', allocations: [{ against_ref: 'CB-120', amount_minor: 5000 }] });
+    if (paidOut.status !== 200) throw new Error('payment ' + JSON.stringify(paidOut).slice(0, 600));
     await afterReversal('two bills of 120.00, 50.00 paid', creditors(paid, one, 7000));
 
     const corrected = await supplier('d'), wrong = await bill(corrected, 120);
