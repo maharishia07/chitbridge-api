@@ -182,6 +182,8 @@ async function moveCases() {
   ok('move 2: the direct door asks about the same move again', codeOf(twin) === 'BANK_TRANSFER_STANDS', said(twin));
   const late = await accept(M, held);
   ok('move 3: the held one is refused BANK_TRANSFER_STANDS at accept; savings holds 100.00 once', codeOf(late) === 'BANK_TRANSFER_STANDS' && (await balanceOf(M, savings)) === 10000, [said(late), await balanceOf(M, savings)]);
+  const way = String((late.body || {}).detail || (late.body || {}).error || '');
+  ok('move 3b: the refusal of a move names the Bank page, where the line is answered again', /answer(ed)? .*Bank page/.test(way), way);
   if (late.status !== 200) await stillWaiting(M, held, 'move');
 
   await net.approve({ edgeId: (await net.requestConnect({ parentId: F.node.id, childId: M.node.id }, F.node)).id }, M.node);
@@ -216,6 +218,21 @@ async function otherKindCases() {
   must('clear part', await post(M, { kind: 'journal', date: DAY, narration: 'said what it is', lines: [{ code: expense.code, dr_minor: 10000 }, { code: suspense.code, cr_minor: 10000 }], clears_suspense: parked.entry_no, client_ref: RUN + ':clear' }));
   const late = early.status === 202 ? await accept(M, early) : early;
   ok('reversal 2: part cleared while it waited: the accept is refused and nothing is reversed', early.status === 202 && late.status === 409 && !(await reversalOf(parked.entry_id)), [said(early), said(late)]);
+
+  /* the same moment: the accept of a held reversal and a clearing of the same parked item. One wins, the other is refused: never a reversed item with a clearing standing on it */
+  const rounds = [];
+  for (let turn = 0; turn < 6; turn++) {
+    const ref = 'bank:' + require('crypto').randomBytes(12).toString('hex') + '-1';
+    const item = must('park ' + turn, await post(M, { kind: 'contra', from: bank.code, to: suspense.code, amount: 50 + turn, date: shopDayAt(-8, ZONE), client_ref: ref }));
+    const waiting = await reverseHeld(item.entry_id);
+    const clear = () => post(M, { kind: 'journal', date: DAY, narration: 'said what it is', lines: [{ code: expense.code, dr_minor: 1000 }, { code: suspense.code, cr_minor: 1000 }], clears_suspense: item.entry_no, client_ref: RUN + ':race' + turn });
+    const race = turn % 2 ? [clear(), accept(M, waiting)] : [accept(M, waiting), clear()];
+    const [first, second] = await Promise.all(race);
+    const [taken, cleared] = turn % 2 ? [second, first] : [first, second];
+    const reversed = !!(await reversalOf(item.entry_id));
+    rounds.push({ turn, held: waiting.status, accept: taken.status, clear: cleared.status, reversed });
+  }
+  ok('reversal 3: at the same moment as a clearing, one wins and the other is refused, six times', rounds.every((r) => r.held === 202 && (r.accept === 200) !== (r.clear === 200) && r.reversed === (r.accept === 200)), rounds);
 
   await net.approve({ edgeId: (await net.requestConnect({ parentId: F.node.id, childId: M.node.id }, F.node)).id }, M.node);
   const staff = await person(F, 'a', 'act');
