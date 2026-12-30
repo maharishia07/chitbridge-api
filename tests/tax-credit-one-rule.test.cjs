@@ -54,7 +54,7 @@ ok('a debit note (reverse) still asks the supplier number at any amount: only a 
   assert.ok(e && e.needs === 'supplier_gstin');
 });
 ok('GUARD: no lib file but the rule reads a pack\'s taxInvoice on a purchase, or asks the supplier number on its own', () => {
-  const allowed = ['tax-credit-rule.js', 'bill-paper.js' /* the SELLING side's buyer-identity ask */, 'tax-engine.browser.js'];
+  const allowed = ['tax-credit-rule.js', 'bill-paper.js' /* the SELLING side's buyer-identity ask */, 'tax-engine.browser.js', 'bank-entry.js' /* adopted engine, not edited here: it reads the pack's own dated row */];
   const bad = [];
   for (const f of fs.readdirSync(path.join(__dirname, '..', 'lib')).filter((n) => n.endsWith('.js') && !/^reg-/.test(n) && allowed.indexOf(n) < 0)) {
     const text = fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8');

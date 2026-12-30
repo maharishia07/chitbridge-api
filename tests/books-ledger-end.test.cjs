@@ -4,11 +4,11 @@
 /**
  * books-ledger-end.test.cjs — FW4-02 (22 Dec 2026): a bank ledger the owner added takes an expense's paid_from, an income's into and card takings' into, by its CODE; nothing else does.
  *
- * OWNS      books-pay-account.ledgerEnd (the fit: own shop, a ledger, active, cash or bank by cash-roles, the entry's currency, never suspense) both ways; and the source wiring that only expense, other_income and bank_sale call endOf in books-manual.js.
+ * OWNS      books-pay-account.ledgerEnd (the fit: own shop, a ledger, active, cash or bank by cash-roles, the entry's currency, never suspense) both ways; and the source wiring that only expense, other_income, capital, drawings and bank_sale call endOf in books-manual.js (capital and drawings since 30 Dec: a bank rule may move money through a chosen account).
  * CALLED BY scripts/guards-discover.cjs · CI. The posted lines and the A$0.00 statement close are the booked-box proof of the lane.
  * FLOW      stubbed db + store ──▶ ledgerEnd(code) ──▶ the code, or a refusal in words (BANK_ACCOUNT_INVALID), or the pack-mode question (askAgain) for what is no ledger of the shop
  * CARD      16-finance/bank-reconciliation-and-bank-rail
- * MUTATION  return the code unchecked and the Sales / suspense / group / switched-off / other-currency refusals fail; call endOf from a loan or drawings builder and the wiring check fails.
+ * MUTATION  return the code unchecked and the Sales / suspense / group / switched-off / other-currency refusals fail; call endOf from a loan builder and the wiring check fails.
  */
 'use strict';
 let checks = 0;
@@ -44,7 +44,7 @@ const refused = async (code, currency) => { try { await P.ledgerEnd('e', code, c
   assert.ok((await refused('a b')).asked, 'not a ledger code: the pack-mode question');
   const manual = fs.readFileSync(path.join(root, 'lib', 'books-manual.js'), 'utf8');
   const users = manual.split('\n').filter((line) => /\bendOf\(/.test(line) && !/^const endOf/.test(line));
-  assert.strictEqual(users.length, 2, 'payerOf (expense) and other_income call endOf: ' + users.join(' | ').slice(0, 300));
+  assert.strictEqual(users.length, 4, 'payerOf (expense), other_income, capital and drawings call endOf: ' + users.join(' | ').slice(0, 300));
   assert.ok(/modeOf: endOf/.test(manual), 'bank_sale reads the ledger end');
   console.log('books-ledger-end: ok');
   console.log('  ' + checks + ' checks');
