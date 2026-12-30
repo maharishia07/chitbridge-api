@@ -58,7 +58,7 @@ const helpers = {
   askQuestion: (words) => new Error(words), narr: (body, dflt) => dflt, sourceRef: (kind, body) => 'ev:' + kind + ':' + body.client_ref, modeOf: () => 'bank', modeAcct: () => 'bank_account',
   manual: (x, o) => { calls.push(o); return { type: 'manual', lines: o.lines, source_ref: o.source_ref, date: o.date }; }
 };
-const x = { cur: 'AUD', s: {}, by: 'owner' };
+const x = { cur: 'AUD', s: { country: 'AU' }, by: 'owner' }; /* the payable is the country pack's own, so the shop names its country as every real request does */
 const built = real.build(x, { pays: 'net_wages', amount_minor: 99800, date: '2026-07-10', client_ref: 'bank:f-1' }, helpers);
 t('the journal is Dr wages_payable 998.00 · Cr the paid-from ledger', calls[0].lines[0].account === 'wages_payable' && calls[0].lines[0].dr === 998 && calls[0].lines[1].account === 'bank_account' && calls[0].lines[1].cr === 998);
 t('the super payment is Dr super_payable', (() => { calls.length = 0; real.build(x, { pays: 'super', amount_minor: 14400, date: '2026-07-10' }, helpers); return calls[0].lines[0].account === 'super_payable' && calls[0].lines[0].dr === 144; })());
@@ -126,7 +126,7 @@ const postVerdict = async (lib, owed, n) => {
   const callSite = fs.readFileSync(path.join(API, 'lib', 'books-manual.js'), 'utf8');
   t('POST /preview calls previewGate after the journal composed and before it is filled', /async function judgeComposed\([^\n]*\n[\s\S]{0,900}previewGate\(entity, built, composed, out, refused\);[^\n]*\n\}/.test(callSite) && /previewEntry\(null, entity, built\.ev\)[\s\S]*await judgeComposed\([^\n]*\n\s*return fillPreview/.test(callSite)); /* the gate moved into judgeComposed: the last judgement before the preview is filled */
   const callers = require('child_process').execSync('git grep -l "owedAt(" -- lib routes', { cwd: API, encoding: 'utf8', windowsHide: true }).split('\n').filter(Boolean).sort();
-  t('owedAt is read only by books-staff-payment.js (defined in books-bs-read.js): one judge, one reader', callers.join() === 'lib/books-bs-read.js,lib/books-staff-payment.js', callers.join());
+  t('owedAt is one reader (books-bs-read.js): books-staff-payment.js judges on it, books-pay-twice.js only warns', callers.join() === 'lib/books-bs-read.js,lib/books-pay-twice.js,lib/books-staff-payment.js', callers.join());
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
 })();

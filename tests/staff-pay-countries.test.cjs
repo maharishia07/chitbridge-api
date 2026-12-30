@@ -42,7 +42,9 @@ const row = country.row && { country: code, currency_code: country.row[0], timez
   console.log('\n== ' + code);
 
   /* ── a staff advance and its recovery ── */
-  const grid = (await q('GET', '/events')).body.events;
+  const catalogue = (await q('GET', '/events')).body;
+  const grid = catalogue.events;
+  const wagesCode = String(catalogue.picks.expense_class.find((item) => item.role === 'wages').code);
   const accounts = (await q('GET', '/accounts')).body.accounts;
   const group = accounts.find((account) => account.is_group && account.name === country.group);
   ok('the pack has the group ' + country.group, !!group);
@@ -60,7 +62,7 @@ const row = country.row && { country: code, currency_code: country.row[0], timez
   eq('200.00 back: Dr the bank, Cr the staff ledger', sides(await preview('advance_recovered', back)), [[bank, 20000, 0], [String(ledger.code), 0, 20000]]);
   const recovered = await post('advance_recovered', back);
   ok('the recovery posts', recovered.status === 200 && recovered.body.ok, said(recovered.body));
-  const wrong = await post('staff_advance', Object.assign({}, advance, { ledger: '6015' }));
+  const wrong = await post('staff_advance', Object.assign({}, advance, { ledger: wagesCode }));
   ok('a ledger outside that group is still refused, naming the group', wrong.status === 400 && JSON.stringify(wrong.body).includes(country.group), said(wrong.body));
 
   /* ── wages owed, warned about, then paid ── */
@@ -72,7 +74,8 @@ const row = country.row && { country: code, currency_code: country.row[0], timez
   const warned = await preview('expense', wages());
   ok('the same wages typed as an expense are flagged', !!flagOf(warned) && flagOf(warned).message.includes('4,800.00') && flagOf(warned).message.includes('wages'), said(warned.flags));
   ok('…and not refused', warned.ok === true && !warned.refusals.length, said(warned.refusals));
-  ok('flagged when the class is sent as a code', !!flagOf(await preview('expense', wages({ class: '6015' }))));
+  const byCode = await preview('expense', wages({ class: wagesCode }));
+  ok('flagged when the class is sent as a code (' + wagesCode + ')', !!flagOf(byCode), said({ flags: byCode.flags, refusals: byCode.refusals }));
   ok('flagged for salaries', !!flagOf(await preview('expense', wages({ class: 'salary' }))));
   ok('no flag for rent', !flagOf(await preview('expense', wages({ class: 'rent' }))));
   ok('no flag for a supplier on credit (no money left)', !flagOf(await preview('expense', wages({ paid_from: undefined, supplier: SUPP }))));
