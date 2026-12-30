@@ -89,6 +89,15 @@ const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok   ' 
     assert.strictEqual(gate({ kind: 'pay_run_reverse' }), 403);
     assert.strictEqual(gate({ kind: 'pay_run_reverse' }, {}, true), 'through');
   });
+  await t('seat: a run entered again in place of another takes it back, so it is the owner’s alone, in the same words', () => {
+    const again = { kind: 'pay_run', replaces: KIT };
+    assert.strictEqual(gate(again), 403);
+    assert.strictEqual(gate({ event: again }), 403);
+    assert.strictEqual(gate({ events: [again] }), 403);
+    assert.strictEqual(gate({ store_id: 'shop', kind: 'event', body: again }), 403);
+    assert.strictEqual(gate(again, {}, true), 'through');
+    assert.strictEqual(gate({ kind: 'pay_run' }), 'through');
+  });
   await t('the money door names people whatever the body says: the seat is asked even of an empty body', () => {
     const ask = (more, seated) => {
       const res = {};

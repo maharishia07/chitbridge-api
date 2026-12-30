@@ -113,6 +113,11 @@ async function main() {
     const firmPrepared = await call(firmStaff, 'POST', '/api/books-actions', { member: M.id, body: { store_id: M.id, kind: 'event', body: Object.assign({ client_ref: RUN + '-fp' }, named), client_ref: RUN + '-fp' } });
     ok('9 the firm\'s accountant names nobody through the event or prepared-action door', [firmEvent, firmPrepared].every((r) => r.status >= 400 && r.status < 500), said(firmEvent) + ' | ' + said(firmPrepared));
     ok('9b at the prepared-action door the firm\'s accountant is refused by the seat itself (403), before the body is read', firmPrepared.status === 403 && firmPrepared.body.code === 'OWNER_ONLY', said(firmPrepared));
+    /* the two doors the grant front does not stand before: what each answers a firm's person who is a manager at home */
+    const atPrepared = await call(firmStaff, 'POST', '/api/books-actions', { member: M.id, body: { store_id: M.id, kind: 'event', body: Object.assign({ client_ref: RUN + '-gp' }, named), client_ref: RUN + '-gp' } });
+    const atPreview = await call(firmStaff, 'POST', '/api/books/preview', { member: M.id, body: named });
+    console.log('  saw  prepared-action ' + said(atPrepared) + '\n  saw  preview ' + said(atPreview) + '\n  saw  preview owed_minor ' + JSON.stringify(atPreview.body && atPreview.body.owed_minor));
+    ok('9c preview refuses the firm\'s accountant by the seat (403)', atPreview.status === 403 && atPreview.body.code === 'OWNER_ONLY', said(atPreview));
     ok('10 and there is still no money row',(await rows()) === 0, String(await rows()));
 
     const accountant = await person(M, 'w', 'editor', true, true, 'manager');
@@ -127,6 +132,15 @@ async function main() {
     const had = await rows();
     const batched = await call(owner, 'POST', '/api/books/events/batch', { body: { events: [{ kind: 'staff_payment', pays: 'net_wages', amount_minor: 10000, paid_from: 'bank', date: day, client_ref: RUN + '-ob', run_id: second.body.entry_id, people: [{ person: KIT, amount_minor: 10000 }] }] } });
     ok('13 the owner pays by name through the batch door, and the money row is kept', batched.status < 300 && (await rows()) === had + 1, said(batched) + ' rows ' + had + ' -> ' + (await rows()));
+
+    /* a run entered again in place of another takes that one back: the owner's alone */
+    const earlier = new Date(Date.parse(day) - 14 * 86400000).toISOString().slice(0, 10);
+    const wages = (gross) => ({ kind: 'pay_run', class: 'wages', period_from: earlier, period_to: earlier, employees: [{ name: 'Kit Lowen', employee_id: KIT, gross_minor: gross, withheld_minor: 0, super_minor: 0 }] });
+    const third = await event(owner, wages(10000));
+    const byHand = await event(accountant, Object.assign(wages(9000), { replaces: third.body.entry_id }));
+    ok('14 the shop\'s accountant may not enter a run again in place of another (403)', third.status < 300 && byHand.status === 403 && byHand.body.code === 'OWNER_ONLY', said(third) + ' | ' + said(byHand));
+    const again = await event(owner, Object.assign(wages(9000), { replaces: third.body.entry_id }));
+    ok('15 the owner may', again.status < 300, said(again));
   } finally {
     server.close();
   }
