@@ -84,7 +84,7 @@ const VIEW = (more) => Object.assign({ action_id: ACTION_ID, store: SHOP, kind: 
 const POSTED = { entry_id: ENTRY_ID, entry_no: 'JV-1' };
 const ON = { country: { gate: stub(undefined) }, ledger: { settingOf: stub({ enabled: true, currency: 'INR' }) } };
 const OFF = { country: ON.country, ledger: { settingOf: stub({ enabled: false }) } };
-const WITH = (actions) => Object.assign({}, ON, { actions });
+const WITH = (actions) => Object.assign({}, ON, { actions: Object.assign({ getAction: stub(VIEW()) }, actions) }); /* review and approve read the action first (seenWhole): the stand-in answers that read */
 const ADV = (patch, more) => Object.assign({ setup: { who: ADVISER }, headers: AS_FIRM, patch }, more);
 let attempts = 0;
 /** S36: every call of the owner is its own attempt (a fresh Idempotency-Key: the accept requires one); a scene may pass headers: {} to leave it off */
