@@ -61,3 +61,16 @@ assert.strictEqual((source('governance.js').match(/bankFacts\.cutVault\(req/g) |
 assert.strictEqual((source('integrations.js').match(/bankFacts\.cutMap\(req/g) || []).length, 2);
 assert.ok(/cutProfile\(req, profile\)/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'entities-me-read.js'), 'utf8')), 'the me include cuts too');
 console.log('  ok  each door asks the one helper');
+
+/* refusal path and fail closed: a request the gate cannot judge is refused like a change, and nothing runs after it; the owner passes */
+(async () => {
+  const asked = { status: 0, passed: false };
+  const res = { statusCode: 200, status(code) { asked.status = code; return this; }, setHeader() {}, set() { return this; }, type() { return this; }, json() { return this; }, send() { return this; }, end() { return this; }, getHeader() {} };
+  const unreadable = bank.gate(async () => { throw new Error('the vault could not be read'); });
+  await unreadable(Object.assign(person({}), { method: 'PUT', originalUrl: '/x', headers: {} }), res, () => { asked.passed = true; });
+  assert.strictEqual(asked.status, 403, 'refusal path: what cannot be judged is refused');
+  assert.strictEqual(asked.passed, false, 'fail closed: the write does not run');
+  await unreadable(owner, res, () => { asked.passed = true; });
+  assert.strictEqual(asked.passed, true, 'the owner passes without the question');
+  console.log('  ok  fail closed');
+})().catch((e) => { console.error(e); process.exitCode = 1; });
