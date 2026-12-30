@@ -77,6 +77,7 @@ async function main() {
   const app = express();
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
+  app.use('/api/books', require(path.join(API, 'routes', 'books-correct.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
@@ -116,8 +117,8 @@ async function main() {
     await bill(corrected, 120);
     const lines = await withEntity(shop.id, async (h) => (await h.query(`SELECT a.code, l.dr_minor, l.cr_minor, l.party_id FROM journal_line l JOIN ledger_account a ON a.account_id = l.account_id WHERE l.entity_id = $1 AND l.entry_id = $2`, [shop.id, wrong.entry_id])).rows);
     const redone = await call('POST', '/api/books/entries/' + wrong.entry_id + '/correct', { reason: 'it was 90.00', client_ref: RUN + 'fix', lines: lines.map((row) => Object.assign({ code: row.code, dr_minor: Number(row.dr_minor) ? 9000 : 0, cr_minor: Number(row.cr_minor) ? 9000 : 0 }, row.party_id ? { party_id: row.party_id } : {})) });
-    const [mine, items, ledger] = await standing(corrected, 'creditors');
-    ok('one of two bills corrected to 90.00: 210.00 owed, and the open items are the ledger', redone.status >= 200 && redone.status < 300 && Math.abs(mine) === 21000 && items === ledger, { redone, mine, items, ledger });
+    const [mine, items, ledger] = await standing(corrected, 'creditors'), shown = await owedOnPage(corrected, 'supplier');
+    ok('one of two bills corrected to 90.00: 210.00 owed on the page and in the items, and the open items are the ledger', redone.status >= 200 && redone.status < 300 && Math.abs(mine) === 21000 && shown === 21000 && items === ledger, { redone, mine, items, ledger, shown });
 
     const customer = (await withEntity(shop.id, (h) => require(path.join(API, 'lib', 'local-identity')).addCustomer(h, shop.id, { name: 'Customer ' + RUN }))).local.identity_id;
     const invoice = () => posted({ event: 'sale_invoice', customer, price_includes_tax: 'true', lines: line(120), doc_no: 'INV-9' });
