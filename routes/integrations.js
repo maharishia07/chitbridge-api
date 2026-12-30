@@ -1041,7 +1041,7 @@ router.post('/profile', auth, auth.requireScope('connector'), schemaValidate(PRO
     for (const k of Object.keys(a.fields))
       if (a.fields[k].derived && !m.values[k])
         m.values[k] = { value: a.fields[k].value, source: a.fields[k].source, as_of, rung: a.fields[k].rung || 'declared' };
-    const w = incoming.length ? await P.applyProfileMap(entity_id, m.values, { source, as_of, by: req.identity && req.identity.identity_id }) : { rows: 0 };
+    const w = incoming.length ? await P.applyProfileMap(entity_id, m.values, { source, as_of, who: req.identity && req.identity.identity_id }) : { rows: 0 };
     res.json(
       Object.assign({ message: (incoming.length ? 'Profile updated from ' + source : 'Nothing was updated') + held.words, written: m.written, kept: m.kept, rows: w.rows }, bankFacts.cutMap(req, PM.assess(await P.profileValues(entity_id))))
     );
