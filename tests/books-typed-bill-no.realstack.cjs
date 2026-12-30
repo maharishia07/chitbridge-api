@@ -126,7 +126,7 @@ async function main() {
     const seat = { identity_id: (await identityOf('s', 'Seat ' + RUN)).id, identity_type: 'actor', parent_entity_id: id, bridge_id: shop.bridgeId, display_name: 'Seat' };
     const blind = await rowOf(seat, '?side=supplier&bill_nos=1', A);
     console.log('  a seat with no sight of costs: ' + blind.status + ' row ' + JSON.stringify(blind.row && { bill_nos: blind.row.bill_nos, balance_minor: blind.row.balance_minor }));
-    ok('a seat that may not see costs gets no supplier number', !blind.text.includes('CB-120') && !blind.text.includes('"bill_nos"'), blind.text.slice(0, 500));
+    ok('a seat that may not see costs gets no supplier number', !blind.text.includes('CB-120') && blind.row && blind.row.bill_nos === null, blind.text.slice(0, 500));
     await posted('pay the second supplier', call(who, 'POST', '/api/books/payments', { party_id: B, direction: 'out', amount_minor: 12000, mode: 'bank', received_at: D, reference: RUN + 'pay', client_ref: RUN + 'pay', allocate: 'oldest_first' }));
     const paid = await rowOf(who, '?side=supplier&bill_nos=1', B);
     ok('a bill that is paid gives its number no longer', !paid.row || !(paid.row.bill_nos || []).length, paid.text.slice(0, 500));
