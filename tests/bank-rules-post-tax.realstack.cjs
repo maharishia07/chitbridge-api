@@ -34,7 +34,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
-const EXPECTED = 21; /* the checks below, counted: 7 entries, correct, invoice, statement, switch-on, month, 2 deletes, 2 undo, 5 registration; fewer ran = a failure *//* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 24; /* the checks below, counted: 7 entries, correct, invoice, 3 statement, second account, switch-on, month, 2 deletes, 2 undo, 5 registration; fewer ran = a failure *//* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -42,8 +42,8 @@ const RUN = 'rt' + (Date.now() % 1e10).toString(36).padStart(6, '0');
 const D = shopDayAt(-10, 'Australia/Sydney');
 const AFTER_D = shopDayAt(-5, 'Australia/Sydney');
 
-async function call(who, method, route, body) {
-  const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': 'rt-' + crypto.randomUUID() };
+async function call(who, method, route, body, more) {
+  const headers = Object.assign({ 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': 'rt-' + crypto.randomUUID() }, more);
   const res = await fetch(base + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   let answered = null;
   try { answered = await res.json(); } catch (_) { answered = null; }
@@ -88,6 +88,7 @@ async function main() {
   const app = express();
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
+  app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   const INPUT = require(path.join(API, 'lib', 'country')).packFor('AU').taxLedgers.gst.input;
@@ -119,10 +120,32 @@ async function main() {
     const waiting = await call(M.who, 'GET', '/api/books/attention?from=' + D + '&to=' + D);
     ok('only the 82.51 line asks for its tax invoice', waiting.status === 200 && waiting.body.no_tax_invoice === 1, said(waiting));
 
-    const fileId = crypto.randomUUID();
+    const fileOf = async (biz) => (await withEntity(biz.id, (h) => h.query("INSERT INTO bank_statement_file (entity_id, account_id, period_from, period_to, currency, sha256, attachment_id, name, size, mime, source) SELECT $1, account_id, $2::date, $2::date, 'AUD', $3, gen_random_uuid(), 'statement.csv', 10, 'text/csv', 'owner' FROM ledger_account WHERE entity_id = $1 AND code = $4 RETURNING id::text AS id", [biz.id, D, crypto.randomBytes(32).toString('hex'), biz.bank]))).rows[0].id;
+    const carried = async (got) => (postedOf(got) ? ((await withEntity(M.id, (h) => h.query('SELECT file_id::text AS file_id FROM journal_entry WHERE entity_id = $1 AND entry_id = $2', [M.id, postedOf(got).entry_id]))).rows[0] || {}).file_id : null);
+    const fileId = await fileOf(M);
     const tied = await M.post(M.line(6600, 'alphaco'), { statement_file_id: fileId });
-    const kept = postedOf(tied) ? (await withEntity(M.id, (h) => h.query('SELECT file_id::text AS file_id FROM journal_entry WHERE entity_id = $1 AND entry_id = $2', [M.id, postedOf(tied).entry_id]))).rows[0] : null;
-    ok('the entry carries the statement it came from', !!kept && kept.file_id === fileId, said(tied) + JSON.stringify(kept));
+    ok('the owner\'s entry carries the statement it came from', (await carried(tied)) === fileId, said(tied));
+
+    const P = await shop('p', registered);
+    const asked = await net.requestConnect({ parentId: (await net.nodeOf(P.id)).id, childId: (await net.nodeOf(M.id)).id }, await net.nodeOf(P.id));
+    await net.approve({ edgeId: asked.id }, await net.nodeOf(M.id));
+    const grant = await call(M.who, 'POST', '/api/books-grants', { grantee: P.id, purpose: 'bank lines', consent: true, preset: 'adviser', posting: 'adviser_posts' });
+    if (grant.status !== 201) throw new Error('grant ' + said(grant));
+    const firmLine = M.line(6700, 'alphaco');
+    const byFirm = await call(P.who, 'POST', '/api/books/bank/rules/post', { account: M.bank, currency: 'AUD', lines: [firmLine], statement_refs: [firmLine.ref], statement_file_id: fileId }, { 'x-books-for': M.id, 'x-books-role': 'adviser' });
+    ok('the firm\'s entry carries it too', (await carried(byFirm)) === fileId, said(byFirm));
+
+    const foreign = await M.post(M.line(6800, 'alphaco'), { statement_file_id: await fileOf(P) });
+    ok('a statement of another book is refused and nothing is posted', foreign.status === 422 && !postedOf(foreign), said(foreign));
+
+    const main_ = (await withEntity(M.id, (h) => h.query('SELECT parent_id FROM ledger_account WHERE entity_id = $1 AND code = $2', [M.id, M.bank]))).rows[0];
+    const added = await call(M.who, 'POST', '/api/books/accounts', { name: 'Second bank ' + RUN, parent_id: main_.parent_id });
+    if (added.status >= 300) throw new Error('account ' + said(added));
+    const second = added.body.account.code;
+    const onSecond = M.line(6900, 'alphaco');
+    const there = await call(M.who, 'POST', '/api/books/bank/rules/post', { account: second, currency: 'AUD', lines: [onSecond], statement_refs: [onSecond.ref] });
+    const credited = postedOf(there) ? (await withEntity(M.id, (h) => h.query('SELECT la.code FROM journal_line li JOIN ledger_account la ON la.entity_id = li.entity_id AND la.account_id = li.account_id WHERE li.entity_id = $1 AND li.entry_id = $2 AND li.cr_minor > 0', [M.id, postedOf(there).entry_id]))).rows.map((r) => r.code) : [];
+    ok('a second bank account: the entry is credited to it', JSON.stringify(credited) === JSON.stringify([second]), said(there) + JSON.stringify(credited));
 
     const noKind = await M.rule('noneco', null);
     const refusedOn = await M.switchOn(noKind);
