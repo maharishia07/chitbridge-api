@@ -1819,6 +1819,13 @@
   "POST /api/books/opening/replace": {
    "strict_input": true
   },
+  "POST /api/books/entries/:id/correct": {
+   "strict_input": true,
+   "idempotent_money_write": true
+  },
+  "POST /api/books/accounts/:id/rename": {
+   "strict_input": true
+  },
   "POST /api/books/events/batch": {
    "strict_input": true
   },
@@ -1833,6 +1840,10 @@
   },
   "POST /api/books/bank/last4": {
    "strict_input": true
+  },
+  "POST /api/books/bank/transfers/accept": {
+   "strict_input": true,
+   "idempotent_money_write": true
   },
   "POST /api/books/evidence": {
    "strict_input": true

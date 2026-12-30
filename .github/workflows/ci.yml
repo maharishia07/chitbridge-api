@@ -682,6 +682,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-events-batch-parity.realstack.cjs
+      - name: "HELD ENTRIES (31 Dec) · an entry accepted later takes the same steps and options as a direct one - real Postgres as cb_app"
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-held-and-direct-steps.realstack.cjs
       - name: "REQUIREMENTS 14-16 (auditor, 27 Dec) · P&L months, quarters, half years, years and year on year side by side - each column equals the ordinary profit and loss of the same dates across 30 June, the unfinished period carries no change; real Postgres as cb_app"
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
