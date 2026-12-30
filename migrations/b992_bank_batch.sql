@@ -17,6 +17,13 @@
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
+-- an earlier, unreleased form of these tables (a test database only) would be passed over without a word by IF NOT EXISTS: stop loudly instead, nothing changed
+DO $$ BEGIN
+  IF (to_regclass('public.bank_batch') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('public.bank_batch') AND attname = 'total_lines' AND NOT attisdropped))
+     OR (to_regclass('public.bank_batch_line') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('public.bank_batch_line') AND attname = 'currency' AND NOT attisdropped)) THEN
+    RAISE EXCEPTION 'b992 NOT RUN: an earlier form of bank_batch / bank_batch_line is in this database. On a test database: DROP TABLE bank_batch_line; DROP TABLE bank_batch; then run this file again. Nothing was changed.';
+  END IF;
+END $$;
 
 /* the key an account reference needs: a plain key on account_id is checked without row security and would accept another shop's account (the same index b988 makes) */
 CREATE UNIQUE INDEX IF NOT EXISTS ledger_account_entity_account_uq ON public.ledger_account (entity_id, account_id);
