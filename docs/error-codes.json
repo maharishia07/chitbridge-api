@@ -25457,6 +25457,19 @@
    ]
   },
   {
+   "code": "WAGES_STILL_OWED",
+   "status": "200",
+   "title": "Wages are still owed",
+   "shopkeeper": "Wages or super from an earlier pay entry are still owed. If this money pays them, use Pay staff, or the cost is counted twice.",
+   "hint": "If it pays them, use Pay staff on the Bank page's line instead.",
+   "owner_area": "people",
+   "since": "2026-12-30",
+   "raised_by": [
+    "POST /api/books/preview"
+   ],
+   "mark": "not-an-error"
+  },
+  {
    "code": "WEBHOOK_BAD_SIGNATURE",
    "status": "401",
    "title": "Delivery not signed",

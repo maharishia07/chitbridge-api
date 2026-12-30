@@ -391,6 +391,10 @@
    "mark": "not-an-error",
    "why": "a warning inside a 200, never a refusal"
   },
+  "WAGES_STILL_OWED": {
+   "mark": "not-an-error",
+   "why": "a warning inside a 200, never a refusal"
+  },
   "LOOKS_LIKE_OPEN_BILL": {
    "mark": "not-an-error",
    "why": "a warning inside a 200, never a refusal"
