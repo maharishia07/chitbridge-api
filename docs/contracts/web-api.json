@@ -2300,11 +2300,15 @@
     },
     "to_collect": {
      "minor": 118000,
-     "parties": 1
+     "parties": 1,
+     "owed_minor": 118000,
+     "paid_ahead_minor": 0
     },
     "to_pay": {
      "minor": 59000,
      "parties": 1,
+     "owed_minor": 59000,
+     "paid_ahead_minor": 0,
      "held_minor": 0,
      "held_bills": 0
     },
