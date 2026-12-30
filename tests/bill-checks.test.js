@@ -131,12 +131,12 @@ function warnHtml(shop, cart) {
   ['packKinds', 'lineKindOf', 'zeroNoReasonLines', 'zeroNoReasonNames', 'noTaxAnswerWords', 'noZeroReasonWords', 'dayWarnWords', 'addressRequired', 'addressWarnWords', 'buyerWarnWords', 'rateMay', 'billWarnLine', 'billWarnHTML'].forEach((n) => vm.runInContext(srcOf(n), w));
   return w.billWarnHTML();
 }
-it('three unrated items are ONE line with a count, not their names and a paragraph', () => {
+it('three unrated items are ONE line that names them and says where to set the tax (walk P 1129)', () => {
   const h = warnHtml(reg, [{ name: 'Poori' }, { name: 'Vada' }, { name: 'Idli' }, { name: 'Dosa', gst_rate: 5 }]);
-  assert(/>⚠ 3 items have no tax rate</.test(h), h);
-  assert(!/Poori/.test(h) && !/catalogue/.test(h), 'the detail is on the bill again');
+  assert(/>⚠ No tax answer for Poori, Vada, Idli — set its GST in Catalogue</.test(h), h);
+  assert.strictEqual(h.split('data-testid="till-warn-').length - 1, 2, 'one warning row and its one button: ' + h);
   assert(/data-testid="till-warn-norate-fix"[^>]*>Fix ›</.test(h), h);
-  assert(/>⚠ 1 item has no tax rate</.test(warnHtml(reg, [{ name: 'Poori' }])));
+  assert(/>⚠ No tax answer for Poori — set its GST in Catalogue</.test(warnHtml(reg, [{ name: 'Poori' }])));
 });
 it('the GSTIN/address clash is ONE line with Fix ›; the full words only behind it', () => {
   const h = warnHtml(Object.assign({}, reg, { pincode: '600100' }), [{ name: 'Dosa', gst_rate: 5 }]);
@@ -144,7 +144,7 @@ it('the GSTIN/address clash is ONE line with Fix ›; the full words only behind
   assert(!/Karnataka|Tamil Nadu|disagree/.test(h), 'the paragraph is back on the bill');
   const fx = fixSrc();
   assert(fx.indexOf("cl.words + '\\n\\n' + cl.fix") > 0, 'Fix › shows the full wording');
-  assert(fx.indexOf('#/app/profile') > 0 && fx.indexOf('#/app/catalogue') > 0, 'Fix › opens where it is fixed');
+  assert(fx.indexOf('/settings.html#/shop') > 0 && fx.indexOf('#/app/catalogue') > 0, 'Fix › opens where it is fixed');
 });
 it('a clean bill shows nothing', () => {
   assert.strictEqual(warnHtml(Object.assign({}, reg, { pincode: '560001' }), [{ name: 'Dosa', gst_rate: 5 }]), '');
@@ -169,7 +169,7 @@ it('the slip prints the chosen modifiers under the line, and the bill, chit and 
   assert(/if \(l\.mods && l\.mods\.length\) o\.mods = l\.mods;/.test(PAGE), 'the chit line carries mods');
   assert(/order: bill\.order \|\| undefined/.test(PAGE), 'the chit carries the order');
   const route = fs.readFileSync(path.join(__dirname, '..', 'routes', 'till.js'), 'utf8');
-  assert(/order: \(b\.order && typeof b\.order === 'object'\)/.test(route) && /mods: Array\.isArray\(l\.mods\)/.test(route), 'GET /api/till/bills returns them');
+  assert(/order: business\.order && typeof business\.order === 'object'/.test(route) && /mods: Array\.isArray\(item\.mods\)/.test(route), 'GET /api/till/bills returns them');
 });
 
 console.log('BF4 · one counter name, from the prefix the bills are numbered under');
