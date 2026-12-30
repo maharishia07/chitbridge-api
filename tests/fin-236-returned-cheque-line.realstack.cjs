@@ -1,0 +1,53 @@
+'use strict';
+/**
+ * FIN-236 on real Postgres: a cheque the bank sent back, returned from its own bank line. HAND (AU, A$): a customer pays 957.00 by cheque, it clears (bank +957.00), the bank sends it back and the Bank page reverses
+ * the receipt naming the return line (bank -957.00: the bank is where it started). The same line as an expense of 957.00: refused, the line is in the books as the reversal (b971), and nothing more moves.
+ * Run: needs BASE and ENV_FILE (tests/lib/truth-harness.cjs).
+ */
+const H = require('./lib/truth-harness.cjs');
+const { j, ok, kase, expect, freshShop, finish } = H;
+const RUN = 'f236' + (Date.now() % 1e9).toString(36).padStart(6, '0');
+const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' } };
+const line = (n) => 'bank:' + String(Date.now()).padStart(23, 'b').slice(-23) + n + '-' + n;
+const RECEIPT = line(1), RETURNED = line(2), DAY = '2026-10-26';
+const say = (r) => r.status + ' ' + JSON.stringify(r.b).slice(0, 300);
+
+(async () => {
+  console.log('\n== FIN-236 · a returned cheque holds its bank line · AU · run ' + RUN + ' ==');
+  ok(await j('/health'), 'health');
+  const S = await freshShop(RUN, 'Wattle', AU);
+  ok(await j('/api/books/enable', { method: 'POST', token: S.token }), 'books on');
+  const post = (path, body) => j(path, { method: 'POST', token: S.token, body });
+  ok(await post('/api/relationships/customers', { name: 'Cheque Payer' }), 'customer');
+  const listed = ok(await j('/api/crm/parties?limit=50', { token: S.token }), 'parties').b;
+  const who = (listed.parties || listed.items || listed.rows || []).find((row) => (row.name || row.display_name) === 'Cheque Payer');
+  const made = ok(await post('/api/books/payments', { party_id: who.party_id || who.id, direction: 'in', mode: 'cheque', amount_minor: 95700, cheque_no: '000236', cheque_bank: 'Test Bank', cheque_date: DAY, received_at: DAY, client_ref: RECEIPT }), 'cheque taken');
+  for (const status of ['deposited', 'cleared']) ok(await post('/api/books/cheques/' + made.b.payment.payment_id + '/status', { status, date: DAY }), status);
+  const tb = async () => {
+    const out = {};
+    (ok(await j('/api/books/trial-balance?asOf=2026-12-31', { token: S.token }), 'trial balance').b.rows || []).forEach((row) => { const net = (Number(row.dr_minor) || 0) - (Number(row.cr_minor) || 0); if (net) out[row.code] = net; });
+    return out;
+  };
+  const receipt = (ok(await j('/api/books/daybook?from=' + DAY + '&to=' + DAY, { token: S.token }), 'day book').b.entries || []).find((entry) => String(entry.source_ref || '').startsWith('pay:'));
+  let back = null;
+  await kase('RET-1', 'the return posts, naming its bank line, and the bank is where it started', async () => {
+    expect(receipt && receipt.entry_id, 'no cleared receipt in the day book');
+    const done = await post('/api/books/entries/' + receipt.entry_id + '/reverse', { reason: 'Cheque returned by the bank', date: DAY, bank_ref: RETURNED });
+    expect(done.status === 200 && done.b.ok !== false, say(done));
+    back = done.b.entry_no;
+    expect(Object.keys(await tb()).length === 2, 'only the customer and the income stand: ' + JSON.stringify(await tb()));
+  });
+  await kase('RET-2', 'the return line as an expense is refused, naming the reversal; nothing moves', async () => {
+    const before = JSON.stringify(await tb());
+    const picks = (ok(await j('/api/books/events', { token: S.token }), 'picks').b.picks || {}).expense_class || [], first = picks[0] || {};
+    const other = await post('/api/books/events', { kind: 'expense', class: first.role || first.v || first, amount: 957, paid_from: 'bank', date: DAY, client_ref: RETURNED });
+    expect(other.status === 409 && JSON.stringify(other.b).includes(back), say(other));
+    expect(JSON.stringify(await tb()) === before, 'something moved');
+  });
+  await kase('RET-3', 'a return naming a line that is already in the books is refused: nothing is reversed', async () => {
+    const second = ok(await post('/api/books/events', { kind: 'capital', amount: 100, into: 'bank', date: DAY, client_ref: 'p-' + RUN }), 'another entry');
+    const done = await post('/api/books/entries/' + second.b.entry_id + '/reverse', { reason: 'wrong line', date: DAY, bank_ref: RETURNED });
+    expect(done.status === 409, say(done));
+  });
+  finish();
+})().catch((e) => { console.log('FAILED', e.stack); process.exit(1); });
