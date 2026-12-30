@@ -1892,6 +1892,7 @@ Who was paid what on a pay run, and what of it stands as an advance; insert-only
 | `pay_run_money.amount_minor` · `currency` | bigint above 0 · text ISO 4217 | the money of the move |
 | `pay_run_money.ledger_code` | text, NULL | the person's advance ledger on an advance move |
 | `pay_run_money.retain_until` · `created_at` | date · timestamptz | kept at least as long as the run line |
+| `pay_run_money.row_id` | uuid | the row's own id: naming more of a payment for the same person on the same run is a further row |
 
 ### `attendance_week_paid` · b964 (proposed) · owner area: People (cb-people)
 

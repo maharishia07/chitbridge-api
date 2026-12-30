@@ -4,7 +4,7 @@
 --    The api is correct BEFORE and AFTER this file runs: until then the reads ask neither the table nor the columns (schema.hasTable / hasColumn) and old request bodies answer as before.
 -- NUMBER. b994, given by the coordinator (b992 and b993 are held by other work).
 -- WHAT. (1) pay_run_line.run_id: the run's lasting id (NULL reads as the line's own entry_id). pay_run_line.replaces_entry_id: the entry this run takes the place of. Both nullable, no backfill (the guard refuses UPDATE).
---       (2) pay_run_money: one row per money entry, run, person and kind. kind paid = money that left for this person; to_advance / from_advance = the part of it moved to, or back from, what the person owes (ledger_code).
+--       (2) pay_run_money: a row per money entry, run, person and kind, and one more each time a payment is named further (row_id). kind paid = money that left for this person; to_advance / from_advance = the part of it moved to, or back from, what the person owes (ledger_code).
 --           Insert-only. A row whose entry is reversed stops counting by the reader's own join, so nothing is ever edited.
 -- money-group: currency covers amount_minor
 -- PRIVACY. Per-person pay. person_key and employee_id are copied from the run line, with no key to any person table: a person who leaves keeps their rows.
@@ -41,7 +41,8 @@ CREATE TABLE IF NOT EXISTS pay_run_money (
   ledger_code  text,                                 -- the person's advance ledger, on an advance move
   retain_until date        NOT NULL,
   created_at   timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (entity_id, entry_id, run_id, person_key, kind),
+  row_id       uuid        NOT NULL DEFAULT gen_random_uuid(),  -- insert-only, so naming more of a payment for the same person is a further row
+  PRIMARY KEY (entity_id, entry_id, run_id, person_key, kind, row_id),
   CONSTRAINT pay_run_money_kind CHECK (kind IN ('paid', 'to_advance', 'from_advance')),
   CONSTRAINT pay_run_money_amount CHECK (amount_minor > 0),
   CONSTRAINT pay_run_money_currency CHECK (currency ~ '^[A-Z]{3}$'),
