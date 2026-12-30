@@ -30,10 +30,11 @@ const say = (r) => r.status + ' ' + JSON.stringify(r.b).slice(0, 300);
   };
   const receipt = (ok(await j('/api/books/daybook?from=' + DAY + '&to=' + DAY, { token: S.token }), 'day book').b.entries || []).find((entry) => String(entry.source_ref || '').startsWith('pay:'));
   let back = null;
-  await kase('RET-1', 'the return posts, naming its bank line, and the bank is where it started', async () => {
+  await kase('RET-1', 'the return pressed twice at the same moment posts once, naming its bank line, and the bank is where it started', async () => {
     expect(receipt && receipt.entry_id, 'no cleared receipt in the day book');
-    const done = await post('/api/books/entries/' + receipt.entry_id + '/reverse', { reason: 'Cheque returned by the bank', date: DAY, bank_ref: RETURNED });
-    expect(done.status === 200 && done.b.ok !== false, say(done));
+    const press = () => post('/api/books/entries/' + receipt.entry_id + '/reverse', { reason: 'Cheque returned by the bank', date: DAY, bank_ref: RETURNED });
+    const both = await Promise.all([press(), press()]), done = both.find((one) => one.status === 200), other = both.find((one) => one !== done);
+    expect(done && done.b.ok !== false && other.status === 409, both.map(say).join(' | '));
     back = done.b.entry_no;
     expect(Object.keys(await tb()).length === 2, 'only the customer and the income stand: ' + JSON.stringify(await tb()));
   });
@@ -48,6 +49,14 @@ const say = (r) => r.status + ' ' + JSON.stringify(r.b).slice(0, 300);
     const second = ok(await post('/api/books/events', { kind: 'capital', amount: 100, into: 'bank', date: DAY, client_ref: 'p-' + RUN }), 'another entry');
     const done = await post('/api/books/entries/' + second.b.entry_id + '/reverse', { reason: 'wrong line', date: DAY, bank_ref: RETURNED });
     expect(done.status === 409, say(done));
+  });
+  await kase('RET-4', 'the line taken back on the Bank page can be answered again (the reversal itself stays)', async () => {
+    const bank = (ok(await j('/api/books/accounts', { token: S.token }), 'accounts').b.accounts || []).find((account) => account.role === 'bank');
+    const undone = await post('/api/books/bank/marks', { account: bank.account_id, marks: [{ act: 'undo', key: DAY + '|d|957.00|returned', bank_line: RETURNED }] });
+    expect(undone.status === 201, say(undone));
+    const picks = (ok(await j('/api/books/events', { token: S.token }), 'picks').b.picks || {}).expense_class || [], first = picks[0] || {};
+    const again = await post('/api/books/events', { kind: 'expense', class: first.role || first.v || first, amount: 957, paid_from: 'bank', date: DAY, client_ref: RETURNED });
+    expect(again.status === 200 && again.b.ok !== false, say(again));
   });
   finish();
 })().catch((e) => { console.log('FAILED', e.stack); process.exit(1); });
