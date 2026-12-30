@@ -1,6 +1,5 @@
 -- RUN-2026-12-30-b994-pay-run-money.sql — for Athi: paste into the Supabase SQL editor AS postgres, SIT first. Byte-for-byte body of b994_pay_run_money.sql; run ONE of the two on a database, never both.
 -- schema-lint: allow R8 byte-for-byte copy of b994_pay_run_money.sql: Athi runs ONE of the two on a database, never both
-
 -- b994_pay_run_money.sql — who was paid what on a pay run, and which run replaces which (people; payroll piece 1e, 30 Dec 2026).
 --
 -- ⚠️ NOT RUN anywhere. cb-db reads it first (gate DB-79). Test boxes only; production is Athi's (Supabase SQL editor, AS postgres). Safe to repeat. It edits no row.
@@ -13,7 +12,7 @@
 -- PRIVACY. Per-person pay. person_key and employee_id are copied from the run line, with no key to any person table: a person who leaves keeps their rows.
 -- RETENTION. retain_until is at least the run line's (7 years). The ONE delete path stays ops.f_pay_run_line_purge(), widened here to both tables. ⚠️ Running b935 again would put back its one-table purge: run this file after it.
 -- OWNER: lib/pay-run-money.js · tests/pay-run-money.test.cjs · cb-db for the gate.
--- ROLL BACK (only while pay_run_money is empty): run b935's CREATE OR REPLACE FUNCTION ops.f_pay_run_line_purge() again; DROP TABLE IF EXISTS pay_run_money; DROP INDEX IF EXISTS pay_run_line_run_idx, pay_run_line_one_redo;
+-- ROLL BACK (only while pay_run_money is empty), inside BEGIN; SET LOCAL lock_timeout = '5s'; ... COMMIT; : run b935's CREATE OR REPLACE FUNCTION ops.f_pay_run_line_purge() again; DROP TABLE IF EXISTS pay_run_money; DROP INDEX IF EXISTS pay_run_line_run_idx, pay_run_line_one_redo;
 --    ALTER TABLE pay_run_line DROP COLUMN IF EXISTS run_id, DROP COLUMN IF EXISTS replaces_entry_id; then restart the api.
 -- CHECK (read-only, every row must read ok = true):
 --    SELECT 'two columns' AS what, count(*) = 2 AS ok FROM information_schema.columns WHERE table_name = 'pay_run_line' AND column_name IN ('run_id', 'replaces_entry_id')
