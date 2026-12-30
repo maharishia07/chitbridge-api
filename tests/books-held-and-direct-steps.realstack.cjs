@@ -231,6 +231,7 @@ async function otherKindCases() {
 
   const savings = must('savings account', await call(M.own, 'POST', '/api/books/accounts', { name: 'Savings account', parent_code: bank.parent })).account.code;
   const moved = shopDayAt(-45, ZONE), shut = shopDayAt(-40, ZONE);
+  must('an older entry, so the books start before the month signed', await written(journal(shopDayAt(-50, ZONE))));
   const move = await hold(M, { kind: 'contra', from: bank.code, to: savings, amount: 70, date: moved, line_account: bank.code, client_ref: lineRef() });
   const signed = await call(M.own, 'POST', '/api/books/bank/statements', { account: savings, period_from: shopDayAt(-60, ZONE), period_to: shut, statement_end: shut, opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0, currency: 'AUD', file_hash: RUN.padEnd(16, '0').slice(0, 16) });
   const shutMove = move.status === 202 ? await accept(M, move) : move;
