@@ -113,6 +113,26 @@ async function main() {
   const beside = (await ledgers(N)).find((one) => one.role === FEES) || {};
   ok('the list\'s ledger keeps the number and takes a plain ending', beside.code === '6095' && beside.name === 'Bank account fees (input-taxed) (country list)', beside);
 
+  /* a ledger the shop RETIRED still holds its number and its name */
+  const retire = (shopOf, code, active) => sql(shopOf, 'UPDATE ledger_account SET active = $3 WHERE entity_id = $1 AND code = $2', [shopOf.id, code, active]);
+  const feeRows = async (shopOf) => (await ledgers(shopOf)).filter((one) => one.role === FEES);
+  const R = await shop('r');
+  await takeOver(R, FEES, '6095', 'Old van');
+  await retire(R, '6095', false);
+  const byNumber = await bankFee(R, 'r1'), stood = await feeRows(R);
+  ok('retired by number: the fee posts, on another number', byNumber.status < 300 && stood.length === 1 && stood[0].code !== '6095', [said(byNumber), stood]);
+  const T = await shop('t');
+  await takeOver(T, FEES, '6500', 'Bank account fees (input-taxed)');
+  await retire(T, '6500', false);
+  const byName = await bankFee(T, 't1'), taken = await feeRows(T);
+  ok('retired by name: the fee posts, the list\'s ledger takes a plain ending', byName.status < 300 && taken.length === 1 && taken[0].name === 'Bank account fees (input-taxed) (country list)', [said(byName), taken]);
+  for (const [shopOf, code, tag, how] of [[R, '6095', 'r2', 'number'], [T, '6500', 't2', 'name']]) {
+    const before = await feeRows(shopOf);
+    await retire(shopOf, code, true);
+    const again = await bankFee(shopOf, tag), after = await feeRows(shopOf);
+    ok('retired by ' + how + ', then switched on again: the next fee posts on the same ledger', again.status < 300 && after.length === 1 && before.length === 1 && after[0].code === before[0].code, [said(again), before, after]);
+  }
+
   server.close();
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

@@ -20,7 +20,7 @@ for (const country of ['AU', 'IN', 'AE', 'NZ']) {
   for (const row of rowsOf(pack).filter((one) => one.since_version && one.role)) {
     tried++;
     const what = country + ' ' + row.code + ' ' + row.name;
-    for (const [how, ledger] of [['the number', own(row.code, 'Own ledger', row.group)], ['the name', own(String(Number(row.code) + 1), row.name, row.group)], ['both', own(row.code, row.name, row.group)]]) {
+    for (const [how, ledger] of [['the number', own(row.code, 'Own ledger', row.group)], ['the name', own(String(Number(row.code) + 1), row.name, row.group)], ['both', own(row.code, row.name, row.group)], ['the number, retired', Object.assign(own(row.code, 'Old ledger', row.group), { active: false })], ['the name, retired', Object.assign(own(String(Number(row.code) + 1), row.name, row.group), { active: false })]]) {
       const chart = groupRows(pack).concat([ledger]);
       let laid = null, why = '';
       try { laid = engines.packWith(pack, chart); } catch (failure) { why = failure.message; }
