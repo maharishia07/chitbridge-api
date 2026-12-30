@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 /**
  * tests/staff-pay-countries.test.cjs — pay in the books, once per country pack (IN, AU, AE, NZ), through the real routes on the manual rig.
  * PROVES (hand figures, minor units):
@@ -20,7 +21,8 @@ const COUNTRIES = {
 if (!process.argv[2]) {
   const failed = Object.keys(COUNTRIES).filter((code) => spawnSync(process.execPath, [__filename, code], { stdio: 'inherit' }).status !== 0);
   if (failed.length) console.log('\n  ✗ failed for ' + failed.join(', '));
-  process.exit(failed.length ? 1 : 0);
+  process.exitCode = failed.length ? 1 : 0;
+  return;
 }
 
 const { rig, addStaffLedger, counter, SUPP } = require('./support/books-manual-rig.cjs');
@@ -29,7 +31,7 @@ const row = country.row && { country: code, currency_code: country.row[0], timez
 
 (async () => {
   const R = await rig(row, '2026-11-30');
-  if (!R) process.exit(0);
+  if (!R) return;
   const { q } = R, { ok, eq, done } = counter();
   let presses = 0;
   const event = (kind, extra) => Object.assign({ kind, client_ref: code + '-' + ++presses }, extra);
@@ -104,4 +106,4 @@ const row = country.row && { country: code, currency_code: country.row[0], timez
 
   R.close();
   done();
-})().catch((error) => { console.error(error.stack); process.exit(1); });
+})().catch((error) => { console.error(error.stack); process.exitCode = 1; });

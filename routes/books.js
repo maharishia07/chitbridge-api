@@ -718,8 +718,7 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
 /** the whole dues answer this question reads, before the seat's cut and the page */
 async function duesWholeOf(req, { withFinance, sides, asOf }) {
   const entity = ctx(req);
-  const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
-  const byDay = require('../lib/books-credit-calendar').asks(req.query, withFinance); /* the Credit calendar */
+  const asPayables = Dues.isPayables(withFinance, req.query.side), byDay = require('../lib/books-credit-calendar').asks(req.query, withFinance); /* F4 Payables: the supplier side of CB Finance · the Credit calendar */
   const billNos = req.query.bill_nos === '1' && ((await require('../lib/cost').isCostBlind(req, entity)) ? 'customer' : 'all'); /* the Bills list's numbers; supplier ones only for a seat that may see costs */
   const { rows: dueRows, payables, tbControl, notItemised, calendar } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, byDay, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1', billSearch: req.query.list === '1', billNos }));
   return {
