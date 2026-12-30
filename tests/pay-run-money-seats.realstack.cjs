@@ -117,6 +117,13 @@ async function main() {
     ok('11 the shop\'s accountant (the whole business) may say it', byAccountant.status === 200 && byAccountant.body.ok === true, said(byAccountant));
     const byOwner = await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people, client_ref: RUN + '-own' } });
     ok('12 the owner may say it', byOwner.status === 200, said(byOwner));
+
+    /* the batch door works for the owner: a second run of another day, paid by name through it */
+    const before = new Date(Date.parse(day) - 7 * 86400000).toISOString().slice(0, 10);
+    const second = await event(owner, { kind: 'pay_run', class: 'wages', period_from: before, period_to: before, employees: [{ name: 'Kit Lowen', employee_id: KIT, gross_minor: 10000, withheld_minor: 0, super_minor: 0 }] });
+    const had = await rows();
+    const batched = await call(owner, 'POST', '/api/books/events/batch', { body: { events: [{ kind: 'staff_payment', pays: 'net_wages', amount_minor: 10000, paid_from: 'bank', date: day, client_ref: RUN + '-ob', run_id: second.body.entry_id, people: [{ person: KIT, amount_minor: 10000 }] }] } });
+    ok('13 the owner pays by name through the batch door, and the money row is kept', batched.status < 300 && (await rows()) === had + 1, said(batched) + ' rows ' + had + ' -> ' + (await rows()));
   } finally {
     server.close();
   }
