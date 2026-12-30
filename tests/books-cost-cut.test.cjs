@@ -47,7 +47,7 @@ const EXEMPT = ['/bank/log', '/bank/transfers' /* the bank record: the accountan
 
 /* ── EVERY books read of the contract has one answer for a person without cost sight. A new GET with none here fails the case. ── */
 /* refused before anything is looked up: the report holds costs */
-const STOPPED = ['/pl', '/trial-balance', '/bs', '/compare/:id', '/compare/:id/csv', '/returns', '/gst/lodged', '/year/:fy/status', '/packs/:id', '/packs/:id/file', '/evidence/:id', '/opening', '/opening/years', '/bank/answers', '/bank/rules', '/bank/transfers', '/suspense/items'];
+const STOPPED = ['/pl', '/trial-balance', '/bs', '/compare/:id', '/compare/:id/csv', '/returns', '/gst/lodged', '/year/:fy/status', '/packs/:id', '/packs/:id/file', '/evidence/:id', '/opening', '/opening/years', '/bank/answers', '/bank/rules', '/suspense/items'];
 /* answered, with every cost figure cut (the walk below proves it) */
 const CUT = ['/daybook', '/dues', '/dues/ids', '/ledger/:account', '/party/:id/statement', '/party/:id/bills', '/attention', '/overview', '/cashflow', '/periods', '/bank/rail', '/cheques', '/todo', '/payments/:id/advice', '/terms', '/health'];
 /* holds no cost, and why */
@@ -63,9 +63,7 @@ const NO_COST = {
 /* the owner's own doors: this person is refused by the role */
 const OWNERS = ['/status', '/backfill', '/move-in/imports', '/recurring', '/risk', '/assets', '/assets/:id/missed-years', '/depreciation/schedule', '/fx-revalue'];
 const ANY_ID = '12345678-1234-4234-8234-123456789012';
-/* a door that asks for its days gets them: without, it answers 422 before the seat is asked about costs */
-const DAYS = { '/bank/transfers': '?from=2026-04-01&to=2026-10-30' };
-const filled = (route) => route.replace(':fy', '2026').replace(':account', 'creditors').replace(/:[a-z_]+/g, ANY_ID) + (DAYS[route] || '');
+const filled = (route) => route.replace(':fy', '2026').replace(':account', 'creditors').replace(/:[a-z_]+/g, ANY_ID);
 
 async function asReader(reader) {
   const http = require('http');
@@ -87,7 +85,7 @@ async function asReader(reader) {
     app = express();
   app.use(express.json());
   const router = require(path.join(H.API, 'routes', 'books'));
-  const others = ['books-suspense', 'books-opening', 'books-bank-transfers'].map((name) => require(path.join(H.API, 'routes', name)));
+  const others = ['books-suspense', 'books-opening'].map((name) => require(path.join(H.API, 'routes', name)));
   app.use('/api/books', router);
   others.forEach((other) => app.use('/api/books', other));
   const srv = app.listen(0),
