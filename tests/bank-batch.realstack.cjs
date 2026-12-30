@@ -33,7 +33,7 @@ const fakeAuth = async (req, res, next) => { try { req.identity = JSON.parse(Str
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 15; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 17; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 900))); } };
 const RUN = 'bb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -143,6 +143,22 @@ async function main() {
     const refusedList = await call(staff, 'GET', '/api/books/bank/batches');
     const refusedStart = await call(staff, 'POST', '/api/books/bank/batches', { account: bank, file_id: fileId });
     ok('a seat without access: 403, no row and no count', refusedList.status === 403 && refusedList.body.rows === undefined && refusedList.body.running === undefined && refusedStart.status === 403, [refusedList, refusedStart]);
+
+    const back7 = day(200).slice(0, 7), monthEnd = new Date(Date.UTC(Number(back7.slice(0, 4)), Number(back7.slice(5, 7)), 0)).toISOString().slice(0, 10);
+    const signed = await call(M.own, 'POST', '/api/books/bank/statements', { account: bank, period_from: back7 + '-01', period_to: monthEnd, opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, unmatched_lines: 0, currency: 'AUD' });
+    const oldLines = [{ date: back7 + '-10', words: 'PAPERCO OLD A', cents: -1400 }, { date: back7 + '-11', words: 'PAPERCO OLD B', cents: -1500 }];
+    const oldBatch = await start(await keep('old.csv', oldLines));
+    await drain();
+    const old = await read(oldBatch.id);
+    ok('a signed month: nothing added, both lines wait and say why', signed.status === 201 && old.added === 0 && old.wait === 2 && old.reasons.length === 1 && old.reasons[0].reason === 'RULE_WAIT_SIGNED_OFF', [signed, figures(old), old.reasons]);
+
+    const books = require(path.join(API, 'lib', 'books.js')), real = books.settingOf;
+    const brokenBatch = await start(await keep('broken.csv', [{ date: day(3), words: 'PAPERCO BROKEN', cents: -1600 }]));
+    books.settingOf = async () => { throw new Error('the database went away'); };
+    for (let at = 0; at < 3; at++) await Run.tick();
+    books.settingOf = real;
+    const broken = await read(brokenBatch.id);
+    ok('three turns that fail: paused and said, nothing added', broken.state === 'paused' && /could not go on/.test(String(broken.why)) && broken.todo === 1, [broken.state, broken.why, broken.todo]);
 
     let notYours = null;
     await Batch.create({ identity: { identity_id: crypto.randomUUID(), identity_type: 'actor', parent_entity_id: M.id }, books: (await asOwner()).books }, M.id, { account: bank, file_id: fileId }).catch((failure) => { notYours = failure.status; });
