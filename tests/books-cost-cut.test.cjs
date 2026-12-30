@@ -47,7 +47,7 @@ const EXEMPT = ['/bank/log', '/bank/statement-files', '/bank/statement-files/:id
 
 /* ── EVERY books read of the contract has one answer for a person without cost sight. A new GET with none here fails the case. ── */
 /* refused before anything is looked up: the report holds costs */
-const STOPPED = ['/pl', '/trial-balance', '/bs', '/compare/:id', '/compare/:id/csv', '/returns', '/gst/lodged', '/year/:fy/status', '/packs/:id', '/packs/:id/file', '/evidence/:id', '/opening', '/opening/years', '/bank/answers', '/bank/rules', '/suspense/items'];
+const STOPPED = ['/pl', '/trial-balance', '/bs', '/compare/:id', '/compare/:id/csv', '/returns', '/gst/lodged', '/year/:fy/status', '/packs/:id', '/packs/:id/file', '/evidence/:id', '/opening', '/opening/years', '/bank/answers', '/bank/rules', '/bank/transfers', '/suspense/items'];
 /* answered, with every cost figure cut (the walk below proves it) */
 const CUT = ['/daybook', '/dues', '/dues/ids', '/ledger/:account', '/party/:id/statement', '/party/:id/bills', '/attention', '/overview', '/cashflow', '/periods', '/bank/rail', '/cheques', '/todo', '/payments/:id/advice', '/terms', '/health'];
 /* holds no cost, and why */
@@ -85,7 +85,7 @@ async function asReader(reader) {
     app = express();
   app.use(express.json());
   const router = require(path.join(H.API, 'routes', 'books'));
-  const others = ['books-suspense', 'books-opening'].map((name) => require(path.join(H.API, 'routes', name)));
+  const others = ['books-suspense', 'books-opening', 'books-bank-transfers'].map((name) => require(path.join(H.API, 'routes', name)));
   app.use('/api/books', router);
   others.forEach((other) => app.use('/api/books', other));
   const srv = app.listen(0),
