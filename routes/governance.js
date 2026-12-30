@@ -375,7 +375,7 @@ router.get('/profile', auth, async (req, res) => {
 router.put('/profile', auth, writeGate, ...checked('PUT /profile'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    const saved = bankFacts.cutProfile(req, await require('../lib/profile').saveProfile(entity_id, req.body || {}));
+    const saved = await require('../lib/profile').saveProfile(entity_id, req.body || {});
     /* ⚠ AFTER the save, not before it. Announcing a change that has not happened yet is a lie every open tab
        acts on, and it would fire even when saveProfile throws. */
     try {
@@ -385,7 +385,7 @@ router.put('/profile', auth, writeGate, ...checked('PUT /profile'), async (req, 
     }
     /* S34: the same eight keys GET /profile answers (saveProfile answers the profile it just wrote) */
     // prettier-ignore
-    res.json({ trade_mode: saved.trade_mode, markets: saved.markets, sectors: saved.sectors, adopted: saved.adopted, vault: saved.vault, vault_version: saved.vault_version, invoice_party: saved.invoice_party, vault_encrypted: saved.vault_encrypted });
+    res.json({ trade_mode: saved.trade_mode, markets: saved.markets, sectors: saved.sectors, adopted: saved.adopted, vault: bankFacts.cutProfile(req, saved).vault, vault_version: saved.vault_version, invoice_party: saved.invoice_party, vault_encrypted: saved.vault_encrypted });
   } catch (err) {
     problem(req, res, thrownAs(err, req, 'Save profile failed'));
   }
