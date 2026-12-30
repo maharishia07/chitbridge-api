@@ -25574,6 +25574,10 @@
    "title": "Wages are still owed",
    "shopkeeper": "Wages or super from an earlier pay entry are still owed. If this money pays them, use Pay staff, or the cost is counted twice.",
    "hint": "If it pays them, use Pay staff on the Bank page's line instead.",
+   "fix": {
+    "none": true,
+    "label": "Use Pay staff for this line"
+   },
    "owner_area": "people",
    "since": "2026-12-30",
    "raised_by": [
