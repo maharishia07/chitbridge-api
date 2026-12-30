@@ -24,5 +24,26 @@ const KNOWN = { 'lib/books-action.js': 'its events go through books-held-post (c
 const loose = files.filter((file) => builds.test(read(file)) && writes.test(read(file)) && !KNOWN[file]);
 ok('no other file builds an event and calls the writer', loose.length === 0, loose.join(', '));
 
+/* every option a direct door's contract takes is carried into the held body, or refused in words; never dropped in silence */
+const contract = require('../lib/books-contract').ROUTES;
+const { bodyOf } = require('../lib/books-action-body');
+const SAMPLE = { narration: 'x', date: '2026-10-01', lines: [{ code: '1000', dr_minor: 1 }, { code: '4000', cr_minor: 1 }], ref: 'r', currency: 'AUD', clears_suspense: 'MJ/1', statement_file_id: '00000000-0000-4000-8000-000000000001', reason: 'x', returns_lodged: true, hard: true, amend_tax: true, against_ref: 'INV-1' };
+const ELSEWHERE = { client_ref: 'the action\'s own reference (books_action_step.action_ref)' };
+/** the direct door → the held kind, and what the held body holds beside the route's own words */
+const DOORS = [['POST /entries', 'journal', {}], ['POST /entries/:id/reverse', 'reverse', { entry_id: '00000000-0000-4000-8000-000000000002', reason: 'x' }], ['POST /periods/:fy/:p/:act', 'unlock', { fy: '2026-27', period: 7, reason: 'x' }], ['POST /year/:fy/close', 'year_close', { fy: '2026-27' }]];
+for (const [route, kind, base] of DOORS) {
+  const keys = ((contract[route] || {}).body) || [];
+  ok(route + ': the contract names its options', keys.length > 0, route);
+  const lost = keys.filter((key) => !ELSEWHERE[key]).filter((key) => {
+    const given = Object.assign({}, kind === 'journal' ? { date: SAMPLE.date, lines: SAMPLE.lines } : base, { [key]: SAMPLE[key] });
+    if (clears(kind, key)) return false;
+    try { const kept = bodyOf(kind, given, true); return kept[key] === undefined; } catch (_) { return false; /* refused in words */ }
+  });
+  ok('held ' + kind + ': every option of ' + route + ' is carried or refused', lost.length === 0, lost.join(', '));
+}
+/** a body that clears a suspense item is read by the journal alone */
+function clears(kind, key) { return key === 'clears_suspense' && kind !== 'journal'; }
+ok('a day book event is held whole', JSON.stringify(bodyOf('event', { kind: 'expense', anything_new: 1 }, true)).includes('anything_new'));
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

@@ -210,7 +210,8 @@ async function otherKindCases() {
   const done = held.status === 202 ? await accept(M, held) : held;
   ok('reversal 1: a held reversal posts on the day that was asked', done.status === 200 && ((await reversalOf(dated.entry_id)) || {}).day === asked, [said(held), said(done), await reversalOf(dated.entry_id), asked]);
 
-  const parked = must('park', await post(M, { kind: 'contra', from: bank.code, to: suspense.code, amount: 440, date: shopDayAt(-8, ZONE), client_ref: lineRef() }));
+  const statementRef = 'bank:' + require('crypto').randomBytes(12).toString('hex') + '-1'; /* a park is taken only from a statement line's own reference */
+  const parked = must('park', await post(M, { kind: 'contra', from: bank.code, to: suspense.code, amount: 440, date: shopDayAt(-8, ZONE), client_ref: statementRef }));
   const early = await reverseHeld(parked.entry_id);
   must('clear part', await post(M, { kind: 'journal', date: DAY, narration: 'said what it is', lines: [{ code: expense.code, dr_minor: 10000 }, { code: suspense.code, cr_minor: 10000 }], clears_suspense: parked.entry_no, client_ref: RUN + ':clear' }));
   const late = early.status === 202 ? await accept(M, early) : early;
