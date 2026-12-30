@@ -45,7 +45,8 @@ staff.runOfEntry = async () => ({ run_id: RUN, pay_run: true, reversed });
 staff.linesOfRun = async () => [{ employee_id: KIT, person_key: 'kit lowen', net_minor: 2000, currency: 'AUD', retain_until: '2033-06-30' }];
 staff.liveRunsAmong = async (handle, entity, ids) => ids.filter((id) => id === 'run-entry').map((id) => ({ entry_id: id, run_id: RUN }));
 
-const handleHolding = (minor) => ({ query: async () => ({ rows: [{ minor }] }) });
+/* what the ledger query answers: a row when money has come back on the ledger since the advance */
+const handleCameBack = (cameBack) => ({ query: async () => ({ rows: cameBack ? [{}] : [] }) });
 const paid = (minor) => ({ entry_id: 'p1', run_id: RUN, employee_id: KIT, kind: 'paid', amount_minor: minor, ledger_code: null });
 const advance = (minor) => ({ entry_id: 'a1', run_id: RUN, employee_id: KIT, kind: 'to_advance', amount_minor: minor, ledger_code: '1410' });
 const reset = (rows) => { posted.length = 0; added.length = 0; rowsNow.length = 0; rowsNow.push(...rows); ready = true; reversed = false; chart = [{ code: '1410' }]; };
@@ -94,12 +95,12 @@ const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok   ' 
   });
   await t('refused: an advance already got back is not taken back a second time', async () => {
     reset([paid(2000), advance(8000)]);
-    await assert.rejects(redo.rebalance(handleHolding(0), 'shop', RUN, CTX), code('PAY_RUN_ADVANCE_RECOVERED'));
+    await assert.rejects(redo.rebalance(handleCameBack(true), 'shop', RUN, CTX), code('PAY_RUN_ADVANCE_RECOVERED'));
     assert.strictEqual(posted.length, 0);
   });
   await t('the money is all settled: the old advance is mirrored whole', async () => {
     reset([paid(2000), advance(8000)]);
-    await redo.rebalance(handleHolding(8000), 'shop', RUN, CTX);
+    await redo.rebalance(handleCameBack(false), 'shop', RUN, CTX);
     assert.deepStrictEqual(posted.map((p) => [p.type, p.reverses]), [['reversal', 'a1']]);
   });
   await t('plain Reverse: refused on a run with money on it and on an advance journal', async () => {
