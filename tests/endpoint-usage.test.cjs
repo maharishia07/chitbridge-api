@@ -71,6 +71,16 @@ check('a bucket follows its best evidence: A over C over B; a declaration alone 
   assert.strictEqual(rows[3].weak, false);
 });
 
+check('one handler at two addresses is one DECLARATION: three routes named on one line are three, one declaration under two mounts is one', () => {
+  const API = path.join(__dirname, '..');
+  const row = (full, at) => ({ file: 'routes/books.js', line: 1, span: [at, at + 10], method: 'GET', full });
+  const rows = [row('/x/a', 0), row('/x/b', 20), row('/x/c', 40), row('/y/d', 60), row('/z/d', 60)];
+  assert.deepStrictEqual(
+    twinsOf.twins(API, rows).twoAddresses.mountedTwice.map((item) => item.addresses),
+    [['GET /y/d', 'GET /z/d']]
+  );
+});
+
 check('the CTP router is the one handler at two addresses; no array path', () => {
   const API = path.join(__dirname, '..');
   const text = fs.readFileSync(path.join(API, 'server.js'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
