@@ -7,7 +7,7 @@
 const path = require('path');
 const API = path.join(__dirname, '..');
 const engines = require(path.join(API, 'lib', 'books-engines'));
-const { clear, movedNotes } = require(path.join(API, 'lib', 'books-pack-clear'));
+const { clear } = require(path.join(API, 'lib', 'books-pack-clear'));
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) pass++; else fail++; console.log((cond ? '  ok   ' : '  FAIL ') + what + (cond || info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 500))); };
 const rowsOf = (pack) => [].concat(pack.ledgers || [], pack.expense_classes || [], pack.income_classes || []);
@@ -32,7 +32,6 @@ for (const country of ['AU', 'IN', 'AE', 'NZ']) {
       const written = { account_id: 'w', code: moved.code, name: moved.name, role: row.role, is_group: false, active: true };
       const later = chart.concat([written, own(String(Number(moved.code) + 2), 'Added later', row.group)]);
       ok(what + ': ' + how + ', a written row does not move again', rowsOf(clear(pack, later)).find((one) => one.role === row.role).code === moved.code);
-      ok(what + ': ' + how + ', said once on that ledger', movedNotes(pack, later).size === 1, [...movedNotes(pack, later)]);
     }
   }
   ok(country + ': a shop with no ledger of its own reads the pack as written', clear(pack, groupRows(pack)) === pack);

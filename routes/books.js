@@ -409,7 +409,6 @@ router.get('/accounts', auth, on, ...checked('GET /accounts'), async (req, res) 
     const e = ctx(req);
     const { chart, older } = await withEntity(e, async (handle) => ({ chart: await Store.accounts(handle, e), older: await require('../lib/books-account-rename').olderNames(handle, e) }));
     const codeOf = new Map(chart.map((item) => [String(item.account_id), item.code]));
-    const notes = require('../lib/books-pack-clear').movedNotes(BooksLib.packOf(req.books), chart); /* said on the ledger's own row, once */
     /* FX-AU1: a PARKED row (active false — only books-store.parkChart writes it, when the country was corrected before anything posted) is
        the old country's ledger the new pack did not lay over: never posted to, kept only because cb_app has no DELETE (b272). It is not the
        shop's chart and is not shown — India's CGST/SGST/IGST beside Australia's GST was the F8 finding. Code allocation still sees it (S.accounts). */
@@ -426,7 +425,7 @@ router.get('/accounts', auth, on, ...checked('GET /accounts'), async (req, res) 
           nature: item.nature,
           role: item.role,
           parent_code: item.parent_id ? codeOf.get(String(item.parent_id)) || null : null,
-          active: item.active !== false, ...(notes.has(String(item.code)) ? { note: notes.get(String(item.code)) } : {}), ...(older.has(String(item.account_id)) ? { was: { name: older.get(String(item.account_id)).name, on: require('../lib/books-hooks').dayOf(older.get(String(item.account_id)).at, req.books) } } : {})
+          active: item.active !== false, ...(older.has(String(item.account_id)) ? { was: { name: older.get(String(item.account_id)).name, on: require('../lib/books-hooks').dayOf(older.get(String(item.account_id)).at, req.books) } } : {})
         }))
     });
   } catch (err) {

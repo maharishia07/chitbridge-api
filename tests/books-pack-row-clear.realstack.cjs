@@ -102,9 +102,6 @@ async function main() {
   const feeCode = held[0] ? held[0].code : '';
   ok('both fees are on it, 20.00', (await balanceOf(M, feeCode)) === 2000, await balanceOf(M, feeCode));
   ok('the shop\'s own 6095 holds its own 100.00 and no fee', (await balanceOf(M, '6095')) === 10000, await balanceOf(M, '6095'));
-  const chart = must('the chart', await call(M.own, 'GET', '/api/books/accounts'));
-  const row = (chart.accounts || []).find((one) => one.code === feeCode) || {};
-  ok('the ledger list says once, in plain words, why it stands there', row.note === 'The country list uses 6095 for bank account fees. You use 6095 yourself, so ours is at ' + feeCode + '.' && (chart.accounts || []).filter((one) => one.note).length === 1, row);
   /* the return: the same fees with and without a moved ledger */
   const mine = await boxes(M), theirs = await boxes(plain);
   ok('G1, G11, 1A and 1B read the same as the plain shop\'s for the same fees', mine === theirs, [mine, theirs]);
