@@ -18,7 +18,7 @@ const ledger = require('../lib/books');
 const countrySetup = require('../lib/country-setup');
 const actions = require('../lib/books-action');
 const contract = require('../lib/books-actions-contract');
-const { forBooksDoor } = require('../lib/seat-cut'); /* a person without cost sight reads the queue as they read the day book */
+const { forBooksDoor, blindOf } = require('../lib/seat-cut'); /* a person without cost sight reads the queue as they read the day book */
 const storeRight = require('../lib/right-store'); /* the ONE stale-page test (also the front of every firm write in middleware/books-grant) */
 const approval = require('../lib/books-approval'); /* SHOPBK-B: the shop's own Bookkeeper's held entries, the same queue */
 /* S36: the accept POSTS to the ledger, so it is a money write: one Idempotency-Key per attempt, a replay answers the FIRST answer (never a 409 on a post that succeeded) */
@@ -138,6 +138,7 @@ const HIDDEN_WORDS = 'This entry shows costs, and your sign-in does not. Somebod
 async function seenWhole(req, res, next) {
   try {
     const actor = firmActor(req);
+    if (!actor.own_only && !(await blindOf(req, storeOf(req)))) return next(); /* a reader with sight is not read for here: the door reads once, its own way */
     const view = await actions.getAction(storeOf(req), req.params.id, actor).catch((failure) => {
       if (failure.status === 404) return null;
       throw failure;
