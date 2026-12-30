@@ -18,7 +18,8 @@ const express = require('express');
 const { shopDayAt } = require('./lib/shop-day.cjs');
 const API = path.join(__dirname, '..');
 const authPath = require.resolve(path.join(API, 'middleware', 'auth.js'));
-const { query, withEntity, pool } = require(path.join(API, 'db'));
+const db = require(path.join(API, 'db'));
+const { query, withEntity } = db;
 const fakeAuth = async (req, res, next) => {
   if (req.identity) return next();
   try { req.identity = JSON.parse(String(req.headers['x-test-as'] || '')); } catch (_) { return res.status(401).json({ error: 'no test identity' }); }
@@ -101,11 +102,11 @@ async function main() {
       await act();
       ok(what + ': the shop itself reads ' + (shortMinor === null ? 'nothing short' : shortMinor / 100 + ' short'), (await short()) === shortMinor, await short());
       const seen = await listed(), truth = await live();
-      ok(what + ': the firm\'s list says ' + (days === null ? 'no shortage' : 'short in ' + days + ' days'), seen.cash_days === days, { list: seen.cash_days, live: truth.cash_days });
+      ok(what + ': the firm\'s list says ' + (days === null ? 'no shortage' : 'short in ' + days + ' days'), seen.health.cash_days === days, { list: seen.health.cash_days, live: truth.health.cash_days });
     }
 
     await refresh.refreshFirm(firm.id, new Set([String(shop.id)]));
-    ok('at the start: 400.00 short, the list says 5 days', (await short()) === 40000 && (await listed()).cash_days === 5, [await short(), (await listed()).cash_days]);
+    ok('at the start: 400.00 short, the list says 5 days', (await short()) === 40000 && (await listed()).health.cash_days === 5, [await short(), (await listed()).health.cash_days]);
     const promise = (amount) => async () => must('promise', await call(shop.own, 'POST', '/api/crm/parties/' + late + '/outcome', { outcome: 'will_pay', due_at: day(-3), amount_minor: amount }));
     const openPromise = async () => (await withEntity(shop.id, (h) => h.query('SELECT followup_id FROM party_followup WHERE owner_entity_id = $1 AND done_at IS NULL AND promise_minor IS NOT NULL', [shop.id]))).rows[0].followup_id;
     await after('a promise of 500.00 is taken', promise(50000), null, null);
@@ -126,7 +127,7 @@ async function main() {
     server.close();
   }
   console.log(pass + ' passed, ' + fail + ' failed');
-  await pool.end().catch((closing) => console.error('pool did not close', closing.message));
+  await db.pool.end().catch((closing) => console.error('pool did not close', closing.message));
   process.exit(fail ? 1 : 0);
 }
 main().catch((err) => { console.error(err); process.exit(1); });
