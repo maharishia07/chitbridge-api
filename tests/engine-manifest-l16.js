@@ -175,6 +175,8 @@ const INFRA = [
   'tax-ledger-page.js', /* ACC-291 (14 Dec 2026): one page of the tax ledger's rows, after the month is summed; slices a list, no tax rule */
   'books-movein-floor.js', /* MOVEIN-GAP-1 (16 Dec 2026): keeps the day after the last moved-in journal (one UPDATE, GREATEST); no posting or tax rule (INFRA) */
   'books-store-start.js', /* MOVEIN-PAST-YEAR-1 (16 Dec 2026): the SQL of a move-in's start day (facts of the window, live_from kept once) and the chit-purpose filter; no posting or tax rule (INFRA) */
+  'books-dues-periods.js', /* requirement 17: one Dues read per period end, side by side; nothing aged or added here (INFRA) */
+  'books-invoice-number.js', /* INVNO-1223: takes the next number of the seller's invoice series for a keyed sale invoice inside the post hook (the number is price-note's, the counter is the books store's) (INFRA) */
   'bank-line-accept.js', /* FIN-255: an accepted match takes the line's claim; no figure, no posting rule (INFRA) */
   'bank-line-claim.js', /* FIN-207 (b971): the database holds one claim per bank line; no figure, no posting rule (INFRA) */
   'bank-rule-conditions.js', /* requirement 10 (b980): what a written rule may hold, and its keeping; matching is the engine's (INFRA) */
