@@ -29,7 +29,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
-const EXPECTED = 12; /* the checks below, counted; fewer ran = a failure */
+const EXPECTED = 17; /* the checks below, counted; fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 600);
@@ -115,6 +115,21 @@ async function main() {
     const found = (await call(who, 'GET', '/api/books/dues?side=customer&list=1')).body || {};
     console.log('  customers searched by number ' + JSON.stringify((found.parties || []).map((p) => p.bill_nos || null)));
     ok('the customer list carries INV-77 for its search', (found.parties || []).some((p) => (p.bill_nos || []).includes('INV-77')), JSON.stringify(found).slice(0, 700));
+
+    /* the Bills list asks for the numbers of the open bills (bill_nos=1) */
+    const rowOf = async (asker, query, party) => { const r = await call(asker, 'GET', '/api/books/dues' + query); return { status: r.status, row: ((r.body || {}).parties || []).find((p) => String(p.party_id) === party) || null, text: JSON.stringify(r.body) }; };
+    const listA = await rowOf(who, '?side=supplier&bill_nos=1', A), listB = await rowOf(who, '?side=supplier&bill_nos=1', B), listC = await rowOf(who, '?side=customer&bill_nos=1', customer);
+    console.log('  bill_nos A ' + JSON.stringify(listA.row && listA.row.bill_nos) + ' B ' + JSON.stringify(listB.row && listB.row.bill_nos) + ' C ' + JSON.stringify(listC.row && listC.row.bill_nos));
+    ok("the supplier's row carries the numbers of both open bills", !!listA.row && [...(listA.row.bill_nos || [])].sort().join() === ['CB-120', bare.entry_no].sort().join(), listA.text);
+    ok('the second supplier and the customer carry theirs', !!listB.row && JSON.stringify(listB.row.bill_nos) === '["CB-120"]' && !!listC.row && (listC.row.bill_nos || []).includes('INV-77'), listB.text);
+    ok('a read that does not ask gets none', !(await rowOf(who, '?side=supplier', A)).row.bill_nos);
+    const seat = { identity_id: (await identityOf('s', 'Seat ' + RUN)).id, identity_type: 'actor', parent_entity_id: id, bridge_id: shop.bridgeId, display_name: 'Seat' };
+    const blind = await rowOf(seat, '?side=supplier&bill_nos=1', A);
+    console.log('  a seat with no sight of costs: ' + blind.status + ' row ' + JSON.stringify(blind.row && { bill_nos: blind.row.bill_nos, balance_minor: blind.row.balance_minor }));
+    ok('a seat that may not see costs gets no supplier number', !blind.text.includes('CB-120') && !blind.text.includes('"bill_nos"'), blind.text.slice(0, 500));
+    await posted('pay the second supplier', call(who, 'POST', '/api/books/payments', { party_id: B, direction: 'out', amount_minor: 12000, mode: 'bank', received_at: D, reference: RUN + 'pay', client_ref: RUN + 'pay', allocate: 'oldest_first' }));
+    const paid = await rowOf(who, '?side=supplier&bill_nos=1', B);
+    ok('a bill that is paid gives its number no longer', !paid.row || !(paid.row.bill_nos || []).length, paid.text.slice(0, 500));
 
     /* a dispute or a debit note names a bill by the number on its paper: the second supplier's too */
     const named = await withEntity(id, async (h) => {
