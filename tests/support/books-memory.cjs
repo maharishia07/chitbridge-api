@@ -573,6 +573,14 @@ const fakeDb = {
       const move = (T.entries || []).some((h) => h.entity_id === v[0] && !h.reverses_entry_id && days(h) && on(h).some((f) => f.cr_minor > 0 && on(h).some((to) => to.dr_minor > 0 && to.account_id !== f.account_id)));
       return { rows: move ? [{ one: 1 }] : [] };
     }
+    if (/^SELECT h\.entry_no, h\.posting_date::text AS posting_date, h\.source_ref, h\.narration, r\.entry_no AS reverses_no, SUM/.test(t.trim())) { /* lib/books-suspense rowsOf: what was posted on the Suspense ledgers up to a day, per entry, a zero net left out */
+      const day = (d) => (d instanceof Date ? d.toISOString() : String(d)).slice(0, 10), entries = (T.entries || []).filter((h) => h.entity_id === v[0] && day(h.posting_date) <= v[2]);
+      const rows = entries.map((h) => {
+        const lines = (T.lines || []).filter((l) => l.entry_id === h.entry_id), mine = lines.filter((l) => v[1].indexOf(l.account_id) >= 0), back = h.reverses_entry_id && (T.entries || []).find((x) => x.entry_id === h.reverses_entry_id);
+        return { entry_no: h.entry_no, posting_date: day(h.posting_date), source_ref: h.source_ref || null, narration: h.narration, reverses_no: back ? back.entry_no : null, signed_minor: mine.reduce((sum, l) => sum + Number(l.cr_minor || 0) - Number(l.dr_minor || 0), 0), other_accounts: Array.from(new Set(lines.filter((l) => v[1].indexOf(l.account_id) < 0).map((l) => String(l.account_id)))) };
+      }).filter((row) => row.signed_minor !== 0);
+      return { rows: rows.sort((a, b) => (a.posting_date + a.entry_no < b.posting_date + b.entry_no ? -1 : 1)) };
+    }
     if (/^SELECT source_ref, entry_no FROM journal_entry WHERE entity_id = \$1 AND source_ref = ANY/.test(t.trim())) return { rows: (T.entries || []).filter((h) => h.entity_id === v[0] && v[1].indexOf(h.source_ref) >= 0).map((h) => ({ source_ref: h.source_ref, entry_no: h.entry_no })) }; /* INVNO-1223 (lib/books-bill-ref keyedEntryNos): the entry number a keyed document posted under its source ref */ throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },
 };
