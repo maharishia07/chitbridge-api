@@ -40,7 +40,8 @@ const say = (r) => r.status + ' ' + JSON.stringify(r.b).slice(0, 300);
     expect((await owing()) === 918000, 'owing ' + (await owing()));
   });
   await kase('LOAN-BANK-3', 'the same line as an expense is refused: it is already in the books', async () => {
-    const other = await j('/api/books/events', { method: 'POST', token: S.token, body: { kind: 'expense', class: 'electricity', amount: 1000, paid_from: 'bank', date: '2026-10-26', client_ref: LINE } });
+    const picks = (ok(await j('/api/books/events', { token: S.token }), 'picks').b.picks || {}).expense_class || [], first = picks[0] || {};
+    const other = await j('/api/books/events', { method: 'POST', token: S.token, body: { kind: 'expense', class: first.role || first.v || first,amount: 1000, paid_from: 'bank', date: '2026-10-26', client_ref: LINE } });
     expect(other.status === 409, say(other));
   });
   await kase('LOAN-BANK-4', 'the Day book knows the instalment came from the bank line', async () => {
