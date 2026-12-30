@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/books-daybook-sales-day.realstack.cjs - DRIFT per-day sales (api #1462) ON REAL POSTGRES, the api running as cb_app, RLS on.
- * The SQL under test is lib/books-day-sales.COLUMN: one json_object_agg scalar subquery in the SAME statement as the Dr/Cr sums (books-store.pageSums), answered as
+ * The SQL under test is lib/books-day-sales.RANGE_SQL: the sales map in the SAME statement as the Dr/Cr sums (books-store.pageSums), answered as
  * `sales_by_day` by GET /api/books/daybook. The in-memory store never runs that text; this does.
  *
  * Fixture: the CI seed (scripts/seed-local.cjs --demo-month, the Mayur shop = shop A), one shop H made here (the hand case), one shop B made here (isolation).

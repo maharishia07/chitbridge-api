@@ -66,7 +66,13 @@ const DAY = shopDayAt(-1, 'Australia/Sydney');
     const sum = seen.reduce((t, party) => t + Number(party.balance_minor || 0), 0);
     expect(sum === total && total === 22200, 'rows add to ' + sum + ', total_minor ' + total + ', the hand figure is 22200');
   });
-  await kase('CS-4', 'the Overview tile says the same To collect as Home (books-dues.controlTotals, BIZ-new-2): the books net 22200, counted over the 2 parties who owe', async () => {
+  await kase('CS-4b', 'one name, one figure: "Customers owe you" on How we are doing is the Dues page\'s own owed, the money paid ahead said apart (never the net under that name)', async () => {
+    const view = (await j('/api/books/overview?period=ytd', { token: shop.token })).b, dues = (await j('/api/books/dues', { token: shop.token })).b;
+    const tile = view && view.to_collect, side = dues && dues.side_net && dues.side_net.customer;
+    expect(!!side && !!tile && tile.owed_minor === side.owed_minor && tile.paid_ahead_minor === side.paid_ahead_minor && tile.owed_minor === 23100 && tile.paid_ahead_minor === 900,
+      'overview says ' + JSON.stringify(tile) + ' and Dues says ' + JSON.stringify(side) + '; by hand owed 23100, paid ahead 900');
+  });
+  await kase('CS-4','the Overview tile says the same To collect as Home (books-dues.controlTotals, BIZ-new-2): the books net 22200, counted over the 2 parties who owe', async () => {
     const view = (await j('/api/books/overview?period=ytd', { token: shop.token })).b, tile = view && view.to_collect;
     expect(tile && tile.minor === 22200 && tile.parties === 2, 'overview to_collect is ' + JSON.stringify(tile) + ', Home reads the debtors control net 22200 (22000 + 1100 - 900 paid ahead), the party count stays the 2 who owe');
   });

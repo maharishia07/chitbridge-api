@@ -138,6 +138,7 @@ async function main() {
     const { bankRefIn, bankRefSql } = require(path.join(API, 'lib', 'bank-source-ref.js'));
     const sources = [null, '', 'pay:7f', 'chit:7f', 'manual:' + ref(1), 'contra:' + ref(2), 'ev:expense:' + ref(3), 'ev:expense:bank:9f8e7d:3', 'manual:bank:9f8e7d:3', 'manual:bank:short-1', 'other:' + ref(4)];
     const payRefs = [null, '', 'abc', ref(5), 'bank:9f8e7d:3', 'bank:junk'];
+    sources.push('emi:loan-1:' + ref(6).replace('bank:', 'bank~'), 'emi:loan-1:2031-05'); /* FIN-259: a loan instalment booked from a bank line, and one that was not */
     const forms = sources.flatMap((source) => payRefs.map((payRef) => [source, payRef]));
     const read = (await query(`SELECT ${bankRefSql('f.s', 'f.p')} AS found FROM unnest($1::text[], $2::text[]) WITH ORDINALITY AS f(s, p, at) ORDER BY f.at`, [forms.map((one) => one[0]), forms.map((one) => one[1])])).rows;
     const apart = forms.filter((one, at) => read[at].found !== bankRefIn(one[0], one[1]));
