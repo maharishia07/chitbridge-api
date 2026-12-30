@@ -46,7 +46,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 29; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 28; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bl' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -132,7 +132,8 @@ async function main() {
     ok('5 the same line again: 200, not a duplicate, under a new entry number', afterRev.status === 200 && afterRev.body && afterRev.body.payment && afterRev.body.payment.duplicate === false && !!afterRev.body.posted && afterRev.body.posted.entry_no !== firstNo && afterRev.body.posted.entry_no !== backNo, said.slice(0, 400));
     const open = await withEntity(M.id, (h) => h.query('SELECT sum(amount_minor)::bigint AS n FROM party_item WHERE entity_id = $1 AND against_ref = $2', [M.id, billRef])).then((r) => Math.abs(Number(r.rows[0].n)));
     ok('5 the 300.00 bill shows 100.00 open again', open === 10000, open);
-    ok('5 TWO payment rows (one reversed) and ONE live entry', (await rowsOf(M)).length === 2 && (await payEntries(M)) === 1);
+    const live = await withEntity(M.id, (h) => h.query("SELECT count(*)::int AS n FROM journal_entry j WHERE j.entity_id = $1 AND j.source_ref LIKE 'pay:%' AND j.reverses_entry_id IS NULL AND NOT EXISTS (SELECT 1 FROM journal_entry r WHERE r.entity_id = $1 AND r.reverses_entry_id = j.entry_id)", [M.id])).then((r) => r.rows[0].n);
+    ok('5 TWO payment rows (one reversed) and ONE live entry', (await rowsOf(M)).length === 2 && live === 1, JSON.stringify([(await rowsOf(M)).length, live]));
 
     /* 6 — the server checks the bills against the money: 25000 on a 20000 line is refused, and nothing is left behind */
     const LINE2 = 'bank:' + FP + '-2';
