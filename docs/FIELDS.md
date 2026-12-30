@@ -1887,7 +1887,7 @@ Who was paid what on a pay run, and what of it stands as an advance; insert-only
 | field | type | what it holds |
 |---|---|---|
 | `pay_run_money.entity_id` · `entry_id` · `run_id` | uuid | the shop, the journal entry that moved the money, the run |
-| `pay_run_money.person_key` · `employee_id` | text NOT NULL · uuid, NULL | copied from the run line |
+| `pay_run_money.person_key` · `employee_id` | text NOT NULL · uuid NOT NULL | copied from the run line; a line with no person id takes no money row |
 | `pay_run_money.kind` | text | `paid` · `to_advance` · `from_advance` |
 | `pay_run_money.amount_minor` · `currency` | bigint above 0 · text ISO 4217 | the money of the move |
 | `pay_run_money.ledger_code` | text, NULL | the person's advance ledger on an advance move |

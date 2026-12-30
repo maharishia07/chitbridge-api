@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS pay_run_money (
   entry_id     uuid        NOT NULL,                 -- the journal entry that moved the money (a payment, or an advance journal), by value
   run_id       uuid        NOT NULL,                 -- the run's lasting id
   person_key   text        NOT NULL,                 -- copied from the run line, never worked out from a name
-  employee_id  uuid,
+  employee_id  uuid        NOT NULL,              -- money is per person only for a person with an id; a line known by name alone has none
   kind         text        NOT NULL,
   amount_minor bigint      NOT NULL,
   currency     text        NOT NULL,                 -- ISO 4217: the money of amount_minor (CUR-1)
