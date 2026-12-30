@@ -5,7 +5,7 @@
 --    The api is correct BEFORE and AFTER this file runs: with no tables, or without BOOKS_BANK_BATCH=1, the batch door answers { on: false } and nothing else changes.
 -- NUMBER. b992 (given by the coordinator).
 -- money-group: currency covers amount_minor
--- WHAT. (1) bank_batch: one kept statement file being worked through: who started it (and under which grant), running / paused / finished, and the lease of the server that holds it.
+-- WHAT. (1) bank_batch: one kept statement file being worked through: who started it (and under which grant), running / paused / finished / stopped, and the lease of the server that holds it.
 --       (2) bank_batch_line: the lines the SERVER read from the kept file, one row each: its key, figure and where it stands (todo · added · there · wait). The line's words stay in the kept file and here for the person to read.
 --       (3) ops.f_bank_batches_due(): which shops have a running batch (ids only), so the server's loop asks only those. Same shape as ops.f_books_enabled.
 -- PRIVACY. RLS by business on both tables. RETENTION: they go with the business (cascade).
@@ -13,11 +13,14 @@
 -- ROLL BACK, then restart the api: DROP FUNCTION IF EXISTS ops.f_bank_batches_due(); DROP TABLE IF EXISTS bank_batch_line; DROP TABLE IF EXISTS bank_batch;
 -- CHECK (read-only, every row must read ok = true):
 --    SELECT 'RLS enabled and forced' AS what, bool_and(relrowsecurity AND relforcerowsecurity) AS ok FROM pg_class WHERE oid IN ('public.bank_batch'::regclass, 'public.bank_batch_line'::regclass)
---    UNION ALL SELECT 'cb_app may read, add and change, never delete', has_table_privilege('cb_app', 'bank_batch', 'UPDATE') AND has_table_privilege('cb_app', 'bank_batch_line', 'UPDATE') AND NOT has_table_privilege('cb_app', 'bank_batch', 'DELETE') AND NOT has_table_privilege('cb_app', 'bank_batch_line', 'DELETE')
+--    UNION ALL SELECT 'cb_app may read, add and change, never delete', has_any_column_privilege('cb_app', 'bank_batch', 'UPDATE') AND has_any_column_privilege('cb_app', 'bank_batch_line', 'UPDATE') AND has_function_privilege('cb_app', 'ops.f_bank_batches_due()', 'EXECUTE') AND NOT has_table_privilege('cb_app', 'bank_batch', 'DELETE') AND NOT has_table_privilege('cb_app', 'bank_batch_line', 'DELETE')
 --    UNION ALL SELECT 'backup reads', has_table_privilege('cb_backup', 'bank_batch', 'SELECT') AND has_table_privilege('cb_backup', 'bank_batch_line', 'SELECT');
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
+
+/* the key an account reference needs: a plain key on account_id is checked without row security and would accept another shop's account (the same index b988 makes) */
+CREATE UNIQUE INDEX IF NOT EXISTS ledger_account_entity_account_uq ON public.ledger_account (entity_id, account_id);
 
 CREATE TABLE IF NOT EXISTS bank_batch (
   entity_id     uuid        NOT NULL,
@@ -29,7 +32,7 @@ CREATE TABLE IF NOT EXISTS bank_batch (
   file_id       uuid,                                                                     -- the kept statement the lines were read from
   file_name     text        NOT NULL CHECK (char_length(file_name) <= 200),
   total         integer     NOT NULL CHECK (total > 0 AND total <= 10000),
-  state         text        NOT NULL DEFAULT 'running' CHECK (state IN ('running', 'paused', 'finished')),
+  state         text        NOT NULL DEFAULT 'running' CHECK (state IN ('running', 'paused', 'finished', 'stopped')),
   why           text        CHECK (why IS NULL OR char_length(why) <= 300),               -- why it was paused by the server, in words
   by_id         uuid        NOT NULL,
   by_name       text,
@@ -38,13 +41,13 @@ CREATE TABLE IF NOT EXISTS bank_batch (
   finished_at   timestamptz,
   lease_until   timestamptz,                                                              -- the server working on it; lapses after a crash
   turn_at       timestamptz,                                                              -- its last turn: the longest waiting goes next
-  CONSTRAINT bank_batch_pkey PRIMARY KEY (entity_id, id)
+  CONSTRAINT bank_batch_pkey PRIMARY KEY (entity_id, id),
+  CONSTRAINT bank_batch_entity_fkey FOREIGN KEY (entity_id) REFERENCES public.identities (identity_id) ON DELETE CASCADE,
+  CONSTRAINT bank_batch_account_fkey FOREIGN KEY (entity_id, account_id) REFERENCES public.ledger_account (entity_id, account_id)
 );
-ALTER TABLE bank_batch DROP CONSTRAINT IF EXISTS bank_batch_entity_fkey;
-ALTER TABLE bank_batch ADD CONSTRAINT bank_batch_entity_fkey FOREIGN KEY (entity_id) REFERENCES identities (identity_id) ON DELETE CASCADE;
 CREATE INDEX IF NOT EXISTS bank_batch_list ON bank_batch (entity_id, created_at DESC);
 -- one unfinished batch of a kept file at a time
-CREATE UNIQUE INDEX IF NOT EXISTS bank_batch_file_open ON bank_batch (entity_id, file_id) WHERE state <> 'finished';
+CREATE UNIQUE INDEX IF NOT EXISTS bank_batch_file_open ON bank_batch (entity_id, file_id) WHERE state IN ('running', 'paused');
 
 CREATE TABLE IF NOT EXISTS bank_batch_line (
   entity_id     uuid        NOT NULL,
@@ -80,7 +83,9 @@ CREATE POLICY rls_entity ON bank_batch_line FOR ALL
 REVOKE ALL ON bank_batch, bank_batch_line FROM PUBLIC;
 REVOKE ALL ON bank_batch, bank_batch_line FROM cb_app;
 REVOKE ALL ON bank_batch, bank_batch_line FROM cb_backup;
-GRANT SELECT, INSERT, UPDATE ON bank_batch, bank_batch_line TO cb_app;
+GRANT SELECT, INSERT ON bank_batch, bank_batch_line TO cb_app;
+GRANT UPDATE (state, why, finished_at, lease_until, turn_at) ON bank_batch TO cb_app;
+GRANT UPDATE (state, reason, tries, entry_id, done_at) ON bank_batch_line TO cb_app;
 GRANT SELECT ON bank_batch, bank_batch_line TO cb_backup;
 
 CREATE OR REPLACE FUNCTION ops.f_bank_batches_due() RETURNS TABLE(entity_id uuid)
