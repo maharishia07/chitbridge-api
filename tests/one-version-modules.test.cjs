@@ -153,7 +153,7 @@ async function bankTransfers() {
   const short = Object.assign({}, pair, { in: line(b, '2026-12-02', 490) });
   ok('two sides that agree have no fault', transfers.pairFault(pair) === null);
   ok('one line cannot be both sides', /both sides/.test(transfers.pairFault(Object.assign({}, pair, { in: line(a, '2026-12-02', 500) }))));
-  ok('amounts that differ are refused unless the fee is stated', !!transfers.pairFault(short) && transfers.pairFault(Object.assign({ fee_minor: 10 }, short)) === null);
+  ok('amounts that differ are refused unless the fee is stated', !!transfers.pairFault(short) && transfers.pairFault(Object.assign({ fee_minor: 10 }, short), 'AUD') === null);
   ok('one side alone is refused unless it claims an entry already there', !!transfers.pairFault({ from: '1100', to: '1101', out: pair.out }) && transfers.pairFault({ from: '1100', to: '1101', out: pair.out, same_entry: 'e' }) === null);
   ok('a body with an unknown field is refused', !!(await refusalFrom(() => transfers.askOf({ currency: 'AUD', pairs: [pair], other: 1 }))));
   ok('a day that does not exist is refused before anything is read', !!(await refusalFrom(() => transfers.list(downHandle, 'shop', '2026-02-31', '2026-03-01', 'AUD'))));
