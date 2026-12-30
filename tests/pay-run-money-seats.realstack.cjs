@@ -37,8 +37,9 @@ async function join(parent, member) {
 }
 const tokenFor = (claims) => jsonWebToken.sign(claims, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '1h' });
 const ownerToken = (biz) => tokenFor({ identity_id: biz.id, identity_type: 'entity', bridge_id: biz.bridgeId, display_name: biz.name });
-async function person(biz, tag, level, whole, costs) {
-  const { rows: [row] } = await query(`INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, $5, $6, $7, 'act') RETURNING identity_id, display_name`, [biz.bridgeId + tag, 'Person ' + tag + ' ' + RUN, biz.id, (biz.bridgeId + tag).toLowerCase(), level, whole, costs]);
+/* hat 'manager' is what makes a person a manager (lib/owner isManager); 'act' is staff */
+async function person(biz, tag, level, whole, costs, hat) {
+  const { rows: [row] } = await query(`INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, $5, $6, $7, $8) RETURNING identity_id, display_name`, [biz.bridgeId + tag, 'Person ' + tag + ' ' + RUN, biz.id, (biz.bridgeId + tag).toLowerCase(), level, whole, costs, hat || 'act']);
   return tokenFor({ identity_id: row.identity_id, identity_type: 'actor', bridge_id: biz.bridgeId, display_name: row.display_name, parent_entity_id: biz.id });
 }
 let base = '', n = 0;
@@ -60,6 +61,7 @@ async function main() {
   app.use(express.json());
   app.use(require(path.join(API, 'middleware', 'books-grant')).refuseElsewhere);
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
+  app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js')));
   app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
   app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
@@ -84,9 +86,9 @@ async function main() {
 
     const refused = [
       ['a viewer', await person(M, 'v', 'viewer', false, false)], ['a commenter who sees costs', await person(M, 'c', 'commenter', true, true)],
-      ['a counter seat (editor without the whole business)', await person(M, 't', 'editor', false, false)], ['a branch manager', await person(M, 'g', 'editor', false, true)]
+      ['a counter seat (editor without the whole business)', await person(M, 't', 'editor', false, false)], ['a branch manager', await person(M, 'g', 'editor', false, true, 'manager')]
     ];
-    const firmStaff = await person(FIRM, 'a', 'editor', true, true);
+    const firmStaff = await person(FIRM, 'a', 'editor', true, true, 'manager'); /* a manager at home: the pay seat read on its own would let them through */
     const outside = [['the firm\'s accountant', firmStaff], ['the firm\'s owner', ownerToken(FIRM)]];
     for (const [name, who] of refused) { const r = await say(who); ok('2 ' + name + ' is refused 403 on the pay run money', r.status === 403, said(r)); }
     for (const [name, who] of outside) { const r = await say(who, { member: M.id }); ok('3 ' + name + ', named on the shop, is refused 403', r.status === 403, said(r)); }
@@ -104,7 +106,7 @@ async function main() {
       const batch = await call(who, 'POST', '/api/books/events/batch', { body: { events: [Object.assign({ client_ref: RUN + '-b' + ++n }, named)] } });
       const prepared = await call(who, 'POST', '/api/books-actions', { body: { store_id: M.id, kind: 'event', body: Object.assign({ client_ref: RUN + '-p' + ++n }, named), client_ref: RUN + '-p' + n } });
       const preview = await call(who, 'POST', '/api/books/preview', { body: named });
-      ok('7 ' + name + ' names nobody: the event, batch and prepared-action doors refuse', [one, batch, prepared].every((r) => r.status === 403 || r.status === 404), [said(one), said(batch), said(prepared)].join(' | '));
+      ok('7 ' + name + ' names nobody: the event, batch and prepared-action doors refuse', [one, batch, prepared].every((r) => r.status === 403),[said(one), said(batch), said(prepared)].join(' | '));
       ok('8 ' + name + ' gets no pay figure from a preview naming people', preview.status === 403 || (preview.body && preview.body.owed_minor === undefined), said(preview));
     }
     const firmEvent = await call(firmStaff, 'POST', '/api/books/events', { member: M.id, body: Object.assign({ client_ref: RUN + '-f' }, named) });
@@ -113,7 +115,7 @@ async function main() {
     ok('9b at the prepared-action door the firm\'s accountant is refused by the seat itself (403), before the body is read', firmPrepared.status === 403 && firmPrepared.body.code === 'OWNER_ONLY', said(firmPrepared));
     ok('10 and there is still no money row',(await rows()) === 0, String(await rows()));
 
-    const accountant = await person(M, 'w', 'editor', true, true);
+    const accountant = await person(M, 'w', 'editor', true, true, 'manager');
     const byAccountant = await say(accountant);
     ok('11 the shop\'s accountant (the whole business) may say it', byAccountant.status === 200 && byAccountant.body.ok === true, said(byAccountant));
     const byOwner = await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people, client_ref: RUN + '-own' } });
