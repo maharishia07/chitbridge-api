@@ -37,9 +37,9 @@ const ZONE = 'Australia/Sydney', DAY = shopDayAt(-1, ZONE);
 let base = '', n = 0;
 const lineRef = () => 'bank:' + RUN + '-' + ++n;
 
-async function business(tag) {
+async function business(tag, country = 'AU') {
   const bridgeId = 'CB' + RUN + tag;
-  const { rows: [identity] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id, display_name", [bridgeId, 'Held ' + tag + ' ' + RUN, bridgeId.toLowerCase()]);
+  const { rows: [identity] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', $4, $5, $3) RETURNING identity_id, display_name", [bridgeId, 'Held ' + tag + ' ' + RUN, bridgeId.toLowerCase(), country, country === 'IN' ? 'INR' : 'AUD']);
   const made = { bridgeId, id: identity.identity_id, name: identity.display_name, node: await net.nodeOf(identity.identity_id, { ensure: true }) };
   made.own = { identity_id: made.id, bridge_id: bridgeId, identity_type: 'entity', parent_entity_id: null, display_name: made.name };
   return made;
@@ -58,9 +58,13 @@ const said = (r) => [r.status, r.body && (r.body.code || r.body.state), r.body &
 const codeOf = (r) => (r.body && r.body.code) || '';
 
 /** a shop with books on, and its accountant whose entries wait for the owner */
-async function shop(tag) {
-  const M = await business(tag);
-  await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'AU', particulars: { period: 'monthly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
+const SETUP = {
+  AU: { country: 'AU', particulars: { period: 'monthly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } },
+  IN: { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } } /* a country whose invoice number rule is verified: keyed invoices are numbered */
+};
+async function shop(tag, country = 'AU') {
+  const M = await business(tag, country);
+  await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, SETUP[country], M.id));
   const on = await call(M.own, 'POST', '/api/books/enable', {});
   if (on.status !== 200) throw new Error('books on: ' + JSON.stringify(on.body));
   M.keeper = await person(M, 'k', 'manager');
@@ -80,7 +84,7 @@ const balanceOf = async (M, code) => Number((await withEntity(M.id, (h) => h.que
 const must = (what, r) => { if (r.status >= 300) throw new Error(what + ': ' + JSON.stringify(said(r))); return r.body; };
 /** the owner sends it back: what was refused at accept can still be taken out of the queue */
 async function stillWaiting(M, held, label) {
-  const back = await call(M.own, 'POST', '/api/books-actions/' + held.body.action_id + '/return', { store_id: M.id, reason: 'not now' });
+  const back = await call(M.own, 'POST', '/api/books-actions/' + held.body.action_id + '/return', { store_id: M.id, body_hash: held.body.body_hash, reason: 'not now' });
   ok(label + ': it stayed waiting and can be sent back', back.status === 200, said(back));
 }
 
@@ -127,14 +131,14 @@ async function returnCases() {
 }
 
 async function numberCases() {
-  const M = await shop('n');
+  const M = await shop('n', 'IN');
   const made = must('customer', await call(M.own, 'POST', '/api/relationships/customers', { name: 'Buyer n ' + RUN })).customer || {};
   const buyer = made.customer_identity_id || made.party_id || made.id;
   const keyed = () => ({ kind: 'sale_invoice', customer: buyer, date: DAY, price_includes_tax: true, lines: [{ name: 'Goods', qty: 1, unit_price: 110, gst_rate: 10 }], client_ref: RUN + ':num' + ++n });
   const billOf = async (entryId) => ((await withEntity(M.id, (h) => h.query("SELECT ref FROM party_item WHERE entity_id = $1 AND entry_id = $2 AND ref_kind = 'bill'", [M.id, entryId]))).rows[0] || {}).ref || '';
   const direct = must('direct invoice', await post(M, keyed()));
   const numbered = await billOf(direct.entry_id);
-  ok('number 0: the direct door gives a number', /\d/.test(numbered), numbered);
+  ok('number 0: the direct door gives a number, not the client reference', /\d/.test(numbered) && !numbered.startsWith('ev:'), numbered);
   const one = await hold(M, keyed()), two = await hold(M, keyed());
   const [a, b] = await Promise.all([accept(M, one), accept(M, two)]);
   const refs = [];
@@ -145,11 +149,8 @@ async function numberCases() {
 
 async function moveCases() {
   const M = await shop('m'), F = await business('f');
-  const chart = must('accounts', await call(M.own, 'GET', '/api/books/accounts'));
-  const list = chart.accounts || chart.rows || chart;
-  const bank = list.find((item) => item.role === 'bank' && !item.is_group);
-  const parent = list.find((item) => item.is_group && (item.account_id === bank.parent_id || item.code === bank.parent));
-  const savings = must('savings account', await call(M.own, 'POST', '/api/books/accounts', { name: 'Savings account', parent_code: (parent && parent.code) || bank.parent })).account.code;
+  const bank = (await withEntity(M.id, (h) => h.query("SELECT a.code, p.code AS parent FROM ledger_account a JOIN ledger_account p ON p.account_id = a.parent_id WHERE a.entity_id = $1 AND a.role = 'bank'", [M.id]))).rows[0];
+  const savings = must('savings account', await call(M.own, 'POST', '/api/books/accounts', { name: 'Savings account', parent_code: bank.parent })).account.code;
   const move = () => ({ kind: 'contra', from: bank.code, to: savings, amount: 100, date: DAY, client_ref: lineRef() });
 
   const held = await hold(M, move());
