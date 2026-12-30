@@ -10,7 +10,7 @@
  *   cheque 9,912.00 unchanged, Suspense 0.00, Repairs 80.00, 1B 8.00 in Oct to Dec, November still signed, no row
  *   a parked amount cleared to another of its own bank accounts is refused with the way to do it
  * Third shop: 50.00 parked on 12 Oct and 30.00 on 20 Oct; October (10,000.00 to 9,920.00) is signed, difference 0.00; the answer carries the Suspense caveat for 2 items, 50.00 and 30.00; Suspense shows 80.00 */
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('park', 14);
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('park', 17);
 
 async function rows(M) {
   const list = await H.toDo(M);
