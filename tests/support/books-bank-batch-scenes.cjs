@@ -55,8 +55,8 @@ module.exports = function batchScenes(X, { SHOP, PARTY, STAFF }) {
     state('batch-paused', 200, 'pause', inState('running')),
     state('batch-goes-on', 200, 'go', inState('paused')),
     state('batch-stopped', 200, 'stop', inState('paused')),
-    state('batch-stop-while-running', 404, 'stop', inState('running')),
-    state('batch-stop-finished-nothing-waiting', 404, 'stop', inState('finished', 0)),
+    state('batch-stop-while-running', 409, 'stop', inState('running')),
+    state('batch-stop-finished-nothing-waiting', 409, 'stop', inState('finished', 0)),
     state('batch-state-bad-act', 422, 'sideways', inState('paused')),
     state('batch-state-db-fails', 500, 'pause', failingBatch)
   ];

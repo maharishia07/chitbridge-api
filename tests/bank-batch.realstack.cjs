@@ -33,7 +33,7 @@ const fakeAuth = async (req, res, next) => { try { req.identity = JSON.parse(Str
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 21; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 22; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 900))); } };
 const RUN = 'bb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -186,7 +186,7 @@ async function main() {
     const half = await start(thirtyFile);
     await Run.tick();
     const early = await stop(half.id);
-    ok('a running batch is not stopped: pause it first', early.status === 404 && (await read(half.id)).state === 'running', early);
+    ok('a running batch is not stopped: pause it first', early.status === 409 && early.body.code === 'BATCH_CANNOT_STOP' && early.body.detail === 'Pause it first, then stop it.' && early.body.title === 'Cannot stop this upload' && (await read(half.id)).state === 'running', early);
     await withEntity(M.id, (h) => Batch.setState(h, M.id, half.id, 'pause'));
     const halted = await stop(half.id);
     await drain();
@@ -198,7 +198,10 @@ async function main() {
     ok('the same file loads again: 25 already there, 5 added, each line once', same([anew.added, anew.there, anew.wait, anew.state], [5, 25, 0, 'finished']) && (await entries()) === before + 30, figures(anew));
     const waiting = await stop(first.id), noWait = await stop(again.id);
     const counted = (await withEntity(M.id, (h) => Batch.list(h, M.id, {}))).counts;
-    ok('a waiting batch can be stopped too, a finished one with nothing waiting cannot', waiting.status === 200 && (await read(first.id)).state === 'stopped' && noWait.status === 404 && counted.open >= 0, [waiting, noWait, counted]);
+    ok('a waiting batch can be stopped too, a finished one with nothing waiting cannot', waiting.status === 200 && (await read(first.id)).state === 'stopped' && noWait.status === 409 && noWait.body.detail === 'This upload is finished. There is nothing to stop.' && counted.open >= 0, [waiting, noWait, counted]);
+
+    const unknown = await stop(crypto.randomUUID()), noFile = await call(M.own, 'POST', '/api/books/bank/batches', { account: bank, file_id: crypto.randomUUID() });
+    ok('an unknown upload and an unkept statement answer 404 in words about them, never "Bank account not found"', unknown.status === 404 && /upload/.test(unknown.body.detail) && unknown.body.title === 'Not found' && noFile.status === 404 && noFile.body.title === 'Not found' && /statement/.test(noFile.body.detail), [unknown, noFile]);
   } finally {
     server.close();
   }
