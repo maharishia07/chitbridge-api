@@ -37,12 +37,14 @@ const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + w
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 600);
 const RUN = 'tf' + (Date.now() % 1e10).toString(36).padStart(6, '0');
 let base = '';
-async function call(who, method, route, body) {
-  const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': 'tf-' + crypto.randomUUID() };
+/* key: the Idempotency-Key to send; left out = a fresh one; null = none is sent */
+async function call(who, method, route, body, key) {
+  const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who) };
+  if (key !== null) headers['idempotency-key'] = key || 'tf-' + crypto.randomUUID();
   const res = await fetch(base + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   let out = null;
   try { out = await res.json(); } catch (_) { out = null; }
-  return { status: res.status, body: out };
+  return { status: res.status, body: out, replay: res.headers.get('x-idempotent-replay') };
 }
 const dayBefore = (today, back) => new Date(Date.parse(today + 'T00:00:00Z') - back * 86400000).toISOString().slice(0, 10);
 
@@ -71,7 +73,13 @@ async function country([code, currency, timezone, fy], n) {
   const pair = (out, into, extra) => Object.assign({ from: main.code, to: savings }, out && { out }, into && { in: into }, extra);
   const is = (what, cond, info) => ok(code + ' ' + what, cond, info);
 
-  const first = await accept([pair(line(1, 0, 250000), line(2, 0, 250000))]);
+  const keyed = (key) => call(M.own, 'POST', '/api/books/bank/transfers/accept', { currency, pairs: [pair(line(1, 0, 250000), line(2, 0, 250000))] }, key);
+  const bare = await keyed(null);
+  is('no Idempotency-Key: 422 and nothing posted', bare.status === 422 && bare.body.code === 'IDEMPOTENCY_KEY_REQUIRED' && (await entries(M)) === 0, said(bare));
+  const oneKey = 'tf-' + crypto.randomUUID();
+  const first = await keyed(oneKey);
+  const replay = await keyed(oneKey);
+  is('the same key twice: the first answer again, one posting', replay.status === 200 && replay.replay === 'true' && JSON.stringify(replay.body) === JSON.stringify(first.body) && (await entries(M)) === 1, said(replay));
   is('one move for the pair, both sides seen', first.status === 200 && first.body.done.length === 1 && first.body.refused.length === 0 && (await moneyIn(M, savings)) === 250000 && (await entries(M)) === 1, said(first));
   const again = await accept([pair(line(1, 0, 250000), line(2, 0, 250000))]);
   is('the press again posts nothing', again.status === 200 && again.body.done.length === 1 && again.body.done[0].duplicate === true && (await entries(M)) === 1, said(again));
