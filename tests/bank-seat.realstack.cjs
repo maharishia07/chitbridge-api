@@ -226,6 +226,24 @@ async function main() {
     ok('history · no row holds a full number', !FULL.some((number) => trailText.includes(number)), trailText.slice(0, 300));
     await patchNumber(shop.token, NUMBER);
 
+    /* where an account row stands is part of it: the statement check reads bank sections, the bill and the public page read the order */
+    const version2 = async () => (await call(shop.token, 'GET', PROFILE)).body.vault_version;
+    const sectionType = async (token, key, type) => call(token, 'PUT', VAULT, { version: await version2(), patch: { sections: { [key]: { type } } } });
+    const shape = async () => (await call(shop.token, 'GET', PROFILE)).body.vault.sections.map((section) => section.type + '|' + section.label).join(' ');
+    let shapeBefore = await shape();
+    got = await newRows(() => sectionType(staff, 'bank|Domestic', 'other'));
+    ok('section type · staff turning a bank section into another kind is refused', got.answer.status === 403 && (await shape()) === shapeBefore && got.rows.length === 0, got.answer.status + ' ' + (await shape()));
+    got = await newRows(() => sectionType(shop.token, 'bank|Domestic', 'other'));
+    ok('section type · the owner may, and the history says so', got.answer.status === 200 && got.rows.some((one) => one.before_value && one.after_value && one.after_value.field === 'account_no'), said(got));
+    shapeBefore = await shape();
+    got = await newRows(() => sectionType(staff, 'other|Domestic', 'bank'));
+    ok('section type · staff turning it back into a bank section is refused', got.answer.status === 403 && (await shape()) === shapeBefore && got.rows.length === 0, got.answer.status + ' ' + (await shape()));
+    got = await newRows(() => sectionType(shop.token, 'other|Domestic', 'bank'));
+    ok('section type · the owner turns it back, with a history row', got.answer.status === 200 && got.rows.some((one) => one.after_value && one.after_value.field === 'account_no'), said(got));
+    const readBefore = (await call(shop.token, 'GET', PROFILE)).body;
+    const turned = await call(staff, 'PUT', VAULT, { version: readBefore.vault_version, vault: { sections: readBefore.vault.sections.slice().reverse().map((section) => Object.assign({}, section, { rows: section.rows.map((row) => Object.assign({}, row)) })) } });
+    ok('order · staff putting the sections in another order is refused', turned.status === 403 && (await call(shop.token, 'GET', PROFILE)).body.vault_version === readBefore.vault_version, turned.status + ' ' + turned.text.slice(0, 160));
+
     /* a connector key: a number that differs is left as it is, the rest of the import is taken and the answer says so */
     const jti = 'key-' + RUN;
     await withEntity(shop.id, (db) => db.query("UPDATE identities SET policy_flags = coalesce(policy_flags, '{}'::jsonb) || jsonb_build_object('api_keys', jsonb_build_array(jsonb_build_object('jti', $2::text))) WHERE identity_id = $1", [shop.id, jti]));
