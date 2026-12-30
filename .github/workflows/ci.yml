@@ -504,6 +504,7 @@ jobs:
           node tests/bank-payment-again.realstack.cjs
           node tests/bank-parked-todo.realstack.cjs
           node tests/own-transfer-stop.realstack.cjs
+          node tests/own-transfer-clearing.realstack.cjs
           node tests/bank-transfers.realstack.cjs
           node tests/bank-transfer-both.realstack.cjs
           node tests/bank-signoff-wall.realstack.cjs
