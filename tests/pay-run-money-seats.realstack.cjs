@@ -141,6 +141,21 @@ async function main() {
     ok('14 the shop\'s accountant may not enter a run again in place of another (403)', third.status < 300 && byHand.status === 403 && byHand.body.code === 'OWNER_ONLY', said(third) + ' | ' + said(byHand));
     const again = await event(owner, Object.assign(wages(9000), { replaces: third.body.entry_id }));
     ok('15 the owner may', again.status < 300, said(again));
+
+    /* a prepared action that names people goes THROUGH: a run of 100.00 net, the accountant prepares paying all of it to Kit, the owner accepts */
+    const policy = require(path.join(API, 'lib', 'policy.js'));
+    await policy.set(M.id, { books_owner_approves: 'on' });
+    const week = new Date(Date.parse(day) - 21 * 86400000).toISOString().slice(0, 10);
+    const fourth = await event(owner, { kind: 'pay_run', class: 'wages', period_from: week, period_to: week, employees: [{ name: 'Kit Lowen', employee_id: KIT, gross_minor: 10000, withheld_minor: 0, super_minor: 0 }] });
+    const pay = { kind: 'staff_payment', pays: 'net_wages', amount_minor: 10000, paid_from: 'bank', date: day, run_id: fourth.body.entry_id, people: [{ person: KIT, amount_minor: 10000 }], client_ref: RUN + '-ha' };
+    const held = await call(accountant, 'POST', '/api/books-actions', { body: { store_id: M.id, kind: 'event', body: pay, client_ref: RUN + '-ha' } });
+    const before16 = await rows();
+    ok('16 the accountant\'s prepared payment naming Kit is held: no money row yet', held.status < 300 && held.body.total_minor === 10000, said(held));
+    const took = await call(owner, 'POST', '/api/books-actions/' + held.body.action_id + '/accept', { body: { store_id: M.id, body_hash: held.body.body_hash, total_minor: 10000, currency: 'AUD' } });
+    const entryId = took.body && took.body.entry && took.body.entry.entry_id;
+    const kept = (await withEntity(M.id, (h) => h.query('SELECT run_id::text, employee_id::text, amount_minor::int FROM pay_run_money WHERE entity_id = $1 AND entry_id = $2', [M.id, entryId || KIT]))).rows;
+    ok('17 the owner accepts: posted, and one row of 100.00 for Kit on that run', took.status === 200 && kept.length === 1 && kept[0].amount_minor === 10000 && kept[0].employee_id === KIT && kept[0].run_id === fourth.body.entry_id && (await rows()) === before16 + 1, said(took) + ' ' + JSON.stringify(kept));
+    await policy.set(M.id, { books_owner_approves: 'off' });
   } finally {
     server.close();
   }
