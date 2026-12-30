@@ -56,10 +56,12 @@ const SEAT_VERDICTS = {
 /* Risk is for the owner and the shop's own accountant with cost rights, so /overview says may_read_risk false to both seats; follow-up (last contact, promise, next step) is the shop's own, never a firm's or the auditor's.
  * Each is cut from the compare AND asserted by value in SEAT_SAYS below. */
 const FOLLOW_UP = ['last_contact', 'promise', 'next_step'];
-const RULED = { '/overview': ['may_read_risk'], '/dues': FOLLOW_UP };
+/* what a person may DO is said per person (8f920baaf): rename a ledger, correct an entry, clear a Suspense item. Owner true, adviser and auditor false, asserted in SEAT_SAYS. */
+const RULED = { '/overview': ['may_read_risk'], '/dues': FOLLOW_UP, '/accounts': ['can_rename'], '/daybook': ['can_correct'], '/ledger/:account': ['can_correct'], '/suspense/items': ['may_clear'] };
+const ownerOnly = (key) => (owner, seat) => [[key + ' is true for the owner, false for the seat', owner.body[key] === true && seat.body[key] === false]];
 const DECLARED_CUTS = {
   adviser: Object.assign({}, SEAT_VERDICTS, RULED),
-  auditor: Object.assign({}, SEAT_VERDICTS, RULED, { '/daybook': ['mark_actions'], '/ledger/:account': ['mark_actions'] }) /* the auditor MAY mark an entry, the owner may not: the marks bar is the seat's own tool (critic F5) */
+  auditor: Object.assign({}, SEAT_VERDICTS, RULED, { '/daybook': ['can_correct', 'mark_actions'], '/ledger/:account': ['can_correct', 'mark_actions'] }) /* the auditor MAY mark an entry, the owner may not: the marks bar is the seat's own tool (critic F5) */
 };
 /** what a declared cut must be, asked of the route itself: → [what, is it so] for the owner's answer and one seat's */
 const SEAT_SAYS = {
@@ -76,7 +78,10 @@ const SEAT_SAYS = {
   '/dues?list=1&finance=1&side=customer': { query: '', says: (owner, seat) => [['the owner has it, the seat is refused with no row and no follow-up key', owner.status === 200 && seat.status === 403 && noFollowUp(seat) && !seat.body.parties]] },
   '/dues/ids': { query: '?list=1&side=customer', says: (owner, seat) => [['no follow-up key', noFollowUp(seat)]] },
   '/todo': { query: '', says: (owner, seat) => [['no follow-up key', noFollowUp(seat)]] },
-  '/risk': { query: '', says: (owner, seat) => [['no follow-up key', noFollowUp(seat)]] }
+  '/risk': { query: '', says: (owner, seat) => [['no follow-up key', noFollowUp(seat)]] },
+  '/accounts': { query: '', says: ownerOnly('can_rename') },
+  '/daybook': { query: '', says: ownerOnly('can_correct') },
+  '/suspense/items': { query: '', says: ownerOnly('may_clear') }
 };
 /** not one of the follow-up keys anywhere in the answer, however deep */
 const noFollowUp = (res) => FOLLOW_UP.every((key) => !JSON.stringify(res.body || {}).includes('"' + key + '":'));
