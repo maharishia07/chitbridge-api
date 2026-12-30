@@ -86,7 +86,7 @@ async function main() {
     const bank = (await withEntity(M.id, (h) => h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' AND is_group = false ORDER BY code LIMIT 1", [M.id]))).rows[0].code;
 
     const rules = (change) => call(O, 'POST', '/api/books/bank/rules', { body: { conditions: [change] } });
-    const rule = (side, extra) => Object.assign({ act: 'save', id: crypto.randomUUID(), side, when: { match: 'all', text: [{ field: 'description', op: 'has', value: 'paperco' }] }, answer: { type: 'expense', class: 'bank_charges', paid_from: 'bank' }, pack: 'AU@1.0.0' }, extra);
+    const rule = (side, extra) => Object.assign({ act: 'save', id: crypto.randomUUID(), side, when: { match: 'all', text: [{ field: 'description', op: 'has', value: 'paperco' }] }, answer: { type: 'expense', class: 'bank_charges', paid_from: 'bank', tax_kind: 'gst_free' }, pack: 'AU@1.0.0' }, extra);
     const line = (n, amount, words) => ({ ref: ref(n), date: D, amount_minor: amount, side: 'out', description: words || 'PAPERCO MONTHLY' });
     const bodyOf = (lines) => ({ account: bank, currency: 'AUD', lines, statement_refs: lines.map((one) => one.ref) });
     const post = (lines, who) => call(who || O, 'POST', '/api/books/bank/rules/post', { body: bodyOf(lines) });
