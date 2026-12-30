@@ -13,7 +13,7 @@
  *   no number anywhere                          kept, as before
  *   vault 5501, no ledger holds digits          4417 refused 422, as before */
 process.env.VAULT_ENC_KEY = '1f'.repeat(32);
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('acct2', 35, ['books-bank-last4.js']);
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('acct2', 37,['books-bank-last4.js']);
 const crypto = require('crypto');
 
 const seal = () => require('../lib/vaultcrypto').encryptVault({ sections: [{ type: 'bank', label: 'Bank', rows: [{ name: 'Account no.', value: '062000 ' + '12345501', tag: 'account_no', rung: 'declared' }] }] }); /* made up */
@@ -93,6 +93,16 @@ H.run(async () => {
   const other5501 = await add(T, T.own, T.acct.savings, '5501');
   H.is("the vault's number aimed at a ledger kept under another is stopped", refused(other5501), NOT_THIS);
   H.ok('and the answer says what that ledger is kept as', /Savings K is kept as \*\*\*\*4417\. Check the file or change the number\./.test(said(other5501)), other5501.body);
+
+  const written = () => counted(T, "SELECT count(*)::int AS n FROM books_change_log WHERE entity_id = $1 AND table_name = 'ledger_account' AND field = 'bank_last4'");
+  const rowsNow = await written();
+  await digits(T, T.acct.savings, '4417');
+  H.is('the same digits sent again write no second row', await written(), rowsNow);
+  const schema = require('../lib/schema'), hasColumn = schema.hasColumn;
+  schema.hasColumn = async (table, column) => (table === 'books_change_log' && column === 'grant_id' ? false : hasColumn(table, column));
+  await digits(T, T.acct.savings, '4417');
+  schema.hasColumn = hasColumn;
+  H.is('where the log cannot say who wrote, the same digits sent again write nothing', await written(), rowsNow);
 
   const held = await files(T), ledgers = require('../lib/bank-last4'), read = ledgers.readLast4;
   ledgers.readLast4 = async () => { throw new Error('ledgers cannot be read'); };
