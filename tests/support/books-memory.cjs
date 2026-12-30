@@ -563,6 +563,11 @@ const fakeDb = {
       const seen = new Set(), reversed = (src) => (T.entries || []).some((h) => h.source_ref === src && (T.entries || []).some((r) => r.reverses_entry_id === h.entry_id));
       return { rows: (T.changes || []).filter((c) => c.table_name === v[1] && c.field === v[2] &&(Array.isArray(v[3]) ? v[3].indexOf(c.row_id) >= 0 : c.row_id === v[3]) && c.old !== v[4] && !reversed(c.old) && !seen.has(c.old) && seen.add(c.old)).map((c) => ({ sale_ref: c.row_id, source_ref: c.old, minor: c.new })) };
     }
+    if (/^SELECT 1 FROM journal_line n\s+JOIN journal_line m ON/.test(t.trim())) { /* requirement 5 (lib/own-transfer TWIN_SQL): another standing entry within 14 days with the same account, side and amount as a line of the entry just written */
+      const mine = (T.lines || []).filter((l) => l.entity_id === v[0] && l.entry_id === v[1]), near = (h) => Math.abs(Date.parse(h.posting_date) - Date.parse(v[2])) <= 14 * 86400000;
+      const twin = (T.lines || []).some((m) => m.entity_id === v[0] && m.entry_id !== v[1] && mine.some((n) => n.account_id === m.account_id && n.dr_minor === m.dr_minor && n.cr_minor === m.cr_minor) && (T.entries || []).some((h) => h.entry_id === m.entry_id && !h.reverses_entry_id && near(h)));
+      return { rows: twin ? [{ one: 1 }] : [] };
+    }
     if (/^SELECT source_ref, entry_no FROM journal_entry WHERE entity_id = \$1 AND source_ref = ANY/.test(t.trim())) return { rows: (T.entries || []).filter((h) => h.entity_id === v[0] && v[1].indexOf(h.source_ref) >= 0).map((h) => ({ source_ref: h.source_ref, entry_no: h.entry_no })) }; /* INVNO-1223 (lib/books-bill-ref keyedEntryNos): the entry number a keyed document posted under its source ref */ throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },
 };

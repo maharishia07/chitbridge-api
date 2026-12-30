@@ -1,0 +1,59 @@
+/**
+ * tests/bank-money-in-guard.test.cjs - money in from a statement line is asked "is it already in the books?" before it is written (lib/bank-money-in-guard). No database: the books, the lock and the look are stood in.
+ * MIN unit-per-rule
+ * MIN refusal-path
+ * MIN fail-closed
+ * CARD      16-finance/bank-reconciliation-and-bank-rail
+ */
+// @type: unit
+// @guard
+'use strict';
+const assert = require('assert');
+
+const stand = (name, exports) => { require.cache[require.resolve('../lib/' + name)] = { id: name, filename: name, loaded: true, exports }; };
+const seen = { locked: [], looked: [], kept: [] };
+let there = null, chart = [{ account_id: 'a1', code: '1010', role: 'bank', is_group: false }];
+stand('books-store', { accounts: async () => chart, logChange: async (handle, entity, row) => { seen.kept.push(row); } });
+stand('xact-lock', { lockKeys: async (handle, entity, keys) => { seen.locked.push(...keys); } });
+stand('bank-line-in-books', { lineInBooks: async (handle, entity, ask) => { seen.looked.push(ask); if (there instanceof Error) throw there; return there; } });
+const { askIfMoneyStands } = require('../lib/bank-money-in-guard');
+
+const built = (extra) => Object.assign({ money_in: { account: 'bank', minor: 33000 }, ev: { type: 'walkin_day', bank_ref: 'bank:abc-1', date: '2026-09-10', currency: 'AUD', by: 'who' } }, extra);
+const run = async (one, opts) => { askIfMoneyStands('e', one, opts); if (opts.before) await opts.before('h'); if (opts.after) await opts.after('h', { entry_id: 'new' }); };
+const reset = () => { seen.locked.length = 0; seen.looked.length = 0; seen.kept.length = 0; };
+
+let pass = 0;
+const t = async (name, fn) => { reset(); await fn(); pass++; console.log('  ok  ' + name); };
+
+(async () => {
+  await t('not money in, or no bank line: the post is left as it was', async () => {
+    for (const one of [built({ money_in: undefined }), built({ ev: { type: 'walkin_day' } })]) { const opts = {}; askIfMoneyStands('e', one, opts); assert.deepStrictEqual(opts, {}); }
+  });
+  await t('nothing there: the account is locked, the look asks money in of that amount on that account, the door\'s own steps still run', async () => {
+    there = null; const ran = [];
+    await run(built(), { before: async () => ran.push('before'), after: async () => ran.push('after') });
+    assert.deepStrictEqual(seen.locked, ['bankrule|a1']);
+    assert.deepStrictEqual([seen.looked[0].side, seen.looked[0].amount_minor, seen.looked[0].account_id, seen.looked[0].ref], ['in', 33000, 'a1', 'bank:abc-1']);
+    assert.deepStrictEqual([ran, seen.kept], [['before', 'after'], []]);
+  });
+  await t('the same money is there: refused with the entry named, and the door\'s own look does not run', async () => {
+    there = { entry_id: 'x', entry_no: 'MJ-1', posting_date: '2026-09-09' }; const ran = [];
+    await assert.rejects(run(built(), { before: async () => ran.push('before') }), (e) => e.code === 'BANK_MONEY_STANDS' && e.refused === true && e.existing[0].entry_no === 'MJ-1' && e.existing[0].amount_minor === 33000);
+    assert.deepStrictEqual(ran, []);
+  });
+  await t('the line itself already posted is another guard\'s answer', async () => {
+    there = { why: 'posted_before' };
+    await run(built(), {});
+  });
+  await t('"this is another one": the answer is passed to the look and kept with who said it', async () => {
+    there = null;
+    await run(built({ ev: Object.assign(built().ev, { ask: { another_than: ['x'] } }) }), {});
+    assert.deepStrictEqual(seen.looked[0].taken, ['x']);
+    assert.deepStrictEqual([seen.kept[0].by, seen.kept[0].row_id, seen.kept[0].new], ['who', 'new', 'x']);
+  });
+  await t('the look that cannot answer stops the post', async () => {
+    there = new Error('no answer');
+    await assert.rejects(run(built(), {}), /no answer/);
+  });
+  console.log(pass + ' checks passed');
+})().catch((failure) => { console.error(failure); process.exitCode = 1; });

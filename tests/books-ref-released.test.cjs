@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /* "Is this reference still held?" (lib/books-source-gen.released), by hand: held unless the latest entry under it is reversed AND it names a bank line, on a database that has the column. */
 const assert = require('assert');
 const path = require('path');
@@ -32,5 +33,5 @@ const HAND = [
   assert.strictEqual(await Gen.repostable(undone, event), true, 'a released line posts again');
   assert.strictEqual(event.source_gen, 1, 'as the next generation');
   assert.strictEqual(await Gen.repostable(undone, { type: 'reversal', source_ref: LINE }), false, 'a reversal is never a new generation');
-  console.log('books-ref-released: ' + (ran + 3) + ' ok');
-})().catch((error) => { console.error(error); process.exit(1); });
+  console.log('books-ref-released: ' + (ran + 3) + ' checks');
+})().catch((error) => { console.error(error); process.exitCode = 1; });

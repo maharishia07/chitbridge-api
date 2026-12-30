@@ -1121,7 +1121,7 @@ Both columns are written ONLY as an RFC 7386 merge-patch (`MERGE_PATCH_SQL`, rou
 | `ui_prefs.motion` | `auto` · `reduce` · `full` | Source. Same writer and readers. |
 | `ui_prefs.stripes` | `off` · `light` · `strong` | Source. Row stripes; same writer and readers. |
 | `ui_prefs.font` | `default` · `grotesk` · `serif` · `wide` · `mono` | Source (CU3 — was device-only `cb_font`). Reading font; same writer and readers as `theme`. Closed list = avatar.js FONTS. |
-| `ui_prefs.start` | one id of `START_PAGES` (lib/entities-prefs.js): `sell` · `accounts` · `bank` · `finance` · `crm` · `catalogue` · `stock` · `employees` · `tasks` · `network` · `network-bank` · `network-work` · `network-due` | Source (requirement 23, 27 Dec 2026). The page THIS LOGIN chose to open at sign-in; absent = the index. Never an address: the web maps the id to its own path. Written only by PATCH /me/prefs/ui (the caller's own row); PATCH /profile refuses it. Read at sign-in from that login's own GET /me, never from the browser store. |
+| `ui_prefs.start` | one id of `START_PAGES` (lib/entities-prefs.js): `home` · `sell` · `accounts` · `bank` · `finance` · `crm` · `catalogue` · `stock` · `employees` · `tasks` · `network` · `network-bank` · `network-work` · `network-due` | Source (requirement 23, 27 Dec 2026). The page THIS LOGIN chose to open at sign-in; absent = the index. Never an address: the web maps the id to its own path. Written only by PATCH /me/prefs/ui (the caller's own row); PATCH /profile refuses it. Read at sign-in from that login's own GET /me, never from the browser store. |
 | `ui_prefs.netview` | `all` · `bank` · `work` · `due` | Source (requirement 23). The view of the Network page this login keeps; absent = `all`. Same writer and refusals as `ui_prefs.start`. |
 | `ui_prefs.weight` | `normal` · `bold` | Source (CU3 — was device-only `cb_weight`). Bold text; same writer and readers. |
 | `ui_prefs.product_rows` | array of product-page row keys | Source, the BUSINESS's choice (layer E, parked in the U column — to move to a policy flag with CU8's one writer). Written by app.html `prodRowsSave` → PATCH /profile `{ ui_prefs: { product_rows } }` (the patch only). Read by app.html `prodRowsPref`. Not writable through /me/prefs/ui. |
@@ -2303,3 +2303,12 @@ No new key. `XXX` (ISO 4217 "no currency") is refused in words by the major/mino
 | `cb_edge.asked.may` · `.costs` · `.typed` | b983 | what an accountant firm asked to do with a business's books (post, prepare, look), whether it asked to see costs, and the business name it typed; agency edges only | written once with the ask (src/services/network.js), never updated | the two ends only, through GET /api/network/asks (lib/connect-asks); never GET /entities/:id/connections |
 | `access.may` · `.costs` | POST /api/network/connections | the firm's two choices | the firm's owner | lib/client-access |
 | `ask_id` | POST /api/books-grants | the ask the owner says yes to: connect and give in one step | the business's owner | lib/client-access yesWithAccess |
+
+## journal_line.note (b991, a FILE — Athi runs it) · POST /entries, /entries/:id/correct, /events kind journal: `lines[].note`
+
+| Route / table | Key | Meaning |
+|---|---|---|
+| table `journal_line` (b991, nullable text, at most 200) | `note` | what one line of a typed journal is for, one line of plain text, trimmed. No figure reads it. |
+| `GET /events` `events[kind=journal].line_note` | `line_note` | `true` once b991 has run, absent before: the form draws the description column only then. |
+| request `lines[].note` | `note` | optional. Longer than 200, not text, or with a line break: 422, nothing posted. Before b991 the journal posts and the words are not kept. |
+| `GET /ledger/:account` `lines[].note` · `GET /daybook` `entries[].lines[].note` | `note` | the stored words, `null` when there are none. A reversal keeps them; a correction carries what the correct form sends back. |

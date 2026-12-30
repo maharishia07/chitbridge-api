@@ -42,7 +42,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 27; /* the checks below, counted (the three refusing seats share one line of code): fewer ran = a failure */
+const EXPECTED = 28; /* the checks below, counted (the three refusing seats share one line of code): fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -86,7 +86,7 @@ async function main() {
     const bank = (await withEntity(M.id, (h) => h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' AND is_group = false ORDER BY code LIMIT 1", [M.id]))).rows[0].code;
 
     const rules = (change) => call(O, 'POST', '/api/books/bank/rules', { body: { conditions: [change] } });
-    const rule = (side, extra) => Object.assign({ act: 'save', id: crypto.randomUUID(), side, when: { match: 'all', text: [{ field: 'description', op: 'has', value: 'paperco' }] }, answer: { type: 'expense', class: 'bank_charges', paid_from: 'bank' }, pack: 'AU@1.0.0' }, extra);
+    const rule = (side, extra) => Object.assign({ act: 'save', id: crypto.randomUUID(), side, when: { match: 'all', text: [{ field: 'description', op: 'has', value: 'paperco' }] }, answer: { type: 'expense', class: 'bank_charges', paid_from: 'bank', tax_kind: 'gst_free' }, pack: 'AU@1.0.0' }, extra);
     const line = (n, amount, words) => ({ ref: ref(n), date: D, amount_minor: amount, side: 'out', description: words || 'PAPERCO MONTHLY' });
     const bodyOf = (lines) => ({ account: bank, currency: 'AUD', lines, statement_refs: lines.map((one) => one.ref) });
     const post = (lines, who) => call(who || O, 'POST', '/api/books/bank/rules/post', { body: bodyOf(lines) });
@@ -202,7 +202,10 @@ async function main() {
     ok('every switch is in the history with who', history.length >= 4 && history.every((row) => !!row.by) && history.some((row) => row.by === keeper.identity_id) && history.some((row) => row.new === 'off'), JSON.stringify(history));
 
     await rules({ act: 'post_on', id: paper.id, limit_minor: 10000 });
-    await rules(rule('out', { answer: { type: 'expense', class: 'rent', paid_from: 'bank' } }));
+    const against = rule('out', { answer: { type: 'expense', class: 'rent', paid_from: 'bank' } });
+    const refused = await rules(against);
+    ok('a second rule that goes against the first is refused when saved, nothing kept', !!refused.body && refused.body.code === 'BANK_RULE_AGAINST_ANOTHER' && !(await call(O, 'GET', '/api/books/bank/rules')).body.conditions.some((one) => one.id === against.id), JSON.stringify([refused.status, refused.body]).slice(0, 400));
+    await rules(Object.assign({ first: true }, against));
     const differ = await post([line(10, 5300)]);
     ok('never: two rules that differ post', waitOf(differ) === 'RULE_WAIT_TWO_RULES' && differ.body.posted.length === 0, said(differ));
 

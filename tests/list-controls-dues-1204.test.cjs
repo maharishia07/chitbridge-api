@@ -25,7 +25,7 @@ t('the register row names the dues route: id, search and sort keys', () => {
   assert.ok(row && row.id === 'party_id' && row.search.includes('name') && row.sorts.name && row.sorts.balance_minor, 'row');
 });
 t('the contract: q and sort on GET /dues, the closed ids answer and both refusals on GET /dues/ids', () => {
-  assert.ok(/'GET \/dues': \{[^\n]*query: \['asOf', 'side', 'finance', 'control', 'q', 'sort', 'limit', 'after', 'page'\]\.concat\('pattern', 'owing', 'late', 'list', 'band', 'pay_after', 'pay_limit', 'by_day'\)/.test(contract)); /* by_day: the Credit calendar's read of the same route (8cecf6564) */
+  assert.ok(/'GET \/dues': \{[^\n]*query: \['asOf', 'side', 'finance', 'control', 'q', 'sort', 'limit', 'after', 'page'\]\.concat\('pattern', 'owing', 'late', 'list', 'band', 'pay_after', 'pay_limit', 'by_day', 'count', 'by', 'every'\)/.test(contract)); /* by_day: the Credit calendar's read of the same route (8cecf6564) · count, by, every: what was owed at each period's end (ed70d1696) */
   const line = (contract.split('\n').find((l) => l.startsWith("  'GET /dues/ids'")) || '');
   assert.ok(line && /SORT_NOT_ALLOWED/.test(line) && /TOO_MANY_TO_SELECT/.test(line) && /object\(\['ids', 'total'\]/.test(line));
 });

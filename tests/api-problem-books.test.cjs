@@ -32,11 +32,9 @@ const EVIDENCE_FILE = path.join(HERE, 'docs', 'contracts', 'api-hardening-eviden
 const ANSWERS_FILE = path.join(HERE, 'docs', 'contracts', 'books-answers.json'); /* the period-end routes' 2xx answers, produced by tests/support/books-capture.cjs --build */
 const MOUNT = '/api/books';
 const FOREIGN = require('./lib/foreign-id-world.cjs'); const golden = require('./lib/books-golden.cjs'); /* the golden replay of the answers and their SQL */
-const MOUNTS = ['/api/books', '/api/tax', '/api/invoice'];
+const { MOUNTS, ELSEWHERE, MINE } = require('./lib/books-routes-mine.cjs'); /* which routes this file proves, and which have a proof file of their own */
 /** the route files these mounts serve (named in full so the graph links this test to each of them) */
 const ROUTE_FILES = { '/api/books': 'routes/books.js', '/api/tax': 'routes/tax.js', '/api/invoice': 'routes/invoice.js' };
-const ELSEWHERE = ['GET /api/books/may', 'POST /api/books/entries/:id/correct', 'POST /api/books/accounts/:id/rename']; /* proved in tests of their own: api-problem-books-may, api-problem-books-correct */
-const MINE = (route) => MOUNTS.some((mount) => route.includes(' ' + mount + '/')) && !ELSEWHERE.includes(route);
 const argv = process.argv.slice(2);
 const flagValue = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null);
 const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors', 'fix'];
@@ -636,7 +634,7 @@ async function checkForeignBite(port, routes, recording) {
 /** the books routes the evidence file says foreign_id_404 for */
 function foreignIdEvidenceOnDisk() {
   const routes = JSON.parse(fs.readFileSync(EVIDENCE_FILE, 'utf8')).routes || {};
-  return Object.fromEntries(Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && routes[route].foreign_id_404).sort().map((route) => [route, { foreign_id_404: true }]));
+  return Object.fromEntries(Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && !ELSEWHERE.includes(route) && routes[route].foreign_id_404).sort().map((route) => [route, { foreign_id_404: true }]));
 }
 /** the books reads the evidence file says output_allowlist for */
 function allowListEvidenceOnDisk() {

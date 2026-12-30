@@ -331,6 +331,7 @@
    },
    "unclassified": [],
    "reuses": [
+    "lib/books-dues-periods.js:sideAt",
     "lib/books-dues.js:pageExtras",
     "lib/books-mis.js:duesBlock",
     "lib/dues-list-read.js:tilesOf",
@@ -466,6 +467,7 @@
    },
    "unclassified": [],
    "reuses": [
+    "lib/books-dues-periods.js:sideAt",
     "lib/books-dues.js:pageExtras",
     "lib/books-mis.js:duesBlock",
     "lib/dues-list-read.js:tilesOf",
@@ -786,6 +788,7 @@
    },
    "unclassified": [],
    "reuses": [
+    "lib/books-dues-periods.js:sideAt",
     "lib/books-dues.js:pageExtras",
     "lib/books-mis.js:duesBlock",
     "lib/dues-list-read.js:tilesOf",

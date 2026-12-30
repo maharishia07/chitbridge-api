@@ -19,7 +19,8 @@ const AU = (flags) => ({ country: 'AU', currency_code: 'AUD', gstn: '12345679016
 /* every function of lib/books*.js that puts tax on an event (or reads it), and what it does about a shop that is not registered or never said */
 const DOORS = {
   'books-period.js:assetPrice': 'asks (through addAsset)', 'books-period.js:addAsset': 'asks',
-  'books-manual.js:expenseFromBill': 'asks (BUILD.expense: the typed expense and the supplier bill)',
+  'books-manual-bill-tax.js:expenseFromBill': 'asks (called by BUILD.expense: the typed expense and the supplier bill)',
+  'books-manual.js:heldNames': 'asks (the lines read under this name are BUILD.expense, which starts right after it: the typed expense and the supplier bill)',
   'books-hooks-use.js:assetTaxedCosts':'exempt: reads the rows for the register cost, puts no tax on an event',
   'books-hooks-use.js:costOfRows': 'exempt: adds the rows up for the register cost, puts no tax on an event', 'books-hooks-use.js:withoutCredit': 'asks (called by withBuyerCredit and the return reader)', 'books-hooks-use.js:rcmOnEvents': 'asks (withBuyerCredit, after it)',
   'books-rcm-note.js:ledgersOf': 'exempt: finds the reverse-charge ledgers, puts no tax on an event', 'books-rcm-note.js:invoiceOf': 'exempt: reads the booked bill, puts no tax on an event',
@@ -42,7 +43,8 @@ const DOORS = {
 const NOT_AN_EVENT = ['gstBalances', 'setOffOf', 'minorMap', 'namedPayments', 'gstStillOwed', 'closeCarryOf', 'storedPayment', 'gstPay'];
 /* doors that name no tax key, found by their own words. Reversal, move-in and opening balances copy figures already in a book: exempt */
 const BY_WORDS = [
-  ['books-action.js', 'checkedEvent(store, books, journalEvent(','the accountant\'s journal asks before a tax account'],
+  ['books-action.js', '.checkedEvent(store, books, built.ev, handle)', 'the accountant\'s journal asks before a tax account when it is prepared'],
+  ['books-action.js', '.checkedEvent(store, books, event, handle)', 'and asks again when it is approved'],
   ['books-manual.js', 'noteCreditOf(x, held', 'the debit note takes back what was claimed on its bill'],
   ['books-manual.js', 'billTax.noCreditOf(x, event)', 'the typed expense asks']
 ];

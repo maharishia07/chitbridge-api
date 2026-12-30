@@ -36,6 +36,7 @@ const db = { async query(sql, args) {
   if (/FROM bank_rec_log WHERE .* file_hash = \$3/.test(sql)) return { rows: [] };
   if (/FROM identities/.test(sql)) return { rows: [] };
   if (/FROM information_schema|pg_/.test(sql)) return { rows: [] };
+  if (/json_agg\(x\) FROM \(SELECT f\.account_id/.test(sql)) return { rows: [{ files: [], signed: [] }] }; /* the sign-off reads the other kept statements: none here */
   throw new Error('unexpected: ' + sql.slice(0, 90));
 } };
 const sheet = { period_from: '2026-10-01', period_to: '2026-11-28', opening_minor: 2082250, closing_bank_minor: 2121250, closing_books_minor: 2121250, difference_minor: 0, currency: 'AUD', file_hash: 'abc123' };

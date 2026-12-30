@@ -129,7 +129,7 @@ function bankPaymentBody(body) {
   return !!body.party_id && !body.party && !body.cheque && String(body.mode || '') !== 'cheque' && !hasChequeKey && !body.against_ref;
 }
 /** POST /bank/rules/post: the account, the currency, the lines and the statement's refs; no kind, no account to post to, no rule's words */
-const RULES_POST_KEYS = new Set(['account', 'currency', 'lines', 'statement_refs']);
+const RULES_POST_KEYS = new Set(['account', 'currency', 'lines', 'statement_refs', 'statement_file_id']);
 /** rulesPostBody(body) → true when the body is facts of statement lines and nothing beside them */
 const rulesPostBody = (body) => Array.isArray(body.lines) && Object.keys(body).every((key) => RULES_POST_KEYS.has(key));
 /** POST /bank/transfers/accept: the currency and the pairs of statement lines; the accounts in a pair are checked to be two banks of this book by the door */

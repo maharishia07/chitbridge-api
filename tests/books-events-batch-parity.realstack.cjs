@@ -10,11 +10,11 @@ const { shopToday, endedMonthDay, periodRowOf } = require('./lib/shop-day.cjs');
  *     P7 the same party items (the supplier's bills: party, side, kind, amount, pending)
  *   refusals, the same on both doors (one shop per door):
  *     R1 the same reference again, same body -> duplicate true, the same entry · R2 the same reference, another amount -> 409 EVENT_REF_REUSED, nothing posted
- *     R3 a bank line reversed, then sent again with ANOTHER body -> the same answer on both doors (today: 409 EVENT_REF_REUSED naming the reversed entry), nothing posted
- *     R4 a bank line reversed, then sent again with the SAME body -> a fresh entry (b947), on both doors
+ *     R3 a bank line reversed, then sent again with ANOTHER body -> posted, a second entry under the reference (a wrong answer is corrected by answering again), on both doors
+ *     R4 then the FIRST body again -> refused, the line now holds the R3 entry, on both doors
  *     R5 a batch of [good, bad, good]: the bad line is refused by its index and writes nothing, the two good ones post with consecutive numbers
  *     R6 a LOCKED month: a live reference with another body -> 409 EVENT_REF_REUSED on both · a reversed line with another body -> refused the same way on both, nothing posted · a line sent with if_locked next_open -> the same days and note on both
- *     R7 a reversed bank line sent again with the same journal but ANOTHER payee -> 409 EVENT_REF_REUSED on both; the first payee again -> a fresh entry on both
+ *     R7 a reversed bank line sent again with the same journal but ANOTHER payee -> posted on both; then the first payee again -> refused on both
  *     W1 the look-alike warning: the single door still carries LOOKS_LIKE_EARLIER; a batch row never had a `warnings` key (what dropping the scan on the batch door rests on)
  *   cost (printed; S1 is a ceiling WITH a floor, so the saving cannot be undone silently and the counter cannot go blind):
  *     S1 a batch of 63 lines reads the books setting 1..SETTING_READS_PER_BATCH times, where 63 single posts read it at least 63 times · the statements and the milliseconds a line, both doors, are printed for the PR
@@ -250,17 +250,17 @@ async function refusals() {
   ok('R1 the batch door answers the same', alike('replay'), said('replay'));
   ok('R2 the same reference, another amount: 409 EVENT_REF_REUSED, still ONE entry (single door)', same(one.otherBody, [false, 409, 'EVENT_REF_REUSED', 1]), said('otherBody'));
   ok('R2 the batch door refuses the same', alike('otherBody'), said('otherBody'));
-  ok('R3 a REVERSED bank line sent again with another body: refused 409 EVENT_REF_REUSED, nothing posted (single door)', same(one.reversedOtherBody, [200, false, 409, 'EVENT_REF_REUSED', 1]), said('reversedOtherBody'));
-  ok('R3 the batch door still refuses it, the same way', alike('reversedOtherBody'), said('reversedOtherBody'));
-  ok('R4 a reversed bank line sent again with the SAME body: a fresh entry, generation 1, ONE live of two (single door)', same(one.reversedSameBody, [true, false, true, 2, 1, 1]), said('reversedSameBody'));
-  ok('R4 the batch door posts it again the same way', alike('reversedSameBody'), said('reversedSameBody'));
+  ok('R3 a REVERSED bank line sent again with another body: posted, a second entry (single door)', same(one.reversedOtherBody, [200, true, 200, null, 2]), said('reversedOtherBody'));
+  ok('R3 the batch door posts it, the same way', alike('reversedOtherBody'), said('reversedOtherBody'));
+  ok('R4 then the FIRST body again: refused, the line holds the new entry; ONE live of two (single door)', same(one.reversedSameBody, [false, false, true, 2, 1, 1]), said('reversedSameBody'));
+  ok('R4 the batch door answers it the same way', alike('reversedSameBody'), said('reversedSameBody'));
   ok('R6 set-up on both doors: two lines in last month, one reversed, the month locked (200)', same(one.setUp, [true, true, 200, 200]) && alike('setUp'), said('setUp'));
   ok('R6 a LOCKED month, a live reference with another body: 409 EVENT_REF_REUSED, still ONE entry (single door)', same(one.liveOther, [false, 409, 'EVENT_REF_REUSED', 1]), said('liveOther'));
   ok('R6 the batch door refuses it the same', alike('liveOther'), said('liveOther'));
   ok('R6 a LOCKED month, a REVERSED line with another body: refused and nothing posted, the same answer on both doors', one.goneOther[0] === false && one.goneOther[1] >= 400 && one.goneOther[3] === 1 && alike('goneOther'), said('goneOther'));
   ok('R6 a line for the locked month sent with if_locked next_open: posted once, its own day kept, in a later open day, the same day and note on both doors', one.moved[0] === true && one.moved[1] === 1 && one.moved[2] === true && one.moved[3] === true && alike('moved'), said('moved'));
-  ok('R7 a reversed bank line sent again to ANOTHER payee: 409 EVENT_REF_REUSED, nothing posted (single door)', same(one.otherPayee, [true, 200, false, 409, 'EVENT_REF_REUSED', 1]), said('otherPayee'));
-  ok('R7 the batch door refuses it the same; the first payee again posts a fresh entry on both', alike('otherPayee') && same(one.firstPayee, [true, false, 2]) && alike('firstPayee'), said('otherPayee') + said('firstPayee'));
+  ok('R7 a reversed bank line sent again to ANOTHER payee: posted (single door)', same(one.otherPayee, [true, 200, true, 200, null, 2]), said('otherPayee'));
+  ok('R7 the batch door posts it the same; the first payee again is refused on both', alike('otherPayee') && same(one.firstPayee, [false, false, 2]) && alike('firstPayee'), said('otherPayee') + said('firstPayee'));
   /* R5: one bad line in a batch is refused alone */
   const shop = await makeShop(), good = (index) => lineOf(index * 4 + 2, 'r5');
   const mixed = await postInBatches(shop, [good(0), Object.assign(good(1), { class: 'no_such_class_' + RUN }), good(2)]);
