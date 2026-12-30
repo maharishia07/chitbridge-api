@@ -37,5 +37,14 @@ for (const country of ['AU', 'IN', 'AE', 'NZ']) {
   ok(country + ': a shop with no ledger of its own reads the pack as written', clear(pack, groupRows(pack)) === pack);
 }
 ok('the walk met the added rows', tried >= 2, tried);
+/* refusal path and fail closed: what this step does not move is still refused, and a group with no free number refuses rather than merging two ledgers */
+const au = engines.packs().packFor('AU');
+const refused = (chart) => { try { engines.packWith(au, chart); return ''; } catch (failure) { return failure.message; } };
+const old = rowsOf(au).find((one) => !one.since_version && one.role && one.group);
+ok('a clash with a row that no version added is refused as before', /code clash/.test(refused(groupRows(au).concat([own(old.code, 'Own ledger', old.group)]))), old.code);
+const fees = rowsOf(au).find((one) => one.role === 'bank_account_fees'), range = au.groups.find((group) => group.code === fees.group).range;
+const full = groupRows(au);
+for (let code = range[0]; code <= range[1]; code++) full.push(own(String(code), 'Own ' + code, fees.group));
+ok('a group with no free number is refused, nothing is laid over the shop\'s own', /code clash|already/.test(refused(full)), refused(full));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
