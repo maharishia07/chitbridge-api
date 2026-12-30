@@ -1,0 +1,154 @@
+'use strict';
+/**
+ * tests/bank-batch.realstack.cjs - batch upload: the server reads a kept statement and works through it, on a REAL Postgres as cb_app (RLS on).
+ * HAND-COMPUTED  AU shop, one rule "paperco" (money out, bank_charges, GST free) that posts up to 100.00. One file of 44 money lines:
+ *   30 PAPERCO at 11.00          -> added 30 = 330.00
+ *   10 UNKNOWN SHOP at 20.00     -> wait (no rule)
+ *    2 money in at 50.00         -> wait (no rule)
+ *    1 PAPERCO at 200.00         -> wait (over the rule's limit)
+ *    1 PAPERCO at 33.00, the same 33.00 typed by hand before -> wait (same amount)
+ *   so: added 30 · there 0 · wait 14 · to come 0 = 44.
+ *   The same file again: added 0 · there 30 · wait 14. One entry taken back: the first batch reads added 29 · wait 15.
+ * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-batch.realstack.cjs   (needs b980, b982, b992)
+ * CARD      16-finance/bank-reconciliation-and-bank-rail
+ */
+const url = process.env.DATABASE_URL || '';
+const ALLOWED_HOSTS = /^(localhost|127\.0\.0\.1|db|sit-[a-z]+(\.[a-z0-9.-]+)?)$/;
+const parts = /^postgres(?:ql)?:\/\/([^:@/]+):[^@]*@([^:/]+)/.exec(url);
+if (!parts || parts[1] !== 'cb_app' || !ALLOWED_HOSTS.test(parts[2])) { console.error('REFUSED: needs DATABASE_URL as cb_app on localhost, the compose db or a SIT host'); process.exit(3); }
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'bankbatch_test_secret_at_least_32_chars_pad_';
+process.env.BOOKS_BANK_CONDITIONS = '1';
+process.env.BOOKS_BANK_AUTOPOST = '1';
+process.env.BOOKS_BANK_BATCH = '1';
+const { shopDayAt } = require('./lib/shop-day.cjs');
+const path = require('path');
+const crypto = require('crypto');
+const express = require('express');
+const API = path.join(__dirname, '..');
+
+const authPath = require.resolve(path.join(API, 'middleware', 'auth.js'));
+const { query, withEntity } = require(path.join(API, 'db'));
+const fakeAuth = async (req, res, next) => { try { req.identity = JSON.parse(String(req.headers['x-test-as'] || '')); } catch (_) { return res.status(401).json({ error: 'no test identity' }); } return next(); };
+fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
+require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
+
+const EXPECTED = 13; /* the checks below, counted: fewer ran = a failure */
+let pass = 0, fail = 0, base = '';
+const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 900))); } };
+const RUN = 'bb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
+const day = (back) => shopDayAt(-back, 'Australia/Sydney');
+const au = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+
+async function call(who, method, route, body) {
+  const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': 'bb-' + crypto.randomUUID() };
+  const res = await fetch(base + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  let out = null;
+  try { out = await res.json(); } catch (_) { out = null; }
+  return { status: res.status, body: out };
+}
+async function shopOf() {
+  const bridgeId = 'CB' + RUN;
+  const { rows: [identity] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id, display_name", [bridgeId, 'Batch ' + RUN, bridgeId.toLowerCase()]);
+  const biz = { id: identity.identity_id, name: identity.display_name };
+  await withEntity(biz.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, biz.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, biz.id));
+  biz.own = { identity_id: biz.id, bridge_id: bridgeId, identity_type: 'entity', parent_entity_id: null, display_name: biz.name };
+  const on = await call(biz.own, 'POST', '/api/books/enable', {});
+  if (on.status !== 200) throw new Error('enable ' + JSON.stringify(on));
+  return biz;
+}
+/** a CSV of lines [{ date, words, cents }] (cents below 0 = money out) */
+const csvOf = (lines) => 'Date,Description,Amount\n' + lines.map((one) => au(one.date) + ',' + one.words + ',' + (one.cents / 100).toFixed(2)).join('\n') + '\n';
+
+async function main() {
+  const app = express();
+  app.use(express.json({ limit: '8mb' }));
+  app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
+  const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+  base = 'http://127.0.0.1:' + server.address().port;
+  const Batch = require(path.join(API, 'lib', 'bank-batch.js'));
+  const Run = require(path.join(API, 'lib', 'bank-batch-run.js'));
+  try {
+    const M = await shopOf();
+    const bank = (await withEntity(M.id, (h) => h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' AND is_group = false ORDER BY code LIMIT 1", [M.id]))).rows[0].code;
+    const rule = { act: 'save', id: crypto.randomUUID(), side: 'out', when: { match: 'all', text: [{ field: 'description', op: 'has', value: 'paperco' }] }, answer: { type: 'expense', class: 'bank_charges', paid_from: 'bank', tax_kind: 'gst_free' }, pack: 'AU@1.0.0' };
+    const saved = await call(M.own, 'POST', '/api/books/bank/rules', { conditions: [rule] });
+    const on = await call(M.own, 'POST', '/api/books/bank/rules', { conditions: [{ act: 'post_on', id: rule.id, limit_minor: 10000 }] });
+    if (saved.status !== 201 || on.status !== 201) throw new Error('rule ' + JSON.stringify([saved, on]));
+    const typed = await call(M.own, 'POST', '/api/books/events', { kind: 'expense', class: 'bank_charges', date: day(10), amount_minor: 3300, narration: 'Typed by hand', paid_from: 'bank' });
+    if (typed.status !== 200) throw new Error('typed ' + JSON.stringify(typed));
+
+    const lines = [];
+    for (let at = 0; at < 30; at++) lines.push({ date: day(40 - at), words: 'PAPERCO ORDER N' + at, cents: -1100 });
+    for (let at = 0; at < 10; at++) lines.push({ date: day(40 - at), words: 'UNKNOWN SHOP N' + at, cents: -2000 });
+    lines.push({ date: day(20), words: 'CUSTOMER ONE', cents: 5000 }, { date: day(19), words: 'CUSTOMER TWO', cents: 5000 });
+    lines.push({ date: day(18), words: 'PAPERCO BIG', cents: -20000 }, { date: day(10), words: 'PAPERCO SMALL', cents: -3300 });
+
+    const keep = async (name, set) => {
+      const text = csvOf(set), dates = set.map((one) => one.date).sort();
+      const done = await call(M.own, 'POST', '/api/books/bank/statement-files', { account: bank, currency: 'AUD', name, text, period_from: dates[0], period_to: dates[dates.length - 1], sha256: crypto.createHash('sha256').update(text, 'utf8').digest('hex') });
+      if (done.status !== 201) throw new Error('keep ' + JSON.stringify(done));
+      return done.body.file.id;
+    };
+    const fileId = await keep('spring.csv', lines);
+    const asOwner = async () => ({ identity: M.own, books: await withEntity(M.id, (h) => require(path.join(API, 'lib', 'books.js')).settingOf(h, M.id)) });
+    const start = async (id) => Batch.create(await asOwner(), M.id, { account: bank, file_id: id });
+    const read = async (id) => (await withEntity(M.id, (h) => Batch.list(h, M.id, {}))).rows.find((row) => row.id === id);
+    const drain = async () => { for (let at = 0; at < 2000; at++) if (!(await Run.tick())) return; };
+    const entries = async () => (await withEntity(M.id, (h) => h.query("SELECT count(*)::int AS n FROM journal_entry e WHERE e.entity_id = $1 AND e.narration LIKE 'Posted by rule %' AND e.reverses_entry_id IS NULL AND NOT EXISTS (SELECT 1 FROM journal_entry r WHERE r.entity_id = e.entity_id AND r.reverses_entry_id = e.entry_id)", [M.id]))).rows[0].n;
+    const figures = (row) => [row.total, row.added, row.there, row.wait, row.todo, row.amount_minor, row.state];
+    const same = (one, two) => JSON.stringify(one) === JSON.stringify(two);
+
+    const first = await start(fileId);
+    ok('start: the server read 44 lines from the kept file, nothing posted in the answer', first.total === 44 && (await entries()) === 0, first);
+    let twice = null;
+    await start(fileId).catch((failure) => { twice = failure.code; });
+    ok('the same file while it is unfinished is refused', twice === 'BATCH_ALREADY_RUNNING', twice);
+    await Run.tick();
+    const part = await read(first.id);
+    ok('one turn is 25 lines, and the numbers add to the file', part.todo === 19 && part.added + part.there + part.wait + part.todo === 44, figures(part));
+    await withEntity(M.id, (h) => Batch.setState(h, M.id, first.id, 'pause'));
+    ok('paused: a tick adds nothing', (await Run.tick()) === 0 && (await read(first.id)).todo === 19);
+    await withEntity(M.id, (h) => Batch.setState(h, M.id, first.id, 'go'));
+    await withEntity(M.id, (h) => h.query("UPDATE bank_batch SET lease_until = now() + interval '1 minute' WHERE entity_id = $1 AND id = $2", [M.id, first.id]));
+    ok('a lease another server holds is not taken', (await Run.tick()) === 0 && (await read(first.id)).todo === 19);
+    await withEntity(M.id, (h) => h.query("UPDATE bank_batch SET lease_until = now() - interval '1 second' WHERE entity_id = $1 AND id = $2", [M.id, first.id])); /* the other server died */
+    await drain();
+    const done = await read(first.id);
+    ok('a lapsed lease is taken up and finishes: 30 added = 330.00, 14 wait', same(figures(done), [44, 30, 0, 14, 0, 33000, 'finished']) && (await entries()) === 30, figures(done));
+    const reasons = Object.fromEntries(done.reasons.map((one) => [one.reason, one.lines]));
+    ok('the reasons: 12 no rule, 1 over the limit, 1 same amount', reasons.NO_RULE === 12 && reasons.RULE_WAIT_OVER_LIMIT === 1 && reasons.RULE_WAIT_SAME_AMOUNT === 1, reasons);
+
+    const second = await start(fileId);
+    await drain();
+    const re = await read(second.id);
+    ok('the same file again: 0 added, 30 already there, no new entry', same(figures(re), [44, 0, 30, 14, 0, 0, 'finished']) && (await entries()) === 30, figures(re));
+
+    const one = (await withEntity(M.id, (h) => h.query('SELECT entry_id::text AS id FROM bank_batch_line WHERE entity_id = $1 AND batch_id = $2 AND entry_id IS NOT NULL ORDER BY n LIMIT 1', [M.id, first.id]))).rows[0];
+    const back = await call(M.own, 'POST', '/api/books/entries/' + one.id + '/reverse', { reason: 'wrong' });
+    const after = await read(first.id);
+    ok('an entry taken back: its line waits again', back.status === 200 && same([after.added, after.wait, after.amount_minor], [29, 15, 31900]), figures(after));
+    const third = await start(fileId);
+    await drain();
+    const re3 = await read(third.id);
+    ok('loaded again after the reversal: that line waits, it is not posted again', re3.added === 0 && re3.there === 29 && re3.wait === 15, figures(re3));
+
+    let notYours = null;
+    await Batch.create({ identity: { identity_id: crypto.randomUUID(), identity_type: 'actor', parent_entity_id: M.id }, books: (await asOwner()).books }, M.id, { account: bank, file_id: fileId }).catch((failure) => { notYours = failure.status; });
+    ok('a person who is not there cannot start a batch', notYours === 403, notYours);
+
+    const more = [];
+    for (let at = 0; at < 3; at++) more.push({ date: day(5 - at), words: 'PAPERCO LATER N' + at, cents: -1200 });
+    const later = await start(await keep('later.csv', more));
+    await withEntity(M.id, (h) => h.query('UPDATE bank_batch SET by_id = $3 WHERE entity_id = $1 AND id = $2', [M.id, later.id, crypto.randomUUID()])); /* the starter is gone */
+    await drain();
+    const lost = await read(later.id);
+    ok('the starter lost the right: paused with the reason, nothing added', lost.state === 'paused' && /no longer add/.test(String(lost.why)) && lost.todo === 3, [lost.state, lost.why, lost.todo]);
+  } finally {
+    server.close();
+  }
+  if (pass + fail !== EXPECTED) { console.log('  FAIL ran ' + (pass + fail) + ' checks, expected ' + EXPECTED); fail++; }
+  console.log(pass + ' passed, ' + fail + ' failed');
+  process.exit(fail ? 1 : 0);
+}
+main().catch((e) => { console.error(e && e.stack || e); process.exit(1); });
