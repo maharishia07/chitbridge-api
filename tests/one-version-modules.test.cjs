@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+// @guard
 /**
  * tests/one-version-modules.test.cjs — UNIT 14/bank-and-books: the rule, the refusal and the fail-closed answer of the seven modules the joined version added.
  * CARD   16-finance/bank-reconciliation-and-bank-rail
@@ -162,5 +163,5 @@ async function bankTransfers() {
 (async () => {
   for (const run of [bankLineAccept, bankLogLines, actionBody, todoSuspense, correctTies, duesPeriods, ownTransfer, bankTransfers]) await run();
   console.log(failed ? failed + ' FAILED' : 'all passed');
-  process.exit(failed ? 1 : 0);
-})().catch((failure) => { console.log('FAIL threw: ' + (failure.stack || failure.message)); process.exit(1); });
+  process.exitCode = failed ? 1 : 0;
+})().catch((failure) => { console.log('FAIL threw: ' + (failure.stack || failure.message)); process.exitCode = 1; });
