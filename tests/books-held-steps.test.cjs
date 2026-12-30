@@ -2,8 +2,8 @@
 /**
  * tests/books-held-steps.test.cjs — the guard of "one list of steps before posting" (offline, source): a door that builds a Day book event takes them from lib/books-event-guard writeSteps, direct or held.
  * OWNER cb-accounting · RISK money. The behaviour on a real database: tests/books-held-and-direct-steps.realstack.cjs
- * // @guard
  */
+// @guard
 const fs = require('fs');
 const path = require('path');
 const API = path.join(__dirname, '..');
