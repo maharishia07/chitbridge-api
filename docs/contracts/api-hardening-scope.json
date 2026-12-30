@@ -6,6 +6,7 @@
   "PATCH /api/books/payments/:id",
   "POST /api/books-actions/:id/accept",
   "POST /api/books/gst/pay",
+  "POST /api/books/pay-runs/:run_id/money",
   "POST /api/books/payments",
   "POST /api/books/payments/:id/confirm",
   "POST /api/chits/:chit_id/payment",
