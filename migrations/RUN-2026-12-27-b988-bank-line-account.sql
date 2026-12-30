@@ -1,4 +1,5 @@
 -- b988_bank_line_account.sql — which bank account a claimed statement line is on (requirement 5, transfers between own accounts; 27 Dec 2026).
+-- schema-lint: allow R8 byte-for-byte copy of b988_bank_line_account.sql: replayed after it the lint sees its indexes twice; Athi runs ONE of the two on a database, never both
 --
 -- NOT RUN anywhere. Athi runs it (Supabase SQL editor, AS postgres), SIT first (a box's own test DB only). Safe to repeat. Needs b971. It changes no existing row; no backfill.
 --    The api is correct BEFORE and AFTER this file runs: with no column a claim is written as today and nothing is stored about its account.

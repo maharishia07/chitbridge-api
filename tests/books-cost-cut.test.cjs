@@ -63,7 +63,9 @@ const NO_COST = {
 /* the owner's own doors: this person is refused by the role */
 const OWNERS = ['/status', '/backfill', '/move-in/imports', '/recurring', '/risk', '/assets', '/assets/:id/missed-years', '/depreciation/schedule', '/fx-revalue'];
 const ANY_ID = '12345678-1234-4234-8234-123456789012';
-const filled = (route) => route.replace(':fy', '2026').replace(':account', 'creditors').replace(/:[a-z_]+/g, ANY_ID);
+/* a door that asks for its days gets them: without, it answers 422 before the seat is asked about costs */
+const DAYS = { '/bank/transfers': '?from=2026-04-01&to=2026-10-30' };
+const filled = (route) => route.replace(':fy', '2026').replace(':account', 'creditors').replace(/:[a-z_]+/g, ANY_ID) + (DAYS[route] || '');
 
 async function asReader(reader) {
   const http = require('http');
