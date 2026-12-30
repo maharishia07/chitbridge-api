@@ -50,7 +50,7 @@ t('layout: the migration file adds one nullable jsonb column and nothing else', 
 const Sus = require(path.join(API, 'lib', 'books-suspense.js'));
 const money = (minor) => (minor / 100).toFixed(2);
 const park = (entry_no, posting_date, signed_minor) => ({ entry_no, posting_date, signed_minor, source_ref: null, reverses_no: null, narration: null });
-const caveat = (rows) => Sus.caveatOf(Object.assign(Sus.itemsOf(rows, '2026-10-31'), { currency: 'AUD' }), money);
+const caveat = (rows) => Sus.caveatOf(Sus.itemsOf(rows, '2026-10-31', 'AUD'), money);
 t('suspense: with one 50.00 line parked the sign-off carries it as a caveat and Suspense still shows 50.00', () => {
   const said = caveat([park('MJ/1', '2026-10-12', -5000)]);
   assert.deepStrictEqual([said.count, said.items.map((i) => i.amount_minor), said.shop_total_minor, said.oldest], [1, [5000], -5000, '2026-10-12']);
