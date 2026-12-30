@@ -16,7 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const card = require('./api-card.cjs');
+const card = require('./api-card.cjs'), rules = require('./api-register-rules.cjs');
 const reported = require('./api-reported.cjs');
 
 const TOOLS_DIR = __dirname;
@@ -368,7 +368,7 @@ const machineKeyedProblems = (list, byKey) => (Array.isArray(list) ? list : []).
 /** the curated lists of docs/contracts/api-hardening-scope.json as sets */
 function hardeningScope() {
   const file = readJson('docs/contracts/api-hardening-scope.json', {});
-  return { money: new Set(file.money_writes || []), notMoney: new Set(file.money_reviewed_not || []), inbound: new Set(file.inbound || []), publicIds: new Set(Object.keys(file.public_ids || {})), platformOnly: new Set(Object.keys(file.platform_only || {})), cannotAnswer: cannotAnswerOf(file.cannot_answer), tolerantOutward: tolerantOutwardOf(file.tolerant_outward), machineKeyed: machineKeyedOf(file.machine_keyed) };
+  return { money: new Set(file.money_writes || []), notMoney: new Set(file.money_reviewed_not || []), toJudge: new Set(file.money_posting_to_judge || []), inbound: new Set(file.inbound || []), publicIds: new Set(Object.keys(file.public_ids || {})), platformOnly: new Set(Object.keys(file.platform_only || {})), cannotAnswer: cannotAnswerOf(file.cannot_answer), tolerantOutward: tolerantOutwardOf(file.tolerant_outward), machineKeyed: machineKeyedOf(file.machine_keyed) };
 }
 
 /** the sentence for one tolerant_outward key that is not a route of the app, or no longer checks the fields it reads (schema_in); '' when sound */
@@ -440,13 +440,13 @@ function knownKeysTyped(operation) {
 }
 
 /** the thirteen machine columns of one route, each true or false */
-function machineColumns({ source, helperText, helperStatusText, declared, facts, legacyEntry, leaf, tested, registered, operation, result, scope, evidence, budget }) {
+function machineColumns({ source, legacySource, helperText, helperStatusText, declared, facts, legacyEntry, leaf, tested, registered, operation, result, scope, evidence, budget }) {
   const key = leaf.method + ' ' + leaf.path;
   const answered = source + '\n' + (helperText || ''); /* the handler and the same-file helpers that answer with problem( */
   const codes = codesWritten(answered);
   const usesProblem = /\bproblem\(|\bfromError\(|\bsoftFault\(|next\(\s*(?:err|e|error)\s*\)/.test(answered);
   /* a `legacy:` that is a problem spec's frozen body needs its entry in api-legacy.json; a boolean ANSWER key of that name (GET /api/signin/sessions says legacy: !req.session, a token from before M05) is data, not a frozen body */
-  const legacyOk = !/\blegacy:(?!\s*(?:!|true\b|false\b))/.test(source) || !!legacyEntry;
+  const legacyOk = !/\blegacy:(?!\s*(?:!|true\b|false\b))/.test(legacySource) || !!legacyEntry;
   return {
     schema_in: schemaInColumn(operation, leaf, facts),
     schema_out: schemaOutColumn(operation),
@@ -490,7 +490,7 @@ function rowOf(leaf, context) {
   const declared = Object.keys((operation && operation.responses) || {}).map(Number).filter((status) => status >= 400 && !documentedOnly.includes(status));
   const facts = stackFactsOf(leaf, context.shared);
   const legacyEntry = context.legacy[key];
-  const columns = machineColumns({ source, helperText, helperStatusText, declared, facts, legacyEntry, leaf, tested: testedStatuses(context, key), registered: context.registered, operation, result: context.contract[key], scope: context.scope, evidence: context.evidence[key], budget: context.budget });
+  const columns = machineColumns({ source, legacySource: rules.legacySource(ownHandlers, leaf, fileText), helperText, helperStatusText, declared, facts, legacyEntry, leaf, tested: testedStatuses(context, key), registered: context.registered, operation, result: context.contract[key], scope: context.scope, evidence: context.evidence[key], budget: context.budget });
   const hashSource = ownHandlers.map(normalise).join('|') + '#' + leaf.fns.filter(isValidationChain).map(chainRules).join('|') + '#' + JSON.stringify(withoutSeats(operation));
   HASH_PARTS.set(key, hashPartsOf(leaf, ownHandlers, context.shared, operation, info.file)); /* for tools/api-resign-moves.cjs (--parts F): what the hash is made of, never written to the register */
   const line = lineOf(fileText, leaf);
@@ -612,14 +612,14 @@ function buildRegister() {
   /* a code counts as registered once its shopkeeper sentence is written: a PENDING row is a seed, not a finished entry (S14) */
   const registered = new Set(readJson('docs/error-codes.json', { codes: [] }).codes.filter((row) => row.shopkeeper !== 'PENDING').map((row) => row.code));
   const context = { tables: card.knownTables(ROOT), app, routerFiles, shared: sharedFunctions(), operations: operationsOfApp(), legacy: legacyRoutes(), scope: hardeningScope(), budget: readJson('round-trips.budget.json', { routes: {} }).routes, evidence: hardeningEvidence(), errorTests: readJson('docs/contracts/api-error-tests.json', {}), contract: readJson('docs/contracts/api-contract-results.json', { routes: {} }).routes, registered };
-  const seen = new Set();
-  const { leaves, aliasesOf } = foldAliases(loader.leavesOf(app, true).filter((leaf) => !seen.has(leaf.method + ' ' + leaf.path) && seen.add(leaf.method + ' ' + leaf.path)));
+  const { leaves, aliasesOf } = foldAliases(rules.uniqueLeaves(loader, app));
+  const posting = rules.addPostingRoutes({ ROOT, sharedFunctions, ownFunctions, otherRouteTexts, lineOf }, context.scope, leaves, routerFiles, app);
   const rows = leaves
     .map((leaf) => Object.assign(rowOf(leaf, context), aliasesOf.has(leaf) ? { aliases: aliasesOf.get(leaf) } : {}))
     .sort((left, right) => (left.key < right.key ? -1 : 1));
   mergeHuman(rows, readSignoffs());
   addEffect(rows, context.budget);
-  return { version: 1, stage: STAGE, counts: countsOf(rows), machine_columns: MACHINE_COLUMNS, reported_columns: reported.REPORTED_COLUMNS, human_columns: HUMAN_COLUMNS, routes: rows };
+  return Object.defineProperty({ version: 1, stage: STAGE, counts: countsOf(rows), machine_columns: MACHINE_COLUMNS, reported_columns: reported.REPORTED_COLUMNS, human_columns: HUMAN_COLUMNS, routes: rows }, 'posting', { value: posting } /* read by --check, never written into the files */);
 }
 
 /** callers, offline and round-trip share, once every row is known (they read the committed docs/contracts/api-callers.json and round-trips.budget.json, never the web checkout) */
@@ -706,7 +706,7 @@ function check(register) {
   const scopeFound = scopeProblems(readJson('docs/contracts/api-hardening-scope.json', {}), register.routes);
   const overrides = evidenceOverrides(readJson('docs/contracts/api-hardening-results.json', { routes: {} }).routes, readJson('docs/contracts/api-hardening-evidence-areas.json', { routes: {} }).routes);
   if (overrides.length) console.log(overrides.length + ' column(s) proved by an area test where the generated case failed (review each):\n  ' + overrides.join('\n  '));
-  return problems.concat(codes.problems, unsaid, scopeFound, signoffProblems(readSignoffs(), register.routes));
+  return problems.concat(codes.problems, unsaid, scopeFound, rules.toJudgeProblems(readJson('docs/contracts/api-hardening-scope.json', {}), register.posting), signoffProblems(readSignoffs(), register.routes));
 }
 
 /** command line: no flag writes both files; --check compares; --json writes one json file for the ratchet; --parts F (with --json) also writes each route's hash parts for the move proof */
@@ -735,4 +735,4 @@ if (require.main === module) {
   main(process.argv.slice(2));
   process.exit(process.exitCode || 0); /* routers start no timers we need; do not wait for any a route file opened on load */
 }
-module.exports = { helpersCalledBy, lineOf, statusOf, MACHINE_COLUMNS, signedAtStage, SIGNOFF_STAGE_FROM, refusesUnknownKeys, basisOf, addEffect, mergeHuman, humanFromEntry, signoffProblems, hardeningEvidence, evidenceUnion, evidenceOverrides, STAGE, operationsOfApp, successSchemas, hardeningApplies, hardeningScope, knownKeysTyped, scopeProblems, tripsBudgetedColumn, HARDENING_COLUMNS, strictInputColumn, outputAllowlistColumn, foreignIdColumn, idempotentMoneyColumn, machineKeyedOf, machineKeyedProblems, inboundColumn, unclassifiedMoney, buildRegister, renderMarkdown, normalise, check, schemaOutColumn };
+module.exports = { ROOT, sharedFunctions, ownFunctions, otherRouteTexts, routerFilesOf, toJudgeProblems: rules.toJudgeProblems, helpersCalledBy, lineOf, statusOf, MACHINE_COLUMNS, signedAtStage, SIGNOFF_STAGE_FROM, refusesUnknownKeys, basisOf, addEffect, mergeHuman, humanFromEntry, signoffProblems, hardeningEvidence, evidenceUnion, evidenceOverrides, STAGE, operationsOfApp, successSchemas, hardeningApplies, hardeningScope, knownKeysTyped, scopeProblems, tripsBudgetedColumn, HARDENING_COLUMNS, strictInputColumn, outputAllowlistColumn, foreignIdColumn, idempotentMoneyColumn, machineKeyedOf, machineKeyedProblems, inboundColumn, unclassifiedMoney, buildRegister, renderMarkdown, normalise, check, schemaOutColumn };

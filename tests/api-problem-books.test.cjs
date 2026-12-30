@@ -32,10 +32,9 @@ const EVIDENCE_FILE = path.join(HERE, 'docs', 'contracts', 'api-hardening-eviden
 const ANSWERS_FILE = path.join(HERE, 'docs', 'contracts', 'books-answers.json'); /* the period-end routes' 2xx answers, produced by tests/support/books-capture.cjs --build */
 const MOUNT = '/api/books';
 const FOREIGN = require('./lib/foreign-id-world.cjs'); const golden = require('./lib/books-golden.cjs'); /* the golden replay of the answers and their SQL */
-const MOUNTS = ['/api/books', '/api/tax', '/api/invoice'];
+const { MOUNTS, ELSEWHERE, MINE } = require('./lib/books-routes-mine.cjs'); /* which routes this file proves, and which have a proof file of their own */
 /** the route files these mounts serve (named in full so the graph links this test to each of them) */
 const ROUTE_FILES = { '/api/books': 'routes/books.js', '/api/tax': 'routes/tax.js', '/api/invoice': 'routes/invoice.js' };
-const MINE = (route) => MOUNTS.some((mount) => route.includes(' ' + mount + '/')) && route !== 'GET /api/books/may'; /* GET /api/books/may has its own proof test (tests/api-problem-books-may.test.cjs) */
 const argv = process.argv.slice(2);
 const flagValue = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null);
 const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors', 'fix'];
@@ -447,14 +446,14 @@ function scenariosOf(routes) {
     });
     if (BODY_METHODS.includes(method) && route.includes(' ' + MOUNT + '/')) generic.push({ id: 'stale-page', route, url: urlOf(routes[route], false), body: {}, setup: {}, headers: { 'x-books-for': '88888888-8888-4888-8888-888888888888', 'x-books-store': '99999999-9999-4999-8999-999999999999' }, expect: 409 }); /* the stale-page world: a firm write whose page says client A while X-Books-For names B is 409 STORE_MISMATCH on every books write door */
   });
-  const extras = EXTRAS.concat(LAST_503).map((one) => Object.assign({}, one, { url: one.url || urlOf(routes[one.route] || '', false), extra: true })), late = (one) => (one.last ? 3 : generic.includes(one) && one.route === 'POST /api/books/bank/last4' ? 2 : Number(one.route === 'GET /api/books/risk'));
+  const extras = EXTRAS.concat(LAST_503).map((one) => Object.assign({}, one, { url: one.url || urlOf(routes[one.route] || '', false), extra: true })), late = (one) => (one.last || one.route.includes('/bank/transfers') ? 3 : generic.includes(one) && one.route === 'POST /api/books/bank/last4' ? 2 : Number(one.route === 'GET /api/books/risk'));
   return generic.concat(extras.filter((one) => routes[one.route])).sort((a, b) => late(a) - late(b)); /* the last-four door's own worlds are played after everything, for the same reason as /risk. /risk, added after the golden replay was recorded, is played LAST: a call's number is written into the statements of the writes after it, so in its sorted place it would move their recordings */
 }
 
 /** a scenario that needs a row the stand-in db cannot make swaps one library function for its answer, then puts the real one back */
 function applyPatch(patch) {
   const lib = (name) => require(path.join(HERE, 'lib', name));
-  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), taxmark: lib('books-tax-invoice-mark'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), undo: lib('bank-statement-undo'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), rules: lib('bank-rules'), rulesPost: lib('bank-rules-post'), last4: lib('bank-last4'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense'), movein_apply: lib('move-in'), riskView: lib('risk-view'), periodsRead: lib('books-periods-read') };
+  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), taxmark: lib('books-tax-invoice-mark'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), undo: lib('bank-statement-undo'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), rules: lib('bank-rules'), rulesPost: lib('bank-rules-post'), last4: lib('bank-last4'), transfers: lib('bank-transfers'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense'), movein_apply: lib('move-in'), riskView: lib('risk-view'), periodsRead: lib('books-periods-read') };
   const undo = [];
   Object.keys(patch || {}).forEach((which) => Object.keys(patch[which]).forEach((name) => {
     undo.push([modules[which], name, modules[which][name]]);
@@ -578,7 +577,7 @@ function checkAllowList(recording) {
   const words = { OPERATIONS: Object.assign({}, require(path.join(HERE, 'lib', 'books-contract.js')).OPERATIONS, require(path.join(HERE, 'lib', 'tax-contract.js')).OPERATIONS) }; /* the ledger's routes and the tax and invoice services' (API-31) */
   const engine = require(path.join(HERE, 'middleware', 'validate.js')).bodyEngine;
   const { prune } = require(path.join(HERE, 'lib', 'output-allowlist.js'));
-  Object.keys(words.OPERATIONS).sort().forEach((route) => {
+  Object.keys(words.OPERATIONS).filter((route) => !ELSEWHERE.slice(1).includes(route)).sort().forEach((route) => {
     const status = Number(Object.keys(words.OPERATIONS[route].responses).find((code) => /^2\d\d$/.test(code)) || 200);
     const schema = (((words.OPERATIONS[route].responses[status] || {}).content || {})['application/json'] || {}).schema;
     if (!refusesUnknownKeys(schema)) return; /* an object that lists its keys, or a list whose rows do (GET /todo) */
@@ -635,7 +634,7 @@ async function checkForeignBite(port, routes, recording) {
 /** the books routes the evidence file says foreign_id_404 for */
 function foreignIdEvidenceOnDisk() {
   const routes = JSON.parse(fs.readFileSync(EVIDENCE_FILE, 'utf8')).routes || {};
-  return Object.fromEntries(Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && routes[route].foreign_id_404).sort().map((route) => [route, { foreign_id_404: true }]));
+  return Object.fromEntries(Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && !ELSEWHERE.includes(route) && routes[route].foreign_id_404).sort().map((route) => [route, { foreign_id_404: true }]));
 }
 /** the books reads the evidence file says output_allowlist for */
 function allowListEvidenceOnDisk() {
@@ -704,7 +703,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   const mounted = MOUNTS.map((mount) => ({ mount, router: require(path.join(HERE, ROUTE_FILES[mount])) }));
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-opening.js')) }); /* l16: the opening balances page's doors, its own file under the same mount */
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-money.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-suspense.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-evidence.js')) }); /* FW2-03 */ /* ACC-206 B: a second router under the same mount (the ledger's own gates, its own file) */
-  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-events-batch.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-tax-invoice.js')) }); /* FW5-02 */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-statement-count.js')) }); /* SPD bank Add: POST /events/batch, its own file under the same mount (1129) */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-bank-last4.js')) }); /* b985: its refusals and its closed answer */
+  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-events-batch.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-tax-invoice.js')) }); /* FW5-02 */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-statement-count.js')) }); /* SPD bank Add: POST /events/batch, its own file under the same mount (1129) */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-bank-last4.js')) }); /* b985: its refusals and its closed answer */ mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-bank-transfers.js')) });
   const routes = Object.assign({}, ...mounted.map((one) => routesOf(one.router, one.mount)));
   const app = express();
   app.use((req, res, next) => {

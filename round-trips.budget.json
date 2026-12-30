@@ -2994,6 +2994,14 @@
       "fired": true,
       "status": 422
     },
+    "POST /api/books/accounts/:id/rename": {
+      "file": "books-correct.js",
+      "trips": 4,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "basis": "measured on sit-in 2026-12-30, api b80be75d3, second api process (CB_TRIPS = one throwaway book, port 3999): X-DB-Trips, highest of 3 after 1 warm-up (cold first call: correct 9, rename 4)"
+    },
     "POST /api/books/accruals": {
       "file": "books.js",
       "trips": 4,
@@ -3116,6 +3124,14 @@
       "wire": 3,
       "fired": true,
       "status": 422
+    },
+    "POST /api/books/entries/:id/correct": {
+      "file": "books-correct.js",
+      "trips": 6,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "basis": "measured on sit-in 2026-12-30, api b80be75d3, second api process (CB_TRIPS = one throwaway book, port 3999): X-DB-Trips, highest of 3 after 1 warm-up (cold first call: correct 9, rename 4)"
     },
     "POST /api/books/entries/:id/reverse": {
       "file": "books.js",
@@ -5751,6 +5767,22 @@
         "pr": "FIN-70 web: Accounts › Bank reconciliation reads and signs off on the server (bkbLoad/bkbSave)",
         "since": "2026-11-14"
       }
+    },
+    "GET /api/books/bank/transfers": {
+      "file": "books-bank-transfers.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "measured on the offline stub 28 Dec: the request stops early, so this is a floor; the signed-in cost is to measure live"
+    },
+    "POST /api/books/bank/transfers/accept": {
+      "file": "books-bank-transfers.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "measured on the offline stub 28 Dec: the request stops before the write, so this is a floor; the signed-in cost is to measure live"
     },
     "POST /api/books/bank/last4": {
       "file": "books-bank-last4.js",

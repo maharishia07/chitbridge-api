@@ -17,7 +17,7 @@ const logger = require('../lib/logger');
 
 /** route file (the register's owner_area) -> the cb-* agent that answers for it; one small table, the only one (no earlier map existed) */
 const AGENT_OF = {
-  actors: 'cb-people', 'books-actions': 'cb-accounting', 'books-events-batch': 'cb-accounting', 'books-tax-invoice': 'cb-accounting', 'books-evidence': 'cb-accounting', 'books-statement-count': 'cb-finance', 'books-grants': 'cb-accounting', 'books-may': 'cb-accounting', 'books-suspense': 'cb-accounting', 'books-opening': 'cb-accounting', marks: 'cb-accounting', flags: 'cb-accounting', adopt: 'cb-operations', assist: 'cb-ai', attachments: 'cb-rail', books: 'cb-accounting', 'books-money': 'cb-accounting', capture: 'cb-connect',
+  actors: 'cb-people', 'books-actions': 'cb-accounting', 'books-correct': 'cb-accounting', 'books-events-batch': 'cb-accounting', 'books-tax-invoice': 'cb-accounting', 'books-evidence': 'cb-accounting', 'books-statement-count': 'cb-finance', 'books-grants': 'cb-accounting', 'books-may': 'cb-accounting', 'books-suspense': 'cb-accounting', 'books-opening': 'cb-accounting', marks: 'cb-accounting', flags: 'cb-accounting', adopt: 'cb-operations', assist: 'cb-ai', attachments: 'cb-rail', books: 'cb-accounting', 'books-money': 'cb-accounting', capture: 'cb-connect',
   catalogue: 'cb-catalogue', 'catalogue-face': 'cb-catalogue', channels: 'cb-connect', chits: 'cb-rail', 'combo-templates': 'cb-catalogue',
   connections: 'cb-network', connectors: 'cb-connect', counters: 'cb-counter', 'csp-report': 'cb-security', health: 'cb-platform', preflight: 'cb-platform', crm: 'cb-crm', ctp: 'cb-rail',
   definitions: 'cb-catalogue', entities: 'cb-network', events: 'cb-rail', facts: 'cb-reports', folders: 'cb-rail', forms: 'cb-compliance',
@@ -26,7 +26,7 @@ const AGENT_OF = {
   notifications: 'cb-rail', offers: 'cb-catalogue', openapi: 'cb-api', people: 'cb-people', 'people-attendance': 'cb-people', pricing: 'cb-catalogue', privacy: 'cb-compliance',
   products: 'cb-catalogue', 'quick-keys': 'cb-counter', relationships: 'cb-crm', 'repeat-supply': 'cb-orders', schemas: 'cb-capability',
   server: 'cb-platform', service: 'cb-rail', signin: 'cb-security', 'screen-lock': 'cb-security', 'signin-provider': 'cb-security', simulator: 'cb-demo', supplies: 'cb-operations', tax: 'cb-accounting',
-  test: 'cb-security', 'test-trouble': 'cb-qa', 'books-bank-last4': 'cb-finance', testing: 'cb-qa', till: 'cb-counter', work: 'cb-orders'
+  test: 'cb-security', 'test-trouble': 'cb-qa', 'books-bank-last4': 'cb-finance', 'books-bank-transfers': 'cb-accounting', testing: 'cb-qa', till: 'cb-counter', work: 'cb-orders'
 };
 const agentOf = (area) => AGENT_OF[area] || 'unassigned';
 
@@ -361,4 +361,4 @@ function renderCards(rows) {
 /** routes with no @does (the ratchet's count; it may only go down) */
 const withoutDoes = (rows) => rows.filter((row) => !row.does).length;
 
-module.exports = { reachableText, privateHelper, agentOf, tagAbove, actionsAbove, knownTables, functionText, tablesOf, moneyOf, errorsOf, cardOf, readCallers, readQueueable, offlineOf, roundTripsOf, unmeasured, writeCallers, renderCards, withoutDoes, shapeOf };
+module.exports = { requiresOf, callsIn, blankLiterals, sqlStrings, NOT_HELPERS, reachableText, privateHelper, agentOf, tagAbove, actionsAbove, knownTables, functionText, tablesOf, moneyOf, errorsOf, cardOf, readCallers, readQueueable, offlineOf, roundTripsOf, unmeasured, writeCallers, renderCards, withoutDoes, shapeOf };

@@ -179,7 +179,7 @@ function create() {
       return all.filter((l) => keep.indexOf(l.entry_id) >= 0);
     },
     /* returns-speed-1217: the lines of entries of given event types (the credit-waits read) — the same rows and order as entryLines, only those entries */
-    async entryLinesOfEvents(db, e, from, to, events) { return (await allLines(e, from, to, null, null)).filter((l) => (events || []).indexOf(l.event_type) >= 0); },
+    async entryLinesOfEvents(db, e, from, to, events, refLike) { const like = refLike ? String(refLike).replace(/%$/, '') : null; return (await allLines(e, from, to, null, null)).filter((l) => (events || []).indexOf(l.event_type) >= 0 || (like !== null && String(l.source_ref || '').startsWith(like))); },
     async entryPage(db, e, from, to, account_id, party_id, pg) {
       const lim = Math.min(S.PAGE_MAX, Math.max(1, Math.floor(Number(pg.limit) || S.PAGE_DEFAULT)));
       const rows = await S.entryLines(db, e, from, to, account_id, party_id, Object.assign({}, pg, { limit: lim, entries: null }));
@@ -451,6 +451,7 @@ function create() {
     async outboxClose(db, e, ids, why, only) { const l = (ids || []).map(String); let n = 0; T.outbox.forEach((o) => { if (o.entity_id === e && !o.done_at && l.indexOf(String(o.source_chit_id)) >= 0 && (!(only && only.press) || (o.event && o.event.press === only.press))) { o.done_at = now(); o.why = why; n++; } }); return n; },
     async outboxDone(db, e, oid, ok, why, ev) { const o = T.outbox.find((x) => x.id === oid); if (!o) return; o.tries++; if (ok) { o.done_at = now(); T.outbox.filter((x) => x.entity_id === e && !x.done_at && o.source_chit_id && x.source_chit_id === o.source_chit_id).forEach((x) => { x.done_at = now(); }); } else { o.why = why; if (ev && typeof ev === 'object') o.event = Object.assign({}, o.event || {}, clone(ev)); } },
     async logChange(db, e, c) { T.changes.push(Object.assign({ entity_id: e, at: now() }, clone(c))); },
+    async ledgerRenames(db, e) { const last = new Map(); T.changes.filter((c) => c.entity_id === e && c.table_name === 'ledger_account' && c.field === 'name').forEach((c) => last.set(c.row_id, { row_id: c.row_id, old: c.old, at: c.at })); return clone([...last.values()]); }, /* T.changes is in the order written: the last one per ledger wins */
     async yearLastEvent(db, e, fy) { const rows = T.changes.filter((c) => c.entity_id === e && c.table_name === 'fiscal_period' && String(c.row_id) === String(fy) && (c.field === 'year_closed' || c.field === 'year_reopened')); return rows.length ? clone(rows[rows.length - 1]) : null; },
     async yearCloseEvent(db, e, fy) { const rows = T.changes.filter((c) => c.entity_id === e && c.table_name === 'fiscal_period' && String(c.row_id) === String(fy) && c.field === 'year_closed'); if (!rows.length) return null; const last = rows[rows.length - 1]; const who = T.identities.find((x) => x.identity_id === last.by); return { at: last.at, by: last.by, by_name: who ? who.display_name || null : null }; }, /* YE-F-06: who closed the year and when, as the real store reads it */
     async changes(db, e) { return clone(T.changes.filter((c) => c.entity_id === e)); },
@@ -561,6 +562,16 @@ const fakeDb = {
     if (/FROM books_change_log l/.test(t) && /l\.table_name = \$2/.test(t) && ['bank_sales_return', 'sale_credit_note'].includes((v || [])[1])) { /* CREDITNOTE-1223: the credit-note marker is read by the same query (books-refund-cap markedOnSales), under its own table name */
       const seen = new Set(), reversed = (src) => (T.entries || []).some((h) => h.source_ref === src && (T.entries || []).some((r) => r.reverses_entry_id === h.entry_id));
       return { rows: (T.changes || []).filter((c) => c.table_name === v[1] && c.field === v[2] &&(Array.isArray(v[3]) ? v[3].indexOf(c.row_id) >= 0 : c.row_id === v[3]) && c.old !== v[4] && !reversed(c.old) && !seen.has(c.old) && seen.add(c.old)).map((c) => ({ sale_ref: c.row_id, source_ref: c.old, minor: c.new })) };
+    }
+    if (/^SELECT 1 FROM journal_line n\s+JOIN journal_line m ON/.test(t.trim())) { /* requirement 5 (lib/own-transfer TWIN_SQL): another standing entry within 14 days with the same account, side and amount as a line of the entry just written */
+      const mine = (T.lines || []).filter((l) => l.entity_id === v[0] && l.entry_id === v[1]), near = (h) => Math.abs(Date.parse(h.posting_date) - Date.parse(v[2])) <= 14 * 86400000;
+      const twin = (T.lines || []).some((m) => m.entity_id === v[0] && m.entry_id !== v[1] && mine.some((n) => n.account_id === m.account_id && n.dr_minor === m.dr_minor && n.cr_minor === m.cr_minor) && (T.entries || []).some((h) => h.entry_id === m.entry_id && !h.reverses_entry_id && near(h)));
+      return { rows: twin ? [{ one: 1 }] : [] };
+    }
+    if (/^SELECT 1 FROM journal_entry j\s+JOIN journal_line f ON[\s\S]*JOIN journal_line t ON/.test(t.trim())) { /* requirement 5 (lib/own-transfer NEAR_SQL): a standing move between two of the given bank ledgers within 14 days */
+      const banks = v[1], days = (h) => Math.abs(Date.parse(h.posting_date) - Date.parse(v[2])) <= 14 * 86400000, on = (h) => (T.lines || []).filter((l) => l.entry_id === h.entry_id && banks.indexOf(l.account_id) >= 0);
+      const move = (T.entries || []).some((h) => h.entity_id === v[0] && !h.reverses_entry_id && days(h) && on(h).some((f) => f.cr_minor > 0 && on(h).some((to) => to.dr_minor > 0 && to.account_id !== f.account_id)));
+      return { rows: move ? [{ one: 1 }] : [] };
     }
     if (/^SELECT source_ref, entry_no FROM journal_entry WHERE entity_id = \$1 AND source_ref = ANY/.test(t.trim())) return { rows: (T.entries || []).filter((h) => h.entity_id === v[0] && v[1].indexOf(h.source_ref) >= 0).map((h) => ({ source_ref: h.source_ref, entry_no: h.entry_no })) }; /* INVNO-1223 (lib/books-bill-ref keyedEntryNos): the entry number a keyed document posted under its source ref */ throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },

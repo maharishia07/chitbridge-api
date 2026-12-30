@@ -442,10 +442,9 @@ function evidenceOf(results) {
 /** the facts the cases need from the register: each route's operation, which columns apply, and the fields its answer declares */
 function hardeningFacts(app) {
   const register = require('./api-register.cjs');
-  const scope = register.hardeningScope();
-  const seen = new Set();
+  const { scope, leaves } = require('./api-register-rules.cjs').scopedLeaves(register, app); /* a posting done in a lib makes the route a money write, as in the register */
   return {
-    leaves: require('./load-app.cjs').leavesOf(app, true).filter((leaf) => !seen.has(leaf.method + ' ' + leaf.path) && seen.add(leaf.method + ' ' + leaf.path)),
+    leaves,
     operations: register.operationsOfApp(),
     appliesOf: (leaf, operation) => register.hardeningApplies(leaf, operation, scope),
     fieldsOf: (operation) => register.successSchemas(operation).reduce((fields, schema) => declaredFields(schema, fields), {})

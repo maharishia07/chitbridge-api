@@ -40,7 +40,7 @@ check('a declared seats object missing a seat is refused', matrix.problemsOf({ o
 check('allowedFor: staff edit means the editor level only', matrix.allowedFor(matrix.SEATS.EDITOR_NO_GRANT, 'staff', 'editor') && !matrix.allowedFor(matrix.SEATS.EDITOR_NO_GRANT, 'staff', 'viewer'));
 check('the live runner exists beside its comparison', fs.existsSync(path.join(__dirname, '..', 'tools', 'role-matrix-live.cjs')));
 
-const BANK_WRITES = /^POST \/(bank\/marks|bank\/rules|bank\/rules\/post|bank\/statements|bank\/last4|events|events\/batch|payments)$/; /* the doors of middleware/books-grant ADVISER_BANK_WRITES */
+const BANK_WRITES = /^POST \/(bank\/marks|bank\/rules|bank\/rules\/post|bank\/statements|bank\/last4|bank\/transfers\/accept|events|events\/batch|payments)$/; /* the doors of middleware/books-grant ADVISER_BANK_WRITES */
 let total = 0;
 Object.entries(AREAS).forEach(([area, mount]) => {
   const contract = require('../lib/' + area + '-contract');
@@ -58,17 +58,17 @@ Object.entries(AREAS).forEach(([area, mount]) => {
       if (gates.includes('moneyReader')) check('books ' + key + ': a money-reader gate asks the manager hat of staff (AK-F-02)', seats.staff === 'manager');
       if (gates.includes('ownerOrAccountant')) check('books ' + key + ': an owner-or-accountant gate asks the manager hat of staff (AK-F-02)', seats.staff === 'manager');
       if (gates.includes('owner') && !gates.includes('comparer')) check('books ' + key + ': an owner gate refuses staff', seats.staff === 'deny');
-      if (gates.includes('editor') && !gates.includes('owner')) check('books ' + key + ': an editor gate asks the editor level of staff', seats.staff === 'edit');
+      if (gates.includes('editor') && !gates.includes('owner') && !gates.includes('ownerOrAccountant')) check('books ' + key + ': an editor gate asks the editor level of staff', seats.staff === 'edit');
       /* the auditor reads exactly what GRANT_READS lists (GET only), the adviser what it, the adviser's extra reads, the bank reads and the doors list */
       const auditorReads = method === 'GET' && grant.GRANT_READS.has(route);
       check('books ' + key + ': auditor answer matches GRANT_READS', seats.auditor === (auditorReads ? 'read' : 'deny'));
       const adviserDoor = grant.ADVISER_DOORS.has(method + ' ' + mount + route) || BANK_WRITES.test(key);
-      const adviserReads = method === 'GET' && (grant.GRANT_READS.has(route) || grant.FILE_READS.has(route) || grant.ADVISER_EXTRA_READS.has(route) || /^\/bank\/(log|rail|answers|rules)$/.test(route));
+      const adviserReads = method === 'GET' && (grant.GRANT_READS.has(route) || grant.FILE_READS.has(route) || grant.ADVISER_EXTRA_READS.has(route) || /^\/bank\/(log|rail|answers|rules|transfers)$/.test(route));
       check('books ' + key + ': adviser answer matches the adviser lists', seats.adviser === (adviserDoor ? 'door' : adviserReads ? 'read' : 'deny'));
     }
   });
 });
-check('the four areas declare 152 routes (+ since: the journal drafts and the second-person approve of books-actions, GET /books-grants/journals, the bank rules posting door, the period end read and the last four digits of a bank account; 120 + POST /books/bank/statements/:seq/reopen, #1503 +  GET /books/depreciation/schedule + POST /books/year/:fy/reopen + POST /books/periods/:fy/:p/reopen, 9cfea0121; + GET and POST /books/backfill, walks P-F-02 and S2-F-07; + POST /books/events/batch, SPD bank Add; + POST /books/evidence, FW2-03 1132; + GET /books/suspense/items, #1509 + POST /books/assets/:id/method + GET and POST /books/assets/:id/missed-years, REQ-DEPRECIATION-METHOD; + GET /books/dues/ids, list controls + POST /books/accounts/:id/reclass, MOVEIN-RECLASS-1 + GET and POST /books/bank/statements/:file_id/undo, b942+ GET /books/bank/answers, bank answers + GET and POST /books/bank/rules, payee memory + POST /books/bank/statement-files/:id/count, FW4-04 + POST /books/tax-invoice/confirm, FW5-02; + GET /books/risk, REQ-RISK-COMPLIANCE; + GET /books/period-end, the Period end page)', total === 152, total + ' routes');
+check('the four areas declare 156 routes (+ since: the journal drafts and the second-person approve of books-actions, GET /books-grants/journals, the bank rules posting door, the period end read and the last four digits of a bank account; 120 + POST /books/bank/statements/:seq/reopen, #1503 +  GET /books/depreciation/schedule + POST /books/year/:fy/reopen + POST /books/periods/:fy/:p/reopen, 9cfea0121; + GET and POST /books/backfill, walks P-F-02 and S2-F-07; + POST /books/events/batch, SPD bank Add; + POST /books/evidence, FW2-03 1132; + GET /books/suspense/items, #1509 + POST /books/assets/:id/method + GET and POST /books/assets/:id/missed-years, REQ-DEPRECIATION-METHOD; + GET /books/dues/ids, list controls + POST /books/accounts/:id/reclass, MOVEIN-RECLASS-1 + GET and POST /books/bank/statements/:file_id/undo, b942+ GET /books/bank/answers, bank answers + GET and POST /books/bank/rules, payee memory + POST /books/bank/statement-files/:id/count, FW4-04 + POST /books/tax-invoice/confirm, FW5-02; + GET /books/risk, REQ-RISK-COMPLIANCE; + GET /books/period-end, the Period end page; + POST /books/entries/:id/correct and POST /books/accounts/:id/rename; + GET /books/bank/transfers and POST /books/bank/transfers/accept, requirement 5)', total === 156, total + ' routes');
 check('a read-only seat is never declared for a write', Object.entries(AREAS).every(([area]) => Object.entries(require('../lib/' + area + '-contract').ROUTES).every(([key, row]) => key.startsWith('GET ') || row.seats.auditor !== 'read')));
 
 const evidence = JSON.parse(fs.readFileSync(EVIDENCE_FILE, 'utf8')).routes || {};
