@@ -2,8 +2,8 @@
 /**
  * tests/books-pack-row-clear.test.cjs — a country pack version that adds a ledger is tried against a shop that already uses that number and that name. Offline. OWNER cb-accounting · RISK money
  * Every registered country pack, every row carrying since_version: a new one is tried the day it is added, nothing to enrol.
- * // @guard
  */
+// @guard
 const path = require('path');
 const API = path.join(__dirname, '..');
 const engines = require(path.join(API, 'lib', 'books-engines'));
