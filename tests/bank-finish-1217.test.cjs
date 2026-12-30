@@ -2,10 +2,10 @@
 // @type: unit
 // @guard
 /**
- * tests/bank-finish-1217.test.cjs — bank flow v2 finish (17 Dec 2026), api half: the layout kept per account (b943) and control g (lines parked in Suspense block the sign-off).
+ * tests/bank-finish-1217.test.cjs — bank flow v2 finish (17 Dec 2026), api half: the layout kept per account (b943) and control g (lines parked in Suspense are said with the sign-off, they do not block it; Athi 28 Dec).
  * HAND FIGURES  layout: two files of one account, the older with preset 'cba', the newer with columns date 0, narration 1, debit 2, credit 3 → the account's layout is the NEWER one.
- *               Suspense: October 2026 sign-off (1 to 31 Oct); a park of 50.00 (5000) dated 12 Oct blocks; a park of 20.00 dated 28 Sep (an older month) does not; after the clear (no item) it passes.
- * OWNS      the offline checks of layoutOf / layoutsOf (lib/bank-statement-file.js) and suspenseRefusal (lib/bank-rec-signoff.js) and the wiring of the last into appendStatement.   CALLED BY scripts/guards.cjs.   CARD  16-finance/bank-reconciliation-and-bank-rail
+ *               Suspense: October 2026; one park of 50.00 (5000) → caveat 50.00; 50.00 and 30.00 → caveat 80.00. The signing itself, on a real database: tests/bank-parked-todo.realstack.cjs.
+ * OWNS      the offline checks of layoutOf / layoutsOf (lib/bank-statement-file.js) and of the sign-off's Suspense caveat (lib/books-suspense.js).   CALLED BY scripts/guards.cjs.   CARD  16-finance/bank-reconciliation-and-bank-rail
  */
 'use strict';
 process.env.NODE_ENV = 'test';
@@ -47,26 +47,24 @@ t('layout: the migration file adds one nullable jsonb column and nothing else', 
   const sql = fs.readFileSync(path.join(API, 'migrations', 'b943_bank_statement_layout.sql'), 'utf8');
   assert.ok(/ADD COLUMN IF NOT EXISTS layout jsonb/.test(sql) && !/NOT NULL/.test(sql.replace(/^--.*$/gm, '')) && !/DROP TABLE|UPDATE |DELETE /.test(sql.replace(/^--.*$/gm, '')));
 });
+const Sus = require(path.join(API, 'lib', 'books-suspense.js'));
 const money = (minor) => (minor / 100).toFixed(2);
-const item = (date, amount) => ({ ref: 'bank:x', entry_no: 'E' + amount, date, amount_minor: amount, side: 'cr', days_open: 5 });
-t('suspense: one 50.00 line parked on 12 Oct blocks the October sign-off with the words and the code', () => {
-  const refusal = SO.suspenseRefusal({ items: [item('2026-10-12', 5000)] }, '2026-10-01', '2026-10-31', money, 'AUD');
-  assert.strictEqual(refusal.code, 'BANK_SIGNOFF_SUSPENSE');
-  assert.strictEqual(refusal.status, 409);
-  assert.ok(/1 line is parked in Suspense for this month \(50\.00, oldest 2026-10-12\)/.test(refusal.message), refusal.message);
+const park = (entry_no, posting_date, signed_minor) => ({ entry_no, posting_date, signed_minor, source_ref: null, reverses_no: null, narration: null });
+const caveat = (rows) => Sus.caveatOf(Sus.itemsOf(rows, '2026-10-31'), money);
+t('suspense: with one 50.00 line parked the sign-off carries it as a caveat and Suspense still shows 50.00', () => {
+  const said = caveat([park('MJ/1', '2026-10-12', -5000)]);
+  assert.deepStrictEqual([said.count, said.items.map((i) => i.amount_minor), said.shop_total_minor, said.oldest], [1, [5000], -5000, '2026-10-12']);
+  assert.ok(said.words.indexOf('50.00') >= 0, said.words);
 });
-t('suspense: two lines are counted and summed (50.00 + 30.00 = 80.00)', () => {
-  const refusal = SO.suspenseRefusal({ items: [item('2026-10-02', 5000), item('2026-10-20', 3000)] }, '2026-10-01', '2026-10-31', money, 'AUD');
-  assert.ok(/2 lines are parked in Suspense for this month \(80\.00, oldest 2026-10-02\)/.test(refusal.message), refusal.message);
+t('suspense: two parked lines are counted and summed (50.00 + 30.00 = 80.00)', () => {
+  const said = caveat([park('MJ/1', '2026-10-02', -5000), park('MJ/2', '2026-10-20', -3000)]);
+  assert.deepStrictEqual([said.count, said.shop_total_minor, said.oldest], [2, -8000, '2026-10-02']);
+  assert.ok(said.words.indexOf('80.00') >= 0, said.words);
 });
-t('suspense: an item parked in September (20.00) does not block October; nothing parked passes', () => {
-  assert.strictEqual(SO.suspenseRefusal({ items: [item('2026-09-28', 2000)] }, '2026-10-01', '2026-10-31', money, 'AUD'), null);
-  assert.strictEqual(SO.suspenseRefusal(null, '2026-10-01', '2026-10-31', money, 'AUD'), null);
-});
-t('suspense: appendStatement calls the guard after the books figure (undo the call and this fails)', () => {
-  const log = fs.readFileSync(path.join(API, 'lib', 'bank-rec-log.js'), 'utf8');
-  const at = log.indexOf('await Signoff.booksMustMatch(db, e, account, to, currency, figures[2]);');
-  assert.ok(at > 0 && log.indexOf('await Signoff.suspenseMustBeCleared(db, e, account, from, to, currency);') > at);
+t('suspense: a parked line is answered for the bank, so the sign-off never refuses for Suspense (Athi 28 Dec)', () => {
+  const log = fs.readFileSync(path.join(API, 'lib', 'bank-rec-log.js'), 'utf8'), route = fs.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8');
+  assert.strictEqual(typeof SO.suspenseRefusal, 'undefined');
+  assert.ok(log.indexOf('suspenseMustBeCleared') < 0 && route.indexOf('suspense_caveat: await withEntity(') > 0);
 });
 console.log(fail ? fail + ' FAILED' : 'all ok');
 process.exitCode = fail ? 1 : 0;
