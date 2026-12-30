@@ -48,8 +48,11 @@ console.log('  ok  what counts as a change');
 const routes = fs.readdirSync(path.join(__dirname, '..', 'routes')).filter((file) => file.endsWith('.js'));
 const source = (file) => fs.readFileSync(path.join(__dirname, '..', 'routes', file), 'utf8');
 const writers = routes.filter((file) => /\b(saveVault|patchVault|applyProfileMap|writeVaultBody)\(/.test(source(file)));
-assert.deepStrictEqual(writers.sort(), ['governance.js', 'integrations.js'], 'a new writer of the vault needs the gate and a line here');
+assert.deepStrictEqual(writers.sort(), ['governance.js', 'integrations.js', 'till.js'], 'a new writer of the vault needs the gate and a line here');
 assert.ok(writers.every((file) => /bankFacts\.gate\(/.test(source(file))), 'each writer route has the gate');
+/* the counter's door writes only its own field list; none of them is a bank field */
+const tillFields = source('till.js').split('\n').find((line) => line.startsWith('const TILL_SHOP_FIELDS ='));
+assert.ok(tillFields && !/upi_id|payid|account_no|bank_account|account_number|iban|bsb|ifsc|swift/.test(tillFields), 'the counter saves no bank field: ' + tillFields);
 const answering = source('governance.js').split('\n').filter((line) => /res\.json\(.*\b(vault:|profile:)/.test(line));
 assert.strictEqual(answering.length, 5, 'the answers that carry a vault, counted: ' + answering.length);
 assert.ok(answering.every((line) => /bankFacts\.cut|vault: held\.vault|vault: saved\.vault, version: saved\.vault_version/.test(line)), answering.join('\n'));

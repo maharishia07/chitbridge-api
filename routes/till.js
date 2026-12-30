@@ -60,6 +60,7 @@ const { taxFactsOf, soldPriceOf } = require('../lib/till-row');
  */
 const categories = require('../lib/categories');
 const regional = require('../lib/regional');
+const bankFacts = require('../lib/bank-facts'); /* a bank number is the owner's */
 const taxIdDoor = require('../lib/tax-id-door'); /* CTR-182: who may change the shop's tax number (owner, or a key) */
 const countrySetup = require('../lib/country-setup'); /* W1-TILL: shopMoney + MONEY_UNSTATED — the one reader of a shop's money */
 const policy = require('../lib/policy');
@@ -3164,7 +3165,7 @@ const TILL_SHOP_REFUSED = {
   reg_type: 'regular or composition is a registration held with the tax authority, and it decides whether tax is charged at all'
 };
 // @does Shop name, address, phone, e-mail or tax number in, a counter key or a shop sign-in -> we save only those listed fields and say what changed, refusing others with the reason -> the shop's details.
-router.post('/shop', auth, auth.requireScope('till'), ...checked('POST /shop'), async (req, res) => {
+router.post('/shop', auth, auth.requireScope('till'), ...checked('POST /shop'), bankFacts.gate((req) => bankFacts.importChanges(auth.entityOf(req), req.body)) /* no bank field here today: then no read, always passes */, async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
     const body = objectOr(req.body);
