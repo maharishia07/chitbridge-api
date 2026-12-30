@@ -77,6 +77,9 @@ async function main() {
     if (saved.status !== 201 || on.status !== 201) throw new Error('rule ' + JSON.stringify([saved, on]));
     const typed = await call(M.own, 'POST', '/api/books/events', { kind: 'expense', class: 'bank_charges', date: day(10), amount_minor: 3300, narration: 'Typed by hand', paid_from: 'bank' });
     if (typed.status !== 200) throw new Error('typed ' + JSON.stringify(typed));
+    /* the books must start before the month signed below (a month before the books start cannot be signed): a cash entry, the bank stays untouched */
+    const earliest = await call(M.own, 'POST', '/api/books/events', { kind: 'expense', class: 'bank_charges', date: day(130), amount_minor: 1000, narration: 'The books begin', paid_from: 'cash' });
+    if (earliest.status !== 200) throw new Error('earliest ' + JSON.stringify(earliest));
 
     const lines = [];
     for (let at = 0; at < 30; at++) lines.push({ date: day(40 - at), words: 'PAPERCO ORDER N' + at, cents: -1100 });
