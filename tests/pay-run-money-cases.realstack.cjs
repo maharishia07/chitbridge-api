@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/pay-run-money-cases.realstack.cjs — the money of a pay run through the routes on the REAL stack (payroll 1e, cases S1 to S9). OWNER cb-people · RISK money
+ * tests/pay-run-money-cases.realstack.cjs — the money of a pay run through the routes on the REAL stack (payroll 1e, cases S1 to S12). OWNER cb-people · RISK money
  * HAND FIGURES (A$ minor units, worked BEFORE the build; HAND-1230.md): a run of one person, gross 100.00 with no tax, so net 100.00; then redone at 20.00, 10.00, 20.00, 120.00.
  *   S1 advance 80.00, then 90.00 (never 170.00), back to 80.00, then 0 with 20.00 owed · S2 the payment reversed after a redo: the advance falls with it · S3 money that names nobody: a redo is refused until it is named ·
  *   S4 the reversal and the new run are posted on one day · S5 two redos at once: the second stops · S6 reversed alone, then the same days run again: the advance comes back first ·
@@ -52,6 +52,10 @@ async function holds(shop, net, want, unnamed) {
   expect(got.advance === got.ledgerAdvance, 'the advance rows equal the advance ledger: ' + said(got));
   expect(got.paid === want.paid && got.advance === want.advance && got.owed === want.owed, 'expected ' + said(want) + ', got ' + said(got));
 }
+
+const BEFORE = shopDayAt(-2, ZONE), TODAY = shopDayAt(0, ZONE), NEXT = shopDayAt(1, ZONE);
+/** what a ledger holds, from the first day used to today */
+const balance = async (shop, account) => Math.abs(ok(await books(shop.token, '/ledger/' + account + '?from=' + BEFORE + '&to=' + TODAY), 'ledger ' + account).b.closing_minor);
 
 /** a fresh shop with one advance ledger */
 async function shopWith(tag) {
@@ -160,6 +164,36 @@ async function paidShop(tag) {
     ok(await named(shop, again, 10000), 'paid by name');
     await holds(shop, 10000, { paid: 10000, advance: 0, owed: 0 });
     return code(byName);
+  });
+  await kase('S10', 'run A 1,000 unpaid and run B 800 dated tomorrow: A is redone, nothing having been paid', async () => {
+    const shop = await shopWith('s10');
+    const first = posted(await run(shop, 100000), 'run A');
+    posted(await run(shop, 80000, { period_from: BEFORE, period_to: BEFORE, date: NEXT }), 'run B, dated tomorrow');
+    posted(await run(shop, 100000, { replaces: first }), 'redo A');
+    return 'ok';
+  });
+  await kase('S11', 'the person\'s advance of 100 has come back and another 300 stands on the same ledger: the payment is not reversed', async () => {
+    const shop = await paidShop('s11');
+    ok(await event(shop, { kind: 'pay_run_reverse', replaces: shop.run, reason: 'wrong' }), 'take the run back: 100 is now an advance');
+    ok(await event(shop, { kind: 'advance_recovered', ledger: shop.advance, amount_minor: 10000, into: 'bank' }), 'the 100 comes back');
+    ok(await event(shop, { kind: 'staff_advance', ledger: shop.advance, amount_minor: 30000, paid_from: 'bank' }), 'another 300 goes out on the same ledger');
+    const back = await reverse(shop, shop.payment);
+    expect(back.status === 409 && code(back) === 'PAY_RUN_ADVANCE_RECOVERED', 'expected PAY_RUN_ADVANCE_RECOVERED, got ' + back.status + ' ' + said(back.b));
+    expect((await balance(shop, shop.advance)) === 30000, 'the ledger still says 300: ' + (await balance(shop, shop.advance)));
+    return code(back);
+  });
+  await kase('S12', 'two advance ledgers: 800 paid on a run redone at 200, the 200 payment reversed leaves 400 on the ledger it was on', async () => {
+    const shop = await shopWith('s12');
+    const group = ok(await books(shop.token, '/accounts'), 'chart').b.accounts.find((a) => a.is_group && a.name === 'Advances and Prepayments');
+    const other = ok(await books(shop.token, '/accounts', { method: 'POST', body: { name: 'Second advance', parent_code: group.code } }), 'second ledger').b.account.code;
+    const first = posted(await run(shop, 80000), 'run');
+    posted(await pay(shop, 60000, { run_id: first, people: [{ person: KIT, amount_minor: 60000 }], part: true }), 'pay 600');
+    const second = posted(await pay(shop, 20000, { run_id: first, people: [{ person: KIT, amount_minor: 20000 }] }), 'pay 200');
+    posted(await run(shop, 20000, { replaces: first, advance_ledger: shop.advance }), 'redo at 200');
+    ok(await reverse(shop, second), 'reverse the 200 payment');
+    const held = [await balance(shop, shop.advance), await balance(shop, other)];
+    expect(held[0] === 40000 && held[1] === 0, 'expected 400 and nothing, got ' + said(held));
+    return 'ok';
   });
   await pg.end();
 })().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => finish('pay-run-money-cases', process.env.PR_JSON || null));
