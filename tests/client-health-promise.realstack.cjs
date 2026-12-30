@@ -106,7 +106,7 @@ async function main() {
     }
 
     await refresh.refreshFirm(firm.id, new Set([String(shop.id)]));
-    ok('at the start: 400.00 short, the list says 5 days', (await short()) === 40000 && (await listed()).health.cash_days === 5, [await short(), (await listed()).health.cash_days]);
+    ok('at the start: 400.00 short, the list says 5 days', (await short()) === 40000 && (await listed()).health.cash_days === 5, { shop: must('cash view', await call(shop.own, 'GET', '/api/books/cashflow?days=30')).shortfall, list: (await live()).health });
     const promise = (amount) => async () => must('promise', await call(shop.own, 'POST', '/api/crm/parties/' + late + '/outcome', { outcome: 'will_pay', due_at: day(-3), amount_minor: amount }));
     const openPromise = async () => (await withEntity(shop.id, (h) => h.query('SELECT followup_id FROM party_followup WHERE owner_entity_id = $1 AND done_at IS NULL AND promise_minor IS NOT NULL', [shop.id]))).rows[0].followup_id;
     await after('a promise of 500.00 is taken', promise(50000), null, null);
