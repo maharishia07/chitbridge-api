@@ -2,6 +2,7 @@
 /**
  * tests/books-pack-row-clear.test.cjs — a country pack version that adds a ledger is tried against a shop that already uses that number and that name. Offline. OWNER cb-accounting · RISK money
  * Every registered country pack, every row carrying since_version: a new one is tried the day it is added, nothing to enrol.
+ * // @guard
  */
 const path = require('path');
 const API = path.join(__dirname, '..');
@@ -47,4 +48,4 @@ const full = groupRows(au);
 for (let code = range[0]; code <= range[1]; code++) full.push(own(String(code), 'Own ' + code, fees.group));
 ok('a group with no free number is refused, nothing is laid over the shop\'s own', /code clash|already/.test(refused(full)), refused(full));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
