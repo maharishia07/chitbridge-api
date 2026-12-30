@@ -43,7 +43,7 @@ const held = async (files, signed, over) => !!(await answer(files, signed, over)
   same(await held([file('2026-09-20', '2026-09-30', 3)]), false, 'a later statement never holds an earlier one');
   same(await held([file('2026-09-01', '2026-09-15', 3, { account_id: 'bank-2' })]), false, 'another account');
   same(await held([file('2026-08-25', '2026-09-24', 2)], [], { from: '2026-09-25', to: '2026-10-24' }), true, '25th to 24th: the one before shares September');
-  same(await held([file('2026-07-25', '2026-08-24', 2)], [], { from: '2026-09-25', to: '2026-10-24' }), false, 'no shared month');
+  same(await held([file('2026-07-25', '2026-08-24', 2)], [], { from: '2026-09-25', to: '2026-10-24' }), true, 'an earlier statement with lines open holds, shared month or not');
   same(await held([file('2026-09-16', '2026-09-30', 2)]), true, 'twin dates, another file: it holds');
   same(await held([file('2026-09-16', '2026-09-30', 2, { sha256: MINE })]), false, 'the statement being signed never holds');
   same(await held([file('2026-09-16', '2026-09-30', 2)], [], { keptLookup: '9f3c' }), false, 'no full fingerprint: known by equal dates');

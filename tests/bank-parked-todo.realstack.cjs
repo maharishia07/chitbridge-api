@@ -8,8 +8,9 @@
  *   a statement with 3 open lines + 1 parked    two rows: 3 bank lines, 1 in Suspense
  * Second shop: 88.00 parked on 20 Nov; November (10,000.00 to 9,912.00) is signed. Cleared on 5 Dec: Repairs 80.00, GST paid 8.00.
  *   cheque 9,912.00 unchanged, Suspense 0.00, Repairs 80.00, 1B 8.00 in Oct to Dec, November still signed, no row
- *   a parked amount cleared to another of its own bank accounts is refused with the way to do it */
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('park', 14);
+ *   a parked amount cleared to another of its own bank accounts is refused with the way to do it
+ * Third shop: 50.00 parked on 12 Oct and 30.00 on 20 Oct; October (10,000.00 to 9,920.00) is signed, difference 0.00; the answer carries the Suspense caveat for 2 items, 50.00 and 30.00; Suspense shows 80.00 */
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('park', 17);
 
 async function rows(M) {
   const list = await H.toDo(M);
@@ -57,4 +58,13 @@ H.run(async () => {
   const other = await park(N, 8, '2026-12-06', 5000);
   const own = await clear(N, other, 'own', '2026-12-07', [{ code: D.savings, dr_minor: 5000 }, { code: D.suspense, cr_minor: 5000 }]);
   H.is('to its own bank account: refused with the way to do it', [own.status, /move between your own accounts/.test(String(own.body && own.body.error))], [422, true]);
+
+  const P = await H.shopOf('p'), E = P.acct;
+  await park(P, 9, '2026-10-12', 5000);
+  await park(P, 10, '2026-10-20', 3000);
+  const october = await H.keep(P, E.cheque, '2026-10-01', '2026-10-31', 992000, 0);
+  const signed = await H.sign(P, october, 1000000, 992000, 992000), caveat = signed.body.suspense_caveat || {};
+  H.is('October is signed with two lines in Suspense, difference nil', [signed.status, signed.body.statement && signed.body.statement.difference_minor], [201, 0]);
+  H.is('the sign-off says what sits in Suspense', [caveat.count, (caveat.items || []).map((i) => i.amount_minor)], [2, [5000, 3000]]);
+  H.is('Suspense still shows 80.00', H.netOf(await H.trial(P, '2026-10-31'), E.suspense), 8000);
 });

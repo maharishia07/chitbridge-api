@@ -29,6 +29,7 @@ const db = { async query(sql, args) {
   if (/FROM bank_rec_log WHERE .* file_hash = \$3/.test(sql)) return { rows: rows.filter((r) => r.entity_id === args[0] && r.account_id === args[1] && r.file_hash === args[2] && r.period_from === args[3] && r.period_to === args[4] && Number(r.closing_bank_minor) === Number(args[5]) && Number(r.closing_books_minor) === Number(args[6])).map((r) => ({ seq: r.seq })) };
   if (/FROM identities/.test(sql)) return { rows: [] };
   if (/FROM information_schema|pg_/.test(sql)) return { rows: [] };
+  if (/json_agg\(x\) FROM \(SELECT f\.account_id/.test(sql)) return { rows: [{ files: [], signed: [] }] }; /* the sign-off reads the other kept statements: none here */
   throw new Error('unexpected: ' + sql.slice(0, 90));
 } };
 const sheet = { period_from: '2026-09-01', period_to: '2026-09-30', opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'AED', file_hash: 'abc123' };
