@@ -1733,8 +1733,8 @@ router.get('/access-events', auth, ...checked('GET /access-events'), async (req,
      * statement, reads included. Fixing the write and leaving the read is indistinguishable, from the
      * outside, from not having fixed anything.
      */
-    const eventRows = await withEntity(entity_id, (edb) =>
-      edb.query(
+    const eventRows = await withEntity(entity_id, (tenantDb) =>
+      tenantDb.query(
         `SELECT e.event_id, e.subject_identity_id, s.display_name AS subject_name, s.actor_key,
                 e.action, e.before_value, e.after_value, e.reason, e.at,
                 e.changed_by, c.display_name AS changed_by_name

@@ -29,4 +29,4 @@ console.log('  ok  what the history says of a change');
   await history.write(refusing, 'shop', 'who', history.changes(one, vaultOf([account('60200355559402')])));
   assert.strictEqual(accessEvents.lostCount(), lost + 1, 'the row that could not be written is counted and logged, the save goes on');
   console.log('  ok  a refused history row does not stop the save');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });

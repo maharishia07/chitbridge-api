@@ -1033,17 +1033,10 @@ router.post('/profile', auth, auth.requireScope('connector'), schemaValidate(PRO
     if (!incoming.length && !held.keys.length)
       return problem(req, res, { status: 400, code: 'INTEGRATION_BAD_REQUEST', detail: PROFILE_FIELDS_SAID(), legacy: { error: 'validation', message: PROFILE_FIELDS_SAID() } });
     const current = await P.profileValues(entity_id);
-    const m = PM.merge(current, incoming);
-    /* the checks raise what they can: a GSTIN with a good check digit becomes 'checked', and so on — before it is written */
-    const a = PM.assess(m.values);
-    for (const k of Object.keys(m.values))
-      if (a.fields[k] && a.fields[k].rung && PM.rank(a.fields[k].rung) > PM.rank(m.values[k].rung)) m.values[k].rung = a.fields[k].rung;
-    for (const k of Object.keys(a.fields))
-      if (a.fields[k].derived && !m.values[k])
-        m.values[k] = { value: a.fields[k].value, source: a.fields[k].source, as_of, rung: a.fields[k].rung || 'declared' };
-    const w = incoming.length ? await P.applyProfileMap(entity_id, m.values, { source, as_of, who: req.identity && req.identity.identity_id }) : { rows: 0 };
+    const merged = require('../lib/profile-import').settled(current, incoming, as_of); /* the checks raise what they can before it is written */
+    const saved = incoming.length ? await P.applyProfileMap(entity_id, merged.values, { source, as_of, who: req.identity.identity_id }) : { rows: 0 };
     res.json(
-      Object.assign({ message: (incoming.length ? 'Profile updated from ' + source : 'Nothing was updated') + held.words, written: m.written, kept: m.kept, rows: w.rows }, bankFacts.cutMap(req, PM.assess(await P.profileValues(entity_id))))
+      Object.assign({ message: (incoming.length ? 'Profile updated from ' + source : 'Nothing was updated') + held.words, written: merged.written, kept: merged.kept, rows: saved.rows }, bankFacts.cutMap(req, PM.assess(await P.profileValues(entity_id))))
     );
   } catch (e) {
     fromError(req, res, e, FAILED_LEGACY);

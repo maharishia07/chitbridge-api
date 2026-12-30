@@ -101,8 +101,8 @@ router.post('/entities', auth, platformGate, ...checked('POST /entities'), async
 
     // entitlement: entity-count quota for the installation's plan
     const used = await require('../lib/platform-count').governedCount(active.root_id); /* SEC-198: a count across shops goes through the named platform door */
-    const q = checkCount(planFor(active, plan), 'max_entities', used);
-    if (!q.ok) return problem(req, res, said({ status: 409, code: 'ENTITY_QUOTA' }, 'entity quota reached', undefined, { quota: q.info }));
+    const quota = checkCount(planFor(active, plan), 'max_entities', used);
+    if (!quota.ok) return problem(req, res, said({ status: 409, code: 'ENTITY_QUOTA' }, 'entity quota reached', undefined, { quota: quota.info }));
 
     // conformance: resolve + stamp (throws GovernanceError on Class A/B)
     let stamp;

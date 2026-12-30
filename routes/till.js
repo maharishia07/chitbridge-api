@@ -3170,8 +3170,7 @@ router.post('/shop', auth, auth.requireScope('till'), ...checked('POST /shop'), 
     const entity_id = auth.entityOf(req);
     const body = objectOr(req.body);
     const cbProfile = require('../lib/profile');
-    /* ⚠️ WHAT IT IS NOW, READ BEFORE THE WRITE — so the reply can say what actually changed, and so a field
-       that was already correct is not re-stamped with a counter's provenance for no reason. */
+    /* ⚠️ WHAT IT IS NOW, READ BEFORE THE WRITE — so the reply can say what actually changed, and so a field that was already correct is not re-stamped with a counter's provenance for no reason. */
     const before = (await cbProfile.invoiceParty(entity_id)) || {};
     const refused = Object.keys(body)
       .filter((field) => TILL_SHOP_REFUSED[field])
