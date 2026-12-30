@@ -23,6 +23,7 @@
  */
 const { frag } = require('../lib/sql-frag'); /* a built SQL fragment is marked; a value is a $n parameter */
 const taxIdDoor = require('../lib/tax-id-door'); /* CTR-182: only the owner changes the shop's tax number */
+const bankFacts = require('../lib/bank-facts'); /* who reads and who changes the bank numbers in the vault */
 const { shopCountrySql } = require('../lib/country-setup'); /* GOV-AU1 #164 · STD2: the owning shop's country, one fragment */
 const { problem, fromError, uuidParam, textParam } = require('../lib/problem'); // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
 const { schemaValidate } = require('../middleware/validate'); // S9: the request is checked against the route's own schema
@@ -984,7 +985,7 @@ router.get('/profile-map', auth, ...filterFor('/profile-map'), async (req, res) 
   try {
     const P = require('../lib/profile');
     const values = await P.profileValues(auth.entityOf(req));
-    const out = Object.assign({ engine: 'chitbridge-profile-map', version: 1 }, PM.assess(values));
+    const out = Object.assign({ engine: 'chitbridge-profile-map', version: 1 }, bankFacts.cutMap(req, PM.assess(values)));
     const tn = values.trade_name,
       norm = (x) =>
         String(x == null ? '' : x)
@@ -1017,7 +1018,7 @@ async function sendsOtherTaxId(req) {
   return taxIdDoor.taxIdDiffers(current.gstin && current.gstin.value, sent);
 }
 // @does Shop profile fields read from their system, sent with a connector key -> we keep them with their source, refusing a different tax number -> the profile now held.
-router.post('/profile', auth, auth.requireScope('connector'), schemaValidate(PROFILE_OPERATION, KIT_REFUSAL(PROFILE_FIELDS_SAID())), ...filterFor('/profile', 'POST'), taxIdDoor.gate(sendsOtherTaxId), taxIdDoor.homeGate((req) => require('../lib/tax-number-home').sendsOtherNumber(auth.entityOf(req), req.body && req.body.fields && req.body.fields.gstin, { fillEmpty: true })) /* ABN-HOME */ /* CTR-182: the tax number is the owner's; a connector key is not a person */, async (req, res) => {
+router.post('/profile', auth, auth.requireScope('connector'), schemaValidate(PROFILE_OPERATION, KIT_REFUSAL(PROFILE_FIELDS_SAID())), ...filterFor('/profile', 'POST'), taxIdDoor.gate(sendsOtherTaxId), bankFacts.gate((req) => bankFacts.importChanges(auth.entityOf(req), req.body && req.body.fields)), taxIdDoor.homeGate((req) => require('../lib/tax-number-home').sendsOtherNumber(auth.entityOf(req), req.body && req.body.fields && req.body.fields.gstin, { fillEmpty: true })) /* ABN-HOME */ /* CTR-182: the tax number is the owner's; a connector key is not a person */, async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
     const posted = req.body || {};
@@ -1040,7 +1041,7 @@ router.post('/profile', auth, auth.requireScope('connector'), schemaValidate(PRO
         m.values[k] = { value: a.fields[k].value, source: a.fields[k].source, as_of, rung: a.fields[k].rung || 'declared' };
     const w = await P.applyProfileMap(entity_id, m.values, { source, as_of });
     res.json(
-      Object.assign({ message: 'Profile updated from ' + source, written: m.written, kept: m.kept, rows: w.rows }, PM.assess(await P.profileValues(entity_id)))
+      Object.assign({ message: 'Profile updated from ' + source, written: m.written, kept: m.kept, rows: w.rows }, bankFacts.cutMap(req, PM.assess(await P.profileValues(entity_id))))
     );
   } catch (e) {
     fromError(req, res, e, FAILED_LEGACY);
