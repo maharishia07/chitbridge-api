@@ -50,14 +50,14 @@ async function posted(body) {
   if (answer.status !== 200) throw new Error(body.event + ' ' + JSON.stringify([answer.status, answer.body]).slice(0, 600));
   return answer.body;
 }
-/** [what the party's open items add up to, what the control account's open items add up to, what its ledger adds up to] in minor units, debit plus */
+/** [what the party's open items add up to, what the control account's open items add up to, what its ledger balance is] in minor units, each plus when owed (a creditor's ledger is a credit) */
 const standing = (party, role) => withEntity(owner.identity_id, async (handle) => {
   const control = 'SELECT account_id FROM ledger_account WHERE entity_id = $1 AND role = $2';
   const { rows: [one] } = await handle.query(`SELECT
     (SELECT coalesce(sum(amount_minor), 0) FROM party_item WHERE entity_id = $1 AND account_id IN (${control}) AND party_id = $3)::bigint AS party,
     (SELECT coalesce(sum(amount_minor), 0) FROM party_item WHERE entity_id = $1 AND account_id IN (${control}))::bigint AS items,
     (SELECT coalesce(sum(dr_minor - cr_minor), 0) FROM journal_line WHERE entity_id = $1 AND account_id IN (${control}))::bigint AS ledger`, [owner.identity_id, role, party]);
-  return [Number(one.party), Number(one.items), Number(one.ledger)];
+  return [Number(one.party), Number(one.items), (role === 'creditors' ? -1 : 1) * Number(one.ledger)];
 });
 /** what the party's page still shows as owed, over its bills */
 const owedOnPage = async (party, side) => {
@@ -106,7 +106,9 @@ async function main() {
 
     const paid = await supplier('c'), one = await bill(paid, 120);
     await bill(paid, 120);
-    const paidOut = await call('POST', '/api/books/payments', { party_id: paid, direction: 'out', amount_minor: 5000, mode: 'cash', received_at: DAY, client_ref: RUN + 'pay', allocations: [{ against_ref: 'CB-120', amount_minor: 5000 }] });
+    /* another supplier holds CB-120 already, so this one's is kept under the number and its own id: the payment names the bill as it is kept */
+    const kept = await withEntity(shop.id, async (h) => (await h.query('SELECT ref FROM party_item WHERE entity_id = $1 AND party_id = $2 AND ref = against_ref LIMIT 1', [shop.id, paid])).rows[0].ref);
+    const paidOut = await call('POST', '/api/books/payments', { party_id: paid, direction: 'out', amount_minor: 5000, mode: 'cash', received_at: DAY, client_ref: RUN + 'pay', allocations: [{ against_ref: kept, amount_minor: 5000 }] });
     if (paidOut.status !== 200) throw new Error('payment ' + JSON.stringify(paidOut).slice(0, 600));
     await afterReversal('two bills of 120.00, 50.00 paid', creditors(paid, one, 7000));
 
