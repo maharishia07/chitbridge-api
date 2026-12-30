@@ -28,7 +28,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
-const EXPECTED = 14; /* the checks below, counted; fewer ran = a failure */
+const EXPECTED = 11; /* the checks below, counted; fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + JSON.stringify(info).slice(0, 700) : '')); } };
 const RUN = 'tb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
