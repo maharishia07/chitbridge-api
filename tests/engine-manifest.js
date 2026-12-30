@@ -603,6 +603,7 @@ const ENGINE_OTHER = [
   'books-chart-rows.js',      /* BIZ-new-1 (16 Dec): which group a seeded ledger hangs under (a group-only key map), the account row and the re-label periods - chart bookkeeping of books.js, the pack's rule stays in the engine */
   'books-return-waiting.js',  /* PLAN-ONCE-1222: the words and one flag a cash return carries while the last move-in file has not come - no figure moves */
   'books-moved-role.js',      /* F-66 (batch 1126): a ledger role handed back when the pack moved its code - chart bookkeeping of books.js, the pack's rule stays in the engine */
+  'books-held-post.js',       /* the writer behind a held Day book entry: takes the direct door's steps on the accept's transaction, no rule of its own */
   'consent-counts.js',        /* A-F-58: the one count of who agreed to offers, beside consent-standing.js - rows and SQL, no money or tax */
   'country-shown.js',         /* REQ-COUNTRY-FIRST: the one list of countries a registrant may choose and the register / setup gates that judge a choice against it; reads the pack list through country-setup, no rule of an engine */
   'country-asks.js', 'country-setup-missing.js', 'tax-id-shape.js', /* AE-F-03 · W-28 · W-34: the questions a pack puts at setup and the answers kept per shop - beside country-setup.js, the pack decides which questions exist */
