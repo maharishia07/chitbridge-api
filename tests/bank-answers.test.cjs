@@ -43,4 +43,41 @@ t('refusal path: a missing or non-bank account is refused (the books refusal ans
   assert.ok(route.includes('deps.refusalOf(err, req)'), 'a refusal is the books problem answer, never an empty list');
   assert.deepStrictEqual(A.rowsOf(null), []);
 });
-console.log(pass + ' passed');
+/* THE DOOR, run (lib/bank-answers-route.js). Hand figures, made up: the books hold TELSTRA 0412 twice as "Bank statement 1 Dec 2026: …" (n 2, last 2026-11-01) and once without
+   the lead (n 1, last 2026-12-05), both posted from a bank line into 6100 with a 10 tax line. So one answer: n 2 + 1 = 3, last 2026-12-05, rate 10. An AU shop's tax ledger
+   roles are the GST pair only (PAYG withholding is a remit head, not a tax ledger of a line). */
+const mount = require('../lib/bank-answers-route');
+async function door({ blind, refused }) {
+  const seen = { asked: [], queries: [], sent: null, problem: null };
+  let handler = null;
+  const handle = { query: async (sql, params) => { seen.queries.push(params); return { rows: [
+    { narration: 'Bank statement 1 Dec 2026: TELSTRA 0412', account_code: 6100, account_name: 'Telephone', side: 'out', source: 'bank_line', tax_rate: '10', n: 2, last_date: '2026-11-01' },
+    { narration: 'TELSTRA 0412', account_code: 6100, account_name: 'Telephone', side: 'out', source: 'bank_line', tax_rate: '10', n: 1, last_date: '2026-12-05' }] }; } };
+  const pass = (req, res, next) => next && next();
+  mount({ get: (at, ...chain) => { assert.strictEqual(at, '/bank/answers'); handler = chain[chain.length - 1]; } }, {
+    auth: pass, noKey: pass, bankRecordReader: pass, on: pass, declaresStatuses: () => pass, checked: () => [],
+    ctx: () => 'shop-1', costBlindStops: async () => blind, withEntity: async (entity, work) => work(handle),
+    bankAccountOf: async (db, entity, code) => { seen.asked.push([entity, code]); if (refused) throw new Error('not a bank ledger'); return { account_id: 'a-1', code: '1120', name: 'Cheque account', secret: 'x' }; },
+    refusalOf: (err) => ({ status: 422, say: err.message }), problem: (req, res, refusal) => { seen.problem = refusal; }
+  });
+  await handler({ query: { account: '1120' }, books: { country: 'AU' } }, { json: (body) => { seen.sent = body; } });
+  return seen;
+}
+const at = async (name, fn) => { await fn(); pass++; console.log('  ok  ' + name); };
+(async () => {
+  await at('the door answers the bank ledger it was asked for and one merged answer, asked for this shop with the AU tax roles', async () => {
+    const seen = await door({});
+    assert.deepStrictEqual(seen.asked, [['shop-1', '1120']]);
+    assert.deepStrictEqual([seen.queries[0][0], seen.queries[0][1], [...seen.queries[0][2]].sort()], ['shop-1', 'a-1', ['gst_collected', 'gst_paid']]);
+    assert.deepStrictEqual(seen.sent, { account: { account_id: 'a-1', code: '1120', name: 'Cheque account' }, answers: [{ narration: 'TELSTRA 0412', account_code: '6100', account_name: 'Telephone', side: 'out', source: 'bank_line', tax_rate: 10, n: 3, last_date: '2026-12-05' }] });
+  });
+  await at('a seat that may not see costs gets nothing from this door: no ledger is looked up and no entry is read', async () => {
+    const seen = await door({ blind: true });
+    assert.deepStrictEqual([seen.asked, seen.queries, seen.sent, seen.problem], [[], [], null, null]);
+  });
+  await at('a ledger that is refused goes out as the books problem answer, never as an empty list', async () => {
+    const seen = await door({ refused: true });
+    assert.deepStrictEqual([seen.queries, seen.sent, seen.problem], [[], null, { status: 422, say: 'not a bank ledger' }]);
+  });
+  console.log(pass + ' passed');
+})().catch((error) => { console.error(error); process.exit(1); });
