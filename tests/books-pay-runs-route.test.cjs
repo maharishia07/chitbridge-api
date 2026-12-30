@@ -20,14 +20,15 @@ const stub = (name, exports) => { require.cache[lib(name)] = { id: lib(name), fi
 
 let kept = { ok: true, duplicate: false }, failure = null;
 const seat = function paySeat(req, res, next) { if (req.pay) return next(); res.status = 403; };
-stub('lib/pay-run-people.js', { seatGate: () => seat, name: async () => { if (failure) throw failure; return kept; } });
+const bodyCheck = () => {};
+stub('lib/pay-run-people.js', { doorGate: seat, name: async () => { if (failure) throw failure; return kept; } });
 stub('lib/wages-owed.js', { rolesOf: () => ({ wages_payable_minor: 'wages_payable' }) });
 
 const gates = { auth: () => {}, noKey: () => {}, ownerOrAccountant: () => {}, onceOnly: () => {}, on: () => {} };
 const asked = [];
 let route = null;
 require(path.join(API, 'routes', 'books-pay-runs.js'))({ post: (address, ...handlers) => { route = { address, handlers }; } }, Object.assign({}, gates, {
-  checked: (key) => { asked.push(key); return []; }, isOwner: () => true, ctx: () => 'shop', curOf: () => 'AUD', packOf: () => ({}), withEntity: async (entity, work) => work({}),
+  checked: (key) => { asked.push(key); return [bodyCheck]; }, isOwner: () => true, ctx: () => 'shop', curOf: () => 'AUD', packOf: () => ({}), withEntity: async (entity, work) => work({}),
   refusalOf: () => ({ status: 500, code: 'BOOKS_FAILED', detail: 'It could not be done.' }), problem: (req, res, refusal) => { res.status = refusal.status; res.body = refusal; }
 }));
 
@@ -46,8 +47,8 @@ const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok   ' 
     assert.strictEqual(route.address, '/pay-runs/:run_id/money');
     assert.deepStrictEqual(asked, ['POST /pay-runs/:run_id/money']);
   });
-  await t('gates: signed in, no key, the books seat, one attempt, switched on, then the pay seat, which refuses a person without it', () => {
-    assert.deepStrictEqual(route.handlers.slice(0, 6), [gates.auth, gates.noKey, gates.ownerOrAccountant, gates.onceOnly, gates.on, seat]);
+  await t('gates: signed in, no key, the books seat, one attempt, switched on, the pay seat, and only then the body check', () => {
+    assert.deepStrictEqual(route.handlers.slice(0, 7), [gates.auth, gates.noKey, gates.ownerOrAccountant, gates.onceOnly, gates.on, seat, bodyCheck]);
     const res = {}; let through = false;
     seat({ pay: false }, res, () => { through = true; });
     assert.strictEqual(through, false);

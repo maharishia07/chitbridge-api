@@ -89,6 +89,19 @@ const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok   ' 
     assert.strictEqual(gate({ kind: 'pay_run_reverse' }), 403);
     assert.strictEqual(gate({ kind: 'pay_run_reverse' }, {}, true), 'through');
   });
+  await t('the money door names people whatever the body says: the seat is asked even of an empty body', () => {
+    const ask = (more, seated) => {
+      const res = {};
+      let through = false;
+      paySeat = seated;
+      people.doorGate(Object.assign({ body: {}, identity: { identity_id: 'shop' } }, more), res, () => { through = true; });
+      paySeat = true;
+      return through ? 'through' : res.refused.status;
+    };
+    assert.strictEqual(ask({}, true), 'through');
+    assert.strictEqual(ask({}, false), 403);
+    assert.strictEqual(ask({ acting_for_grant: 'g1' }, true), 403);
+  });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
   setTimeout(() => process.exit(process.exitCode), 200).unref();
