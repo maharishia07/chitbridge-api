@@ -3084,7 +3084,7 @@
    "status": "409",
    "title": "Cannot stop this upload",
    "shopkeeper": "This upload was not stopped.",
-   "hint": "Pause it first, then stop it.",
+   "hint": "Reload the list to see where the upload stands.",
    "fix": {
     "action": "refresh",
     "label": "Reload the list"

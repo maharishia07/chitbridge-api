@@ -89369,6 +89369,66 @@
      }
     },
     {
+     "scenario": "batch-stop-finished-nothing-waiting",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/batch_cannot_stop",
+      "title": "Cannot stop this upload",
+      "status": 409,
+      "code": "BATCH_CANNOT_STOP",
+      "detail": "This upload is finished. There is nothing to stop.",
+      "hint": "Reload the list to see where the upload stands.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/batch_cannot_stop",
+      "title": "Cannot stop this upload",
+      "status": 409,
+      "code": "BATCH_CANNOT_STOP",
+      "detail": "This upload is finished. There is nothing to stop.",
+      "hint": "Reload the list to see where the upload stands.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "batch-stop-while-running",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/batch_cannot_stop",
+      "title": "Cannot stop this upload",
+      "status": 409,
+      "code": "BATCH_CANNOT_STOP",
+      "detail": "Pause it first, then stop it.",
+      "hint": "Reload the list to see where the upload stands.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/batch_cannot_stop",
+      "title": "Cannot stop this upload",
+      "status": 409,
+      "code": "BATCH_CANNOT_STOP",
+      "detail": "Pause it first, then stop it.",
+      "hint": "Reload the list to see where the upload stands.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
      "scenario": "db-fails",
      "status": 500,
      "body_keys": {
@@ -89682,29 +89742,29 @@
      "scenario": "batch-file-of-another-account",
      "status": 404,
      "body_keys": {
-      "type": "https://chitbridge.com/problems/books_not_found",
-      "title": "Bank account not found",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
       "status": 404,
-      "code": "BOOKS_NOT_FOUND",
+      "code": "NOT_FOUND",
       "detail": "That statement is not one kept for this bank account. Nothing was started.",
-      "hint": "Pick the bank account from the list and try again.",
+      "hint": "Check the address or the name and try again.",
       "request_id": "req-test",
       "fix": {
-       "action": "fix-field",
-       "label": "Pick the bank account from the list"
+       "action": "refresh",
+       "label": "Reload the list"
       }
      },
      "fixture": {
-      "type": "https://chitbridge.com/problems/books_not_found",
-      "title": "Bank account not found",
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
       "status": 404,
-      "code": "BOOKS_NOT_FOUND",
+      "code": "NOT_FOUND",
       "detail": "That statement is not one kept for this bank account. Nothing was started.",
-      "hint": "Pick the bank account from the list and try again.",
+      "hint": "Check the address or the name and try again.",
       "request_id": "req-test",
       "fix": {
-       "action": "fix-field",
-       "label": "Pick the bank account from the list"
+       "action": "refresh",
+       "label": "Reload the list"
       }
      }
     },
