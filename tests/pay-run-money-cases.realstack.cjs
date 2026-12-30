@@ -92,7 +92,7 @@ async function paidShop(tag) {
     const early = await run(shop, 2000, { replaces: first });
     expect(early.status === 409 && code(early) === 'PAY_RUN_UNNAMED_MONEY', 'expected PAY_RUN_UNNAMED_MONEY, got ' + early.status + ' ' + said(early.b));
     await holds(shop, 10000, { paid: 0, advance: 0, owed: 0 }, 10000);
-    ok(await event(shop, { kind: 'pay_run_name', payment_entry_id: payment, run_id: first, people: [{ person: 'kit', amount_minor: 10000 }] }), 'name it');
+    ok(await books(shop.token, '/pay-runs/' + first + '/money', { method: 'POST', body: { payment_entry_id: payment, people: [{ person: 'kit', amount_minor: 10000 }], client_ref: ref() } }), 'name it');
     posted(await run(shop, 2000, { replaces: first }), 'redo');
     await holds(shop, 2000, { paid: 10000, advance: 8000, owed: 0 });
     return 'ok';
