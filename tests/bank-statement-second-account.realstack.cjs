@@ -74,7 +74,7 @@ H.run(async () => {
   await firmWrites(F.acct.cheque, '8888');
   H.is("a firm teaching the main account another client's digits is refused", refused(await add(F, B, F.acct.cheque, '8888')), NOT_THIS);
 
-  const P = await H.shopOf('p');
+  const P = await H.shopOf('g');
   await holdNumber(P);
   await H.withEntity(P.id, (h) => h.query('UPDATE ledger_account SET bank_last4 = $3 WHERE entity_id = $1 AND code = $2', [P.id, P.acct.savings, '7777']));
   const old = await add(P, P.own, P.acct.savings, '7777');
