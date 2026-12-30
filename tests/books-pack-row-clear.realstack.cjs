@@ -43,7 +43,7 @@ const must = (what, r) => { if (r.status >= 300) throw new Error(what + ': ' + J
 const post = (M, body) => call(M.own, 'POST', '/api/books/events', body);
 const sql = (M, text, values) => withEntity(M.id, (h) => h.query(text, values));
 const ledgers = async (M) => (await sql(M, 'SELECT code, name, role, is_group, parent_id, nature FROM ledger_account WHERE entity_id = $1', [M.id])).rows;
-const balanceOf = async (M, code) => Number((await sql(M, 'SELECT COALESCE(SUM(l.dr_minor - l.cr_minor), 0)::bigint AS n FROM journal_line l JOIN ledger_account a ON a.account_id = l.account_id AND a.entity_id = l.entity_id WHERE l.entity_id = $1 AND a.code = $2', [M.id, code]))).rows[0].n);
+const balanceOf = async (M, code) => Number((await sql(M, 'SELECT COALESCE(SUM(l.dr_minor - l.cr_minor), 0)::bigint AS n FROM journal_line l JOIN ledger_account a ON a.account_id = l.account_id AND a.entity_id = l.entity_id WHERE l.entity_id = $1 AND a.code = $2', [M.id, code])).rows[0].n);
 
 async function shop(tag) {
   const bridgeId = 'CB' + RUN + tag;
