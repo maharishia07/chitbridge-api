@@ -1628,7 +1628,7 @@ router.post('/preview', auth, noKey, on, payPeople, ...checked('POST /preview'),
 /** what this caller may be told of a supplier's open bill (a clearing journal) */
 const billReader = (req) => require('../lib/books-suspense').readerOf(req, ctx(req));
 // @does A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).
-router.post('/events', auth, noKey, ownerOrAccountant, on, payPeople, ...checked('POST /events'), require('../lib/books-approval').grantProposeGate(refusalOf), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
+router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), require('../lib/books-approval').grantProposeGate(refusalOf), payPeople, require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
   try {
     const paper = await require('../lib/books-evidence-attach').paperOf(req, ctx(req)); if (paper && paper.refuse) return problem(req, res, paper.refuse); /* a paper sent with the entry is checked before anything is posted */
     const out = await manualBook().post(ctx(req), req.books, req.body || {}, byOf(req), { reader: (req.body || {}).clears_suspense ? await billReader(req) : null }); const lost = paper ? await paper.keep(out) : null;
