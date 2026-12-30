@@ -509,6 +509,9 @@ jobs:
           node tests/bank-transfer-both.realstack.cjs
           node tests/bank-signoff-wall.realstack.cjs
           node tests/suspense-clear-journal.realstack.cjs
+          node tests/bank-money-in.realstack.cjs
+          node tests/bank-rules-post-tax.realstack.cjs
+          node tests/books-line-note.realstack.cjs
       - name: BANK RULES WITH CONDITIONS (27 Dec, req 10) · kept per book, forgotten words deleted, another shop sees none, off unless switched on - real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000

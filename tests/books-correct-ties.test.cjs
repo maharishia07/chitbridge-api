@@ -97,5 +97,5 @@ const refused = async (work, want) => {
   console.log(pass + ' checks passed');
 })().catch((failure) => {
   console.error(failure);
-  process.exit(1);
+  process.exitCode = 1;
 });

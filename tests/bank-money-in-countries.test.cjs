@@ -2,6 +2,7 @@
  * The bank line's two answers for money that is the shop's own ("Sales" with no invoice, and the owner's money put in) are offered where the country pack says so (bank.money_in): AU yes, IN AE NZ no.
  * A sale by its kind (kind bank_sale with supply_kind) is refused where the pack offers no sale. No database.
  */
+// @guard
 'use strict';
 const assert = require('assert');
 const regulation = require('../lib/regulation');
@@ -24,4 +25,4 @@ const helpers = { modeOf: async () => 'bank', narr: (body, words) => words, sour
     pass++;
   }
   console.log('bank-money-in-countries: ' + pass + ' passed');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });

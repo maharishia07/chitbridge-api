@@ -5,6 +5,9 @@
  * tests/bank-rules-post-tax.test.cjs - the tax inside a line a rule posts, or the reason the line waits (lib/bank-rules-post-tax).
  * HAND FIGURES  AU 10% inside the price: 55.00 = 50.00 + 5.00; 82.50 = 75.00 + 7.50; 82.51 = 75.01 + 7.50; 55.55 = 50.50 + 5.05; 0.05 holds 0.0045, which is 0.00.
  *               NZ 15% inside: 200.00 holds 26.09 (26.0869...). AE 5% inside: 105.00 holds 5.00.
+ * MIN unit-per-rule
+ * MIN refusal-path
+ * MIN fail-closed
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
 const assert = require('assert');
