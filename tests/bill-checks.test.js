@@ -43,7 +43,7 @@ function srcOf(name) {
 function world(over) {
   const store = {};
   const box = Object.assign({
-    window: { CBProfileMap: PM, CBRegulation: require('../lib/regulation') }, S: { shop: {} }, CART: [], STATE: {}, console, cbQuiet: () => {}, personOn: () => false, cbRateMay: () => ({ ok: true }),
+    window: { CBProfileMap: PM, CBRegulation: require('../lib/regulation') }, S: { shop: {} }, CART: [], STATE: {}, console, cbQuiet: () => {}, personOn: () => false, cbRateMay: () => ({ ok: true }), TILL_CLAIM: null, onAgent: () => true,
     esc: (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
     O: () => ORD, modWordsPlain: (m) => m.map((x) => x.option).join(' · '),
     ls: { get: (k, d) => (k in store ? store[k] : d), set: (k, v) => { store[k] = v; } },
@@ -108,7 +108,7 @@ it('finish() no longer refuses on a clash: it records not_invoice and goes on to
   assert(!/if \(clash\)[^\n]*return;/.test(f), 'a clash still returns before the bill is saved');
   assert(why.indexOf("return clash ? 'shop_details' :") > 0 && f.indexOf('var notInvoice = notInvoiceWhy(m);') > 0 && f.indexOf('not_invoice: notInvoice,') > 0, 'the bill records why it is not a tax invoice');
   assert(f.indexOf('not_invoice') < f.indexOf('HOST.bill(body)'), 'recorded on the body that is saved');
-  assert(f.indexOf("if (!m.invoice) { say('Prices cannot be worked out") > 0, 'no invoice engine: still no sale');
+  assert(f.indexOf('if (!m.invoice) { saleStop(saleStopWords(m)); return { ok: false }; }') > 0 && srcOf('saleStopWords').indexOf('Prices cannot be worked out') > 0, 'no invoice engine: still no sale');
 });
 it('the chit and GET /api/till/bills carry it, so a reprint from any device says the same', () => {
   assert(srcOf('chitOf').indexOf('not_invoice: bill.not_invoice || undefined') > 0);
@@ -165,7 +165,7 @@ it('Dine-in prints with its table, Takeaway and Delivery print plainly, no order
 it('the slip prints the chosen modifiers under the line, and the bill, chit and reprint all carry them', () => {
   assert(/till-slip-mods/.test(srcOf('slipLineHTML')) && /slipLinesHTML\(/.test(srcOf('slipHTML')) && /slipLineHTML\(/.test(srcOf('slipLinesHTML')));
   const f = PAGE.slice(PAGE.indexOf('\nasync function finish('));
-  assert(/mods:\(c\.mods && c\.mods\.length \? c\.mods : null\)/.test(f), 'finish() puts mods on the bill line');
+  assert(f.indexOf('lines: CART.map(billLineOf)') > 0 && /mods:\(cartLine\.mods && cartLine\.mods\.length \? cartLine\.mods : null\)/.test(srcOf('billLineOf')), 'finish() puts mods on the bill line');
   assert(/if \(l\.mods && l\.mods\.length\) o\.mods = l\.mods;/.test(PAGE), 'the chit line carries mods');
   assert(/order: bill\.order \|\| undefined/.test(PAGE), 'the chit carries the order');
   const route = fs.readFileSync(path.join(__dirname, '..', 'routes', 'till.js'), 'utf8');
