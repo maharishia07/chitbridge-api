@@ -103,6 +103,13 @@ async function staffCases() {
   if (second.status !== 200) await stillWaiting(M, two, 'staff 2');
   const again = await accept(M, one);
   ok('staff 3: accepting the same one again posts nothing', (await entries(M)) === before + 1 || first.status !== 200, [said(again), (await entries(M)) - before]);
+  const sentence = String((over.answer.body || {}).detail || (over.answer.body || {}).error || '');
+  if (over.held) ok('staff 4: the refusal says what is owed, what this pays and the way out', /998\.00/.test(sentence) && /999\.00/.test(sentence) && /still waiting/.test(sentence), sentence);
+  must('second pay run', await post(M, { kind: 'pay_run', class: 'wages', date: DAY, gross_minor: 120000, withheld_minor: 20200, super_minor: 14400, narration: 'week 2', client_ref: 'run2-' + RUN }));
+  const x = await hold(M, pay(99800)), y = await hold(M, pay(99800));
+  before = await entries(M);
+  const both = await Promise.all([accept(M, x), accept(M, y)]);
+  ok('staff 5: two accepted at the same moment give one entry', both.filter((r) => r.status === 200).length === 1 && (await entries(M)) === before + 1, [both.map(said), (await entries(M)) - before]);
 }
 
 async function returnCases() {
