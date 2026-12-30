@@ -18,7 +18,7 @@ const express = require('express');
 const jsonWebToken = require('jsonwebtoken');
 const API = path.join(__dirname, '..');
 const net = require(path.join(API, 'src', 'services', 'network'));
-const { query } = require(path.join(API, 'db'));
+const { query, withEntity } = require(path.join(API, 'db'));
 
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 400) : '')); } };
@@ -70,6 +70,19 @@ async function main() {
   app.use('/api/governance', require(path.join(API, 'routes', 'governance.js')));
   app.use('/api/integrations', require(path.join(API, 'routes', 'integrations.js')));
   app.use('/api/entities', require(path.join(API, 'routes', 'entities.js')));
+  app.use('/api/actors', require(path.join(API, 'routes', 'actors.js')));
+  /* the history row of a bank change (b993), written as the other rows of that table are */
+  const history = (row) => withEntity(shop.id, (db) => db.query(
+    'INSERT INTO access_events (entity_id, subject_identity_id, action, before_value, after_value, changed_by) VALUES ($1, $1, $2, $3, $4, $5)',
+    [shop.id, 'bank_changed', row.before, row.after, row.by]));
+  const refusedByDb = async (row) => { try { await history(row); return false; } catch (e) { return e.code === '23514'; } };
+  await history({ before: { field: 'account_no', last4: '8291' }, after: { field: 'account_no', last4: '4417' }, by: shop.id });
+  ok('history · the database refuses a full number', await refusedByDb({ before: null, after: { field: 'account_no', last4: '123456789' }, by: shop.id }));
+  ok('history · the database refuses a number written with spaces', await refusedByDb({ before: null, after: { field: 'account_no', last4: '123 456-789' }, by: shop.id }));
+  ok('history · the database refuses a row that names nobody', await refusedByDb({ before: null, after: { field: 'account_no', last4: '4417' }, by: null }));
+  const EVENTS = '/api/actors/access-events';
+  const bankRow = (answer) => ((answer.body && answer.body.events) || []).find((one) => one.action === 'bank_changed');
+  const digits = (row) => /8291|4417/.test(JSON.stringify([row.before_value, row.after_value, row.reason]));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
@@ -107,6 +120,8 @@ async function main() {
     const owner = [];
     for (const door of READS) owner.push(await call(shop.token, 'GET', door));
     ok('owner reads the number on the profile, the me include, readiness, path and the map', owner.every((answer) => answer.status === 200 && answer.text.includes(NUMBER)), owner.map((answer) => answer.status + ' ' + answer.text.includes(NUMBER)).join(' | '));
+    const ownTrail = await call(shop.token, 'GET', EVENTS);
+    ok('owner · the history shows the last four', !!bankRow(ownTrail) && digits(bankRow(ownTrail)), ownTrail.status + ' ' + ownTrail.text.slice(0, 300));
 
     /* [who, level, whole, costs, hat, shown: 'last four' | 'no list'] */
     const SEATS = [
@@ -131,6 +146,9 @@ async function main() {
           else ok(who + ' is shown no bank list, the UPI id stays', !account && !all.some((row) => row.tag === 'ifsc' || row.tag === 'bank_account' || row.name === 'Old account') && answer.body.invoice_party.upi_id === UPI, JSON.stringify(vault));
         }
       }
+      const trail = await call(token, 'GET', EVENTS), row = bankRow(trail);
+      ok(who + ' · the history says a bank detail changed, by whom and when', !!(row && row.changed_by === shop.id && row.at), trail.status + ' ' + trail.text.slice(0, 300));
+      ok(who + (shown === 'last four' ? ' · the history shows the last four' : ' · the history shows no digits'), !!row && digits(row) === (shown === 'last four'), JSON.stringify(row));
       for (const [what, method, door, body] of await writes()) {
         const before = await stored();
         const answer = await call(token, method, door, body);
@@ -158,6 +176,8 @@ async function main() {
         const own = await call(token, 'GET', door), named = await call(token, 'GET', door, undefined, shop.id);
         ok(who + ' · ' + door.split('?')[0].replace('/api/', '') + ' gives nothing of the client', !seen(own).length && !seen(named).length && !own.text.includes('8291') && named.status === 403, own.status + ' / ' + named.status);
       }
+      const trail = await call(token, 'GET', EVENTS, undefined, shop.id);
+      ok(who + ' · the client history is not handed out', !bankRow(trail), trail.status + ' ' + trail.text.slice(0, 200));
       const before = await stored();
       for (const [, method, door, body] of await writes()) await call(token, method, door, body, shop.id);
       ok(who + ' changes nothing of the client through the client header', (await stored()) === before);
