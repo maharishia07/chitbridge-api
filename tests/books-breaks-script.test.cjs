@@ -27,6 +27,9 @@ const STAND_IN = `const fs=require('fs'),path=require('path'),crypto=require('cr
 const pristine=JSON.parse(fs.readFileSync(path.join(root,'pristine.json'),'utf8'));
 process.exit(Object.entries(pristine).some(([file,sha])=>crypto.createHash('sha1').update(fs.readFileSync(path.join(root,file))).digest('hex')!==sha)?1:0);`;
 
+/** every case runs and says if it failed */
+const t = (name, work) => { try { work(); console.log('  ok  ' + name); } catch (error) { process.exitCode = 1; console.log('  FAIL ' + name + ': ' + String(error.message).split('\n')[0]); } };
+
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'books-breaks-'));
 try {
   for (const dir of COPIED) fs.cpSync(path.join(ROOT, dir), path.join(tmp, dir), { recursive: true });
@@ -39,21 +42,22 @@ try {
   }
   const run = () => spawnSync(process.execPath, [SCRIPT, tmp], { encoding: 'utf8', timeout: 300000 });
 
-  const all = run();
-  assert.ok(!/anchor not found/.test(all.stdout), 'every listed anchor is found once in today\'s source:\n' + all.stdout);
-  assert.ok(/\n56\/56 caught\n/.test(all.stdout), all.stdout + all.stderr);
-  assert.strictEqual(all.status, 0);
-  assert.deepStrictEqual(hashesOf(tmp), before, 'every file is back as it was, and no .breakcopy is left');
-  console.log('  ok  56 breaks, each changes a source file, each is restored from its copy');
-
-  fs.writeFileSync(path.join(tmp, 'tests', 'books-writer.test.cjs'), 'process.exit(0);');
-  const blind = run();
-  assert.strictEqual(blind.status, 1, 'a break no test catches fails the script');
-  assert.ok(/\n46\/56 caught · MISSED: /.test(blind.stdout), blind.stdout);
-  assert.strictEqual((blind.stdout.match(/^ {2}MISSED {2}books-writer /gm) || []).length, 10);
-  assert.deepStrictEqual(hashesOf(tmp), before);
-  console.log('  ok  a guard that stays green is named MISSED, 10 of them, and the script exits 1');
-  console.log('2 passed');
+  t('56 breaks, each changes a source file, each is restored from its copy', () => {
+    const all = run();
+    assert.ok(!/anchor not found/.test(all.stdout), 'every listed anchor is found once in today\'s source:\n' + all.stdout);
+    assert.ok(/\n56\/56 caught\n/.test(all.stdout), all.stdout + all.stderr);
+    assert.strictEqual(all.status, 0);
+    assert.deepStrictEqual(hashesOf(tmp), before, 'every file is back as it was, and no .breakcopy is left');
+  });
+  t('a guard that stays green is named MISSED, 10 of them, and the script exits 1', () => {
+    fs.writeFileSync(path.join(tmp, 'tests', 'books-writer.test.cjs'), 'process.exit(0);');
+    const start = hashesOf(tmp);
+    const blind = run();
+    assert.strictEqual(blind.status, 1, 'a break no test catches fails the script');
+    assert.ok(/\n46\/56 caught · MISSED: /.test(blind.stdout), blind.stdout);
+    assert.strictEqual((blind.stdout.match(/^ {2}MISSED {2}books-writer /gm) || []).length, 10);
+    assert.deepStrictEqual(hashesOf(tmp), start);
+  });
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

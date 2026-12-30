@@ -63,7 +63,7 @@ async function door({ blind, refused }) {
   await handler({ query: { account: '1120' }, books: { country: 'AU' } }, { json: (body) => { seen.sent = body; } });
   return seen;
 }
-const at = async (name, fn) => { await fn(); pass++; console.log('  ok  ' + name); };
+const at = async (name, fn) => { try { await fn(); pass++; console.log('  ok  ' + name); } catch (error) { process.exitCode = 1; console.log('  FAIL ' + name); } };
 (async () => {
   await at('the door answers the bank ledger it was asked for and one merged answer, asked for this shop with the AU tax roles', async () => {
     const seen = await door({});
