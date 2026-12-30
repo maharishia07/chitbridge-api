@@ -136,6 +136,9 @@ async function main() {
     /* a run entered again in place of another takes that one back: the owner's alone */
     const earlier = new Date(Date.parse(day) - 14 * 86400000).toISOString().slice(0, 10);
     const wages = (gross) => ({ kind: 'pay_run', class: 'wages', period_from: earlier, period_to: earlier, employees: [{ name: 'Kit Lowen', employee_id: KIT, gross_minor: gross, withheld_minor: 0, super_minor: 0 }] });
+    /* the rest of the first payment is said first: money naming nobody is laid on whichever run of one date sorts first, and would refuse the redo below */
+    const rest = await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people: [{ person: KIT, amount_minor: 9900 }], client_ref: RUN + '-rest' } });
+    ok('13b the rest of the first payment is said', rest.status === 200, said(rest));
     const third = await event(owner, wages(10000));
     const byHand = await event(accountant, Object.assign(wages(9000), { replaces: third.body.entry_id }));
     ok('14 the shop\'s accountant may not enter a run again in place of another (403)', third.status < 300 && byHand.status === 403 && byHand.body.code === 'OWNER_ONLY', said(third) + ' | ' + said(byHand));
