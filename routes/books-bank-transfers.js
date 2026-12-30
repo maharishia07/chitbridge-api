@@ -4,7 +4,7 @@
  * OWNS      the two doors of moves between the shop's own bank accounts; the rule is lib/bank-transfers
  * CALLED BY server.js (mounted beside routes/books.js at /api/books); the Bank page's transfers view
  * FLOW      read: auth → noKey → the bank record's readers → on → may see costs, the owner's own accountant apart → lib/bank-transfers.list
- *           accept: auth → noKey → editor → bankWriter → who POST /events allows → on → the same cost rule → lib/bank-transfers.accept
+ *           accept: auth → noKey → editor → bankWriter → who POST /events allows → one Idempotency-Key → on → the same cost rule → lib/bank-transfers.accept
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  * OWNER     cb-accounting
  * RISK      money (a second entry for one movement of money)
@@ -18,6 +18,7 @@ const { declaresStatuses } = require('../lib/contract-kit');
 const transfers = require('../lib/bank-transfers');
 const { noKey, editor, on, checked, ownerOrAccountant, bankWriter, bankRecordReader, costBlindStops, statementFail, ctx } = require('./books').gates;
 const { isTheAccountant } = require('../lib/books-readers');
+const onceOnly = require('../middleware/idempotency').requireKey(); /* API-S36: a money write takes one key per attempt */
 
 /** as the bank record (requirement 21): the owner, the owner's accountant and a firm's adviser read it with or without sight of costs; every other seat needs that sight */
 const costStopped = async (req, res) => !isTheAccountant(req) && costBlindStops(req, res, ctx(req));
@@ -36,7 +37,7 @@ router.get('/bank/transfers', auth, noKey, bankRecordReader, on, declaresStatuse
 });
 
 // @does Pairs of statement lines a person ticked in -> each pair posts one move between the two accounts, or claims the one already there -> what was done and what was refused, in words.
-router.post('/bank/transfers/accept', auth, noKey, editor, bankWriter, ownerOrAccountant, on, declaresStatuses([403, 503]), ...checked('POST /bank/transfers/accept'), async (req, res) => {
+router.post('/bank/transfers/accept', auth, noKey, editor, bankWriter, ownerOrAccountant, onceOnly, on, declaresStatuses([403, 503]), ...checked('POST /bank/transfers/accept'), async (req, res) => {
   try {
     if (await costStopped(req, res)) return;
     res.json(await transfers.accept(req, req.body, DEPS));
