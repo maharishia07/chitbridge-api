@@ -175,10 +175,12 @@ async function paidShop(tag) {
   await kase('S11', 'the person\'s advance of 100 has come back and another 300 stands on the same ledger: the payment is not reversed', async () => {
     const shop = await paidShop('s11');
     ok(await event(shop, { kind: 'pay_run_reverse', replaces: shop.run, reason: 'wrong' }), 'take the run back: 100 is now an advance');
-    ok(await event(shop, { kind: 'advance_recovered', ledger: shop.advance, amount_minor: 10000, into: 'bank' }), 'the 100 comes back');
+    const came = ok(await event(shop, { kind: 'advance_recovered', ledger: shop.advance, amount_minor: 10000, into: 'bank' }), 'the 100 comes back').b;
     ok(await event(shop, { kind: 'staff_advance', ledger: shop.advance, amount_minor: 30000, paid_from: 'bank' }), 'another 300 goes out on the same ledger');
     const back = await reverse(shop, shop.payment);
     expect(back.status === 409 && code(back) === 'PAY_RUN_ADVANCE_RECOVERED', 'expected PAY_RUN_ADVANCE_RECOVERED, got ' + back.status + ' ' + said(back.b));
+    const words = back.b.detail || back.b.message || '';
+    expect(words === 'Money has come back on Kit advance since this advance was entered (entry ' + came.entry_no + '). The books cannot tell whose. Reverse those first, do this again, then enter them again. Nothing was posted.', 'the words name the ledger and the entry: ' + words);
     expect((await balance(shop, shop.advance)) === 30000, 'the ledger still says 300: ' + (await balance(shop, shop.advance)));
     return code(back);
   });
