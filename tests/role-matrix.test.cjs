@@ -40,7 +40,7 @@ check('a declared seats object missing a seat is refused', matrix.problemsOf({ o
 check('allowedFor: staff edit means the editor level only', matrix.allowedFor(matrix.SEATS.EDITOR_NO_GRANT, 'staff', 'editor') && !matrix.allowedFor(matrix.SEATS.EDITOR_NO_GRANT, 'staff', 'viewer'));
 check('the live runner exists beside its comparison', fs.existsSync(path.join(__dirname, '..', 'tools', 'role-matrix-live.cjs')));
 
-const BANK_WRITES = /^POST \/(bank\/marks|bank\/rules|bank\/rules\/post|bank\/statements|bank\/last4|events|events\/batch|payments)$/; /* the doors of middleware/books-grant ADVISER_BANK_WRITES */
+const BANK_WRITES = /^POST \/(bank\/marks|bank\/rules|bank\/rules\/post|bank\/statements|bank\/last4|bank\/transfers\/accept|events|events\/batch|payments)$/; /* the doors of middleware/books-grant ADVISER_BANK_WRITES */
 let total = 0;
 Object.entries(AREAS).forEach(([area, mount]) => {
   const contract = require('../lib/' + area + '-contract');
@@ -63,7 +63,7 @@ Object.entries(AREAS).forEach(([area, mount]) => {
       const auditorReads = method === 'GET' && grant.GRANT_READS.has(route);
       check('books ' + key + ': auditor answer matches GRANT_READS', seats.auditor === (auditorReads ? 'read' : 'deny'));
       const adviserDoor = grant.ADVISER_DOORS.has(method + ' ' + mount + route) || BANK_WRITES.test(key);
-      const adviserReads = method === 'GET' && (grant.GRANT_READS.has(route) || grant.FILE_READS.has(route) || grant.ADVISER_EXTRA_READS.has(route) || /^\/bank\/(log|rail|answers|rules)$/.test(route));
+      const adviserReads = method === 'GET' && (grant.GRANT_READS.has(route) || grant.FILE_READS.has(route) || grant.ADVISER_EXTRA_READS.has(route) || /^\/bank\/(log|rail|answers|rules|transfers)$/.test(route));
       check('books ' + key + ': adviser answer matches the adviser lists', seats.adviser === (adviserDoor ? 'door' : adviserReads ? 'read' : 'deny'));
     }
   });
