@@ -168,6 +168,7 @@ function walk() {
     const r = spawnSync(process.execPath, [__filename, reader], { encoding: 'utf8', cwd: path.join(__dirname, '..'), maxBuffer: 32 * 1024 * 1024 });
     const line = (r.stdout || '').split('\n').find((l) => l.startsWith('ANSWERS '));
     if (!line) console.log((r.stdout || '').slice(-2000) + (r.stderr || '').slice(-2000));
+    console.log('FAIL-DEBUG ' + reader + ' ' + ((r.stdout || '') + (r.stderr || '')).split('\n').filter((l) => !l.startsWith('ANSWERS ') && /transfers|TypeError|is not a function|Cannot /.test(l)).slice(0, 6).join(' || ').slice(0, 1400));
     return line ? JSON.parse(line.slice(8)) : null;
   };
   const owner = run('owner'),
