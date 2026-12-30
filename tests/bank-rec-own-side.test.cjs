@@ -2,13 +2,14 @@
 // @type: unit
 // @guard
 /**
- * tests/bank-rec-own-side.test.cjs - lib/bank-rec-log.ownSideOf: a move between two own bank accounts is ONE entry, and each account's posted list names ITS OWN statement line.
+ * tests/bank-rec-own-side.test.cjs - lib/bank-line-claim.ownSide: a move between two own bank accounts is ONE entry, and each account's posted list names ITS OWN statement line.
  * HAND CASE  made-up: A$500.00 from account A to account B. A's statement line is ...-1 (the maker's), B's is ...-2. A plain fuel line ...-3 sits in the same list.
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
 const assert = require('assert');
 const schema = require('../lib/schema');
-const Log = require('../lib/bank-rec-log');
+const Claim = require('../lib/bank-line-claim');
+const Log = { ownSideOf: Claim.ownSide }; /* the reader lives with the line claim */
 
 const E = '00000000-0000-4000-8000-000000000001';
 const FP = '0123456789abcdef01234567';
