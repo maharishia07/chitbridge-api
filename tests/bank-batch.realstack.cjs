@@ -33,7 +33,7 @@ const fakeAuth = async (req, res, next) => { try { req.identity = JSON.parse(Str
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 22; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 24; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 900))); } };
 const RUN = 'bb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -58,7 +58,7 @@ async function shopOf() {
   return biz;
 }
 /** a CSV of lines [{ date, words, cents }] (cents below 0 = money out) */
-const csvOf = (lines) => 'Date,Description,Amount\n' + lines.map((one) => au(one.date) + ',' + one.words + ',' + (one.cents / 100).toFixed(2)).join('\n') + '\n';
+const csvOf = (lines) => 'Date,Description,Amount\n' + lines.map((one) => au(one.date) + ',' + one.words + ',' + (one.cents === null ? '' : (one.cents / 100).toFixed(2))).join('\n') + '\n';
 
 async function main() {
   const app = express();
@@ -202,6 +202,14 @@ async function main() {
 
     const unknown = await stop(crypto.randomUUID()), noFile = await call(M.own, 'POST', '/api/books/bank/batches', { account: bank, file_id: crypto.randomUUID() });
     ok('an unknown upload and an unkept statement answer 404 in words about them, never "Bank account not found"', unknown.status === 404 && /upload/.test(unknown.body.detail) && unknown.body.title === 'Not found' && noFile.status === 404 && noFile.body.title === 'Not found' && /statement/.test(noFile.body.detail), [unknown, noFile]);
+
+    /* a line with NO amount is said, never read as zero; a line the file states at 0.00 moves no money and is not queued */
+    const blankFile = await keep('blank.csv', [{ date: day(4), words: 'PAPERCO GOOD', cents: -1800 }, { date: day(3), words: 'PAPERCO BLANK', cents: null }]);
+    const atBlank = await entries(), refusedBlank = await call(M.own, 'POST', '/api/books/bank/batches', { account: bank, file_id: blankFile });
+    await drain();
+    ok('a line without an amount: nothing is started, the row is named', refusedBlank.status === 422 && /[Rr]ow \d+/.test(String(refusedBlank.body.detail)) && /Nothing was started/.test(refusedBlank.body.detail) && (await entries()) === atBlank, refusedBlank);
+    const nil = await start(await keep('nil.csv', [{ date: day(4), words: 'PAPERCO NIL', cents: 0 }, { date: day(3), words: 'PAPERCO AFTER NIL', cents: -1900 }]));
+    ok('a line stated at 0.00 is not queued: 1 line of 2', nil.total === 1, nil);
   } finally {
     server.close();
   }
