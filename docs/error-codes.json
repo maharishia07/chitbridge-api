@@ -19354,8 +19354,8 @@
    "code": "PAY_RUN_ADVANCE_RECOVERED",
    "status": "409",
    "title": "Advance already got back",
-   "shopkeeper": "Part of this advance has already come back, so it cannot be taken back again.",
-   "hint": "Reverse that recovery first.",
+   "shopkeeper": "Money has come back on the advance ledger since this advance was entered, and the books cannot tell whose.",
+   "hint": "Reverse those entries first, do this again, then enter them again.",
    "fix": {
     "none": true,
     "label": "Reverse the recovery first"
