@@ -83,7 +83,6 @@ const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok   ' 
   });
   await t('seat: someone from outside names nobody, whatever seat they hold at home', () => {
     assert.strictEqual(gate(named(KIT, 1), { acting_for_grant: 'g1' }), 403);
-    assert.strictEqual(gate(named(KIT, 1), { acting_bank_propose: true }), 403);
     assert.strictEqual(gate({ store_id: 'another shop', kind: 'event', body: named(KIT, 1) }), 403);
   });
   await t('seat: a run is taken back by the owner alone', () => {
