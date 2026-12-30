@@ -33,5 +33,5 @@ const HAND = [
   assert.strictEqual(await Gen.repostable(undone, event), true, 'a released line posts again');
   assert.strictEqual(event.source_gen, 1, 'as the next generation');
   assert.strictEqual(await Gen.repostable(undone, { type: 'reversal', source_ref: LINE }), false, 'a reversal is never a new generation');
-  console.log('books-ref-released: ' + (ran + 3) + ' ok');
+  console.log('books-ref-released: ' + (ran + 3) + ' checks');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

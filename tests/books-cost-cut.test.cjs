@@ -43,7 +43,7 @@ const keyPaths = (value, at = '') =>
 const nullPaths = (value, at = '') =>
   value === null ? [at] : Array.isArray(value) ? value.flatMap((item) => nullPaths(item, at + '[]')) : value && typeof value === 'object' ? Object.keys(value).flatMap((key) => nullPaths(value[key], at + '.' + key)) : [];
 /* read with or without cost sight (the owner of the product, 27 Dec) */
-const EXEMPT = ['/bank/log', '/bank/statement-files', '/bank/statement-files/:id/file', '/bank/statements/:file_id/undo'];
+const EXEMPT = ['/bank/log', '/bank/transfers' /* the bank record: the accountant reads it, any other seat is refused (tests/bank-transfers.realstack.cjs) */,'/bank/statement-files', '/bank/statement-files/:id/file', '/bank/statements/:file_id/undo'];
 
 /* ── EVERY books read of the contract has one answer for a person without cost sight. A new GET with none here fails the case. ── */
 /* refused before anything is looked up: the report holds costs */

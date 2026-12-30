@@ -149,7 +149,21 @@ const PATHS = {
   'lib/books-action.js': {
     reach: { post: 0, eventOf: 1, batch: 0 },
     why: 'the queue itself: it builds the event to show it (eventOf) and posts only on the accept; a pay run in it is stored personal (isPersonal)',
-    proof(src) { assert.ok(/personal\.storedBodyOf\('event'/.test(src) && !/require\('\.\/books-manual'\)\s*\.\s*post\b/.test(src), 'the queue never calls the direct writer'); }
+    proof(src) {
+      assert.ok(/bodyOf[^\n]*require\('\.\/books-action-body'\)/.test(src) && /\bbodyOf\(/.test(src.replace(/require\('\.\/books-action-body'\)/, '')), 'the queue reads a body through books-action-body');
+      assert.ok(/return personal\.storedBodyOf\('event'/.test(read('lib/books-action-body.js')), 'which keeps a pay run personal');
+      assert.ok(!/require\('\.\/books-manual'\)\s*\.\s*post\b/.test(src), 'the queue never calls the direct writer');
+    }
+  },
+  'lib/bank-transfers.js': {
+    reach: { post: 1, eventOf: 1, batch: 0 },
+    why: 'moves between own bank accounts: the same held question as POST /events is asked before anything is posted, and what it writes is a contra, never a pay run',
+    proof(src) {
+      const one = src.slice(src.indexOf('async function onePair('), src.indexOf('async function accept('));
+      assert.ok(one.indexOf('await heldFor(') > 0 && one.indexOf('await heldFor(') < one.indexOf('postBoth('), 'the gate is asked before the post');
+      assert.ok(/await approval\.heldHere\(req, entity, 'event', \{\}\)/.test(src), 'it is the held question');
+      assert.ok(/const body = \{ kind: 'contra',/.test(src), 'a contra only');
+    }
   }
 };
 

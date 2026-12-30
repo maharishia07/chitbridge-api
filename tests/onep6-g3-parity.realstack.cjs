@@ -81,7 +81,7 @@ const SEAT_SAYS = {
   '/risk': { query: '', says: (owner, seat) => [['no follow-up key', noFollowUp(seat)]] },
   '/accounts': { query: '', says: ownerOnly('can_rename') },
   '/daybook': { query: '', says: ownerOnly('can_correct') },
-  '/suspense/items': { query: '', says: ownerOnly('may_clear') }
+  '/suspense/items': { query: '', says: (owner, seat, who) => [['may_clear is true for the owner and the adviser, false for the auditor', owner.body.may_clear === true && seat.body.may_clear === (who === 'adviser')]] }
 };
 /** not one of the follow-up keys anywhere in the answer, however deep */
 const noFollowUp = (res) => FOLLOW_UP.every((key) => !JSON.stringify(res.body || {}).includes('"' + key + '":'));
@@ -325,7 +325,7 @@ async function oneShop(P, shop, people, results) {
     const owner = await call(M.token, 'GET', target);
     for (const seat of SEATS) {
       const seatRes = await call((seat === 'auditor' ? people.u : people.a).token, 'GET', target, { member: M.id, role: seat });
-      for (const [what, so] of rule.says(owner, seatRes)) tally(shop.code + ' ' + ruled + ' · ' + seat + ': ' + what, so, JSON.stringify([owner.status, seatRes.status, seatRes.body]));
+      for (const [what, so] of rule.says(owner, seatRes, seat)) tally(shop.code + ' ' + ruled + ' · ' + seat + ': ' + what, so, JSON.stringify([owner.status, seatRes.status, seatRes.body]));
     }
   }
   for (const route of routes()) {

@@ -3235,9 +3235,11 @@
    "junk_fuzz": true
   },
   "GET /api/books/bank/transfers": {
+   "bfla_role_check": true,
    "output_allowlist": true
   },
   "POST /api/books/bank/transfers/accept": {
+   "bfla_role_check": true,
    "output_allowlist": true
   }
  },

@@ -568,11 +568,6 @@ const fakeDb = {
       const twin = (T.lines || []).some((m) => m.entity_id === v[0] && m.entry_id !== v[1] && mine.some((n) => n.account_id === m.account_id && n.dr_minor === m.dr_minor && n.cr_minor === m.cr_minor) && (T.entries || []).some((h) => h.entry_id === m.entry_id && !h.reverses_entry_id && near(h)));
       return { rows: twin ? [{ one: 1 }] : [] };
     }
-    if (/^SELECT 1 FROM journal_entry j\s+JOIN journal_line f ON[\s\S]*JOIN journal_line t ON/.test(t.trim())) { /* requirement 5 (lib/own-transfer NEAR_SQL): a standing move between two of the given bank ledgers within 14 days */
-      const banks = v[1], days = (h) => Math.abs(Date.parse(h.posting_date) - Date.parse(v[2])) <= 14 * 86400000, on = (h) => (T.lines || []).filter((l) => l.entry_id === h.entry_id && banks.indexOf(l.account_id) >= 0);
-      const move = (T.entries || []).some((h) => h.entity_id === v[0] && !h.reverses_entry_id && days(h) && on(h).some((f) => f.cr_minor > 0 && on(h).some((to) => to.dr_minor > 0 && to.account_id !== f.account_id)));
-      return { rows: move ? [{ one: 1 }] : [] };
-    }
     if (/^SELECT source_ref, entry_no FROM journal_entry WHERE entity_id = \$1 AND source_ref = ANY/.test(t.trim())) return { rows: (T.entries || []).filter((h) => h.entity_id === v[0] && v[1].indexOf(h.source_ref) >= 0).map((h) => ({ source_ref: h.source_ref, entry_no: h.entry_no })) }; /* INVNO-1223 (lib/books-bill-ref keyedEntryNos): the entry number a keyed document posted under its source ref */ throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },
 };

@@ -85,6 +85,15 @@ function memoryTemplates() {
   ok('GET /todo → an array of { kind, count, words, action }', Array.isArray(t1) && t1.length > 0 && t1.every((x) => x.kind && x.count > 0 && typeof x.words === 'string' && x.action && x.action.label && x.action.screen && x.action.call), JSON.stringify(t1).slice(0, 300));
   ok('every kind this shop needs is there: ' + kinds(t1).join(', '), ['bills_to_accept', 'months_not_locked', 'closing_stock_missing', 'gst_due', 'recurring_due', 'accrual_reversals_due'].every((k) => kinds(t1).indexOf(k) >= 0), JSON.stringify(kinds(t1)));
   ok('…and no year can be closed yet (the year is running)', kinds(t1).indexOf('year_close_possible') < 0);
+  { /* one line's read fails: GET /todo still answers, with every other row, and only that line is left out (lib/books-todo readApart) */
+    const suspense = require(path.join(H.API, 'lib', 'books-suspense')), realItems = suspense.itemsAsAt;
+    suspense.itemsAsAt = async () => ({ items: [{ open_minor: 5000 }] });
+    const well = await todo();
+    suspense.itemsAsAt = async () => { throw new Error('forced: the Suspense read failed'); };
+    const ill = await todo(); suspense.itemsAsAt = realItems;
+    ok('with one item in Suspense it has its own row', !!get(well, 'suspense'), JSON.stringify(kinds(well)));
+    ok('the Suspense read fails → GET /todo still answers 200, the other rows as they were, only "suspense" left out', !!ill && JSON.stringify(ill) === JSON.stringify(well.filter((x) => x.kind !== 'suspense')), JSON.stringify(ill && kinds(ill)));
+  }
   ok('FX-F10W · a bill naming a supplier the books do not know is its own row (suppliers_to_add), never "to accept"', get(t1, 'suppliers_to_add') && get(t1, 'suppliers_to_add').count === 1 && get(t1, 'suppliers_to_add').action.screen === 'waiting', JSON.stringify(get(t1, 'suppliers_to_add')));
   ok('bills to accept counts ONLY the ones waiting on acceptance (a disputed one is not "accept")', get(t1, 'bills_to_accept').count === 1 && /1 supplier bill is waiting/.test(get(t1, 'bills_to_accept').words), JSON.stringify(get(t1, 'bills_to_accept')));
   const ml = get(t1, 'months_not_locked');
