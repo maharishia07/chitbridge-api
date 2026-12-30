@@ -139,7 +139,11 @@ async function main() {
 
     const more = [];
     for (let at = 0; at < 3; at++) more.push({ date: day(5 - at), words: 'PAPERCO LATER N' + at, cents: -1200 });
-    const later = await start(await keep('later.csv', more));
+    const laterFile = await keep('later.csv', more);
+    const later = await start(laterFile);
+    let held = null;
+    await withEntity(M.id, (h) => require(path.join(API, 'lib', 'bank-statement-undo.js')).undo(h, M.id, laterFile, { reason: 'wrong file', entry_ids: [crypto.randomUUID()] }, M.id)).catch((failure) => { held = failure.code; });
+    ok('"Undo this statement" waits while its batch is running', held === 'BATCH_ALREADY_RUNNING', held);
     await withEntity(M.id, (h) => h.query('UPDATE bank_batch SET by_id = $3 WHERE entity_id = $1 AND id = $2', [M.id, later.id, crypto.randomUUID()])); /* the starter is gone */
     await drain();
     const lost = await read(later.id);
