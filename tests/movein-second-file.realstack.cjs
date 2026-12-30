@@ -73,7 +73,7 @@ const ledger = (code) => withEntity(owner.identity_id, async (handle) => {
   return [Number(one.entries), Number(one.net)];
 });
 const sendTb = (route, rows) => moveIn(route, 'trial_balance', csvOf(['Account Code', 'Account', 'Debit', 'Credit'], rows));
-const tbRows = (cash, parked, capital) => [['1400', 'Cash on hand', cash, ''], ['2900', 'Suspense', parked, ''], ['3000', "Owner's capital / Share capital", '', capital]];
+const tbRows = (cash, parked, overdrawn) => [['1400', 'Cash on hand', cash, ''], ['2900', 'Suspense', parked, ''], ['1500', 'Business bank account', '', overdrawn]];
 
 /** the trial balance of one date is moved in once, like the open bills: a second file with other figures is said, not dropped */
 async function trialBalance() {
