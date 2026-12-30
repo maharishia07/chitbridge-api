@@ -163,6 +163,10 @@ const said = (rows) => rows.map((row) => [row.entry_id, row.entry_no, row.line_n
       console.log('       time: the day book sums of 5,000 entries ' + ms + ' ms');
       const http = await j('/api/books/daybook?from=' + FROM + '&to=' + TO + '&limit=100', { token: big.token });
       expect(http.status === 200 && ms <= 1000, 'status ' + http.status + ', sums ' + ms + ' ms');
+      /* BY HAND, from the lines made up above: 5,000 sales of 100.00 = 500,000.00 each side. Days: copy n goes (n % 40) days back, the last three of 4,999 stay on 30 Nov, the first sale is on 30 Nov:
+         30 Nov = 124 (n%40=0) + 1 + 3 = 128; 1..36 days back 125 each; 37..39 back 124 each (128 + 4500 + 372 = 5000). Before the cursor 10 Nov CL/000100: 21..39 days back = 16 x 125 + 3 x 124 = 2372, and n = 20, 60, 100 = 3, together 2375. */
+      expect(sums.dr === 50000000 && sums.cr === 50000000 && sums.before_dr === 23750000 && sums.before_cr === 23750000, 'by hand ' + JSON.stringify([sums.dr, sums.cr, sums.before_dr, sums.before_cr]));
+      expect(sums.entries_by_day['2026-11-30'] === 128 && sums.entries_by_day['2026-11-29'] === 125 && sums.entries_by_day['2026-10-22'] === 124 && sums.sales_by_day['2026-11-30'] === 1280000 && Object.values(sums.sales_by_day).reduce((total, minor) => total + minor, 0) === 50000000, 'by hand per day ' + JSON.stringify([sums.entries_by_day['2026-11-30'], sums.entries_by_day['2026-11-29'], sums.entries_by_day['2026-10-22'], sums.sales_by_day['2026-11-30']]));
       for (const table of TABLES) await pg.query('ANALYZE ' + table);
       const days = (await pg.query(`SELECT h.posting_date::text AS day, SUM(l.dr_minor)::bigint AS dr, SUM(l.cr_minor)::bigint AS cr, COUNT(DISTINCT h.entry_id)::int AS n,
           SUM(l.dr_minor) FILTER (WHERE (h.posting_date, h.entry_no) <= (DATE '2026-11-10', 'CL/000100'))::bigint AS bdr
