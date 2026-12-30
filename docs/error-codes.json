@@ -3080,6 +3080,22 @@
    ]
   },
   {
+   "code": "BATCH_CANNOT_STOP",
+   "status": "409",
+   "title": "Cannot stop this upload",
+   "shopkeeper": "This upload was not stopped.",
+   "hint": "Pause it first, then stop it.",
+   "fix": {
+    "action": "refresh",
+    "label": "Reload the list"
+   },
+   "owner_area": "books",
+   "since": "2026-12-30",
+   "raised_by": [
+    "POST /api/books/bank/batches/:id/state"
+   ]
+  },
+  {
    "code": "BEFORE_BOOKS_START",
    "status": "422",
    "title": "Before your books start",
