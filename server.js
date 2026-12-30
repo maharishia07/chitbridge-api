@@ -572,6 +572,7 @@ async function checkDbRole() {
 const SWEEPS = [
   ['books nightly', () => require('./lib/books-nightly')], /* the ledger's nightly check — every 6 h, only for shops with the ledger on (lib/books-nightly.js) */
   ['books reconciler', () => require('./lib/books-reconcile')], /* ACC-266: the 30-second reconciler — a saved bill with no ledger entry is found and posted (BOOKS_RECONCILE=0 turns it off) */
+  ['bank batch loop', () => require('./lib/bank-batch-run')], /* batch upload: works through a kept statement file (BOOKS_BANK_BATCH=1; off otherwise) */
   ['crm sweep', () => require('./lib/crm-followups')] /* the follow-up sweep → the bell, every 6 h, once a day per follow-up (CRM_SWEEP=0 turns it off) */
 ];
 /** open the port, warm the identity view, say where the api answers, then start each background sweep (one that will not start is said, never fatal) */
