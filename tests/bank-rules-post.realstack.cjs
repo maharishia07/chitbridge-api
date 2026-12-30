@@ -202,7 +202,7 @@ async function main() {
     ok('every switch is in the history with who', history.length >= 4 && history.every((row) => !!row.by) && history.some((row) => row.by === keeper.identity_id) && history.some((row) => row.new === 'off'), JSON.stringify(history));
 
     await rules({ act: 'post_on', id: paper.id, limit_minor: 10000 });
-    await rules(rule('out', { answer: { type: 'expense', class: 'rent', paid_from: 'bank' } }));
+    await rules(rule('out', { answer: { type: 'expense', class: 'rent', paid_from: 'bank' }, first: true }));
     const differ = await post([line(10, 5300)]);
     ok('never: two rules that differ post', waitOf(differ) === 'RULE_WAIT_TWO_RULES' && differ.body.posted.length === 0, said(differ));
 
