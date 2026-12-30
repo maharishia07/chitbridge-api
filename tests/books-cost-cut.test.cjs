@@ -47,7 +47,7 @@ const EXEMPT = ['/bank/log', '/bank/transfers' /* the bank record: the accountan
 
 /* ── EVERY books read of the contract has one answer for a person without cost sight. A new GET with none here fails the case. ── */
 /* refused before anything is looked up: the report holds costs */
-const STOPPED = ['/pl', '/trial-balance', '/bs', '/compare/:id', '/compare/:id/csv', '/returns', '/gst/lodged', '/year/:fy/status', '/packs/:id', '/packs/:id/file', '/evidence/:id', '/opening', '/opening/years', '/bank/answers', '/bank/rules', '/suspense/items'];
+const STOPPED = ['/pl', '/trial-balance', '/bs', '/compare/:id', '/compare/:id/csv', '/returns', '/gst/lodged', '/year/:fy/status', '/packs/:id', '/packs/:id/file', '/evidence/:id', '/opening', '/opening/years', '/bank/answers', '/bank/rules', '/suspense/items', '/bank/batches'];
 /* answered, with every cost figure cut (the walk below proves it) */
 const CUT = ['/daybook', '/dues', '/dues/ids', '/ledger/:account', '/party/:id/statement', '/party/:id/bills', '/attention', '/overview', '/cashflow', '/periods', '/bank/rail', '/cheques', '/todo', '/payments/:id/advice', '/terms', '/health'];
 /* holds no cost, and why */

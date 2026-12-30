@@ -696,6 +696,7 @@ jobs:
           node tests/bank-rules-general.realstack.cjs
           node tests/bank-rules-order.realstack.cjs
           node tests/bank-rules-post.realstack.cjs
+          node tests/bank-batch.realstack.cjs
           node tests/acc-books-readers-firm.realstack.cjs
           node tests/acc-books-readers-seats.realstack.cjs
           node tests/acc-books-writer-hooks.realstack.cjs

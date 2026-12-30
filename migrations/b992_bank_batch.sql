@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS bank_batch (
   source        text        NOT NULL DEFAULT 'file' CHECK (source IN ('file', 'bank')),   -- 'bank': lines read from a bank, later
   file_id       uuid,                                                                     -- the kept statement the lines were read from
   file_name     text        NOT NULL CHECK (char_length(file_name) <= 200),
-  total         integer     NOT NULL CHECK (total > 0 AND total <= 10000),
+  total_lines   integer     NOT NULL CHECK (total_lines > 0 AND total_lines <= 10000),
   state         text        NOT NULL DEFAULT 'running' CHECK (state IN ('running', 'paused', 'finished', 'stopped')),
   why           text        CHECK (why IS NULL OR char_length(why) <= 300),               -- why it was paused by the server, in words
   by_id         uuid        NOT NULL,
@@ -40,10 +40,18 @@ CREATE TABLE IF NOT EXISTS bank_batch (
   finished_at   timestamptz,
   lease_until   timestamptz,                                                              -- the server working on it; lapses after a crash
   turn_at       timestamptz,                                                              -- its last turn: the longest waiting goes next
-  CONSTRAINT bank_batch_pkey PRIMARY KEY (entity_id, id),
-  CONSTRAINT bank_batch_entity_fkey FOREIGN KEY (entity_id) REFERENCES public.identities (identity_id) ON DELETE CASCADE,
-  CONSTRAINT bank_batch_account_fkey FOREIGN KEY (entity_id, account_id) REFERENCES public.ledger_account (entity_id, account_id)
+  CONSTRAINT bank_batch_pkey PRIMARY KEY (entity_id, id)
 );
+-- the keys stand outside CREATE TABLE (a table already there would skip them without a word) and are added only when missing (a re-run takes no lock on identities)
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'bank_batch_entity_fkey' AND conrelid = 'public.bank_batch'::regclass) THEN
+    ALTER TABLE public.bank_batch ADD CONSTRAINT bank_batch_entity_fkey FOREIGN KEY (entity_id) REFERENCES public.identities (identity_id) ON DELETE CASCADE;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'bank_batch_account_fkey' AND conrelid = 'public.bank_batch'::regclass) THEN
+    ALTER TABLE public.bank_batch ADD CONSTRAINT bank_batch_account_fkey FOREIGN KEY (entity_id, account_id) REFERENCES public.ledger_account (entity_id, account_id);
+  END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS bank_batch_account ON bank_batch (entity_id, account_id);
 CREATE INDEX IF NOT EXISTS bank_batch_list ON bank_batch (entity_id, created_at DESC);
 -- one unfinished batch of a kept file at a time
 CREATE UNIQUE INDEX IF NOT EXISTS bank_batch_file_open ON bank_batch (entity_id, file_id) WHERE state IN ('running', 'paused');
@@ -56,6 +64,7 @@ CREATE TABLE IF NOT EXISTS bank_batch_line (
   line_date     date        NOT NULL,
   side          text        NOT NULL CHECK (side IN ('in', 'out')),
   amount_minor  bigint      NOT NULL CHECK (amount_minor > 0),
+  currency      text        NOT NULL CHECK (currency ~ '^[A-Z]{3}$'),
   description   text        CHECK (char_length(description) <= 500),
   reference     text        CHECK (char_length(reference) <= 140),
   state         text        NOT NULL DEFAULT 'todo' CHECK (state IN ('todo', 'added', 'there', 'wait')),
@@ -63,9 +72,13 @@ CREATE TABLE IF NOT EXISTS bank_batch_line (
   tries         smallint    NOT NULL DEFAULT 0,
   entry_id      uuid,
   done_at       timestamptz,
-  CONSTRAINT bank_batch_line_pkey PRIMARY KEY (entity_id, batch_id, n),
-  CONSTRAINT bank_batch_line_batch_fkey FOREIGN KEY (entity_id, batch_id) REFERENCES bank_batch (entity_id, id) ON DELETE CASCADE
+  CONSTRAINT bank_batch_line_pkey PRIMARY KEY (entity_id, batch_id, n)
 );
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'bank_batch_line_batch_fkey' AND conrelid = 'public.bank_batch_line'::regclass) THEN
+    ALTER TABLE public.bank_batch_line ADD CONSTRAINT bank_batch_line_batch_fkey FOREIGN KEY (entity_id, batch_id) REFERENCES public.bank_batch (entity_id, id) ON DELETE CASCADE;
+  END IF;
+END $$;
 CREATE INDEX IF NOT EXISTS bank_batch_line_state ON bank_batch_line (entity_id, batch_id, state, n);
 
 ALTER TABLE bank_batch ENABLE ROW LEVEL SECURITY;  ALTER TABLE bank_batch FORCE ROW LEVEL SECURITY;
@@ -87,8 +100,9 @@ GRANT UPDATE (state, why, finished_at, lease_until, turn_at) ON bank_batch TO cb
 GRANT UPDATE (state, reason, tries, entry_id, done_at) ON bank_batch_line TO cb_app;
 GRANT SELECT ON bank_batch, bank_batch_line TO cb_backup;
 
+DROP FUNCTION IF EXISTS ops.f_bank_batches_due();
 CREATE OR REPLACE FUNCTION ops.f_bank_batches_due() RETURNS TABLE(entity_id uuid)
-  LANGUAGE sql SECURITY DEFINER SET search_path TO 'public'
+  LANGUAGE sql SECURITY DEFINER SET search_path TO 'public', 'pg_temp'
   AS $$ SELECT b.entity_id FROM bank_batch b WHERE b.state = 'running' GROUP BY b.entity_id ORDER BY min(COALESCE(b.turn_at, b.created_at)) $$;
 REVOKE ALL ON FUNCTION ops.f_bank_batches_due() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION ops.f_bank_batches_due() TO cb_app;

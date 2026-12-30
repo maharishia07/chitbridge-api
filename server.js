@@ -567,7 +567,6 @@ async function checkDbRole() {
     log.warn('database role not checked', { reason: 'the read failed (' + e.message + ') — the pool retries; run npm run db:role by hand' });
   }
 }
-
 /* the background sweeps, started once the port is open: [what, lib, switch-off note]; one that will not start is said, never fatal */
 const SWEEPS = [
   ['books nightly', () => require('./lib/books-nightly')], /* the ledger's nightly check — every 6 h, only for shops with the ledger on (lib/books-nightly.js) */

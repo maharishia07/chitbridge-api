@@ -1,16 +1,18 @@
-// @stage built
+// @stage tested
 // CALLED BY routes/books.js (one mount line)
 // @stage-note [BOOKS · BANK] The doors of batch upload.
 'use strict';
 // CARD  16-finance/bank-reconciliation-and-bank-rail
 /**
- * lib/bank-batch-route.js - GET /api/books/bank/batches · POST /api/books/bank/batches · POST /api/books/bank/batches/:id/state
+ * routes/books-bank-batch.js - GET /api/books/bank/batches · POST /api/books/bank/batches · POST /api/books/bank/batches/:id/state
  * OWNS      the three routes, their gates and their answers
+ * CALLED BY routes/books.js (mounts them on its own router, so this file is a part of it) · app/bank-batch-page.js
+ * CALLED BY routes/books.js (mounts them on its own router, so this file is a part of it) · app/bank-batch-page.js
  * FLOW      see: who may read bank statements AND may see costs (else 403 and no number) · start, pause, go on: who may answer bank lines
  * OWNER     cb-finance
  * RISK      money + access
  */
-const Batch = require('./bank-batch');
+const Batch = require('../lib/bank-batch');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -23,7 +25,7 @@ function fail(deps, req, res, failure) {
 /** true when answered: a seat that may not see costs sees no batch, no count and no amount */
 const blind = async (deps, req, res, entity) => !deps.isTheAccountant(req) && (await deps.costBlindStops(req, res, entity));
 
-/** @param {object} router  @param {object} deps  routes/books.js's own gates and helpers */
+/** @param {object} router  routes/books.js's router  @param {object} deps  routes/books.js's own gates and helpers */
 module.exports = function mountBankBatches(router, deps) {
   // @does Nothing in -> every unfinished batch and one page of the finished ones, with each file's five figures -> { on, rows, running }; { on: false } where batch upload is off.
   router.get('/bank/batches', deps.auth, deps.noKey, deps.bankRecordReader, deps.on, ...deps.checked('GET /bank/batches'), async (req, res) => {

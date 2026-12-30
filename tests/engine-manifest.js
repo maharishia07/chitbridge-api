@@ -1075,3 +1075,4 @@ const L16 = require('./engine-manifest-l16'); INFRA_LIBS.push(...L16.INFRA); PEN
 module.exports = { TIER_A, TIER_B, ALLOWED_FOR_ENGINE, ADOPTION_LIBS, INFRA_LIBS, ENGINE_OTHER, PENDING_LIBS,
   TILL_SHIPPABLE, TILL_CANDIDATES };
 INFRA_LIBS.push('entity-basis.js' /* biztype-1223: reads the declared legal form and says which basis it is and whether it takes drawings; a pack member decides, no rule here */);
+INFRA_LIBS.push('bank-batch.js', 'bank-batch-run.js', 'bank-batch-words.js' /* 30 Dec: batch upload of a bank statement: what is kept, the server's loop and its reasons; the posting rule stays lib/bank-rules-post */);
