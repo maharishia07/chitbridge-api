@@ -147,7 +147,7 @@ async function main() {
     await policy.set(M.id, { books_owner_approves: 'on' });
     const week = new Date(Date.parse(day) - 21 * 86400000).toISOString().slice(0, 10);
     const fourth = await event(owner, { kind: 'pay_run', class: 'wages', period_from: week, period_to: week, employees: [{ name: 'Kit Lowen', employee_id: KIT, gross_minor: 10000, withheld_minor: 0, super_minor: 0 }] });
-    const pay = { kind: 'staff_payment', pays: 'net_wages', amount_minor: 10000, paid_from: 'bank', date: day, run_id: fourth.body.entry_id, people: [{ person: KIT, amount_minor: 10000 }], client_ref: RUN + '-ha' };
+    const pay = { kind: 'staff_payment', pays: 'net_wages', amount_minor: 10000, paid_from: 'bank', date: day, run_id: fourth.body.entry_id, people: [{ person: KIT, amount_minor: 10000 }], part: true /* other runs of this shop are still owed */, client_ref: RUN + '-ha' };
     const held = await call(accountant, 'POST', '/api/books-actions', { body: { store_id: M.id, kind: 'event', body: pay, client_ref: RUN + '-ha' } });
     const before16 = await rows();
     ok('16 the accountant\'s prepared payment naming Kit is held: no money row yet', held.status < 300 && held.body.total_minor === 10000, said(held));
