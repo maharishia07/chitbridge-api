@@ -152,6 +152,20 @@ async function numberCases() {
   for (const r of [a, b]) refs.push(r.status === 200 ? await billOf(r.body.entry.entry_id) : '');
   ok('number 1: two accepted at once are both posted', a.status === 200 && b.status === 200, [said(a), said(b)]);
   ok('number 2: each has a number of its own, of the same series as the direct one', /\d/.test(refs[0]) && /\d/.test(refs[1]) && new Set(refs.concat(numbered)).size === 3 && refs.every((ref) => ref.replace(/\d+$/, '') === numbered.replace(/\d+$/, '')), { numbered, refs });
+
+  /* an accept refused after the number step (the month is locked at the write) spends no number */
+  const seq = (ref) => Number((/\d+$/.exec(ref) || [NaN])[0]);
+  const last = Math.max(seq(refs[0]), seq(refs[1]), seq(numbered));
+  const held = await hold(M, keyed()), next = await hold(M, keyed());
+  const month = (await withEntity(M.id, (h) => h.query('SELECT fiscal_year, period FROM fiscal_period WHERE entity_id = $1 AND $2::date BETWEEN start_date AND end_date AND period > 0', [M.id, DAY]))).rows[0];
+  const setPeriod = (status, why) => require(path.join(API, 'lib', 'books.js')).setPeriod(null, M.id, month.fiscal_year, month.period, status, M.id, why);
+  await setPeriod('soft_locked', 'test');
+  const refused = await accept(M, held);
+  await setPeriod('open', 'test again');
+  ok('number 3: with the month locked the accept is refused', refused.status >= 400, said(refused));
+  const after = await accept(M, next);
+  const taken = after.status === 200 ? await billOf(after.body.entry.entry_id) : '';
+  ok('number 4: the next accept takes the very next number: no gap', seq(taken) === last + 1, { last, taken, refused: said(refused) });
 }
 
 async function moveCases() {
