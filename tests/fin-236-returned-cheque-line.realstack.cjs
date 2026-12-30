@@ -53,13 +53,18 @@ const say = (r) => r.status + ' ' + JSON.stringify(r.b).slice(0, 300);
     const done = await post('/api/books/entries/' + second.b.entry_id + '/reverse', { reason: 'wrong line', date: DAY, bank_ref: RETURNED });
     expect(done.status === 409, say(done));
   });
-  await kase('RET-4', 'the line taken back on the Bank page can be answered again (the reversal itself stays)', async () => {
+  /* by hand: an Undo mark changes no entry, so freeing the line here would let the same 957.00 be entered a second time (bank -957.00 and expense 957.00 beside the return) */
+  await kase('RET-4', 'an Undo mark does not free a returned line: it stays held, and reads as posted', async () => {
     const bank = (ok(await j('/api/books/accounts', { token: S.token }), 'accounts').b.accounts || []).find((account) => account.role === 'bank');
     const undone = await post('/api/books/bank/marks', { account: bank.account_id, marks: [{ act: 'undo', key: DAY + '|d|957.00|returned', bank_line: RETURNED }] });
     expect(undone.status === 201, say(undone));
     const picks = (ok(await j('/api/books/events', { token: S.token }), 'picks').b.picks || {}).expense_class || [], first = picks[0] || {};
     const again = await post('/api/books/events', { kind: 'expense', class: first.role || first.v || first, amount: 957, paid_from: 'bank', date: DAY, client_ref: RETURNED });
-    expect(again.status === 200 && again.b.ok !== false, say(again));
+    expect(again.status === 409, say(again));
+    expect(Object.keys(await tb()).length === 0, 'nothing stands: ' + JSON.stringify(await tb()));
+    const log = ok(await j('/api/books/bank/log?account=' + bank.account_id, { token: S.token }), 'bank log').b;
+    expect((log.posted || []).some((row) => row.ref === RETURNED), 'posted: ' + JSON.stringify(log.posted));
+    expect((log.exceptions || []).every((row) => row.fingerprint === null || !RETURNED.includes(row.fingerprint)), 'no exception for it: ' + JSON.stringify(log.exceptions));
   });
   finish();
 })().catch((e) => { console.log('FAILED', e.stack); process.exit(1); });
