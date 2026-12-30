@@ -44,4 +44,24 @@ assert.deepStrictEqual([month('2026-12-31').as_at, month('2027-01-01').as_at], [
 const second = (asOf, shopDay) => quarterPlan(pack, asOf, shopDay)[1]; /* AU: October to December */
 assert.deepStrictEqual(second('2026-12-31', '2026-12-31'), { day: '2026-12-31', to_date: true });
 assert.deepStrictEqual(second('2026-12-31', '2027-01-01'), { day: '2026-12-31' });
+
+/* a period is not closed or locked on its own last day (today's takings would be refused), and the period list says "ended" only the day after */
+const clock = require('../lib/shop-clock');
+const realToday = clock.today;
+const { refuseUnfinished } = require('../lib/books-period');
+const { withStates } = require('../lib/books-year-past');
+const refusedOn = (day) => {
+  clock.today = () => day;
+  try {
+    refuseUnfinished('FY27 Dec 2026', '2026-12-31', {});
+    return null;
+  } catch (err) {
+    return err.code;
+  } finally {
+    clock.today = realToday;
+  }
+};
+assert.deepStrictEqual(['2026-12-30', '2026-12-31', '2027-01-01'].map(refusedOn), ['PERIOD_NOT_ENDED', 'PERIOD_NOT_ENDED', null]);
+const endedOn = (day) => withStates([{ period: '2026-12', start: '2026-12-01', end: '2026-12-31' }], [], day, null)[0].ended;
+assert.deepStrictEqual(['2026-12-30', '2026-12-31', '2027-01-01'].map(endedOn), [false, false, true]);
 console.log('last-day-running: ok');
