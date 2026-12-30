@@ -1,0 +1,127 @@
+'use strict';
+const { shopToday } = require('./lib/shop-day.cjs');
+/**
+ * tests/pay-run-money-seats.realstack.cjs — WHO may say whose money was paid on a pay run, and who may name people or take a run back. REAL Postgres, REAL sign-in (signed tokens). OWNER cb-people · RISK money
+ *   POST /api/books/pay-runs/:run_id/money: the owner and the shop's accountant (the whole business) 200; a person without the pay seat, a branch manager, an outside accountant (seat and firm owner) 403; another shop 404, as an unknown run.
+ *   Naming people on the event, prepared-action and batch doors: the same refusals. A refused call leaves no money row.
+ * Run: DATABASE_URL=postgres://cb_app:...@<sit host>:5432/... node tests/pay-run-money-seats.realstack.cjs   (SIT or CI only)
+ * CARD 17-people-employees-hr-and-payroll/payroll-wage-advances-payslip-pay
+ */
+const url = process.env.DATABASE_URL || '';
+const ALLOWED_HOSTS = /^(localhost|127\.0\.0\.1|db|sit-[a-z]+(\.[a-z0-9.-]+)?)$/;
+const parts = /^postgres(?:ql)?:\/\/([^:@/]+):[^@]*@([^:/]+)/.exec(url);
+if (!parts || parts[1] !== 'cb_app' || !ALLOWED_HOSTS.test(parts[2])) { console.error('REFUSED: needs DATABASE_URL as cb_app on localhost, the compose db or a SIT host'); process.exit(3); }
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'payseats_realauth_secret_at_least_32_chars_padding';
+const path = require('path');
+const express = require('express');
+const jsonWebToken = require('jsonwebtoken');
+const API = path.join(__dirname, '..');
+const net = require(path.join(API, 'src', 'services', 'network'));
+const { query, withEntity } = require(path.join(API, 'db'));
+
+let pass = 0, fail = 0;
+const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 500) : '')); } };
+const RUN = 'ps' + (Date.now() % 1e10).toString(36).padStart(6, '0');
+const KIT = '11111111-1111-4111-8111-111111111111';
+const said = (r) => r.status + ' ' + JSON.stringify(r.body).slice(0, 240);
+
+async function business(tag) {
+  const bridgeId = 'CB' + RUN + tag;
+  const { rows: [identity] } = await query(`INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id, display_name`, [bridgeId, 'PaySeat ' + tag + ' ' + RUN, bridgeId.toLowerCase()]);
+  return { bridgeId, id: identity.identity_id, name: identity.display_name, node: await net.nodeOf(identity.identity_id, { ensure: true }) };
+}
+async function join(parent, member) {
+  const asked = await net.requestConnect({ parentId: parent.node.id, childId: member.node.id }, parent.node);
+  await net.approve({ edgeId: asked.id }, member.node);
+}
+const tokenFor = (claims) => jsonWebToken.sign(claims, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '1h' });
+const ownerToken = (biz) => tokenFor({ identity_id: biz.id, identity_type: 'entity', bridge_id: biz.bridgeId, display_name: biz.name });
+async function person(biz, tag, level, whole, costs) {
+  const { rows: [row] } = await query(`INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, $5, $6, $7, 'act') RETURNING identity_id, display_name`, [biz.bridgeId + tag, 'Person ' + tag + ' ' + RUN, biz.id, (biz.bridgeId + tag).toLowerCase(), level, whole, costs]);
+  return tokenFor({ identity_id: row.identity_id, identity_type: 'actor', bridge_id: biz.bridgeId, display_name: row.display_name, parent_entity_id: biz.id });
+}
+let base = '', n = 0;
+async function call(token, method, route, opts) {
+  const o = opts || {};
+  const headers = { 'content-type': 'application/json', authorization: 'Bearer ' + token, 'idempotency-key': RUN + '-' + ++n };
+  if (o.member) headers['x-books-for'] = o.member;
+  const res = await fetch(base + route, { method, headers, body: o.body === undefined ? undefined : JSON.stringify(o.body) });
+  let body = null;
+  try { body = await res.json(); } catch (_) { body = null; }
+  return { status: res.status, body };
+}
+
+async function main() {
+  const M = await business('m'), OTHER = await business('o'), FIRM = await business('f'), BRANCH = await business('b');
+  await join(FIRM, M);
+  await join(M, BRANCH); /* a shop with a branch under it: a manager without the whole business is a branch manager */
+  const app = express();
+  app.use(express.json());
+  app.use(require(path.join(API, 'middleware', 'books-grant')).refuseElsewhere);
+  app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
+  app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
+  app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
+  const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+  base = 'http://127.0.0.1:' + server.address().port;
+  try {
+    const owner = ownerToken(M), otherOwner = ownerToken(OTHER);
+    for (const shop of [M, OTHER]) await withEntity(shop.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, shop.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, shop.id));
+    const enabled = [await call(owner, 'POST', '/api/books/enable', { body: {} }), await call(otherOwner, 'POST', '/api/books/enable', { body: {} })];
+    const grant = await call(owner, 'POST', '/api/books-grants', { body: { grantee: FIRM.id, preset: 'adviser', posting: 'owner_approves', purpose: 'accountant of the books', consent: true } });
+    ok('0 both shops have the books on and the shop grants a firm its accountant', enabled.every((r) => r.status === 200) && grant.status === 201, JSON.stringify([enabled.map(said), said(grant)]));
+
+    const day = shopToday();
+    const event = (who, body) => call(who, 'POST', '/api/books/events', { body: Object.assign({ date: day, client_ref: RUN + '-e' + ++n }, body) });
+    const run = await event(owner, { kind: 'pay_run', class: 'wages', period_from: day, period_to: day, employees: [{ name: 'Kit Lowen', employee_id: KIT, gross_minor: 10000, withheld_minor: 0, super_minor: 0 }] });
+    const money = await event(owner, { kind: 'staff_payment', pays: 'net_wages', amount_minor: 10000, paid_from: 'bank' });
+    ok('1 a run of 100.00 and a payment naming nobody are posted', run.status === 201 || run.status === 200, said(run) + ' / ' + said(money));
+    const runId = run.body.entry_id, paymentId = money.body.entry_id;
+    const people = [{ person: KIT, amount_minor: 100 }];
+    const route = '/api/books/pay-runs/' + runId + '/money';
+    const rows = async () => (await withEntity(M.id, (h) => h.query('SELECT count(*)::int AS n FROM pay_run_money WHERE entity_id = $1', [M.id]))).rows[0].n;
+    const say = (who, opts) => call(who, 'POST', route, Object.assign({ body: { payment_entry_id: paymentId, people, client_ref: RUN + '-m' + ++n } }, opts || {}));
+
+    const refused = [
+      ['a viewer', await person(M, 'v', 'viewer', false, false)], ['a commenter who sees costs', await person(M, 'c', 'commenter', true, true)],
+      ['a counter seat (editor without the whole business)', await person(M, 't', 'editor', false, false)], ['a branch manager', await person(M, 'g', 'editor', false, true)]
+    ];
+    const firmStaff = await person(FIRM, 'a', 'editor', true, true);
+    const outside = [['the firm\'s accountant', firmStaff], ['the firm\'s owner', ownerToken(FIRM)]];
+    for (const [name, who] of refused) { const r = await say(who); ok('2 ' + name + ' is refused 403 on the pay run money', r.status === 403, said(r)); }
+    for (const [name, who] of outside) { const r = await say(who, { member: M.id }); ok('3 ' + name + ', named on the shop, is refused 403', r.status === 403, said(r)); }
+    const foreign = await say(otherOwner);
+    const unknown = await call(otherOwner, 'POST', '/api/books/pay-runs/00000000-0000-4000-8000-000000000000/money', { body: { payment_entry_id: paymentId, people, client_ref: RUN + '-u' } });
+    ok('4 another shop is told 404, the same as for a run nobody has', foreign.status === 404 && unknown.status === 404 && foreign.body.code === unknown.body.code, said(foreign) + ' / ' + said(unknown));
+    const borrowed = await say(otherOwner, { member: M.id });
+    ok('5 another shop naming this shop without a grant is refused', borrowed.status === 403 || borrowed.status === 404, said(borrowed));
+    ok('6 no refused call left a money row', (await rows()) === 0, String(await rows()));
+
+    /* the other doors that name people */
+    const named = { kind: 'staff_payment', pays: 'net_wages', amount_minor: 100, paid_from: 'bank', run_id: runId, people, date: day };
+    for (const [name, who] of refused) {
+      const one = await event(who, named);
+      const batch = await call(who, 'POST', '/api/books/events/batch', { body: { events: [Object.assign({ client_ref: RUN + '-b' + ++n }, named)] } });
+      const prepared = await call(who, 'POST', '/api/books-actions', { body: { store_id: M.id, kind: 'event', body: Object.assign({ client_ref: RUN + '-p' + ++n }, named), client_ref: RUN + '-p' + n } });
+      const preview = await call(who, 'POST', '/api/books/preview', { body: named });
+      ok('7 ' + name + ' names nobody: the event, batch and prepared-action doors refuse', [one, batch, prepared].every((r) => r.status === 403 || r.status === 404), [said(one), said(batch), said(prepared)].join(' | '));
+      ok('8 ' + name + ' gets no pay figure from a preview naming people', preview.status === 403 || (preview.body && preview.body.owed_minor === undefined), said(preview));
+    }
+    const firmEvent = await call(firmStaff, 'POST', '/api/books/events', { member: M.id, body: Object.assign({ client_ref: RUN + '-f' }, named) });
+    const firmPrepared = await call(firmStaff, 'POST', '/api/books-actions', { member: M.id, body: { store_id: M.id, kind: 'event', body: Object.assign({ client_ref: RUN + '-fp' }, named), client_ref: RUN + '-fp' } });
+    ok('9 the firm\'s accountant names nobody through the event or prepared-action door', [firmEvent, firmPrepared].every((r) => r.status >= 400 && r.status < 500), said(firmEvent) + ' | ' + said(firmPrepared));
+    ok('10 and there is still no money row', (await rows()) === 0, String(await rows()));
+
+    const accountant = await person(M, 'w', 'editor', true, true);
+    const byAccountant = await say(accountant);
+    ok('11 the shop\'s accountant (the whole business) may say it', byAccountant.status === 200 && byAccountant.body.ok === true, said(byAccountant));
+    const byOwner = await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people, client_ref: RUN + '-own' } });
+    ok('12 the owner may say it', byOwner.status === 200, said(byOwner));
+  } finally {
+    server.close();
+  }
+  console.log('\n' + pass + ' passed, ' + fail + ' failed');
+  process.exitCode = fail ? 1 : 0;
+  setTimeout(() => process.exit(process.exitCode), 500).unref();
+}
+main().catch((e) => { console.error(e); process.exit(1); });
