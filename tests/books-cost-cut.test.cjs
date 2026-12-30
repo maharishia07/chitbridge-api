@@ -43,11 +43,11 @@ const keyPaths = (value, at = '') =>
 const nullPaths = (value, at = '') =>
   value === null ? [at] : Array.isArray(value) ? value.flatMap((item) => nullPaths(item, at + '[]')) : value && typeof value === 'object' ? Object.keys(value).flatMap((key) => nullPaths(value[key], at + '.' + key)) : [];
 /* read with or without cost sight (the owner of the product, 27 Dec) */
-const EXEMPT = ['/bank/log', '/bank/transfers' /* the bank record: the accountant reads it, any other seat is refused (tests/bank-transfers.realstack.cjs) */,'/bank/statement-files', '/bank/statement-files/:id/file', '/bank/statements/:file_id/undo'];
+const EXEMPT = ['/bank/log', '/bank/transfers' /* the bank record: the accountant reads it, any other seat is refused (tests/bank-transfers.realstack.cjs) */,'/bank/statement-files', '/bank/statement-files/:id/file', '/bank/statements/:file_id/undo', '/bank/batches' /* the accountant reads it; another seat without cost sight is refused (lib/bank-batch-route) */];
 
 /* ── EVERY books read of the contract has one answer for a person without cost sight. A new GET with none here fails the case. ── */
 /* refused before anything is looked up: the report holds costs */
-const STOPPED = ['/pl', '/trial-balance', '/bs', '/compare/:id', '/compare/:id/csv', '/returns', '/gst/lodged', '/year/:fy/status', '/packs/:id', '/packs/:id/file', '/evidence/:id', '/opening', '/opening/years', '/bank/answers', '/bank/rules', '/suspense/items', '/bank/batches'];
+const STOPPED = ['/pl', '/trial-balance', '/bs', '/compare/:id', '/compare/:id/csv', '/returns', '/gst/lodged', '/year/:fy/status', '/packs/:id', '/packs/:id/file', '/evidence/:id', '/opening', '/opening/years', '/bank/answers', '/bank/rules', '/suspense/items'];
 /* answered, with every cost figure cut (the walk below proves it) */
 const CUT = ['/daybook', '/dues', '/dues/ids', '/ledger/:account', '/party/:id/statement', '/party/:id/bills', '/attention', '/overview', '/cashflow', '/periods', '/bank/rail', '/cheques', '/todo', '/payments/:id/advice', '/terms', '/health'];
 /* holds no cost, and why */
