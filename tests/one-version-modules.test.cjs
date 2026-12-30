@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+// @guard
 /**
  * tests/one-version-modules.test.cjs — UNIT 14/bank-and-books: the rule, the refusal and the fail-closed answer of the seven modules the joined version added.
  * CARD   16-finance/bank-reconciliation-and-bank-rail
@@ -152,7 +153,7 @@ async function bankTransfers() {
   const short = Object.assign({}, pair, { in: line(b, '2026-12-02', 490) });
   ok('two sides that agree have no fault', transfers.pairFault(pair) === null);
   ok('one line cannot be both sides', /both sides/.test(transfers.pairFault(Object.assign({}, pair, { in: line(a, '2026-12-02', 500) }))));
-  ok('amounts that differ are refused unless the fee is stated', !!transfers.pairFault(short) && transfers.pairFault(Object.assign({ fee_minor: 10 }, short)) === null);
+  ok('amounts that differ are refused unless the fee is stated', !!transfers.pairFault(short) && transfers.pairFault(Object.assign({ fee_minor: 10 }, short), 'AUD') === null);
   ok('one side alone is refused unless it claims an entry already there', !!transfers.pairFault({ from: '1100', to: '1101', out: pair.out }) && transfers.pairFault({ from: '1100', to: '1101', out: pair.out, same_entry: 'e' }) === null);
   ok('a body with an unknown field is refused', !!(await refusalFrom(() => transfers.askOf({ currency: 'AUD', pairs: [pair], other: 1 }))));
   ok('a day that does not exist is refused before anything is read', !!(await refusalFrom(() => transfers.list(downHandle, 'shop', '2026-02-31', '2026-03-01', 'AUD'))));
@@ -162,5 +163,5 @@ async function bankTransfers() {
 (async () => {
   for (const run of [bankLineAccept, bankLogLines, actionBody, todoSuspense, correctTies, duesPeriods, ownTransfer, bankTransfers]) await run();
   console.log(failed ? failed + ' FAILED' : 'all passed');
-  process.exit(failed ? 1 : 0);
-})().catch((failure) => { console.log('FAIL threw: ' + (failure.stack || failure.message)); process.exit(1); });
+  process.exitCode = failed ? 1 : 0;
+})().catch((failure) => { console.log('FAIL threw: ' + (failure.stack || failure.message)); process.exitCode = 1; });

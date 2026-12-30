@@ -3,6 +3,7 @@
  * OWNER cb-reports
  */
 'use strict';
+// @guard
 const assert = require('assert');
 const { spansOf, withChanges } = require('../lib/books-returns-periods');
 

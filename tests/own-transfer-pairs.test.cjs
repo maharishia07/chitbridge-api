@@ -2,6 +2,7 @@
  * HAND  2,500.00 left on 3 Nov and arrived on 5 Nov; two moves of 900.00 on one day pair in statement order; a line 15 days later, one in other money and one that arrived before it left stay alone.
  * CARD  14-accounting/books-posting */
 'use strict';
+// @guard
 const assert = require('assert');
 const path = require('path');
 const { pairsOf } = require(path.join(__dirname, '..', 'lib', 'own-transfer.js'));

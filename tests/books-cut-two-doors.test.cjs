@@ -57,7 +57,7 @@ async function attesting(port, actions) {
     return lab.send(port, 'POST', MOUNT + '/' + ACTION_ID + '/' + door, Object.assign({ store_id: SHOP, body_hash: 'a'.repeat(64) }, more), null, { 'idempotency-key': 'k-' + door });
   };
   for (const door of ['review', 'approve']) {
-    const no = await post(NARROW, door, door === 'approve' ? { total_minor: BUY } : {});
+    const no = await post(NARROW, door, door === 'approve' ? { total_minor: BUY, currency: 'INR' } : {});
     check(door + ' is refused where the entry is hidden from the reader, and nothing runs', no.status === 403 && no.text.indexOf(String(BUY)) < 0 && done.length === 0, no.text);
   }
   const back = await post(NARROW, 'return', { reason: 'please look again' });
