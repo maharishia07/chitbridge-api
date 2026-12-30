@@ -35,7 +35,8 @@ const FOREIGN = require('./lib/foreign-id-world.cjs'); const golden = require('.
 const MOUNTS = ['/api/books', '/api/tax', '/api/invoice'];
 /** the route files these mounts serve (named in full so the graph links this test to each of them) */
 const ROUTE_FILES = { '/api/books': 'routes/books.js', '/api/tax': 'routes/tax.js', '/api/invoice': 'routes/invoice.js' };
-const MINE = (route) => MOUNTS.some((mount) => route.includes(' ' + mount + '/')) && route !== 'GET /api/books/may'; /* GET /api/books/may has its own proof test (tests/api-problem-books-may.test.cjs) */
+const ELSEWHERE = ['GET /api/books/may', 'POST /api/books/entries/:id/correct', 'POST /api/books/accounts/:id/rename']; /* proved in tests of their own: api-problem-books-may, api-problem-books-correct */
+const MINE = (route) => MOUNTS.some((mount) => route.includes(' ' + mount + '/')) && !ELSEWHERE.includes(route);
 const argv = process.argv.slice(2);
 const flagValue = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null);
 const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors', 'fix'];
@@ -578,7 +579,7 @@ function checkAllowList(recording) {
   const words = { OPERATIONS: Object.assign({}, require(path.join(HERE, 'lib', 'books-contract.js')).OPERATIONS, require(path.join(HERE, 'lib', 'tax-contract.js')).OPERATIONS) }; /* the ledger's routes and the tax and invoice services' (API-31) */
   const engine = require(path.join(HERE, 'middleware', 'validate.js')).bodyEngine;
   const { prune } = require(path.join(HERE, 'lib', 'output-allowlist.js'));
-  Object.keys(words.OPERATIONS).sort().forEach((route) => {
+  Object.keys(words.OPERATIONS).filter((route) => !ELSEWHERE.slice(1).includes(route)).sort().forEach((route) => {
     const status = Number(Object.keys(words.OPERATIONS[route].responses).find((code) => /^2\d\d$/.test(code)) || 200);
     const schema = (((words.OPERATIONS[route].responses[status] || {}).content || {})['application/json'] || {}).schema;
     if (!refusesUnknownKeys(schema)) return; /* an object that lists its keys, or a list whose rows do (GET /todo) */
