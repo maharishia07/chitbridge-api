@@ -803,6 +803,11 @@
      },
      "balanced": true,
      "difference_minor": 0
+    },
+    "wages_owed": {
+     "wages_payable_minor": 0,
+     "super_payable_minor": 0,
+     "payg_payable_minor": 0
     }
    },
    "optional": [
