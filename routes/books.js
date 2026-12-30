@@ -1168,8 +1168,7 @@ async function signOffStatement(req, entity, body) {
   const lockedWait = require('../lib/books-locked-wait');
   return withEntity(entity, async (handle) => {
     const account = await bankAccountOf(handle, entity, body.account, true);
-    const held = /^\d{4}-\d{2}-\d{2}$/.test(String(body.period_to || '')) ? await lockedWait.heldIfLocked(handle, entity, req.books, body.period_to) : null;
-    await require('../lib/bank-rec-signoff').mustBeOnBooks(handle, entity, req.books, body.period_to);
+    const held = await require('../lib/bank-rec-signoff').heldOnTheBooks(handle, entity, req.books, body.period_to);
     if (held) return { waiting: { words: await lockedWait.parkStatement(handle, entity, account, body, { by: byOf(req), acting: actingOf(req) }, held), posts_on: held.posts_on } };
     return { statement: await BANK_LOG.appendStatement(handle, entity, account, curOf(req), body, byOf(req), actingOf(req)) };
   });
