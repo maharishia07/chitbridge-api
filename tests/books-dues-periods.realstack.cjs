@@ -38,7 +38,7 @@ const SHOPS = [['AU', 'AUD', 'Australia/Sydney', 7], ['IN', 'INR', 'Asia/Kolkata
       const last = columns[columns.length - 1];
       expect(last && last.customer, 'no column: ' + JSON.stringify(got.by_period).slice(0, 300));
       assert.deepStrictEqual(last.customer, got.aged_totals.customer);
-      expect(Number(last.customer.total_minor) === 23100, 'total ' + JSON.stringify(last.customer).slice(0, 200) + ', the hand figure is 23100');
+      expect(Number(last.customer.balance_minor) === 23100, 'total ' + JSON.stringify(last.customer).slice(0, 200) + ', the hand figure is 23100');
     });
   }
   finish('books-dues-periods', process.env.OS_JSON);
