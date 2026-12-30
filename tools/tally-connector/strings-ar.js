@@ -1147,6 +1147,8 @@
     'Received, unpaid': 'المستلمة، غير مدفوعة',
     'Issued, unpaid': 'الصادرة، غير مدفوعة',
     'Customers are late with {money}': 'العملاء متأخرون في دفع {money}',
+    'Nothing can be sent from here for this bill. Copy the words, or use WhatsApp or Call.': 'لا يمكن إرسال شيء من هنا لهذه الفاتورة. انسخ النص، أو استخدم واتساب أو الاتصال.',
+    'Copy the words': 'انسخ النص',
     'Customers owe you {money} net': 'العملاء مدينون لك بـ {money} صافي',
     'You owe suppliers {money} net': 'مستحق عليك للموردين {money} صافي',
     'Day': 'اليوم',

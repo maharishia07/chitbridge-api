@@ -1040,6 +1040,8 @@
     'Received, unpaid': 'प्राप्त, अवैतनिक',
     'Issued, unpaid': 'जारी, अवैतनिक',
     'Customers are late with {money}': 'ग्राहकों की {money} की देरी है',
+    'Nothing can be sent from here for this bill. Copy the words, or use WhatsApp or Call.': 'इस बिल के लिए यहाँ से कुछ नहीं भेजा जा सकता। शब्द कॉपी करें, या WhatsApp या कॉल का उपयोग करें।',
+    'Copy the words': 'शब्द कॉपी करें',
     'Customers owe you {money} net': 'ग्राहकों पर आपका {money} बकाया (शुद्ध)',
     'You owe suppliers {money} net': 'आप पर आपूर्तिकर्ताओं का {money} बकाया (शुद्ध)',
     'Day': 'दिन',
