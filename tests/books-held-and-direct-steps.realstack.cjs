@@ -156,8 +156,9 @@ async function numberCases() {
   /* an accept refused after the number step (the month is locked at the write) spends no number */
   const seq = (ref) => Number((/\d+$/.exec(ref) || [NaN])[0]);
   const last = Math.max(seq(refs[0]), seq(refs[1]), seq(numbered));
-  const held = await hold(M, keyed()), next = await hold(M, keyed());
-  const month = (await withEntity(M.id, (h) => h.query('SELECT fiscal_year, period FROM fiscal_period WHERE entity_id = $1 AND $2::date BETWEEN start_date AND end_date AND period > 0', [M.id, DAY]))).rows[0];
+  const OLD = shopDayAt(-45, ZONE); /* a month that has ended, so it can be locked */
+  const held = await hold(M, Object.assign(keyed(), { date: OLD })), next = await hold(M, keyed());
+  const month = (await withEntity(M.id, (h) => h.query('SELECT fiscal_year, period FROM fiscal_period WHERE entity_id = $1 AND $2::date BETWEEN start_date AND end_date AND period > 0', [M.id, OLD]))).rows[0];
   const setPeriod = (status, why) => require(path.join(API, 'lib', 'books.js')).setPeriod(null, M.id, month.fiscal_year, month.period, status, M.id, why);
   await setPeriod('soft_locked', 'test');
   const refused = await accept(M, held);
@@ -192,6 +193,49 @@ async function moveCases() {
   ok('move 4: a firm\'s delegated post of the same move is refused BANK_TRANSFER_STANDS; savings still 100.00', codeOf(firms) === 'BANK_TRANSFER_STANDS' && (await balanceOf(M, savings)) === 10000, [said(firms), await balanceOf(M, savings)]);
 }
 
+/** a held reversal, a held month lock and a held move meet what changed while they waited, and keep what was asked */
+async function otherKindCases() {
+  const M = await shop('o'), F = await business('g');
+  const chart = (await withEntity(M.id, (h) => h.query('SELECT a.code, a.role, a.nature, p.code AS parent FROM ledger_account a LEFT JOIN ledger_account p ON p.account_id = a.parent_id WHERE a.entity_id = $1 AND a.is_group IS NOT TRUE', [M.id]))).rows;
+  const bank = chart.find((a) => a.role === 'bank'), suspense = chart.find((a) => a.role === 'suspense'), expense = chart.find((a) => a.nature === 'expense' && !a.role) || chart.find((a) => a.nature === 'expense');
+  const cash = chart.find((a) => a.role === 'cash');
+  const journal = (date, extra) => Object.assign({ narration: 'other kinds', date, lines: [{ code: expense.code, dr_minor: 5000 }, { code: cash.code, cr_minor: 5000 }], client_ref: RUN + ':j' + ++n }, extra || {});
+  const written = (body) => call(M.own, 'POST', '/api/books/entries', body);
+  const reverseHeld = (entryId, extra) => call(M.keeper, 'POST', '/api/books/entries/' + entryId + '/reverse', Object.assign({ reason: 'wrong' }, extra || {}));
+  const reversalOf = async (entryId) => (await withEntity(M.id, (h) => h.query('SELECT posting_date::text AS day FROM journal_entry WHERE entity_id = $1 AND reverses_entry_id = $2', [M.id, entryId]))).rows[0];
+
+  const dated = must('entry', await written(journal(shopDayAt(-10, ZONE))));
+  const asked = shopDayAt(-3, ZONE);
+  const held = await reverseHeld(dated.entry_id, { date: asked });
+  const done = held.status === 202 ? await accept(M, held) : held;
+  ok('reversal 1: a held reversal posts on the day that was asked', done.status === 200 && ((await reversalOf(dated.entry_id)) || {}).day === asked, [said(held), said(done), await reversalOf(dated.entry_id), asked]);
+
+  const parked = must('park', await post(M, { kind: 'contra', from: bank.code, to: suspense.code, amount: 440, date: shopDayAt(-8, ZONE), client_ref: lineRef() }));
+  const early = await reverseHeld(parked.entry_id);
+  must('clear part', await post(M, { kind: 'journal', date: DAY, narration: 'said what it is', lines: [{ code: expense.code, dr_minor: 10000 }, { code: suspense.code, cr_minor: 10000 }], clears_suspense: parked.entry_no, client_ref: RUN + ':clear' }));
+  const late = early.status === 202 ? await accept(M, early) : early;
+  ok('reversal 2: part cleared while it waited: the accept is refused and nothing is reversed', early.status === 202 && late.status === 409 && !(await reversalOf(parked.entry_id)), [said(early), said(late)]);
+
+  await net.approve({ edgeId: (await net.requestConnect({ parentId: F.node.id, childId: M.node.id }, F.node)).id }, M.node);
+  const staff = await person(F, 'a', 'act');
+  must('grant', await call(M.own, 'POST', '/api/books-grants', { grantee: F.id, purpose: 'adviser of the books', consent: true, preset: 'adviser', posting: 'owner_approves' }));
+  const prepare = (kind, body) => call(staff, 'POST', '/api/books-actions', { store_id: M.id, kind, body, client_ref: RUN + ':a' + ++n }, M.id);
+  const month = (await withEntity(M.id, (h) => h.query('SELECT fiscal_year, period FROM fiscal_period WHERE entity_id = $1 AND $2::date BETWEEN start_date AND end_date AND period > 0', [M.id, shopDayAt(0, ZONE)]))).rows[0];
+  const hard = await prepare('lock', { fy: month.fiscal_year, period: month.period, hard: true });
+  ok('lock 1: a hard lock cannot be held: refused in words, never made a soft one', hard.status === 422 && !hard.body.action_id, said(hard));
+  const lock = await prepare('lock', { fy: month.fiscal_year, period: month.period });
+  const early2 = lock.status === 201 ? await call(M.own, 'POST', '/api/books-actions/' + lock.body.action_id + '/accept', { store_id: M.id, body_hash: lock.body.body_hash }) : lock;
+  const words = String((early2.body || {}).detail || (early2.body || {}).error || '');
+  ok('lock 2: a refused lock speaks of no amount', early2.status >= 400 && words.length > 0 && !/This entry is for|0\.00/.test(words), [said(lock), said(early2), words]);
+
+  const savings = must('savings account', await call(M.own, 'POST', '/api/books/accounts', { name: 'Savings account', parent_code: bank.parent })).account.code;
+  const moved = shopDayAt(-45, ZONE), shut = shopDayAt(-40, ZONE);
+  const move = await hold(M, { kind: 'contra', from: bank.code, to: savings, amount: 70, date: moved, line_account: bank.code, client_ref: lineRef() });
+  const signed = await call(M.own, 'POST', '/api/books/bank/statements', { account: savings, period_from: shopDayAt(-60, ZONE), period_to: shut, statement_end: shut, opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0, currency: 'AUD', file_hash: RUN.padEnd(16, '0').slice(0, 16) });
+  const shutMove = move.status === 202 ? await accept(M, move) : move;
+  ok('move 5: the month signed off while it waited: the accept is refused BANK_MONTH_CLOSED_TO_MOVES', move.status === 202 && signed.status === 201 && codeOf(shutMove) === 'BANK_MONTH_CLOSED_TO_MOVES' && (await balanceOf(M, savings)) === 0, [said(move), said(signed), said(shutMove)]);
+}
+
 async function main() {
   const app = express();
   app.use(express.json());
@@ -202,7 +246,7 @@ async function main() {
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
-    for (const run of [staffCases, returnCases, numberCases, moveCases]) {
+    for (const run of [staffCases, returnCases, numberCases, moveCases, otherKindCases]) {
       try { await run(); } catch (err) { ok(run.name + ' ran to its end', false, String(err && err.message)); }
     }
   } finally {
