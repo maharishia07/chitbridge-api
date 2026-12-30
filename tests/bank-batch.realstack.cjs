@@ -33,7 +33,7 @@ const fakeAuth = async (req, res, next) => { try { req.identity = JSON.parse(Str
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 17; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 21; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 900))); } };
 const RUN = 'bb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -171,10 +171,34 @@ async function main() {
     let held = null;
     await withEntity(M.id, (h) => require(path.join(API, 'lib', 'bank-statement-undo.js')).undo(h, M.id, laterFile, { reason: 'wrong file', entry_ids: [crypto.randomUUID()] }, M.id)).catch((failure) => { held = failure.code; });
     ok('"Undo this statement" waits while its batch is running', held === 'BATCH_ALREADY_RUNNING', held);
-    await withEntity(M.id, (h) => h.query('UPDATE bank_batch SET by_id = $3 WHERE entity_id = $1 AND id = $2', [M.id, later.id, crypto.randomUUID()])); /* the starter is gone */
+    const post = require(path.join(API, 'lib', 'bank-rules-post.js')), allowed = post.stillAllowed;
+    post.stillAllowed = async () => false; /* the starter is gone */
     await drain();
+    post.stillAllowed = allowed;
     const lost = await read(later.id);
     ok('the starter lost the right: paused with the reason, nothing added', lost.state === 'paused' && /no longer add/.test(String(lost.why)) && lost.todo === 3, [lost.state, lost.why, lost.todo]);
+
+    /* STOP THIS UPLOAD · by hand: 30 lines of 17.00, one turn adds 25, stopped there; the same file again: 25 already there, 5 added, 30 entries in all, none twice */
+    const stop = (id) => call(M.own, 'POST', '/api/books/bank/batches/' + id + '/state', { act: 'stop' });
+    const thirty = [];
+    for (let at = 0; at < 30; at++) thirty.push({ date: day(70 - at), words: 'PAPERCO STOP N' + at, cents: -1700 });
+    const thirtyFile = await keep('thirty.csv', thirty), before = await entries();
+    const half = await start(thirtyFile);
+    await Run.tick();
+    const early = await stop(half.id);
+    ok('a running batch is not stopped: pause it first', early.status === 404 && (await read(half.id)).state === 'running', early);
+    await withEntity(M.id, (h) => Batch.setState(h, M.id, half.id, 'pause'));
+    const halted = await stop(half.id);
+    await drain();
+    const gone = await read(half.id);
+    ok('stop this upload: 25 of 30 added stay, the rest is let go, nothing more is added', halted.status === 200 && halted.body.state === 'stopped' && same([gone.total, gone.added, gone.todo, gone.state], [30, 25, 5, 'stopped']) && (await entries()) === before + 25, [halted, figures(gone)]);
+    const again = await start(thirtyFile);
+    await drain();
+    const anew = await read(again.id);
+    ok('the same file loads again: 25 already there, 5 added, each line once', same([anew.added, anew.there, anew.wait, anew.state], [5, 25, 0, 'finished']) && (await entries()) === before + 30, figures(anew));
+    const waiting = await stop(first.id), noWait = await stop(again.id);
+    const counted = (await withEntity(M.id, (h) => Batch.list(h, M.id, {}))).counts;
+    ok('a waiting batch can be stopped too, a finished one with nothing waiting cannot', waiting.status === 200 && (await read(first.id)).state === 'stopped' && noWait.status === 404 && counted.open >= 0, [waiting, noWait, counted]);
   } finally {
     server.close();
   }
