@@ -70,7 +70,7 @@ const BASELINE = {
   'routes/books.js': { n: [4, 0, 0, 1], split: [5, 0, 0], cls: 'a', to: 'returns[x].reader · words.railNote', why: 'two pack.id !== "IN" branches on the return parts and the GSTR-1 / 3B "made from your bills" sentence' },
   'lib/country-setup-clean.js': { n: [0, 0, 1, 0], split: [0, 1, 0], cls: 'b', why: 'the Australia/Sydney time-zone example in an error is an IANA example, not a rule (red1128: the composition and GST refusals moved to the pack)' },
   'lib/books-cashflow-return.js': { n: [1, 0, 0, 1], split: [2, 0, 0], cls: 'a', to: 'returns[x].{form,short,dueDate}', why: 'INDIA_RETURN (GSTR-3B, GST) and the IN-only due date of the return' },
-  'lib/books-manual.js': { n: [0, 0, 0, 3], split: [3, 0, 0], cls: 'a', to: 'tax.blockedCredit[] (s.17(5) reasons)', why: 'GST input credit blocked reasons quoted from CGST s.17(5), and a GST on own use note' },
+  'lib/books-manual.js': { n: [0, 0, 0, 1], split: [1, 0, 0], cls: 'a', to: 'tax.blockedCredit[] (s.17(5) reasons)', why: 'a GST on own use note; the blocked-credit sentences moved to books-manual-bill-tax and take the pack\'s tax word' },
   'lib/books-pack.js': { n: [1, 0, 1, 1], split: [1, 0, 2], cls: 'c', to: 'tax.taxIds[scheme]', why: 'the Tally status "not_for_country" and its India-only test are the Tally adapter (c); the GSTIN scheme on an imported party is a tax-id rule (a)' },
     'lib/kyb.js': { n: [3, 0, 0, 0], split: [0, 3, 0], cls: 'b', why: 'structural gaps list the export markets (EU, US, JP) of a certificate; market codes, not a tax rule' },
   'routes/till.js': { n: [1, 0, 0, 2], split: [3, 0, 0], cls: 'a', to: 'tax.taxIds[GSTIN] (same member as party-fields)', why: 'GSTIN shape and check-character refusal at the till for an India shop' },

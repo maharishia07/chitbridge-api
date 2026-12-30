@@ -90,7 +90,7 @@ function seatMayByContract(row, seat, narrowed) {
 function seatDisagreement(key, row, chain, seat, cell) {
   if (String(cell).startsWith('needs')) return null;
   const got = cell !== false && !String(cell).startsWith('?');
-  const should = seatMayByContract(row, seat, chain.includes('bankWriter')); /* the bank write gate is narrower than the editor level the role matrix asks of the row */
+  const should = seatMayByContract(row, seat, chain.includes('bankWriter') && !chain.includes('ownerOrAccountant')); /* the bank write gate alone is narrower than the editor level the role matrix asks of the row; with ownerOrAccountant beside it the row declares that stricter gate and is read as declared */
   if (should === got) return null;
   return key + ': the contract declares staff "' + row.seats.staff + '" (' + seat.key + ' ' + (should ? 'may' : 'may not') + ') but the gates say ' + (got ? 'may' : 'may not');
 }

@@ -175,9 +175,13 @@ const INFRA = [
   'tax-ledger-page.js', /* ACC-291 (14 Dec 2026): one page of the tax ledger's rows, after the month is summed; slices a list, no tax rule */
   'books-movein-floor.js', /* MOVEIN-GAP-1 (16 Dec 2026): keeps the day after the last moved-in journal (one UPDATE, GREATEST); no posting or tax rule (INFRA) */
   'books-store-start.js', /* MOVEIN-PAST-YEAR-1 (16 Dec 2026): the SQL of a move-in's start day (facts of the window, live_from kept once) and the chit-purpose filter; no posting or tax rule (INFRA) */
+  'books-dues-periods.js', /* requirement 17: one Dues read per period end, side by side; nothing aged or added here (INFRA) */
+  'books-invoice-number.js', /* INVNO-1223: takes the next number of the seller's invoice series for a keyed sale invoice inside the post hook (the number is price-note's, the counter is the books store's) (INFRA) */
+  'bank-line-accept.js', /* FIN-255: an accepted match takes the line's claim; no figure, no posting rule (INFRA) */
   'bank-line-claim.js', /* FIN-207 (b971): the database holds one claim per bank line; no figure, no posting rule (INFRA) */
   'bank-rule-conditions.js', /* requirement 10 (b980): what a written rule may hold, and its keeping; matching is the engine's (INFRA) */
-  'books-store-locks.js', /* moved out of books-store.js (20 Nov): hasTrading read, fx-rate and source_ref advisory locks, no posting rule (INFRA) */
+  'own-transfer.js', /* requirement 5: a move between own banks is one entry, the other side asked about; no figure of its own, no posting rule (INFRA) */
+  'books-store-locks.js',/* moved out of books-store.js (20 Nov): hasTrading read, fx-rate and source_ref advisory locks, no posting rule (INFRA) */
   'practice-switch-audit.js', /* H-h1 (20 Nov): the access_events row of a moved practice switch, no posting or tax rule (INFRA) */
   'signin-ask-cap.js', /* gorilla 20 Nov: the per-account send cap on the sign-in code request, a limiter, no rule of the books (INFRA) */
   'work-client.js', /* W16: the client a practice job is for (reads of books_setting / identity under the client's own binding): the parent work-rows.js's class, plumbing, no rule of its own */
@@ -246,6 +250,8 @@ INFRA.push('test-trouble-contract.js'); /* the contract of GET /api/test/trouble
 INFRA.push('books-pl-compare.js'); /* requirements 14-16: lays the engine's own P&L columns side by side; a change is movedOf, a share is shareOf: the class of books-pl-columns */
 PENDING.push('books-practice-bank.js'); /* ACC-675: bank less books per client and tile sums, through MoneyOps; cb-capability's call whether it moves to an engine */
 ENGINE.push('bank-recon.js', 'bank-recon-match.js'); /* engines v1.179.0: the bank matching, adopted */
+ENGINE.push('bank-rule-compare.js'); /* engines v1.181.0: a rule being written held against the rules there, adopted */
+INFRA.push('bank-log-lines.js', 'bank-transfers.js', 'books-action-body.js', 'books-bank-moves.js', 'books-returns-periods.js', 'books-todo-suspense.js'); /* 30 Dec join: reads laid side by side, a To do row, an action's body and the door that posts own-account moves through the books' writer; sums through MoneyOps, no posting or tax rule of their own */
 /* 27 Dec, the joined build's lib files */
 INFRA.push('bank-last4.js'); /* the last four digits of a bank account's number, one read and one write; no figure, no rule */
 INFRA.push('bank-line-in-books.js'); /* asks whether a statement line is already an entry: reads, no posting rule */

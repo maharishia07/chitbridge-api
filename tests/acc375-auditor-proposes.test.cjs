@@ -86,7 +86,9 @@ const live = (preset) => ({ preset, revoked_at: null, unexpired: true, edge_live
     assert.ok(!/p\.role = 'staff'/.test(read('lib', 'books-action-queue.js')), 'the queue must not spell the role list itself');
   });
   await t('an auditor grant with adviser_posts never auto-posts (the prepare skips delegation for an auditor)', () => {
-    assert.ok(/if \(!staff && !auditor && !require\('\.\/books-journal-approve'\)\.waits\(input\.kind\) && \(await delegatedFor\(/.test(read('lib', 'books-action.js'))); /* ACC-676: a journal that waits for a second person is not delegated either */
+    const source = read('lib', 'books-action.js');
+    assert.ok(/if \(actor\.staff === true \|\| actor\.auditor === true \|\| require\('\.\/books-journal-approve'\)\.waits\(kind\)\) return false;\s+return delegatedFor\(/.test(source)); /* ACC-676: a journal that waits for a second person is not delegated either */
+    assert.ok(/if \(await mayPostDelegated\(handle, store, actor, input\.kind, seen\)\)/.test(source), 'the prepare asks it before it posts');
   });
   await t('the auditor cannot review, accept or return: the routes keep their gates', () => {
     const src = read('routes', 'books-actions.js');

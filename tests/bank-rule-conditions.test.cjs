@@ -29,7 +29,7 @@ const refused = (make, words) => assert.throws(make, (failure) => words.test(Str
   refused(() => Conditions.conditionsOf({ amount_from: 500, amount_to: 100 }), /not above/);
   refused(() => Conditions.conditionsOf({ day_from: 0 }), /1 to 31/);
   refused(() => Conditions.conditionsOf({ amount_to: 5, match: 'some' }), /all or any/);
-  refused(() => Conditions.conditionsOf({ amount_to: 5, account: 'two words' }), /bank ledger/);
+  refused(() => Conditions.conditionsOf({ amount_to: 5, account: 'two words' }), /bank account/);
   refused(() => Conditions.conditionsOf({ amount_to: 5, payee: 'x' }), /and nothing else/);
   refused(() => Conditions.itemOf({ act: 'run', id: ID }), /names its act/);
   refused(() => Conditions.itemOf({ act: 'save', id: ID, side: 'both' }), /in or out/);

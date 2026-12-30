@@ -100,6 +100,7 @@ eq('compare kinds: absent = last_year; a word not listed = null', [Tb.compareKin
   await sale('2025-11-12', 3000, 300, 'T5');
   await sale('2026-02-10', 2000, 200, 'T6');
   await sale('2026-05-20', 4000, 400, 'T7');
+  setDay('2026-07-01'); /* the day after the year's last day: the year is over (its last day itself still runs, tests/last-day-running) */
   const quarters = await call(port, '/api/books/trial-balance?compare=quarters&asOf=2026-06-30');
   eq('quarters: 4 series days, the quarter ends of the pack, oldest first', quarters.status === 200 && quarters.body.series.map((s) => s.as_at), ['2025-09-30', '2025-12-31', '2026-03-31', '2026-06-30']);
   const qCash = by(quarters.body, 'cash'), qSales = by(quarters.body, 'sales');

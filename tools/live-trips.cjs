@@ -18,7 +18,7 @@ const crypto = require('crypto');
 const writer = require('./live-trips-writer.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
-const HOSTS = ['https://129-225-85-65.sslip.io', 'https://staging.129-225-85-65.sslip.io']; /* sit-in, the same box under both names */
+const HOSTS = ['https://8-231-91-112.sslip.io']; /* sit-in, its address in the SIT server list (PM/SIT-SERVERS.json) */
 const HANDLE = 'cbt-in-load';
 const PREFIX = 'lt-';
 const BUDGET_FILE = path.join(ROOT, 'round-trips.budget.json');

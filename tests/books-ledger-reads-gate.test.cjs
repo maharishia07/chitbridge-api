@@ -46,9 +46,10 @@ const call = (port, p) => new Promise((done) => {
       ok(route + ': ' + name + ' is refused 403 OWNER_ONLY with a sentence', r.status === 403 && r.body.code === 'OWNER_ONLY' && typeof r.body.detail === 'string' && r.body.detail === require('../lib/books-readers').READ_MONEY_WORDS, String(r.status) + ' ' + JSON.stringify(r.body).slice(0, 200));
     }
     const a = await ask(AUDITOR, route);
-    ok(route + ': the shop auditor (whole-entity + can_see_costs) reads, same answer as the owner', a.status === base.status && (NEW.includes(route) || JSON.stringify(a.body) === JSON.stringify(base.body)), String(a.status));
+    const noCanCorrect = (body) => JSON.stringify(Object.assign({}, body, { can_correct: undefined })); /* can_correct says who may press, so it differs by reader by design */
+    ok(route + ': the shop auditor (whole-entity + can_see_costs) reads, same answer as the owner', a.status === base.status && (NEW.includes(route) || noCanCorrect(a.body) === noCanCorrect(base.body)), String(a.status));
     const g = await ask(actor(6, { whole_entity: true }), route, { grant: 'grant-1' });
-    ok(route + ': an auditor grant (acting_for_grant) reads', g.status === base.status && (NEW.includes(route) || JSON.stringify(g.body) === JSON.stringify(base.body)), String(g.status));
+    ok(route + ': an auditor grant (acting_for_grant) reads', g.status === base.status && (NEW.includes(route) || noCanCorrect(g.body) === noCanCorrect(base.body)), String(g.status));
   }
   /* STAFF-BOOKS: the months list is not money. Every signed-in seat reads the boundaries and lock state (the Day book's period picker); the figures stay for the money readers; a key-bearer is still refused. */
   const baseMonths = await ask(owner, '/periods');
