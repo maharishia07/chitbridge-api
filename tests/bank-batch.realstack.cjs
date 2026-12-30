@@ -33,7 +33,7 @@ const fakeAuth = async (req, res, next) => { try { req.identity = JSON.parse(Str
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 13; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 15; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 900))); } };
 const RUN = 'bb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -132,6 +132,17 @@ async function main() {
     await drain();
     const re3 = await read(third.id);
     ok('loaded again after the reversal: that line waits, it is not posted again', re3.added === 0 && re3.there === 29 && re3.wait === 15, figures(re3));
+
+    const viaDoor = await call(M.own, 'POST', '/api/books/bank/batches', { account: bank, file_id: fileId });
+    const paused = await call(M.own, 'POST', '/api/books/bank/batches/' + viaDoor.body.id + '/state', { act: 'pause' });
+    const seen = await call(M.own, 'GET', '/api/books/bank/batches?limit=2');
+    ok('the doors: started (201), paused, listed with counts and the bank accounts', viaDoor.status === 201 && viaDoor.body.total === 44 && paused.body.state === 'paused' && seen.status === 200 && seen.body.on === true && seen.body.counts.all === 4 && seen.body.counts.open === 1 && seen.body.rows.length === 3 && seen.body.accounts.some((one) => one.code === bank), [viaDoor, paused, seen.body && seen.body.counts, seen.body && seen.body.rows && seen.body.rows.length]);
+
+    const { rows: [row] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, 'editor', true, false, 'act') RETURNING identity_id, display_name", ['CB' + RUN + 'e', 'Person e ' + RUN, M.id, ('CB' + RUN + 'e').toLowerCase()]);
+    const staff = { identity_id: row.identity_id, identity_type: 'actor', parent_entity_id: M.id, bridge_id: 'CB' + RUN, display_name: row.display_name };
+    const refusedList = await call(staff, 'GET', '/api/books/bank/batches');
+    const refusedStart = await call(staff, 'POST', '/api/books/bank/batches', { account: bank, file_id: fileId });
+    ok('a seat without access: 403, no row and no count', refusedList.status === 403 && refusedList.body.rows === undefined && refusedList.body.running === undefined && refusedStart.status === 403, [refusedList, refusedStart]);
 
     let notYours = null;
     await Batch.create({ identity: { identity_id: crypto.randomUUID(), identity_type: 'actor', parent_entity_id: M.id }, books: (await asOwner()).books }, M.id, { account: bank, file_id: fileId }).catch((failure) => { notYours = failure.status; });
