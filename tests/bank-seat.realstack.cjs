@@ -81,7 +81,8 @@ async function main() {
   ok('history · the database refuses a number written with spaces', await refusedByDb({ before: null, after: { field: 'account_no', last4: '123 456-789' }, by: shop.id }));
   ok('history · the database refuses a row that names nobody', await refusedByDb({ before: null, after: { field: 'account_no', last4: '4417' }, by: null }));
   const EVENTS = '/api/actors/access-events';
-  const bankRow = (answer) => ((answer.body && answer.body.events) || []).find((one) => one.action === 'bank_changed');
+  /* the row written by hand above is the one account-number row with an old AND a new side while the staff seats read */
+  const bankRow = (answer) => ((answer.body && answer.body.events) || []).find((one) => one.action === 'bank_changed' && one.before_value && one.after_value && one.after_value.field === 'account_no');
   const digits = (row) => /8291|4417/.test(JSON.stringify([row.before_value, row.after_value, row.reason]));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
@@ -184,6 +185,60 @@ async function main() {
       for (const [, method, door, body] of await writes()) await call(token, method, door, body);
       ok(who + ' changes nothing of the client without it', (await stored()) === before);
     }
+
+    /* a tag with a space or capitals around it is stored as the plain tag, so it is judged as the plain tag */
+    const staff = await person(shop, 'pz', 'editor', false, false, 'act');
+    for (const [what, tag, value] of [['account number', ' account_no', OTHER], ['UPI id', 'UPI_ID ', 'padded@okbank'], ['tax number', ' gstin', '29AAGCB7383J1Z4']]) {
+      const before = await stored();
+      const answer = await call(staff, 'PUT', VAULT, await rowPatch('n:Extra', { name: 'Extra', value, tag }, 'identity|Business identity'));
+      const heldAfter = (await call(shop.token, 'GET', PROFILE)).text;
+      ok('padded tag · staff adding the ' + what + ' is refused, nothing changed', answer.status === 403 && (await stored()) === before && !heldAfter.includes('"Extra"'), answer.status + ' ' + answer.text.slice(0, 160));
+    }
+    await withEntity(shop.id, (db) => db.query('UPDATE identities SET gstn = $2 WHERE identity_id = $1', [shop.id, '27AAPFU0939F1ZV']));
+    const taxRow = async (tag) => call(shop.token, 'PUT', VAULT, await rowPatch('n:Tax', { name: 'Tax', value: '29AAGCB7383J1Z4', tag }, 'identity|Business identity'));
+    const paddedTax = await taxRow(' gstin'), plainTax = await taxRow('gstin');
+    ok('padded tag · another tax number is asked about the same way with or without the space', plainTax.status >= 400 && paddedTax.status === plainTax.status, 'padded ' + paddedTax.status + ' ' + paddedTax.text.slice(0, 120) + ' | plain ' + plainTax.status + ' ' + plainTax.text.slice(0, 120));
+
+    /* the history: every change the owner makes leaves a row, a refused one leaves none */
+    const rowsNow = async () => (((await call(shop.token, 'GET', EVENTS)).body || {}).events || []).filter((one) => one.action === 'bank_changed');
+    const newRows = async (act) => { const known = new Set((await rowsNow()).map((one) => one.event_id)); const answer = await act(); return { answer, rows: (await rowsNow()).filter((one) => !known.has(one.event_id)) }; };
+    const oneRow = (got, field, was, is) => got.rows.length === 1 && got.rows[0].changed_by === shop.id && !!got.rows[0].at && !!got.rows[0].before_value && got.rows[0].after_value.field === field && got.rows[0].before_value.last4 === was && got.rows[0].after_value.last4 === is;
+    const patchNumber = async (token, value) => call(token, 'PUT', VAULT, await rowPatch('t:account_no', { name: 'Account number', value, tag: 'account_no' }));
+    const said = (got) => got.answer.status + ' ' + JSON.stringify(got.rows);
+    let got = await newRows(() => patchNumber(shop.token, OTHER));
+    ok('history · a change writes who, when, field, old and new last four', oneRow(got, 'account_no', '8291', '9402'), said(got));
+    got = await newRows(() => patchNumber(shop.token, NUMBER));
+    ok('history · the second change writes its own row', oneRow(got, 'account_no', '9402', '8291'), said(got));
+    got = await newRows(() => patchNumber(staff, OTHER));
+    ok('history · a refused change writes none', got.answer.status === 403 && got.rows.length === 0, said(got));
+    got = await newRows(() => call(shop.token, 'PUT', VAULT, { version: '1', patch: { sections: { 'bank|Domestic': { type: 'bank', label: 'Domestic', rows: { 't:account_no': { name: 'Account number', value: OTHER, tag: 'account_no' } } } } } }));
+    ok('history · a save over a newer vault is refused and writes none', got.answer.status === 409 && got.rows.length === 0, said(got));
+    got = await newRows(async () => {
+      const read = (await call(shop.token, 'GET', PROFILE)).body;
+      const whole = JSON.parse(JSON.stringify(read.vault));
+      for (const section of whole.sections) for (const row of section.rows) if (row.tag === 'account_no') row.value = OTHER;
+      return call(shop.token, 'PUT', VAULT, { version: read.vault_version, vault: whole });
+    });
+    ok('history · a whole-vault save writes the row', oneRow(got, 'account_no', '8291', '9402'), said(got));
+    got = await newRows(() => call(shop.token, 'POST', IMPORT, { source: 'csv', fields: { bank_account: '77778888999900' } }));
+    ok('history · an import by the owner that changes a number writes a row', got.answer.status === 200 && (await stored()).includes('bank_account=77778888999900') && got.rows.length === 1 && got.rows[0].after_value.field === 'bank_account' && got.rows[0].after_value.last4 === '9900', said(got));
+    const trailText = JSON.stringify(await rowsNow());
+    ok('history · no row holds a full number', !FULL.some((number) => trailText.includes(number)), trailText.slice(0, 300));
+    await patchNumber(shop.token, NUMBER);
+
+    /* a connector key: a number that differs is left as it is, the rest of the import is taken and the answer says so */
+    const jti = 'key-' + RUN;
+    await withEntity(shop.id, (db) => db.query("UPDATE identities SET policy_flags = coalesce(policy_flags, '{}'::jsonb) || jsonb_build_object('api_keys', jsonb_build_array(jsonb_build_object('jti', $2::text))) WHERE identity_id = $1", [shop.id, jti]));
+    const key = tokenFor({ kind: 'api_key', jti, scopes: ['connector'], identity_id: shop.id, identity_type: 'entity', bridge_id: shop.bridgeId });
+    const NOT_CHANGED = 'Bank account number not changed: only the owner can change it.';
+    const heldNumbers = await stored();
+    got = await newRows(() => call(key, 'POST', IMPORT, { source: 'tally', fields: { bank_account: '60200355551111', city: 'Nagpur' } }));
+    ok('key import · another bank number does not refuse the import', got.answer.status === 200, got.answer.status + ' ' + got.answer.text.slice(0, 200));
+    ok('key import · the bank number stays, no history row', (await stored()) === heldNumbers && got.rows.length === 0, await stored());
+    ok('key import · the rest is taken', (await call(shop.token, 'GET', PROFILE)).text.includes('Nagpur'), got.answer.text.slice(0, 300));
+    ok('key import · the answer names what was not changed', got.answer.text.includes(NOT_CHANGED) && !got.answer.text.includes('60200355551111') && !seen(got.answer).length, got.answer.text.slice(0, 300));
+    got = await newRows(() => call(key, 'POST', IMPORT, { source: 'tally', fields: { bank_account: '60200355551111' } }));
+    ok('key import · a bank number alone is answered, nothing written', got.answer.status === 200 && got.answer.text.includes(NOT_CHANGED) && (await stored()) === heldNumbers && got.rows.length === 0, got.answer.status + ' ' + got.answer.text.slice(0, 300));
 
     const changed = await call(shop.token, 'PUT', VAULT, await rowPatch('t:account_no', { name: 'Account number', value: OTHER, tag: 'account_no' }));
     ok('the owner changes the number, as before', changed.status === 200 && (await stored()).includes('account_no=' + OTHER), changed.status + ' ' + changed.text.slice(0, 160));
