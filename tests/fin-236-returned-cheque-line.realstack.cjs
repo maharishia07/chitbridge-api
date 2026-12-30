@@ -38,7 +38,8 @@ const say = (r) => r.status + ' ' + JSON.stringify(r.b).slice(0, 300);
     const both = await Promise.all([press(), press()]), done = both.find((one) => one.status === 200), other = both.find((one) => one !== done);
     expect(done && done.b.ok !== false && other.status === 409, both.map(say).join(' | '));
     back = done.b.entry_no;
-    expect(Object.keys(await tb()).length === 2, 'only the customer and the income stand: ' + JSON.stringify(await tb()));
+    /* by hand: receipt Dr bank 957.00 / Cr the customer 957.00 (no sale here), the return its mirror: nothing stands */
+    expect(Object.keys(await tb()).length === 0, 'the bank and the customer are back to nothing: ' + JSON.stringify(await tb()));
   });
   await kase('RET-2', 'the return line as an expense is refused, naming the reversal; nothing moves', async () => {
     const before = JSON.stringify(await tb());
