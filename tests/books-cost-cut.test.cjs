@@ -43,7 +43,7 @@ const keyPaths = (value, at = '') =>
 const nullPaths = (value, at = '') =>
   value === null ? [at] : Array.isArray(value) ? value.flatMap((item) => nullPaths(item, at + '[]')) : value && typeof value === 'object' ? Object.keys(value).flatMap((key) => nullPaths(value[key], at + '.' + key)) : [];
 /* read with or without cost sight (the owner of the product, 27 Dec) */
-const EXEMPT = ['/bank/log', '/bank/statement-files', '/bank/statement-files/:id/file', '/bank/statements/:file_id/undo'];
+const EXEMPT = ['/bank/log', '/bank/transfers' /* the bank record: the accountant reads it, any other seat is refused (tests/bank-transfers.realstack.cjs) */,'/bank/statement-files', '/bank/statement-files/:id/file', '/bank/statements/:file_id/undo'];
 
 /* ── EVERY books read of the contract has one answer for a person without cost sight. A new GET with none here fails the case. ── */
 /* refused before anything is looked up: the report holds costs */
@@ -168,7 +168,6 @@ function walk() {
     const r = spawnSync(process.execPath, [__filename, reader], { encoding: 'utf8', cwd: path.join(__dirname, '..'), maxBuffer: 32 * 1024 * 1024 });
     const line = (r.stdout || '').split('\n').find((l) => l.startsWith('ANSWERS '));
     if (!line) console.log((r.stdout || '').slice(-2000) + (r.stderr || '').slice(-2000));
-    console.log('FAIL-DEBUG ' + reader + ' ' + ((r.stdout || '') + (r.stderr || '')).split('\n').filter((l) => !l.startsWith('ANSWERS ') && /transfers|TypeError|is not a function|Cannot /.test(l)).slice(0, 6).join(' || ').slice(0, 1400));
     return line ? JSON.parse(line.slice(8)) : null;
   };
   const owner = run('owner'),
