@@ -92,7 +92,7 @@
     "reg-au-v1015": "1.158.0",
     "reg-au-v1016": "1.161.0",
     "reg-in-filing": "1.152.0",
-    "bank-rule-compare": "1.181.0"
+    "bank-rule-compare": "1.182.1"
   },
   "adopt": {
     "bank-recon": [
@@ -513,6 +513,6 @@
     "reg-au-v1022": "7b0ccbadb034d18f701066f8da3fe69a1c8c90425310dc591e8875aaec062990",
     "reg-au-payg": "80b6eed131528a7b704369f76ec65d7e141a3ec7530b7497e4b64536e78ebee2",
     "reg-in-filing": "2b151906b44ff62a22b9efa8e47a644782cd73ad1afe24ad3fb7a5f94a55f288",
-    "bank-rule-compare": "b9b57d158db3c3913de64102309a18566211e738ca1decd26b6da330e2588570"
+    "bank-rule-compare": "8664b78dc574f5dc0cfa01e750f9127a413c668310bc5b7d060164f07419d24b"
   }
 }
