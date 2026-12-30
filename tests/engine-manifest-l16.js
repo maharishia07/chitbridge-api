@@ -263,5 +263,4 @@ PENDING.push('books-grant-posting.js'); /* who posts under an adviser grant and 
 /* 30 Dec, posting by rules with tax */
 ENGINE.push('bank-entry.js', 'bank-entry-rated.js', 'bank-entry-takings.js'); /* engines v1.182.0: what a bank line's entry carries, adopted */
 INFRA.push('bank-money-in-guard.js', 'bank-rules-post-tax.js', 'books-line-note.js'); /* a look before posting, the engine's tax split handed to a rule's entry, the words of a journal line: no posting or tax rule of their own */
-INFRA.push('books-pay-twice.js'); /* the preview's word that the wages or super typed as an expense are still owed: reads the owed figure, no posting or tax rule of its own */
 module.exports = { INFRA, PENDING, ENGINE };

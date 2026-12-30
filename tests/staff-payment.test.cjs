@@ -126,7 +126,7 @@ const postVerdict = async (lib, owed, n) => {
   const callSite = fs.readFileSync(path.join(API, 'lib', 'books-manual.js'), 'utf8');
   t('POST /preview calls previewGate after the journal composed and before it is filled', /async function judgeComposed\([^\n]*\n[\s\S]{0,900}previewGate\(entity, built, composed, out, refused\);[^\n]*\n\}/.test(callSite) && /previewEntry\(null, entity, built\.ev\)[\s\S]*await judgeComposed\([^\n]*\n\s*return fillPreview/.test(callSite)); /* the gate moved into judgeComposed: the last judgement before the preview is filled */
   const callers = require('child_process').execSync('git grep -l "owedAt(" -- lib routes', { cwd: API, encoding: 'utf8', windowsHide: true }).split('\n').filter(Boolean).sort();
-  t('owedAt is one reader (books-bs-read.js): books-staff-payment.js judges on it, books-pay-twice.js only warns', callers.join() === 'lib/books-bs-read.js,lib/books-pay-twice.js,lib/books-staff-payment.js', callers.join());
+  t('owedAt is read only by books-staff-payment.js (defined in books-bs-read.js): one judge, one reader', callers.join() === 'lib/books-bs-read.js,lib/books-staff-payment.js', callers.join());
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
 })();
