@@ -55,6 +55,15 @@ const refusedOverlap = (r) => expect(r.status === 409 && code(r) === 'BOOKS_CONF
     expect(/Row 1 needs the super/.test(JSON.stringify(seen.b)), 'preview: ' + seen.status + ' ' + said(seen.b));
     return 'refused';
   });
+  await kase('SP6', 'one employee id under two names, with no payroll id, is refused; a name alone beside the same name with an id stays a second line', async () => {
+    const shop = await shopWith('f');
+    const twice = await run(shop, [row('Kit Lowen', KIT), row('Kit L', KIT)]);
+    expect(twice.status >= 400 && twice.status < 500 && /Row 2 /.test(twice.b.detail || twice.b.message || ''), 'expected a refusal naming Row 2, got ' + twice.status + ' ' + said(twice.b));
+    const two = ok(await run(shop, [row('Sam Reid'), row('Sam Reid', SAM_A)]), 'a name alone beside the same name with an id');
+    expect(two.b.ok === true, said(two.b));
+    refusedOverlap(await run(shop, [row('Sam Reid', SAM_A)]));
+    return 'ok';
+  });
   await kase('SP4', 'a run entered by name alone blocks the same days under that name with the person chosen', async () => {
     const shop = await shopWith('d');
     ok(await run(shop, [row('Kit Lowen')]), 'run by name alone');

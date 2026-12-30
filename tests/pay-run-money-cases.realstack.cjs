@@ -153,8 +153,12 @@ async function paidShop(tag) {
     const first = posted(await run(shop, 0, { employees: [person(null, 'Kit Lowen', 10000)] }), 'run by name alone');
     const byName = await pay(shop, 10000, { run_id: first, people: [{ person: 'kit lowen', amount_minor: 10000 }] });
     expect(byName.status === 409 && code(byName) === 'STAFF_PAYMENT_PERSON_NOT_LINKED', 'expected STAFF_PAYMENT_PERSON_NOT_LINKED, got ' + byName.status + ' ' + said(byName.b));
-    ok(await pay(shop, 10000), 'paid, said to nobody');
-    await holds(shop, 10000, { paid: 0, advance: 0, owed: 0 }, 10000);
+    expect(/Take the run back and enter it again with the person chosen/.test(byName.b.detail || byName.b.message || ''), 'the refusal names the way out: ' + said(byName.b));
+    /* the way out works: no money is named on this run, so the plain reverse takes it back; entered again with the person chosen, the money can be put against them */
+    ok(await reverse(shop, first), 'take the run back');
+    const again = posted(await run(shop, 0, { employees: [person(KIT, 'Kit Lowen', 10000)] }), 'entered again with the person chosen');
+    ok(await named(shop, again, 10000), 'paid by name');
+    await holds(shop, 10000, { paid: 10000, advance: 0, owed: 0 });
     return code(byName);
   });
   await pg.end();
