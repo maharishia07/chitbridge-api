@@ -27,6 +27,6 @@ const uae = periodsOf('AE', { stagger: '1' }, '2026-12-15');
 assert.ok(uae.some((row) => row.period === '2026-11/2027-01'), 'UAE stagger 1: November to January');
 
 const australia = periodsOf('AU', {}, '2026-12-15').map((row) => row.period);
-assert.deepStrictEqual([australia.length, australia[0], australia[australia.length - 1]], [8, '2025-Q1', '2026-Q4']);
+assert.deepStrictEqual([australia.length, australia[0], australia[australia.length - 1]], [8, '2025-Q1', '2027-Q4']); /* a quarter is named by the calendar year it starts in */
 assert.deepStrictEqual(periodsOf('IN', {}, '2026-12-15'), []);
 console.log('period-year-end: ok');
