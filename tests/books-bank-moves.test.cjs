@@ -3,6 +3,7 @@
  * OWNER cb-reports
  */
 'use strict';
+// @guard
 const assert = require('assert');
 const series = require('../lib/books-tb-series');
 const { columnsOf } = require('../lib/books-bank-moves');
@@ -37,5 +38,5 @@ const spans = [{ from: '2025-04-01', to: '2025-06-30' }, { from: '2025-07-01', t
   console.log('ok books-bank-moves');
 })().catch((failure) => {
   console.error(failure);
-  process.exit(1);
+  process.exitCode = 1;
 });
