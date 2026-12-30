@@ -692,6 +692,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-pack-row-clear.realstack.cjs
+      - name: "POSTED BANK LINES (31 Dec) · a period with more than 500 posted lines answers them all - real Postgres as cb_app"
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-posted-pages.realstack.cjs
       - name: "REQUIREMENTS 14-16 (auditor, 27 Dec) · P&L months, quarters, half years, years and year on year side by side - each column equals the ordinary profit and loss of the same dates across 30 June, the unfinished period carries no change; real Postgres as cb_app"
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
