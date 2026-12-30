@@ -34,7 +34,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
-const EXPECTED = 24; /* the checks below, counted: 7 entries, correct, invoice, 3 statement, second account, switch-on, month, 2 deletes, 2 undo, 5 registration; fewer ran = a failure *//* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 25; /* the checks below, counted: 7 entries, correct, invoice, 3 statement, second account, paper,switch-on, month, 2 deletes, 2 undo, 5 registration; fewer ran = a failure *//* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -146,6 +146,11 @@ async function main() {
     const there = await call(M.who, 'POST', '/api/books/bank/rules/post', { account: second, currency: 'AUD', lines: [onSecond], statement_refs: [onSecond.ref] });
     const credited = postedOf(there) ? (await withEntity(M.id, (h) => h.query('SELECT la.code FROM journal_line li JOIN ledger_account la ON la.entity_id = li.entity_id AND la.account_id = li.account_id WHERE li.entity_id = $1 AND li.entry_id = $2 AND li.cr_minor > 0', [M.id, postedOf(there).entry_id]))).rows.map((r) => r.code) : [];
     ok('a second bank account: the entry is credited to it', JSON.stringify(credited) === JSON.stringify([second]), said(there) + JSON.stringify(credited));
+
+    /* a paper chosen on the + Entry sheet goes with the entry (POST /events `attachment`) */
+    const withPaper = await call(M.who, 'POST', '/api/books/events', { kind: 'expense', class: 'bank_charges', date: D, amount_minor: 1234, paid_from: 'bank', client_ref: 'paper-' + RUN, attachment: { name: 'receipt.pdf', data: 'data:application/pdf;base64,' + Buffer.from('%PDF-1.4 made-up receipt').toString('base64') } });
+    const papers = withPaper.status === 200 ? (await withEntity(M.id, (h) => h.query('SELECT name FROM cb_attachment WHERE entity_id = $1 AND entry_id = $2', [M.id, withPaper.body.entry_id]))).rows : [];
+    ok('the paper sent with an entry is kept on it', papers.length === 1 && papers[0].name === 'receipt.pdf', said(withPaper) + JSON.stringify(papers));
 
     const noKind = await M.rule('noneco', null);
     const refusedOn = await M.switchOn(noKind);
