@@ -634,7 +634,7 @@ async function checkForeignBite(port, routes, recording) {
 /** the books routes the evidence file says foreign_id_404 for */
 function foreignIdEvidenceOnDisk() {
   const routes = JSON.parse(fs.readFileSync(EVIDENCE_FILE, 'utf8')).routes || {};
-  return Object.fromEntries(Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && routes[route].foreign_id_404).sort().map((route) => [route, { foreign_id_404: true }]));
+  return Object.fromEntries(Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && !ELSEWHERE.includes(route) && routes[route].foreign_id_404).sort().map((route) => [route, { foreign_id_404: true }]));
 }
 /** the books reads the evidence file says output_allowlist for */
 function allowListEvidenceOnDisk() {

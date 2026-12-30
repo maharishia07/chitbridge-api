@@ -509,6 +509,7 @@ jobs:
           node tests/bank-transfer-both.realstack.cjs
           node tests/bank-signoff-wall.realstack.cjs
           node tests/suspense-clear-journal.realstack.cjs
+          node tests/books-dues-periods.realstack.cjs
           node tests/bank-money-in.realstack.cjs
           node tests/bank-rules-post-tax.realstack.cjs
           node tests/books-line-note.realstack.cjs

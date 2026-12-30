@@ -42,7 +42,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 27; /* the checks below, counted (the three refusing seats share one line of code): fewer ran = a failure */
+const EXPECTED = 28; /* the checks below, counted (the three refusing seats share one line of code): fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -202,7 +202,10 @@ async function main() {
     ok('every switch is in the history with who', history.length >= 4 && history.every((row) => !!row.by) && history.some((row) => row.by === keeper.identity_id) && history.some((row) => row.new === 'off'), JSON.stringify(history));
 
     await rules({ act: 'post_on', id: paper.id, limit_minor: 10000 });
-    await rules(rule('out', { answer: { type: 'expense', class: 'rent', paid_from: 'bank' }, first: true }));
+    const against = rule('out', { answer: { type: 'expense', class: 'rent', paid_from: 'bank' } });
+    const refused = await rules(against);
+    ok('a second rule that goes against the first is refused when saved, nothing kept', !!refused.body && refused.body.code === 'BANK_RULE_AGAINST_ANOTHER' && !(await call(O, 'GET', '/api/books/bank/rules')).body.conditions.some((one) => one.id === against.id), JSON.stringify([refused.status, refused.body]).slice(0, 400));
+    await rules(Object.assign({ first: true }, against));
     const differ = await post([line(10, 5300)]);
     ok('never: two rules that differ post', waitOf(differ) === 'RULE_WAIT_TWO_RULES' && differ.body.posted.length === 0, said(differ));
 

@@ -14,7 +14,7 @@ const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, neve
  *   2 the same press again (lost answer) → 200, duplicate true, the SAME payment_id, still ONE row, ONE entry.
  *   3 the same ref, the bill allocation 10000 (changed answer) → 409 EVENT_REF_REUSED, words name the entry, "A$200.00", S and "Reverse it first to change it.", entry_no is the first entry's; still ONE row.
  *   4 the same ref, amount 21000 → 409 the same words; the same ref, another day → 409; the same ref with allocate 'none' (no bills, money out) → 422 NEEDS_WHICH_ACCOUNT from the bank-line gate; still ONE row.
- *   5 the first entry is reversed; the same press again → 409 EVENT_REF_REUSED "This line was added as entry <no> and reversed as <no>. It cannot be added again from here yet. Record the payment under Receivables or Payables." (never a silent duplicate:true); one row. Posting it AGAIN under a derived ref is the next PR.
+ *   5 the first entry is reversed; the same press again → 200, not a duplicate, a new entry number (b990); the 300.00 bill is 10000 open again; TWO payment rows (one reversed), ONE live entry.
  *   7 two presses at the SAME moment: same answer = ONE payment, both told the same id; another answer = ONE payment, the loser 409 (route, and the index path through B.recordPayment with no duplicate question)
  *   8 an excess (30.00 line, 20.00 on the bill): the same press after a lost answer is the replay
  *   9 two bills on a line, one taken back: only the other is held (the net read)
@@ -129,9 +129,11 @@ async function main() {
     const backNo = rev.body && rev.body.entry_no;
     const afterRev = await pay({});
     const said = JSON.stringify(afterRev.body || {});
-    ok('5 the same line again: 409 EVENT_REF_REUSED, not duplicate:true', afterRev.status === 409 && afterRev.body && afterRev.body.code === 'EVENT_REF_REUSED', JSON.stringify([afterRev.status, afterRev.body]).slice(0, 400));
-    ok('5 the words name both entries and the way out', said.includes('This line was added as entry ' + firstNo + ' and reversed as ' + backNo + '.') && said.includes('Record the payment under Receivables or Payables.'), said);
-    ok('5 still ONE payment row (nothing new posted)', (await rowsOf(M)).length === 1);
+    ok('5 the same line again: 200, not a duplicate, under a new entry number', afterRev.status === 200 && afterRev.body && afterRev.body.payment && afterRev.body.payment.duplicate === false && !!afterRev.body.posted && afterRev.body.posted.entry_no !== firstNo && afterRev.body.posted.entry_no !== backNo, said.slice(0, 400));
+    const open = await withEntity(M.id, (h) => h.query('SELECT sum(amount_minor)::bigint AS n FROM party_item WHERE entity_id = $1 AND against_ref = $2', [M.id, billRef])).then((r) => Math.abs(Number(r.rows[0].n)));
+    ok('5 the 300.00 bill shows 100.00 open again', open === 10000, open);
+    const live = await withEntity(M.id, (h) => h.query("SELECT count(*)::int AS n FROM journal_entry j WHERE j.entity_id = $1 AND j.source_ref LIKE 'pay:%' AND j.reverses_entry_id IS NULL AND NOT EXISTS (SELECT 1 FROM journal_entry r WHERE r.entity_id = $1 AND r.reverses_entry_id = j.entry_id)", [M.id])).then((r) => r.rows[0].n);
+    ok('5 TWO payment rows (one reversed) and ONE live entry', (await rowsOf(M)).length === 2 && live === 1, JSON.stringify([(await rowsOf(M)).length, live]));
 
     /* 6 — the server checks the bills against the money: 25000 on a 20000 line is refused, and nothing is left behind */
     const LINE2 = 'bank:' + FP + '-2';
