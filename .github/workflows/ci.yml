@@ -999,6 +999,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/acc-176-books-grant.realstack.cjs
+      - name: FIN-251 · a payment promise taken, changed or removed marks the firm's stored client row stale, the list says the shortage as it is now (real Postgres, api role cb_app, RLS on)
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/client-health-promise.realstack.cjs
       - name: NET-114 · ending a connection ends the access it carried, connecting again starts with nothing, a never-ended one keeps reading (real Postgres, api role cb_app, RLS on)
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
