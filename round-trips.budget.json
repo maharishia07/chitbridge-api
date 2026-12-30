@@ -2996,10 +2996,11 @@
     },
     "POST /api/books/accounts/:id/rename": {
       "file": "books-correct.js",
-      "trips": 50,
+      "trips": 4,
       "wire": null,
-      "fired": false,
-      "why": "stub answered 422 (a floor); needs a live measure on sit-in"
+      "fired": true,
+      "status": 200,
+      "basis": "measured on sit-in 2026-12-30, api b80be75d3, second api process (CB_TRIPS = one throwaway book, port 3999): X-DB-Trips, highest of 3 after 1 warm-up (cold first call: correct 9, rename 4)"
     },
     "POST /api/books/accruals": {
       "file": "books.js",
@@ -3126,10 +3127,11 @@
     },
     "POST /api/books/entries/:id/correct": {
       "file": "books-correct.js",
-      "trips": 50,
+      "trips": 6,
       "wire": null,
-      "fired": false,
-      "why": "stub answered 422 (a floor); needs a live measure on sit-in"
+      "fired": true,
+      "status": 200,
+      "basis": "measured on sit-in 2026-12-30, api b80be75d3, second api process (CB_TRIPS = one throwaway book, port 3999): X-DB-Trips, highest of 3 after 1 warm-up (cold first call: correct 9, rename 4)"
     },
     "POST /api/books/entries/:id/reverse": {
       "file": "books.js",
