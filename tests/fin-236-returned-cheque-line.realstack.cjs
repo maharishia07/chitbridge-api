@@ -28,7 +28,9 @@ const say = (r) => r.status + ' ' + JSON.stringify(r.b).slice(0, 300);
     (ok(await j('/api/books/trial-balance?asOf=2026-12-31', { token: S.token }), 'trial balance').b.rows || []).forEach((row) => { const net = (Number(row.dr_minor) || 0) - (Number(row.cr_minor) || 0); if (net) out[row.code] = net; });
     return out;
   };
-  const receipt = (ok(await j('/api/books/daybook?from=' + DAY + '&to=' + DAY, { token: S.token }), 'day book').b.entries || []).find((entry) => String(entry.source_ref || '').startsWith('pay:'));
+  /* the shop has one entry so far: the cleared cheque's receipt */
+  const only = ok(await j('/api/books/daybook?from=2026-07-01&to=2026-12-31', { token: S.token }), 'day book').b.entries || [];
+  const receipt = only.length === 1 ? only[0] : null;
   let back = null;
   await kase('RET-1', 'the return pressed twice at the same moment posts once, naming its bank line, and the bank is where it started', async () => {
     expect(receipt && receipt.entry_id, 'no cleared receipt in the day book');
