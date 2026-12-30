@@ -21,6 +21,9 @@ assert.deepStrictEqual(history.changes(one, vaultOf([])), [{ before: { field: 'a
 assert.deepStrictEqual(
   history.changes(vaultOf([account('50100244448291'), account('50100244448291', 'bank_account')]), vaultOf([account('60200355559402'), account('50100244448291', 'bank_account')])),
   [{ before: { field: 'account_no', last4: '8291' }, after: { field: 'account_no', last4: '9402' } }]);
+/* the same number leaving a bank section is a change of the record the statement check reads */
+assert.deepStrictEqual(history.changes(one, { sections: [{ type: 'other', label: 'Domestic', rows: [account('50100244448291')] }] }),
+  [{ before: { field: 'account_no', last4: '8291' }, after: { field: 'account_no', last4: '8291' } }]);
 console.log('  ok  what the history says of a change');
 
 (async () => {
