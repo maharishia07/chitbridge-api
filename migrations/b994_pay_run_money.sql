@@ -4,7 +4,7 @@
 --    The api is correct BEFORE and AFTER this file runs: until then the reads ask neither the table nor the columns (schema.hasTable / hasColumn) and old request bodies answer as before.
 -- NUMBER. b994, given by the coordinator (b992 and b993 are held by other work).
 -- WHAT. (1) pay_run_line.run_id: the run's lasting id (NULL reads as the line's own entry_id). pay_run_line.replaces_entry_id: the entry this run takes the place of. Both nullable, no backfill (the guard refuses UPDATE).
---       (2) pay_run_money: a row per money entry, run, person and kind, and one more each time a payment is named further (row_id). kind paid = money that left for this person; to_advance / from_advance = the part of it moved to, or back from, what the person owes (ledger_code).
+--       (2) pay_run_money: a row per money entry, run, person and kind, and one more each time a payment is named further, told apart by the once-only key of that naming (naming_key). kind paid = money that left for this person; to_advance / from_advance = the part of it moved to, or back from, what the person owes (ledger_code).
 --           Insert-only. A row whose entry is reversed stops counting by the reader's own join, so nothing is ever edited.
 -- money-group: currency covers amount_minor
 -- PRIVACY. Per-person pay. person_key and employee_id are copied from the run line, with no key to any person table: a person who leaves keeps their rows.
@@ -16,7 +16,8 @@
 --    SELECT 'two columns' AS what, count(*) = 2 AS ok FROM information_schema.columns WHERE table_name = 'pay_run_line' AND column_name IN ('run_id', 'replaces_entry_id')
 --    UNION ALL SELECT 'RLS enabled and forced', (SELECT count(*) FROM pg_class WHERE relname = 'pay_run_money' AND relrowsecurity AND relforcerowsecurity) = 1
 --    UNION ALL SELECT 'insert-only for cb_app', has_table_privilege('cb_app', 'pay_run_money', 'INSERT') AND NOT has_table_privilege('cb_app', 'pay_run_money', 'UPDATE') AND NOT has_table_privilege('cb_app', 'pay_run_money', 'DELETE')
---    UNION ALL SELECT 'insert-only trigger', EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'pay_run_money_insert_only' AND NOT tgisinternal);
+--    UNION ALL SELECT 'insert-only trigger', EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'pay_run_money_insert_only' AND NOT tgisinternal)
+--    UNION ALL SELECT 'key holds the naming', (SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid = to_regclass('public.pay_run_money') AND contype = 'p') LIKE '%naming_key%';
 -- RLS: ENABLE + FORCE; policy on entity_id = the binding's app.current_entity, USING and WITH CHECK. cb_app SELECT, INSERT. cb_backup SELECT.
 
 BEGIN;
@@ -28,6 +29,13 @@ ALTER TABLE pay_run_line ADD COLUMN IF NOT EXISTS replaces_entry_id uuid NULL;
 CREATE INDEX IF NOT EXISTS pay_run_line_run_idx ON pay_run_line (entity_id, run_id);
 -- WHY: two redos of one entry cannot both land
 CREATE UNIQUE INDEX IF NOT EXISTS pay_run_line_one_redo ON pay_run_line (entity_id, replaces_entry_id, person_key) WHERE replaces_entry_id IS NOT NULL;
+
+-- an earlier form of the table is never run over (only a test database can hold one)
+DO $$ BEGIN
+  IF to_regclass('public.pay_run_money') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'pay_run_money' AND column_name = 'naming_key') THEN
+    RAISE EXCEPTION 'b994 NOT RUN: an earlier form of pay_run_money is here (test database only): drop it and run again';
+  END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS pay_run_money (
   entity_id    uuid        NOT NULL,
@@ -41,8 +49,9 @@ CREATE TABLE IF NOT EXISTS pay_run_money (
   ledger_code  text,                                 -- the person's advance ledger, on an advance move
   retain_until date        NOT NULL,
   created_at   timestamptz NOT NULL DEFAULT now(),
-  row_id       uuid        NOT NULL DEFAULT gen_random_uuid(),  -- insert-only, so naming more of a payment for the same person is a further row
-  PRIMARY KEY (entity_id, entry_id, run_id, person_key, kind, row_id),
+  naming_key   text        NOT NULL DEFAULT 'entry',  -- the caller's once-only key for a naming; 'entry' for the rows written with their own entry
+  PRIMARY KEY (entity_id, entry_id, run_id, person_key, kind, naming_key),
+  CONSTRAINT pay_run_money_naming CHECK (length(naming_key) BETWEEN 1 AND 200),
   CONSTRAINT pay_run_money_kind CHECK (kind IN ('paid', 'to_advance', 'from_advance')),
   CONSTRAINT pay_run_money_amount CHECK (amount_minor > 0),
   CONSTRAINT pay_run_money_currency CHECK (currency ~ '^[A-Z]{3}$'),

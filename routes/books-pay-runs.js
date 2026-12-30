@@ -22,7 +22,7 @@ module.exports = function mountPayRuns(router, deps) {
       const runId = String(req.params.run_id).toLowerCase();
       if (!UUID.test(runId)) return deps.problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found' });
       const role = require('../lib/wages-owed').rolesOf(deps.packOf(req.books)).wages_payable_minor;
-      const out = await deps.withEntity(deps.ctx(req), (handle) => People.name(handle, deps.ctx(req), runId, req.body || {}, { currency: deps.curOf(req), role }));
+      const out = await deps.withEntity(deps.ctx(req), (handle) => People.name(handle, deps.ctx(req), runId, req.body || {}, { currency: deps.curOf(req), role, key: req.headers['idempotency-key'] }));
       res.json({ ok: out.ok, duplicate: out.duplicate });
     } catch (failure) {
       deps.problem(req, res, deps.refusalOf(failure, req));
