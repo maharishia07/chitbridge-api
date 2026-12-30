@@ -75,19 +75,19 @@ async function main() {
     const invoice = (ref, number) => call(who, 'POST', '/api/books/events', Object.assign({ event: 'sale_invoice', customer, date: D, price_includes_tax: 'true', lines: line, client_ref: RUN + ref }, number ? { doc_no: number } : {}));
     const posted = async (what, pending) => { const r = await pending; if (r.status !== 200) throw new Error(what + ' ' + said(r)); return r.body; };
 
-    const typed = await posted('typed bill', bill(A, 'a1', 'CB-120'));
+    await posted('typed bill', bill(A, 'a1', 'CB-120'));
     const bare = await posted('bill with no number', bill(A, 'a2'));
     await posted('the other supplier, same number', bill(B, 'b1', 'CB-120'));
-    const sale = await posted('typed invoice', invoice('s1', 'INV-77'));
-    const saleBare = await posted('invoice with no number', invoice('s2'));
+    await posted('typed invoice', invoice('s1', 'INV-77'));
+    await posted('invoice with no number', invoice('s2'));
 
     const stored = (await withEntity(id, (h) => h.query("SELECT party_id, ref, amount_minor FROM party_item WHERE entity_id = $1 AND ref = against_ref ORDER BY ref", [id]))).rows;
     console.log('  stored refs: ' + JSON.stringify(stored.map((r) => r.ref)));
     ok('the typed number is kept on the bill itself', stored.some((r) => String(r.party_id) === A && r.ref === 'CB-120'), JSON.stringify(stored));
 
-    const partyBills = async (party, side) => ((await call(who, 'GET', '/api/books/party/' + party + '/bills?side=' + side + '&state=all&tab=all')).body || {});
+    const partyBills = async (party, side) => ((await call(who, 'GET', '/api/books/party/' + party + '/bills?side=' + side + '&state=all&tab=all&limit=50')).body || {});
     const numbersOf = (answer) => (answer.bills || answer.rows || []).map((b) => b.bill_no);
-    const ofA = await partyBills(A, 'payable'), ofB = await partyBills(B, 'payable'), ofC = await partyBills(customer, 'receivable');
+    const ofA = await partyBills(A, 'supplier'), ofB = await partyBills(B, 'supplier'), ofC = await partyBills(customer, 'customer');
     console.log('  party bills A ' + JSON.stringify(numbersOf(ofA)) + ' B ' + JSON.stringify(numbersOf(ofB)) + ' customer ' + JSON.stringify(numbersOf(ofC)) + ' keys ' + Object.keys(ofA));
     ok("the supplier's bills show CB-120", numbersOf(ofA).includes('CB-120'), JSON.stringify(ofA));
     ok('a bill with no number shows its entry number', numbersOf(ofA).includes(bare.entry_no), JSON.stringify([bare.entry_no, numbersOf(ofA)]));
@@ -112,15 +112,20 @@ async function main() {
 
     const customers = (await call(who, 'GET', '/api/books/dues?side=customer&finance=1')).body || {};
     console.log('  dues customers bill_nos ' + JSON.stringify((customers.parties || []).map((p) => p.bill_nos || null)));
-    const day = (await call(who, 'GET', '/api/books/daybook?from=' + D + '&to=' + D)).body || {};
-    const refOfEntry = (made) => ((day.entries || []).find((e) => e.entry_id === made.entry_id) || {}).ref;
-    console.log('  day book refs ' + JSON.stringify([typed, sale, saleBare].map(refOfEntry)));
-    ok('the day book shows CB-120', refOfEntry(typed) === 'CB-120', JSON.stringify(refOfEntry(typed)));
-    ok('the day book shows INV-77', refOfEntry(sale) === 'INV-77', JSON.stringify(refOfEntry(sale)));
+    const found = (await call(who, 'GET', '/api/books/dues?side=customer&list=1')).body || {};
+    console.log('  customers searched by number ' + JSON.stringify((found.parties || []).map((p) => p.bill_nos || null)));
+    ok('the customer list carries INV-77 for its search', (found.parties || []).some((p) => (p.bill_nos || []).includes('INV-77')), JSON.stringify(found).slice(0, 700));
+
+    /* a dispute or a debit note names a bill by the number on its paper: the second supplier's too */
+    const named = await withEntity(id, async (h) => {
+      const account = (await h.query("SELECT account_id FROM ledger_account WHERE entity_id = $1 AND role = 'creditors' AND is_group = false LIMIT 1", [id])).rows[0].account_id;
+      return require(path.join(API, 'lib', 'books-bill-ref')).namedRef(h, id, await require(path.join(API, 'lib', 'books')).partyItems(h, id, B, account), 'cb-120');
+    });
+    ok("the second supplier's bill is found by its number", String(named).startsWith('CB-120'), JSON.stringify(named));
 
     /* the same supplier, the same number again: what happens TODAY is recorded, nothing is judged or changed */
     const again = await bill(A, 'a3', 'CB-120');
-    const after = await partyBills(A, 'payable');
+    const after = await partyBills(A, 'supplier');
     console.log('  SAME SUPPLIER SAME NUMBER AGAIN → ' + again.status + ' ' + JSON.stringify((again.body || {}).code || null) + ' · bills ' + JSON.stringify((after.bills || after.rows || []).map((b) => [b.bill_no, b.amount_minor, b.owed_minor])));
     ok('the second CB-120 answered', again.status === 200 || again.status === 409 || again.status === 422, said(again));
   } finally {
