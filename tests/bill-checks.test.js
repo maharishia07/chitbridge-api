@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * bill-checks.test.js — the BILL's data checks (walk 2026-10-09, BF1–BF4, TB1, TB4, TB9, K1).
  *
@@ -43,18 +44,19 @@ function srcOf(name) {
 function world(over) {
   const store = {};
   const box = Object.assign({
-    window: { CBProfileMap: PM }, S: { shop: {} }, CART: [], STATE: {}, console,
+    window: { CBProfileMap: PM, CBRegulation: require('../lib/regulation') }, S: { shop: {} }, CART: [], STATE: {}, console, cbQuiet: () => {}, personOn: () => false, cbRateMay: () => ({ ok: true }), TILL_CLAIM: null, onAgent: () => true,
     esc: (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
     O: () => ORD, modWordsPlain: (m) => m.map((x) => x.option).join(' · '),
     ls: { get: (k, d) => (k in store ? store[k] : d), set: (k, v) => { store[k] = v; } },
     shopLs: (k) => k, tillId: () => 'C5',
   }, over || {});
   vm.createContext(box);
-  ['shopTax', 'unratedLines', 'unratedNames', 'unratedOnBill', 'shopStateClash', 'counterName', 'posWords', 'billOrderRow'].forEach((n) => vm.runInContext(srcOf(n), box));
+  box.CBRegulation = box.window.CBRegulation;
+  ['shopTax', 'docCountry', 'shopPack', 'packCollectsWithoutId', 'packSplitsByState', 'countryWords', 'schemeWord', 'unratedLines', 'unratedNames', 'unratedOnBill', 'shopStateClash', 'leftoverCounter', 'counterName', 'posWords', 'billOrderRow'].forEach((n) => vm.runInContext(srcOf(n), box));
   box.__store = store;
   return box;
 }
-const reg = { gstin: '29ABCPE1234F1Z7', reg_type: 'regular' };
+const reg = { gstin: '29ABCPE1234F1Z7', reg_type: 'regular', country: 'IN' };   /* a shop with no country gets no pack, so no state split (W1-TILL) */
 
 console.log('BF1 · no tax rate is named, and the paper does not say TAX INVOICE');
 it('a GST shop lists the lines with no rate; a real 0 is a rate', () => {
@@ -72,8 +74,9 @@ it('a stored tax invoice with an unrated line is flagged; a cash memo or a fully
   assert.deepStrictEqual(Array.from(w.unratedOnBill({ kind: 'tax', lines: [{ name: 'Dosa', gst_rate: 5 }] })), []);
 });
 it('the slip source titles an unrated bill "NOT A TAX INVOICE" before it can say TAX INVOICE', () => {
-  const s = srcOf('slipHTML');
-  assert(/\(unrated\.length \|\| bill\.not_invoice\) \? 'BILL — NOT A TAX INVOICE' : bill\.kind === 'tax' \? 'TAX INVOICE'/.test(s));
+  const s = srcOf('slipTitleOf');
+  assert(/if \(unrated\.length \|\| bill\.not_invoice\) return slipTitleHTML\(\[\{ lang: 'en', text: 'BILL — NOT A TAX INVOICE' \}\]\);[\s\S]*bill\.kind === 'tax'/.test(s), s);
+  assert(srcOf('slipHTML').indexOf('slipTitleOf(bill, unrated)') > 0, 'the slip takes its title from there');
 });
 
 console.log('BF2 · the state of the address must be the state of the GSTIN');
@@ -101,19 +104,20 @@ const fixSrc = () => { const a = PAGE.indexOf('\nasync function billWarnFix('); 
 it('finish() no longer refuses on a clash: it records not_invoice and goes on to save', () => {
   const f = finishSrc();
   assert(!/This bill cannot be a tax invoice yet/.test(f), 'the refusal is back');
-  assert(f.indexOf("var clash = (shopTax().charges && Number(m.tax) > 0) ? shopStateClash() : null;") > 0, 'clash is asked only of a bill that charges tax');
+  const why = srcOf('notInvoiceWhy');
+  assert(why.indexOf("var clash = (shopTax().charges && Number(bill.tax) > 0) ? shopStateClash() : null;") > 0, 'clash is asked only of a bill that charges tax');
   assert(!/if \(clash\)[^\n]*return;/.test(f), 'a clash still returns before the bill is saved');
-  assert(f.indexOf("not_invoice: clash ? 'shop_details' : null") > 0, 'the bill records why it is not a tax invoice');
+  assert(why.indexOf("return clash ? 'shop_details' :") > 0 && f.indexOf('var notInvoice = notInvoiceWhy(m);') > 0 && f.indexOf('not_invoice: notInvoice,') > 0, 'the bill records why it is not a tax invoice');
   assert(f.indexOf('not_invoice') < f.indexOf('HOST.bill(body)'), 'recorded on the body that is saved');
-  assert(f.indexOf("if (!m.invoice) { say('Prices cannot be worked out") > 0, 'no invoice engine: still no sale');
+  assert(f.indexOf('if (!m.invoice) { saleStop(saleStopWords(m)); return { ok: false }; }') > 0 && srcOf('saleStopWords').indexOf('Prices cannot be worked out') > 0, 'no invoice engine: still no sale');
 });
 it('the chit and GET /api/till/bills carry it, so a reprint from any device says the same', () => {
   assert(srcOf('chitOf').indexOf('not_invoice: bill.not_invoice || undefined') > 0);
   const route = fs.readFileSync(path.join(__dirname, '..', 'routes', 'till.js'), 'utf8');
-  assert(route.indexOf('not_invoice: b.not_invoice || null') > 0);
+  assert(route.indexOf('not_invoice: business.not_invoice || null') > 0);
 });
 it('the slip titles a not_invoice bill BILL — NOT A TAX INVOICE (the BF1 title, one path), never TAX INVOICE', () => {
-  assert(srcOf('slipHTML').indexOf("(unrated.length || bill.not_invoice) ? 'BILL — NOT A TAX INVOICE' : bill.kind === 'tax' ? 'TAX INVOICE'") > 0);
+  assert(srcOf('slipTitleOf').indexOf("if (unrated.length || bill.not_invoice) return slipTitleHTML([{ lang: 'en', text: 'BILL — NOT A TAX INVOICE' }]);") > 0);
 });
 it('the saved-bill dialog says it in one line with Fix ›, outside the printed slipbox', () => {
   const s = srcOf('showSlip');
@@ -125,15 +129,15 @@ it('the saved-bill dialog says it in one line with Fix ›, outside the printed 
 console.log('M40 · one line per problem, a count and a Fix ›');
 function warnHtml(shop, cart) {
   const w = world({ S: { shop }, CART: cart });
-  vm.runInContext(srcOf('billWarnLine'), w); vm.runInContext(srcOf('billWarnHTML'), w);
+  ['packKinds', 'lineKindOf', 'zeroNoReasonLines', 'zeroNoReasonNames', 'noTaxAnswerWords', 'noZeroReasonWords', 'dayWarnWords', 'addressRequired', 'addressWarnWords', 'buyerWarnWords', 'rateMay', 'billWarnLine', 'billWarnHTML'].forEach((n) => vm.runInContext(srcOf(n), w));
   return w.billWarnHTML();
 }
-it('three unrated items are ONE line with a count, not their names and a paragraph', () => {
+it('three unrated items are ONE line that names them and says where to set the tax (walk P 1129)', () => {
   const h = warnHtml(reg, [{ name: 'Poori' }, { name: 'Vada' }, { name: 'Idli' }, { name: 'Dosa', gst_rate: 5 }]);
-  assert(/>⚠ 3 items have no tax rate</.test(h), h);
-  assert(!/Poori/.test(h) && !/catalogue/.test(h), 'the detail is on the bill again');
+  assert(/>⚠ No tax answer for Poori, Vada, Idli — set its GST in Catalogue</.test(h), h);
+  assert.strictEqual(h.split('data-testid="till-warn-').length - 1, 2, 'one warning row and its one button: ' + h);
   assert(/data-testid="till-warn-norate-fix"[^>]*>Fix ›</.test(h), h);
-  assert(/>⚠ 1 item has no tax rate</.test(warnHtml(reg, [{ name: 'Poori' }])));
+  assert(/>⚠ No tax answer for Poori — set its GST in Catalogue</.test(warnHtml(reg, [{ name: 'Poori' }])));
 });
 it('the GSTIN/address clash is ONE line with Fix ›; the full words only behind it', () => {
   const h = warnHtml(Object.assign({}, reg, { pincode: '600100' }), [{ name: 'Dosa', gst_rate: 5 }]);
@@ -141,7 +145,7 @@ it('the GSTIN/address clash is ONE line with Fix ›; the full words only behind
   assert(!/Karnataka|Tamil Nadu|disagree/.test(h), 'the paragraph is back on the bill');
   const fx = fixSrc();
   assert(fx.indexOf("cl.words + '\\n\\n' + cl.fix") > 0, 'Fix › shows the full wording');
-  assert(fx.indexOf('#/app/profile') > 0 && fx.indexOf('#/app/catalogue') > 0, 'Fix › opens where it is fixed');
+  assert(fx.indexOf('/settings.html#/shop') > 0 && fx.indexOf('#/app/catalogue') > 0, 'Fix › opens where it is fixed');
 });
 it('a clean bill shows nothing', () => {
   assert.strictEqual(warnHtml(Object.assign({}, reg, { pincode: '560001' }), [{ name: 'Dosa', gst_rate: 5 }]), '');
@@ -160,13 +164,13 @@ it('Dine-in prints with its table, Takeaway and Delivery print plainly, no order
   assert.strictEqual(w.billOrderRow({}), '');
 });
 it('the slip prints the chosen modifiers under the line, and the bill, chit and reprint all carry them', () => {
-  assert(/till-slip-mods/.test(srcOf('slipHTML')));
+  assert(/till-slip-mods/.test(srcOf('slipLineHTML')) && /slipLinesHTML\(/.test(srcOf('slipHTML')) && /slipLineHTML\(/.test(srcOf('slipLinesHTML')));
   const f = PAGE.slice(PAGE.indexOf('\nasync function finish('));
-  assert(/mods:\(c\.mods && c\.mods\.length \? c\.mods : null\)/.test(f), 'finish() puts mods on the bill line');
+  assert(f.indexOf('lines: CART.map(billLineOf)') > 0 && /mods:\(cartLine\.mods && cartLine\.mods\.length \? cartLine\.mods : null\)/.test(srcOf('billLineOf')), 'finish() puts mods on the bill line');
   assert(/if \(l\.mods && l\.mods\.length\) o\.mods = l\.mods;/.test(PAGE), 'the chit line carries mods');
   assert(/order: bill\.order \|\| undefined/.test(PAGE), 'the chit carries the order');
   const route = fs.readFileSync(path.join(__dirname, '..', 'routes', 'till.js'), 'utf8');
-  assert(/order: \(b\.order && typeof b\.order === 'object'\)/.test(route) && /mods: Array\.isArray\(l\.mods\)/.test(route), 'GET /api/till/bills returns them');
+  assert(/order: business\.order && typeof business\.order === 'object'/.test(route) && /mods: Array\.isArray\(item\.mods\)/.test(route), 'GET /api/till/bills returns them');
 });
 
 console.log('BF4 · one counter name, from the prefix the bills are numbered under');
