@@ -38,7 +38,7 @@
   "POST /api/till/invoice-lease/close",
   "POST /api/chits/jobs/open"
  ],
-  "money_posting_to_judge_about": "cb-api 29 Dec 2026: routes that post to the journal or the payments (found by what they call, tools/api-card.cjs moneyWriteReached) and were there before that rule. Each still has to be judged and, where it writes money, made to require the Idempotency-Key and moved to money_writes; a dry run moves to money_reviewed_not. A NEW posting route is never added here: it is a money write at once. The ceiling only goes down.",
+  "money_posting_to_judge_about": "Routes found by the money-write check that existed before this rule, to be classified into money_writes or money_reviewed_not. A new posting route is classified at once. The count only goes down.",
   "money_posting_to_judge_ceiling": 34,
   "money_posting_to_judge": [
     "POST /api/books/accruals",

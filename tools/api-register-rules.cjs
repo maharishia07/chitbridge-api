@@ -77,7 +77,7 @@ function uniqueLeaves(loader, app) {
 /**
  * THE POSTING IS A MONEY WRITE, WHEREVER IT IS WRITTEN (S36, cb-api 29 Dec). A mutating route whose calls reach a posting (moneyWriteReached: an INSERT into the journal or the
  * payments, however many libs deep) is added to scope.money by what it does, so no name has to be added by hand. Two ways out, both written down with the file:
- * money_reviewed_not (it writes no money: a preview, a prepare) and money_posting_to_judge (posted before this rule, not yet given its key: the list only shrinks).
+ * money_reviewed_not (it writes no money: a preview, a prepare) and money_posting_to_judge (there before this rule, to be classified: the list only shrinks).
  * `register` is tools/api-register.cjs: its walk of a route file is used, not a second one. → { key: 'lib file and function' } of every posting route, classified or not.
  */
 function addPostingRoutes(register, scope, leaves, routerFiles, app) {
