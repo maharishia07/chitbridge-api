@@ -2,7 +2,7 @@
 // @type: unit
 // @guard
 /**
- * tests/bank-finish-1217.test.cjs — bank flow v2 finish (17 Dec 2026), api half: the layout kept per account (b943) and control g (lines parked in Suspense are said with the sign-off, they do not block it; Athi 28 Dec).
+ * tests/bank-finish-1217.test.cjs — bank flow v2 finish (17 Dec 2026), api half: the layout kept per account (b943) and control g (lines parked in Suspense are said with the sign-off, they do not block it; the owner, 28 Dec).
  * HAND FIGURES  layout: two files of one account, the older with preset 'cba', the newer with columns date 0, narration 1, debit 2, credit 3 → the account's layout is the NEWER one.
  *               Suspense: October 2026; one park of 50.00 (5000) → caveat 50.00; 50.00 and 30.00 → caveat 80.00. The signing itself, on a real database: tests/bank-parked-todo.realstack.cjs.
  * OWNS      the offline checks of layoutOf / layoutsOf (lib/bank-statement-file.js) and of the sign-off's Suspense caveat (lib/books-suspense.js).   CALLED BY scripts/guards.cjs.   CARD  16-finance/bank-reconciliation-and-bank-rail

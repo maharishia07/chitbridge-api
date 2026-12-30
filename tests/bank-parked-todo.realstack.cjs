@@ -1,5 +1,5 @@
 'use strict';
-/* HAND, written before any run. A line put in Suspense is answered for the bank; Suspense follows it itself (Athi, 28 Dec).
+/* HAND, written before any run. A line put in Suspense is answered for the bank; Suspense follows it itself (the owner, 28 Dec).
  *   nothing parked                              no row
  *   line 4 parked                               a Suspense row, 1; no bank row
  *   line 4 cleared to bank charges              no row

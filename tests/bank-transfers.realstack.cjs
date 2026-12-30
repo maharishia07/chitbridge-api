@@ -31,7 +31,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const COUNTRIES = [['AU', 'AUD', 'Australia/Sydney', 7], ['IN', 'INR', 'Asia/Kolkata', 4], ['AE', 'AED', 'Asia/Dubai', 1], ['NZ', 'NZD', 'Pacific/Auckland', 4]];
-const EACH = 38;/* the checks per country, counted: fewer ran = a failure */
+const EACH = 39;/* the checks per country, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 600);
@@ -129,6 +129,9 @@ async function country([code, currency, timezone, fy], n) {
   const keeper = await bookkeeperOf(M, code, currency);
   const read = await call(keeper, 'GET', '/api/books/bank/transfers?from=' + dayBefore(today, 20) + '&to=' + today);
   is("the owner's bookkeeper without sight of costs reads the list", read.status === 200 && (read.body.moves || []).length === 4, said(read));
+  const counter = { identity_id: crypto.randomUUID(), identity_type: 'actor', parent_entity_id: M.id, access_level: 'editor', hat: 'act', can_see_costs: false, display_name: 'Counter' };
+  const counterRead = await call(counter, 'GET', '/api/books/bank/transfers?from=' + dayBefore(today, 20) + '&to=' + today);
+  is('a counter seat without sight of costs is refused the list', counterRead.status === 403 && !(counterRead.body || {}).moves, said(counterRead));
   await query("UPDATE identities SET policy_flags = COALESCE(policy_flags, '{}'::jsonb) || jsonb_build_object('books_owner_approves', 'on') WHERE identity_id = $1", [M.id]);
   const press = () => call(keeper, 'POST', '/api/books/bank/transfers/accept', { currency, pairs: [pair(line(21, 1, 7000), line(22, 1, 7000))] });
   const held = await press();
