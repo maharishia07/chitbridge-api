@@ -123,10 +123,10 @@ async function main() {
     ok("the supplier's row carries the numbers of both open bills", !!listA.row && [...(listA.row.bill_nos || [])].sort().join() === ['CB-120', bare.entry_no].sort().join(), listA.text);
     ok('the second supplier and the customer carry theirs', !!listB.row && JSON.stringify(listB.row.bill_nos) === '["CB-120"]' && !!listC.row && (listC.row.bill_nos || []).includes('INV-77'), listB.text);
     ok('a read that does not ask gets none', !(await rowOf(who, '?side=supplier', A)).row.bill_nos);
-    const seat = { identity_id: (await identityOf('s', 'Seat ' + RUN)).id, identity_type: 'actor', parent_entity_id: id, bridge_id: shop.bridgeId, display_name: 'Seat' };
+    const seat = { identity_id: (await identityOf('s', 'Seat ' + RUN)).id, identity_type: 'actor', parent_entity_id: id, bridge_id: shop.bridgeId, display_name: 'Seat', access_level: 'editor', hat: 'manager', whole_entity: true, can_see_costs: false }; /* the shop's own accountant without sight of costs (as books-cost-cut's reader): may read the books' money, not supplier costs */
     const blind = await rowOf(seat, '?side=supplier&bill_nos=1', A);
     console.log('  a seat with no sight of costs: ' + blind.status + ' row ' + JSON.stringify(blind.row && { bill_nos: blind.row.bill_nos, balance_minor: blind.row.balance_minor }));
-    ok('a seat that may not see costs gets no supplier number', !blind.text.includes('CB-120') && !blind.text.includes('"bill_nos"'), blind.text.slice(0, 500));
+    ok('a seat that may not see costs gets no supplier number', !blind.text.includes('CB-120') && blind.row && blind.row.bill_nos === null, blind.text.slice(0, 500));
     await posted('pay the second supplier', call(who, 'POST', '/api/books/payments', { party_id: B, direction: 'out', amount_minor: 12000, mode: 'bank', received_at: D, reference: RUN + 'pay', client_ref: RUN + 'pay', allocate: 'oldest_first' }));
     const paid = await rowOf(who, '?side=supplier&bill_nos=1', B);
     ok('a bill that is paid gives its number no longer', !paid.row || !(paid.row.bill_nos || []).length, paid.text.slice(0, 500));
