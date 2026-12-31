@@ -52,7 +52,7 @@ const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padS
         try {
           const settled = await Books.postEntry(null, shop.entity, { type: 'allocation', party, side: 'customer', credit_ref: 'pay:' + id, payment_id: id, allocations: [{ against_ref: String(first), amount_minor: 3000 }], currency: cfg.currency });
           expect(settled && !settled.refused && !settled.error, 'not settled: ' + JSON.stringify(settled).slice(0, 200));
-          const held = await Books.postEntry(null, shop.entity, { type: 'party_status', party, side: 'customer', against_ref: String(second), status: 'disputed', note: 'wrong price' });
+          const held = await Books.postEntry(null, shop.entity, { type: 'party_status', party, side: 'customer', against_ref: String(second), status: 'disputed', note: 'wrong price', currency: cfg.currency });
           expect(held && !held.refused && !held.error, 'not put on hold: ' + JSON.stringify(held).slice(0, 200));
         } finally {
           CLOCK.reset();
