@@ -221,6 +221,12 @@ async function main() {
     ];
     for (const [name, expected, r] of notText) ok('27 ' + name + ': a store_id that is not text is ' + expected + ', and the answer says nothing of the shop', r.status === expected && tellsNothing(r), said(r));
     ok('28 and no money row came of it', (await rows()) === rowsBefore, String(await rows()));
+
+    /* a second money among the rows is refused at the route, never added up. Last: the row stays (the table takes no delete) */
+    await withEntity(M.id, (h) => h.query(`INSERT INTO pay_run_money (entity_id, entry_id, run_id, person_key, employee_id, kind, amount_minor, currency, ledger_code, retain_until, naming_key)
+      SELECT entity_id, entry_id, run_id, person_key, employee_id, kind, amount_minor, 'NZD', ledger_code, retain_until, 'second-money' FROM pay_run_money WHERE entity_id = $1 AND kind = 'paid' LIMIT 1`, [M.id]));
+    const two = await call(owner, 'GET', runsAt);
+    ok('29 money in two currencies: the list is refused 409 and gives no figure', two.status === 409 && two.body.code === 'MONEY_CURRENCY_MISMATCH' && !/_minor|Kit Lowen/.test(JSON.stringify(two.body)), said(two));
   } finally {
     server.close();
   }
