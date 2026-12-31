@@ -206,7 +206,7 @@ async function checkHeldLimit(port) {
     booksOn = true;
     Object.assign(world, FRESH, { held: { [SHOP]: vaultWith([ledger(SECOND), limit, { name: 'Kind of account', value: kind, tag: 'kind' }]) } });
     const answer = await kit.send(port, 'GET', BASE);
-    const one = answer.json.accounts[0];
+    const one = answer.json.accounts.find((account) => !account.no_details); /* the account with details; the main ledger has none here */
     check('a held limit on ' + kind + ': shown and counted only for an overdraft', one.limit_minor === want && !!one.limit === !!want, [one.limit_minor, one.limit]);
   }
 }
