@@ -299,7 +299,9 @@ async function main() {
     const { rows: [made2] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id, display_name", [secondId, 'Firm two ' + RUN, secondId.toLowerCase()]);
     const firm2 = { identity_id: made2.identity_id, bridge_id: secondId, identity_type: 'entity', parent_entity_id: null, display_name: made2.display_name };
     const node2 = await net.nodeOf(made2.identity_id, { ensure: true });
-    const asked2 = await net.requestConnect({ parentId: node2.id, childId: shopNode.id }, node2);
+    await end(first1);
+    await net.disconnect({ edgeId: asked.id }, shopNode); /* a business has one firm at a time: the first one leaves */
+    const asked2 =await net.requestConnect({ parentId: node2.id, childId: shopNode.id }, node2);
     await net.approve({ edgeId: asked2.id }, shopNode);
     const grant2 = await call(M.own, 'POST', '/api/books-grants', { grantee: made2.identity_id, purpose: 'bank lines', consent: true, preset: 'adviser', posting: 'adviser_posts' });
     const asSecond = (method, route, body) => call(firm2, method, route, body, { 'x-books-for': M.id, 'x-books-role': 'adviser' });
@@ -307,7 +309,6 @@ async function main() {
     ok('a second posting firm cannot touch the first firm\'s upload', grant2.status === 201 && same(got2, [404, 404, 404]) && seen2.steer === false && (await read(theirs)).state === 'paused', { grant: grant2.status, got2, steer: seen2.steer });
     const ownerRow = await rowSeen((method, route) => call(M.own, method, route), theirs), ownerStops = await call(M.own, 'POST', stateOf(theirs), { act: 'stop' });
     ok('the owner steers any upload, and the owner\'s rows carry no restriction', ownerStops.status === 200 && ownerRow.steer === undefined, [ownerStops, ownerRow.steer]);
-    await end(first1);
   } finally {
     server.close();
   }
