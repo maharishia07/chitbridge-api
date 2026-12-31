@@ -67,6 +67,7 @@ CREATE POLICY own_rows ON pay_run_money FOR ALL
   WITH CHECK (entity_id = NULLIF(current_setting('app.current_entity', true), '')::uuid);
 REVOKE ALL ON pay_run_money FROM PUBLIC, cb_app, cb_backup;
 GRANT SELECT, INSERT ON pay_run_money TO cb_app;
+REVOKE UPDATE, DELETE, TRUNCATE ON pay_run_money FROM cb_app; /* insert-only, said for itself: default privileges once handed these out (b765) */
 GRANT SELECT ON pay_run_money TO cb_backup;
 -- the same guard as the run lines: no UPDATE ever; a DELETE only of a past-retention row inside the purge's flag
 DROP TRIGGER IF EXISTS pay_run_money_insert_only ON pay_run_money;
