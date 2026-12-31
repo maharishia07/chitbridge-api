@@ -71,6 +71,18 @@ const t = async (name, fn) => { reset(); await fn(); pass++; console.log('  ok  
     there = null; takings = { card: [cardDay] };
     await held(built(), 'clear_takings', 1);
     await held(built({ money_in: { account: 'bank', minor: 53000 } }), 'clear_takings', 1);
+    await run(built({ money_in: { account: 'bank', minor: 32700 } }), {}); /* not said to be a sale: only the exact figure holds */
+  });
+  await t('a sale of 327.00: asked while 330.00 or two days of 200.00 and 130.00 are open, not with 300.00; the owner\'s money is not asked', async () => {
+    const open = (minor, days) => ({ account_id: 'c1', code: '1520', name: 'Card clearing', balance_minor: minor, days });
+    const near = built({ money_in: { account: 'bank', minor: 32700, sale: true } });
+    takings = { card: [open(33000, [{ day: '2026-09-09', minor: 33000 }])] };
+    await held(near, 'part_of_takings', 1);
+    takings = { card: [open(33000, [{ day: '2026-09-08', minor: 20000 }, { day: '2026-09-09', minor: 13000 }])] };
+    await assert.rejects(run(near, {}), (e) => /Card takings of A\$330\.00 are not banked yet/.test(e.message));
+    takings = { card: [open(30000, [{ day: '2026-09-09', minor: 30000 }])] };
+    await run(near, {});
+    takings = { card: [cardDay] };
     await run(built({ money_in: { account: 'bank', minor: 32700 } }), {});
   });
   await t('cash takings still in hand: held with the way "move from cash in hand"; the answer "other money" lets it through', async () => {

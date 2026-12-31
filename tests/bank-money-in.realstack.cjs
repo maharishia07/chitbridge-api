@@ -6,7 +6,7 @@
  *   GST-free deposit 200.00: the GST-free sales ledger 200.00, no tax. Taxable 1,100.00 = 1,000.00 + 100.00.
  *   a 330.00 deposit when 330.00 is already in the bank from a typed entry: refused; "this is other money" posts it, once.
  *   STANDING ELSEWHERE: a till day 330.00 by card (300.00 + 30.00) and 220.00 cash (200.00 + 20.00), an open invoice 660.00 (600.00 + 60.00). A Sale of each figure is held and names its way;
- *   327.00 (the card day less a fee) posts; 100.00 (90.91 + 9.09) from the invoice's payer is held.
+ *   327.00 (the card day less a fee) asks "part of them?" and clears as 327.00 + 3.00 fee; 326.00 the day before posts; 325.00 after clearing posts; 100.00 (90.91 + 9.09) from the invoice's payer is held.
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-money-in.realstack.cjs
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
@@ -34,7 +34,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
-const EXPECTED = 20; /* the checks below, counted; fewer ran = a failure */
+const EXPECTED = 23; /* the checks below, counted; fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -93,8 +93,10 @@ async function main() {
     const invoice = await event({ date: E, kind: 'sale_invoice', customer: buyer, doc_no: 'INV-' + RUN, price_includes_tax: true, lines: [{ name: 'Goods', qty: 1, unit_price: 660, gst_rate: 10 }], client_ref: 'inv-' + RUN });
     ok('setup: a till day of 330.00 by card and 220.00 in cash, and an open invoice of 660.00', till.every((one) => one.status === 200) && invoice.status === 200, said(till[0]) + said(till[1]) + said(customer) + said(invoice));
     await stopped('the 330.00 card deposit answered Sale is held: the takings are still on the card account', 'clear_takings', () => sale(30000, 3000));
-    const near = await sale(29727, 2973);
-    ok('327.00, the card day less a fee, is near but not equal: it posts', near.status === 200, said(near));
+    const before = await sale(29636, 2964, { date: shopDayAt(-71, 'Australia/Sydney') });
+    ok('326.00 the day before the takings: takings dated after the deposit do not count, it posts', before.status === 200, said(before));
+    const near = await stopped('327.00 with 330.00 of card takings open: asked whether it is part of them', 'part_of_takings', () => sale(29727, 2973));
+    ok('and the takings are named with their total', /Card takings of A\$330\.00 are not banked yet/.test(JSON.stringify(near.body)), said(near));
     const cash = await stopped('220.00 of takings still in cash in hand: a 220.00 Sale is held', 'move_cash', () => sale(20000, 2000));
     const otherRef = lineRef(), otherId = cash.body && cash.body.existing && cash.body.existing[0].entry_id;
     const other = [await sale(20000, 2000, { client_ref: otherRef, another_than: [otherId] }), await sale(20000, 2000, { client_ref: otherRef, another_than: [otherId] })];
@@ -103,8 +105,10 @@ async function main() {
     await stopped('660.00 is an open invoice: a Sale of it is held', 'match_invoice', () => sale(60000, 6000));
     await stopped('and so is the same figure as the owner\'s money', 'match_invoice', () => event({ date: E, kind: 'capital', amount_minor: 66000, into: 'bank', client_ref: lineRef() }));
     await stopped('100.00 from the payer of an open invoice, named in the bank\'s words, is held', 'match_invoice', () => sale(9091, 909, { narration: 'OSKO HARTWELL 100' }));
-    const cleared = await event({ date: E, kind: 'contra', from: 'card', to: 'bank', amount_minor: 33000, client_ref: lineRef() });
-    ok('the way on for takings exists: the 330.00 answered as card money paid in posts', cleared.status === 200, said(cleared));
+    const cleared = await event({ date: E, kind: 'contra', from: 'card', to: 'bank', amount_minor: 32700, fee: 3, client_ref: lineRef() });
+    ok('"Yes, clear them": 327.00 to the bank and 3.00 of fee posts through the card settlement', cleared.status === 200, said(cleared));
+    const after = await sale(29545, 2955);
+    ok('325.00 once nothing is open on the card account: no question, it posts', after.status === 200, said(after));
 
     const own = await event({ kind: 'capital', amount_minor: 500000, into: second, client_ref: lineRef() });
     ok('owner\'s money 5,000.00 into the second bank account', (await moved(own)) === JSON.stringify([[roleOfSecond, 500000], ['capital', -500000]].sort()), said(own) + (await moved(own)));
