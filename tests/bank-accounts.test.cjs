@@ -58,4 +58,4 @@ assert.deepStrictEqual(held.heldOf(bank([row('account_no', '123456789'), row('re
   assert.deepStrictEqual([dated(first), dated(second)], [true, true]);
   assert.notStrictEqual(accounts.refOf(first), accounts.refOf(second));
   console.log('  ok  bank accounts: what needs no database');
-})().catch((failure) => { console.error(failure); process.exit(1); });
+})().catch((failure) => { console.error(failure); process.exitCode = 1; });
