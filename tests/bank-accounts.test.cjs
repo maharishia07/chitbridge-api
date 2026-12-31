@@ -7,6 +7,12 @@
  * a held section's id and which account numbers a statement may name. The acts through the real doors: the server check of the same name.
  */
 const assert = require('./support/counted-assert.cjs');
+/* a stand-in for the vault write and the Accounts read, for the day a change and a retire are dated with */
+let held_vault = null;
+const stand = (name, exported) => { const file = require.resolve(name); require.cache[file] = { id: file, filename: file, loaded: true, exports: exported }; };
+const shopRow = { query: async () => ({ rows: [{ zone: 'Australia/Sydney' }] }) };
+stand('../lib/vault-locked', { changeVaultLocked: async (entity, by, work) => (await work(held_vault, shopRow)).answer, opened: (vault) => vault });
+stand('../lib/books', { settingOf: async () => null });
 const accounts = require('../lib/bank-accounts');
 const history = require('../lib/bank-history');
 const held = require('../lib/bank-account-held');
@@ -31,4 +37,17 @@ assert.notStrictEqual(seen('123456789', 'East Bank'), seen('123456780', 'East Ba
 assert.notStrictEqual(seen('123456789', 'East Bank'), seen('123456789', 'West Bank'), 'a shown detail is part of it');
 assert.deepStrictEqual(held.heldOf(bank([row('account_no', '555500001111'), row('account_was', '123456789')])), [{ tail: '1111' }, { tail: '6789' }]);
 assert.deepStrictEqual(held.heldOf(bank([row('account_no', '123456789'), row('retired_on', '2026-12-31')])), [], 'a retired account takes no statement');
-console.log('  ok  bank accounts: what needs no database');
+
+/* the shop's day, not the server's: 23:00 UTC on the 14th is already the 15th in Sydney */
+(async () => {
+  process.env.SHOP_CLOCK_ALLOW = '1';
+  require('../lib/shop-clock').set('2026-06-14T23:00:00Z');
+  const fresh = () => { held_vault = bank([row('account_no', '123456789'), row('account_ref', 'abc-12345678')]); return held_vault.sections[0]; };
+  const changed = fresh();
+  await accounts.change('shop', 'abc-12345678', { account_no: '555500001111' }, 'owner');
+  assert.strictEqual(changed.rows.find((one) => one.tag === 'account_was').name, 'Number until 2026-06-15');
+  const retired = fresh();
+  await accounts.retire('shop', 'abc-12345678', 'owner');
+  assert.strictEqual(retired.rows.find((one) => one.tag === 'retired_on').value, '2026-06-15');
+  console.log('  ok  bank accounts: what needs no database');
+})().catch((failure) => { console.error(failure); process.exit(1); });
