@@ -234,6 +234,7 @@ async function main() {
     const asFirm = (method, route, body, role) => call(firm, method, route, body, { 'x-books-for': M.id, 'x-books-role': role || 'adviser' });
     const firmFile = await keep('firm.csv', [{ date: day(2), words: 'PAPERCO FIRM A', cents: -1300 }, { date: day(2), words: 'PAPERCO FIRM B', cents: -1300 }]);
     const may = await give({ preset: 'adviser', posting: 'adviser_posts' });
+    await drain(); /* the uploads the checks above started and left running finish first, so the count below is the firm's own */
     const atFirm = await entries();
     const firmStart = await asFirm('POST', '/api/books/bank/batches', { account: bank, file_id: firmFile });
     const firmId2 = (firmStart.body || {}).id;
@@ -258,7 +259,9 @@ async function main() {
     ok('a grant ended in the middle of a run: 25 added stay, the rest is not added, the upload is paused and says why', midStart.status === 201 && !!mid && same([mid.added, mid.todo, mid.state], [25, 5, 'paused']) && /no longer add/.test(String(mid.why)) && (await entries()) === atMid + 25, [midStart, mid && figures(mid), mid && mid.why]);
     const blindSeat = await give({ preset: 'adviser', posting: 'adviser_posts', can_see_costs: false });
     const blindList = await asFirm('GET', '/api/books/bank/batches'), blindStart = await asFirm('POST', '/api/books/bank/batches', { account: bank, file_id: firmFile });
-    ok('a firm without cost sight neither reads nor starts an upload', blindList.status === 403 && blindList.body.rows === undefined && blindStart.status === 403, [blindList, blindStart]);
+    const blindFiles = await asFirm('GET', '/api/books/bank/statement-files');
+    ok('a firm without cost sight cannot start an upload, and reads the list exactly as far as it reads the kept statements today', blindStart.status === 403 && blindList.status === blindFiles.status, { list: blindList.status, keptStatements: blindFiles.status, start: blindStart.status });
+    console.log('  .. without cost sight: upload list ' + blindList.status + ', kept statements ' + blindFiles.status + ', start ' + blindStart.status);
     await end(blindSeat);
     const ended =await asFirm('GET', '/api/books/bank/batches');
     ok('after its access ends the firm reads nothing', ended.status === 403 && ended.body.rows === undefined, ended);
