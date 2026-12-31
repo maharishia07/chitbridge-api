@@ -79,7 +79,9 @@ const ADVISER_DOORS = new Set(['GET /api/books-actions/drafts', 'POST /api/books
   /* FW4-04: the count of lines still to answer, kept against a statement file the adviser may keep (a count beside the file: no book row) */
   'POST /api/books/bank/statement-files/:id/count',
   /* FW2-03: an adviser may ATTACH a receipt to an entry of the client's books (a file beside the entry: no book row, no amount, add-only), as it may keep a statement file: filing is not posting. The door reads the seat again (lib/books-evidence-attach.mayAttach: a live adviser grant, an editor level; an auditor, a reviewer and a key never) */
-  'POST /api/books/evidence']);
+  'POST /api/books/evidence',
+  /* Batch upload: pause, resume, stop an upload the firm may start (the start is a bank write below; the run asks the starter's right again every turn) */
+  'POST /api/books/bank/batches/:id/state']);
 const ADVISER_TESTS = [...ADVISER_DOORS].map((door) => ({ door, test: new RegExp('^' + door.replace(/:[^/]+/g, '[^/]+') + '/?$') }));
 /**
  * THE OWNER'S READS THE ADVISER ALSO MAKES (Athi: the adviser acts from the owner's perspective): the books screen's own reads that the auditor's list holds back. Still held back from the adviser, each for its reason: party statements, payment
@@ -95,8 +97,8 @@ const adviserReadsExtra = (path) => EXTRA_TESTS.some((item) => item.test.test(pa
  *           an event of the four kinds the bank page posts, a payment, each with a client_ref of 'bank:<fingerprint>' (bankWriteBody below). Run in ONE normal transaction stamped with the grant (runActingFor), the same writers the owner's request reaches.
  * The auditor never reaches any of these (GRANT_HELD_BACK and read_only stand), and the party doors stay the owner's (BOOKS_FOR_NOT_HERE).
  */
-const ADVISER_BANK_READS = new Set(['GET /api/books/bank/log', 'GET /api/books/bank/rail', 'GET /api/books/bank/answers', 'GET /api/books/bank/rules', 'GET /api/books/bank/transfers', 'GET /api/books/bank/statement-files'/* the box's list; its file download (:id) is the auditor list's own GRANT_READS pattern, which the adviser reads too */]);
-const ADVISER_BANK_WRITES = new Set(['POST /api/books/bank/marks', 'POST /api/books/bank/rules', 'POST /api/books/bank/rules/post', 'POST /api/books/bank/statements', 'POST /api/books/events', 'POST /api/books/events/batch', 'POST /api/books/payments', 'POST /api/books/tax-invoice/confirm', 'POST /api/books/bank/last4', 'POST /api/books/bank/transfers/accept']); /* FIN-206: the batch is on this list ONLY together with its own body test in bankWriteBody; so is the confirm press (27 Dec) */
+const ADVISER_BANK_READS = new Set(['GET /api/books/bank/log', 'GET /api/books/bank/rail', 'GET /api/books/bank/answers', 'GET /api/books/bank/rules', 'GET /api/books/bank/transfers', 'GET /api/books/bank/batches', 'GET /api/books/bank/statement-files'/* the box's list; its file download (:id) is the auditor list's own GRANT_READS pattern, which the adviser reads too */]);
+const ADVISER_BANK_WRITES = new Set(['POST /api/books/bank/marks', 'POST /api/books/bank/rules', 'POST /api/books/bank/rules/post', 'POST /api/books/bank/batches', 'POST /api/books/bank/statements', 'POST /api/books/events', 'POST /api/books/events/batch', 'POST /api/books/payments', 'POST /api/books/tax-invoice/confirm', 'POST /api/books/bank/last4', 'POST /api/books/bank/transfers/accept']); /* FIN-206: the batch is on this list ONLY together with its own body test in bankWriteBody; so is the confirm press (27 Dec) */
 const { bankEventBody, bankLineBody, bankBatchLines } = require('../lib/books-bank-body'); /* BB-P1-2: the ONE bank-body test (kinds, foreign keys, the bank: ref) */
 const noSlash = (path) => (path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path);
 const bankRoute = (set, req) => set.has(req.method + ' ' + noSlash(fullPathOf(req)));
@@ -133,6 +135,8 @@ function bankPaymentBody(body) {
 const RULES_POST_KEYS = new Set(['account', 'currency', 'lines', 'statement_refs', 'statement_file_id']);
 /** rulesPostBody(body) → true when the body is facts of statement lines and nothing beside them */
 const rulesPostBody = (body) => Array.isArray(body.lines) && Object.keys(body).every((key) => RULES_POST_KEYS.has(key));
+/** POST /bank/batches: which bank account and which kept file, and nothing else; the server reads the lines itself */
+const BATCH_KEYS = new Set(['account', 'file_id']);
 /** POST /bank/transfers/accept: the currency and the pairs of statement lines; the accounts in a pair are checked to be two banks of this book by the door */
 const TRANSFER_KEYS = new Set(['currency', 'pairs']);
 /** the bank doors whose body is judged by its own test: exact path → test of the request */
@@ -141,6 +145,7 @@ const OWN_BODY_TESTS = new Map([
   ['/api/books/bank/statements', () => true],
   ['/api/books/bank/rules', () => true],
   ['/api/books/bank/rules/post', (req) => rulesPostBody(req.body || {})],
+  ['/api/books/bank/batches', (req) => onlyKeys(req.body, BATCH_KEYS)],
   ['/api/books/events/batch', (req) => proposeBodyOk(req)], /* FIN-206: every line of the list, and nothing beside it */
   ['/api/books/tax-invoice/confirm', (req) => confirmBody(req.body)], /* which purchases, and nothing else */
   ['/api/books/bank/last4', (req) => onlyKeys(req.body, LAST4_KEYS)], /* which account and its four digits, and nothing else */
