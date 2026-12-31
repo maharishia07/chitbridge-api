@@ -33,7 +33,7 @@ const fakeAuth = async (req, res, next) => { if (req.identity) return next(); /*
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 33; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 39; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 900))); } };
 const RUN = 'bb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -273,6 +273,41 @@ async function main() {
     const auditList = await asFirm('GET', '/api/books/bank/batches', undefined, 'auditor'), auditStart = await asFirm('POST', '/api/books/bank/batches', { account: bank, file_id: firmFile }, 'auditor');
     ok('an auditor neither reads nor starts an upload', auditList.status === 403 && auditList.body.rows === undefined && auditStart.status === 403, [auditList, auditStart]);
     await end(audit);
+
+    /* WHO MAY PAUSE, STOP OR SET GOING an upload: the owner any; a firm only one its own live access started, and only while it may post */
+    const owners = await keep('owners.csv', [{ date: day(2), words: 'PAPERCO OWN A', cents: -1550 }, { date: day(2), words: 'PAPERCO OWN B', cents: -1550 }]);
+    const ownId = (await call(M.own, 'POST', '/api/books/bank/batches', { account: bank, file_id: owners })).body.id;
+    const stateOf = (id) => '/api/books/bank/batches/' + id + '/state';
+    await call(M.own, 'POST', stateOf(ownId), { act: 'pause' });
+    const atOwn = await entries();
+    const tries = async (asWho, id) => { const got = []; for (const act of ['go', 'pause', 'stop']) got.push((await asWho('POST', stateOf(id), { act })).status); return got; };
+    const untouched = async () => (await read(ownId)).state === 'paused' && (await entries()) === atOwn;
+    const rowSeen = async (asWho, id) => ((await asWho('GET', '/api/books/bank/batches')).body.rows || []).find((row) => row.id === id) || {};
+    for (const [who, terms] of [['a firm whose lines the owner approves first', { preset: 'adviser', posting: 'owner_approves' }], ['a firm with a limit per entry', { preset: 'adviser', posting: 'adviser_posts', posting_cap_minor: 100000, posting_cap_currency: 'AUD' }], ['a posting firm, on the owner\'s upload,', { preset: 'adviser', posting: 'adviser_posts' }]]) {
+      const held = await give(terms);
+      const got = await tries(asFirm, ownId), seen = await rowSeen(asFirm, ownId);
+      ok(who + ' cannot pause, stop or set it going: not found, and its row offers nothing', same(got, [404, 404, 404]) && seen.steer === false && (await untouched()), { got, steer: seen.steer });
+      await call(M.own, 'POST', stateOf(ownId), { act: 'pause' });
+      await end(held);
+    }
+    const first1 = await give({ preset: 'adviser', posting: 'adviser_posts' });
+    const firmsFile = await keep('firms-own.csv', [{ date: day(2), words: 'PAPERCO MINE A', cents: -1650 }, { date: day(2), words: 'PAPERCO MINE B', cents: -1650 }]);
+    const theirs = (await asFirm('POST', '/api/books/bank/batches', { account: bank, file_id: firmsFile })).body.id;
+    const paused1 = await asFirm('POST', stateOf(theirs), { act: 'pause' }), seen1 = await rowSeen(asFirm, theirs);
+    ok('its own upload a posting firm steers, and the row says so', paused1.status === 200 && seen1.steer === true, [paused1, seen1.steer]);
+    const secondId = 'CB' + RUN + 'q';
+    const { rows: [made2] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id, display_name", [secondId, 'Firm two ' + RUN, secondId.toLowerCase()]);
+    const firm2 = { identity_id: made2.identity_id, bridge_id: secondId, identity_type: 'entity', parent_entity_id: null, display_name: made2.display_name };
+    const node2 = await net.nodeOf(made2.identity_id, { ensure: true });
+    const asked2 = await net.requestConnect({ parentId: node2.id, childId: shopNode.id }, node2);
+    await net.approve({ edgeId: asked2.id }, shopNode);
+    const grant2 = await call(M.own, 'POST', '/api/books-grants', { grantee: made2.identity_id, purpose: 'bank lines', consent: true, preset: 'adviser', posting: 'adviser_posts' });
+    const asSecond = (method, route, body) => call(firm2, method, route, body, { 'x-books-for': M.id, 'x-books-role': 'adviser' });
+    const got2 = await tries(asSecond, theirs), seen2 = await rowSeen(asSecond, theirs);
+    ok('a second posting firm cannot touch the first firm\'s upload', grant2.status === 201 && same(got2, [404, 404, 404]) && seen2.steer === false && (await read(theirs)).state === 'paused', { grant: grant2.status, got2, steer: seen2.steer });
+    const ownerRow = await rowSeen((method, route) => call(M.own, method, route), theirs), ownerStops = await call(M.own, 'POST', stateOf(theirs), { act: 'stop' });
+    ok('the owner steers any upload, and the owner\'s rows carry no restriction', ownerStops.status === 200 && ownerRow.steer === undefined, [ownerStops, ownerRow.steer]);
+    await end(first1);
   } finally {
     server.close();
   }
