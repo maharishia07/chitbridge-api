@@ -49,5 +49,13 @@ assert.deepStrictEqual(held.heldOf(bank([row('account_no', '123456789'), row('re
   const retired = fresh();
   await accounts.retire('shop', 'abc-12345678', 'owner');
   assert.strictEqual(retired.rows.find((one) => one.tag === 'retired_on').value, '2026-06-15');
+  /* two sections that read alike are two accounts: each has its own reference */
+  held_vault = { sections: [bank([row('account_no', '123456789')]).sections[0], bank([row('account_no', '999956789')]).sections[0]] };
+  const [first, second] = held_vault.sections, alike = accounts.refOf(second), dated = (section) => section.rows.some((one) => one.tag === 'retired_on');
+  await accounts.retire('shop', alike, 'owner');
+  assert.deepStrictEqual([dated(first), dated(second)], [true, false]);
+  await accounts.retire('shop', alike + '-2', 'owner');
+  assert.deepStrictEqual([dated(first), dated(second)], [true, true]);
+  assert.notStrictEqual(accounts.refOf(first), accounts.refOf(second));
   console.log('  ok  bank accounts: what needs no database');
-})().catch((failure) => { console.error(failure); process.exit(1); });
+})().catch((failure) => { console.error(failure); process.exitCode = 1; });

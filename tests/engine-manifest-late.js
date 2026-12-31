@@ -8,5 +8,14 @@ module.exports.INFRA = [
   'days-left.js', 'compliance-register.js', 'paper-history.js', 'books-todo-papers.js', 'readiness-gather.js', 'governance-doors.js', 'readiness-applies.js',
   'folded-clearances.js', /* moved out of routes/chits.js: the sender's held clearances copied onto a chit; no rule of its own */
   /* batch upload of a bank statement (30 Dec): what is kept, the server's loop and its reasons; the posting rule stays lib/bank-rules-post */
-  'bank-batch.js', 'bank-batch-run.js','bank-batch-route.js'
+  'bank-batch.js', 'bank-batch-run.js','bank-batch-route.js',
+  /* Bank settings (30 Dec): rows of the shop's own vault and its ledgers; no tax or money rule of a country */
+  'bank-accounts.js' /* the one maintenance of the kept accounts: vault rows, ledger link, refusals */,
+  'bank-checks.js' /* what does not add up between accounts, books and statements: sentences from facts already held */,
+  'bank-facts.js' /* who reads and who changes a bank number: decided by the row's tag and the seat */,
+  'bank-history.js' /* who changed which bank number: last fours into the history, on the save's own transaction */,
+  'bank-limit.js' /* an agreed limit against a ledger balance: drawn, left, past; nothing posted and no total reads it */,
+  'bank-settings-route.js' /* the Bank settings doors, mounted on the governance router */,
+  'profile-import.js' /* moved out of routes/integrations.js: imported profile fields settled by the profile map */,
+  'vault-locked.js' /* one writer's locked turn on the vault */
 ];

@@ -114,6 +114,7 @@
   "GET /api/folders/:id/rules",
   "GET /api/forms/:key",
   "GET /api/forms/instances/:id",
+  "GET /api/governance/bank-accounts",
   "GET /api/governance/boilerplate/:key",
   "GET /api/governance/entities/:id",
   "GET /api/governance/readiness/:bridge_id",
@@ -2510,6 +2511,19 @@
    },
    "grows": false,
    "exercised": true
+  },
+  "GET /api/governance/bank-accounts": {
+   "0": {
+    "trips": 0
+   },
+   "10": {
+    "trips": 0
+   },
+   "100": {
+    "trips": 0
+   },
+   "grows": false,
+   "exercised": false
   },
   "GET /api/governance/boilerplate/:key": {
    "0": {
