@@ -78,6 +78,14 @@ const pageSays = (rows) => rows.filter((row) => row.counting_minor != null).sort
   same(listed([unwritten]).bank_minor, 90000, 'F list: the signed closing of 31 Dec');
   same(pageSays((await ask(box([november, unwritten]), { months: ['2026-11', '2026-12'] })).kept), [90000, '2026-12-31'], 'F page: the same 900.00 at 31 Dec, not 500.00 at 30 Nov');
 
+  /* the rule module itself, one case per rule; refused and fail closed: where no statement carries or was signed for a closing, no figure is given and nothing is said */
+  const Closing = require('../lib/bank-statement-closing');
+  same(Closing.countingOf([file(12, null), file(13, null)]), { counts: null, closing_minor: null, statements: 0 }, 'G no closing anywhere: none counts, no figure is made up');
+  same([...Closing.marksOf([file(12, null)])], [], 'G and no statement is told anything');
+  same(Closing.sameDayOf('2026-12-31', 0), null, 'G nothing disagrees: nothing is said');
+  same([Closing.countingOf([file(12, 510), file(13, 12460)]).closing_minor, Closing.sameDayOf('2026-12-31', 2)], [12460, SAID], 'H the last added counts; the sentence names the day');
+  same(Closing.marksOf([file(12, 510), file(13, 700, { account_id: 'b' })]).size, 2, 'H statements of two accounts on one day do not stand against each other');
+
   console.log('\n  ' + (ran - bad) + ' passed, ' + bad + ' failed (same-day closings)');
   process.exitCode = bad ? 1 : 0;
 })().catch((error) => { console.error(error); process.exitCode = 1; });
