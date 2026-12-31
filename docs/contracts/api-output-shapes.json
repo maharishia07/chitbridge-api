@@ -3219,6 +3219,9 @@
                 },
                 "needs_method": {
                   "type": "boolean"
+                },
+                "proceeds_tax_minor": {
+                  "type": "number"
                 }
               },
               "additionalProperties": false,
@@ -3275,6 +3278,30 @@
           },
           "total_wdv_minor": {
             "type": "number"
+          },
+          "sale_tax": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "collects",
+                  "none",
+                  "unsaid",
+                  "unread"
+                ]
+              },
+              "rate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -26440,6 +26467,9 @@
               },
               "wdv_minor": {
                 "type": "number"
+              },
+              "proceeds_tax_minor": {
+                "type": "number"
               }
             },
             "additionalProperties": false,
@@ -26450,6 +26480,12 @@
           },
           "off": {
             "type": "boolean"
+          },
+          "tax_minor": {
+            "type": "number"
+          },
+          "gain_minor": {
+            "type": "number"
           }
         },
         "additionalProperties": false,
