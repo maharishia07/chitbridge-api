@@ -77,6 +77,7 @@
    "junk_fuzz": true
   },
   "DELETE /api/governance/bank-accounts/:ref": {
+   "output_allowlist": true,
    "foreign_id_404": true
   },
   "DELETE /api/keys/:jti": {
@@ -938,6 +939,9 @@
    "output_allowlist": true,
    "junk_fuzz": true
   },
+  "GET /api/governance/bank-accounts": {
+   "output_allowlist": true
+  },
   "GET /api/governance/boilerplate/:key": {
    "output_allowlist": true,
    "junk_fuzz": true
@@ -1517,6 +1521,7 @@
    "junk_fuzz": true
   },
   "PATCH /api/governance/bank-accounts/:ref": {
+   "output_allowlist": true,
    "foreign_id_404": true
   },
   "PATCH /api/products/:id": {
@@ -2463,10 +2468,15 @@
   "POST /api/governance/ai-draft": {
    "output_allowlist": true
   },
+  "POST /api/governance/bank-accounts": {
+   "output_allowlist": true
+  },
   "POST /api/governance/bank-accounts/:ref/bring-back": {
+   "output_allowlist": true,
    "foreign_id_404": true
   },
   "POST /api/governance/bank-accounts/:ref/retire": {
+   "output_allowlist": true,
    "foreign_id_404": true
   },
   "POST /api/governance/boilerplate/:key/adopt": {
