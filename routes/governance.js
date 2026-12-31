@@ -677,6 +677,7 @@ router.post('/verify', auth, writeGate, ...checked('POST /verify'), async (req, 
 });
 
 router.openapi = { paths: contract.pathsOf(), schemas: {} };
+// @does Bank accounts, or one change to one, in -> we list, keep, change, retire, bring back or remove it -> the accounts (changes: owner only).
 require('../lib/bank-settings-route')(router, { auth, problem, said, thrownAs, checked }); /* router.get('/bank-accounts') · router.post('/bank-accounts') · router.patch('/bank-accounts/:ref') · router.post('/bank-accounts/:ref/retire') · router.post('/bank-accounts/:ref/bring-back') · router.delete('/bank-accounts/:ref'): each is 404 while CB_BANK_SETTINGS is off */
 
 module.exports = router;
