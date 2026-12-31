@@ -496,3 +496,5 @@ function bkNoJournalWords() {
 function bkNotShownWords(more) {
   return tx(more ? 'That entry is on a later page' : 'Not in these dates');
 }
+/** the ONE sentence for a window that could not be opened (bank-window.js, books-analytics.js) */
+function cbWindowShutWords() { return tx('The window did not open. Try again.'); }

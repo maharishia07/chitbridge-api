@@ -260,4 +260,7 @@ INFRA.push('bank-rules-post.js', 'bank-rules-post-route.js'); /* post-by-rule: a
 INFRA.push('client-access.js'); /* a firm asks a business for access and the owner's one yes gives it: plumbing between a screen and edge rows */
 INFRA.push('network-tree.js'); /* where a business sits in a tree (a loop is refused, a branch moves with its parent): edge and node rows, no money, tax or engine rule */
 PENDING.push('books-grant-posting.js'); /* who posts under an adviser grant and up to what amount per entry: a rule about authority; cb-capability says whether it moves to an engine */
+/* 30 Dec, posting by rules with tax */
+ENGINE.push('bank-entry.js', 'bank-entry-rated.js', 'bank-entry-takings.js'); /* engines v1.182.0: what a bank line's entry carries, adopted */
+INFRA.push('bank-money-in-guard.js', 'bank-rules-post-tax.js', 'books-line-note.js'); /* a look before posting, the engine's tax split handed to a rule's entry, the words of a journal line: no posting or tax rule of their own */
 module.exports = { INFRA, PENDING, ENGINE };

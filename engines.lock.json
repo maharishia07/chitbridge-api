@@ -2,8 +2,11 @@
   "$comment": "The engines this platform ADOPTS from chitbridge-engines â€” ONE PIN PER ENGINE, so a rollout moves one engine at a time. Change a pin, then run: node ../chitbridge-engines/tools/adopt.cjs . â€” never edit an adopted file.",
   "pins": {
     "money": "1.163.0",
-    "bank-recon": "1.179.0",
+    "bank-recon": "1.182.0",
     "bank-recon-match": "1.181.0",
+    "bank-entry": "1.182.0",
+    "bank-entry-rated": "1.160.0",
+    "bank-entry-takings": "1.182.0",
     "tax-packs": "1.111.4",
     "tax-slab": "1.112.0",
     "tax": "1.111.4",
@@ -45,7 +48,7 @@
     "pack-kit": "1.136.0",
     "reg-in": "1.176.0",
     "reg-au-movein": "1.98.0",
-    "reg-au": "1.177.0",
+    "reg-au": "1.182.0",
     "reg-au-v1017": "1.167.0",
     "reg-au-v1018": "1.169.0",
     "reg-au-v1019": "1.176.0",
@@ -100,6 +103,15 @@
     ],
     "bank-recon-match": [
       "lib/bank-recon-match.js"
+    ],
+    "bank-entry": [
+      "lib/bank-entry.js"
+    ],
+    "bank-entry-rated": [
+      "lib/bank-entry-rated.js"
+    ],
+    "bank-entry-takings": [
+      "lib/bank-entry-takings.js"
     ],
     "money": [
       "lib/money.js",
@@ -422,8 +434,11 @@
     ]
   },
   "sha256": {
-    "bank-recon": "f588859e9d92455aa43220237d3373f422b4980b79cd0daec7bf5193e3cf9d30",
+    "bank-recon": "547dfa224787600441a3c07ec13e1087f17161eec9789c34cbfbbe543d5efb83",
     "bank-recon-match": "0a05e7d473f89d011a436e8b5d9acd6f813764c0fb70a3d5c0e5de0b041a7cb8",
+    "bank-entry": "45067d4b8c6465dd37fd84ad0ec7bf097c1628351cf5887d1d163085e8b92b45",
+    "bank-entry-rated": "05f6b361d0d05d54b4c186870b0e647bbc7674aa68105cb37d106339aa237c29",
+    "bank-entry-takings": "0f8a1d98152cd2fb3f4dcf6a3d6e55884bf6298178d59ab329f80edae37accfa",
     "money": "cd3f5e3c6816e5a616d3bf2ca94fcd2a8ab3268c86492f93a7b1035c6d41aa14",
     "tax-packs": "21c940119e567b2f5ede6b4369fd2ac2ee19524902f0ffcb296f2bdd590e399b",
     "tax-slab": "387e3756a90d9ec79fcfeb0477afc1699c6a2be7c08fc4aa47d37fa598906fd9",
@@ -466,7 +481,7 @@
     "pack-kit": "d1fe18781e2f31894c1c7cb9d0a959c0c7f968a899870399ba9ccbd0e03756a8",
     "reg-in": "ebc965a159dd42a3696181a0f7b815749d6ee804ce44fffec2f4e957d93e87ff",
     "reg-au-movein": "d7e729a109ab07919f92f8391ed9d6bcf3b9450b51991d911917e5198e2832ae",
-    "reg-au": "44b12ecca165a59a5fef8e97c7650512bad3645d0d36647b2d1be542ffdab0ed",
+    "reg-au": "0fa55c471a78451bae334351e4e927db43d5ed60384396a8c6d00d83d8e5977f",
     "reg-ae-law": "3914c449f2f0dafda65b2421b5ebde7ce38a0dd86ea388ea7cc9a7235fd1389b",
     "reg-ae": "6e36894711f5a44d448530d68fd3e6ea79d2fc6e6fcf3ca039e6ede3a1f3e63d",
     "reg-sg": "fb23b745ef13258f54bf9c72f38c397e28e3c4f7d461094587f39bbded8883bd",

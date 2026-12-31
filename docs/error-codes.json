@@ -2749,6 +2749,33 @@
    ]
   },
   {
+   "code": "BANK_MONEY_STANDS",
+   "status": "409",
+   "title": "Already in your books?",
+   "shopkeeper": "This money looks already in your books, so nothing was added.",
+   "hint": "Open the entry named; say whether it is the same money or other money.",
+   "fix": {
+    "none": true,
+    "label": "Open the entry named"
+   },
+   "owner_area": "books",
+   "since": "2026-12-30",
+   "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/drafts/:id/send",
+    "POST /api/books/bank/rules/post",
+    "POST /api/books/bank/transfers/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
    "code": "BANK_MONTH_CLOSED_TO_MOVES",
    "status": "422",
    "title": "Bank month signed off",
@@ -2787,6 +2814,23 @@
    "title": "Rule goes against another",
    "shopkeeper": "This rule goes against another rule: both take the same lines, with different answers. Nothing was kept.",
    "hint": "Change one of them, or say that this one comes first.",
+   "fix": {
+    "link": "/accounts.html#bank",
+    "label": "Open the Bank page"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-30",
+   "raised_by": [
+    "POST /api/books/bank/rules",
+    "POST /api/books/bank/rules/post"
+   ]
+  },
+  {
+   "code": "BANK_RULE_HAS_POSTED",
+   "status": "422",
+   "title": "Rule has posted entries",
+   "shopkeeper": "This rule has posted entries, so it was not deleted.",
+   "hint": "Switch it off instead.",
    "fix": {
     "link": "/accounts.html#bank",
     "label": "Open the Bank page"
