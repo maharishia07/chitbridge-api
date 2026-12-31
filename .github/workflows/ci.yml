@@ -566,6 +566,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bank-statement-undo.realstack.cjs
+      - name: BATCH UPLOAD (30 Dec) · a kept statement worked through by the server - added, waiting, left out, pause, stop, the same file again, Undo waits for a running batch; real Postgres as cb_app (before the step that takes b942 away)
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-batch.realstack.cjs
       - name: ERROR RAISE PROOF (18 Dec) · the codes whose raise site needs a database are raised on real data and answered under their own code in the one error shape, real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
@@ -651,13 +658,6 @@ jobs:
           NODE_ENV: test
           CB_WEB_REPO: .side/chitbridge-web
         run: node tests/bank-same-again-page.realstack.cjs
-      - name: BANK LINE AND A HELD BILL (31 Dec) · the Bank sheet's own code asks about a supplier's bill on hold before it is paid; real Postgres as cb_app
-        env:
-          API_BASE: http://127.0.0.1:3000
-          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
-          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
-          NODE_ENV: test
-        run: CB_WEB_DIR="$PWD/.side/chitbridge-web" node tests/bank-held-bill-page.realstack.cjs
       - name: DAYBOOK ONE READER (10 Dec) · total_minor, posted_by, needs / quiet per day on real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
@@ -739,7 +739,6 @@ jobs:
           node tests/bank-rules-post.realstack.cjs
           node tests/bank-rules-autopost.realstack.cjs
           node tests/bank-rules-steps.realstack.cjs
-          node tests/bank-batch.realstack.cjs
           node tests/acc-books-readers-firm.realstack.cjs
           node tests/acc-books-readers-seats.realstack.cjs
           node tests/acc-books-writer-hooks.realstack.cjs
@@ -1221,6 +1220,15 @@ jobs:
           CB_ENGINES_DIR: ${{ github.workspace }}/chitbridge-engines
           NODE_ENV: test
         run: node tests/biz-bank.realstack.cjs
+      - name: BANK LINE AND A HELD BILL (31 Dec) · the Bank sheet's own code asks about a supplier's bill on hold before it is paid; real Postgres as cb_app
+        if: ${{ env.HAS_ENGINES_TOKEN == 'true' }}
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          CB_ENGINES_DIR: ${{ github.workspace }}/chitbridge-engines
+          NODE_ENV: test
+        run: CB_WEB_DIR="$PWD/.side/chitbridge-web" node tests/bank-held-bill-page.realstack.cjs
       - name: BB-P1-1 · a returned cheque and an opening-balance loan, the bank reconciliation at 0.00, real Postgres as cb_app
         if: ${{ env.HAS_ENGINES_TOKEN == 'true' }}
         env:
