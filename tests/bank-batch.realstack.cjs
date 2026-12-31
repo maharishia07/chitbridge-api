@@ -98,7 +98,7 @@ async function main() {
     const start = async (id) => Batch.create(await asOwner(), M.id, { account: bank, file_id: id });
     const read = async (id) => (await withEntity(M.id, (h) => Batch.list(h, M.id, {}))).rows.find((row) => row.id === id);
     const drain = async () => { for (let at = 0; at < 2000; at++) if (!(await Run.tick())) return; };
-    const entries = async () => (await withEntity(M.id, (h) => h.query("SELECT count(*)::int AS n FROM journal_entry e WHERE e.entity_id = $1 AND e.narration LIKE 'Posted by rule %' AND e.reverses_entry_id IS NULL AND NOT EXISTS (SELECT 1 FROM journal_entry r WHERE r.entity_id = e.entity_id AND r.reverses_entry_id = e.entry_id)", [M.id]))).rows[0].n;
+    const entries = async () => (await withEntity(M.id, (h) => h.query("SELECT count(*)::int AS n FROM journal_entry e JOIN bank_rule_run run ON run.entity_id = e.entity_id AND run.entry_id = e.entry_id WHERE e.entity_id = $1 AND e.reverses_entry_id IS NULL AND NOT EXISTS (SELECT 1 FROM journal_entry r WHERE r.entity_id = e.entity_id AND r.reverses_entry_id = e.entry_id)", [M.id]))).rows[0].n;
     const figures = (row) => [row.total, row.added, row.there, row.wait, row.todo, row.amount_minor, row.state];
     const same = (one, two) => JSON.stringify(one) === JSON.stringify(two);
 
