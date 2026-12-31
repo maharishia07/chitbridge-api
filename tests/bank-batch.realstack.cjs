@@ -33,7 +33,7 @@ const fakeAuth = async (req, res, next) => { try { req.identity = JSON.parse(Str
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 30; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 33; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 900))); } };
 const RUN = 'bb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -243,8 +243,24 @@ async function main() {
     const firmList = await asFirm('GET', '/api/books/bank/batches');
     const firmRow = firmList.status === 200 ? firmList.body.rows.find((row) => row.id === firmId2) : null;
     ok('the firm that may post starts, pauses, resumes and reads an upload: 2 added = 26.00', firmStart.status === 201 && firmPause.status === 200 && firmGo.status === 200 && !!firmRow && same(figures(firmRow), [2, 2, 0, 0, 0, 2600, 'finished']) && (await entries()) === atFirm + 2, [firmStart, firmPause, firmGo, firmList.status, firmRow && figures(firmRow), firmRow && firmRow.why]);
+    /* the firm's name and grant are on each entry, as on an entry it posts by hand */
+    const stamped = (await withEntity(M.id, (h) => h.query('SELECT e.grant_id::text AS grant_id, e.by_firm FROM bank_batch_line l JOIN journal_entry e ON e.entity_id = l.entity_id AND e.entry_id = l.entry_id WHERE l.entity_id = $1 AND l.batch_id = $2', [M.id, firmId2]))).rows;
+    ok('each entry the upload added carries the grant and the firm\'s name', stamped.length === 2 && stamped.every((row) => row.grant_id === may && row.by_firm === made.display_name), stamped);
+    /* access ended in the middle · by hand: 30 lines of 14.50, one turn adds 25, the grant ends, the other 5 are never added */
+    const half30 = [];
+    for (let at = 0; at < 30; at++) half30.push({ date: day(75 - at), words: 'PAPERCO MID N' + at, cents: -1450 });
+    const midStart = await asFirm('POST', '/api/books/bank/batches', { account: bank, file_id: await keep('mid.csv', half30) });
+    const atMid = await entries();
+    await Run.tick();
     await end(may);
-    const ended = await asFirm('GET', '/api/books/bank/batches');
+    await drain();
+    const mid = await read((midStart.body || {}).id);
+    ok('a grant ended in the middle of a run: 25 added stay, the rest is not added, the upload is paused and says why', midStart.status === 201 && !!mid && same([mid.added, mid.todo, mid.state], [25, 5, 'paused']) && /no longer add/.test(String(mid.why)) && (await entries()) === atMid + 25, [midStart, mid && figures(mid), mid && mid.why]);
+    const blindSeat = await give({ preset: 'adviser', posting: 'adviser_posts', can_see_costs: false });
+    const blindList = await asFirm('GET', '/api/books/bank/batches'), blindStart = await asFirm('POST', '/api/books/bank/batches', { account: bank, file_id: firmFile });
+    ok('a firm without cost sight neither reads nor starts an upload', blindList.status === 403 && blindList.body.rows === undefined && blindStart.status === 403, [blindList, blindStart]);
+    await end(blindSeat);
+    const ended =await asFirm('GET', '/api/books/bank/batches');
     ok('after its access ends the firm reads nothing', ended.status === 403 && ended.body.rows === undefined, ended);
     const approves = await give({ preset: 'adviser', posting: 'owner_approves' });
     const held2 = await asFirm('POST', '/api/books/bank/batches', { account: bank, file_id: firmFile });
