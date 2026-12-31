@@ -2,7 +2,7 @@
 // CALLED BY routes/governance.js (mounted on the governance router, so auth and the schema check are the router's own)
 // CARD  16-finance/bank-reconciliation-and-bank-rail
 /**
- * routes/bank-settings-route.js — the doors of Bank settings (lib/bank-accounts does the work). Its own file because routes/governance.js may not grow (filesize ratchet).
+ * routes/governance-bank-settings.js — the doors of Bank settings (lib/bank-accounts does the work). Its own file because routes/governance.js may not grow (filesize ratchet).
  * OWNS      GET · POST · PATCH · DELETE /api/governance/bank-accounts and its retire and bring-back
  * FLOW      request ──▶ auth ──▶ the switch CB_BANK_SETTINGS (off = 404) ──▶ who may (the owner changes; the owner or a reader of the bank record sees) ──▶ lib/bank-accounts ──▶ the answer
  * OWNER     cb-settings (the routes are signed by cb-api)

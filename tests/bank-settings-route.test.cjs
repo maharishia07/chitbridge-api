@@ -3,7 +3,7 @@
 /**
  * CARD  16-finance/bank-reconciliation-and-bank-rail
  * OWNER cb-settings · RISK personal-data
- * tests/bank-settings-route.test.cjs — the rules of the six Bank settings doors (routes/bank-settings-route), one case each: the switch, who may see, who may change,
+ * tests/bank-settings-route.test.cjs — the rules of the six Bank settings doors (routes/governance-bank-settings), one case each: the switch, who may see, who may change,
  * what reaches the library, a refusal in its own words, and fail closed when a read or the vault is unavailable. No database: lib/bank-accounts is a stand-in that notes each call.
  * Run: node tests/bank-settings-route.test.cjs
  */
@@ -30,7 +30,7 @@ stand('../lib/bank-accounts', {
   remove: act('remove', { ref: 'acct-ref-0001' })
 });
 
-const mount = require('../routes/bank-settings-route');
+const mount = require('../routes/governance-bank-settings');
 const { problem } = require('../lib/problem');
 const { said, thrownAs, contract } = require('../lib/governance-contract');
 
