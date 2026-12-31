@@ -24,10 +24,11 @@ const file = (seq, closing, over) => Object.assign({ id: 'f' + seq, account_id: 
 const account = (ends) => ({ account_id: 'a', code: '1010', name: 'Savings', label: null, statement_to: '2026-12-31', newest_to: '2026-12-31', closing_minor: '510', books_minor: '1550', statement_currency: 'AUD', spans: [['2026-07-01', '2026-12-31']], first_day: '2026-07-01', made_on: null,
   ends: ends.map((one) => ({ period_from: one.period_from, seq: Number(one.seq), closing_minor: one.closing_minor, signed_minor: one.signed_minor == null ? null : one.signed_minor })) });
 const listed = (ends) => B.clientView({ entity_id: 'x', currency: 'AUD', currencies: 1, accounts: [account(ends)], files: null, signed: null }, ['2026-12'], '2027-01-05').accounts[0];
+const SAID = { day: '2026-12-31', statements: 2, words: 'Two statements end on 31 Dec 2026 with different closing balances.' };
 const both = (files, fn) => [fn(files), fn(files.slice().reverse())];
 
 const differ = [file(12, 510), file(13, 12460)];
-both(differ, listed).forEach((one, n) => same([one.bank_minor, one.bank_minus_books_minor, one.same_day], [12460, 10910, { day: '2026-12-31', statements: 2 }], 'A list, order ' + n + ': the last added counts and the day is named'));
+both(differ, listed).forEach((one, n) => same([one.bank_minor, one.bank_minus_books_minor, one.same_day], [12460, 10910, SAID], 'A list, order ' + n + ': the last added counts and the day is named'));
 both(differ, (files) => Page.keptOf(files, new Map())).forEach((kept, n) => same(kept.map((k) => [k.id, k.counts !== false, k.same_day || null]).sort(), [['f12', false, null], ['f13', true,{ day: '2026-12-31', statements: 2 }]], 'A page, order ' + n + ': the same statement is marked'));
 
 both([file(12, 510), file(13, 510)], listed).forEach((one, n) => same([one.bank_minor, one.same_day], [510, null], 'B list, order ' + n + ': one closing, nothing to say'));
