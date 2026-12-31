@@ -224,9 +224,12 @@ async function main() {
 
     /* a second money among the rows is refused at the route, never added up. Last: the row stays (the table takes no delete) */
     await withEntity(M.id, (h) => h.query(`INSERT INTO pay_run_money (entity_id, entry_id, run_id, person_key, employee_id, kind, amount_minor, currency, ledger_code, retain_until, naming_key)
-      SELECT entity_id, entry_id, run_id, person_key, employee_id, kind, amount_minor, 'NZD', ledger_code, retain_until, 'second-money' FROM pay_run_money WHERE entity_id = $1 AND kind = 'paid' LIMIT 1`, [M.id]));
+      SELECT entity_id, $2::uuid, $3::uuid, person_key, employee_id, kind, amount_minor, 'NZD', ledger_code, retain_until, 'second-money' FROM pay_run_money WHERE entity_id = $1 AND kind = 'paid' LIMIT 1`, [M.id, paymentId, runId]));
     const two = await call(owner, 'GET', runsAt);
     ok('29 money in two currencies: the list is refused (409 MONEY_CURRENCY_MISMATCH, as the code is registered) and gives no figure', two.status === 409 && two.body.code === 'MONEY_CURRENCY_MISMATCH' && !/_minor|Kit Lowen/.test(JSON.stringify(two.body)), said(two));
+    const rowsWithTwo = await rows();
+    const named2 = await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people, client_ref: RUN + '-two' } });
+    ok('30 naming against a payment that holds two moneys is refused 409 and keeps nothing', named2.status === 409 && named2.body.code === 'MONEY_CURRENCY_MISMATCH' && (await rows()) === rowsWithTwo, said(named2));
   } finally {
     server.close();
   }
