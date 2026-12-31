@@ -33,15 +33,15 @@ const fakeAuth = async (req, res, next) => { try { req.identity = JSON.parse(Str
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 26; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 30; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 900))); } };
 const RUN = 'bb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
 const day = (back) => shopDayAt(-back, 'Australia/Sydney');
 const au = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
 
-async function call(who, method, route, body) {
-  const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': 'bb-' + crypto.randomUUID() };
+async function call(who, method, route, body, more) {
+  const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': 'bb-' + crypto.randomUUID(), ...more };
   const res = await fetch(base + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   let out = null;
   try { out = await res.json(); } catch (_) { out = null; }
@@ -64,6 +64,7 @@ async function main() {
   const app = express();
   app.use(express.json({ limit: '8mb' }));
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
+  app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   const Batch = require(path.join(API, 'lib', 'bank-batch.js'));
@@ -219,6 +220,40 @@ async function main() {
     const belowFile = await keepText('below.json', JSON.stringify([{ date: day(4), description: 'PAPERCO BELOW', debit_minor: -2200, credit_minor: 0 }, { date: day(3), description: 'PAPERCO ABOVE', debit_minor: 2300, credit_minor: 0 }]));
     const below = await call(M.own, 'POST', '/api/books/bank/batches', { account: bank, file_id: belowFile });
     ok('an amount below zero: nothing is started, it is said, never dropped', below.status === 422 && /below zero/.test(String(below.body.detail)) && /Nothing was started/.test(below.body.detail), below);
+
+    /* AN ACCOUNTANT'S FIRM · by hand: 2 lines of 13.00 = 26.00, added by the firm that may post; who may answer bank lines may upload, nobody else */
+    const net = require(path.join(API, 'src', 'services', 'network'));
+    const firmId = 'CB' + RUN + 'p';
+    const { rows: [made] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id, display_name", [firmId, 'Firm ' + RUN, firmId.toLowerCase()]);
+    const firm = { identity_id: made.identity_id, bridge_id: firmId, identity_type: 'entity', parent_entity_id: null, display_name: made.display_name };
+    const node = await net.nodeOf(made.identity_id, { ensure: true }), shopNode = await net.nodeOf(M.id, { ensure: true });
+    const asked = await net.requestConnect({ parentId: node.id, childId: shopNode.id }, node);
+    await net.approve({ edgeId: asked.id }, shopNode);
+    const give = async (terms) => { const g = await call(M.own, 'POST', '/api/books-grants', Object.assign({ grantee: made.identity_id, purpose: 'bank lines', consent: true }, terms)); if (g.status !== 201) throw new Error('grant ' + JSON.stringify(g)); return g.body.grant_id; };
+    const end = (id) => call(M.own, 'POST', '/api/books-grants/' + id + '/revoke', {});
+    const asFirm = (method, route, body, role) => call(firm, method, route, body, { 'x-books-for': M.id, 'x-books-role': role || 'adviser' });
+    const firmFile = await keep('firm.csv', [{ date: day(2), words: 'PAPERCO FIRM A', cents: -1300 }, { date: day(2), words: 'PAPERCO FIRM B', cents: -1300 }]);
+    const may = await give({ preset: 'adviser', posting: 'adviser_posts' });
+    const atFirm = await entries();
+    const firmStart = await asFirm('POST', '/api/books/bank/batches', { account: bank, file_id: firmFile });
+    const firmId2 = (firmStart.body || {}).id;
+    const firmPause = await asFirm('POST', '/api/books/bank/batches/' + firmId2 + '/state', { act: 'pause' });
+    const firmGo = await asFirm('POST', '/api/books/bank/batches/' + firmId2 + '/state', { act: 'go' });
+    await drain();
+    const firmList = await asFirm('GET', '/api/books/bank/batches');
+    const firmRow = firmList.status === 200 ? firmList.body.rows.find((row) => row.id === firmId2) : null;
+    ok('the firm that may post starts, pauses, resumes and reads an upload: 2 added = 26.00', firmStart.status === 201 && firmPause.status === 200 && firmGo.status === 200 && !!firmRow && same(figures(firmRow), [2, 2, 0, 0, 0, 2600, 'finished']) && (await entries()) === atFirm + 2, [firmStart, firmPause, firmGo, firmList.status, firmRow && figures(firmRow), firmRow && firmRow.why]);
+    await end(may);
+    const ended = await asFirm('GET', '/api/books/bank/batches');
+    ok('after its access ends the firm reads nothing', ended.status === 403 && ended.body.rows === undefined, ended);
+    const approves = await give({ preset: 'adviser', posting: 'owner_approves' });
+    const held2 = await asFirm('POST', '/api/books/bank/batches', { account: bank, file_id: firmFile });
+    ok('a firm whose lines the owner approves first cannot start an upload', held2.status === 403, held2);
+    await end(approves);
+    const audit = await give({ preset: 'auditor' });
+    const auditList = await asFirm('GET', '/api/books/bank/batches', undefined, 'auditor'), auditStart = await asFirm('POST', '/api/books/bank/batches', { account: bank, file_id: firmFile }, 'auditor');
+    ok('an auditor neither reads nor starts an upload', auditList.status === 403 && auditList.body.rows === undefined && auditStart.status === 403, [auditList, auditStart]);
+    await end(audit);
   } finally {
     server.close();
   }
