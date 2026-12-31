@@ -211,7 +211,7 @@ async function paidShop(tag) {
     expect((await kept()) === 100, 'one press said twice keeps 1.00, got ' + (await kept()));
     const over = await press(9901, RUN + '-s13b');
     const words = over.b.detail || over.b.message || '';
-    expect(over.status === 409 && code(over) === 'STAFF_PAYMENT_ABOVE_PAYMENT' && words === 'The people add up to A$99.01 and A$99.00 of that payment is left to name. Nothing was posted.', 'expected both figures, got ' + over.status + ' ' + words);
+    expect(over.status === 409 && code(over) === 'STAFF_PAYMENT_ABOVE_PAYMENT' && words === 'The people add up to more than is left of that payment. Nothing was posted.' && !/99\.0|9901|9900/.test(JSON.stringify(over.b)), 'expected a refusal with no pay figure anywhere in it, got ' + over.status + ' ' + JSON.stringify(over.b));
     ok(await press(9900, RUN + '-s13c'), 'say the other 99.00');
     expect((await kept()) === 10000, 'all 100.00 is named, got ' + (await kept()));
     posted(await run(shop, 2000, { replaces: first }), 'redo');
@@ -249,6 +249,18 @@ async function paidShop(tag) {
     const late = await send(2000, RUN + '-s15b');
     const said15 = await late.json();
     expect(late.status === 200 && said15.duplicate === true && (await kept()) === 3000, 'the late retry is known by its key and adds nothing: ' + late.status + ' ' + said(said15) + ' kept ' + (await kept()));
+    return 'ok';
+  });
+  await kase('S16', 'a run id that is no id is answered as a run that is not there: the same 404, the same keys', async () => {
+    const shop = await shopWith('s16');
+    const body = { payment_entry_id: '00000000-0000-4000-8000-00000000b001', people: [{ person: KIT, amount_minor: 100 }] };
+    const asked = async (runId) => {
+      const reply = await books(shop.token, '/pay-runs/' + runId + '/money', { method: 'POST', body });
+      const { request_id, ...rest } = reply.b;
+      return { status: reply.status, rest };
+    };
+    const unknown = await asked('00000000-0000-4000-8000-00000000b002'), noId = await asked('last-week');
+    expect(unknown.status === 404 && JSON.stringify(noId) === JSON.stringify(unknown), 'expected the two alike, got ' + JSON.stringify(noId) + ' beside ' + JSON.stringify(unknown));
     return 'ok';
   });
   await pg.end();
