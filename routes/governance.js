@@ -677,7 +677,7 @@ router.post('/verify', auth, writeGate, ...checked('POST /verify'), async (req, 
 });
 
 router.openapi = { paths: contract.pathsOf(), schemas: {} };
-require('../lib/bank-settings-route')(router, { auth, problem, said, thrownAs, checked }); /* router.get('/bank-accounts') and the rest of Bank settings: each route is 404 while CB_BANK_SETTINGS is off */
+require('../lib/bank-settings-route')(router, { auth, problem, said, thrownAs, checked }); /* router.get('/bank-accounts') · router.post('/bank-accounts') · router.patch('/bank-accounts/:ref') · router.post('/bank-accounts/:ref/retire') · router.post('/bank-accounts/:ref/bring-back') · router.delete('/bank-accounts/:ref'): each is 404 while CB_BANK_SETTINGS is off */
 
 module.exports = router;
 module.exports.assertChitAllowed = assertChitAllowed;

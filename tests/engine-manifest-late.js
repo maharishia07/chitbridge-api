@@ -17,5 +17,6 @@ module.exports.INFRA = [
   'bank-limit.js' /* an agreed limit against a ledger balance: drawn, left, past; nothing posted and no total reads it */,
   'bank-settings-route.js' /* the Bank settings doors, mounted on the governance router */,
   'profile-import.js' /* moved out of routes/integrations.js: imported profile fields settled by the profile map */,
-  'vault-locked.js' /* one writer's locked turn on the vault */
+  'vault-locked.js' /* one writer's locked turn on the vault */,
+  'sql-one-statement.js' /* is there more than one statement in an SQL text: asked by db/index.js before a batch read */
 ];
