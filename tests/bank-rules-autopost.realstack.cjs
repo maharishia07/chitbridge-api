@@ -36,7 +36,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 14;/* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 20; /*the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
