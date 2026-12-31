@@ -704,6 +704,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-pl-compare.realstack.cjs
+      - name: "P&L AND STATEMENT TO A MID-MONTH DAY (31 Dec) · a month with entries only after that day is answered, last year's figure stands beside; real Postgres as cb_app"
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-pl-midmonth.realstack.cjs
       - name: ONE VERSION (27 Dec) · bank rules (order, written for all clients, posting by itself), a line already in the books, who reads the books, the writer's hooks, trial balance over periods - real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
