@@ -2419,7 +2419,7 @@
    ]
   },
   "POST /api/books/bank/rules/post": {
-   "cases": 9,
+   "cases": 10,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
