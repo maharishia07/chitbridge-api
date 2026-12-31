@@ -30,10 +30,6 @@ stand('../lib/bank-accounts', {
   remove: act('remove', { ref: 'acct-ref-0001' })
 });
 
-const mount = require('../routes/governance-bank-settings');
-const { problem } = require('../lib/problem');
-const { said, thrownAs, contract } = require('../lib/governance-contract');
-
 const SHOP = '11111111-1111-4111-8111-111111111111';
 const OWNER = { identity_id: SHOP, identity_type: 'entity' };
 const STAFF = { identity_id: '66666666-6666-4666-8666-666666666666', parent_entity_id: SHOP, identity_type: 'actor', access_level: 'viewer' };
@@ -50,11 +46,11 @@ const auth = (req, res, next) => {
   next();
 };
 auth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
+stand('../middleware/auth', auth);
+const router = require('../routes/governance-bank-settings');
 
 async function main() {
   console.error = () => undefined; /* a 5xx is logged; the cases read the answer */
-  const router = express.Router();
-  mount(router, { auth, problem, said, thrownAs, checked: contract.checked });
   const app = express();
   app.use(express.json());
   app.use(router);

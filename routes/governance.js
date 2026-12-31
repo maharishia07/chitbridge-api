@@ -677,8 +677,7 @@ router.post('/verify', auth, writeGate, ...checked('POST /verify'), async (req, 
 });
 
 router.openapi = { paths: contract.pathsOf(), schemas: {} };
-// @does Bank accounts, or one change to one, in -> we list, keep, change, retire, bring back or remove it -> the accounts (changes: owner only).
-require('./governance-bank-settings')(router, { auth, problem, said, thrownAs, checked }); /* router.get('/bank-accounts') · router.post('/bank-accounts') · router.patch('/bank-accounts/:ref') · router.post('/bank-accounts/:ref/retire') · router.post('/bank-accounts/:ref/bring-back') · router.delete('/bank-accounts/:ref'): each is 404 while CB_BANK_SETTINGS is off */
+router.use(require('./governance-bank-settings')); /* Bank settings: /bank-accounts and its retire, bring-back (a part of this router); each is 404 while CB_BANK_SETTINGS is off */
 
 module.exports = router;
 module.exports.assertChitAllowed = assertChitAllowed;
