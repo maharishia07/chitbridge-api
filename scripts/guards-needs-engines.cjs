@@ -42,6 +42,7 @@ const NEEDS_ENGINES = [
   'books-todo-unposted.test.cjs',
   'books-todo.test.cjs',
   'books-manual-events.test.cjs',
+  'staff-pay-countries.test.cjs',
   'books-bank-line-tax.test.cjs',
   'books-supplier-bill-ask.test.cjs',
   'books-voucher-series.test.cjs',

@@ -988,7 +988,7 @@
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) target[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-hi: the screen was not repainted with the new words', failure); }
 })();
 
 /* The Tax month's left-out bills line (api #1180); the plural category is the gettext key (msgid, a separator, then the plural category). */
@@ -1040,8 +1040,14 @@
     'Received, unpaid': 'प्राप्त, अवैतनिक',
     'Issued, unpaid': 'जारी, अवैतनिक',
     'Customers are late with {money}': 'ग्राहकों की {money} की देरी है',
+    'Nothing can be sent from here for this bill. Copy the words, or use WhatsApp or Call.': 'इस बिल के लिए यहाँ से कुछ नहीं भेजा जा सकता। शब्द कॉपी करें, या WhatsApp या कॉल का उपयोग करें।',
+    'Copy the words': 'शब्द कॉपी करें',
     'Customers owe you {money} net': 'ग्राहकों पर आपका {money} बकाया (शुद्ध)',
     'You owe suppliers {money} net': 'आप पर आपूर्तिकर्ताओं का {money} बकाया (शुद्ध)',
+    'Customers owe you {money}': 'ग्राहकों पर आपका {money} बकाया',
+    'Paid ahead by a customer: {money}, not taken off here.': 'एक ग्राहक ने पहले से दिया: {money}, यहाँ घटाया नहीं गया।',
+    'You owe suppliers {money}': 'आप पर आपूर्तिकर्ताओं का {money} बकाया',
+    'Paid ahead to a supplier: {money}, not taken off here.': 'एक आपूर्तिकर्ता को पहले से दिया: {money}, यहाँ घटाया नहीं गया।',
     'Day': 'दिन',
     'Gross profit (sales less cost of sales)': 'सकल लाभ (बिक्री घटा बिक्री की लागत)',
     'Home': 'होम',
@@ -1381,6 +1387,27 @@
     'Half year': 'Half year',
     'Your books begin': 'Your books begin',
     'no change shown': 'no change shown',
+    /* TO TRANSLATE: the one Compare button's words of 29 Dec, English until a translation is given */
+    'off': 'off',
+    'up to': 'up to',
+    'up to today': 'up to today',
+    'today': 'today',
+    'Up to': 'Up to',
+    'Of which': 'Of which',
+    'You will see': 'You will see',
+    'nothing in the books': 'nothing in the books',
+    'Nothing in': 'Nothing in',
+    'Hide': 'Hide',
+    'new': 'new',
+    'Change between them': 'Change between them',
+    '2, this year and last': '2, this year and last',
+    'One fewer': 'One fewer',
+    'One more': 'One more',
+    'year on year': 'year on year',
+    'months': 'months',
+    'quarters': 'quarters',
+    'half years': 'half years',
+    'years': 'years',
   };
   for (var said in pack) if (Object.prototype.hasOwnProperty.call(pack, said)) target[said] = pack[said];
   try {

@@ -45,10 +45,10 @@ async function rig(shopRow, shopDay, invoicesHeld) {
   X.T.parties.push({ owner: SHOP, party_id: SUPP, party_no: 'P-00002', name: 'Kumar Traders', supplier: true, credit_days: 30 });
   return { X, q, srv, SHOP, CUST, SUPP, asOwner: () => { WHO = OWNER; }, asStaff: () => { WHO = STAFF; }, asAdviser: () => { WHO = ADVISER; }, close: () => srv.close() };
 }
-/** a ledger the shop adds for one employee, under Loans & Advances (Asset) — through the real POST /accounts */
-async function addStaffLedger(R, name) {
+/** a ledger the shop adds for one employee, under the pack's advance group (India's when not named) — through the real POST /accounts */
+async function addStaffLedger(R, name, groupName = 'Loans & Advances (Asset)') {
   const accs = await R.q('GET', '/accounts');
-  const grp = accs.body.accounts.find((a) => a.is_group && a.name === 'Loans & Advances (Asset)');
+  const grp = accs.body.accounts.find((a) => a.is_group && a.name === groupName);
   const r = await R.q('POST', '/accounts', { name, parent_code: grp.code });
   return r.body.account;
 }

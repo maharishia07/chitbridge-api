@@ -31,7 +31,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const COUNTRIES = [['AU', 'AUD', 'Australia/Sydney', 7], ['IN', 'INR', 'Asia/Kolkata', 4], ['AE', 'AED', 'Asia/Dubai', 1], ['NZ', 'NZD', 'Pacific/Auckland', 4]];
-const EACH = 39;/* the checks per country, counted: fewer ran = a failure */
+const EACH = 40;/* the checks per country, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 600);
@@ -89,6 +89,8 @@ async function country([code, currency, timezone, fy], n) {
   const nine = ((moves.body && moves.body.moves) || []).find((one) => one.amount_minor === 90000);
   is('two days apart: dated the day the money left', later.status === 200 && later.body.done.length === 1 && !!nine && nine.posting_date === dayBefore(today, 5), said(later) + said(moves));
   is('the list says from which account to which, and matched', !!nine && nine.from === main.code && nine.to === savings && nine.to_name === 'Savings account' && nine.state === 'matched' && nine.currency === currency, JSON.stringify(nine));
+  const own = (moves.body.accounts || []).filter((one) => one.code === main.code || one.code === savings);
+  is('each bank account says a statement is asked for it', own.length === 2 && own.every((one) => one.statement_asked === true), JSON.stringify(moves.body.accounts));
 
   await accept([pair(line(5, 1, 10000), line(6, 1, 10000))]);
   const twin = await accept([pair(line(7, 1, 10000), line(8, 1, 10000))]);
@@ -121,6 +123,7 @@ async function country([code, currency, timezone, fy], n) {
   const reserve = await call(M.own, 'POST', '/api/books/accounts', { name: 'Reserve account', parent_code: main.parent });
   const kept = String((reserve.body.account || reserve.body).code);
   const shut = dayBefore(today, 30);
+  await call(M.own, 'POST', '/api/books/events', { event: 'expense', client_ref: 'setup:' + fp, class: 'rent', amount_minor: 100, date: shut, paid_from: main.code }); /* a month before the books start is not signed off: the books begin in that month */
   const signed = await call(M.own, 'POST', '/api/books/bank/statements', { account: kept, period_from: dayBefore(today, 40), period_to: shut, statement_end: shut, opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0, currency, file_hash: fp.slice(0, 16) });
   const closed = await accept([Object.assign(pair(line(27, 35, 5700), line(28, 35, 5700)), { to: kept })]);
   const why = ((closed.body && closed.body.refused) || [])[0] || {};

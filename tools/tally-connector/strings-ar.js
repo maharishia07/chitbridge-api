@@ -971,7 +971,7 @@
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) arabic[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-ar: the screen was not repainted with the new words', failure); }
 })();
 
 /**
@@ -1001,7 +1001,7 @@
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) arabic[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-ar: the screen was not repainted with the new words', failure); }
 })();
 
 /**
@@ -1045,7 +1045,7 @@
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) arabic[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-ar: the screen was not repainted with the new words', failure); }
 })();
 
 /* The worklist screen — the busiest surface, and the least covered because app.html runs --safe. */
@@ -1095,7 +1095,7 @@
   for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) target[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
-  } catch (_) {}
+  } catch (failure) { if (typeof cbQuiet === 'function') cbQuiet('strings-ar: the screen was not repainted with the new words', failure); }
 })();
 
 /* The Tax month's left-out bills line (api #1180); the plural category is the gettext key (msgid, a separator, then the plural category). */
@@ -1147,8 +1147,14 @@
     'Received, unpaid': 'المستلمة، غير مدفوعة',
     'Issued, unpaid': 'الصادرة، غير مدفوعة',
     'Customers are late with {money}': 'العملاء متأخرون في دفع {money}',
+    'Nothing can be sent from here for this bill. Copy the words, or use WhatsApp or Call.': 'لا يمكن إرسال شيء من هنا لهذه الفاتورة. انسخ النص، أو استخدم واتساب أو الاتصال.',
+    'Copy the words': 'انسخ النص',
     'Customers owe you {money} net': 'العملاء مدينون لك بـ {money} صافي',
     'You owe suppliers {money} net': 'مستحق عليك للموردين {money} صافي',
+    'Customers owe you {money}': 'العملاء مدينون لك بـ {money}',
+    'Paid ahead by a customer: {money}, not taken off here.': 'دفع عميل مقدمًا: {money}، ولم يُخصم هنا.',
+    'You owe suppliers {money}': 'مستحق عليك للموردين {money}',
+    'Paid ahead to a supplier: {money}, not taken off here.': 'دُفع مقدمًا لمورّد: {money}، ولم يُخصم هنا.',
     'Day': 'اليوم',
     'Gross profit (sales less cost of sales)': 'إجمالي الربح (المبيعات ناقص تكلفة المبيعات)',
     'Home': 'الرئيسية',
@@ -1525,6 +1531,27 @@
     'Half year': 'Half year',
     'Your books begin': 'Your books begin',
     'no change shown': 'no change shown',
+    /* TO TRANSLATE: the one Compare button's words of 29 Dec, English until a translation is given */
+    'off': 'off',
+    'up to': 'up to',
+    'up to today': 'up to today',
+    'today': 'today',
+    'Up to': 'Up to',
+    'Of which': 'Of which',
+    'You will see': 'You will see',
+    'nothing in the books': 'nothing in the books',
+    'Nothing in': 'Nothing in',
+    'Hide': 'Hide',
+    'new': 'new',
+    'Change between them': 'Change between them',
+    '2, this year and last': '2, this year and last',
+    'One fewer': 'One fewer',
+    'One more': 'One more',
+    'year on year': 'year on year',
+    'months': 'months',
+    'quarters': 'quarters',
+    'half years': 'half years',
+    'years': 'years',
   };
   for (var said in pack) if (Object.prototype.hasOwnProperty.call(pack, said)) target[said] = pack[said];
   try {

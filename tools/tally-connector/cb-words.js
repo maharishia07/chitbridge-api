@@ -106,14 +106,14 @@ function tx(english, context) {
  * string comparison. Costing nothing to look at is not the same as being free, so they are added only where they
  * do work.
  */
-function bidiWrap(v) {
+function bidiWrap(value) {
   try {
-    if (document.documentElement.getAttribute('dir') !== 'rtl') return String(v);
+    if (document.documentElement.getAttribute('dir') !== 'rtl') return String(value);
   } catch (failure) {
     cbQuiet('bidi: the page direction could not be read, the text is left as typed', failure);
-    return String(v);
+    return String(value);
   }
-  return '⁨' + String(v) + '⁩';
+  return '⁨' + String(value) + '⁩';
 }
 
 function txf(english, vars, context) {
@@ -137,7 +137,7 @@ function cbIsChitId(text) {
 }
 
 /**
- * ⭐⭐ txn(one, other, n, vars) — a sentence whose wording depends on a COUNT.
+ * ⭐⭐ txn(single, other, n, vars) — a sentence whose wording depends on a COUNT.
  *
  * ⚠️ ENGLISH HAS TWO PLURAL FORMS AND THAT IS NOT UNIVERSAL. Arabic has SIX (zero, one, two, few, many,
  * other), Russian has three, Tamil and Chinese have one. So "1 product / 2 products" is an English fact rather
@@ -152,7 +152,7 @@ function cbIsChitId(text) {
  * number, and a number is written differently in different places. Writing `n` into the string directly would
  * give an Arabic reader Western digits inside an Arabic sentence.
  */
-function txn(one, other, total, vars) {
+function txn(single, other, total, vars) {
   var count = Number(total) || 0;
   var category = 'other';
   try {
@@ -162,9 +162,8 @@ function txn(one, other, total, vars) {
   }
   var pack = CBSTR[cbLang()] || {};
   /* the exact category, then the catch-all, then English — never a key on screen */
-  var text = pack[one + '\u0005' + category] || pack[one + '\u0005other'] || (count === 1 ? one : other);
-  var all = { count: globalThis.CBLocale ? globalThis.CBLocale.number(count) : String(count) };
-  for (var k in vars || {}) if (Object.prototype.hasOwnProperty.call(vars, k)) all[k] = vars[k];
+  var text = pack[single + '\u0005' + category] || pack[single + '\u0005other'] || (count === 1 ? single : other);
+  var all = Object.assign({ count: globalThis.CBLocale ? globalThis.CBLocale.number(count) : String(count) }, vars);
   return text.replace(/\{(\w+)\}/g, function (whole, key) {
     return Object.prototype.hasOwnProperty.call(all, key) ? bidiWrap(all[key]) : whole;
   });
@@ -288,8 +287,8 @@ function cbStampRefusal(root) {
  * cbRefusalSaid(e, words) → words. A screen that swaps the api's sentence for its own friendlier one on a refusal says so here, so the line or toast that paints
  * those words still carries data-cb-error-code (cbStampRefusal, toastRefusal) and the person keeps the friendly sentence: toast(cbRefusalSaid(e, tx('...'))).
  */
-function cbRefusalSaid(e, words) {
-  if (e && e.code) e.said = words;
+function cbRefusalSaid(refusal, words) {
+  if (refusal && refusal.code) refusal.said = words;
   return words;
 }
 if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
@@ -488,3 +487,13 @@ function CBConfirm(title, bodyHtml, okLabel, onOk, danger, onCancel) {
   node.setAttribute('data-pop', 'POP121'); node.showModal();
   openedAt = Date.now();
 }
+/** the ONE sentence for an entry whose journal lines were not read (here because every page with cap-books.js loads this file: the Ledgers pane in cap-books.js, the entry box and the drawn Ledgers) */
+function bkNoJournalWords() {
+  return tx('The journal lines of this entry are not on this page.');
+}
+/** the ONE words for a linked entry that is not among the lines held: a later page holds it, or it is outside the dates */
+function bkNotShownWords(more) {
+  return tx(more ? 'That entry is on a later page' : 'Not in these dates');
+}
+/** the ONE sentence for a window that could not be opened (bank-window.js, books-analytics.js) */
+function cbWindowShutWords() { return tx('The window did not open. Try again.'); }

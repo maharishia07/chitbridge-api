@@ -439,7 +439,7 @@ const queryAs = async (identityId, text, params) => {
   if (!pool) await ensurePool();
   require('../lib/limits').refuseIfReaderGone();
   try { require('../lib/trips').tick('query'); } catch (_) {}
-  rlsGuardCheck(text);
+  if (!scopedStatement(identityId)) rlsGuardCheck(text); /* bound by the message itself: not a context-free read */
   try {
     const res = await pool.query(boundParts(identityId, text, params).join(';\n') + ';');
     return Array.isArray(res) ? res[1] : res;
@@ -459,7 +459,7 @@ const queryAsEach = async (ids, text, paramsOf, options) => {
   try { require('../lib/trips').tick('query'); } catch (_) {}
   const list = ids && ids.length ? ids : [null];
   const { parts, first } = eachMessage(list, text, paramsOf, !!(options && options.planOnce) && list.length > 1);
-  rlsGuardCheck(text);
+  if (!list.every(scopedStatement)) rlsGuardCheck(text); /* every part is bound: not a context-free read */
   let res;
   try {
     res = await pool.query(parts.join(';\n') + ';');

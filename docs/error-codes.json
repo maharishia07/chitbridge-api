@@ -2722,9 +2722,14 @@
    "owner_area": "books",
    "since": "2026-12-27",
    "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/bank/rules/post",
     "POST /api/books/bank/transfers/accept",
     "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/recurring/:id/post",
@@ -2788,7 +2793,15 @@
    "owner_area": "books",
    "since": "2026-12-28",
    "raised_by": [
-    "POST /api/books/bank/transfers/accept"
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/drafts/:id/send",
+    "POST /api/books/bank/transfers/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -3076,6 +3089,7 @@
    "owner_area": "accounting",
    "since": "2026-12-02",
    "raised_by": [
+    "POST /api/books/bank/statements",
     "POST /api/books/gst/close"
    ]
   },
@@ -13132,9 +13146,14 @@
    "owner_area": "accounting",
    "since": "2026-12-24",
    "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/bank/rules/post",
     "POST /api/books/bank/transfers/accept",
     "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/recurring/:id/post",
@@ -16142,9 +16161,14 @@
    "owner_area": "accounting",
    "since": "2026-11-08",
    "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/bank/rules/post",
     "POST /api/books/bank/transfers/accept",
     "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/recurring/:id/post",
@@ -16348,11 +16372,14 @@
    "since": "2026-10-22",
    "raised_by": [
     "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
     "GET /api/books/daybook",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
     "GET /api/books/overview",
     "GET /api/books/period-end",
+    "GET /api/books/returns",
     "GET /api/books/risk",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
@@ -23276,9 +23303,14 @@
    "owner_area": "people",
    "since": "2026-12-21",
    "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/bank/rules/post",
     "POST /api/books/bank/transfers/accept",
     "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/preview",
@@ -23299,9 +23331,14 @@
    "owner_area": "people",
    "since": "2026-12-21",
    "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/bank/rules/post",
     "POST /api/books/bank/transfers/accept",
     "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/preview",
@@ -23322,9 +23359,14 @@
    "owner_area": "people",
    "since": "2026-12-21",
    "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/bank/rules/post",
     "POST /api/books/bank/transfers/accept",
     "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/preview",
@@ -23345,9 +23387,14 @@
    "owner_area": "people",
    "since": "2026-12-21",
    "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/drafts/:id/send",
     "POST /api/books/bank/rules/post",
     "POST /api/books/bank/transfers/accept",
     "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/preview",
@@ -23428,6 +23475,7 @@
    "owner_area": "finance",
    "since": "2026-12-17",
    "raised_by": [
+    "GET /api/books-grants/journals",
     "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
@@ -25563,6 +25611,23 @@
     "POST /api/till/shop",
     "PUT /api/governance/profile/vault"
    ]
+  },
+  {
+   "code": "WAGES_STILL_OWED",
+   "status": "200",
+   "title": "Wages are still owed",
+   "shopkeeper": "Wages or super from an earlier pay entry are still owed. If this money pays them, use Pay staff, or the cost is counted twice.",
+   "hint": "If it pays them, use Pay staff on the Bank page's line instead.",
+   "fix": {
+    "none": true,
+    "label": "Use Pay staff for this line"
+   },
+   "owner_area": "people",
+   "since": "2026-12-30",
+   "raised_by": [
+    "POST /api/books/preview"
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "WEBHOOK_BAD_SIGNATURE",

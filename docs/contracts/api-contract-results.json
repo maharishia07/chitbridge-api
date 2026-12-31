@@ -434,6 +434,14 @@
     422
    ]
   },
+  "GET /api/books/bank/transfers": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/books/bs": {
    "cases": 2,
    "failed": 0,
@@ -2267,7 +2275,7 @@
    ]
   },
   "POST /api/books-actions/drafts": {
-   "cases": 6,
+   "cases": 7,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -2316,6 +2324,14 @@
   },
   "POST /api/books/accounts/:id/reclass": {
    "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/books/accounts/:id/rename": {
+   "cases": 6,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -2403,7 +2419,7 @@
    ]
   },
   "POST /api/books/bank/rules/post": {
-   "cases": 9,
+   "cases": 10,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -2443,6 +2459,14 @@
    ]
   },
   "POST /api/books/bank/statements/:seq/reopen": {
+   "cases": 6,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/books/bank/transfers/accept": {
    "cases": 6,
    "failed": 0,
    "missing_input_ok": true,
@@ -2516,6 +2540,14 @@
   },
   "POST /api/books/entries": {
    "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/books/entries/:id/correct": {
+   "cases": 13,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -5035,7 +5067,7 @@
    ]
   },
   "PUT /api/books-actions/drafts/:id": {
-   "cases": 10,
+   "cases": 11,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [

@@ -33,6 +33,7 @@ const send = (port, p, body) => new Promise((done) => {
     if (broken) throw new Error('relation ledger_account: password=secret');
     if (/^SELECT bank_last4/.test(text)) return { rows: [{ bank_last4: kept.get(values[1]) || null }] };
     if (/^UPDATE ledger_account SET bank_last4/.test(text)) kept.set(values[1], values[2]);
+    if (/FROM books_change_log/.test(text)) return { rows: history.map((row) => ({ row_id: row.row_id, new: row.new, grant_id: null })).reverse().slice(0, 1) }; /* the newest row this door wrote, by the owner's side */
     return { rows: [] };
   } };
   const schema = require(path.join(H.API, 'lib', 'schema'));
