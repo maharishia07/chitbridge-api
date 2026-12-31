@@ -24,6 +24,11 @@ assert.deepStrictEqual(history.changes(before, bank([row('account_no', '55550000
 
 assert.strictEqual(accounts.refOf(before.sections[0]), accounts.refOf(before.sections[0]));
 assert.ok(accounts.refOf(before.sections[0]).startsWith('held-'));
+/* the reference is made from what the reader sees: the last four of a number, the rest of the section as shown */
+const seen = (number, bankName) => accounts.refOf(bank([row('account_no', number), row('account_was', '00' + number), row('bank_name', bankName)]).sections[0]);
+assert.strictEqual(seen('123456789', 'East Bank'), seen('000006789', 'East Bank'), 'the same last four is the same reference');
+assert.notStrictEqual(seen('123456789', 'East Bank'), seen('123456780', 'East Bank'), 'another last four is another reference');
+assert.notStrictEqual(seen('123456789', 'East Bank'), seen('123456789', 'West Bank'), 'a shown detail is part of it');
 assert.deepStrictEqual(held.heldOf(bank([row('account_no', '555500001111'), row('account_was', '123456789')])), [{ tail: '1111' }, { tail: '6789' }]);
 assert.deepStrictEqual(held.heldOf(bank([row('account_no', '123456789'), row('retired_on', '2026-12-31')])), [], 'a retired account takes no statement');
 console.log('  ok  bank accounts: what needs no database');

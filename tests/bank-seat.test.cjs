@@ -73,4 +73,21 @@ console.log('  ok  each door asks the one helper');
   await unreadable(owner, res, () => { asked.passed = true; });
   assert.strictEqual(asked.passed, true, 'the owner passes without the question');
   console.log('  ok  fail closed');
+
+  /* the statement check counts the same rows as the write gate: a row it reads, added to a bank section by someone else than the owner, is a change */
+  const holder = require('../lib/bank-account-held');
+  const kept = JSON.parse(JSON.stringify(vault));
+  holder.vaultOf = async () => kept;
+  const gate = bank.gate((req) => bank.vaultChanges('shop', req.body));
+  const save = async (rows) => {
+    const body = JSON.parse(JSON.stringify(vault));
+    body.sections[0].rows.push(...rows);
+    asked.status = 0; asked.passed = false;
+    await gate(Object.assign(person({ hat: 'act' }), { method: 'PUT', originalUrl: '/x', headers: {}, body }), res, () => { asked.passed = true; });
+    return asked.passed ? 200 : asked.status;
+  };
+  assert.strictEqual(await save([]), 200, 'the vault sent back as held passes');
+  for (const [tag, value] of [['retired_on', '2026-12-01'], ['ledger_id', '66666666-aaaa-4bbb-8ccc-000000000001'], ['account_was', '1234']])
+    assert.strictEqual(await save([{ name: tag, value, tag }]), 403, 'a ' + tag + ' row added by another seat is refused');
+  console.log('  ok  the rows the statement check reads');
 })().catch((e) => { console.error(e); process.exitCode = 1; });
