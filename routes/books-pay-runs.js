@@ -20,7 +20,7 @@ module.exports = function mountPayRuns(router, deps) {
   router.post('/pay-runs/:run_id/money', deps.auth, deps.noKey, deps.ownerOrAccountant, deps.onceOnly, deps.on, People.doorGate, ...deps.checked('POST /pay-runs/:run_id/money'), async (req, res) => {
     try {
       const runId = String(req.params.run_id).toLowerCase();
-      if (!UUID.test(runId)) return deps.problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found' });
+      if (!UUID.test(runId)) throw People.notFound(); /* the same 404 as a run that is not there */
       const role = require('../lib/wages-owed').rolesOf(deps.packOf(req.books)).wages_payable_minor;
       const out = await deps.withEntity(deps.ctx(req), (handle) => People.name(handle, deps.ctx(req), runId, req.body || {}, { currency: deps.curOf(req), role, key: req.headers['idempotency-key'] }));
       res.json({ ok: out.ok, duplicate: out.duplicate });

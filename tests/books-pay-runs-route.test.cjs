@@ -22,7 +22,8 @@ let kept = { ok: true, duplicate: false }, failure = null;
 const seat = function paySeat(req, res, next) { if (req.pay) return next(); res.status = 403; };
 const bodyCheck = () => {};
 let given = null;
-stub('lib/pay-run-people.js', { doorGate: seat, name: async (handle, entity, runId, body, ctx) => { given = ctx; if (failure) throw failure; return kept; } });
+const notFound = () => Object.assign(new Error('Not found'), { code: 'BOOKS_NOT_FOUND' });
+stub('lib/pay-run-people.js', { doorGate: seat, notFound, name: async (handle, entity, runId, body, ctx) => { given = ctx; if (failure) throw failure; return kept; } });
 stub('lib/wages-owed.js', { rolesOf: () => ({ wages_payable_minor: 'wages_payable' }) });
 
 const gates = { auth: () => {}, noKey: () => {}, ownerOrAccountant: () => {}, onceOnly: () => {}, on: () => {} };
@@ -30,7 +31,7 @@ const asked = [];
 let route = null;
 require(path.join(API, 'routes', 'books-pay-runs.js'))({ post: (address, ...handlers) => { route = { address, handlers }; } }, Object.assign({}, gates, {
   checked: (key) => { asked.push(key); return [bodyCheck]; }, isOwner: () => true, ctx: () => 'shop', curOf: () => 'AUD', packOf: () => ({}), withEntity: async (entity, work) => work({}),
-  refusalOf: () => ({ status: 500, code: 'BOOKS_FAILED', detail: 'It could not be done.' }), problem: (req, res, refusal) => { res.status = refusal.status; res.body = refusal; }
+  refusalOf: (failure) => (failure.code === 'BOOKS_NOT_FOUND' ? { status: 404, code: 'NOT_FOUND', detail: 'Not found' } : { status: 500, code: 'BOOKS_FAILED', detail: 'It could not be done.' }), problem: (req, res, refusal) => { res.status = refusal.status; res.body = refusal; }
 }));
 
 const RUN = '44444444-4444-4444-8444-444444444444';
