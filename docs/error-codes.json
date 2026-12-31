@@ -16,6 +16,48 @@
  ],
  "codes": [
   {
+   "code": "ABOVE_PAYMENT",
+   "status": "422",
+   "title": "People add up to too much",
+   "shopkeeper": "The people add up to more than the payment.",
+   "hint": "Lower the amounts.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Lower the amount"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "DELETE /api/books/recurring/:id",
+    "GET /api/books/bank/answers",
+    "GET /api/books/bank/log",
+    "GET /api/books/move-in/imports",
+    "GET /api/books/risk",
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/closing-stock",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/events/batch",
+    "POST /api/books/gst/pay",
+    "POST /api/books/move-in/preflight",
+    "POST /api/books/opening",
+    "POST /api/books/opening/replace",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
    "code": "ACCESS_REVOKED",
    "status": "401",
    "title": "Access revoked",
@@ -1196,6 +1238,20 @@
     "POST /api/chits/:chit_id/reprice",
     "POST /api/ctp/deliver"
    ]
+  },
+  {
+   "code": "AMOUNT_INVALID",
+   "status": "422",
+   "title": "Amount needed",
+   "shopkeeper": "A person on this list has no amount above nothing.",
+   "hint": "Enter each amount.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Enter the amount"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": []
   },
   {
    "code": "AMOUNT_IN_MINOR",
@@ -19263,6 +19319,100 @@
    ]
   },
   {
+   "code": "PAY_RUN_ADVANCE_LEDGER",
+   "status": "409",
+   "title": "Which advance ledger",
+   "shopkeeper": "Some money already paid is now an advance and the staff advance ledger for it is not clear.",
+   "hint": "Add or choose a staff advance ledger.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose the ledger"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "GET /api/books/bank/answers",
+    "GET /api/books/risk",
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/events/batch",
+    "POST /api/books/opening/replace",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
+   "code": "PAY_RUN_ADVANCE_RECOVERED",
+   "status": "409",
+   "title": "Advance already got back",
+   "shopkeeper": "Money has come back on the advance ledger since this advance was entered, and the books cannot tell whose.",
+   "hint": "Reverse those entries first, do this again, then enter them again.",
+   "fix": {
+    "none": true,
+    "label": "Reverse the recovery first"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "GET /api/books/bank/answers",
+    "GET /api/books/risk",
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/events/batch",
+    "POST /api/books/opening/replace",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
+   "code": "PAY_RUN_ADVANCE_WITH_PAYMENT",
+   "status": "409",
+   "title": "Goes back with its payment",
+   "shopkeeper": "This advance came from money paid on a pay run and goes back only with that payment.",
+   "hint": "Reverse the payment instead.",
+   "fix": {
+    "none": true,
+    "label": "Reverse the payment"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "GET /api/books/bank/answers",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/events/batch",
+    "POST /api/books/opening/replace",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
    "code": "PAY_RUN_CHANGED",
    "status": "409",
    "title": "Pay changed",
@@ -19279,6 +19429,56 @@
    ]
   },
   {
+   "code": "PAY_RUN_HAS_MONEY",
+   "status": "409",
+   "title": "Money was paid on this run",
+   "shopkeeper": "Money was paid on this pay run, so it is not reversed on its own.",
+   "hint": "Redo the run, or take it back from Pay.",
+   "fix": {
+    "none": true,
+    "label": "Redo the run"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "GET /api/books/bank/answers",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/events/batch",
+    "POST /api/books/opening/replace",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
+   "code": "PAY_RUN_NOT_SWITCHED_ON",
+   "status": "409",
+   "title": "Not switched on yet",
+   "shopkeeper": "Keeping who was paid on a run is not switched on for this shop yet.",
+   "hint": "Try again after the next update.",
+   "fix": {
+    "none": true,
+    "label": "Try later"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "GET /api/books/risk",
+    "GET /api/books/todo",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
    "code": "PAY_RUN_NOT_WORKED",
    "status": "409",
    "title": "Pay not worked out",
@@ -19291,6 +19491,46 @@
    "owner_area": "people",
    "since": "2026-12-23",
    "raised_by": [
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
+   "code": "PAY_RUN_REPLACED",
+   "status": "409",
+   "title": "Run already redone",
+   "shopkeeper": "This pay run was already redone, so nothing was posted.",
+   "hint": "Open the run again.",
+   "fix": {
+    "none": true,
+    "label": "Open the run again"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "GET /api/books/risk",
+    "GET /api/books/todo",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
+   "code": "PAY_RUN_UNNAMED_MONEY",
+   "status": "409",
+   "title": "Say who was paid first",
+   "shopkeeper": "Money was paid on this run without saying who it paid.",
+   "hint": "Say who it paid, then redo the run.",
+   "fix": {
+    "none": true,
+    "label": "Say who was paid"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "GET /api/books/risk",
+    "GET /api/books/todo",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/events/batch",
     "POST /api/people/pay-run"
    ]
   },
@@ -19324,6 +19564,48 @@
    "since": "2026-11-07",
    "raised_by": [
     "PUT /api/assist/catalogue-source"
+   ]
+  },
+  {
+   "code": "PEOPLE_MISSING",
+   "status": "422",
+   "title": "Say who was paid",
+   "shopkeeper": "The list of who was paid is empty.",
+   "hint": "Add each person and amount.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Add the people"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "DELETE /api/books/recurring/:id",
+    "GET /api/books/bank/answers",
+    "GET /api/books/bank/log",
+    "GET /api/books/move-in/imports",
+    "GET /api/books/risk",
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/closing-stock",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/events/batch",
+    "POST /api/books/gst/pay",
+    "POST /api/books/move-in/preflight",
+    "POST /api/books/opening",
+    "POST /api/books/opening/replace",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
    ]
   },
   {
@@ -19565,6 +19847,34 @@
    "raised_by": [
     "GET /api/books/overview"
    ]
+  },
+  {
+   "code": "PERSON_MISSING",
+   "status": "422",
+   "title": "Name the person",
+   "shopkeeper": "A row of the list names nobody.",
+   "hint": "Choose the person.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose the person"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": []
+  },
+  {
+   "code": "PERSON_TWICE",
+   "status": "422",
+   "title": "Same person twice",
+   "shopkeeper": "The same person is on the list twice.",
+   "hint": "Keep one row for each person.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Remove the row"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": []
   },
   {
    "code": "PHONE_DELIVERY_NOT_CONFIGURED",
@@ -22214,6 +22524,48 @@
    ]
   },
   {
+   "code": "RUN_MISSING",
+   "status": "422",
+   "title": "Which pay run",
+   "shopkeeper": "The pay run these people are on was not said.",
+   "hint": "Choose the pay run.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose the run"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "DELETE /api/books/recurring/:id",
+    "GET /api/books/bank/answers",
+    "GET /api/books/bank/log",
+    "GET /api/books/move-in/imports",
+    "GET /api/books/risk",
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/closing-stock",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/events/batch",
+    "POST /api/books/gst/pay",
+    "POST /api/books/move-in/preflight",
+    "POST /api/books/opening",
+    "POST /api/books/opening/replace",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
    "code": "SAID_NO",
    "status": "403",
    "title": "Said no",
@@ -23291,6 +23643,40 @@
    ]
   },
   {
+   "code": "STAFF_PAYMENT_ABOVE_PAYMENT",
+   "status": "409",
+   "title": "More than the payment",
+   "shopkeeper": "The people add up to more than is left of that payment.",
+   "hint": "Lower the amounts.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Lower the amount"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": []
+  },
+  {
+   "code": "STAFF_PAYMENT_ABOVE_RUN_OWED",
+   "status": "409",
+   "title": "More than the run owes them",
+   "shopkeeper": "One amount is more than the pay run still owes that person.",
+   "hint": "Lower that amount.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Lower the amount"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "GET /api/books/risk",
+    "GET /api/books/todo",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
    "code": "STAFF_PAYMENT_NEEDS_PART",
    "status": "409",
    "title": "Confirm a part payment",
@@ -23356,6 +23742,46 @@
     "POST /api/books/events/batch",
     "POST /api/books/preview",
     "POST /api/books/recurring/:id/post",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
+   "code": "STAFF_PAYMENT_PERSON_NOT_LINKED",
+   "status": "409",
+   "title": "Not linked to a person",
+   "shopkeeper": "That line of the pay run is known by name alone, so no money can be put against it.",
+   "hint": "Take the run back and enter it again with the person chosen.",
+   "fix": {
+    "none": true,
+    "label": "Enter the run again"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "GET /api/books/risk",
+    "GET /api/books/todo",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/events/batch",
+    "POST /api/people/pay-run"
+   ]
+  },
+  {
+   "code": "STAFF_PAYMENT_PERSON_NOT_ON_RUN",
+   "status": "409",
+   "title": "Not on that run",
+   "shopkeeper": "That person is not on that pay run.",
+   "hint": "Choose a person on the run.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose the person"
+   },
+   "owner_area": "people",
+   "since": "2026-12-31",
+   "raised_by": [
+    "GET /api/books/risk",
+    "GET /api/books/todo",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/events/batch",
     "POST /api/people/pay-run"
    ]
   },

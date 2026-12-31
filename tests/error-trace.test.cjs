@@ -22,7 +22,7 @@ const put = (rel, text) => {
   fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
   fs.writeFileSync(path.join(root, rel), text);
 };
-const rows = ['VIA_EXPORT_ALIAS', 'VIA_THUNK', 'VIA_MOUNT', 'VIA_CALL', 'VIA_MEMBER', 'VIA_INLINE', 'VIA_TABLE', 'VIA_NAME', 'VIA_KEY', 'VIA_MAPPER_TABLE', 'NOT_IN_MAPPER_TABLE', 'NEVER_REACHED', 'OTHER_ROUTE'];
+const rows = ['VIA_EXPORT_ALIAS', 'VIA_THUNK', 'VIA_MOUNT', 'VIA_CALL', 'VIA_MEMBER', 'VIA_INLINE', 'VIA_TABLE', 'VIA_NAME', 'VIA_KEY', 'VIA_MAPPER_TABLE', 'NOT_IN_MAPPER_TABLE', 'NEVER_REACHED', 'OTHER_ROUTE', 'VIA_SPREAD'];
 put('docs/ERROR-CODES.md', '<!-- codes:start -->\n| code | status | title | shopkeeper | hint | owner_area | since |\n|---|---|---|---|---|---|---|\n'
   + rows.map((code) => '| ' + code + ' | 409 | t | s | - | x | 2026-11-22 |').join('\n') + '\n<!-- codes:end -->\n');
 put('lib/helper.js', [
@@ -39,7 +39,8 @@ put('lib/helper.js', [
   "};",
   "function named() { return { status: 409, code: 'VIA_NAME' }; }",
   "function tableOf() { return TABLE; }",
-  'module.exports = { viaCall, viaMember, viaInline, tableOf, named, SAYS, neverCalled };',
+  "function viaSpread() { return [{ status: 409, code: 'VIA_SPREAD' }]; }",
+  'module.exports = { viaCall, viaMember, viaInline, tableOf, named, SAYS, neverCalled, viaSpread };',
   '',
 ].join('\n'));
 put('lib/mapper.js', [
@@ -89,11 +90,15 @@ const routeLines = [
   "router.post('/mount', auth, async (req, res) => {",
   "  require('../lib/mount')(router);",
   '});',
+  "const { viaSpread } = require('../lib/helper');",
+  "router.post('/spread', auth, async (req, res) => {",
+  '  res.json([...viaSpread()]);',
+  '});',
   '',
 ];
 put('routes/x.js', routeLines.join('\n'));
 const route = (method, p, line) => ({ key: method + ' /api/x' + p, method, path: '/api/x' + p, file: 'routes/x.js', line, errors: { codes: [] } });
-put('docs/api-register.json', JSON.stringify({ routes: [route('GET', '/a', 3), route('POST', '/b', 9), route('POST', '/keyed', 10), route('POST', '/alias', 12), route('POST', '/thunk', 15), route('POST', '/mapped', 18), route('POST', '/mount', 21)] }));
+put('docs/api-register.json', JSON.stringify({ routes: [route('GET', '/a', 3), route('POST', '/b', 9), route('POST', '/keyed', 10), route('POST', '/alias', 12), route('POST', '/thunk', 15), route('POST', '/mapped', 18), route('POST', '/mount', 21), route('POST', '/spread', 25)] }));
 
 const found = routesOf(root);
 assert.deepStrictEqual(found.VIA_CALL, ['GET /api/x/a'], 'alias.fn() is followed');
@@ -104,6 +109,7 @@ assert.deepStrictEqual(found.VIA_NAME, ['POST /api/x/b'], 'a handler handed over
 assert.deepStrictEqual(found.VIA_EXPORT_ALIAS, ['POST /api/x/alias'], 'a call by the exported name reaches the function it is exported from (run: runIt)');
 assert.deepStrictEqual(found.VIA_THUNK, ['POST /api/x/thunk'], 'H2().fn() follows a thunk: const H2 = () => require(...)');
 assert.deepStrictEqual(found.VIA_MOUNT, ['POST /api/x/mount'], "require('./m')(router) follows a module whose export is one function");
+assert.deepStrictEqual(found.VIA_SPREAD, ['POST /api/x/spread'], 'a call spread in place (...fn()) is followed: the dots are not a method call');
 assert.deepStrictEqual(found.VIA_MAPPER_TABLE, ['POST /api/x/mapped'], 'a catch that hands off to a mapper reads the code table the mapper names (RULES.find)');
 assert.ok(found.NOT_IN_MAPPER_TABLE === undefined, 'a table the mapper does not name is not read (never guessed)');
 assert.ok(found.NEVER_REACHED === undefined, 'a code no call reaches stays unknown, never guessed');

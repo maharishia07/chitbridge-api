@@ -1150,7 +1150,6 @@ router.post('/bank/marks', auth, noKey, editor, bankWriter, on, ...checked('POST
     const marks = await withEntity(e, async (handle) => BANK_LOG.appendMarks(handle, e, await bankAccountOf(handle, e, body.account, true), body, byOf(req), actingOf(req)));
     res.status(201).json({ marks });
   } catch (err) {
-    if (err && err.code === 'BOOKS_NOT_MIGRATED') return problem(req, res, { status: 503, code: err.code, detail: err.message, legacy: { code: err.code, error: err.message, message: err.message } }); /* before b864: the shared record is not set up, in words (the same answer refusalOf gives) */
     problem(req, res, refusalOf(err, req));
   }
 });
@@ -1217,7 +1216,6 @@ router.get('/bank/log', auth, noKey, bankRecordReader, on, ...checked('GET /bank
     });
     res.json(Object.assign({ currency: curOf(req) }, out));
   } catch (err) {
-    if (err && err.code === 'BOOKS_NOT_MIGRATED') return problem(req, res, { status: 503, code: err.code, detail: err.message, legacy: { code: err.code, error: err.message, message: err.message } }); /* before b864: the shared record is not set up, in words (the same answer refusalOf gives) */
     problem(req, res, refusalOf(err, req));
   }
 });
@@ -1615,7 +1613,7 @@ router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, re
  * Composed by lib/books.js composeEntry — the writer's own function. Writes nothing, takes no counter. A co-assist who may not post is told so and reads nothing (SEC-220).
  */
 // @does A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.
-router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req, res) => {
+router.post('/preview', auth, noKey, on, require('../lib/pay-run-people').seatGate(isOwner), ...checked('POST /preview'), async (req, res) => {
   try {
     const out = await manualBook().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, reads: isOwner(req) || isInHouseAccountant(req) || !!req.acting_for_grant /* SEC-220 */, by: byOf(req), firm: !!req.acting_for_grant, reader: await billReader(req), auditor: !!req.acting_for_grant && req.identity.acting_preset === 'auditor' });
     res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, payee_id: out.payee_id, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate, owed_minor: out.owed_minor /* PPL-54c: beside a staff_payment refusal, absent otherwise */ });
@@ -1627,7 +1625,7 @@ router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req
 /** what this caller may be told of a supplier's open bill (a clearing journal) */
 const billReader = (req) => require('../lib/books-suspense').readerOf(req, ctx(req));
 // @does A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).
-router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), require('../lib/books-approval').grantProposeGate(refusalOf), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
+router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), require('../lib/books-approval').grantProposeGate(refusalOf), require('../lib/pay-run-people').seatGate(isOwner), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
   try {
     const paper = await require('../lib/books-evidence-attach').paperOf(req, ctx(req)); if (paper && paper.refuse) return problem(req, res, paper.refuse); /* a paper sent with the entry is checked before anything is posted */
     const out = await manualBook().post(ctx(req), req.books, req.body || {}, byOf(req), { reader: (req.body || {}).clears_suspense ? await billReader(req) : null }); const lost = paper ? await paper.keep(out) : null;
@@ -1670,6 +1668,7 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
     problem(req, res, refusalOf(err, req));
   }
 });
+require('./books-pay-runs')(router, { auth, noKey, ownerOrAccountant, onceOnly, on, checked, ctx, curOf, packOf: (books) => BooksLib.packOf(books), withEntity, refusalOf, problem }); /* router.post('/pay-runs/:run_id/money') is mounted from its own file */
 /** POST /entries/:id/reverse { reason } → the mirror entry (never an edit) and, in the SAME transaction, the party rows that reopen the bills it had settled:
  *  { ok, entry_id, entry_no, posting_date, moved, reverses, reverses_entry_id, items, reopened: [{ against_ref, bill_no }], words }.
  *  M29: an entry already reversed answers 409 ALREADY_REVERSED naming the reversal (a second Reverse is not a replay — it would be a second correction). */

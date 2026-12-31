@@ -186,7 +186,7 @@ const LINE_COLLECTORS = [
     }
   },
   (named, here, span, text, out) => {
-    for (const hit of text.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(/g)) {
+    for (const hit of text.matchAll(/(?<![\w$])(?<!(?<!\.\.)\.)([A-Za-z_$][\w$]*)\s*\(/g)) { /* a method's name is not a call of its own; a spread (...fn()) is */
       if (KEYWORDS.has(hit[1])) continue;
       out.push(...named.spansNamed(span.file, hit[1]));
       const member = here.requires.members[hit[1]];
