@@ -86,4 +86,17 @@ assert.strictEqual(onlyNarrows(held({ text: [has(three)], any_of: [{ text: [has(
 assert.strictEqual(onlyNarrows(held({ text: [has(three)], any_of: [{ text: [has('beta')] }] }), held({ text: [has(two)], any_of: [{ text: [has('beta')] }] })), true);
 assert.strictEqual(onlyNarrows(null, held({ text: [has(two)] })), false);
 
+/* over the limit, or outside a condition under the limit: two different sentences */
+const stored = { id: 'one', side: 'out', has: '', when: { match: 'all', text: [has('paperco')], amount_to: 100 }, event: {}, source: { at: '2026-01-01' }, row: { rule_id: 'one', answer: {}, auto_at: '2026-01-02', auto_max_minor: 500 } };
+const at = (amount_minor) => Post.ruleFor({ side: 'out', description: 'PAPERCO', date: '2026-01-10', amount_minor }, [stored], '1500').reason;
+assert.strictEqual(at(250), 'RULE_WAIT_AMOUNT');
+assert.strictEqual(at(900), 'RULE_WAIT_OVER_LIMIT');
+
+/* a tax kind the country does not name is refused at save */
+const au = require('../lib/regulation').resolve({ country: 'AU' });
+const kind = (tax_kind) => [save({ text: [has('paperco')] }, { answer: { type: 'expense', class: 'office', tax_kind } })];
+assert.strictEqual(May.mustKnowTaxKinds(kind('taxable'), au, '2026-12-31'), undefined);
+assert.strictEqual(May.mustKnowTaxKinds(kind('gst_free'), au, '2026-12-31'), undefined);
+refused(() => May.mustKnowTaxKinds(kind('gst_10'), au, '2026-12-31'), /no tax kind "gst_10"/);
+
 console.log('bank-rules-autopost: all checks passed');

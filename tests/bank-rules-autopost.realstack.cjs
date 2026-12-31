@@ -130,6 +130,49 @@ async function main() {
     const high = await post(line(9, 4800, 'HARBOUR FEE'));
     ok('the group with 30.00 waits at 47.00, the other posts 48.00', two.status === 201 && waitOf(low) === 'RULE_WAIT_OVER_LIMIT' && high.body.posted.length === 1, said(two) + said(low) + said(high));
 
+    /* the entry carries the bank line's words */
+    const narration = (await withEntity(M.id, (h) => h.query('SELECT narration FROM journal_entry WHERE entity_id = $1 AND entry_id = $2', [M.id, high.body.posted[0] && high.body.posted[0].entry_id]))).rows[0];
+    ok('the entry says which bank line it was', !!narration && /^Posted by rule [0-9a-f]{8}, version \d{4}-\d{2}-\d{2}: HARBOUR FEE$/.test(narration.narration), JSON.stringify(narration));
+
+    /* switched off and on again */
+    await rules({ act: 'off', id: groups.id });
+    const whileOff = await post(line(11, 5100, 'HARBOUR FEE 3'));
+    const onAgain = await rules({ act: 'on', id: groups.id });
+    ok('off posts nothing; on again posts by itself as before', whileOff.body.posted.length === 0 && onAgain.status === 201 && !onAgain.body.note && ((await stored(groups.id)).posts || {}).limit_minor === 10000, said(whileOff) + said(onAgain));
+
+    /* a tax kind the country does not name */
+    const odd = rule('out', words(['oddco']), Object.assign({}, expense, { tax_kind: 'gst_10' }));
+    const oddSaved = await rules(odd);
+    ok('an unknown tax kind is refused at save', oddSaved.status === 422 && !(await stored(odd.id)), said(oddSaved));
+
+    /* a seat that may only look */
+    const person = async (tag, level) => {
+      const { rows: [made] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, $5, true, true, 'manager') RETURNING identity_id, display_name", [M.bridgeId + tag, 'Person ' + tag + ' ' + RUN, M.id, (M.bridgeId + tag).toLowerCase(), level]);
+      return { identity_id: made.identity_id, identity_type: 'actor', parent_entity_id: M.id, bridge_id: M.bridgeId, display_name: made.display_name, access_level: level, whole_entity: true, can_see_costs: true, hat: 'manager' };
+    };
+    const viewer = await person('v', 'viewer'), keeper = await person('k', 'editor');
+    const looked = await call(viewer, 'POST', '/api/books/bank/rules/post', { body: { account: bank, currency: 'AUD', lines: [line(12, 5200, 'HARBOUR FEE 4')], statement_refs: [ref(12)] } });
+    ok('a view-only person has nothing posted (403)', looked.status === 403, said(looked));
+
+    /* switched on again by somebody who may not have rules post */
+    await require(path.join(API, 'lib', 'policy.js')).set(M.id, { books_owner_approves: 'on' });
+    await rules({ act: 'off', id: groups.id });
+    const byKeeper = await call(keeper, 'POST', '/api/books/bank/rules', { body: { conditions: [{ act: 'on', id: groups.id }] } });
+    ok('on again by a bookkeeper whose entries wait: the rule only suggests, and says so', byKeeper.status === 201 && /only suggests/.test(String(byKeeper.body.note)) && !(await stored(groups.id)).posts, said(byKeeper));
+    await require(path.join(API, 'lib', 'policy.js')).set(M.id, { books_owner_approves: 'off' });
+    await rules({ act: 'post_on', id: groups.id, limit_minor: 10000 });
+
+    /* a line inside a signed range: a shop with no entries signs off the day, then a line of that day is read */
+    const N = await business('n'), owner = ownerOf(N);
+    await withEntity(N.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, N.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false }, source: { tax: 'typed' } }, N.id));
+    await call(owner, 'POST', '/api/books/enable', { body: {} });
+    const nBank = (await withEntity(N.id, (h) => h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' AND is_group = false ORDER BY code LIMIT 1", [N.id]))).rows[0].code;
+    const wharf = rule('out', words(['wharf']), expense, { post_limit_minor: 10000 });
+    const nSaved = await call(owner, 'POST', '/api/books/bank/rules', { body: { conditions: [wharf] } });
+    const sign = await call(owner, 'POST', '/api/books/bank/statements', { body: { account: nBank, period_from: D, period_to: D, opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0, currency: 'AUD', file_hash: crypto.randomBytes(8).toString('hex') } });
+    const inside2 = await call(owner, 'POST', '/api/books/bank/rules/post', { body: { account: nBank, currency: 'AUD', lines: [line(13, 4400, 'WHARF FEE')], statement_refs: [ref(13)] } });
+    ok('a line inside a signed range waits', nSaved.status === 201 && sign.status < 300 && inside2.body.posted.length === 0 && waitOf(inside2) === 'RULE_WAIT_SIGNED_OFF', said(nSaved) + said(sign) + said(inside2));
+
     /* the firm, and the cost figures */
     const byFirm = await call(ownerOf(P), 'POST', '/api/books/bank/rules', { member: M.id, body: { conditions: [{ act: 'post_on', id: groups.id, limit_minor: 10000 }] } });
     ok('the firm that may post switches it on', byFirm.status === 201 && byFirm.body.written === 1, said(byFirm));
