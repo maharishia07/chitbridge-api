@@ -65,7 +65,7 @@ const said = (reply) => JSON.stringify([reply.status, reply.body]).slice(0, 500)
     ok('a statement from 5 to 8 November, nothing of theirs that month: opening 0, no rows, closing 0', JSON.stringify(statement) === '[0,0,0]', JSON.stringify(statement));
 
     /* a customer who has a history (posted last, so the figures above stand). HAND: they owe 50.00 from 20 Oct, 100.00 more on 10 Nov, 30.00 more on 5 Dec */
-    const customer = '00000000-0000-4000-8000-000000000002';
+    const customer = (await withEntity(SHOP, (h) => require(path.join(API, 'lib', 'local-identity')).addCustomer(h, SHOP, { name: 'Customer ' + RUN }))).local.identity_id;
     const byRole = (role) => String(leaf.find((account) => account.role === role).code);
     const statuses = [];
     for (const [day, minor] of [['2025-10-20', 5000], ['2025-11-10', 10000], ['2025-12-05', 3000]]) {
