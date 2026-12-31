@@ -64,7 +64,7 @@ const t = async (name, fn) => { reset(); await fn(); pass++; console.log('  ok  
   });
   /* HAND: a till day of 330.00 by card; the books also hold 220.00 of cash takings and invoices */
   const held = async (one, way, count) => assert.rejects(run(one, {}), (e) => e.code === 'BANK_MONEY_STANDS' && e.existing.length === count && e.existing[0].way === way && e.existing[0].count === count);
-  const cardDay = { account_id: 'c1', code: '1520', name: 'Card clearing', balance_minor: 53000, days: [{ day: '2026-09-09', minor: 33000 }, { day: '2026-09-10', minor: 20000 }] };
+  const cardDay = { account_id: 'c1', code: '1520', name: 'Card clearing', currency: 'AUD', balance_minor: 53000, days: [{ day: '2026-09-09', minor: 33000 }, { day: '2026-09-10', minor: 20000 }] };
   chart = [{ account_id: 'a1', code: '1010', role: 'bank' }, { account_id: 'c1', code: '1520', role: 'card' }, { account_id: 'h1', code: '1000', role: 'cash' }];
   const bill = (ref, party, minor) => ({ ref, party, open_minor: minor, date: '2026-09-01' });
   await t('a card day of the same figure, or the whole of what is on the card account, is held; a figure near it is not', async () => {
@@ -74,7 +74,7 @@ const t = async (name, fn) => { reset(); await fn(); pass++; console.log('  ok  
     await run(built({ money_in: { account: 'bank', minor: 32700 } }), {}); /* not said to be a sale: only the exact figure holds */
   });
   await t('a sale of 327.00: asked while 330.00 or two days of 200.00 and 130.00 are open, not with 300.00; the owner\'s money is not asked', async () => {
-    const open = (minor, days) => ({ account_id: 'c1', code: '1520', name: 'Card clearing', balance_minor: minor, days });
+    const open = (minor, days) => ({ account_id: 'c1', code: '1520', name: 'Card clearing', currency: 'AUD', balance_minor: minor, days });
     const near = built({ money_in: { account: 'bank', minor: 32700, sale: true } });
     takings = { card: [open(33000, [{ day: '2026-09-09', minor: 33000 }])] };
     await held(near, 'part_of_takings', 1);
@@ -86,9 +86,18 @@ const t = async (name, fn) => { reset(); await fn(); pass++; console.log('  ok  
     await run(built({ money_in: { account: 'bank', minor: 32700 } }), {});
   });
   await t('cash takings still in hand: held with the way "move from cash in hand"; the answer "other money" lets it through', async () => {
-    takings = { cash: [{ account_id: 'h1', code: '1000', name: 'Cash in hand', balance_minor: 33000, days: [{ day: '2026-09-09', minor: 33000 }] }] };
+    takings = { cash: [{ account_id: 'h1', code: '1000', name: 'Cash in hand', currency: 'AUD', balance_minor: 33000, days: [{ day: '2026-09-09', minor: 33000 }] }] };
     await held(built(), 'move_cash', 1);
     await run(built({ ev: Object.assign(built().ev, { ask: { another_than: ['h1'] } }) }), {});
+  });
+  /* HAND: a 330.00 AUD deposit; 200.00 AUD and 130.00 USD of card takings open. The open takings in the deposit's currency are 200.00: not enough, so nothing is asked. With 320.00 and 20.00 AUD open beside the USD, asked, and the figure is A$340.00 */
+  await t('takings in another currency are never part of the deposit', async () => {
+    const open = (id, currency, minor) => ({ account_id: id, code: '1520', name: 'Card clearing', currency, balance_minor: minor, days: [{ day: '2026-09-09', minor }] });
+    const sale = built({ money_in: { account: 'bank', minor: 33000, sale: true } });
+    takings = { card: [open('c1', 'AUD', 20000), open('c2', 'USD', 13000)] };
+    await run(sale, {});
+    takings = { card: [open('c1', 'AUD', 32000), open('c3', 'AUD', 2000), open('c2', 'USD', 13000)] };
+    await assert.rejects(run(sale, {}), (e) => /Card takings of A\$340\.00 are not banked yet/.test(e.message) && e.existing.length === 2 && e.existing[0].total_minor === 34000);
   });
   await t('open invoices: two of the same figure are both named and counted; with none of that figure, the payer\'s; an unnamed payer is let through', async () => {
     takings = {}; invoices = [bill('i-1', 'p-1', 33000), bill('i-2', 'p-2', 33000), bill('i-3', 'p-1', 50000)];

@@ -8,7 +8,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const { fifoOf, unsettledCard, openCard, CARD_SETTLE_DAYS } = require('../lib/books-card-clearing');
+const { fifoOf, unsettledCard, openCard, takingsOpen, cardLedgers, CARD_SETTLE_DAYS } = require('../lib/books-card-clearing');
 const TODAY = '2026-11-28';
 const d = (day, net_minor) => ({ day, net_minor });
 const base = [d('2026-07-01', 100000), d('2026-07-03', -100000), d('2026-09-01', 92400)];
@@ -34,5 +34,9 @@ assert.strictEqual(CARD_SETTLE_DAYS, 7);
   assert.deepStrictEqual(await openCard(settled, 'e', chart, TODAY, 'AUD'), [], 'takings settled to the bank: nothing open');
   const read = (file) => fs.readFileSync(require('path').join(__dirname, '..', file), 'utf8');
   assert.ok(/card_sales/.test(read('lib/bank-open.js')) && /openDocuments\([^)]*\{[^}]*chart: await Store\.accounts\([^)]*\)[^}]*shopDay: today\(req\)/.test(read('routes/books.js')), 'GET /bank/rail hands the chart and the shop day to openDocuments (else books.card_sales is empty and every settlement is asked)');
-  console.log('books-card-clearing: refusal-free, 14 passed');
+  /* HAND: 200.00 AUD and 130.00 USD of card takings open on one ledger; what an AUD deposit may be part of is 200.00, the USD is not counted. The stand-in answers by the currency the read asks for (its 4th value), as the books do. */
+  const both = [{ account_id: 'a1', day: '2026-11-27', currency: 'AUD', net_minor: '20000' }, { account_id: 'a1', day: '2026-11-27', currency: 'USD', net_minor: '13000' }];
+  const mixed = { query: async (sql, params) => ({ rows: both.filter((row) => !params[3] || row.currency === params[3]) }) };
+  assert.deepStrictEqual((await takingsOpen(mixed, 'e', cardLedgers(chart), TODAY, 'AUD')).map((item) => [item.code, item.balance_minor, item.currency]), [['1520', 20000, 'AUD']], 'takings in another currency are not part of an AUD figure');
+  console.log('books-card-clearing: refusal-free, 15 passed');
 })();
