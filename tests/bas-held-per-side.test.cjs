@@ -5,6 +5,7 @@
  * CARD      14-accounting/README
  */
 'use strict';
+// @guard
 const assert = require('assert');
 const { heldNotes } = require('../lib/books-return-tax-basis');
 const held = (ref) => ({ ref, code: 'mixed_part_paid', words: 'Why.', amount_minor: 33055 });

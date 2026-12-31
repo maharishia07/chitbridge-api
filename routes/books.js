@@ -2372,7 +2372,7 @@ const route = (method, p, fn, gates) =>
 router.get('/assets', auth, owner, on, ...checked('GET /assets'), async (req, res) => {
   try {
     const assetBook = await Period().listAssets(ctx(req), req.books, dateQ(req.query.asOf, today(req)));
-    res.json({ currency: assetBook.currency, asOf: assetBook.asOf, assets: assetBook.assets, net_block: assetBook.net_block, total_wdv_minor: assetBook.total_wdv_minor });
+    res.json({ currency: assetBook.currency, asOf: assetBook.asOf, sale_tax: assetBook.sale_tax, assets: assetBook.assets, net_block: assetBook.net_block, total_wdv_minor: assetBook.total_wdv_minor });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }

@@ -5,6 +5,7 @@
  * CARD      14-accounting/README
  */
 'use strict';
+// @guard
 const assert = require('assert');
 
 let said = 'registered';
@@ -34,5 +35,5 @@ const pack = { currency: 'AUD', asset_classes: [{ cost_role: 'vehicles', acc_rol
   /* fail-closed: nobody said whether the shop is registered - refused with the question, nothing posted */
   said = 'unknown';
   await assert.rejects(sale.taxOfSale('E1', { country: 'AU', currency: 'AUD' }, {}, { fetched: 500 }));
-  console.log('books-asset-sale: ok');
-})().catch((error) => { console.error(error); process.exit(1); });
+  console.log('books-asset-sale: 8 checks');
+})().catch((error) => { console.error(error); process.exitCode = 1; });

@@ -41,7 +41,15 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => S
       return ok(await books(shop.token, '/returns?frequency=quarterly&period=' + encodeURIComponent(period.period)), 'BAS').b;
     };
 
-    await kase('AS-1', 'registered: nothing said is refused and nothing is posted; with the rate GST 1,000.05, gain 2,000.50, G1 11,000.55, 1A 1,000.05', async () => {
+    await kase('AS-0', 'GET /assets says the tax a sale takes, or the form asks no GST and every sale with money is refused', async () => {
+      const shop = await shopWith('g', { registered: true, number: '12345679016', scheme: 'regular' });
+      await van(shop);
+      const register = ok(await books(shop.token, '/assets'), 'the register').b;
+      expect(register.sale_tax && register.sale_tax.state === 'collects' && Number(register.sale_tax.rate) === 10, 'sale_tax ' + JSON.stringify(register.sale_tax));
+      return 'collects, 10';
+    });
+
+    await kase('AS-1','registered: nothing said is refused and nothing is posted; with the rate GST 1,000.05, gain 2,000.50, G1 11,000.55, 1A 1,000.05', async () => {
       const shop = await shopWith('r', { registered: true, number: '12345679016', scheme: 'regular' }), id = await van(shop);
       const bare = await books(shop.token, '/assets/' + id + '/dispose', SALE);
       expect(bare.status === 400 && await posted(shop, 'gst_collected') === 0, 'bare sale ' + bare.status);

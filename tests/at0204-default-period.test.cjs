@@ -40,4 +40,4 @@ const open = two.map((item, i) => Object.assign(stated(item), { label: ['Apr-Jun
   assert.strictEqual(none.period.period, '2026-Q2');
   assert.deepStrictEqual(none.lateEmpty, { period: '2026-Q0', label: 'Apr-Jun, Jul-Sep', count: 2 });
   console.log('at0204-default-period: 15 passed');
-})().catch((error) => { console.error(error); process.exit(1); });
+})().catch((error) => { console.error(error); process.exitCode = 1; });

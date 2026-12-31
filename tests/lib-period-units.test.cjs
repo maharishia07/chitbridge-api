@@ -47,9 +47,10 @@ const thrown = async (fn) => { try { await fn(); return null; } catch (err) { re
 
   // ---- books-period-taxed
   ok('the role lists are the pack ledger roles the tax reads', Taxed.TAX_ROLES.includes('gst_paid') && Taxed.MONEY_ROLES.includes('bank') && Taxed.SALES_ROLES.includes('sales'));
-  const realIncome = Store.taxedIncomeLines, realOnly = Store.taxedOnlyLines;
+  const realIncome = Store.taxedIncomeLines, realOnly = Store.taxedOnlyLines, realSales = Store.assetSaleLines;
   Store.taxedIncomeLines = async () => [{ code: 4900, dr_minor: '0', cr_minor: '500' }];
   Store.taxedOnlyLines = async () => [{ code: 6000, dr_minor: '70', cr_minor: '0' }];
+  Store.assetSaleLines = async () => [];
   const movement = [{ code: '6000', role: 'purchases', dr_minor: 100, cr_minor: 0 }, { code: '6100', role: 'purchases', dr_minor: 40, cr_minor: 0 }];
   await Taxed.addTaxedRows({}, 'shop', { pack: { taxLedgers: { gst: { output: 'gst_collected' } }, returns: { taxedOnly: [{ tax_role: 'gst_paid', roles: ['purchases'] }] } } }, '2026-07-01', '2026-09-30', movement);
   ok('addTaxedRows joins taxed income on a non-sales ledger when the pack names gst_collected', movement.some((row) => row.role === 'sales_taxed_other' && row.cr_minor === 500));
@@ -57,7 +58,7 @@ const thrown = async (fn) => { try { await fn(); return null; } catch (err) { re
   const plain = [{ code: '6000', role: 'purchases', dr_minor: 100, cr_minor: 0 }];
   await Taxed.addTaxedRows({}, 'shop', { pack: { taxLedgers: {} } }, '2026-07-01', '2026-09-30', plain);
   ok('a pack with no such head reads whole accounts as before (nothing added, nothing narrowed)', plain.length === 1 && plain[0].dr_minor === 100);
-  Store.taxedIncomeLines = realIncome; Store.taxedOnlyLines = realOnly;
+  Store.taxedIncomeLines = realIncome; Store.taxedOnlyLines = realOnly; Store.assetSaleLines = realSales;
 
   // ---- books-period-choices
   const monthRows = [{ fiscal_year: 2026, period: 1, start_date: '2025-07-01', end_date: '2025-07-31', status: 'soft_locked', entries: 4 }, { fiscal_year: 2026, period: 2, start_date: '2025-08-01', end_date: '2025-08-31', status: 'open', entries: 2 }, { fiscal_year: 2026, period: 0, start_date: '2025-06-01', end_date: '2025-06-30', status: 'open', entries: 0 }];

@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/bas-reply-keys.test.cjs - GET /returns sends an allow-list of keys (books-box-rows.returnReply). A key the reader makes and the list does not name was dropped with no word (tax_basis and cash_waiting, 6 to 31 Dec 2026).
  * Every `out.<key> =` in the places that build the answer, and every key of the objects merged into it, must come through. A new key: name it in returnReply.
@@ -23,4 +24,4 @@ assert.ok(made.includes('late_empty') && made.includes('closed_state'), 'the sca
 const reply = returnReply(Object.fromEntries(made.map((key) => [key, 'x'])));
 const dropped = Array.from(new Set(made)).filter((key) => reply[key] !== 'x');
 assert.deepStrictEqual(dropped, [], 'made by the reader and dropped by returnReply: ' + dropped.join(', '));
-console.log('bas-reply-keys: ok (' + new Set(made).size + ' keys)');
+console.log('bas-reply-keys: ' + new Set(made).size + ' keys, 3 checks');
