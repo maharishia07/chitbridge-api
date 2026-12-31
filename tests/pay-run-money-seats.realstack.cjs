@@ -60,7 +60,7 @@ async function main() {
   const app = express();
   app.use(express.json());
   process.env.CB_TRIPS = '1'; /* the one counter of database round trips answers X-DB-Trips */
-  app.use(require(path.join(API, 'lib', 'trips')).middleware);
+  app.use(require(path.join(API, 'lib', 'trips')).middleware());
   app.use(require(path.join(API, 'middleware', 'books-grant')).refuseElsewhere);
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js')));
