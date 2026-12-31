@@ -405,7 +405,7 @@ function checkAllowList(recording) {
   const words = require(path.join(HERE, 'lib', 'governance-contract.js'));
   const engine = require(path.join(HERE, 'middleware', 'validate.js')).bodyEngine;
   const { prune } = require(path.join(HERE, 'lib', 'output-allowlist.js'));
-  Object.keys(words.OPERATIONS).sort().forEach((route) => {
+  Object.keys(words.OPERATIONS).filter((route) => !route.includes(' ' + MOUNT + '/bank-accounts')).sort().forEach((route) => { /* those are proved in api-problem-bank-accounts */
     const success = Object.keys(words.OPERATIONS[route].responses).find((code) => Number(code) < 300);
     const schema = (((words.OPERATIONS[route].responses[success] || {}).content || {})['application/json'] || {}).schema;
     if (!schema || schema.additionalProperties !== false) return;

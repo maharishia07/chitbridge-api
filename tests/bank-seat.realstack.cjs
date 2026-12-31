@@ -1,7 +1,7 @@
 /**
  * tests/bank-seat.realstack.cjs — each seat, through each door that reads or changes the shop's bank numbers, on REAL Postgres with the real sign-in check.
  * CARD 16-finance/bank-reconciliation-and-bank-rail · OWNER cb-people · RISK personal-data
- * HAND (Athi 30 Dec 2026): the owner reads the numbers and is the only one who changes them. The shop's own accountant is shown the last four. Other staff are shown no bank list
+ * HAND (30 Dec 2026): the owner reads the numbers and is the only one who changes them. The shop's own accountant is shown the last four. Other staff are shown no bank list
  * (the UPI id, printed on the bill, stays). A person of an accounting firm reaches none of the client's numbers through these doors. Everything else in the vault saves as before.
  * Run: DATABASE_URL=postgres://cb_app:...@<sit host> node tests/bank-seat.realstack.cjs
  */

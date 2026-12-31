@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 /**
  * api-problem-bank-accounts.test.cjs — Bank settings: every answer of the six /api/governance/bank-accounts routes.
  * @type contract
@@ -272,7 +273,8 @@ function writeAllowList(proved) {
     server.close();
     fs.writeFileSync(capture, JSON.stringify(recording, null, 1));
     console.log('captured ' + Object.keys(recording).length + ' answers, ' + counts.failed + ' checks failed');
-    process.exit(counts.failed ? 1 : 0);
+    process.exitCode = counts.failed ? 1 : 0;
+    return;
   }
   const foreign = await checkForeignRefs(server.address().port);
   server.close();
@@ -286,5 +288,5 @@ function writeAllowList(proved) {
     check('the evidence file says output_allowlist for exactly the routes that held here', kit.sameValue(allowListOnDisk(), listed), listed);
   }
   console.log('\n  ' + counts.passed + ' checks, ' + counts.failed + ' failed');
-  process.exit(counts.failed ? 1 : 0);
+  process.exitCode = counts.failed ? 1 : 0;
 })();

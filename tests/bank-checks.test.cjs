@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /* Bank settings cross-checks: each sentence is said for the wrong case and not for the right one. Pure; no database. */
 const assert = require('assert');
