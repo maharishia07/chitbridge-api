@@ -34,7 +34,7 @@ const paySeat = People.doorGate; /* the pay seat (lib/pay-details), held inside 
 router.get('/pay-runs', auth, noKey, on, paySeat, noStore, ...checked('GET /pay-runs'), async (req, res) => {
   try {
     const page = { limit: pageLimit.limitOf(req.query.limit, PAGE_DEFAULT, PAGE_MAX), page: pageLimit.pageOf(req.query.page) };
-    const out = await withEntity(ctx(req), (handle) => PayRuns.list(handle, ctx(req), req.books, { limit: page.limit, offset: (page.page - 1) * page.limit }));
+    const out = await withEntity(ctx(req), (handle) => PayRuns.list(handle, ctx(req), req.books, { page: page.page, limit: page.limit, offset: (page.page - 1) * page.limit }));
     logger.info('pay runs read', { event: 'pay_runs_read', request_id: req.id || null, actor: (req.identity && req.identity.identity_id) || null, runs: out.runs.length }); /* who read, never whom or how much */
     res.json({ currency: BooksLib.curOf(req.books), runs: out.runs, total: out.total, page: page.page, limit: page.limit });
   } catch (failure) {

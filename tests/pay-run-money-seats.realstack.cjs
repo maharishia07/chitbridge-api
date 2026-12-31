@@ -180,6 +180,8 @@ async function main() {
     ok('20 a read is never kept by a cache', /no-store/.test(String(seen.cache)), String(seen.cache));
     const paged = await call(owner, 'GET', runsAt + '?limit=1&page=2');
     ok('21 a page of one: the second run, and the whole count', paged.status === 200 && paged.body.total === 4 && paged.body.runs.length === 1 && JSON.stringify(figures(paged)[0]) === JSON.stringify(byHandFigures[1]), said(paged));
+    const past = await call(owner, 'GET', runsAt + '?limit=12&page=9');
+    ok('21b a page past the end is empty and still says four', past.status === 200 && past.body.runs.length === 0 && past.body.total === 4, said(past));
     const books = await call(accountant, 'GET', runsAt);
     ok('22 the shop\'s accountant (the whole business) reads the same', books.status === 200 && JSON.stringify(figures(books)) === JSON.stringify(byHandFigures), said(books));
     const silent = (r) => !/Kit Lowen|minor/.test(JSON.stringify(r.body));

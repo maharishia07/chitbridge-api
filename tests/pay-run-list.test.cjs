@@ -38,7 +38,7 @@ const handleOf = ({ heads = [head], lines = [], rows = [], fails }) => ({
     return { rows: [{ entry_id: 'e1', run_id: 'r1' }] };
   }
 });
-const list = (world) => PayRuns.list(handleOf(world), 'shop', {}, { limit: 12, offset: 0 });
+const list = (world, page) => PayRuns.list(handleOf(world), 'shop', {}, page || { page: 1, limit: 12, offset: 0 });
 const figures = (one) => [one.net_minor, one.paid_minor, one.owed_minor, one.advance_minor];
 
 let pass = 0, fail = 0;
@@ -69,6 +69,12 @@ const it = async (what, fn) => { try { await fn(); pass++; console.log('  ok   '
     const out = await list({ lines: [line('a', 10000, true)] });
     assert.deepStrictEqual([out.runs[0].owed_minor, out.runs[0].unnamed_minor], [null, null]);
     assert.deepStrictEqual(await list({ heads: [] }), { runs: [], total: 0 });
+  });
+  await it('a page past the last one is empty and still says how many runs there are', async () => {
+    split = null;
+    const world = handleOf({});
+    const past = { query: async (text, values) => (/AS total_rows/.test(String(text)) && values[2] > 0 ? { rows: [] } : world.query(text)) };
+    assert.deepStrictEqual(await PayRuns.list(past, 'shop', {}, { page: 9, limit: 12, offset: 96 }), { runs: [], total: 3 });
   });
   await it('money in a second currency is refused (409), never added', async () => {
     split = null;
