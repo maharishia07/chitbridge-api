@@ -718,12 +718,15 @@
    "since": "2026-11-20",
    "raised_by": [
     "DELETE /api/actors/:id/pin",
+    "DELETE /api/governance/bank-accounts/:ref",
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/governance/bank-accounts",
     "GET /api/integrations/status",
     "GET /health",
+    "PATCH /api/governance/bank-accounts/:ref",
     "POST /api/actors",
     "POST /api/actors/:id/otp",
     "POST /api/assist",
@@ -745,6 +748,9 @@
     "POST /api/ctp/deliver",
     "POST /api/entities/register",
     "POST /api/governance/ai-draft",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/identity/documents/:scheme/code",
@@ -2541,8 +2547,12 @@
    "owner_area": "settings",
    "since": "2026-12-31",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
     "PATCH /api/governance/bank-accounts/:ref",
-    "POST /api/governance/bank-accounts"
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
   {
@@ -2559,7 +2569,9 @@
    "since": "2026-12-31",
    "raised_by": [
     "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
     "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
     "POST /api/governance/bank-accounts/:ref/bring-back",
     "POST /api/governance/bank-accounts/:ref/retire"
    ]
@@ -2703,8 +2715,13 @@
    "owner_area": "settings",
    "since": "2026-12-31",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
     "PATCH /api/governance/bank-accounts/:ref",
-    "POST /api/books/bank/statement-files"
+    "POST /api/books/bank/statement-files",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
   {
@@ -2720,8 +2737,12 @@
    "owner_area": "settings",
    "since": "2026-12-31",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
     "PATCH /api/governance/bank-accounts/:ref",
-    "POST /api/governance/bank-accounts"
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
   {
@@ -2737,7 +2758,12 @@
    "owner_area": "settings",
    "since": "2026-12-31",
    "raised_by": [
-    "DELETE /api/governance/bank-accounts/:ref"
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
   {
@@ -2777,6 +2803,12 @@
    "owner_area": "settings",
    "since": "2026-12-31",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/integrations/profile",
@@ -2797,8 +2829,12 @@
    "owner_area": "settings",
    "since": "2026-12-31",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
     "PATCH /api/governance/bank-accounts/:ref",
-    "POST /api/governance/bank-accounts"
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
   {
@@ -2846,6 +2882,11 @@
    "owner_area": "settings",
    "since": "2026-12-31",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
     "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
@@ -2862,9 +2903,13 @@
    "owner_area": "books",
    "since": "2026-12-27",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
     "PATCH /api/governance/bank-accounts/:ref",
     "POST /api/books/bank/last4",
-    "POST /api/governance/bank-accounts"
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
   {
@@ -2880,7 +2925,12 @@
    "owner_area": "settings",
    "since": "2026-12-31",
    "raised_by": [
-    "POST /api/governance/bank-accounts"
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
   {
@@ -2896,7 +2946,12 @@
    "owner_area": "settings",
    "since": "2026-12-31",
    "raised_by": [
-    "POST /api/governance/bank-accounts"
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
   {
@@ -2989,6 +3044,10 @@
    "since": "2026-12-31",
    "raised_by": [
     "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
     "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
@@ -3073,7 +3132,12 @@
    "owner_area": "settings",
    "since": "2026-12-31",
    "raised_by": [
-    "POST /api/governance/bank-accounts"
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
   {
@@ -3089,7 +3153,12 @@
    "owner_area": "settings",
    "since": "2026-12-31",
    "raised_by": [
-    "POST /api/governance/bank-accounts"
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
   {
@@ -4222,6 +4291,7 @@
    "since": "2026-10-23",
    "raised_by": [
     "DELETE /api/crm/parties/:id",
+    "DELETE /api/governance/bank-accounts/:ref",
     "DELETE /api/relationships/suppliers/:id",
     "GET /api/books-actions/:id",
     "GET /api/books-actions/drafts",
@@ -4276,6 +4346,7 @@
     "GET /api/entities/routing/preview",
     "GET /api/folders",
     "GET /api/folders/:id/chits",
+    "GET /api/governance/bank-accounts",
     "GET /api/people/payroll/calendar",
     "GET /api/people/payroll/ytd",
     "GET /api/relationships/customers",
@@ -4374,6 +4445,9 @@
     "POST /api/crm/leads/import",
     "POST /api/crm/segments/:key/send",
     "POST /api/ctp/deliver",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/people/pay-calc",
     "POST /api/people/pay-run",
     "POST /api/relationships/customers",
@@ -4809,6 +4883,7 @@
    "since": "2026-11-14",
    "raised_by": [
     "DELETE /api/books/recurring/:id",
+    "DELETE /api/governance/bank-accounts/:ref",
     "GET /api/books-grants/journals",
     "GET /api/books/assets/:id/missed-years",
     "GET /api/books/bank/answers",
@@ -4821,6 +4896,7 @@
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
+    "GET /api/governance/bank-accounts",
     "GET /api/repeat/:id",
     "GET /health",
     "PATCH /api/books/recurring/:id",
@@ -4885,6 +4961,9 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat",
@@ -5276,6 +5355,7 @@
    "since": "2026-11-28",
    "raised_by": [
     "DELETE /api/crm/parties/:id",
+    "DELETE /api/governance/bank-accounts/:ref",
     "DELETE /api/relationships/suppliers/:id",
     "GET /api/books-actions/:id",
     "GET /api/books-actions/drafts",
@@ -5327,6 +5407,7 @@
     "GET /api/crm/parties/:id",
     "GET /api/crm/parties/:id/timeline",
     "GET /api/crm/segments",
+    "GET /api/governance/bank-accounts",
     "GET /api/people/payroll/calendar",
     "GET /api/people/payroll/ytd",
     "GET /api/relationships/customers",
@@ -5416,6 +5497,9 @@
     "POST /api/chits/send",
     "POST /api/crm/segments/:key/send",
     "POST /api/ctp/deliver",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/people/pay-calc",
     "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
@@ -5457,6 +5541,7 @@
    "raised_by": [
     "DELETE /api/books-actions/drafts/:id",
     "DELETE /api/books/recurring/:id",
+    "DELETE /api/governance/bank-accounts/:ref",
     "GET /api/books-actions",
     "GET /api/books-actions/:id",
     "GET /api/books-actions/drafts",
@@ -5516,6 +5601,7 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
+    "GET /api/governance/bank-accounts",
     "GET /api/people/payroll/calendar",
     "GET /api/tax/gstr",
     "GET /api/tax/ledger",
@@ -5606,6 +5692,9 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
@@ -7612,7 +7701,13 @@
    "owner_area": "country-setup",
    "since": "2026-12-23",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
     "GET /api/governance/country-setup",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "PUT /api/governance/country-setup"
@@ -7627,7 +7722,13 @@
    "owner_area": "country-setup",
    "since": "2026-11-08",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
     "GET /api/governance/country-setup",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/network-design/build",
@@ -7668,7 +7769,13 @@
    "owner_area": "governance",
    "since": "2026-10-23",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
     "GET /api/governance/country-setup",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "PUT /api/governance/country-setup"
@@ -10471,6 +10578,12 @@
    "owner_area": "compliance",
    "since": "2026-12-27",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/compliance/restore",
     "POST /api/governance/conformance",
     "POST /api/governance/verify"
@@ -13914,9 +14027,13 @@
    "owner_area": "books",
    "since": "2026-12-27",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
     "PATCH /api/governance/bank-accounts/:ref",
     "POST /api/books/bank/last4",
-    "POST /api/governance/bank-accounts"
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
   {
@@ -15000,6 +15117,7 @@
    "owner_area": "validate",
    "since": "2026-10-22",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
     "DELETE /api/keys/:jti",
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/actors",
@@ -15016,6 +15134,7 @@
     "GET /api/catalogue/network/:bridge_id",
     "GET /api/chits/holds",
     "GET /api/chits/my-work",
+    "GET /api/governance/bank-accounts",
     "GET /api/integrations/docs/:id",
     "GET /api/integrations/download/:id",
     "GET /api/integrations/kit/*",
@@ -15028,6 +15147,7 @@
     "GET /api/work/facts",
     "GET /api/work/list",
     "PATCH /api/counters/:id",
+    "PATCH /api/governance/bank-accounts/:ref",
     "POST /api/books/accounts/:id/rename",
     "POST /api/books/bank/batches",
     "POST /api/books/bank/batches/:id/state",
@@ -15056,6 +15176,9 @@
     "POST /api/counters/:id/release",
     "POST /api/ctp/deliver",
     "POST /api/ctp/query",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/integrations/:actor_id/approve",
@@ -15106,6 +15229,7 @@
    "since": "2026-11-21",
    "raised_by": [
     "DELETE /api/crm/parties/:id",
+    "DELETE /api/governance/bank-accounts/:ref",
     "DELETE /api/relationships/suppliers/:id",
     "GET /api/books-actions/:id",
     "GET /api/books-actions/drafts",
@@ -15160,6 +15284,7 @@
     "GET /api/entities/routing/preview",
     "GET /api/folders",
     "GET /api/folders/:id/chits",
+    "GET /api/governance/bank-accounts",
     "GET /api/people/payroll/calendar",
     "GET /api/people/payroll/ytd",
     "GET /api/relationships/customers",
@@ -15260,6 +15385,9 @@
     "POST /api/crm/parties/:id/outcome",
     "POST /api/crm/segments/:key/send",
     "POST /api/ctp/deliver",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/people/pay-calc",
     "POST /api/people/pay-run",
     "POST /api/relationships/customers",
@@ -16647,6 +16775,12 @@
    "owner_area": "compliance",
    "since": "2026-12-26",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/compliance/restore",
     "POST /api/governance/conformance",
     "POST /api/governance/verify"
@@ -16785,15 +16919,19 @@
    "owner_area": "finance",
    "since": "2026-11-22",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
+    "GET /api/governance/bank-accounts",
     "PATCH /api/governance/bank-accounts/:ref",
     "POST /api/books/bank/last4",
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:seq/reopen",
-    "POST /api/governance/bank-accounts"
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire"
    ]
   },
   {
@@ -19263,6 +19401,12 @@
    "owner_area": "compliance",
    "since": "2026-12-27",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/compliance",
     "POST /api/governance/compliance/restore",
     "POST /api/governance/conformance",
@@ -22372,75 +22516,7 @@
    },
    "owner_area": "books",
    "since": "2026-10-23",
-   "raised_by": [
-    "GET /api/books/assets/:id/missed-years",
-    "GET /api/books/compare/:id",
-    "GET /api/books/compare/:id/csv",
-    "GET /api/books/daybook",
-    "GET /api/books/dues",
-    "GET /api/books/dues/ids",
-    "GET /api/books/overview",
-    "GET /api/books/period-end",
-    "GET /api/books/returns",
-    "GET /api/books/risk",
-    "GET /api/books/todo",
-    "GET /api/books/year/:fy/status",
-    "GET /api/chits/:chit_id",
-    "GET /health",
-    "PATCH /api/books/recurring/:id",
-    "POST /api/books-actions",
-    "POST /api/books-actions/:id/accept",
-    "POST /api/books-actions/drafts/:id/send",
-    "POST /api/books/accruals",
-    "POST /api/books/accruals/:ref/reverse",
-    "POST /api/books/assets",
-    "POST /api/books/assets/:id/dispose",
-    "POST /api/books/assets/:id/method",
-    "POST /api/books/assets/:id/missed-years",
-    "POST /api/books/backfill",
-    "POST /api/books/bank/marks",
-    "POST /api/books/bank/rules/post",
-    "POST /api/books/bank/statements/:file_id/undo",
-    "POST /api/books/bank/transfers/accept",
-    "POST /api/books/check",
-    "POST /api/books/cheques/:id/status",
-    "POST /api/books/closing-stock",
-    "POST /api/books/contra",
-    "POST /api/books/depreciation/run",
-    "POST /api/books/enable",
-    "POST /api/books/entries",
-    "POST /api/books/entries/:id/correct",
-    "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events",
-    "POST /api/books/events/batch",
-    "POST /api/books/fx-revalue",
-    "POST /api/books/gst/close",
-    "POST /api/books/gst/pay",
-    "POST /api/books/loans",
-    "POST /api/books/loans/:ref/emi",
-    "POST /api/books/move-in/import",
-    "POST /api/books/opening",
-    "POST /api/books/opening/replace",
-    "POST /api/books/outbox/retry",
-    "POST /api/books/parties/:id/dispute",
-    "POST /api/books/payments",
-    "POST /api/books/payments/:id/confirm",
-    "POST /api/books/preview",
-    "POST /api/books/recurring",
-    "POST /api/books/recurring/:id/post",
-    "POST /api/books/write-off",
-    "POST /api/books/year/:fy/close",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
-    "POST /api/ctp/deliver",
-    "POST /api/people/pay-run",
-    "POST /api/relationships/suppliers",
-    "POST /api/repeat/:id/accept",
-    "POST /api/repeat/:id/decline",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
-   ],
+   "raised_by": [],
    "mark": "not-an-error"
   },
   {
@@ -24819,7 +24895,13 @@
    "owner_area": "country-setup",
    "since": "2026-11-09",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
+    "GET /api/governance/bank-accounts",
     "GET /api/governance/country-setup",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "PUT /api/governance/country-setup"
@@ -25133,8 +25215,14 @@
    "owner_area": "entities",
    "since": "2026-12-16",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
     "GET /api/entities/me",
+    "GET /api/governance/bank-accounts",
     "PATCH /api/entities/me/prefs/:kind",
+    "PATCH /api/governance/bank-accounts/:ref",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/integrations/profile",
@@ -25816,6 +25904,7 @@
    "owner_area": "relationships",
    "since": "2026-10-24",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
     "DELETE /api/keys/:jti",
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/actors",
@@ -25832,6 +25921,7 @@
     "GET /api/catalogue/network/:bridge_id",
     "GET /api/chits/holds",
     "GET /api/chits/my-work",
+    "GET /api/governance/bank-accounts",
     "GET /api/integrations/docs/:id",
     "GET /api/integrations/download/:id",
     "GET /api/integrations/kit/*",
@@ -25844,6 +25934,7 @@
     "GET /api/work/facts",
     "GET /api/work/list",
     "PATCH /api/counters/:id",
+    "PATCH /api/governance/bank-accounts/:ref",
     "PATCH /api/relationships/customers/:id",
     "PATCH /api/relationships/suppliers/:id",
     "POST /api/books/accounts/:id/rename",
@@ -25877,6 +25968,9 @@
     "POST /api/counters/:id/release",
     "POST /api/ctp/deliver",
     "POST /api/ctp/query",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/integrations/:actor_id/approve",
@@ -26302,6 +26396,7 @@
    "owner_area": "validate",
    "since": "2026-10-22",
    "raised_by": [
+    "DELETE /api/governance/bank-accounts/:ref",
     "DELETE /api/keys/:jti",
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/actors",
@@ -26323,6 +26418,7 @@
     "GET /api/chits/my-work",
     "GET /api/chits/sent",
     "GET /api/folders/mis",
+    "GET /api/governance/bank-accounts",
     "GET /api/integrations/docs/:id",
     "GET /api/integrations/download/:id",
     "GET /api/integrations/kit/*",
@@ -26338,6 +26434,7 @@
     "GET /api/work/facts",
     "GET /api/work/list",
     "PATCH /api/counters/:id",
+    "PATCH /api/governance/bank-accounts/:ref",
     "POST /api/books/accounts/:id/rename",
     "POST /api/books/bank/batches",
     "POST /api/books/bank/batches/:id/state",
@@ -26366,6 +26463,9 @@
     "POST /api/counters/:id/release",
     "POST /api/ctp/deliver",
     "POST /api/ctp/query",
+    "POST /api/governance/bank-accounts",
+    "POST /api/governance/bank-accounts/:ref/bring-back",
+    "POST /api/governance/bank-accounts/:ref/retire",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/integrations/:actor_id/approve",
