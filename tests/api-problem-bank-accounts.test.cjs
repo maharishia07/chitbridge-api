@@ -211,6 +211,28 @@ async function checkHeldLimit(port) {
   }
 }
 
+/** every bank ledger in use is a line, with or without details; cash, a closed ledger and a clearing channel with no statement are not; a number already on a ledger makes no second one */
+async function checkBareLedgers(port) {
+  const extra = [['77777777-7777-4777-8777-777777777771', '1102', 'Cash in hand', 'cash', true], ['77777777-7777-4777-8777-777777777772', '1103', 'Closed account', null, false], ['77777777-7777-4777-8777-777777777773', '1104', 'Card clearing', 'card', true]]
+    .map(([account_id, code, name, role, active]) => ({ account_id, parent_id: 'p', code, name, role, active }));
+  CHART.push(...extra);
+  booksOn = true;
+  const listed = async (held) => {
+    Object.assign(world, FRESH, { held });
+    return (await kit.send(port, 'GET', BASE)).json.accounts.map((one) => [one.name, !!one.no_details, one.ledger_code]);
+  };
+  const bare = await listed({});
+  check('no details yet: the bank ledgers in use, each once, and nothing else', JSON.stringify(bare) === JSON.stringify([['Bank', true, '1100'], ['Second bank', true, '1101']]), bare);
+  const kept = await listed({ [SHOP]: vaultWith([ledger(SECOND)]) });
+  check('details on one ledger: still one line for it', JSON.stringify(kept) === JSON.stringify([['Bank', true, '1100'], ['Everyday', false, '1101']]), kept);
+  stand('lib/bank-last4', 'readLast4', async () => new Map([[SECOND, '4417']]));
+  Object.assign(world, FRESH, { held: {} });
+  const twin = await kit.send(port, 'POST', BASE, Object.assign({}, ADD, { account_no: '999994417' }));
+  check('a number already on a ledger without details is refused by its name, nothing written', twin.status === 409 && twin.text.includes('Second bank') && world.writes === 0, [twin.status, twin.json, world.writes]);
+  stand('lib/bank-last4', 'readLast4', async () => new Map());
+  CHART.length -= extra.length;
+}
+
 /** S35: another shop's ref answers exactly as an unknown ref, and a store that ignored the owner would be caught */
 async function checkForeignRefs(port) {
   const recording = FOREIGN.recorder();
@@ -289,6 +311,7 @@ function writeAllowList(proved) {
     return;
   }
   await checkHeldLimit(server.address().port);
+  await checkBareLedgers(server.address().port);
   const foreign = await checkForeignRefs(server.address().port);
   server.close();
   const listed = checkAllowList(recording);

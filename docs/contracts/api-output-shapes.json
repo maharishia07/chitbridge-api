@@ -58889,7 +58889,6 @@
                 "ref",
                 "name",
                 "number",
-                "bank_name",
                 "used"
               ],
               "properties": {
@@ -59006,6 +59005,9 @@
                   },
                   "additionalProperties": false,
                   "x-closed-by": "recordings"
+                },
+                "no_details": {
+                  "type": "boolean"
                 }
               },
               "additionalProperties": false,
