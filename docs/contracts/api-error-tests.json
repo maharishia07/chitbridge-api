@@ -574,7 +574,6 @@
  ],
  "GET /api/books/pay-runs": [
   403,
-  409,
   422
  ],
  "GET /api/books/payments/:id/advice": [
