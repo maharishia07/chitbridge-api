@@ -93,8 +93,8 @@ async function main() {
     const invoice = await event({ date: E, kind: 'sale_invoice', customer: buyer, doc_no: 'INV-' + RUN, price_includes_tax: true, lines: [{ name: 'Goods', qty: 1, unit_price: 660, gst_rate: 10 }], client_ref: 'inv-' + RUN });
     ok('setup: a till day of 330.00 by card and 220.00 in cash, and an open invoice of 660.00', till.every((one) => one.status === 200) && invoice.status === 200, said(till[0]) + said(till[1]) + said(customer) + said(invoice));
     await stopped('the 330.00 card deposit answered Sale is held: the takings are still on the card account', 'clear_takings', () => sale(30000, 3000));
-    const before = await sale(29636, 2964, { date: shopDayAt(-71, 'Australia/Sydney') });
-    ok('326.00 the day before the takings: takings dated after the deposit do not count, it posts', before.status === 200, said(before));
+    const earlier = await sale(29636, 2964, { date: shopDayAt(-71, 'Australia/Sydney') });
+    ok('326.00 the day before the takings: takings dated after the deposit do not count, it posts', earlier.status === 200, said(earlier));
     const near = await stopped('327.00 with 330.00 of card takings open: asked whether it is part of them', 'part_of_takings', () => sale(29727, 2973));
     ok('and the takings are named with their total', /Card takings of A\$330\.00 are not banked yet/.test(JSON.stringify(near.body)), said(near));
     const cash = await stopped('220.00 of takings still in cash in hand: a 220.00 Sale is held', 'move_cash', () => sale(20000, 2000));
