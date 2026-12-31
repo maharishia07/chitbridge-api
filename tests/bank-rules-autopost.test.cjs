@@ -69,6 +69,7 @@ refused(() => Conditions.itemOf({ act: 'off', id: ID, post_limit_minor: 900 }), 
 refused(() => Conditions.itemOf(save({ match: 'any', text: [has('paperco')], day_from: 1, day_to: 5 })), /almost every line/);
 refused(() => Conditions.itemOf(save({ match: 'any', text: [has('paperco'), test_('not', 'fee')] })), /almost every line/);
 refused(() => Conditions.itemOf(save({ match: 'any', text: [has('paperco')], account: '1500' })), /almost every line/);
+refused(() => Conditions.itemOf(save({ match: 'any', text: [has('paperco')], amount_to: 5000 })), /almost every line/);
 assert.strictEqual(Conditions.itemOf(save({ match: 'any', text: [has('paperco'), has('acme')] })).when.match, 'any');
 
 /* posting stays on only when the change can take fewer lines */
