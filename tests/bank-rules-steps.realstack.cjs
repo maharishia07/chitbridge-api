@@ -33,7 +33,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 12; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 14; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -101,16 +101,20 @@ async function main() {
     const r3 = await send(20001, 'WESTGATE FUEL A3'), r4 = await send(100000, 'WESTGATE FUEL A4');
     ok('A3 200.01 and A4 1,000.00 wait, nothing posted', posted(r3).length + posted(r4).length === 0 && (waits(r3)[0] || {}).reason === 'RULE_WAIT_OVER_LIMIT' && (waits(r4)[0] || {}).reason === 'RULE_WAIT_OVER_LIMIT' && (await entries()) === before, said(r3) + said(r4));
     const r5 = await send(100001, 'WESTGATE FUEL A5');
-    ok('A5 1,000.01 is not this rule: nothing posted, nothing said to wait for it', posted(r5).length === 0 && waits(r5).length === 0 && (await entries()) === before, said(r5));
+    ok('A5 1,000.01 is left to the person: nothing posted, and it waits', posted(r5).length === 0 && waits(r5).length === 1 && (await entries()) === before, said(r5));
     const r6 = await send(1, 'WESTGATE FUEL A6'), a6 = await split(r6);
     ok('A6 0.01 posts: 6080 0.01, no GST', a6 === '1 0 1', a6);
     const r7 = await send(20000, 'WESTGATE FUEL A7', 'in');
     ok('A7 200.00 money in is not this rule', posted(r7).length === 0 && waits(r7).length === 0, said(r7));
-    const b3 = await save(Object.assign(rule('TOLLWAY', 'fuel', 20000, { amount_to: 10000 })));
-    console.log('  seen B3 asked directly: a rule with its upper amount 100.00 under the posting 200.00 ->', b3.status, JSON.stringify(b3.body).slice(0, 200));
+    const b3 = await save(rule('TOLLWAY', 'fuel', 20000, { amount_to: 10000 }));
+    ok('B3 asked directly, a new rule: upper 100.00 under the posting 200.00 is refused', b3.status === 422 && /highest amount/.test(JSON.stringify(b3.body)), said(b3));
+    const b3c = await save(Object.assign({}, R, { when: Object.assign({}, R.when, { amount_to: 10000 }), post_limit_minor: undefined }));
+    ok('B3 asked directly, the kept rule changed: the same, and nothing is kept', b3c.status === 422 && /highest amount/.test(JSON.stringify(b3c.body)), said(b3c));
 
-    const wide = await save(rule('FUEL', 'bank_charges', 50000, {}));
-    ok('the wider rule is saved after R', wide.status === 201, said(wide));
+    /* the page's own answers: the new rule is saved with "This one comes first", then R is put first again */
+    const wide = await save(Object.assign(rule('FUEL', 'bank_charges', 50000, {}), { first: true }));
+    const back = await call(O, 'POST', '/api/books/bank/rules', { conditions: [{ act: 'first', id: R.id }] });
+    ok('the wider rule is saved after R', wide.status === 201 && back.status === 201, said(wide) + said(back));
     const count = await entries();
     const c1 = await send(30000, 'WESTGATE FUEL C1');
     ok('C1 300.00: R stands first and takes it, over its own 200.00, so it waits: never posted by the wider rule', posted(c1).length === 0 && (waits(c1)[0] || {}).reason === 'RULE_WAIT_OVER_LIMIT' && (await entries()) === count, said(c1));
