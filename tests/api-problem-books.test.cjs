@@ -453,7 +453,7 @@ function scenariosOf(routes) {
 /** a scenario that needs a row the stand-in db cannot make swaps one library function for its answer, then puts the real one back */
 function applyPatch(patch) {
   const lib = (name) => require(path.join(HERE, 'lib', name));
-  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), taxmark: lib('books-tax-invoice-mark'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), undo: lib('bank-statement-undo'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), rules: lib('bank-rules'), rulesPost: lib('bank-rules-post'), last4: lib('bank-last4'), transfers: lib('bank-transfers'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense'), movein_apply: lib('move-in'), riskView: lib('risk-view'), periodsRead: lib('books-periods-read'), payrun: lib('pay-run-money'), payrunPeople: lib('pay-run-people') };
+  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), taxmark: lib('books-tax-invoice-mark'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), undo: lib('bank-statement-undo'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), rules: lib('bank-rules'), rulesPost: lib('bank-rules-post'), last4: lib('bank-last4'), transfers: lib('bank-transfers'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense'), movein_apply: lib('move-in'), riskView: lib('risk-view'), periodsRead: lib('books-periods-read'), payrun: lib('pay-run-money'), payrunPeople: lib('pay-run-people'), payrunList: lib('pay-run-list') };
   const undo = [];
   Object.keys(patch || {}).forEach((which) => Object.keys(patch[which]).forEach((name) => {
     undo.push([modules[which], name, modules[which][name]]);
@@ -602,7 +602,7 @@ const closedByRecordings = (route) => ((require(path.join(HERE, 'lib', 'output-a
  */
 async function checkForeignIds(port, routes, recording) {
   const proved = {};
-  const idRoutes = Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && /:(id|chit_id|account|seq|file_id)\b/.test(route));
+  const idRoutes = Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && /:(id|chit_id|account|seq|file_id|run_id)\b/.test(route));
   for (const route of idRoutes) {
     const outcome = await foreignIdOutcome(port, routes, recording, route);
     if (route === 'POST ' + MOUNT + '/parties/:id/dispute') check('a dispute of a party that is not the shop writes no party_item row (unknown id and another shop id)', outcome.held && !outcome.wrote, outcome);
@@ -617,7 +617,7 @@ async function checkForeignIds(port, routes, recording) {
 async function foreignIdOutcome(port, routes, recording, route, worldPatch) {
   const key = Object.keys(recording).find((one) => recording[one].route === route && recording[one].status >= 200 && recording[one].status < 300);
   if (!key) return { held: false, why: 'no scenario finds the own id' };
-  const own = EXTRAS.find((one) => one.id === key.slice(route.length + 1)) || {};
+  const own = EXTRAS.concat(require('./support/api-problem-books-pay-runs.cjs').rows(X, PARTY)).find((one) => one.id === key.slice(route.length + 1)) || {};
   const patch = Object.assign({}, own.inWorlds, worldPatch);
   const seen = [];
   const ask = (id, setup) => runScenario(port, { id, route, url: urlOf(routes[route], false), body: recording[key].request.body, setup: Object.assign({ sqlLog: seen }, setup), patch });
