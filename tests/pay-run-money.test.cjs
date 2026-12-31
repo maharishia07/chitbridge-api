@@ -82,5 +82,11 @@ const brief = (out) => ({ runs: out.runs.map((r) => [r.pay_day, Number(r.amount_
     assert.strictEqual(h.seen.length, 1);
     assert.ok(!/pay_run_money|run_id/.test(h.seen[0]));
   });
+  await it('a second money among the rows is refused (409), never added: by the sum, and by one person\'s figures', async () => {
+    const second = (failure) => failure.code === 'MONEY_CURRENCY_MISMATCH' && failure.status === 409;
+    assert.strictEqual(money.totalOf([{ minor: 1 }, { minor: 2, currency: 'AUD' }], 'AUD', (one) => one.minor), 3);
+    assert.throws(() => money.totalOf([{ minor: 1, currency: 'AUD' }, { minor: 2, currency: 'NZD' }], 'AUD', (one) => one.minor), second);
+    assert.throws(() => money.figuresOf([{ employee_id: 'k', kind: 'paid', amount_minor: 5, currency: 'NZD' }], 'k', 'AUD'), second);
+  });
   console.log('\n  ' + pass + ' checks');
 })();

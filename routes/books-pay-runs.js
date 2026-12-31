@@ -3,10 +3,11 @@
 'use strict';
 // CARD  17-people-employees-hr-and-payroll/payroll-wage-advances-payslip-pay
 /**
- * routes/books-pay-runs.js - POST /api/books/pay-runs/:run_id/money
- * OWNS      the route, its gates and its answer
+ * routes/books-pay-runs.js - GET /api/books/pay-runs · POST /api/books/pay-runs/:run_id/money
+ * OWNS      the two routes, their gates and their answers
  * CALLED BY server.js (mounted beside routes/books.js at /api/books)
- * FLOW      owner or the shop's accountant, with the pay seat (else 403) · an unknown or foreign run is the same 404 · rows only, no entry (lib/pay-run-people name)
+ * FLOW      both ask the pay seat (else 403). GET: a page of past runs with each person's figures, never kept by a cache, the read logged without a name or a figure (lib/pay-run-list)
+ *           POST: an unknown or foreign run is the same 404 · rows only, no entry (lib/pay-run-people name)
  * OWNER     cb-people
  * RISK      money + access
  */
@@ -20,9 +21,26 @@ const { withEntity } = require('../db');
 const People = require('../lib/pay-run-people');
 const { noKey, ownerOrAccountant, on, checked, ctx } = require('./books').gates;
 const onceOnly = require('../middleware/idempotency').requireKey();
+const noStore = require('../middleware/no-store-signed-in'); /* the pay of a person is never kept by a browser or a shared cache */
+const pageLimit = require('../lib/page-limit');
+const logger = require('../lib/logger');
+const PayRuns = require('../lib/pay-run-list');
+const PAGE_DEFAULT = 12, PAGE_MAX = 50; /* runs on a page */
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const paySeat = People.doorGate; /* the pay seat (lib/pay-details), held inside the business: named for the seat matrix */
+
+// @does Which page in -> we read the past pay runs and what each person on them has been paid and is still to be paid -> the runs, newest first (owner or the shop's accountant).
+router.get('/pay-runs', auth, noKey, on, paySeat, noStore, ...checked('GET /pay-runs'), async (req, res) => {
+  try {
+    const page = { limit: pageLimit.limitOf(req.query.limit, PAGE_DEFAULT, PAGE_MAX), page: pageLimit.pageOf(req.query.page) };
+    const out = await withEntity(ctx(req), (handle) => PayRuns.list(handle, ctx(req), req.books, { limit: page.limit, offset: (page.page - 1) * page.limit }));
+    logger.info('pay runs read', { event: 'pay_runs_read', request_id: req.id || null, actor: (req.identity && req.identity.identity_id) || null, runs: out.runs.length }); /* who read, never whom or how much */
+    res.json({ currency: BooksLib.curOf(req.books), runs: out.runs, total: out.total, page: page.page, limit: page.limit });
+  } catch (failure) {
+    problem(req, res, refusalOf(failure, req));
+  }
+});
 
 // @does A pay run, a payment already made and who it paid in -> we keep the money against each person -> ok (owner or the shop's accountant).
 router.post('/pay-runs/:run_id/money', auth, noKey, ownerOrAccountant, onceOnly, on, paySeat, ...checked('POST /pay-runs/:run_id/money'), async (req, res) => {

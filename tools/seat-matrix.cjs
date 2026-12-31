@@ -44,6 +44,7 @@ const passes = (req) => ({
   costBlindOthers: () => owner.isOwner(req) || owner.isInHouseAccountant(req) || (req.identity && req.identity.can_see_costs === true) || 'needs the Sees costs flag',
   tillSeller: () => require('../lib/seat-abilities').maySell(req) /* UX-226 A5: the till's snapshot door */,
   noKey: () => true,
+  noStore: () => true /* a header on the answer, asks no seat */,
   on: () => true,
   onDues: () => true,
   onceOnly: () => true,

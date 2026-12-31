@@ -69,7 +69,8 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /events` | Record an event as a journal entry | yes | yes | - | - | door | - | auth > noKey > ownerOrAccountant > on |
 | `POST /events/batch` | Record up to 100 events at once, one result per line (owner, accountant, or an adviser firm for bank lines only) | yes | yes | - | - | door | - | auth > noKey > ownerOrAccountant > on |
 | `POST /entries` | Post a manual journal entry | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
-| `POST /pay-runs/:run_id/money` | Say who money already paid on wages was for, person by person (owner or the shop's accountant); posts no entry | yes | yes | - | - | - | - | auth > noKey > ownerOrAccountant > onceOnly > on |
+| `GET /pay-runs` | The past pay runs, newest first: per run and per person what was to be paid, what has been paid, what is still to pay and what is held as an advance (owner or the shop's accountant) | yes | yes | - | - | - | - | auth > noKey > on > paySeat > noStore |
+| `POST /pay-runs/:run_id/money` | Say who money already paid on wages was for, person by person (owner or the shop's accountant); posts no entry | yes | yes | - | - | - | - | auth > noKey > ownerOrAccountant > onceOnly > on > paySeat |
 | `POST /entries/:id/reverse` | Reverse an entry with a mirror entry | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
 | `POST /entries/:id/correct` | Correct an entry in one step: a new journal and the reversal of the old one, both or neither (owner, accountant) | yes | yes | - | - | - | - | (contract) ownerOrAccountant > on |
 | `POST /write-off` | Write off what a customer owes | yes | - | - | - | - | - | auth > owner > on |
@@ -132,4 +133,4 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /fx-revalue` | What revaluing the foreign balances at month end would post | yes | - | - | - | - | - | auth > noKey > on > owner |
 | `POST /fx-revalue` | Post the revaluation and its reversal (owner); idempotent | yes | - | - | - | - | - | auth > noKey > on > owner |
 
-125 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
+126 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.

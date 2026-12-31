@@ -50,7 +50,7 @@ async function call(token, method, route, opts) {
   const res = await fetch(base + route, { method, headers, body: o.body === undefined ? undefined : JSON.stringify(o.body) });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
-  return { status: res.status, body, trips: Number(res.headers.get('x-db-trips')) };
+  return { status: res.status, body, trips: Number(res.headers.get('x-db-trips')), cache: res.headers.get('cache-control') };
 }
 
 async function main() {
@@ -67,6 +67,7 @@ async function main() {
   app.use('/api/books', require(path.join(API, 'routes', 'books-pay-runs.js')));
   app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
   app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
+  app.use((err, req, res, next) => require(path.join(API, 'lib', 'problem')).fromError(req, res, err)); /* as server.js answers a thrown refusal */
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
@@ -167,6 +168,39 @@ async function main() {
     const kept = (await withEntity(M.id, (h) => h.query('SELECT run_id::text, employee_id::text, amount_minor::int FROM pay_run_money WHERE entity_id = $1 AND entry_id = $2', [M.id, entryId || KIT]))).rows;
     ok('17 the owner accepts: posted, and one row of 100.00 for Kit on that run', took.status === 200 && kept.length === 1 && kept[0].amount_minor === 10000 && kept[0].employee_id === KIT && kept[0].run_id === fourth.body.entry_id && (await rows()) === before16 + 1, said(took) + ' ' + JSON.stringify(kept));
     await policy.set(M.id, { books_owner_approves: 'off' });
+
+    /* the list of past runs: the figures by hand. Four live runs, one person: 100.00 paid by naming, 100.00 paid through the batch door, 90.00 entered again and not paid, 100.00 paid by the accepted payment */
+    const runsAt = '/api/books/pay-runs';
+    const seen = await call(owner, 'GET', runsAt);
+    const figures = (r) => ((r.body && r.body.runs) || []).map((one) => [one.net_minor, one.paid_minor, one.owed_minor, one.unnamed_minor, one.advance_minor]);
+    const byHandFigures = [[10000, 10000, 0, 0, 0], [9000, 0, 9000, 0, 0], [10000, 10000, 0, 0, 0], [10000, 10000, 0, 0, 0]];
+    ok('18 the owner reads the four live runs, newest booked first, each with what was to be paid, paid, still to pay, unnamed and advance', seen.status === 200 && seen.body.total === 4 && seen.body.currency === 'AUD' && JSON.stringify(figures(seen)) === JSON.stringify(byHandFigures), said(seen));
+    const first = seen.body && seen.body.runs && seen.body.runs[0];
+    ok('19 each run says its people: the name, the person and their own figures', !!first && first.people.length === 1 && first.people[0].name === 'Kit Lowen' && first.people[0].person === KIT && first.people[0].paid_minor === 10000, JSON.stringify(first));
+    ok('20 a read is never kept by a cache', /no-store/.test(String(seen.cache)), String(seen.cache));
+    const paged = await call(owner, 'GET', runsAt + '?limit=1&page=2');
+    ok('21 a page of one: the second run, and the whole count', paged.status === 200 && paged.body.total === 4 && paged.body.runs.length === 1 && JSON.stringify(figures(paged)[0]) === JSON.stringify(byHandFigures[1]), said(paged));
+    const books = await call(accountant, 'GET', runsAt);
+    ok('22 the shop\'s accountant (the whole business) reads the same', books.status === 200 && JSON.stringify(figures(books)) === JSON.stringify(byHandFigures), said(books));
+    const silent = (r) => !/Kit Lowen|minor/.test(JSON.stringify(r.body));
+    for (const [name, who] of refused) { const r = await call(who, 'GET', runsAt); ok('23 ' + name + ' is refused 403 and told no name and no figure', r.status === 403 && silent(r), said(r)); }
+    for (const [name, who] of outside) { const r = await call(who, 'GET', runsAt, { member: M.id }); ok('24 ' + name + ', named on the shop, is refused 403', r.status === 403 && silent(r), said(r)); }
+    const others = await call(otherOwner, 'GET', runsAt);
+    ok('25 another shop reads its own runs: none', others.status === 200 && others.body.total === 0 && others.body.runs.length === 0, said(others));
+    const listLine = require(path.join(API, 'round-trips.budget.json')).routes['GET /api/books/pay-runs'];
+    ok('26 the list costs no more round trips than its budget line', !!listLine && seen.trips > 0 && seen.trips <= listLine.trips, 'measured ' + seen.trips + ' for four runs, ' + paged.trips + ' for one, the line says ' + (listLine && listLine.trips));
+
+    /* a store that is not text: refused 400 at each door that reads it, and the answer says nothing of the shop */
+    const rowsBefore = await rows();
+    const ofTheShop = [M.name, M.id, M.bridgeId, 'Kit Lowen', paymentId].filter(Boolean);
+    const tellsNothing = (r) => ofTheShop.every((word) => !JSON.stringify(r.body).includes(String(word)));
+    const notText = [
+      ['the money door', await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people, client_ref: RUN + '-s1', store_id: { id: M.id } } })],
+      ['the event door', await call(owner, 'POST', '/api/books/events', { body: Object.assign({ client_ref: RUN + '-s2', store_id: 5 }, named) })],
+      ['the prepared-action door', await call(owner, 'POST', '/api/books-actions', { body: { store_id: [M.id], kind: 'event', body: Object.assign({ client_ref: RUN + '-s3' }, named), client_ref: RUN + '-s3' } })]
+    ];
+    for (const [name, r] of notText) ok('27 ' + name + ': a store_id that is not text is 400, and the answer says nothing of the shop', r.status === 400 && tellsNothing(r), said(r));
+    ok('28 and no money row came of it', (await rows()) === rowsBefore, String(await rows()));
   } finally {
     server.close();
   }
