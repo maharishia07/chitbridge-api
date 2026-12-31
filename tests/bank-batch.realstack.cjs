@@ -29,7 +29,7 @@ const API = path.join(__dirname, '..');
 
 const authPath = require.resolve(path.join(API, 'middleware', 'auth.js'));
 const { query, withEntity } = require(path.join(API, 'db'));
-const fakeAuth = async (req, res, next) => { try { req.identity = JSON.parse(String(req.headers['x-test-as'] || '')); } catch (_) { return res.status(401).json({ error: 'no test identity' }); } return next(); };
+const fakeAuth = async (req, res, next) => { if (req.identity) return next(); /* the grant front already signed in and put the client's identity on */ try { req.identity = JSON.parse(String(req.headers['x-test-as'] || '')); } catch (_) { return res.status(401).json({ error: 'no test identity' }); } return next(); };
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
