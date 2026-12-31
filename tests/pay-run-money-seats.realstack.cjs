@@ -182,10 +182,16 @@ async function main() {
     ok('21 a page of one: the second run, and the whole count', paged.status === 200 && paged.body.total === 4 && paged.body.runs.length === 1 && JSON.stringify(figures(paged)[0]) === JSON.stringify(byHandFigures[1]), said(paged));
     const past = await call(owner, 'GET', runsAt + '?limit=12&page=9');
     ok('21b a page past the end is empty and still says four', past.status === 200 && past.body.runs.length === 0 && past.body.total === 4, said(past));
+    const kits = await call(owner, 'GET', runsAt + '?person=' + KIT);
+    ok('21c one person: the runs their line is on, their figures, and no unnamed figure', kits.status === 200 && kits.body.total === 4 && JSON.stringify(figures(kits)) === JSON.stringify(byHandFigures.map((one) => [one[0], one[1], one[2], null, one[4]])), said(kits));
+    const nobody = await call(owner, 'GET', runsAt + '?person=00000000-0000-4000-8000-000000000001');
+    ok('21d a person on no run: none', nobody.status === 200 && nobody.body.total === 0 && nobody.body.runs.length === 0, said(nobody));
+    const worded = await call(owner, 'GET', runsAt + '?person=Kit');
+    ok('21e a person that is not an id is 400', worded.status === 400 && !/minor/.test(JSON.stringify(worded.body)), said(worded));
     const books = await call(accountant, 'GET', runsAt);
     ok('22 the shop\'s accountant (the whole business) reads the same', books.status === 200 && JSON.stringify(figures(books)) === JSON.stringify(byHandFigures), said(books));
     const silent = (r) => !/Kit Lowen|minor/.test(JSON.stringify(r.body));
-    for (const [name, who] of refused) { const r = await call(who, 'GET', runsAt); ok('23 ' + name + ' is refused 403 and told no name and no figure', r.status === 403 && silent(r), said(r)); }
+    for (const [name, who] of refused) { const r = await call(who, 'GET', runsAt + '?person=' + KIT); ok('23 ' + name + ' is refused 403 and told no name and no figure', r.status === 403 && silent(r), said(r)); }
     for (const [name, who] of outside) { const r = await call(who, 'GET', runsAt, { member: M.id }); ok('24 ' + name + ', named on the shop, is refused 403', r.status === 403 && silent(r), said(r)); }
     const others = await call(otherOwner, 'GET', runsAt);
     ok('25 another shop reads its own runs: none', others.status === 200 && others.body.total === 0 && others.body.runs.length === 0, said(others));

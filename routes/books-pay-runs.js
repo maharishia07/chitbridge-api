@@ -25,16 +25,19 @@ const noStore = require('../middleware/no-store-signed-in'); /* the pay of a per
 const pageLimit = require('../lib/page-limit');
 const logger = require('../lib/logger');
 const PayRuns = require('../lib/pay-run-list');
+const { textOf, refusedText } = require('../lib/input-hygiene');
 const PAGE_DEFAULT = 12, PAGE_MAX = 50; /* runs on a page */
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const paySeat = People.doorGate; /* the pay seat (lib/pay-details), held inside the business: named for the seat matrix */
 
-// @does Which page in -> we read the past pay runs and what each person on them has been paid and is still to be paid -> the runs, newest first (owner or the shop's accountant).
+// @does Which page, and if wanted which person in -> we read the past pay runs and what each person on them has been paid and is still to be paid -> the runs, newest first (owner or the shop's accountant).
 router.get('/pay-runs', auth, noKey, on, paySeat, noStore, ...checked('GET /pay-runs'), async (req, res) => {
   try {
     const page = { limit: pageLimit.limitOf(req.query.limit, PAGE_DEFAULT, PAGE_MAX), page: pageLimit.pageOf(req.query.page) };
-    const out = await withEntity(ctx(req), (handle) => PayRuns.list(handle, ctx(req), req.books, { page: page.page, limit: page.limit, offset: (page.page - 1) * page.limit }));
+    const person = textOf(req.query.person, { field: 'person' }).toLowerCase(); /* one person's runs; none = everybody's. The pay seat decides who may ask at all */
+    if (person && !UUID.test(person)) throw refusedText('Send person as the id of a person.', 'person');
+    const out = await withEntity(ctx(req), (handle) => PayRuns.list(handle, ctx(req), req.books, { page: page.page, limit: page.limit, offset: (page.page - 1) * page.limit, person: person || null }));
     logger.info('pay runs read', { event: 'pay_runs_read', request_id: req.id || null, actor: (req.identity && req.identity.identity_id) || null, runs: out.runs.length }); /* who read, never whom or how much */
     res.json({ currency: BooksLib.curOf(req.books), runs: out.runs, total: out.total, page: page.page, limit: page.limit });
   } catch (failure) {

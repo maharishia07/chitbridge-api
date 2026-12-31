@@ -76,6 +76,13 @@ const it = async (what, fn) => { try { await fn(); pass++; console.log('  ok   '
     const past = { query: async (text, values) => (/AS total_rows/.test(String(text)) && values[2] > 0 ? { rows: [] } : world.query(text)) };
     assert.deepStrictEqual(await PayRuns.list(past, 'shop', {}, { page: 9, limit: 12, offset: 96 }), { runs: [], total: 3 });
   });
+  await it('one person: their line, their figures and their still to pay; money naming nobody is nobody\'s', async () => {
+    split = { runs: [{ run_id: 'r1', amount_minor: 11000, unnamed_minor: 500 }] };
+    const out = await list({ lines: [line('a', 10000, true), line('b', 5000, true)], rows: [paid('a', 4000), paid('b', 5000)] }, { page: 1, limit: 12, offset: 0, person: 'a' });
+    const run = out.runs[0];
+    assert.deepStrictEqual(run.people.map((one) => one.person), ['a']);
+    assert.deepStrictEqual(figures(run).concat(run.unnamed_minor), [10000, 4000, 6000, 0, null]);
+  });
   await it('money in a second currency is refused (409), never added', async () => {
     split = null;
     await assert.rejects(list({ lines: [line('a', 10000, true)], rows: [paid('a', 100, 'paid', 'NZD')] }), (failure) => failure.code === 'MONEY_CURRENCY_MISMATCH' && failure.status === 409);
