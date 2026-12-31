@@ -18,6 +18,11 @@ const express = require('express');
 const jsonWebToken = require('jsonwebtoken');
 const API = path.join(__dirname, '..');
 const net = require(path.join(API, 'src', 'services', 'network'));
+/* the trip counter counts a transaction once, so the statements really sent are counted at the driver: wrapped before the first connection, which keeps its own hold of this function */
+const Driver = require(require.resolve('pg', { paths: [API] })).Client;
+const plainQuery = Driver.prototype.query;
+let sent = null;
+Driver.prototype.query = function (statement, ...rest) { if (sent) sent.push(String((statement && statement.text) || statement)); return plainQuery.call(this, statement, ...rest); };
 const { query, withEntity } = require(path.join(API, 'db'));
 
 let pass = 0, fail = 0;
@@ -171,12 +176,11 @@ async function main() {
 
     /* the list of past runs: the figures by hand. Four live runs, one person: 100.00 paid by naming, 100.00 paid through the batch door, 90.00 entered again and not paid, 100.00 paid by the accepted payment */
     const runsAt = '/api/books/pay-runs';
-    /* the trip counter counts a transaction once; the statements really sent are counted here, at the driver */
-    const Driver = require(require.resolve('pg', { paths: [API] })).Client;
-    const plain = Driver.prototype.query, sent = [];
-    Driver.prototype.query = function (statement, ...rest) { sent.push(String((statement && statement.text) || statement)); return plain.call(this, statement, ...rest); };
-    const seen = await call(owner, 'GET', runsAt).finally(() => { Driver.prototype.query = plain; });
-    const selects = sent.filter((one) => /^\s*(SELECT|WITH)\b/i.test(one)).length;
+    sent = [];
+    const seen = await call(owner, 'GET', runsAt);
+    const onWire = sent;
+    sent = null;
+    const selects = onWire.filter((one) => /^\s*(SELECT|WITH)\b/i.test(one)).length;
     const figures = (r) => ((r.body && r.body.runs) || []).map((one) => [one.net_minor, one.paid_minor, one.owed_minor, one.unnamed_minor, one.advance_minor]);
     const byHandFigures = [[10000, 10000, 0, 0, 0], [9000, 0, 9000, 0, 0], [10000, 10000, 0, 0, 0], [10000, 10000, 0, 0, 0]];
     ok('18 the owner reads the four live runs, newest booked first, each with what was to be paid, paid, still to pay, unnamed and advance', seen.status === 200 && seen.body.total === 4 && seen.body.currency === 'AUD' && JSON.stringify(figures(seen)) === JSON.stringify(byHandFigures), said(seen));
@@ -192,7 +196,7 @@ async function main() {
     const nobody = await call(owner, 'GET', runsAt + '?person=00000000-0000-4000-8000-000000000001');
     ok('21d a person on no run: none', nobody.status === 200 && nobody.body.total === 0 && nobody.body.runs.length === 0, said(nobody));
     const worded = await call(owner, 'GET', runsAt + '?person=Kit');
-    ok('21e a person that is not an id is 400', worded.status === 400 && !/minor/.test(JSON.stringify(worded.body)), said(worded));
+    ok('21e a person that is not an id is refused as the books routes refuse an input (422)', worded.status === 422 && worded.body.code === 'INVALID_INPUT' &&!/minor/.test(JSON.stringify(worded.body)), said(worded));
     const books = await call(accountant, 'GET', runsAt);
     ok('22 the shop\'s accountant (the whole business) reads the same', books.status === 200 && JSON.stringify(figures(books)) === JSON.stringify(byHandFigures), said(books));
     const silent = (r) => !/Kit Lowen|minor/.test(JSON.stringify(r.body));
@@ -201,13 +205,15 @@ async function main() {
     const others = await call(otherOwner, 'GET', runsAt);
     ok('25 another shop reads its own runs: none', others.status === 200 && others.body.total === 0 && others.body.runs.length === 0, said(others));
     const listLine = require(path.join(API, 'round-trips.budget.json')).routes['GET /api/books/pay-runs'];
-    ok('26 the list costs no more round trips than its budget line', !!listLine && seen.trips > 0 && seen.trips <= listLine.trips && (listLine.wire === null || sent.length <= listLine.wire), 'measured ' + seen.trips + ' for four runs, ' + paged.trips + ' for one, the line says ' + (listLine && listLine.trips));
-    console.log('     measured: ' + seen.trips + ' trips, ' + sent.length + ' statements sent, ' + selects + ' of them reads (SELECT or WITH), for four runs');
+    ok('26 the list costs no more round trips than its budget line', !!listLine && seen.trips > 0 && seen.trips <= listLine.trips && (listLine.wire === null || onWire.length <= listLine.wire),'measured ' + seen.trips + ' for four runs, ' + paged.trips + ' for one, the line says ' + (listLine && listLine.trips));
+    console.log('     measured: ' + seen.trips + ' trips, ' + onWire.length + ' statements sent, ' + selects + ' of them reads (SELECT or WITH), for four runs');
 
     /* a store that is not text: refused at each door, and the answer says nothing of the shop. The event door takes no store at all (422, not accepted here) */
     const rowsBefore = await rows();
     const ofTheShop = [M.name, M.id, M.bridgeId, 'Kit Lowen', paymentId].filter(Boolean);
     const tellsNothing = (r) => ofTheShop.every((word) => !JSON.stringify(r.body).includes(String(word)));
+    /* the prepared-action door answers "the owner has not asked to approve" before it reads anything, so it is asked with approvals on */
+    await require(path.join(API, 'lib', 'policy.js')).set(M.id, { books_owner_approves: 'on' });
     const notText = [
       ['the money door', 400, await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people, client_ref: RUN + '-s1', store_id: { id: M.id } } })],
       ['the event door', 422, await call(owner, 'POST', '/api/books/events', { body: Object.assign({ client_ref: RUN + '-s2', store_id: 5 }, named) })],
