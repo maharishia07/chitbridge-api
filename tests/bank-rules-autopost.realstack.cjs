@@ -88,7 +88,7 @@ async function main() {
     const post = (one) => call(O, 'POST', '/api/books/bank/rules/post', { body: { account: bank, currency: 'AUD', lines: [one], statement_refs: [one.ref] } });
     const stored = async (id) => ((await call(O, 'GET', '/api/books/bank/rules')).body.conditions || []).find((one) => one.id === id);
     const waitOf = (r) => ((r.body && r.body.waits || [])[0] || {}).reason || null;
-    const entryLines = async (entry) => (await withEntity(M.id, (h) => h.query('SELECT l.debit, l.credit, a.role FROM journal_line l JOIN ledger_account a ON a.entity_id = l.entity_id AND a.account_id = l.account_id WHERE l.entity_id = $1 AND l.entry_id = $2', [M.id, entry]))).rows;
+    const entryLines = async (entry) => (await withEntity(M.id, (h) => h.query('SELECT l.dr_minor / 100.0 AS debit, l.cr_minor / 100.0 AS credit, a.role FROM journal_line l JOIN ledger_account a ON a.entity_id = l.entity_id AND a.account_id = l.account_id WHERE l.entity_id = $1 AND l.entry_id = $2', [M.id, entry]))).rows;
 
     /* money in */
     const rent = rule('in', words(['tenant'], { month_total_to_minor: 50000 }), income, { post_limit_minor: 20000 });
