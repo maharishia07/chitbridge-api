@@ -145,6 +145,16 @@ async function main() {
     const oddSaved = await rules(odd);
     ok('an unknown tax kind is refused at save', oddSaved.status === 422 && !(await stored(odd.id)), said(oddSaved));
 
+    /* what the entry says of its rule is the posting's own: the limit changed to 100.00 and the rule forgotten, it still says 200.00 (20000) */
+    const kept20 = rule('out', words(['kestrel']), expense, { post_limit_minor: 20000 });
+    await rules(kept20);
+    const by = (await post(line(13, 5300, 'KESTREL FEE'))).body.posted[0];
+    const lower = await rules(Object.assign({}, kept20, { post_limit_minor: 10000 }));
+    const gone = await rules({ act: 'forget', id: kept20.id });
+    const read = [{ entry_id: by && by.entry_id }];
+    await withEntity(M.id, (h) => require(path.join(API, 'lib', 'books-narration.js')).markByRule(h, M.id, read));
+    ok('limit changed to 100.00 and the rule deleted: the entry still says up to 200.00', lower.status === 201 && gone.status === 201 && !(await stored(kept20.id)) && !!read[0].by_rule && read[0].by_rule.limit_minor === 20000, said(lower) + said(gone) + JSON.stringify(read));
+
     /* a seat that may only look */
     const person = async (tag, level) => {
       const { rows: [made] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, $5, true, true, 'manager') RETURNING identity_id, display_name", [M.bridgeId + tag, 'Person ' + tag + ' ' + RUN, M.id, (M.bridgeId + tag).toLowerCase(), level]);
