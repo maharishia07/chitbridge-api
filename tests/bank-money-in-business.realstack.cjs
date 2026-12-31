@@ -34,7 +34,7 @@ async function main() {
     const figures = async () => {
       const table = await own('GET', '/api/books/returns?on=' + DATE);
       const holding = ((table.body && table.body.periods) || []).find((q) => q.start <= DATE && DATE <= q.end);
-      const back = holding ? await own('GET', '/api/books/returns?period=' + encodeURIComponent(holding.period)) : table;
+      const back = holding ? await own('GET', '/api/books/returns?simpler=0&period=' + encodeURIComponent(holding.period)) : table; /* G3 is on the full form only */
       const box = (code) => Number((((back.body && back.body.boxes) || []).find((one) => one.code === code) || {}).amount_minor || 0);
       return { g1: box('G1'), a1: box('1A'), g3: box('G3'), capital: -(await balance("a.role = 'capital'")), bank: await balance("(a.role = 'bank' OR a.code = $2)", [second]) };
     };
@@ -53,7 +53,7 @@ async function main() {
     ok('cleared card to bank; "Sale" for the same 330.00 is stopped again: it is in the bank', cleared.status === 200 && again330.status === 409 && again330.body.code === 'BANK_MONEY_STANDS', said(cleared) + said(again330));
     const held220 = await asSale(20000, 2000);
     ok('the 220.00 deposit answered Sale is stopped: the invoice is open', held220.status === 409 && held220.body.existing[0].way === 'match_invoice', said(held220));
-    const paid = await own('POST', '/api/books/payments', { party_id: buyer, direction: 'in', amount_minor: 22000, mode: 'bank', received_at: DATE, client_ref: line() });
+    const paid = await own('POST', '/api/books/payments', { party_id: buyer, direction: 'in', amount_minor: 22000, mode: 'bank', received_at: DATE, allocate: 'oldest_first', client_ref: line() });
     ok('the invoice is paid from the bank', paid.status === 200, said(paid));
 
     const plain = { kind: 'bank_sale', amount_minor: 100000, output_tax_minor: 10000, client_ref: line() };
