@@ -199,6 +199,18 @@ async function checkRoutes(port, recording) {
   return tested;
 }
 
+/** a limit kept on record counts only while the account is an overdraft */
+async function checkHeldLimit(port) {
+  const limit = { name: 'Agreed overdraft limit', value: '500000', tag: 'limit_minor' };
+  for (const [kind, want] of [['overdraft', '500000'], ['savings', undefined], ['current', undefined]]) {
+    booksOn = true;
+    Object.assign(world, FRESH, { held: { [SHOP]: vaultWith([ledger(SECOND), limit, { name: 'Kind of account', value: kind, tag: 'kind' }]) } });
+    const answer = await kit.send(port, 'GET', BASE);
+    const one = answer.json.accounts[0];
+    check('a held limit on ' + kind + ': shown and counted only for an overdraft', one.limit_minor === want && !!one.limit === !!want, [one.limit_minor, one.limit]);
+  }
+}
+
 /** S35: another shop's ref answers exactly as an unknown ref, and a store that ignored the owner would be caught */
 async function checkForeignRefs(port) {
   const recording = FOREIGN.recorder();
@@ -276,6 +288,7 @@ function writeAllowList(proved) {
     process.exitCode = counts.failed ? 1 : 0;
     return;
   }
+  await checkHeldLimit(server.address().port);
   const foreign = await checkForeignRefs(server.address().port);
   server.close();
   const listed = checkAllowList(recording);

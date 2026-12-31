@@ -58919,6 +58919,93 @@
                 },
                 "main": {
                   "type": "boolean"
+                },
+                "ifsc": {
+                  "type": "string"
+                },
+                "bsb": {
+                  "type": "string"
+                },
+                "swift": {
+                  "type": "string"
+                },
+                "holder": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "upi_id": {
+                  "type": "string"
+                },
+                "payid": {
+                  "type": "string"
+                },
+                "retired_on": {
+                  "type": "string"
+                },
+                "limit_minor": {
+                  "type": "string"
+                },
+                "limit_until": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "object",
+                  "required": [
+                    "limit_minor",
+                    "until",
+                    "drawn_minor",
+                    "left_minor",
+                    "past_minor",
+                    "ended"
+                  ],
+                  "properties": {
+                    "limit_minor": {
+                      "type": "number"
+                    },
+                    "until": {
+                      "type": "string"
+                    },
+                    "drawn_minor": {
+                      "type": "number"
+                    },
+                    "left_minor": {
+                      "type": "number"
+                    },
+                    "past_minor": {
+                      "type": "number"
+                    },
+                    "ended": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                },
+                "overdraft_ledger": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "code",
+                    "owed_minor"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "owed_minor": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
                 }
               },
               "additionalProperties": false,
