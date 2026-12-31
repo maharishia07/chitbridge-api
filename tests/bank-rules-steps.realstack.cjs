@@ -107,9 +107,9 @@ async function main() {
     const r7 = await send(20000, 'WESTGATE FUEL A7', 'in');
     ok('A7 200.00 money in is not this rule', posted(r7).length === 0 && waits(r7).length === 0, said(r7));
     const b3 = await save(rule('TOLLWAY', 'fuel', 20000, { amount_to: 10000 }));
-    ok('B3 asked directly, a new rule: upper 100.00 under the posting 200.00 is refused', b3.status === 422 && /highest amount/.test(JSON.stringify(b3.body)), said(b3));
+    ok('B3 asked directly, a new rule: upper 100.00 under the posting 200.00 is refused', b3.status === 422 && /next amount must be above A\$200\.00/.test(JSON.stringify(b3.body)), said(b3));
     const b3c = await save(Object.assign({}, R, { when: Object.assign({}, R.when, { amount_to: 10000 }), post_limit_minor: undefined }));
-    ok('B3 asked directly, the kept rule changed: the same, and nothing is kept', b3c.status === 422 && /highest amount/.test(JSON.stringify(b3c.body)), said(b3c));
+    ok('B3 asked directly, the kept rule changed: the same, and nothing is kept', b3c.status === 422 && /next amount must be above A\$200\.00/.test(JSON.stringify(b3c.body)), said(b3c));
 
     /* the page's own answers: the new rule is saved with "This one comes first", then R is put first again */
     const wide = await save(Object.assign(rule('FUEL', 'bank_charges', 50000, {}), { first: true }));
