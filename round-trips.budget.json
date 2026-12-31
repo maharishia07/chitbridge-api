@@ -3,10 +3,11 @@
   "routes": {
     "DELETE /api/governance/bank-accounts/:ref": {
       "file": "governance.js",
-      "trips": 50,
+      "trips": 1,
       "wire": null,
-      "fired": false,
-      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
+      "fired": true,
+      "status": 200,
+      "basis": "live from sit-in 2026-12-31 (a second api of this source beside the box's own, a shop made by the run; the dearest of 8 calls)"
     },
     "GET /api/governance/bank-accounts": {
       "file": "governance.js",
@@ -18,31 +19,35 @@
     },
     "PATCH /api/governance/bank-accounts/:ref": {
       "file": "governance.js",
-      "trips": 50,
+      "trips": 2,
       "wire": null,
-      "fired": false,
-      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
+      "fired": true,
+      "status": 200,
+      "basis": "live from sit-in 2026-12-31 (a second api of this source beside the box's own, a shop made by the run; the dearest of 8 calls)"
     },
     "POST /api/governance/bank-accounts": {
       "file": "governance.js",
-      "trips": 50,
+      "trips": 1,
       "wire": null,
-      "fired": false,
-      "why": "stub answered 422 (a floor); needs a live measure on sit-in"
+      "fired": true,
+      "status": 201,
+      "basis": "live from sit-in 2026-12-31 (a second api of this source beside the box's own, a shop made by the run; the dearest of 8 calls)"
     },
     "POST /api/governance/bank-accounts/:ref/bring-back": {
       "file": "governance.js",
-      "trips": 50,
+      "trips": 1,
       "wire": null,
-      "fired": false,
-      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
+      "fired": true,
+      "status": 200,
+      "basis": "live from sit-in 2026-12-31 (a second api of this source beside the box's own, a shop made by the run; the dearest of 8 calls)"
     },
     "POST /api/governance/bank-accounts/:ref/retire": {
       "file": "governance.js",
-      "trips": 50,
+      "trips": 2,
       "wire": null,
-      "fired": false,
-      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
+      "fired": true,
+      "status": 200,
+      "basis": "live from sit-in 2026-12-31 (a second api of this source beside the box's own, a shop made by the run; the dearest of 8 calls)"
     },
     "GET /api/books-actions/drafts": {
       "file": "books-actions.js",
