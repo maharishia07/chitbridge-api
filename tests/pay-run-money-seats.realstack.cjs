@@ -198,16 +198,16 @@ async function main() {
     const listLine = require(path.join(API, 'round-trips.budget.json')).routes['GET /api/books/pay-runs'];
     ok('26 the list costs no more round trips than its budget line', !!listLine && seen.trips > 0 && seen.trips <= listLine.trips, 'measured ' + seen.trips + ' for four runs, ' + paged.trips + ' for one, the line says ' + (listLine && listLine.trips));
 
-    /* a store that is not text: refused 400 at each door that reads it, and the answer says nothing of the shop */
+    /* a store that is not text: refused at each door, and the answer says nothing of the shop. The event door takes no store at all (422, not accepted here) */
     const rowsBefore = await rows();
     const ofTheShop = [M.name, M.id, M.bridgeId, 'Kit Lowen', paymentId].filter(Boolean);
     const tellsNothing = (r) => ofTheShop.every((word) => !JSON.stringify(r.body).includes(String(word)));
     const notText = [
-      ['the money door', await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people, client_ref: RUN + '-s1', store_id: { id: M.id } } })],
-      ['the event door', await call(owner, 'POST', '/api/books/events', { body: Object.assign({ client_ref: RUN + '-s2', store_id: 5 }, named) })],
-      ['the prepared-action door', await call(owner, 'POST', '/api/books-actions', { body: { store_id: [M.id], kind: 'event', body: Object.assign({ client_ref: RUN + '-s3' }, named), client_ref: RUN + '-s3' } })]
+      ['the money door', 400, await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people, client_ref: RUN + '-s1', store_id: { id: M.id } } })],
+      ['the event door', 422, await call(owner, 'POST', '/api/books/events', { body: Object.assign({ client_ref: RUN + '-s2', store_id: 5 }, named) })],
+      ['the prepared-action door', 400, await call(accountant,'POST', '/api/books-actions', { body: { store_id: [M.id], kind: 'event', body: Object.assign({ client_ref: RUN + '-s3' }, named), client_ref: RUN + '-s3' } })]
     ];
-    for (const [name, r] of notText) ok('27 ' + name + ': a store_id that is not text is 400, and the answer says nothing of the shop', r.status === 400 && tellsNothing(r), said(r));
+    for (const [name, expected, r] of notText) ok('27 ' + name + ': a store_id that is not text is ' + expected + ', and the answer says nothing of the shop', r.status === expected && tellsNothing(r), said(r));
     ok('28 and no money row came of it', (await rows()) === rowsBefore, String(await rows()));
   } finally {
     server.close();
