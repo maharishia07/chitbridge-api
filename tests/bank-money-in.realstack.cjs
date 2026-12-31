@@ -34,7 +34,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
-const EXPECTED = 19; /* the checks below, counted; fewer ran = a failure */
+const EXPECTED = 20; /* the checks below, counted; fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -141,6 +141,11 @@ async function main() {
     const yes = await accept(held550);
     ok('held with nothing standing: accepted and posted once', held550.status === 202 && yes.status === 200 && (await entriesNow()) === before + 1, said(held550) + said(yes));
     await require(path.join(API, 'lib', 'policy.js')).set(id, { books_owner_approves: 'off' });
+    /* a company has no owner's capital: the same answer from a bank line is refused in words and writes nothing */
+    await withEntity(id, (h) => Setup.save(h, id, { country: 'AU', particulars: { period: 'quarterly', basis: 'cash', form: 'company' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, id));
+    const had = await count();
+    const company = await event({ kind: 'capital', amount_minor: 12345, into: 'bank', client_ref: lineRef() });
+    ok('a company: money in as the owner\'s capital is refused and nothing is written', company.status === 422 && /keeps no owner's capital/.test(JSON.stringify(company.body)) && (await count()) === had, said(company));
   } finally {
     server.close();
   }
