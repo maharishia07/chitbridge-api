@@ -36,7 +36,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 20; /*the checks below, counted: fewer ran = a failure */
+const EXPECTED = 21; /*the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -145,7 +145,7 @@ async function main() {
     const oddSaved = await rules(odd);
     ok('an unknown tax kind is refused at save', oddSaved.status === 422 && !(await stored(odd.id)), said(oddSaved));
 
-    /* what the entry says of its rule is the posting's own: the limit changed to 100.00 and the rule forgotten, it still says 200.00 (20000) */
+    /* what the entry says of its rule is the posting's own: the limit changed to 100.00 (a rule that posted is kept: it cannot be forgotten), it still says 200.00 (20000) */
     const kept20 = rule('out', words(['kestrel']), expense, { post_limit_minor: 20000 });
     await rules(kept20);
     const by = (await post(line(13, 5300, 'KESTREL FEE'))).body.posted[0];
@@ -153,7 +153,7 @@ async function main() {
     const gone = await rules({ act: 'forget', id: kept20.id });
     const read = [{ entry_id: by && by.entry_id }];
     await withEntity(M.id, (h) => require(path.join(API, 'lib', 'books-narration.js')).markByRule(h, M.id, read));
-    ok('limit changed to 100.00 and the rule deleted: the entry still says up to 200.00', lower.status === 201 && gone.status === 201 && !(await stored(kept20.id)) && !!read[0].by_rule && read[0].by_rule.limit_minor === 20000, said(lower) + said(gone) + JSON.stringify(read));
+    ok('limit changed to 100.00, delete refused as for every rule that posted: the entry still says up to 200.00', lower.status === 201 && gone.status === 422 && gone.body.code === 'BANK_RULE_HAS_POSTED' && !!read[0].by_rule && read[0].by_rule.limit_minor === 20000, said(lower) + said(gone) + JSON.stringify(read));
 
     /* a seat that may only look */
     const person = async (tag, level) => {
