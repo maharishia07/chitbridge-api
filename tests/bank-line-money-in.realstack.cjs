@@ -55,8 +55,8 @@ async function call(who, method, route, body) {
   return { status: res.status, body: out };
 }
 const day = shopToday('Australia/Sydney'); /* both shops here are in Sydney */
-/** the BAS quarter that holds a day, by hand: the year starts in July and carries the number of the year it starts in (2026-08-10 = 2026-Q1, 2027-01-01 = 2026-Q3) */
-const quarterOf = (iso) => { const y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7)); return (m >= 7 ? y : y - 1) + '-Q' + (Math.floor(((m + 5) % 12) / 3) + 1); };
+/** the BAS quarter that holds a day, by hand: the quarters count from July, the year is the calendar year of the quarter (2026-08-10 = 2026-Q1, 2027-01-01 = 2027-Q3; lib/reg-au.js basPeriods) */
+const quarterOf = (iso) => iso.slice(0, 4) + '-Q' + (Math.floor(((Number(iso.slice(5, 7)) + 5) % 12) / 3) + 1);
 const FP = (RUN.replace(/[^0-9a-f]/g, 'a') + 'a'.repeat(24)).slice(0, 24);
 const LINE = 'bank:' + FP + '-1';
 
