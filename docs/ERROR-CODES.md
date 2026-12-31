@@ -62,7 +62,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | AMEND_NOT_A_NUMBER | 400 | Quantity or price not a number | A quantity or a price on the correction is not a number. | Type a plain number and try again. | - | chits | 2026-10-25 |
 | AMEND_REASON_TOO_LONG | 400 | Reason too long | The reason for the correction is too long to keep whole, so nothing was saved. | Shorten the reason to 500 characters or fewer and save again. | - | chits | 2026-12-25 |
 | AMOUNT_IN_MINOR | 400 | Send the amount in the smallest unit | The amount was not sent in the form the books read, so nothing was saved. | Use amount_minor; a decimal amount is not read. | - | chits | 2026-11-21 |
-| ANSWERED | 409 | Already answered | Not found, or already answered: an answer is given once. | Refresh the list. | action:refresh ~ Reload the list | crm | 2026-10-23 |
+| ANSWERED | 409 | Already answered | Not found, or already answered: an answer is given once. | Refresh the list. | - | crm | 2026-10-23 |
 | ASK_COOLING_OFF | 429 | Refused a short while ago | That business refused your request a short while ago. | Try again a little later. | - | network | 2026-11-28 |
 | ASK_LIMIT | 429 | Too many requests to connect | You or that business have had a lot of requests to connect lately. | Wait for answers, or try again later. | - | network | 2026-11-28 |
 | ASSIGNEE_VIEW_ONLY | 400 | Cannot take a follow-up | That person has view-only access, so they cannot take a follow-up. | Pick someone who can edit. | action:fix-field ~ Pick someone who can edit | crm | 2026-11-18 |
@@ -415,7 +415,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | EVENTS_NOT_SIGNED_IN | 401 | Not signed in to live updates | Sign in to get live updates. | Sign in, then try again. | - | events | 2026-10-23 |
 | EVENTS_TICKET_REFUSED | 401 | Live updates link expired | The live-updates link has run out. Reload the page to connect again. | Reload the page. | - | events | 2026-10-23 |
 | EVENT_REF_REUSED | 409 | Reference already used | That reference or bank line is already used, so nothing was posted this time. | Open the earlier record and check it first. Change it only if it is wrong. A reversed bank line can be added again with the same details, except one recorded as a payment: record that one under Receivables or Payables. | action:open-blocker ~ Check the earlier record | accounting | 2026-11-20 |
-| EXISTS | 409 | Already asked or connected | You have already asked, or are already connected. | Open the connection to see where it stands. | action:open-blocker ~ Open the connection | network | 2026-10-23 |
+| EXISTS | 409 | Already asked or connected | You have already asked, or are already connected. | Open the connection to see where it stands. | - | network | 2026-10-23 |
 | FILE_EMPTY | 400 | File is empty | The file is empty. | Pick the statement file again. | action:fix-field ~ Pick the statement file again | books | 2026-11-17 |
 | FILE_NAME_NEEDED | 400 | File name needed | Give the file a name of 1 to 200 characters. | Name the file and send it again. | action:fix-field ~ Name the file | books | 2026-11-17 |
 | FILE_NOT_KEPT | 503 | File not kept | The file could not be kept. Nothing was added. | Try again in a minute. | none ~ Tell support the code | books | 2026-11-17 |
@@ -877,7 +877,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | SIGNIN_PROVIDER_NOT_ACCEPTED | 403 | Sign-in method not accepted | This business does not accept that way to sign in. Use your mobile number or e-mail and the code we send you. | Use your code. | - | auth | 2026-11-22 |
 | SIGNIN_REFUSED | 400 | Sign-in refused | That sign-in didn't work. Check the details and try again. | Check the details and try again. | - | signin | 2026-10-22 |
 | SIGNIN_UNAVAILABLE | 503 | Sign-in could not finish | Sign-in could not finish. Start again from the sign-in page. | Try again in a moment. | - | auth | 2026-11-22 |
-| SIGN_IN | 403 | Sign in | CRM opens only for a signed-in person, not for a key. | Sign in with your own login. | action:signin ~ Sign in as a person | crm | 2026-10-22 |
+| SIGN_IN | 403 | Sign in | CRM opens only for a signed-in person, not for a key. | Sign in with your own login. | - | crm | 2026-10-22 |
 | SIGN_IN_FIRST | 401/409 | Sign in first | Sign in at the store to order. | Sign in with your phone or email, then order again. | - | catalogue | 2026-10-22 |
 | SIGN_IN_FOR_BOOKS_GRANT | 403 | Sign in as the owner | Sign in as the owner to change who can read your books. | A counter or device key cannot give or end access. | - | network | 2026-11-14 |
 | SIGN_IN_FOR_FLAGS | 403 | Sign in as a person | Sign in to work on your notes and bookmarks. | A counter or device key has none. | - | accounting | 2026-11-17 |

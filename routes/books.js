@@ -1150,6 +1150,7 @@ router.post('/bank/marks', auth, noKey, editor, bankWriter, on, ...checked('POST
     const marks = await withEntity(e, async (handle) => BANK_LOG.appendMarks(handle, e, await bankAccountOf(handle, e, body.account, true), body, byOf(req), actingOf(req)));
     res.status(201).json({ marks });
   } catch (err) {
+    if (err && err.code === 'BOOKS_NOT_MIGRATED') return problem(req, res, { status: 503, code: err.code, detail: err.message, legacy: { code: err.code, error: err.message, message: err.message } }); /* before b864: the shared record is not set up, in words (the same answer refusalOf gives) */
     problem(req, res, refusalOf(err, req));
   }
 });
@@ -1216,6 +1217,7 @@ router.get('/bank/log', auth, noKey, bankRecordReader, on, ...checked('GET /bank
     });
     res.json(Object.assign({ currency: curOf(req) }, out));
   } catch (err) {
+    if (err && err.code === 'BOOKS_NOT_MIGRATED') return problem(req, res, { status: 503, code: err.code, detail: err.message, legacy: { code: err.code, error: err.message, message: err.message } }); /* before b864: the shared record is not set up, in words (the same answer refusalOf gives) */
     problem(req, res, refusalOf(err, req));
   }
 });
