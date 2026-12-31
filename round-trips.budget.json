@@ -3294,6 +3294,15 @@
       "fired": true,
       "status": 422
     },
+    "POST /api/books/pay-runs/:run_id/money": {
+      "file": "books-pay-runs.js",
+      "trips": 6,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live X-DB-Trips on sit-in (pay-run money seats check 12b, 2026-12-31): 6 on the first naming of a payment, 4 on the next"
+    },
     "POST /api/books/payments": {
       "file": "books.js",
       "trips": 1,
