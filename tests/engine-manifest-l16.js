@@ -18,6 +18,7 @@ const INFRA = [
   'bank-open.js',
   'bank-statement-file.js',
   'bank-statement-page.js',
+  'bank-statement-closing.js', /* A1: which of two same-day statements' closings the two reads show; it compares and names, it works out no money */
   'bill-checks.js',
   'books-evidence.js',
   'books-dep-parts.js', /* the depreciation pieces split out of books-period: hand each asset's method to the engine, relay its answer, name a run's ref; the engine works every figure */

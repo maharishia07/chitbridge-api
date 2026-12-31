@@ -79,5 +79,5 @@ const pageSays = (rows) => rows.filter((row) => row.counting_minor != null).sort
   same(pageSays((await ask(box([november, unwritten]), { months: ['2026-11', '2026-12'] })).kept), [90000, '2026-12-31'], 'F page: the same 900.00 at 31 Dec, not 500.00 at 30 Nov');
 
   console.log('\n  ' + (ran - bad) + ' passed, ' + bad + ' failed (same-day closings)');
-  process.exit(bad ? 1 : 0);
-})().catch((error) => { console.error(error); process.exit(1); });
+  process.exitCode = bad ? 1 : 0;
+})().catch((error) => { console.error(error); process.exitCode = 1; });
