@@ -10438,11 +10438,9 @@
      "SIGN_IN_FOR_LEDGER"
     ]
    },
-   "reads": [
-    "cb_entity"
-   ],
+   "reads": [],
    "writes": [],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -52835,7 +52833,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1201,
-   "hash": "7c489609dd349080",
+   "hash": "bf2ff0952d4c41c3",
    "does": "",
    "errors": {
     "count": 3,
@@ -52944,7 +52942,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: new optional first; two new 422 codes with sentences (rule already there, rule against another). Route and contract diff against develop read; 13 machine columns pass on the register run.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · M · cf357920d, re-sign: additive post_limit_minor (with a save) and answer note; a save carrying it, or \"on\", is written and checked in one transaction with every check of the switch. New refusals at save, each a sentence and nothing changed: unknown tax kind, \"any condition\" mixes that take almost every line, a rule too big for its column, over 40 names (was 10). Gates unchanged. Read in reach, hashes unmoved: rules/post may now post other income coming in and answers took (allow-list leaves posted and waits open); GET rules says waiting when the switcher lost access; an off rule keeps its limit and posts nothing (is_on filtered at read and at write). Lib handlers are outside the hash, so a change there needs cb-api again. No tests run by the reviewer.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -56151,11 +56149,9 @@
      "SIGN_IN_FOR_LEDGER"
     ]
    },
-   "reads": [
-    "cb_entity"
-   ],
+   "reads": [],
    "writes": [],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
