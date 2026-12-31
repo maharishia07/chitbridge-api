@@ -16,7 +16,7 @@ const { shopDayAt } = require('./lib/shop-day.cjs');
 
 const RUN = 'pr' + (Date.now() % 1e8).toString(36).padStart(6, '0');
 const ZONE = 'Australia/Sydney';
-const DAY = shopDayAt(-1, ZONE);
+const DAY = shopDayAt(0, ZONE); /* the shop opens today: yesterday would lie before its books on the first day of a quarter, and the reversal (posted today) in another quarter */
 const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '12345679016', scheme: 'regular' } };
 let n = 0;
 const ref = () => RUN + '-' + ++n;
