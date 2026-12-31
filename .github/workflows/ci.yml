@@ -511,6 +511,7 @@ jobs:
           node tests/suspense-clear-journal.realstack.cjs
           node tests/books-dues-periods.realstack.cjs
           node tests/bank-money-in.realstack.cjs
+          node tests/bank-money-in-business.realstack.cjs
           node tests/bank-rules-post-tax.realstack.cjs
           node tests/books-line-note.realstack.cjs
           node tests/books-values-on-the-day.realstack.cjs
