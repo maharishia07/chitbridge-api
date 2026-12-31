@@ -380,7 +380,7 @@ function inlineSql(text, params) {
   /* VERIFY-GF-DB F8: a '$1' inside an author's quoted literal is text, not a placeholder; literals pass through untouched ('' is an escaped quote) */
   const out = String(text).replace(/'(?:[^']|'')*'|\$(\d+)/g, (m, n) => { if (n === undefined) return m; const i = Number(n) - 1; if (i < 0 || i >= p.length) throw new Error('readBatch: $' + n + ' has no value'); return inlineLiteral(p[i]); });
   /* one statement per entry: a ';' followed by more SQL (outside a literal) is refused */
-  if (/;\s*\S/.test(out.replace(/'[^']*'/g, ''))) throw new Error('readBatch: one statement per entry');
+  if (require('../lib/sql-one-statement').moreThanOneStatement(out)) throw new Error('readBatch: one statement per entry');
   return out;
 }
 /** OPS-27: true when the shop a statement will actually run under is non-blank — set_config rides in front of it, so RLS applies and the context-free tripwire must stay quiet; a null/empty/blank binding stays guarded */
