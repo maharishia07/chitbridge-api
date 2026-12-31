@@ -36,8 +36,8 @@ stub('lib/books.js', { curOf: () => 'AUD', packOf: () => ({}) });
 stub('lib/problem.js', { problem: (req, res, refusal) => { res.status = refusal.status; res.body = refusal; } });
 stub('lib/books-contract.js', { refusalOf: (failed) => (failed.code === 'BOOKS_NOT_FOUND' ? { status: 404, code: 'NOT_FOUND', detail: 'Not found' } : { status: 500, code: 'BOOKS_FAILED', detail: 'It could not be done.' }) });
 
-/* the one route of the file's own router: its address and its handlers in order */
-const layer = require(path.join(API, 'routes', 'books-pay-runs.js')).stack.find((one) => one.route).route;
+/* the POST route of the file's own router, picked by its method: its address and its handlers in order */
+const layer = require(path.join(API, 'routes', 'books-pay-runs.js')).stack.find((one) => one.route && one.route.methods.post).route;
 const route = { address: layer.path, handlers: layer.stack.map((one) => one.handle) };
 
 const RUN = '44444444-4444-4444-8444-444444444444';
