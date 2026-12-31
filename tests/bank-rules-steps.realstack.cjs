@@ -88,7 +88,7 @@ async function main() {
       return [(at('6080').concat(at('6090'))[0] || {}).dr, got.filter((one) => one.dr && !['6080', '6090'].includes(one.code)).reduce((all, one) => all + one.dr, 0), (at(bank)[0] || {}).cr].join(' ');
     };
 
-    const R = rule('WESTGATE FUEL', 'motor_vehicle', 20000, { amount_to: 100000 });
+    const R = rule('WESTGATE FUEL', 'fuel', 20000, { amount_to: 100000 }); /* 'fuel' is the pack's role for 6080 Motor vehicle expenses (lib/reg-au.js) */
     const kept = await save(R);
     ok('the rule with both steps is saved and switched on', kept.status === 201, said(kept));
     const a1 = await split(await send(19999, 'WESTGATE FUEL A1'));
@@ -106,7 +106,7 @@ async function main() {
     ok('A6 0.01 posts: 6080 0.01, no GST', a6 === '1 0 1', a6);
     const r7 = await send(20000, 'WESTGATE FUEL A7', 'in');
     ok('A7 200.00 money in is not this rule', posted(r7).length === 0 && waits(r7).length === 0, said(r7));
-    const b3 = await save(Object.assign(rule('TOLLWAY', 'motor_vehicle', 20000, { amount_to: 10000 })));
+    const b3 = await save(Object.assign(rule('TOLLWAY', 'fuel', 20000, { amount_to: 10000 })));
     console.log('  seen B3 asked directly: a rule with its upper amount 100.00 under the posting 200.00 ->', b3.status, JSON.stringify(b3.body).slice(0, 200));
 
     const wide = await save(rule('FUEL', 'bank_charges', 50000, {}));
