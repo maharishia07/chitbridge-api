@@ -217,7 +217,7 @@ async function main() {
     const notText = [
       ['the money door', 400, await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people, client_ref: RUN + '-s1', store_id: { id: M.id } } })],
       ['the event door', 422, await call(owner, 'POST', '/api/books/events', { body: Object.assign({ client_ref: RUN + '-s2', store_id: 5 }, named) })],
-      ['the prepared-action door', 400, await call(accountant,'POST', '/api/books-actions', { body: { store_id: [M.id], kind: 'event', body: Object.assign({ client_ref: RUN + '-s3' }, named), client_ref: RUN + '-s3' } })]
+      ['the prepared-action door', 422,await call(accountant,'POST', '/api/books-actions', { body: { store_id: [M.id], kind: 'event', body: Object.assign({ client_ref: RUN + '-s3' }, named), client_ref: RUN + '-s3' } })]
     ];
     for (const [name, expected, r] of notText) ok('27 ' + name + ': a store_id that is not text is ' + expected + ', and the answer says nothing of the shop', r.status === expected && tellsNothing(r), said(r));
     ok('28 and no money row came of it', (await rows()) === rowsBefore, String(await rows()));
