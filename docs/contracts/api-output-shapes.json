@@ -20828,6 +20828,9 @@
           },
           "vault_encrypted": {
             "type": "boolean"
+          },
+          "bank_elsewhere": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

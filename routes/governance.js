@@ -705,7 +705,7 @@ router.patch('/bank-accounts/:ref', auth, bankOn, bankOwner, bankWrites, ...chec
 // @does One account in -> we retire it, keep everything on it and switch off the rules naming it -> the account and how many rules (owner only).
 router.post('/bank-accounts/:ref/retire', auth, bankOn, bankOwner, bankWrites, ...checked('POST /bank-accounts/:ref/retire'), bankAct(200, (req, e, by) => bankAccounts.retire(e, req.params.ref, by)));
 // @does One retired account in -> we offer it again -> the account (owner only).
-router.post('/bank-accounts/:ref/bring-back', auth, bankOn, bankOwner, bankWrites, ...checked('POST /bank-accounts/:ref/bring-back'), bankAct(200, (req, e, by) => bankAccounts.bringBack(e, req.params.ref, by)));
+router.post('/bank-accounts/:ref/bring-back', auth, bankOn, bankOwner, bankReads, ...checked('POST /bank-accounts/:ref/bring-back'), bankAct(200, (req, e, by) => bankAccounts.bringBack(e, req.params.ref, by)));
 // @does One account nothing has happened on in -> we remove it and close its empty ledger -> its ref (owner only).
 router.delete('/bank-accounts/:ref', auth, bankOn, bankOwner, bankWrites, ...checked('DELETE /bank-accounts/:ref'), bankAct(200, (req, e, by) => bankAccounts.remove(e, req.params.ref, by)));
 
