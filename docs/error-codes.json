@@ -1271,6 +1271,10 @@
    "title": "Already answered",
    "shopkeeper": "Not found, or already answered: an answer is given once.",
    "hint": "Refresh the list.",
+   "fix": {
+     "action": "refresh",
+     "label": "Reload the list"
+   },
    "owner_area": "crm",
    "since": "2026-10-23",
    "raised_by": []
@@ -10570,6 +10574,10 @@
    "title": "Already asked or connected",
    "shopkeeper": "You have already asked, or are already connected.",
    "hint": "Open the connection to see where it stands.",
+   "fix": {
+     "action": "open-blocker",
+     "label": "Open the connection"
+   },
    "owner_area": "network",
    "since": "2026-10-23",
    "raised_by": []
@@ -23312,6 +23320,10 @@
    "title": "Sign in",
    "shopkeeper": "CRM opens only for a signed-in person, not for a key.",
    "hint": "Sign in with your own login.",
+   "fix": {
+     "action": "signin",
+     "label": "Sign in as a person"
+   },
    "owner_area": "crm",
    "since": "2026-10-22",
    "raised_by": [

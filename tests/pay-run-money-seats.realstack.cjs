@@ -50,7 +50,7 @@ async function call(token, method, route, opts) {
   const res = await fetch(base + route, { method, headers, body: o.body === undefined ? undefined : JSON.stringify(o.body) });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
-  return { status: res.status, body };
+  return { status: res.status, body, trips: Number(res.headers.get('x-db-trips')) };
 }
 
 async function main() {
@@ -59,9 +59,12 @@ async function main() {
   await join(M, BRANCH); /* a shop with a branch under it: a manager without the whole business is a branch manager */
   const app = express();
   app.use(express.json());
+  process.env.CB_TRIPS = '1'; /* the one counter of database round trips answers X-DB-Trips */
+  app.use(require(path.join(API, 'lib', 'trips')).middleware);
   app.use(require(path.join(API, 'middleware', 'books-grant')).refuseElsewhere);
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js')));
+  app.use('/api/books', require(path.join(API, 'routes', 'books-pay-runs.js')));
   app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
   app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
@@ -127,6 +130,8 @@ async function main() {
     ok('11 the shop\'s accountant (the whole business) may say it', byAccountant.status === 200 && byAccountant.body.ok === true, said(byAccountant));
     const byOwner = await call(owner, 'POST', route, { body: { payment_entry_id: paymentId, people: rest, client_ref: RUN + '-own' } });
     ok('12 the owner may say it', byOwner.status === 200, said(byOwner));
+    const line = require(path.join(API, 'round-trips.budget.json')).routes['POST /api/books/pay-runs/:run_id/money'];
+    ok('12b naming who was paid costs no more round trips than its budget line', !!line && byOwner.trips > 0 && byOwner.trips <= line.trips, 'measured ' + byAccountant.trips + ' then ' + byOwner.trips + ', the line says ' + (line && line.trips));
 
     /* the batch door works for the owner: a second run of another day, paid by name through it */
     const before = new Date(Date.parse(day) - 7 * 86400000).toISOString().slice(0, 10);

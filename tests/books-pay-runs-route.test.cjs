@@ -28,11 +28,17 @@ stub('lib/wages-owed.js', { rolesOf: () => ({ wages_payable_minor: 'wages_payabl
 
 const gates = { auth: () => {}, noKey: () => {}, ownerOrAccountant: () => {}, onceOnly: () => {}, on: () => {} };
 const asked = [];
-let route = null;
-require(path.join(API, 'routes', 'books-pay-runs.js'))({ post: (address, ...handlers) => { route = { address, handlers }; } }, Object.assign({}, gates, {
-  checked: (key) => { asked.push(key); return [bodyCheck]; }, isOwner: () => true, ctx: () => 'shop', curOf: () => 'AUD', packOf: () => ({}), withEntity: async (entity, work) => work({}),
-  refusalOf: (failure) => (failure.code === 'BOOKS_NOT_FOUND' ? { status: 404, code: 'NOT_FOUND', detail: 'Not found' } : { status: 500, code: 'BOOKS_FAILED', detail: 'It could not be done.' }), problem: (req, res, refusal) => { res.status = refusal.status; res.body = refusal; }
-}));
+stub('middleware/auth.js', gates.auth);
+stub('middleware/idempotency.js', { requireKey: () => gates.onceOnly });
+stub('routes/books.js', { gates: { noKey: gates.noKey, ownerOrAccountant: gates.ownerOrAccountant, on: gates.on, checked: (key) => { asked.push(key); return [bodyCheck]; }, ctx: () => 'shop' } });
+stub('db/index.js', { withEntity: async (entity, work) => work({}) });
+stub('lib/books.js', { curOf: () => 'AUD', packOf: () => ({}) });
+stub('lib/problem.js', { problem: (req, res, refusal) => { res.status = refusal.status; res.body = refusal; } });
+stub('lib/books-contract.js', { refusalOf: (failed) => (failed.code === 'BOOKS_NOT_FOUND' ? { status: 404, code: 'NOT_FOUND', detail: 'Not found' } : { status: 500, code: 'BOOKS_FAILED', detail: 'It could not be done.' }) });
+
+/* the one route of the file's own router: its address and its handlers in order */
+const layer = require(path.join(API, 'routes', 'books-pay-runs.js')).stack.find((one) => one.route).route;
+const route = { address: layer.path, handlers: layer.stack.map((one) => one.handle) };
 
 const RUN = '44444444-4444-4444-8444-444444444444';
 const press = async (runId) => {
