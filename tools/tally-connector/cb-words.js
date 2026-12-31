@@ -106,14 +106,14 @@ function tx(english, context) {
  * string comparison. Costing nothing to look at is not the same as being free, so they are added only where they
  * do work.
  */
-function bidiWrap(v) {
+function bidiWrap(value) {
   try {
-    if (document.documentElement.getAttribute('dir') !== 'rtl') return String(v);
+    if (document.documentElement.getAttribute('dir') !== 'rtl') return String(value);
   } catch (failure) {
     cbQuiet('bidi: the page direction could not be read, the text is left as typed', failure);
-    return String(v);
+    return String(value);
   }
-  return '⁨' + String(v) + '⁩';
+  return '⁨' + String(value) + '⁩';
 }
 
 function txf(english, vars, context) {
@@ -163,8 +163,7 @@ function txn(single, other, total, vars) {
   var pack = CBSTR[cbLang()] || {};
   /* the exact category, then the catch-all, then English — never a key on screen */
   var text = pack[single + '\u0005' + category] || pack[single + '\u0005other'] || (count === 1 ? single : other);
-  var all = { count: globalThis.CBLocale ? globalThis.CBLocale.number(count) : String(count) };
-  for (var k in vars || {}) if (Object.prototype.hasOwnProperty.call(vars, k)) all[k] = vars[k];
+  var all = Object.assign({ count: globalThis.CBLocale ? globalThis.CBLocale.number(count) : String(count) }, vars);
   return text.replace(/\{(\w+)\}/g, function (whole, key) {
     return Object.prototype.hasOwnProperty.call(all, key) ? bidiWrap(all[key]) : whole;
   });
@@ -288,8 +287,8 @@ function cbStampRefusal(root) {
  * cbRefusalSaid(e, words) → words. A screen that swaps the api's sentence for its own friendlier one on a refusal says so here, so the line or toast that paints
  * those words still carries data-cb-error-code (cbStampRefusal, toastRefusal) and the person keeps the friendly sentence: toast(cbRefusalSaid(e, tx('...'))).
  */
-function cbRefusalSaid(e, words) {
-  if (e && e.code) e.said = words;
+function cbRefusalSaid(refusal, words) {
+  if (refusal && refusal.code) refusal.said = words;
   return words;
 }
 if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
