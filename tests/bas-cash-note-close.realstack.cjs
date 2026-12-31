@@ -37,7 +37,7 @@ const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padS
       return { shop, party };
     };
     const post = async (one, event, what) => ok(await books(one.shop.token, '/events', Object.assign({ client_ref: ref() }, event)), what);
-    const cashSale = async (one, taxable, gst, tag) => { const r = await Books.postEntry(null, one.shop.entity, { type: 'sale_bill', date: '2026-10-05', currency: 'AUD', party: null, source_chit_id: chit(tag), by_rate: [{ rate: 10, taxable, gst }], paid: { cash: taxable + gst }, round_off: 0, source_ref: 'bill:' + RUN + ':' + tag }); expect(r && !r.refused && !r.error, 'sale not posted'); };
+    const cashSale = async (one, taxable, gst, tag) => { /* postEntry takes whole money, not minor units */ const r = await Books.postEntry(null, one.shop.entity, { type: 'sale_bill', date: '2026-10-05', currency: 'AUD', party: null, source_chit_id: chit(tag), by_rate: [{ rate: 10, taxable, gst }], paid: { cash: taxable + gst }, round_off: 0, source_ref: 'bill:' + RUN + ':' + tag }); expect(r && !r.refused && !r.error, 'sale not posted'); };
     const pay = async (one, party, direction, minor, day) => ok(await j('/api/books/payments', { method: 'POST', token: one.shop.token, body: { party_id: party, direction, amount_minor: minor, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: day, client_ref: ref(), acknowledge: true } }), 'paid ' + minor);
     const bill = async (one, supplier, lines, docNo) => { await post(one, { kind: 'supplier_bill', supplier, class: 'repairs', doc_no: docNo, date: '2026-10-06', price_includes_tax: true, supplier_gstin: '12345679016', lines }, 'bill ' + docNo); };
     const held = async (one) => ok(await books(one.shop.token, '/tax-invoice/confirm', { all: true, from: '2026-10-01', to: '2026-10-31' }), 'tax invoices held');
@@ -66,7 +66,7 @@ const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padS
 
     await kase('NOTE-P', 'purchase: a half paid bill with a note, another paid: BAS = still to pay = close', async () => {
       const one = await open('p'), a = await one.party('suppliers', 'A'), b = await one.party('suppliers', 'B');
-      await cashSale(one, 30000, 3000, '0061');
+      await cashSale(one, 300, 30, '0061');
       await bill(one, a, [line(110, 10)], 'A-1');
       await bill(one, b, [line(110, 10)], 'B-1');
       await held(one);
@@ -78,7 +78,7 @@ const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padS
 
     await kase('NOTE-PAID', 'purchase: a note on a bill already paid in full stays on account', async () => {
       const one = await open('q'), c = await one.party('suppliers', 'C');
-      await cashSale(one, 30000, 3000, '0062');
+      await cashSale(one, 300, 30, '0062');
       await bill(one, c, [line(110, 10)], 'C-1');
       await held(one);
       await pay(one, c, 'out', 11000, '2026-10-08');
@@ -91,7 +91,7 @@ const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padS
       await post(one, { kind: 'sale_invoice', customer: s, doc_no: 'S-1', date: '2026-10-05', price_includes_tax: true, lines: [line(110, 10)] }, 'invoice');
       await pay(one, s, 'in', 5500, '2026-10-08');
       await post(one, { kind: 'sale_credit_note', customer: s, against_ref: 'S-1', amount: 55, reason: 'Price agreed lower', date: '2026-10-10' }, 'credit note');
-      await cashSale(one, 10000, 1000, '0063');
+      await cashSale(one, 100, 10, '0063');
       return three(one, { a1: 1000, b1: 0, pay: 1000 });
     });
 
