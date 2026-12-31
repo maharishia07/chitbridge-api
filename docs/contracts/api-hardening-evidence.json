@@ -1134,8 +1134,7 @@
    "output_allowlist": true
   },
   "POST /api/governance/compliance": {
-   "strict_input": true,
-   "output_allowlist": true
+   "strict_input": true
   },
   "POST /api/governance/compliance/restore": {
    "strict_input": true
@@ -1143,9 +1142,20 @@
   "POST /api/governance/verify": {
    "strict_input": true
   },
+  "POST /api/governance/bank-accounts": {
+   "strict_input": true
+  },
+  "PATCH /api/governance/bank-accounts/:ref": {
+   "strict_input": true
+  },
+  "POST /api/governance/bank-accounts/:ref/retire": {
+   "strict_input": true
+  },
+  "POST /api/governance/bank-accounts/:ref/bring-back": {
+   "strict_input": true
+  },
   "POST /api/governance/supplier-acceptance": {
-   "strict_input": true,
-   "output_allowlist": true
+   "strict_input": true
   },
   "GET /api/governance/supplier-acceptance/:handle": {
    "output_allowlist": true

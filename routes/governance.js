@@ -19,7 +19,9 @@ const { query, withTransaction, withEntity } = require('../db');
 const auth = require('../middleware/auth');
 const grantFront = require('../middleware/books-grant'); /* ACC-449: a firm seat under a books grant READS GET /country-setup, cut by lib/registration-grant-view; no other route here has the front, so the header on any other is refused by refuseElsewhere */
 const registrationView = require('../lib/registration-grant-view');
+const { isOwner, mayReadBooks } = require('../lib/owner');
 const taxIdDoor = require('../lib/tax-id-door'); /* CTR-182: only the owner changes the shop's tax number */
+const bankFacts = require('../lib/bank-facts'); /* who reads and who changes the bank numbers in the vault */
 const { writeGate } = require('../lib/access'); /* TRADE-SRV1 G8: a trade write is the owner's or an editor's — the server says why not */
 const platformroot = require('../lib/platformroot'); /* W1-SET: the ONE platform-role door (create · re-attest · register a source) */
 const { mayReadPassport, writeMintExceptions } = require('../lib/governance-doors'); /* who may read a passport; the exceptions written at a mint */
@@ -100,8 +102,8 @@ router.post('/entities', auth, platformGate, ...checked('POST /entities'), async
 
     // entitlement: entity-count quota for the installation's plan
     const used = await require('../lib/platform-count').governedCount(active.root_id); /* SEC-198: a count across shops goes through the named platform door */
-    const q = checkCount(planFor(active, plan), 'max_entities', used);
-    if (!q.ok) return problem(req, res, said({ status: 409, code: 'ENTITY_QUOTA' }, 'entity quota reached', undefined, { quota: q.info }));
+    const quota = checkCount(planFor(active, plan), 'max_entities', used);
+    if (!quota.ok) return problem(req, res, said({ status: 409, code: 'ENTITY_QUOTA' }, 'entity quota reached', undefined, { quota: quota.info }));
 
     // conformance: resolve + stamp (throws GovernanceError on Class A/B)
     let stamp;
@@ -357,10 +359,10 @@ router.get('/commerce-standards', auth, async (req, res) => {
 router.get('/profile', auth, async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    const held = await require('../lib/profile').getProfile(entity_id);
+    const held = bankFacts.cutProfile(req, await require('../lib/profile').getProfile(entity_id));
     /* S34: the trade profile and the vault beside it, every key named (the same eight keys PUT /profile answers) */
     // prettier-ignore
-    res.json({ trade_mode: held.trade_mode, markets: held.markets, sectors: held.sectors, adopted: held.adopted, vault: held.vault, vault_version: held.vault_version, invoice_party: held.invoice_party, vault_encrypted: held.vault_encrypted });
+    res.json({ trade_mode: held.trade_mode, markets: held.markets, sectors: held.sectors, adopted: held.adopted, vault: held.vault, vault_version: held.vault_version, invoice_party: held.invoice_party, vault_encrypted: held.vault_encrypted, bank_elsewhere: held.bank_elsewhere });
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Profile failed'));
   }
@@ -384,7 +386,7 @@ router.put('/profile', auth, writeGate, ...checked('PUT /profile'), async (req, 
     }
     /* S34: the same eight keys GET /profile answers (saveProfile answers the profile it just wrote) */
     // prettier-ignore
-    res.json({ trade_mode: saved.trade_mode, markets: saved.markets, sectors: saved.sectors, adopted: saved.adopted, vault: saved.vault, vault_version: saved.vault_version, invoice_party: saved.invoice_party, vault_encrypted: saved.vault_encrypted });
+    res.json({ trade_mode: saved.trade_mode, markets: saved.markets, sectors: saved.sectors, adopted: saved.adopted, vault: bankFacts.cutProfile(req, saved).vault, vault_version: saved.vault_version, invoice_party: saved.invoice_party, vault_encrypted: saved.vault_encrypted });
   } catch (err) {
     problem(req, res, thrownAs(err, req, 'Save profile failed'));
   }
@@ -403,16 +405,16 @@ router.get('/vault-schema', auth, async (req, res) => {
   }
 });
 /** one PUT /profile/vault body: a patch, or a whole vault (a first fill — over an existing vault it must name the version); → { saved } or { refusal } */
-async function writeVaultBody(entity_id, body) {
+async function writeVaultBody(entity_id, body, by) {
   const profile = require('../lib/profile');
-  if (require('../lib/vault-patch').isPatchBody(body)) return { saved: await profile.patchVault(entity_id, body.patch, body.version) };
+  if (require('../lib/vault-patch').isPatchBody(body)) return { saved: await profile.patchVault(entity_id, body.patch, body.version, { by }) };
   const held = await profile.readVault(entity_id);
   if (held.version && body.version == null) {
     const words = 'This screen is older than the vault — reload it, then save.';
     return { refusal: words };
   }
   if (held.version && String(body.version) !== held.version) throw profile.vaultChanged();
-  return { saved: await profile.saveVault(entity_id, body.vault || body, { expect: held.version }) };
+  return { saved: await profile.saveVault(entity_id, body.vault || body, { expect: held.version, before: held.vault, by }) };
 }
 /**
  * ⭐ SET-WALK1 · W25 (2026-10-15) — THE VAULT IS SAVED AS A MERGE-PATCH WITH A VERSION, NEVER REPLACED BLIND.
@@ -424,11 +426,11 @@ async function writeVaultBody(entity_id, body) {
  *   Who may: the owner or an editor (SEC-71: lib/access writeGate — a viewer/commenter gets 403 read_only/comment_only WITH the rail's sentence). Trips: 1 read + 1 conditional write (+ the mirror's).
  */
 // @does Vault sections and the version you read in -> we save your business vault, refusing a stale version or a tax id change not confirmed -> the saved vault (owner or editor).
-router.put('/profile/vault', auth, writeGate, ...checked('PUT /profile/vault'), taxIdDoor.gate((req) => require('../lib/profile').vaultChangesTaxId(auth.entityOf(req), req.body || {})) /* CTR-182: the Business identity tax number is the owner's */, taxIdDoor.homeGate((req) => require('../lib/tax-number-home').vaultOverwritesNumber(auth.entityOf(req), req.body || {})) /* ABN-HOME */,  async (req, res) => {
+router.put('/profile/vault', auth, writeGate, ...checked('PUT /profile/vault'), taxIdDoor.gate((req) => require('../lib/profile').vaultChangesTaxId(auth.entityOf(req), req.body || {})) /* CTR-182: the Business identity tax number is the owner's */, taxIdDoor.homeGate((req) => require('../lib/tax-number-home').vaultOverwritesNumber(auth.entityOf(req), req.body || {})) /* ABN-HOME */, bankFacts.gate((req) => bankFacts.vaultChanges(auth.entityOf(req), req.body || {})),  async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
     const posted = req.body || {};
-    const written = await writeVaultBody(entity_id, posted);
+    const written = await writeVaultBody(entity_id, posted, req.identity && req.identity.identity_id);
     if (written.refusal) return problem(req, res, said({ status: 409, code: 'VAULT_VERSION_REQUIRED' }, written.refusal, written.refusal, { code: 'VAULT_VERSION_REQUIRED' }));
     const saved = written.saved;
     /* ⭐ the Business identity rows are the counter's bill header (trade name, address, phone) — so open counters hear it */
@@ -437,7 +439,7 @@ router.put('/profile/vault', auth, writeGate, ...checked('PUT /profile/vault'), 
     } catch (e) {
       log.fellBack('governance PUT /profile/vault: the signal was not sent — carried on without it', e);
     }
-    res.json({ vault: saved.vault, version: saved.version }); /* S34: saveVault answers { vault, version } */
+    res.json({ vault: bankFacts.cutVault(req, saved.vault), version: saved.version }); /* S34: saveVault answers { vault, version } */
   } catch (err) {
     problem(req, res, vaultFault(err, req));
   }
@@ -448,7 +450,7 @@ router.get('/profile/readiness', auth, async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
     const ownReadiness = await require('../lib/profile').resolveProfileReadiness(entity_id);
-    res.json({ profile: ownReadiness.profile, asked: ownReadiness.asked, code: ownReadiness.code, why: ownReadiness.why, clearances: ownReadiness.clearances, summary: ownReadiness.summary });
+    res.json({ profile: bankFacts.cutProfile(req, ownReadiness.profile), asked: ownReadiness.asked, code: ownReadiness.code, why: ownReadiness.why, clearances: ownReadiness.clearances, summary: ownReadiness.summary });
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Profile readiness failed'));
   }
@@ -459,7 +461,7 @@ router.get('/profile/path', auth, async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
     const road = await require('../lib/profile').resolvePath(entity_id);
-    res.json({ profile: road.profile, sector: road.sector, origin: road.origin, asked: road.asked, code: road.code, why: road.why, lanes: road.lanes, adoptable: road.adoptable });
+    res.json({ profile: bankFacts.cutProfile(req, road.profile), sector: road.sector, origin: road.origin, asked: road.asked, code: road.code, why: road.why, lanes: road.lanes, adoptable: road.adoptable });
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Path failed'));
   }
@@ -676,6 +678,37 @@ router.post('/verify', auth, writeGate, ...checked('POST /verify'), async (req, 
 });
 
 router.openapi = { paths: contract.pathsOf(), schemas: {} };
+/* ── Bank settings (lib/bank-accounts): each route is 404 while CB_BANK_SETTINGS is off ── */
+const bankAccounts = require('../lib/bank-accounts');
+const { declaresStatuses } = require('../lib/contract-kit');
+/* the statuses lib/bank-accounts refuses with (thrownAs keeps them), said for the register: refuses nothing itself */
+const bankReads = declaresStatuses([503]), bankWrites = declaresStatuses([409, 503]);
+const bankOn = (req, res, next) => (bankAccounts.on() ? next() : problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found' }));
+const bankRefused = (req, res, detail) => problem(req, res, said({ status: 403, code: 'OWNER_ONLY' }, detail, detail));
+const bankOwner = (req, res, next) => (!req.api_key && isOwner(req) ? next() : bankRefused(req, res, bankFacts.ASK_OWNER));
+/** one bank act: the answer, or the library's own refusal */
+const bankAct = (status, act) => async (req, res) => {
+  try {
+    const answer = await act(req, auth.entityOf(req), (req.identity && req.identity.identity_id) || null);
+    if (status === 201) res.status(201);
+    res.json(answer);
+  } catch (err) {
+    problem(req, res, thrownAs(err, req, 'Bank details were not saved'));
+  }
+};
+// @does Nothing in -> we list the shop's bank accounts, numbers as their last four -> the list (owner, or who reads the bank record).
+router.get('/bank-accounts', auth, bankOn, (req, res, next) => (!req.api_key && (isOwner(req) || mayReadBooks(req, 'bank')) ? next() : bankRefused(req, res, 'Ask the owner to see bank details.')), bankReads, ...checked('GET /bank-accounts'), bankAct(200, (req, e) => bankAccounts.list(e, { show: isOwner(req) ? String(req.query.show || '') : '' })));
+// @does A name, a number and its details in -> we keep one bank account, with its ledger when Accounts is on -> the account (owner only).
+router.post('/bank-accounts', auth, bankOn, bankOwner, bankWrites, ...checked('POST /bank-accounts'), bankAct(201, (req, e, by) => bankAccounts.add(e, req.body || {}, by)));
+// @does New details of one account in -> we change them, keeping a changed number's old one in its history -> the account (owner only).
+router.patch('/bank-accounts/:ref', auth, bankOn, bankOwner, bankWrites, ...checked('PATCH /bank-accounts/:ref'), bankAct(200, (req, e, by) => bankAccounts.change(e, req.params.ref, req.body || {}, by)));
+// @does One account in -> we retire it, keep everything on it and switch off the rules naming it -> the account and how many rules (owner only).
+router.post('/bank-accounts/:ref/retire', auth, bankOn, bankOwner, bankWrites, ...checked('POST /bank-accounts/:ref/retire'), bankAct(200, (req, e, by) => bankAccounts.retire(e, req.params.ref, by)));
+// @does One retired account in -> we offer it again -> the account (owner only).
+router.post('/bank-accounts/:ref/bring-back', auth, bankOn, bankOwner, bankReads, ...checked('POST /bank-accounts/:ref/bring-back'), bankAct(200, (req, e, by) => bankAccounts.bringBack(e, req.params.ref, by)));
+// @does One account nothing has happened on in -> we remove it and close its empty ledger -> its ref (owner only).
+router.delete('/bank-accounts/:ref', auth, bankOn, bankOwner, bankWrites, ...checked('DELETE /bank-accounts/:ref'), bankAct(200, (req, e, by) => bankAccounts.remove(e, req.params.ref, by)));
+
 module.exports = router;
 module.exports.assertChitAllowed = assertChitAllowed;
 module.exports.assertPublicAllowed = assertPublicAllowed;

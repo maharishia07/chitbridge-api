@@ -46,7 +46,7 @@ const MOUNT = '/api/governance';
 const FOREIGN = require('./lib/foreign-id-world.cjs');
 const EVIDENCE_FILE = path.join(HERE, 'docs', 'contracts', 'api-hardening-evidence-areas.json'); /* the area tests' own evidence file (R2-4) */
 const ROUTE_FILE = 'routes/governance.js';
-const MINE = (route) => route.includes(' ' + MOUNT + '/');
+const MINE = (route) => route.includes(' ' + MOUNT + '/') && !route.includes(' ' + MOUNT + '/bank-accounts'); /* the bank routes have their own test: api-problem-bank-accounts */
 
 /* ── stand-ins: auth and db ─────────────────────────────────────────────────────────────────────────────────── */
 const SHOP = '11111111-1111-4111-8111-111111111111';
@@ -423,13 +423,13 @@ function checkAllowList(recording) {
 /** the governance routes the evidence file says output_allowlist for */
 function allowListEvidenceOnDisk() {
   const routes = JSON.parse(fs.readFileSync(EVIDENCE_FILE, 'utf8')).routes || {};
-  return Object.fromEntries(Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && routes[route].output_allowlist).sort().map((route) => [route, { output_allowlist: true }]));
+  return Object.fromEntries(Object.keys(routes).filter((route) => MINE(route) && routes[route].output_allowlist).sort().map((route) => [route, { output_allowlist: true }]));
 }
 /** write this file's output_allowlist rows into the evidence file (other routes and columns stay as they are) */
 function writeAllowList(proved) {
   const onDisk = JSON.parse(fs.readFileSync(EVIDENCE_FILE, 'utf8'));
   const routes = onDisk.routes || {};
-  Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/')).forEach((route) => {
+  Object.keys(routes).filter(MINE).forEach((route) => {
     delete routes[route].output_allowlist;
     if (!Object.keys(routes[route]).length) delete routes[route];
   });
@@ -489,7 +489,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   if (flagValue('--freeze')) return kit.freeze(flagValue('--freeze'), MINE);
   installStubs();
   const router = require(path.join(HERE, ROUTE_FILE));
-  const routes = kit.routesOf(router, MOUNT);
+  const routes = Object.fromEntries(Object.entries(kit.routesOf(router, MOUNT)).filter(([route]) => MINE(route)));
   const app = express();
   app.use((req, res, next) => {
     req.id = 'req-test';

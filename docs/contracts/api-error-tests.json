@@ -109,6 +109,15 @@
   500,
   503
  ],
+ "DELETE /api/governance/bank-accounts/:ref": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
  "DELETE /api/keys/:jti": [
   401,
   403,
@@ -1179,6 +1188,14 @@
   401,
   500
  ],
+ "GET /api/governance/bank-accounts": [
+  401,
+  403,
+  404,
+  422,
+  500,
+  503
+ ],
  "GET /api/governance/boilerplate/:key": [
   401,
   403,
@@ -1966,6 +1983,15 @@
   400,
   401,
   404,
+  500,
+  503
+ ],
+ "PATCH /api/governance/bank-accounts/:ref": [
+  401,
+  403,
+  404,
+  409,
+  422,
   500,
   503
  ],
@@ -3560,6 +3586,32 @@
   401,
   402,
   429,
+  500,
+  503
+ ],
+ "POST /api/governance/bank-accounts": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
+ "POST /api/governance/bank-accounts/:ref/bring-back": [
+  401,
+  403,
+  404,
+  422,
+  500,
+  503
+ ],
+ "POST /api/governance/bank-accounts/:ref/retire": [
+  401,
+  403,
+  404,
+  409,
+  422,
   500,
   503
  ],
