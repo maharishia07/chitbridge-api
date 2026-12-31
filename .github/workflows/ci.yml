@@ -286,7 +286,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [guards, changes]
     if: ${{ needs.changes.outputs.api == 'true' }}
-    timeout-minutes: 10
+    timeout-minutes: 20   # 31 Dec: 9 min 59 s on a green PR (30 Dec), then cancelled at 10 min on PR 2219 before the ratchet had answered
     env:
       CB_ENGINES_ABSENT_OK: "1"
     steps:
