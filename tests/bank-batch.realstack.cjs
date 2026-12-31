@@ -33,7 +33,7 @@ const fakeAuth = async (req, res, next) => { if (req.identity) return next(); /*
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 39; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 40; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info === undefined ? '' : '\n         ' + JSON.stringify(info).slice(0, 900))); } };
 const RUN = 'bb' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -307,6 +307,9 @@ async function main() {
     const asSecond = (method, route, body) => call(firm2, method, route, body, { 'x-books-for': M.id, 'x-books-role': 'adviser' });
     const got2 = await tries(asSecond, theirs), seen2 = await rowSeen(asSecond, theirs);
     ok('a second posting firm cannot touch the first firm\'s upload', grant2.status === 201 && same(got2, [404, 404, 404]) && seen2.steer === false && (await read(theirs)).state === 'paused', { grant: grant2.status, got2, steer: seen2.steer });
+    const mayOf = async (asWho) => (await asWho('GET', '/api/books/bank/batches')).body.may_start;
+    const saidMay = [await mayOf(asSecond), await mayOf((method, route) => call(M.own, method, route)), blindList.body.may_start];
+    ok('a firm is told whether it may start one: yes when it posts, no without cost sight; the owner is told nothing', same(saidMay, [true, undefined, false]), saidMay);
     const ownerRow = await rowSeen((method, route) => call(M.own, method, route), theirs), ownerStops = await call(M.own, 'POST', stateOf(theirs), { act: 'stop' });
     ok('the owner steers any upload, and the owner\'s rows carry no restriction', ownerStops.status === 200 && ownerRow.steer === undefined, [ownerStops, ownerRow.steer]);
   } finally {
