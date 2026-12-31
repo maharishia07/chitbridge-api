@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /* a rule's entry is read as the bank's words, old sentence or new; the mark comes from the run record, never from the words. No database */
 const assert = require('assert');
@@ -36,4 +37,4 @@ for (const [name, stored, shown] of cases) {
   assert.deepStrictEqual(rows[0].by_rule, { rule_id: RUNS.get('e1').rule_id, code: '6ecf7a9e', version: '2026-12-31' });
   assert.ok(!('by_rule' in rows[1]), 'a hand entry has no mark');
   console.log('ok saidAll and markByRule');
-})().catch((failure) => { console.error(failure); process.exit(1); });
+})().catch((failure) => { console.error(failure); process.exitCode = 1; });
