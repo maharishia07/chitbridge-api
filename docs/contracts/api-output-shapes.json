@@ -58811,6 +58811,360 @@
           ]
         }
       }
+    },
+    "DELETE /api/governance/bank-accounts/:ref": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "deleted"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/governance/bank-accounts/acct-ref-0001"
+      }
+    },
+    "GET /api/governance/bank-accounts": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "accounts",
+          "books",
+          "checks",
+          "posting"
+        ],
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "ref",
+                "name",
+                "number",
+                "bank_name",
+                "used"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "bank_name": {
+                  "type": "string"
+                },
+                "used": {
+                  "type": "string"
+                },
+                "ledger_id": {
+                  "type": "string"
+                },
+                "ledger_name": {
+                  "type": "string"
+                },
+                "ledger_code": {
+                  "type": "string"
+                },
+                "main": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "books": {
+            "type": "boolean"
+          },
+          "checks": {},
+          "posting": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "transfer_days"
+            ],
+            "properties": {
+              "transfer_days": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 4,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/governance/bank-accounts"
+      }
+    },
+    "PATCH /api/governance/bank-accounts/:ref": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "account"
+        ],
+        "properties": {
+          "account": {
+            "type": "object",
+            "required": [
+              "ref",
+              "name",
+              "number",
+              "bank_name"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              },
+              "bank_name": {
+                "type": "string"
+              },
+              "ledger_id": {
+                "type": "string"
+              },
+              "ledger_name": {
+                "type": "string"
+              },
+              "ledger_code": {
+                "type": "string"
+              },
+              "main": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/governance/bank-accounts/acct-ref-0001",
+        "body": {
+          "name": "Renamed"
+        }
+      }
+    },
+    "POST /api/governance/bank-accounts": {
+      "status": "201",
+      "schema": {
+        "type": "object",
+        "required": [
+          "account"
+        ],
+        "properties": {
+          "account": {
+            "type": "object",
+            "required": [
+              "ref",
+              "name",
+              "number",
+              "bank_name"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              },
+              "bank_name": {
+                "type": "string"
+              },
+              "ledger_id": {
+                "type": "string"
+              },
+              "ledger_name": {
+                "type": "string"
+              },
+              "ledger_code": {
+                "type": "string"
+              },
+              "main": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
+          "again": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 3,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/governance/bank-accounts",
+        "body": {
+          "ref": "new-ref-0001",
+          "name": "Savings",
+          "account_no": "999988887777",
+          "bank_name": "Test Bank"
+        }
+      }
+    },
+    "POST /api/governance/bank-accounts/:ref/bring-back": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "account"
+        ],
+        "properties": {
+          "account": {
+            "type": "object",
+            "required": [
+              "ref",
+              "name",
+              "number",
+              "bank_name"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              },
+              "bank_name": {
+                "type": "string"
+              },
+              "ledger_id": {
+                "type": "string"
+              },
+              "ledger_name": {
+                "type": "string"
+              },
+              "ledger_code": {
+                "type": "string"
+              },
+              "main": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/governance/bank-accounts/acct-ref-0001/bring-back",
+        "body": {}
+      }
+    },
+    "POST /api/governance/bank-accounts/:ref/retire": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "account",
+          "rules_off"
+        ],
+        "properties": {
+          "account": {
+            "type": "object",
+            "required": [
+              "ref",
+              "name",
+              "number",
+              "bank_name",
+              "retired_on"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              },
+              "bank_name": {
+                "type": "string"
+              },
+              "retired_on": {
+                "type": "string"
+              },
+              "ledger_id": {
+                "type": "string"
+              },
+              "ledger_name": {
+                "type": "string"
+              },
+              "ledger_code": {
+                "type": "string"
+              },
+              "main": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          },
+          "rules_off": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/governance/bank-accounts/acct-ref-0001/retire",
+        "body": {}
+      }
     }
   },
   "listed": {
