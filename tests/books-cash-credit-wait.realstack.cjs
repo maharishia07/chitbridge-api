@@ -393,6 +393,7 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       const decBefore = await z.read(P3);
       expect(boxOf(decBefore, '1B') === 0, 'December before B2 has its invoice: 1B ' + boxOf(decBefore, '1B') + ', hand 0 (B1 was claimed in October, B2 waits)');
       ok(await attach(z.shopX.token, b2.entry, 58), 'B2 tax invoice in December');
+      await pg.query("UPDATE cb_attachment SET created_at = '2026-12-10T02:00:00Z' WHERE entry_id = $1", [b2.entry]); /* ARM: held from the day it was attached; the case says December, whatever day it runs */
       const decAfter = await z.read(P3), octAfter = await z.read(P1);
       expect(boxOf(octAfter, '1B') === 6000, 'October moved: ' + boxOf(octAfter, '1B'));
       expect(boxOf(decAfter, '1B') === 6000, 'December 1B ' + boxOf(decAfter, '1B') + ' after B2 got its invoice, hand 6000 (B2 once; B1 not again)');

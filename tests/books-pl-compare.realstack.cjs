@@ -47,7 +47,7 @@ const sumOf = (columns) => columns.reduce((total, column) => total.map((value, a
     /* a client with last year in the books: the start moved back to 1 July 2025 by the move-in's own press (books-backfill). Without it every earlier date posts on 1 July 2026 and the rig proves nothing */
     const moved = await require(path.join(API, 'lib', 'books-backfill')).lowerForMoveIn(SHOP, '2025-07-01', SHOP);
     ok('the rig shop\'s books start moves back to 1 July 2025', moved.moved === true, JSON.stringify(moved));
-    const today = shopToday();
+    const today = shopToday('Australia/Sydney');
     const thisMonth = today.slice(0, 7);
     let months = 0;
     for (let at = 0; ; at++) {

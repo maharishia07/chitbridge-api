@@ -37,6 +37,9 @@ async function main() {
     await R.setup(M, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } });
     const own = (method, route, b) => R.call(S.ownerOf(M), method, route, b);
     ok('setup: the ledger is on for a registered AU shop', (await own('POST', '/api/books/enable', {})).status === 200);
+    /* ARM: every date here is in October 2026, so the shop's books begin on 1 October; switched on today, the quarter would lie before its books from 1 January on */
+    await S.withEntity(M.id, (h) => h.query("UPDATE books_setting SET enabled_at = '2026-10-01T02:00:00Z' WHERE entity_id = $1", [M.id]));
+    require('../lib/books-hooks').forget(M.id);
 
     const box = (ret, code) => ((ret.body && ret.body.boxes) || []).find((b) => b.code === code) || {};
     const bas = async () => {
