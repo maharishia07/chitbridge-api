@@ -2,26 +2,26 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 759,
-  "no_does": 5,
+  "routes": 768,
+  "no_does": 8,
   "not_started": 0,
   "partial": 0,
-  "meets": 759,
+  "meets": 768,
   "columns": {
    "strict_input": {
-    "applies": 397,
+    "applies": 403,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 759,
+    "applies": 768,
     "failing": 0
    },
    "foreign_id_404": {
-    "applies": 233,
+    "applies": 238,
     "failing": 0
    },
    "idempotent_money_write": {
-    "applies": 13,
+    "applies": 14,
     "failing": 0
    },
    "inbound_validated": {
@@ -29,13 +29,13 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 759,
+    "applies": 768,
     "failing": 0
    }
   },
   "reported": {
    "bfla_role_check": {
-    "applies": 102,
+    "applies": 105,
     "failing": 0
    },
    "parameterised_query": {
@@ -43,41 +43,41 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 759,
-    "failing": 563
+    "applies": 768,
+    "failing": 572
    },
    "role_matrix": {
-    "applies": 759,
-    "failing": 694
+    "applies": 768,
+    "failing": 703
    },
    "junk_fuzz": {
-    "applies": 759,
-    "failing": 118
+    "applies": 768,
+    "failing": 127
    },
    "resource_cap": {
-    "applies": 759,
+    "applies": 768,
     "failing": 0
    },
    "audit_logged": {
-    "applies": 445,
-    "failing": 384
+    "applies": 452,
+    "failing": 391
    },
    "stale_write_refused": {
-    "applies": 68,
-    "failing": 67
+    "applies": 69,
+    "failing": 68
    },
    "documented_example": {
-    "applies": 759,
-    "failing": 755
+    "applies": 768,
+    "failing": 761
    },
    "paged_read": {
-    "applies": 85,
+    "applies": 86,
     "failing": 1
    }
   },
   "resource_cap_causes": {},
   "tolerant_outward": 26,
-  "output_allowlist_from_recordings": 208
+  "output_allowlist_from_recordings": 214
  },
  "machine_columns": [
   "schema_in",
@@ -2299,6 +2299,140 @@
    }
   },
   {
+   "key": "DELETE /api/governance/bank-accounts/:ref",
+   "method": "DELETE",
+   "path": "/api/governance/bank-accounts/:ref",
+   "owner_area": "governance",
+   "owner_agent": "cb-settings",
+   "file": "routes/governance-bank-settings.js",
+   "line": 49,
+   "hash": "3cb91df565160ca3",
+   "does": "One account nothing has happened on in -> we remove it and close its empty ledger -> its ref (owner only).",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500,
+     503
+    ],
+    "codes": [
+     "NOT_FOUND",
+     "OWNER_ONLY"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500,
+    503
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "delete"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: NEW route behind CB_BANK_SETTINGS (404 when off); handler, contract, codes and sentences read; 13 columns true (output_allowlist from its area test on sit-x5, 390 checks 0 failed, shapes closed from recordings)",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 1,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "DELETE /api/keys/:jti",
    "method": "DELETE",
    "path": "/api/keys/:jti",
@@ -3792,7 +3926,7 @@
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
    "line": 1714,
-   "hash": "1ced81f7599ddf1b",
+   "hash": "44d85fd5ee85c6f2",
    "does": "Optional person and page in -> we read the sign-in and access trail kept for your shop -> a page of who did what and when.",
    "errors": {
     "count": 0,
@@ -3892,7 +4026,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-05 re-signed PR1707 (PG finish batch 3), stage2: route hunk read by eye. pageArgs -> firstPageOf: nothing asked now answers ONE default page of 50 (was every row; max 200 unchanged, the same limitOf clamp and cap words for a bigger ask); envelope keys total/page/limit/capped/cap_note and every row key unchanged; the WHERE/entity scope and auth chain untouched, so who sees what is not widened (rows only fewer when unasked); renames r->adopted/handoffRows/eventRows local only, no stale reference; web twin #1036 follows pages for the readers (cap-workforce, cap-traceability, cap-connector, catalogue-mine test). 13 machine columns true on fresh generation. Prior: cb-api (independent re-sign, not the builder) 2026-11-19 PR#1365 paramq-api a800b5b99: diff origin/main..HEAD of routes/actors.js read for this route. PURE: SQL",
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: read the diff: bank_changed rows lose last4 and reason for a seat that cannot read the bank record (cutEvents); other events and keys unchanged; who sees or changes bank numbers is the 30 Dec decision (settings/security) | earlier: cb-api 2026-12-05 re-signed PR1707 (PG finish batch 3), stage2: route hunk read by eye. pageArgs -> firstPageOf: nothing asked now answers ONE default page of 50 (was every row; max 200 unchanged, the same limitOf clamp and cap words for a bigger ask); envelope keys total/page/limit/capped/cap_note and every row key unchanged; the WHERE/entity scope and auth chain untouched, so who sees what is not widened (rows only fewer when unasked); renames r->adopted/handoffRows/eventRows local only, no stale reference; web twin #1036 follows pages for the readers (cap-workforce, cap-traceability, cap-connector, catalogue-mine test). 13 machine columns true on fresh generation. Prior: cb-api (independent re-sign, not the builder) 2026-11-19 PR#1365 paramq-api a800b5b99: diff origin/main..HEAD of routes/actors.js read for this route. PURE: SQL",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -7050,7 +7184,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2372,
-   "hash": "86f5b660982d78ac",
+   "hash": "5dc2e54aeffe64d0",
    "does": "An as-at date in -> we read the fixed-asset register with depreciation and written-down value -> the assets and the net block per class (owner only).",
    "errors": {
     "count": 2,
@@ -7155,7 +7289,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2127 98a94745f + develop ee21d6658 stage2 re-sign: closed shape read against lib/books-assets rowOf and books-period: empty columns typed null, created_at listed, entity no longer required (the real row has none; no web reader); recorded shape, so an unlisted key is kept, not dropped. Handler unchanged. No error text relayed; 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · f1a8a20d2, re-sign: additive: sale_tax says what a sale form must ask (state and rate, or null), a sold row carries the tax inside what it fetched; gates and input unchanged. All 13 machine columns read yes with the generator run of f1a8a20d2 on a booked server laid over, uncommitted.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -7701,13 +7835,143 @@
    }
   },
   {
+   "key": "GET /api/books/bank/batches",
+   "method": "GET",
+   "path": "/api/books/bank/batches",
+   "owner_area": "books",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books.js",
+   "line": 1206,
+   "hash": "97de85a7ae221040",
+   "does": "",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     422,
+     500
+    ],
+    "codes": [
+     "LEDGER_OFF",
+     "SIGN_IN_FOR_LEDGER"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": true,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": true,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": true
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "list",
+     "mode": "offset",
+     "default": null,
+     "max": 200,
+     "unasked": "unknown",
+     "via": "schema"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · f1a8a20d2, re-sign: a firm with adviser access may read; it is told may_start and, per row, steer; the grant id does not leave. Cost-blind still gets no batch and no number. All 13 machine columns read yes with the generator run of f1a8a20d2 on a booked server laid over, uncommitted.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 1,
+    "wire": 3,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "GET /api/books/bank/log",
    "method": "GET",
    "path": "/api/books/bank/log",
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1208,
+   "line": 1209,
    "hash": "41a5483120e483d8",
    "does": "A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.",
    "errors": {
@@ -8119,7 +8383,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1267,
+   "line": 1268,
    "hash": "d5db3d672488b90b",
    "does": "A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.",
    "errors": {
@@ -8261,7 +8525,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1283,
+   "line": 1284,
    "hash": "6cc796ec33eb7402",
    "does": "A kept statement's id in -> we serve its bytes and record who opened it -> the file.",
    "errors": {
@@ -8938,7 +9202,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1502,
+   "line": 1503,
    "hash": "c795cfb88f96079b",
    "does": "Optionally all in -> we read the cheques received and issued with their status and reminders for post-dated ones -> the cheque list.",
    "errors": {
@@ -27063,7 +27327,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 553,
+   "line": 554,
    "hash": "cf1d3b18bbcc525b",
    "does": "Nothing in -> we list the AI drafting skills and where each applies, from the skills table -> the list so screens can show Draft with AI.",
    "errors": {
@@ -27184,7 +27448,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 538,
+   "line": 539,
    "hash": "328373386394ebd9",
    "does": "Nothing in -> we total this shop's AI calls, tokens and spend against its credit and budget -> the usage summary.",
    "errors": {
@@ -27299,13 +27563,145 @@
    }
   },
   {
+   "key": "GET /api/governance/bank-accounts",
+   "method": "GET",
+   "path": "/api/governance/bank-accounts",
+   "owner_area": "governance",
+   "owner_agent": "cb-settings",
+   "file": "routes/governance-bank-settings.js",
+   "line": 39,
+   "hash": "b227b56f0d6c1762",
+   "does": "Nothing in -> we list the shop's bank accounts, numbers as their last four -> the list (owner, or who reads the bank record).",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     422,
+     500,
+     503
+    ],
+    "codes": [
+     "NOT_FOUND",
+     "OWNER_ONLY"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    422,
+    500,
+    503
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "single",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": "no rows answered"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 5981709da, re-sign: rows are added for bank ledgers the Bank page offers that have no details yet (ref ledger-<id>, no_details, number masked to its last four), under the same gate (owner, or who reads the bank record); show gives no full number for such a ref; bank_name may be absent (a row never had to carry it). The doors stand on their own router inside governance, same gates, checks and words. All 13 machine columns yes.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 1,
+    "wire": 7,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "GET /api/governance/boilerplate/:key",
    "method": "GET",
    "path": "/api/governance/boilerplate/:key",
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 201,
+   "line": 202,
    "hash": "8df62bfce68a955b",
    "does": "A mould key in, platform operators only -> we read the sealed boilerplate with its declared sources and locale -> the mould, or not found.",
    "errors": {
@@ -27434,7 +27830,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 346,
+   "line": 347,
    "hash": "4345a64878ef69f5",
    "does": "Nothing in -> we read the commerce standards (Incoterms, UCP, FRM) held as governed sources -> the framework and its sources.",
    "errors": {
@@ -27555,7 +27951,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 480,
+   "line": 481,
    "hash": "27d25dec1d03a9a2",
    "does": "Nothing in -> we read your shop's country, currency, financial year start and whether setup is done -> the country profile.",
    "errors": {
@@ -27682,7 +28078,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 51,
+   "line": 52,
    "hash": "6d699a5008997be5",
    "does": "A shop id in -> we read that shop's governed plan, overrides and exceptions, only your own or any for platform operators -> the governance record or not found.",
    "errors": {
@@ -27815,7 +28211,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 324,
+   "line": 325,
    "hash": "0bce9d98503ac909",
    "does": "Optional incoterm and cross-border flag in -> we group the export instruments by the risk each covers -> the instrument cluster.",
    "errors": {
@@ -27942,7 +28338,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 335,
+   "line": 336,
    "hash": "31b9ee010d1c6425",
    "does": "Optional incoterm and cross-border flag in -> we lay out the settlement chain stage by stage with partner and cover -> the ordered chain.",
    "errors": {
@@ -28065,7 +28461,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 294,
+   "line": 295,
    "hash": "ed18220df1d5093b",
    "does": "Optional vertical and origin in -> we work out your trade readiness for each destination with gaps -> the market readiness matrix.",
    "errors": {
@@ -28192,8 +28588,8 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 357,
-   "hash": "094e8e3e410dcf65",
+   "line": 358,
+   "hash": "af960703b76502d7",
    "does": "Nothing in -> we read your trade profile: mode, markets, sectors, adopted certificates and the vault -> the profile.",
    "errors": {
     "count": 0,
@@ -28288,7 +28684,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-10-29 PR#565 stage2 (B6 batch 2)",
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: read the diff: vault cut by seat (cutProfile), additive bank_elsewhere; keys kept; invoice_party carries no bank number; who sees or changes bank numbers is the 30 Dec decision (settings/security) | earlier: cb-api 2026-10-29 PR#565 stage2 (B6 batch 2)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -28325,8 +28721,8 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 458,
-   "hash": "16ad5c28a4f1437c",
+   "line": 459,
+   "hash": "c444e58ed0b3ef39",
    "does": "Nothing in -> we work out which markets you could reach next and what to add -> the forward roadmap of lanes.",
    "errors": {
     "count": 0,
@@ -28421,7 +28817,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-10-29 PR#565 stage2 (B6 batch 2)",
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: read the diff: profile.vault cut by seat; keys kept; who sees or changes bank numbers is the 30 Dec decision (settings/security) | earlier: cb-api 2026-10-29 PR#565 stage2 (B6 batch 2)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -28446,8 +28842,8 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 447,
-   "hash": "f5ab03811ab83248",
+   "line": 448,
+   "hash": "baaa3b2fe5a953e6",
    "does": "Nothing in -> we resolve the clearances your own profile requires and how many you hold -> your readiness with a summary.",
    "errors": {
     "count": 0,
@@ -28542,7 +28938,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-10-29 PR#565 stage2 (B6 batch 2)",
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: read the diff: profile.vault cut by seat; keys kept; who sees or changes bank numbers is the 30 Dec decision (settings/security) | earlier: cb-api 2026-10-29 PR#565 stage2 (B6 batch 2)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -28567,7 +28963,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 275,
+   "line": 276,
    "hash": "c072163edd9db28d",
    "does": "Optional destination, vertical and origin in -> we check your trade standards, for that destination if given, with guidance per gap -> your readiness and what you may do.",
    "errors": {
@@ -28698,7 +29094,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 564,
+   "line": 565,
    "hash": "8eb6185a7abe3cbd",
    "does": "A counterparty bridge id or user id in -> we read that party's shareable readiness passport, status and validity only, if it is you or lists you -> the passport.",
    "errors": {
@@ -28831,7 +29227,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 260,
+   "line": 261,
    "hash": "4a4d526df2fabfe7",
    "does": "A source key in -> we read that source with its typed content and owning source entity -> the source, or not found.",
    "errors": {
@@ -28958,7 +29354,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 738,
+   "line": 741,
    "hash": "2b55f80c5cd4cab5",
    "does": "A supplier handle in -> we find the latest time your shop accepted that supplier's readiness -> the acceptance or none.",
    "errors": {
@@ -29090,7 +29486,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 309,
+   "line": 310,
    "hash": "c62ac0e212831a25",
    "does": "Nothing in -> we count your counterparties, settled dealings and dispute health from your own chit copies -> your track record.",
    "errors": {
@@ -29211,7 +29607,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 397,
+   "line": 398,
    "hash": "4f285b6f37f32fe8",
    "does": "Nothing in -> we list the section types and checkable tags the vault offers -> the vault schema.",
    "errors": {
@@ -29468,7 +29864,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 314,
+   "line": 315,
    "hash": "4f975cefee8013c8",
    "does": "Optionally signed in, with the shop country -> we list the connectors available for that country with download links -> the connector catalogue.",
    "errors": {
@@ -29596,7 +29992,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 286,
+   "line": 287,
    "hash": "a9b8a8141ed57175",
    "does": "A connector id in the address (public) -> we read its instruction document -> the document as markdown, or not found.",
    "errors": {
@@ -29720,7 +30116,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 333,
+   "line": 334,
    "hash": "4489a323365522bf",
    "does": "A connector id in the address, optionally signed in -> we pack that connector, with the shop key when signed in -> the connector kit file, or a refusal if not allowed here.",
    "errors": {
@@ -29854,7 +30250,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 258,
+   "line": 259,
    "hash": "833e8fa6a4263243",
    "does": "Signed-in caller -> we read the connector kit manifest -> the kit version, time and file list.",
    "errors": {
@@ -29975,7 +30371,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 268,
+   "line": 269,
    "hash": "348b9c92a4977ecb",
    "does": "A kit file name in the address (signed-in) -> we serve it only when it is on the kit list -> that kit file, or not found.",
    "errors": {
@@ -30102,8 +30498,8 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 983,
-   "hash": "621e2f2f391396f3",
+   "line": 984,
+   "hash": "e3c161ae94fa9753",
    "does": "Signed-in shop -> we read its profile and show what we look for, where each piece can come from and how far it is trusted -> the profile map.",
    "errors": {
     "count": 0,
@@ -30200,7 +30596,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-06 PR#837: whole handler and contract re-read after its hash moved (response schema closed from recordings, no behaviour change); caller-scoped, shapes and sentences as registered, 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: read the diff and assess(): bank keys masked or emptied for a non-owner, other dropped; issues quote no bank value; who sees or changes bank numbers is the 30 Dec decision (settings/security) | earlier: cb-api (independent re-sign, not the builder) 2026-11-06 PR#837: whole handler and contract re-read after its hash moved (response schema closed from recordings, no behaviour change); caller-scoped, shapes and sentences as registered, 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -30229,7 +30625,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 815,
+   "line": 816,
    "hash": "3ca681c32dca153a",
    "does": "Signed-in shop with an optional number of days -> we check each order for an answer from the books system -> one row per order with its state and the counts.",
    "errors": {
@@ -30358,7 +30754,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 686,
+   "line": 687,
    "hash": "d93d1cd23fe2f876",
    "does": "Signed-in shop with an optional page -> we read its connectors and when each was last seen -> a page of connector status.",
    "errors": {
@@ -30487,7 +30883,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 960,
+   "line": 961,
    "hash": "7a58952b7348d675",
    "does": "A shop handle in the address (public) -> we read the stock figures that shop shows publicly, if it is not private -> the available quantities, or not found.",
    "errors": {
@@ -30614,7 +31010,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 720,
+   "line": 721,
    "hash": "f97d3783abe3f0d1",
    "does": "Signed-in shop -> we read which data streams exist, which system owns each, and its connectors -> the streams, their owners and connectors.",
    "errors": {
@@ -41852,7 +42248,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1762,
+   "line": 1763,
    "hash": "065ab1b31029b6be",
    "does": "Nothing in, a counter key or a shop sign-in -> we list the shop's counters and say which one is this caller -> the counters and me.",
    "errors": {
@@ -42108,7 +42504,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2437,
+   "line": 2438,
    "hash": "8ed32910605f3933",
    "does": "Optional counter and page in, a counter key or a shop sign-in -> we read the invoice-number blocks leased out and what became of each number -> a page of blocks.",
    "errors": {
@@ -42373,7 +42769,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1772,
+   "line": 1773,
    "hash": "a93949be98bda80d",
    "does": "Nothing in, a counter key or a shop sign-in -> we list the quick-key groups and their items for the shop -> the groups.",
    "errors": {
@@ -42504,7 +42900,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1815,
+   "line": 1816,
    "hash": "a21ada102b689cf4",
    "does": "Nothing in, a counter key or a shop sign-in -> we list the products this counter has marked sold out, none for a shop login -> the hidden products.",
    "errors": {
@@ -42633,7 +43029,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1865,
+   "line": 1866,
    "hash": "84d5f66acbc70ed4",
    "does": "Nothing in, a counter key or a shop sign-in -> we read this counter's saved screen layout for its quick keys -> the config and when it changed.",
    "errors": {
@@ -42762,7 +43158,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1783,
+   "line": 1784,
    "hash": "71c23afad9c90376",
    "does": "A business date in, a counter key or a shop sign-in -> we read which quick-key groups are on for this counter that day -> the active groups.",
    "errors": {
@@ -42893,7 +43289,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2527,
+   "line": 2528,
    "hash": "7734e82a979a99c6",
    "does": "A customer by identity or phone in, a counter key or a shop sign-in -> we add up that customer's reward points and recent entries -> the programme, points and entries.",
    "errors": {
@@ -43025,7 +43421,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2892,
+   "line": 2893,
    "hash": "34ca27a7c7ac2723",
    "does": "Nothing in, a counter key or a shop sign-in -> we list the shop screens (televisions) paired to the shop, never their keys -> the screens, their count and the limit.",
    "errors": {
@@ -43154,7 +43550,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 171,
+   "line": 172,
    "hash": "a09c4d60f7d818b6",
    "does": "Optional since time in -> we read the shop's products, customers, suppliers and stock for a counter to hold offline, or a trimmed cut for a screen -> the snapshot.",
    "errors": {
@@ -43686,7 +44082,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 3068,
+   "line": 3069,
    "hash": "8156cb37c817c8cc",
    "does": "Nothing in, a counter key or a shop sign-in -> we count the products the shop can sell and sample a spread of them so the counter can check its own copy -> the total and sample.",
    "errors": {
@@ -43817,7 +44213,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1932,
+   "line": 1933,
    "hash": "d226996ac18bd6b2",
    "does": "Optional days and quiet window in, a counter key or a shop sign-in -> we find products near expiry or quiet that are worth putting on offer -> the suggestions.",
    "errors": {
@@ -44846,7 +45242,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1366,
+   "line": 1367,
    "hash": "324bc4a849c520d5",
    "does": "A payment id and an advice chit in -> we link or unlink the advice that went with that payment -> the payment's advice state.",
    "errors": {
@@ -46704,6 +47100,138 @@
     "screens": [
      "cap-folders.js 0/22"
     ]
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "PATCH /api/governance/bank-accounts/:ref",
+   "method": "PATCH",
+   "path": "/api/governance/bank-accounts/:ref",
+   "owner_area": "governance",
+   "owner_agent": "cb-settings",
+   "file": "routes/governance-bank-settings.js",
+   "line": 43,
+   "hash": "01b73be4deafd134",
+   "does": "New details of one account in -> we change them, keeping a changed number's old one in its history -> the account (owner only).",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500,
+     503
+    ],
+    "codes": [
+     "NOT_FOUND",
+     "OWNER_ONLY"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500,
+    503
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": []
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: NEW route behind CB_BANK_SETTINGS (404 when off); handler, contract, codes and sentences read; 13 columns true (output_allowlist from its area test on sit-x5, 390 checks 0 failed, shapes closed from recordings)",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 2,
+    "wire": null,
+    "screens": []
    },
    "measured": {
     "server_ms_p50": null,
@@ -52014,7 +52542,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2392,
-   "hash": "8585d88cdd17075a",
+   "hash": "20833bd6f468a3a8",
    "does": "An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -52121,7 +52649,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane apiread-1225) 2026-12-25 PR#2127 98a94745f + develop ee21d6658 stage2 re-sign: closed shape read against lib/books-assets rowOf and books-period: empty columns typed null, created_at listed, entity no longer required (the real row has none; no web reader); recorded shape, so an unlisted key is kept, not dropped. First and duplicate answers both fit. No error text relayed; 13 of 13 columns true on the regenerated register, hash equal before and after the develop merge.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · f1a8a20d2, re-sign: new body keys tax_rate and no_tax_reason; a registered business must now say the rate on the list, or none with its reason (400, a sentence, nothing posted), and an unsaid registration asks first; answer adds tax_minor, gain_minor and a note. The 400 is not among the declared statuses (the books refusals answered it before this change too). All 13 machine columns read yes with the generator run of f1a8a20d2 on a booked server laid over, uncommitted.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -52533,6 +53061,274 @@
    "round_trips": {
     "trips": 50,
     "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/books/bank/batches",
+   "method": "POST",
+   "path": "/api/books/bank/batches",
+   "owner_area": "books",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books.js",
+   "line": 1206,
+   "hash": "7f4dfb82268845ca",
+   "does": "",
+   "errors": {
+    "count": 3,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500,
+     503
+    ],
+    "codes": [
+     "LEDGER_OFF",
+     "OWNER_ONLY",
+     "SIGN_IN_FOR_LEDGER"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": true,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": true,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500,
+    503
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": true,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": true,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "money-posting"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · f1a8a20d2, re-sign: also for an accountant whose client lets their bank lines post by themselves (the owner's yes, 1 Jan 2027): asked at the start and again at each turn of the run; entries carry the firm's name; the body stays account and file only; a row with no amount or one below zero refuses the whole file with its row number, 422. Handler in lib, outside the hash. All 13 machine columns read yes with the generator run of f1a8a20d2 on a booked server laid over, uncommitted.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "idempotent",
+   "round_trips": {
+    "trips": 1,
+    "wire": 3,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/books/bank/batches/:id/state",
+   "method": "POST",
+   "path": "/api/books/bank/batches/:id/state",
+   "owner_area": "books",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books.js",
+   "line": 1206,
+   "hash": "a8f1b10c4340d860",
+   "does": "",
+   "errors": {
+    "count": 3,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500
+    ],
+    "codes": [
+     "LEDGER_OFF",
+     "OWNER_ONLY",
+     "SIGN_IN_FOR_LEDGER"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": true,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": true,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "action"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · f1a8a20d2, re-sign: a firm reaches only an upload its own live access started, any other reads as not there (404). Handler in lib, outside the hash. All 13 machine columns read yes with the generator run of f1a8a20d2 on a booked server laid over, uncommitted.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 1,
+    "wire": 3,
     "screens": []
    },
    "measured": {
@@ -53103,7 +53899,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1239,
+   "line": 1240,
    "hash": "f6c2558299cd7cac",
    "does": "A bank account, its period, the file's text and its sha256 in -> we keep the file against that account and period (duplicate refused, overlap flagged) -> the kept file.",
    "errors": {
@@ -54073,7 +54869,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1544,
+   "line": 1545,
    "hash": "6e391366cd7900f6",
    "does": "A cheque id and deposited, cleared or bounced in -> we move the cheque on in order and post it when it clears -> the new status (editors).",
    "errors": {
@@ -58183,7 +58979,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1587,
+   "line": 1588,
    "hash": "e3347a35f9d344e2",
    "does": "A party, a bill and disputed true or false in -> we mark or release that bill as disputed so it takes no payment -> the updated bill state (editors).",
    "errors": {
@@ -58462,7 +59258,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1456,
+   "line": 1457,
    "hash": "dda8330d7e895b6c",
    "does": "A payment id and the chosen allocations in -> we post the settlement of those bills once, a repeat answers the first -> the allocated items (editors).",
    "errors": {
@@ -58572,7 +59368,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · f1a8a20d2, re-sign: no change to input, answer or statuses; an allocation or party status with no date is now dated the shop's own day, not the server's (lib/books.js). All 13 machine columns read yes with the generator run of f1a8a20d2 on a booked server laid over, uncommitted.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -58597,7 +59393,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1387,
+   "line": 1388,
    "hash": "1de5ecf6354c8b1a",
    "does": "A payment id in -> we propose which open bills it should settle, oldest first -> the proposed lines and the amount left on account (editors).",
    "errors": {
@@ -74979,7 +75775,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 523,
+   "line": 524,
    "hash": "8a82397e7f09fbcb",
    "does": "A skill or document type and context in -> we invoke the AI to draft a clearance document, metered to your shop -> a draft to confirm.",
    "errors": {
@@ -75108,13 +75904,413 @@
    }
   },
   {
+   "key": "POST /api/governance/bank-accounts",
+   "method": "POST",
+   "path": "/api/governance/bank-accounts",
+   "owner_area": "governance",
+   "owner_agent": "cb-settings",
+   "file": "routes/governance-bank-settings.js",
+   "line": 41,
+   "hash": "8e76969c429a158d",
+   "does": "A name, a number and its details in -> we keep one bank account, with its ledger when Accounts is on -> the account (owner only).",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500,
+     503
+    ],
+    "codes": [
+     "NOT_FOUND",
+     "OWNER_ONLY"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500,
+    503
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "create"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 5981709da, re-sign: one more 409 BANK_ACCOUNT_TWICE when the number's last four already stand on a ledger without details (status and code already declared); nothing is written. PATCH, retire, bring-back and delete answer 404 BANK_ACCOUNT_GONE to a ledger- ref. Router moved, same gates and checks. All 13 machine columns yes.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 1,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/governance/bank-accounts/:ref/bring-back",
+   "method": "POST",
+   "path": "/api/governance/bank-accounts/:ref/bring-back",
+   "owner_area": "governance",
+   "owner_agent": "cb-settings",
+   "file": "routes/governance-bank-settings.js",
+   "line": 47,
+   "hash": "fe9a5c773a4947ed",
+   "does": "One retired account in -> we offer it again -> the account (owner only).",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     422,
+     500,
+     503
+    ],
+    "codes": [
+     "NOT_FOUND",
+     "OWNER_ONLY"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    422,
+    500,
+    503
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "action"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: NEW route behind CB_BANK_SETTINGS (404 when off); handler, contract, codes and sentences read; 13 columns true (output_allowlist from its area test on sit-x5, 390 checks 0 failed, shapes closed from recordings)",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 1,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/governance/bank-accounts/:ref/retire",
+   "method": "POST",
+   "path": "/api/governance/bank-accounts/:ref/retire",
+   "owner_area": "governance",
+   "owner_agent": "cb-settings",
+   "file": "routes/governance-bank-settings.js",
+   "line": 45,
+   "hash": "975c21d54248aed0",
+   "does": "One account in -> we retire it, keep everything on it and switch off the rules naming it -> the account and how many rules (owner only).",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500,
+     503
+    ],
+    "codes": [
+     "NOT_FOUND",
+     "OWNER_ONLY"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500,
+    503
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "action"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: NEW route behind CB_BANK_SETTINGS (404 when off); handler, contract, codes and sentences read; 13 columns true (output_allowlist from its area test on sit-x5, 390 checks 0 failed, shapes closed from recordings)",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 2,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "POST /api/governance/boilerplate/:key/adopt",
    "method": "POST",
    "path": "/api/governance/boilerplate/:key/adopt",
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 216,
+   "line": 217,
    "hash": "1e62a3126825dff1",
    "does": "A mould key in, platform operators only -> we stamp the caller's own shop with that mould, keeping any constitution -> the adopted mould.",
    "errors": {
@@ -75247,7 +76443,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 607,
+   "line": 608,
    "hash": "534efa7148263820",
    "does": "A standard and document details in -> we record a clearance your shop gathered, never accepting a verified stamp from you -> the stored clearance (owner or editor).",
    "errors": {
@@ -75378,7 +76574,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 631,
+   "line": 632,
    "hash": "f2d130793e8626c8",
    "does": "A standard and document in -> we make the paper's earlier record current again, keeping the one it replaces -> a confirmation (owner or editor).",
    "errors": {
@@ -75502,7 +76698,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 187,
+   "line": 188,
    "hash": "4c35f4d6a5970028",
    "does": "Data and a scope in, platform operators only -> we check it against the standard and compute a verdict without changing anything -> status, gaps and notes.",
    "errors": {
@@ -75630,8 +76826,8 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 90,
-   "hash": "a0e0e27cdebaa621",
+   "line": 91,
+   "hash": "f1fc51bf392ef5c4",
    "does": "A name, e-mail, plan and overrides in, platform operators only -> we create a governed shop and its exceptions together -> the new shop.",
    "errors": {
     "count": 4,
@@ -75747,7 +76943,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: route and contract diff against develop read: the 503 PAPER_NOT_READ refusal, the owner's earlier record kept from another shop, variable renames. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: read the diff: local rename q to quota only; who sees or changes bank numbers is the 30 Dec decision (settings/security) | earlier: cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: route and contract diff against develop read: the 503 PAPER_NOT_READ refusal, the owner's earlier record kept from another shop, variable renames. 13 machine columns true on the row.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -75772,7 +76968,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 139,
+   "line": 140,
    "hash": "42a7f44ffff1d51c",
    "does": "A shop id in, platform operators only -> we put the shop under the active constitution for new chits, old ones stay frozen -> the new version.",
    "errors": {
@@ -75909,7 +77105,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 241,
+   "line": 242,
    "hash": "8efbaa16c9d5a5de",
    "does": "A source key, title, facet and kind in, platform operators only -> we register the source every shop's standards resolve against -> the new source.",
    "errors": {
@@ -76036,7 +77232,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 696,
+   "line": 699,
    "hash": "beb8b155a6d4c9d6",
    "does": "A supplier handle in -> we record that your shop accepted that supplier's readiness, if switched on -> the acceptance (owner or editor).",
    "errors": {
@@ -76179,7 +77375,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 646,
+   "line": 647,
    "hash": "ddcd570557bd936e",
    "does": "A registry id type and value in -> we check the id with a provider if connected, else record it as a format-checked claim -> the verdict (owner or editor).",
    "errors": {
@@ -76604,7 +77800,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 593,
+   "line": 594,
    "hash": "273953344be0a763",
    "does": "A connector id in the address (signed-in owner, never a key) -> we approve its enrolment so it may connect -> the enrolment now approved.",
    "errors": {
@@ -76748,7 +77944,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 937,
+   "line": 938,
    "hash": "2c6eda3590c3b377",
    "does": "",
    "errors": {
@@ -76874,7 +78070,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 639,
+   "line": 640,
    "hash": "0672ad19cc37824b",
    "does": "A chit id with kind, system, reference and outcome from a connector key -> we note on our copy of the chit what the books system did with it -> the saved record.",
    "errors": {
@@ -77005,7 +78201,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 782,
+   "line": 783,
    "hash": "d86df23c95c37d1d",
    "does": "A chit id and on or off (signed-in person, never a key) -> we mark that order as not meant for the books, or lift it, with who and when -> a skipped true or false.",
    "errors": {
@@ -77141,7 +78337,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 411,
+   "line": 412,
    "hash": "786c34e758ac0728",
    "does": "A connector's name, host and state sent with its key -> we record that this connector is alive -> the saved status.",
    "errors": {
@@ -77273,8 +78469,8 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 1020,
-   "hash": "a48a2d4f6344061e",
+   "line": 1021,
+   "hash": "f33a7fd414ac4751",
    "does": "Shop profile fields read from their system, sent with a connector key -> we keep them with their source, refusing a different tax number -> the profile now held.",
    "errors": {
     "count": 1,
@@ -77385,7 +78581,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#abn-home a1b41bd63 stage2: diff origin/develop...a1b41bd63 read. homeGate after the who-gate: a different gstin over a stored number is 422 TAX_NUMBER_AT_COUNTRY_SETUP in words, nothing written; a first number into an empty column fills (fillEmpty); 422 declared on the contract, code registered, api-error-tests row added; the handler body only renames b to posted; 13 columns true; raw-error-text 0",
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: read the diff: a person changing a bank number is 403 OWNER_ONLY, a key keeps the held number and takes the rest; answer cut by seat; written and kept carry no values; who sees or changes bank numbers is the 30 Dec decision (settings/security) | earlier: cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#abn-home a1b41bd63 stage2: diff origin/develop...a1b41bd63 read. homeGate after the who-gate: a different gstin over a stored number is 422 TAX_NUMBER_AT_COUNTRY_SETUP in words, nothing written; a first number into an empty column fills (fillEmpty); 422 declared on the contract, code registered, api-error-tests row added; the handler body only renames b to posted; 13 columns true; raw-error-text 0",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -92302,7 +93498,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1579,
+   "line": 1580,
    "hash": "e068c6a0b6558c0d",
    "does": "A paired counter's own key -> we close that counter for the day so it is no longer listed as open -> a confirmation.",
    "errors": {
@@ -92435,7 +93631,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1509,
+   "line": 1510,
    "hash": "23e3d51c1d0f82bc",
    "does": "A counter's health code in, a paired counter key or a shop sign-in -> we keep the code against that key so support can see it, with nothing of the shop's sales -> a confirmation.",
    "errors": {
@@ -92566,7 +93762,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2785,
+   "line": 2786,
    "hash": "9cb23c4fd4cc7c44",
    "does": "A counter id, name and takeover choice in, a signed-in owner only -> we connect that counter to the shop and give it a key, taking it over only if asked -> the key, the counter and the shop's name.",
    "errors": {
@@ -92697,7 +93893,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1674,
+   "line": 1675,
    "hash": "7aa0353c6b3693da",
    "does": "A product and a screen pick or offer opt-out in, a counter key or a shop sign-in -> we put the product on the shop screen or off it, or opt it out of an offer -> the product's flags.",
    "errors": {
@@ -92835,7 +94031,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2421,
+   "line": 2422,
    "hash": "7f3689362e7c81e7",
    "does": "How many invoice numbers it wants and how many it has left, from a counter key or a shop sign-in -> we reserve a block of numbers for this counter to print from, offline too -> the leased block.",
    "errors": {
@@ -92971,7 +94167,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2452,
+   "line": 2453,
    "hash": "2298fc9d88d7d7a9",
    "does": "A block id and unused numbers in, a counter key or a shop sign-in -> we close the block and say what became of every number -> the closed block.",
    "errors": {
@@ -93233,7 +94429,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2077,
+   "line": 2078,
    "hash": "1fe1075f4203d0d0",
    "does": "An offer and a product in, a counter key or a shop sign-in -> we move that product into or out of the offer, refusing a clash -> the updated offer.",
    "errors": {
@@ -93373,7 +94569,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2717,
+   "line": 2718,
    "hash": "b3c78b2a6d95bd91",
    "does": "A screen name in, a signed-in person (not a key) -> we make a one-time pairing code for a new shop screen -> the code.",
    "errors": {
@@ -93506,7 +94702,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2828,
+   "line": 2829,
    "hash": "7f968bf151b7297c",
    "does": "A pairing code in, no key yet -> we swap a right code for the screen's own key and shut out repeated wrong guesses -> the screen's key and shop name.",
    "errors": {
@@ -93640,7 +94836,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2164,
+   "line": 2165,
    "hash": "9590647e1293bf83",
    "does": "A product and a new price in, a counter key or a shop sign-in -> we change the shelf price in the shop's currency if the person may, and tell open counters -> the old and new price.",
    "errors": {
@@ -93778,7 +94974,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1832,
+   "line": 1833,
    "hash": "1f92e5b7b7666a92",
    "does": "A product and optional other counters in, a counter key or a shop sign-in -> we mark it sold out on this counter and the ones chosen -> the hidden entry.",
    "errors": {
@@ -93914,7 +95110,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1877,
+   "line": 1878,
    "hash": "287b7d754f2e98df",
    "does": "A screen layout in, a counter key or a shop sign-in -> we save it as this counter's quick-key layout -> the saved config.",
    "errors": {
@@ -94045,7 +95241,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1798,
+   "line": 1799,
    "hash": "7cc9a8b4f101a389",
    "does": "A business date and the groups to switch on in, a counter key or a shop sign-in -> we save which quick-key groups are active for this counter that day -> the saved state.",
    "errors": {
@@ -94176,7 +95372,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1850,
+   "line": 1851,
    "hash": "a1963fe17d788f40",
    "does": "A product in, a counter key or a shop sign-in -> we put it back on this counter and any others chosen -> what was restored.",
    "errors": {
@@ -94312,7 +95508,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2466,
+   "line": 2467,
    "hash": "ce2b954bd9af8e16",
    "does": "A product and a tax slab in, the owner only (a key or cashier is refused) -> we set that product's tax rate -> the product with its new rate.",
    "errors": {
@@ -94452,7 +95648,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2211,
+   "line": 2212,
    "hash": "7c41683994f4f50c",
    "does": "Product ids from the cart in, a counter key or a shop sign-in, up to 200 -> we read the catalogue's current row for each, saying not found for a deleted one -> the current rows, never any money worked out.",
    "errors": {
@@ -94588,7 +95784,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 3015,
+   "line": 3016,
    "hash": "25a182b5f21c3846",
    "does": "A counter's list of bills in, a counter key or a shop sign-in -> we check which the server already holds and which the counter must resend, changing nothing -> a verdict per bill.",
    "errors": {
@@ -94719,7 +95915,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2568,
+   "line": 2569,
    "hash": "0a6e72f6afb69950",
    "does": "A bill number, customer and spend in, a counter key or a shop sign-in -> we add the points earned and spend any redeemed once per bill, or note no customer -> the points now.",
    "errors": {
@@ -94859,7 +96055,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2643,
+   "line": 2644,
    "hash": "a51c77c0c4211825",
    "does": "Two customers (from, to) in, a counter key or a shop sign-in -> we move the points from one identity to the other so they are not lost -> how many points moved.",
    "errors": {
@@ -94996,7 +96192,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2958,
+   "line": 2959,
    "hash": "e8dec48d423da49f",
    "does": "A screen id and name in, a counter key or a shop sign-in -> we rename that shop screen, an empty name restoring its default -> the screen's new name.",
    "errors": {
@@ -95131,7 +96327,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 2937,
+   "line": 2938,
    "hash": "5ff14e252baed951",
    "does": "A screen id in, a counter key or a shop sign-in -> we switch that shop screen off, refusing a counter's own key -> a confirmation.",
    "errors": {
@@ -95266,7 +96462,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 3167,
+   "line": 3168,
    "hash": "c2c83c928ea8b0f3",
    "does": "Shop name, address, phone, e-mail or tax number in, a counter key or a shop sign-in -> we save only those listed fields and say what changed, refusing others with the reason -> the shop's details.",
    "errors": {
@@ -95401,7 +96597,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1645,
+   "line": 1646,
    "hash": "19e892df06056a1f",
    "does": "Break or billing in, a paired counter key or a shop sign-in -> we note what this counter is doing, if it holds the counter -> whether it was recorded.",
    "errors": {
@@ -95532,7 +96728,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1380,
+   "line": 1381,
    "hash": "9242148e07fe2c3c",
    "does": "A product and available or unavailable in, a counter key or a shop sign-in -> we mark the product's counter status, never retired -> the product's new status.",
    "errors": {
@@ -95668,7 +96864,7 @@
    "owner_area": "till",
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
-   "line": 1438,
+   "line": 1439,
    "hash": "3ea5be212fa949c2",
    "does": "Up to 500 product ids and a status in, a counter key or a shop sign-in -> we mark them all available or unavailable in one go -> how many changed.",
    "errors": {
@@ -99155,7 +100351,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 494,
+   "line": 495,
    "hash": "15cba5d24eaf40c7",
    "does": "Country, currency and year start in -> we let the owner save the shop's country setup and refresh the books switches -> the saved profile (owner only).",
    "errors": {
@@ -99287,8 +100483,8 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 374,
-   "hash": "dd00a6537ec84cf8",
+   "line": 375,
+   "hash": "227f05915640c34d",
    "does": "Trade mode, markets, sectors and supplier details in -> we save your trade profile and tell open screens it changed -> the saved profile (owner or editor).",
    "errors": {
     "count": 0,
@@ -99385,7 +100581,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api-reviewer 2026-11-05 PR#734 stage2",
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: read the diff: answered vault cut by seat; same eight keys; who sees or changes bank numbers is the 30 Dec decision (settings/security) | earlier: cb-api-reviewer 2026-11-05 PR#734 stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -99418,8 +100614,8 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 427,
-   "hash": "bfa3d4c0b440e546",
+   "line": 428,
+   "hash": "af24f73d7c420c3c",
    "does": "Vault sections and the version you read in -> we save your business vault, refusing a stale version or a tax id change not confirmed -> the saved vault (owner or editor).",
    "errors": {
     "count": 1,
@@ -99525,7 +100721,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#abn-home a1b41bd63 stage2: diff origin/develop...a1b41bd63 read. homeGate(vaultOverwritesNumber) after the CTR-182 who-gate: a vault patch or whole body that changes the Business identity number over a stored one is 422 TAX_NUMBER_AT_COUNTRY_SETUP, first fill passes; handler only renames b to posted; 13 columns true",
+    "signed_off_by_date": "cb-api 2026-12-31 bankset/api-1231 stage2: read the diff: only the owner changes bank numbers (gate fails closed), 409 BANK_EDIT_ON_SETTINGS when the flag is on, answer cut by seat, history row in the same transaction; who sees or changes bank numbers is the 30 Dec decision (settings/security) | earlier: cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#abn-home a1b41bd63 stage2: diff origin/develop...a1b41bd63 read. homeGate(vaultOverwritesNumber) after the CTR-182 who-gate: a vault patch or whole body that changes the Business identity number over a stored one is 422 TAX_NUMBER_AT_COUNTRY_SETUP, first fill passes; handler only renames b to posted; 13 columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -99704,7 +100900,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 746,
+   "line": 747,
    "hash": "2a1be8be966e3ef7",
    "does": "Which system owns each data stream (signed-in person, never a key) -> we save those owners for the shop -> the streams as saved.",
    "errors": {
