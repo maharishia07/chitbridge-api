@@ -1202,9 +1202,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **GET /api/books/fx-revalue** · books · cb-accounting · meets standard
 - does: A year and month in -> we work out the gain or loss on foreign balances without posting -> the revaluation preview (owner only).
-- errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 400, 401, 403, 404, 422, 500 · money y (derived)
+- errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-fx.js 1/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): cb_entity · writes (derived): - · callers: cap-fx.js · actions: -
+- reads (derived): - · writes (derived): - · callers: cap-fx.js · actions: -
 
 **GET /api/books/gst/lodged** · books · cb-accounting · meets standard
 - does: Nothing in -> we read the stored tax close of each period of a year declared lodged -> the period, the net it carried and the close date.
@@ -1532,9 +1532,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/books/fx-revalue** · books · cb-accounting · meets standard
 - does: A year and month in -> we post the revaluation of foreign balances and its reversal once -> the entry numbers and the gain (owner only).
-- errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 400, 401, 403, 404, 409, 422, 500 · money y (derived)
+- errors: 3 code(s) [LEDGER_OFF, OWNER_ONLY, SIGN_IN_FOR_LEDGER] · statuses 400, 401, 403, 404, 409, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-fx.js 1/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): cb_entity · writes (derived): - · callers: cap-fx.js · actions: -
+- reads (derived): - · writes (derived): - · callers: cap-fx.js · actions: -
 
 **POST /api/books/gst/close** · books · cb-accounting · meets standard
 - does: A year and tax period in -> we set the month's input tax against output tax and post what is payable or carried -> the amounts and entry number (owner only).
