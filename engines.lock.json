@@ -3,7 +3,7 @@
   "pins": {
     "money": "1.163.0",
     "bank-recon": "1.182.0",
-    "bank-recon-match": "1.181.0",
+    "bank-recon-match": "1.183.0",
     "bank-entry": "1.182.0",
     "bank-entry-rated": "1.160.0",
     "bank-entry-takings": "1.182.0",
@@ -95,7 +95,8 @@
     "reg-au-v1015": "1.158.0",
     "reg-au-v1016": "1.161.0",
     "reg-in-filing": "1.152.0",
-    "bank-rule-compare": "1.182.1"
+    "bank-rule-compare": "1.183.0",
+    "bank-rule-posting": "1.183.0"
   },
   "adopt": {
     "bank-recon": [
@@ -387,6 +388,9 @@
     ],
     "bank-rule-compare": [
       "lib/bank-rule-compare.js"
+    ],
+    "bank-rule-posting": [
+      "lib/bank-rule-posting.js"
     ]
   },
   "bundles": {
@@ -435,7 +439,7 @@
   },
   "sha256": {
     "bank-recon": "547dfa224787600441a3c07ec13e1087f17161eec9789c34cbfbbe543d5efb83",
-    "bank-recon-match": "0a05e7d473f89d011a436e8b5d9acd6f813764c0fb70a3d5c0e5de0b041a7cb8",
+    "bank-recon-match": "6dab6c7a4fe37099859d602759ebad3a389653f59f4c1baba101d7ddfc980615",
     "bank-entry": "45067d4b8c6465dd37fd84ad0ec7bf097c1628351cf5887d1d163085e8b92b45",
     "bank-entry-rated": "05f6b361d0d05d54b4c186870b0e647bbc7674aa68105cb37d106339aa237c29",
     "bank-entry-takings": "0f8a1d98152cd2fb3f4dcf6a3d6e55884bf6298178d59ab329f80edae37accfa",
@@ -528,6 +532,7 @@
     "reg-au-v1022": "7b0ccbadb034d18f701066f8da3fe69a1c8c90425310dc591e8875aaec062990",
     "reg-au-payg": "80b6eed131528a7b704369f76ec65d7e141a3ec7530b7497e4b64536e78ebee2",
     "reg-in-filing": "2b151906b44ff62a22b9efa8e47a644782cd73ad1afe24ad3fb7a5f94a55f288",
-    "bank-rule-compare": "8664b78dc574f5dc0cfa01e750f9127a413c668310bc5b7d060164f07419d24b"
+    "bank-rule-compare": "3cf8e81c0dbfc14ac6fa129466128742962f1f60ad975f6d21681811b70ce30e",
+    "bank-rule-posting": "a57ed33e9f9029f7d2c63c9f0845519d77f12f5b0320952cf2ab27de2c62efed"
   }
 }

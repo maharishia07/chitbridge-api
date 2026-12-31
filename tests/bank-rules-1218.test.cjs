@@ -173,7 +173,7 @@ require.cache[require.resolve('../lib/books-store')] = Object.assign(new Module(
       recording[key.replace(' ', ' /api/books') + '|bank-rules-' + String(++n).padStart(3, '0')] = { route: key.replace(' ', ' /api/books'), status, type: 'application/json', body };
       return body;
     };
-    assert.strictEqual((await call('POST /bank/rules', { body: teach(6000) })).written, 1);
+    assert.strictEqual((await call('POST /bank/rules', { body: teach(6000), books: { country: 'AU' } })).written, 1); /* the door runs with the book's own settings */
     assert.strictEqual((await call('GET /bank/rules', { query: {} })).total, 1);
     const file = process.argv.includes('--capture') ? process.argv[process.argv.indexOf('--capture') + 1] : null;
     if (file) require('fs').writeFileSync(file, JSON.stringify(recording, null, 1));

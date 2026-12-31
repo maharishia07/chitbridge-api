@@ -889,7 +889,7 @@ JOBS.push(['⭐⭐⭐ every vendored engine EXECUTES in a browser and hands over
                     /* engines v1.98.0: the statement completeness check the bank page reads */
                     'bank-statement-check.js': 'CBBankStatementCheck',
                     /* engines v1.98.0: parts split out of bank-recon.js and posting.js for the file-size ceiling; each page loads them first; v1.99.0 adds bank-files (OFX reader, loaded lazily by bank-recon) */
-                    'bank-json.js': 'CBBankJson', 'bank-brs.js': 'CBBankBrs', 'bank-files.js': 'CBBankFiles', 'posting-voucher.js': 'CBPostingVoucher', 'posting-bad-debt.js': 'CBPostingBadDebt', 'posting-rcm-base.js': 'CBPostingRcmBase', 'posting-depreciation.js': 'CBPostingDepreciation', 'bank-recon-match.js': 'CBBankReconMatch', 'bank-rule-compare.js': 'CBBankRuleCompare', 'bank-rule-try.js': 'CBBankRuleTry' }; /* bank-recon-match: engines v1.111.1, lazy sibling, no DEPS row; the two bank-rule engines: v1.182.1 */
+                    'bank-json.js': 'CBBankJson', 'bank-brs.js': 'CBBankBrs', 'bank-files.js': 'CBBankFiles', 'posting-voucher.js': 'CBPostingVoucher', 'posting-bad-debt.js': 'CBPostingBadDebt', 'posting-rcm-base.js': 'CBPostingRcmBase', 'posting-depreciation.js': 'CBPostingDepreciation', 'bank-recon-match.js': 'CBBankReconMatch', 'bank-rule-compare.js': 'CBBankRuleCompare', 'bank-rule-try.js': 'CBBankRuleTry', 'bank-rule-posting.js': 'CBBankRulePosting' }; /* bank-recon-match: engines v1.111.1, lazy sibling, no DEPS row; the two bank-rule engines: v1.182.1 */
   /**
    * ⚠️ ONE ENGINE NOW STANDS ON ANOTHER, so "loads alone" is no longer the whole question — "loads in the order
    * a page will load it" is. convert.js reads window.CBMoney and window.CBUnits at its top, and in an empty
