@@ -362,7 +362,7 @@ router.get('/profile', auth, async (req, res) => {
     const held = bankFacts.cutProfile(req, await require('../lib/profile').getProfile(entity_id));
     /* S34: the trade profile and the vault beside it, every key named (the same eight keys PUT /profile answers) */
     // prettier-ignore
-    res.json({ trade_mode: held.trade_mode, markets: held.markets, sectors: held.sectors, adopted: held.adopted, vault: held.vault, vault_version: held.vault_version, invoice_party: held.invoice_party, vault_encrypted: held.vault_encrypted });
+    res.json({ trade_mode: held.trade_mode, markets: held.markets, sectors: held.sectors, adopted: held.adopted, vault: held.vault, vault_version: held.vault_version, invoice_party: held.invoice_party, vault_encrypted: held.vault_encrypted, bank_elsewhere: held.bank_elsewhere });
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Profile failed'));
   }
