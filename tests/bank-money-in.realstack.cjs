@@ -5,6 +5,8 @@
  *   owner's money 5,000.00 to a second bank account: that account up 5,000.00, capital 5,000.00.
  *   GST-free deposit 200.00: the GST-free sales ledger 200.00, no tax. Taxable 1,100.00 = 1,000.00 + 100.00.
  *   a 330.00 deposit when 330.00 is already in the bank from a typed entry: refused; "this is other money" posts it, once.
+ *   STANDING ELSEWHERE: a till day 330.00 by card (300.00 + 30.00) and 220.00 cash (200.00 + 20.00), an open invoice 660.00 (600.00 + 60.00). A Sale of each figure is held and names its way;
+ *   327.00 (the card day less a fee) posts; 100.00 (90.91 + 9.09) from the invoice's payer is held.
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-money-in.realstack.cjs
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
@@ -32,7 +34,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
-const EXPECTED = 10; /* the checks below, counted; fewer ran = a failure */
+const EXPECTED = 19; /* the checks below, counted; fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 800);
@@ -52,6 +54,7 @@ async function main() {
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
+  app.use('/api/relationships', require(path.join(API, 'routes', 'relationships.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
@@ -75,6 +78,34 @@ async function main() {
     const roleOfSecond = (await withEntity(id, (h) => h.query('SELECT coalesce(role, code) AS acct FROM ledger_account WHERE entity_id = $1 AND code = $2', [id, second]))).rows[0].acct;
     const OUTPUT = require(path.join(API, 'lib', 'country')).packFor('AU').taxLedgers.gst.output;
 
+    /* ── money that already stands outside the bank account: seventy days back, out of the reach of the entries below ── */
+    const E = shopDayAt(-70, 'Australia/Sydney');
+    const count = async () => (await withEntity(id, (h) => h.query('SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1', [id]))).rows[0].n;
+    const sale = (net, tax, extra) => event(Object.assign({ date: E, kind: 'bank_sale', amount_minor: net, output_tax_minor: tax, client_ref: lineRef() }, extra));
+    const stopped = async (what, way, deposit) => {
+      const had = await count(), got = await deposit();
+      ok(what, got.status === 409 && got.body.code === 'BANK_MONEY_STANDS' && got.body.existing[0].way === way && (await count()) === had, said(got));
+      return got;
+    };
+    const till = [await sale(30000, 3000, { into: 'card', client_ref: 'till-card-' + RUN }), await sale(20000, 2000, { into: 'cash', client_ref: 'till-cash-' + RUN })];
+    const made = await call(who, 'POST', '/api/relationships/customers', { name: 'Hartwell Cafe ' + RUN });
+    const buyer = made.body && made.body.customer && (made.body.customer.customer_identity_id || made.body.customer.party_id || made.body.customer.id);
+    const invoice = await event({ date: E, kind: 'sale_invoice', customer: buyer, doc_no: 'INV-' + RUN, price_includes_tax: true, lines: [{ name: 'Goods', qty: 1, unit_price: 660, gst_rate: 10 }], client_ref: 'inv-' + RUN });
+    ok('setup: a till day of 330.00 by card and 220.00 in cash, and an open invoice of 660.00', till.every((one) => one.status === 200) && invoice.status === 200, said(till[0]) + said(till[1]) + said(made) + said(invoice));
+    await stopped('the 330.00 card deposit answered Sale is held: the takings are still on the card account', 'clear_takings', () => sale(30000, 3000));
+    const net = await sale(29727, 2973);
+    ok('327.00, the card day less a fee, is near but not equal: it posts', net.status === 200, said(net));
+    const cash = await stopped('220.00 of takings still in cash in hand: a 220.00 Sale is held', 'move_cash', () => sale(20000, 2000));
+    const otherRef = lineRef(), otherId = cash.body && cash.body.existing && cash.body.existing[0].entry_id;
+    const other = [await sale(20000, 2000, { client_ref: otherRef, another_than: [otherId] }), await sale(20000, 2000, { client_ref: otherRef, another_than: [otherId] })];
+    const answers = (await withEntity(id, (h) => h.query("SELECT by FROM books_change_log WHERE entity_id = $1 AND field = 'another_than' AND new = $2", [id, String(otherId)]))).rows;
+    ok('"No, this is other money": posted once on two presses, kept with the name', other[0].status === 200 && other[1].body.entry_id === other[0].body.entry_id && answers.length === 1 && !!answers[0].by, said(other[0]) + said(other[1]) + JSON.stringify(answers));
+    await stopped('660.00 is an open invoice: a Sale of it is held', 'match_invoice', () => sale(60000, 6000));
+    await stopped('and so is the same figure as the owner\'s money', 'match_invoice', () => event({ date: E, kind: 'capital', amount_minor: 66000, into: 'bank', client_ref: lineRef() }));
+    await stopped('100.00 from the payer of an open invoice, named in the bank\'s words, is held', 'match_invoice', () => sale(9091, 909, { narration: 'OSKO HARTWELL 100' }));
+    const cleared = await event({ date: E, kind: 'contra', from: 'card', to: 'bank', amount_minor: 33000, client_ref: lineRef() });
+    ok('the way on for takings exists: the 330.00 answered as card money paid in posts', cleared.status === 200, said(cleared));
+
     const own = await event({ kind: 'capital', amount_minor: 500000, into: second, client_ref: lineRef() });
     ok('owner\'s money 5,000.00 into the second bank account', (await moved(own)) === JSON.stringify([[roleOfSecond, 500000], ['capital', -500000]].sort()), said(own) + (await moved(own)));
     const free = await event({ kind: 'bank_sale', amount_minor: 20000, supply_kind: 'gst_free', client_ref: lineRef() });
@@ -90,8 +121,8 @@ async function main() {
     ok('said to be other money: posted', passed.status === 200, said(passed));
     const again = await event(Object.assign({ another_than: [typed.body.entry_id] }, deposit));
     ok('pressed twice: posted once', again.status === 200 && again.body.entry_id === passed.body.entry_id, said(again));
-    const kept = (await withEntity(id, (h) => h.query("SELECT new, by FROM books_change_log WHERE entity_id = $1 AND field = 'another_than'", [id]))).rows;
-    ok('the answer is kept with the name', kept.length === 1 && !!kept[0].by && kept[0].new === typed.body.entry_id, JSON.stringify(kept));
+    const kept = (await withEntity(id, (h) => h.query("SELECT new, by FROM books_change_log WHERE entity_id = $1 AND field = 'another_than' AND new = $2", [id, String(typed.body.entry_id)]))).rows;
+    ok('the answer is kept with the name', kept.length === 1 && !!kept[0].by, JSON.stringify(kept));
     const stray = await event({ kind: 'capital', amount_minor: 100, into: 'bank', supply_kind: 'gst_free', client_ref: lineRef() });
     ok('a sale kind on owner\'s money is refused, not ignored', stray.status === 422, said(stray));
 
