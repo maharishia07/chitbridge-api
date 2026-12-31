@@ -31,7 +31,7 @@ const fakeAuth = async (req, res, next) => {
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
-const EXPECTED = 7; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 9; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const said = (r) => JSON.stringify([r.status, r.body]).slice(0, 900);
@@ -86,7 +86,13 @@ async function main() {
 
     const changed = await save(M, first, Object.assign(words('westgate fuel', 'eastvale fuel'), { amount_to: 20000 }));
     row = await one(M, first);
-    ok('change a name, limit unchanged (the box sends the save only): the limit and posting stay stored', changed.status === 201 && namesOf(row).length === 2 && row.up_to === '20000' && row.posting === true, JSON.stringify(row) + ' ' + said(changed));
+    ok('change by adding a name: the save alone switches posting off (a wider rule is confirmed again)', changed.status === 201 && namesOf(row).length === 2 && row.up_to === null && row.posting === false, JSON.stringify(row) + ' ' + said(changed));
+    const again = await postOn(M, first, 20000); /* the box reads the rules after its save, sees posting off and sends this (bkwSwitchPosting) */
+    row = await one(M, first);
+    ok('then the box\'s own second send: the same limit and posting are stored again', row.up_to === '20000' && row.posting === true, JSON.stringify(row) + ' ' + said(again));
+    const narrowed = await save(M, first, Object.assign(words('westgate fuel'), { amount_to: 20000 }));
+    row = await one(M, first);
+    ok('change by taking a name out: the limit and posting stay stored with the save alone', narrowed.status === 201 && namesOf(row).length === 1 && row.up_to === '20000' && row.posting === true, JSON.stringify(row) + ' ' + said(narrowed));
     const raised = [await save(M, first, words('westgate fuel', 'eastvale fuel')), await postOn(M, first, 25000)];
     row = await one(M, first);
     ok('change the amount and take the stop off: 25000 stored, no upper amount', row.up_to === '25000' && row.posting === true && row.w.amount_to === undefined, JSON.stringify(row) + ' ' + raised.map(said).join(' '));
