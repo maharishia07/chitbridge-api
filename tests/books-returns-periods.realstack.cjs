@@ -10,6 +10,8 @@
 const { Client } = require('pg');
 const H = require('./lib/truth-harness.cjs');
 const { DB, j, ok, kase, expect, freshShop, finish } = H;
+/* the NZ and AE cases are dated from the shop's own today, so they stay in "last year" on any day */
+const CLOCK = require('../lib/shop-clock'), REGULATION = require('../lib/regulation'), ENGINES = require('../lib/books-engines'), YEARS = require('../lib/books-year-past');
 const RUN = 'rp' + (Date.now() % 1e10).toString(36).padStart(6, '0');
 const said = (value) => JSON.stringify(value).slice(0, 900);
 (async () => {
@@ -91,8 +93,8 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
     });
     /* NZ, AE: the periods are the return's own; 100.00 collected and 40.00 paid in the first, 20.00 collected in the second. India is not here: its GST return is made from the bills, not from these books (RETURN_FROM_RAIL), so GET /returns has nothing to set side by side */
     const OTHERS = [
-      { country: 'NZ', currency: 'NZD', fy_start_month: 4, timezone: 'Pacific/Auckland', number: '49091850', out: 'output_gst', input: 'input_gst', extra: { frequency: 'monthly' },particulars: { basis: 'invoice', period: 'monthly' }, late: '2025-26/5', sale: 60000, buy: 20000 },
-      { country: 'AE', currency: 'AED', fy_start_month: 1, timezone: 'Asia/Dubai', number: '100000000000003', out: 'output_vat', input: 'input_vat', extra: { stagger: '1' }, late: '2025/10', sale: 180000, buy: 60000 }
+      { country: 'NZ', currency: 'NZD', fy_start_month: 4, timezone: 'Pacific/Auckland', number: '49091850', out: 'output_gst', input: 'input_gst', extra: { frequency: 'monthly' },particulars: { basis: 'invoice', period: 'monthly' }, sale: 60000, buy: 20000 },
+      { country: 'AE', currency: 'AED', fy_start_month: 1, timezone: 'Asia/Dubai', number: '100000000000003', out: 'output_vat', input: 'input_vat', extra: { stagger: '1' }, sale: 180000, buy: 60000 }
     ];
     for (const item of OTHERS) {
       await kase(item.country + '-1', 'open period equals the return alone; closed and untouched agrees at 60.00; a later entry says changed', async () => {
@@ -102,7 +104,12 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
           const profile = ok(await j('/api/governance/country-setup', { token: other.token }), 'country profile').b;
           ok(await j('/api/governance/country-setup', { method: 'PUT', token: other.token, body: { country: profile.country.code, currency: profile.currency, fy_start_month: profile.fy_start_month, timezone: profile.timezone, tax: profile.tax, particulars: Object.assign({}, profile.asked, item.particulars) } }), 'return period saved');
         }
-        await pg.query("UPDATE books_setting SET enabled_at = '2025-07-02T05:00:00Z' WHERE entity_id = $1", [other.entity]);
+        /* August and November of the last financial year of the pack (the years the return list itself takes), and the books on from that July */
+        const pack = REGULATION.packFor(item.country), packs = ENGINES.packs();
+        const [lastYear] = YEARS.returnYears(pack, CLOCK.today(item.timezone), []);
+        const startYear = ENGINES.ymd(packs.fyRange(lastYear, pack).start).slice(0, 4);
+        const august = startYear + '-08-10', november = startYear + '-11-10';
+        await pg.query('UPDATE books_setting SET enabled_at = $2 WHERE entity_id = $1', [other.entity, startYear + '-07-02T05:00:00Z']);
         const roles = {};
         (await pg.query('SELECT role, code FROM ledger_account WHERE entity_id = $1 AND role = ANY($2::text[])', [other.entity, ['cash', 'sales', item.out, item.input]])).rows.forEach((row) => (roles[row.role] = row.code));
         const send = async (lines, ref, date) => ok(await j('/api/books/events', { method: 'POST', token: other.token, body: { event: { kind: 'journal', narration: 'tax ' + ref, date, lines, client_ref: RUN + item.country + ref } } }), ref);
@@ -110,12 +117,12 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
         const get = async (more) => (await j('/api/books/returns?' + ask(more), { token: other.token })).b;
         /* a sale and a purchase at the country's rate, never money against tax alone (that is a payment to the tax office, left out of the boxes): 90.00 collected - 30.00 paid */
         const spentHere = await bought(other.entity);
-        await send([{ code: roles.cash, dr_minor: item.sale + 9000 }, { code: roles.sales, cr_minor: item.sale }, { code: roles[item.out], cr_minor: 9000 }], 'out', '2025-08-10');
-        await send([{ code: spentHere, dr_minor: item.buy }, { code: roles[item.input], dr_minor: 3000 }, { code: roles.cash, cr_minor: item.buy + 3000 }], 'in', '2025-08-10');
-        await send([{ code: roles.cash, dr_minor: item.sale + 9000 }, { code: roles.sales, cr_minor: item.sale }, { code: roles[item.out], cr_minor: 9000 }], 'next', '2025-11-10');
+        await send([{ code: roles.cash, dr_minor: item.sale + 9000 }, { code: roles.sales, cr_minor: item.sale }, { code: roles[item.out], cr_minor: 9000 }], 'out', august);
+        await send([{ code: spentHere, dr_minor: item.buy }, { code: roles[item.input], dr_minor: 3000 }, { code: roles.cash, cr_minor: item.buy + 3000 }], 'in', august);
+        await send([{ code: roles.cash, dr_minor: item.sale + 9000 }, { code: roles.sales, cr_minor: item.sale }, { code: roles[item.out], cr_minor: 9000 }], 'next', november);
         const table = await get({});
         const holds = (day) => (table.periods || []).find((one) => one.start <= day && day <= one.end);
-        const p1 = holds('2025-08-10'), p2 = holds('2025-11-10');
+        const p1 = holds(august), p2 = holds(november);
         expect(p1 && p2, 'two ended periods: ' + said(table));
         /* a monthly filer has months between the two: each column is found by its own period */
         const cols = async () => (((await get({ period: p2.period, count: 6 })).by_period || {}).columns) || [];
@@ -125,7 +132,8 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
         ok(await j('/api/books/gst/close', { method: 'POST', token: other.token, body: Object.assign({ period: p1.period }, item.extra) }), 'close ' + p1.period);
         const shut = await column(p1), alone1 = await get({ period: p1.period });
         expect(shut.boxes_note === 'agreed' && shut.net_minor === 6000 && JSON.stringify(shut.boxes) === JSON.stringify(alone1.boxes), 'closed: ' + said(shut));
-        const [year, number] = item.late.split('/');
+        /* the month to open again is the one the first period ends in, by the pack's financial year and month number */
+        const year = packs.fiscalYearOf(p1.end, pack), number = Number(packs.periodOf(p1.end, pack));
         ok(await j('/api/books/periods/' + year + '/' + number + '/unlock', { method: 'POST', token: other.token, body: { reason: 'a sale was missed', amend_tax: true } }), 'the last month of ' + p1.period + ' opened again');
         await send([{ code: roles.cash, dr_minor: 700 }, { code: roles.sales, cr_minor: 700 }], 'late', p1.end);
         const moved = await column(p1);
