@@ -82,9 +82,18 @@ function create() {
       return T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && ((types || []).indexOf(x.event_type) >= 0 || shaped(x)))
         .flatMap((h) => T.lines.filter((l) => l.entry_id === h.entry_id && !l.party_id).map((l) => ({ entry_id: h.entry_id, event_type: h.event_type, code: (T.accounts.find((a) => a.account_id === l.account_id) || {}).code, dr_minor: l.dr_minor, cr_minor: l.cr_minor })));
     },
+    /* ACC-620: the twin of books-store-source-tax assetSaleSql / assetSaleLines (nothing sold = none); the predicate text is the real one */
+    assetSaleSql: require('../../lib/books-store-source-tax').assetSaleSql,
+    async assetSaleLines(db, e, q) {
+      const day = (x) => String(x.posting_date).slice(0, 10), acct = (l) => T.accounts.find((a) => a.account_id === l.account_id) || {};
+      const sold = (h) => h.event_type === 'asset_disposal' || T.entries.some((o) => o.entity_id === e && o.entry_id === h.reverses_entry_id && o.event_type === 'asset_disposal');
+      const among = (h) => (q.ids ? q.ids.indexOf(h.entry_id) >= 0 : day(h) >= q.from && day(h) <= q.to && !h.is_opening);
+      return T.entries.filter((h) => h.entity_id === e && among(h) && sold(h))
+        .flatMap((h) => T.lines.filter((l) => l.entry_id === h.entry_id).map((l) => ({ entry_id: h.entry_id, code: acct(l).code, role: acct(l).role, dr_minor: l.dr_minor, cr_minor: l.cr_minor })));
+    },
     async taxedIncomeLines(db, e, from, to, outputRole, skipRoles) {
       const day = (x) => String(x.posting_date).slice(0, 10), acct = (l) => T.accounts.find((a) => a.account_id === l.account_id) || {}, out = new Map();
-      T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening).forEach((h) => {
+      T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening && x.event_type !== 'asset_disposal' && !T.entries.some((o) => o.entity_id === e && o.entry_id === x.reverses_entry_id && o.event_type === 'asset_disposal')).forEach((h) => {
         const ls = T.lines.filter((l) => l.entry_id === h.entry_id);
         if (!ls.some((l) => acct(l).role === outputRole)) return;
         ls.filter((l) => !l.party_id && acct(l).nature === 'income' && (skipRoles || []).indexOf(acct(l).role) < 0 && (ls.some((m) => ((r) => r.indexOf(acct(m).role) >= 0 || T.accounts.some((g) => g.parent_id && g.parent_id === acct(m).parent_id && r.indexOf(g.role) >= 0))(require('../../lib/cash-roles').MONEY_ROLES.concat(['debtors', 'creditors']))) || require('../../lib/books-movedin-tax').OUT_OF_BAS.indexOf(acct(l).source_tax_code) < 0)) /* b951: the same rule as the SQL */.forEach((l) => { const r = out.get(acct(l).code) || { code: acct(l).code, dr_minor: 0, cr_minor: 0 }; r.dr_minor += Number(l.dr_minor || 0); r.cr_minor += Number(l.cr_minor || 0); out.set(r.code, r); });
