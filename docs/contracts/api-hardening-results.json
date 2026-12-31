@@ -3111,7 +3111,7 @@
    },
    "output_allowlist": {
     "pass": false,
-    "why": "not reached: answered 400"
+    "why": "not reached: answered 409"
    }
   },
   "POST /api/governance/ai-draft": {
@@ -3120,7 +3120,7 @@
    },
    "output_allowlist": {
     "pass": false,
-    "why": "not reached: answered 400"
+    "why": "not reached: answered 503"
    }
   },
   "GET /api/governance/ai-usage": {
@@ -3143,8 +3143,7 @@
     "pass": true
    },
    "output_allowlist": {
-    "pass": false,
-    "why": "not reached: answered 400"
+    "pass": true
    }
   },
   "POST /api/governance/compliance/restore": {
@@ -3234,8 +3233,7 @@
     "pass": true
    },
    "output_allowlist": {
-    "pass": false,
-    "why": "not reached: answered 400"
+    "pass": true
    }
   },
   "GET /api/governance/supplier-acceptance/:handle": {
@@ -4694,6 +4692,37 @@
    "output_allowlist": {
     "pass": false,
     "why": "not reached: answered 404"
+   }
+  },
+  "GET /api/books/bank/batches": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
+  "POST /api/books/bank/batches": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   },
+   "idempotent_money_write": {
+    "pass": true
+   }
+  },
+  "POST /api/books/bank/batches/:id/state": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   },
+   "foreign_id_404": {
+    "pass": false,
+    "why": "not reached: the caller's own id answered 404 too"
    }
   },
   "GET /api/books/bank/log": {

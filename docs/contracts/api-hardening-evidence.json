@@ -1134,7 +1134,8 @@
    "output_allowlist": true
   },
   "POST /api/governance/compliance": {
-   "strict_input": true
+   "strict_input": true,
+   "output_allowlist": true
   },
   "POST /api/governance/compliance/restore": {
    "strict_input": true
@@ -1155,7 +1156,8 @@
    "strict_input": true
   },
   "POST /api/governance/supplier-acceptance": {
-   "strict_input": true
+   "strict_input": true,
+   "output_allowlist": true
   },
   "GET /api/governance/supplier-acceptance/:handle": {
    "output_allowlist": true
@@ -1689,6 +1691,13 @@
    "strict_input": true
   },
   "POST /api/books/bank/rules": {
+   "strict_input": true
+  },
+  "POST /api/books/bank/batches": {
+   "strict_input": true,
+   "idempotent_money_write": true
+  },
+  "POST /api/books/bank/batches/:id/state": {
    "strict_input": true
   },
   "POST /api/books/bank/statement-files": {
