@@ -28,6 +28,9 @@ const PayRuns = require('../lib/pay-run-list');
 const { textOf, refusedText } = require('../lib/input-hygiene');
 const PAGE_DEFAULT = 12, PAGE_MAX = 50; /* runs on a page */
 
+/* two moneys on a run is answered as the code is registered (docs/error-codes.json, lib/money: 409); the books' general rule would say 422. Every other refusal is the books' own */
+const refusalHere = (failure, req) => (failure && failure.code === 'MONEY_CURRENCY_MISMATCH' ? { status: 409, code: failure.code, detail: failure.message, legacy: { error: failure.message, message: failure.message } } : refusalOf(failure, req));
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const paySeat = People.doorGate; /* the pay seat (lib/pay-details), held inside the business: named for the seat matrix */
 
@@ -41,7 +44,7 @@ router.get('/pay-runs', auth, noKey, on, paySeat, noStore, ...checked('GET /pay-
     logger.info('pay runs read', { event: 'pay_runs_read', request_id: req.id || null, actor: (req.identity && req.identity.identity_id) || null, runs: out.runs.length }); /* who read, never whom or how much */
     res.json({ currency: BooksLib.curOf(req.books), runs: out.runs, total: out.total, page: page.page, limit: page.limit });
   } catch (failure) {
-    problem(req, res, refusalOf(failure, req));
+    problem(req, res, refusalHere(failure, req));
   }
 });
 
@@ -54,7 +57,7 @@ router.post('/pay-runs/:run_id/money', auth, noKey, ownerOrAccountant, onceOnly,
     const out = await withEntity(ctx(req), (handle) => People.name(handle, ctx(req), runId, req.body || {}, { currency: BooksLib.curOf(req.books), role, key: req.headers['idempotency-key'] }));
     res.json({ ok: out.ok, duplicate: out.duplicate });
   } catch (failure) {
-    problem(req, res, refusalOf(failure, req));
+    problem(req, res, refusalHere(failure, req));
   }
 });
 

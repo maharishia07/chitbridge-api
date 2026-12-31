@@ -12,6 +12,7 @@ const LIST = 'GET /api/books/pay-runs';
 const holding = (paid) => ({ sqlRows: (sql) => (/h\.event_type <> 'pay_run'/.test(sql) ? { rows: [{ minor: paid }], rowCount: 1 } : null) });
 const switchedOn = { payrun: { needTables: async () => {} } };
 const above = async () => { throw require('../../lib/pay-run-money').stop('STAFF_PAYMENT_ABOVE_PAYMENT', 'The people add up to more than is left of that payment. Nothing was posted.', 'people'); };
+const twoMoneys = async () => { throw require('../../lib/pay-run-money').stop('MONEY_CURRENCY_MISMATCH', 'These amounts are in different moneys, so nothing was added together or saved.', 'people'); };
 
 /** one past run with one made-up person, as the list answers it */
 const aRun = (id) => ({ run_id: id, entry_id: id, entry_no: 'PAY/1', pay_day: '2026-12-11', period_from: null, period_to: null, net_minor: 100, paid_minor: 0, advance_minor: 0, owed_minor: 100, unnamed_minor: 0,
@@ -27,7 +28,8 @@ function rows(X, id) {
     X('pay-run-money-above-payment', ROUTE, 409, { body, patch: { payrunPeople: { name: above } } }),
     X('pay-run-money-db-fails', ROUTE, 500, { body, setup: { db: 'fail' } }),
     X('pay-runs-read', LIST, 200, { patch: listed }),
-    X('pay-runs-not-an-id', LIST, 422, { url: '/api/books/pay-runs?person=nope' })
+    X('pay-runs-not-an-id', LIST, 422, { url: '/api/books/pay-runs?person=nope' }),
+    X('pay-runs-two-moneys', LIST, 409, { patch: { payrunList: { list: twoMoneys } } })
   ].map((one) => Object.assign(one, { last: true }));
 }
 
