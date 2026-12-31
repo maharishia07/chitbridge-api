@@ -2,17 +2,17 @@
 // CALLED BY routes/governance.js (mounted on the governance router, so auth and the schema check are the router's own)
 // CARD  16-finance/bank-reconciliation-and-bank-rail
 /**
- * lib/bank-settings-route.js — the doors of Bank settings (lib/bank-accounts does the work). Its own file because routes/governance.js may not grow (filesize ratchet).
+ * routes/bank-settings-route.js — the doors of Bank settings (lib/bank-accounts does the work). Its own file because routes/governance.js may not grow (filesize ratchet).
  * OWNS      GET · POST · PATCH · DELETE /api/governance/bank-accounts and its retire and bring-back
  * FLOW      request ──▶ auth ──▶ the switch CB_BANK_SETTINGS (off = 404) ──▶ who may (the owner changes; the owner or a reader of the bank record sees) ──▶ lib/bank-accounts ──▶ the answer
  * OWNER     cb-settings (the routes are signed by cb-api)
  * RISK      personal-data
  */
-const bankAccounts = require('./bank-accounts');
-const bankFacts = require('./bank-facts');
-const { declaresStatuses } = require('./contract-kit');
-const { isOwner, mayReadBooks } = require('./owner');
-const { textOf } = require('./input-hygiene');
+const bankAccounts = require('../lib/bank-accounts');
+const bankFacts = require('../lib/bank-facts');
+const { declaresStatuses } = require('../lib/contract-kit');
+const { isOwner, mayReadBooks } = require('../lib/owner');
+const { textOf } = require('../lib/input-hygiene');
 
 /** mounts the doors on the governance router with the router's own words for a refusal and its schema check (deps) */
 module.exports = function mount(router, { auth, problem, said, thrownAs, checked }) {
