@@ -263,4 +263,7 @@ PENDING.push('books-grant-posting.js'); /* who posts under an adviser grant and 
 /* 30 Dec, posting by rules with tax */
 ENGINE.push('bank-entry.js', 'bank-entry-rated.js', 'bank-entry-takings.js'); /* engines v1.182.0: what a bank line's entry carries, adopted */
 INFRA.push('bank-money-in-guard.js', 'bank-rules-post-tax.js', 'books-line-note.js'); /* a look before posting, the engine's tax split handed to a rule's entry, the words of a journal line: no posting or tax rule of their own */
+/* 31 Dec: the books' own decisions; every figure and the matching stay with the engines (the bucket of their parents) */
+ENGINE.push('books-fx-revaluation.js'); /* split out of fx-rates.js (ENGINE_OTHER) for its size: which balances are revalued and when; the figures are CBPosting.fxRevaluation's */
+INFRA.push('bank-rule-narrows.js', 'bank-rules-may-post.js'); /* the bucket of bank-rules-post: whether a written rule may post by itself, and whether a change leaves its switch on; reads and compares words, no money, tax or posting rule (matching is the engine's) */
 module.exports = { INFRA, PENDING, ENGINE };

@@ -133,12 +133,12 @@ const PATHS = {
   },
   'lib/bank-rules-post.js': {
     reach: { post: 1, eventOf: 0, batch: 0 },
-    why: 'posting by rules: the same heldHere question is asked before any line (mayNow), a propose seat never passes (mayPostByRules), and what it writes is an expense, never a pay run',
+    why: 'posting by rules: the same heldHere question is asked before any line (mayNow), a propose seat never passes (mayPostByRules), and what it writes is an expense or other income, never a pay run',
     proof(src) {
       assert.ok(/return mayPostByRules\(req\) && !\(await heldHere\(req, entity, 'event', \{\}\)\);/.test(src), 'the one gate asks the held question');
       const run = src.slice(src.indexOf('async function postLines('));
       assert.ok(run.indexOf('await mayNow(req, entity)') > 0 && run.indexOf('await mayNow(req, entity)') < run.indexOf('oneLine('), 'the gate is asked before any line');
-      assert.ok(/const body = \{ kind: 'expense',/.test(src), 'a rule writes an expense only');
+      assert.ok(/const direction = line\.side === 'in' \? \{ kind: 'other_income', into: bank \} : \{ kind: 'expense', paid_from: bank \};\s+const words = [^\n]+\s+const narration = [^\n]+\s+const body = Object\.assign\(direction, \{ class: answer\.class,/.test(src), 'a rule writes an expense or other income, never a pay run'); /* owner, 31 Dec 2026 */
     }
   },
   'lib/books-recurring.js': {

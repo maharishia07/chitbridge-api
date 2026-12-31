@@ -47,7 +47,7 @@ assert.strictEqual(Post.wordsWait(line('in', 'PAPERCO REFUND'), words), 'RULE_WA
 assert.strictEqual(Post.wordsWait(line('in', 'PAPERCO LOAN 3'), words), 'RULE_WAIT_NOT_INCOME');
 assert.strictEqual(Post.wordsWait(line('out', 'PAPERCO REFUND'), words), null);
 assert.strictEqual(Post.wordsWait(line('in', 'PAPERCO RENT'), words), null);
-const book = { bills: [], invoices: [{ open_minor: 4500, party: 'Acme Trading' }] };
+const book = { bills: [], invoices: [{ open_minor: 4500, party: 'p1' }], parties: [{ id: 'p1', name: 'Acme Trading' }] }; /* as bookOf fills it: a paper names its party by id */
 assert.strictEqual(Post.fitsOpenBill(line('in', 'X'), book), true);
 assert.strictEqual(Post.fitsOpenBill(Object.assign(line('in', 'ACME DEPOSIT'), { amount_minor: 1 }), book), true);
 assert.strictEqual(Post.fitsOpenBill(line('out', 'ACME'), book), false);

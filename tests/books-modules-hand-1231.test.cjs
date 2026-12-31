@@ -1,6 +1,7 @@
+// @guard
 /* books-modules-hand-1231.test.cjs — hand-worked cases for ten books and bank modules that no passing check had executed.
  * OWNS      one worked example or more per module: allocation SQL, cheque return, closed state, invoice number, own transfer, account held, line in books, bank return, pay account, still owed
- * CALLED BY scripts/guards.cjs (found by name)
+ * CALLED BY scripts/guards.cjs (the // @guard line above)
  * FLOW      the module's own exported function ──▶ inputs written here, the answer worked out by hand ──▶ one ok or FAIL line each, exit 1 on any FAIL
  * CARD      14-accounting/books-posting
  * A case that fails or throws does not stop the others.
@@ -119,6 +120,6 @@ async function main() {
   });
 
   console.log('\n  ' + passed + ' passed, ' + failed + ' failed');
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
 }
 main();
