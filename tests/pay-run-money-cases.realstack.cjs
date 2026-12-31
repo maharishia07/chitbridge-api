@@ -224,7 +224,7 @@ async function paidShop(tag) {
     const of = (day) => ({ period_from: day, period_to: day });
     const runs = [];
     for (const day of days) runs.push(posted(await run(shop, 10000, of(day)), 'run ' + day));
-    posted(await pay(shop, 20000), 'pay 200.00, nobody named');
+    posted(await pay(shop, 20000, { part: true }), 'pay 200.00 of the 400.00 owed, nobody named');
     const redo = (at) => run(shop, 10000, Object.assign({ replaces: runs[at] }, of(days[at])));
     for (const at of [0, 1]) {
       const paidOne = await redo(at);

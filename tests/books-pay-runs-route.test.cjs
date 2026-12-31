@@ -21,7 +21,8 @@ const stub = (name, exports) => { require.cache[lib(name)] = { id: lib(name), fi
 let kept = { ok: true, duplicate: false }, failure = null;
 const seat = function paySeat(req, res, next) { if (req.pay) return next(); res.status = 403; };
 const bodyCheck = () => {};
-stub('lib/pay-run-people.js', { doorGate: seat, name: async () => { if (failure) throw failure; return kept; } });
+let given = null;
+stub('lib/pay-run-people.js', { doorGate: seat, name: async (handle, entity, runId, body, ctx) => { given = ctx; if (failure) throw failure; return kept; } });
 stub('lib/wages-owed.js', { rolesOf: () => ({ wages_payable_minor: 'wages_payable' }) });
 
 const gates = { auth: () => {}, noKey: () => {}, ownerOrAccountant: () => {}, onceOnly: () => {}, on: () => {} };
@@ -35,7 +36,7 @@ require(path.join(API, 'routes', 'books-pay-runs.js'))({ post: (address, ...hand
 const RUN = '44444444-4444-4444-8444-444444444444';
 const press = async (runId) => {
   const res = { json(body) { this.status = 200; this.body = body; } };
-  await route.handlers[route.handlers.length - 1]({ params: { run_id: runId }, body: {}, books: {} }, res);
+  await route.handlers[route.handlers.length - 1]({ params: { run_id: runId }, headers: { 'idempotency-key': 'press-1' }, body: {}, books: {} }, res);
   return res;
 };
 
@@ -56,6 +57,7 @@ const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok   ' 
   });
   await t('it answers ok, and a second press is told it is a duplicate', async () => {
     assert.deepStrictEqual((await press(RUN)).body, { ok: true, duplicate: false });
+    assert.strictEqual(given.key, 'press-1'); /* the naming is kept under the key of the press */
     kept = { ok: true, duplicate: true };
     assert.deepStrictEqual((await press(RUN)).body, { ok: true, duplicate: true });
   });
