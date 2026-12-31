@@ -33,5 +33,5 @@ async function readFailsClosed() {
 /* a failure ends the run non-zero, also one that arrives late */
 readFailsClosed().then(() => console.log('bank-checks: 15 cases passed'), (failure) => {
   console.log('FAIL bank-checks: ' + failure.message);
-  process.exit(1);
+  process.exitCode = 1;
 });

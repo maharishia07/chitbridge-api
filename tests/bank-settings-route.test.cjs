@@ -59,6 +59,7 @@ async function main() {
   app.use(express.json());
   app.use(router);
   const server = app.listen(0);
+  server.unref(); /* a failed case ends the run; the open door does not hold it */
   const send = async (method, path, body, more) => {
     Object.assign(world, { on: true, who: OWNER, key: null, grant: false, fails: null, calls: [] }, more);
     const res = await fetch('http://127.0.0.1:' + server.address().port + path, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
@@ -110,5 +111,5 @@ async function main() {
 
 main().catch((failure) => {
   console.log('FAIL bank-settings-route: ' + failure.message);
-  process.exit(1);
+  process.exitCode = 1;
 });

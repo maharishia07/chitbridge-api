@@ -617,6 +617,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-shop-day-settle.realstack.cjs
+      - name: CASH BAS WITH A CREDIT NOTE (31 Dec) · a refund on a paid bill or invoice - the BAS and the closing entry agree; real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bas-cash-note-close.realstack.cjs
       - name: BANK SAME AGAIN (15 Dec) · the same money received twice (Receive, then the bank line) is asked about, never answered for the person; real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
