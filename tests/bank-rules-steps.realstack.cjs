@@ -108,12 +108,13 @@ async function main() {
     ok('A7 200.00 money in is not this rule', posted(r7).length === 0 && waits(r7).length === 0, said(r7));
     const b3 = await save(rule('TOLLWAY', 'fuel', 20000, { amount_to: 10000 }));
     ok('B3 asked directly, a new rule: upper 100.00 under the posting 200.00 is refused', b3.status === 422 && /next amount must be above A\$200\.00/.test(JSON.stringify(b3.body)), said(b3));
-    const b3c = await save(Object.assign({}, R, { when: Object.assign({}, R.when, { amount_to: 10000 }), post_limit_minor: undefined }));
-    ok('B3 asked directly, the kept rule changed: the same, and nothing is kept', b3c.status === 422 && /next amount must be above A\$200\.00/.test(JSON.stringify(b3c.body)), said(b3c));
+    const b3c = await save(Object.assign({}, R, { when: Object.assign({}, R.when, { amount_to: 10000 }) }));
+    const stands = (((await call(O, 'GET', '/api/books/bank/rules')).body || {}).conditions || []).find((one) => one.id === R.id) || {};
+    ok('B3 asked directly, the kept rule changed with its posting amount: refused, and R stands as before', b3c.status === 422 && /next amount must be above A\$200\.00/.test(JSON.stringify(b3c.body)) && (stands.when || {}).amount_to === 100000 && (stands.posts || {}).limit_minor === 20000, said(b3c) + JSON.stringify(stands));
 
-    /* the page's own answers: the new rule is saved with "This one comes first", then R is put first again */
+    /* the page's own answers: the new rule is saved with "This one comes first", then R is moved one step up (the list's arrows) */
     const wide = await save(Object.assign(rule('FUEL', 'bank_charges', 50000, {}), { first: true }));
-    const back = await call(O, 'POST', '/api/books/bank/rules', { conditions: [{ act: 'first', id: R.id }] });
+    const back = await call(O, 'POST', '/api/books/bank/rules', { conditions: [{ act: 'up', id: R.id }] });
     ok('the wider rule is saved after R', wide.status === 201 && back.status === 201, said(wide) + said(back));
     const count = await entries();
     const c1 = await send(30000, 'WESTGATE FUEL C1');
