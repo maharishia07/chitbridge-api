@@ -7,7 +7,8 @@
  *   C  one without a closing                              -> the other counts, nothing to say
  *   D  any order of loading gives the same answer
  *   E  an answer that holds only ONE of the two (a page of 1, a search, the older file left out) says the same of it as the answer that holds both
- * NOT proved here: the SQL itself on a real database.
+ *   F  30 Nov closes at 500.00; 31 Dec carries no closing and its month is signed at 900.00 -> 900.00 at 31 Dec, on the list AND on the page
+ * The page is told the one figure that counts (counting_minor) and reads nothing else. NOT proved here: the SQL; a real database asks both doors in tests/bank-closing-doors.realstack.cjs.
  * Run: node tests/bank-closing-same-day.test.cjs
  */
 // @guard
@@ -35,7 +36,7 @@ const both = (files, fn) => [fn(files), fn(files.slice().reverse())];
 /** the statement box as a stand-in: `all` = every file held; `kept` and `found` = what the window read and the typed search give back */
 function box(all, { kept = all, found = all } = {}) {
   return { async query(sql) {
-    if (/HAVING count/.test(sql)) return { rows: all };
+    if (/AS signed_minor/.test(sql)) return { rows: all };
     if (/GROUP BY account_id/.test(sql)) return { rows: [{ account_id: 'a', label: null }] };
     if (/FROM bank_statement_file_event/.test(sql)) return { rows: [] };
     if (/FROM bank_statement_file f /.test(sql)) return { rows: kept };
@@ -44,32 +45,38 @@ function box(all, { kept = all, found = all } = {}) {
   } };
 }
 const ask = (db, extra) => Page.list(db, 'e1', Object.assign({ accounts: [{ account_id: 'a', code: '1010', name: 'Savings' }], chart: [], months: ['2026-12'], limit: 25 }, extra || {}));
-const says = (rows) => rows.map((row) => [row.id, row.counts !== false, row.same_day || null]).sort();
+const says = (rows) => rows.map((row) => [row.id, row.counting_minor === undefined ? null : row.counting_minor, row.same_day || null]).sort();
+/** what the page takes from its answer (web bank-flow.js bflEnds): the newest day that carries a counting figure */
+const pageSays = (rows) => rows.filter((row) => row.counting_minor != null).sort((a, b) => String(b.period_to).localeCompare(String(a.period_to))).map((row) => [row.counting_minor, row.period_to])[0];
 
 (async () => {
   const differ = [file(12, 510), file(13, 12460)];
   both(differ, listed).forEach((one, n) => same([one.bank_minor, one.bank_minus_books_minor, one.same_day], [12460, 10910, SAID], 'A list, order ' + n + ': the last added counts and the day is named'));
-  const WANT = [['f12', false, null], ['f13', true, SAID]];
+  const WANT = [['f12', null, null], ['f13', 12460, SAID]];
   for (const [n, order] of [differ, differ.slice().reverse()].entries()) {
     const answer = await ask(box(order));
     same([says(answer.kept), says(answer.files)], [WANT, WANT], 'A page, order ' + n + ': the same statement is marked, in the figures and in the list');
   }
 
   both([file(12, 510), file(13, 510)], listed).forEach((one, n) => same([one.bank_minor, one.same_day], [510, null], 'B list, order ' + n + ': one closing, nothing to say'));
-  same(says((await ask(box([file(12, 510), file(13, 510)]))).kept), [['f12', false, null], ['f13', true, null]], 'B page: one of them counts, nothing to say');
+  same(says((await ask(box([file(12, 510), file(13, 510)]))).kept), [['f12', null, null], ['f13', 510, null]], 'B page: one of them counts, nothing to say');
   both([file(12, 510), file(13, null)], listed).forEach((one, n) => same([one.bank_minor, one.same_day], [510, null], 'C list, order ' + n + ': the one that carries a closing'));
-  same(says((await ask(box([file(12, 510), file(13, null)]))).kept), [['f12', true, null], ['f13', false, null]], 'C page: the one that carries a closing');
+  same(says((await ask(box([file(12, 510), file(13, null)]))).kept), [['f12', 510, null], ['f13', null, null]], 'C page: the one that carries a closing');
 
   same(listed([file(12, 510), file(13, 12460, { period_from: '2026-12-15', seq: '11' })]).bank_minor, 12460, 'D the later start counts before the later addition');
   same(listed([file(12, 510), file(13, null, { signed_minor: 999 })]).bank_minor, 510, 'D a closing the file carries counts before a signed one');
   same(listed([file(13, null, { signed_minor: 999 })]).bank_minor, 999, 'D none carries one: the signed closing');
 
   const newest = await ask(box(differ, { found: [differ[1], differ[0]] }), { limit: 1 });
-  same(says(newest.files), [['f13', true, SAID]], 'E a page of one, the newer: it names the day');
+  same(says(newest.files), [['f13', 12460, SAID]], 'E a page of one, the newer: it names the day');
   const older = await ask(box(differ, { found: [differ[0]] }), { q: 's12', limit: 1 });
-  same(says(older.files), [['f12', false, null]], 'E a search that finds only the older: it does not count');
-  same(says((await ask(box(differ, { kept: [differ[0]] }))).kept), [['f12', false, null]], 'E the figures read holds only the older: it still does not count');
-  same(says((await ask(box(differ, { kept: [differ[1]] }))).kept), [['f13', true, SAID]], 'E the figures read holds only the newer: it still names the day');
+  same(says(older.files), [['f12', null, null]], 'E a search that finds only the older: it does not count');
+  same(says((await ask(box(differ, { kept: [differ[0]] }))).kept), [['f12', null, null]], 'E the figures read holds only the older: it still does not count');
+  same(says((await ask(box(differ, { kept: [differ[1]] }))).kept), [['f13', 12460, SAID]], 'E the figures read holds only the newer: it still names the day');
+
+  const november = file(11, 50000, { period_from: '2026-11-01', period_to: '2026-11-30' }), unwritten = file(12, null, { signed_minor: 90000 });
+  same(listed([unwritten]).bank_minor, 90000, 'F list: the signed closing of 31 Dec');
+  same(pageSays((await ask(box([november, unwritten]), { months: ['2026-11', '2026-12'] })).kept), [90000, '2026-12-31'], 'F page: the same 900.00 at 31 Dec, not 500.00 at 30 Nov');
 
   console.log('\n  ' + (ran - bad) + ' passed, ' + bad + ' failed (same-day closings)');
   process.exit(bad ? 1 : 0);
