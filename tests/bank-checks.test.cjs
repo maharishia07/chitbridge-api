@@ -31,7 +31,7 @@ async function readFailsClosed() {
   await assert.rejects(require('../lib/bank-checks').read(down, 'e1', {}, [account({})], new Map()), /database unavailable/);
 }
 /* a failure ends the run non-zero, also one that arrives late */
-readFailsClosed().then(() => console.log('bank-checks: 15 cases passed'), (failure) => {
+readFailsClosed().then(() => console.log('bank-checks: 15 checks'), (failure) => {
   console.log('FAIL bank-checks: ' + failure.message);
   process.exitCode = 1;
 });
