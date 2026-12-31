@@ -28,8 +28,10 @@ function twoAddresses(API, rows, cache) {
   const mountTwice = {};
   const sameHandler = {};
   for (const row of rows) {
-    const key = row.file + ':' + row.line;
-    (mountTwice[key] = mountTwice[key] || []).push(row.method + ' ' + row.full);
+    /* one registration is one declaration, not one line: three routes named on a mount line are three, a router mounted twice is one at two addresses */
+    const key = row.file + ':' + row.line,
+      declared = row.file + ':' + row.span[0];
+    (mountTwice[declared] = mountTwice[declared] || { at: key, addresses: [] }).addresses.push(row.method + ' ' + row.full);
     const chunk = chunkOf(API, row, cache).split('\n').slice(0, 40).join('\n');
     const named = /,\s*([A-Za-z_$][\w$]*)\s*\)\s*;?\s*(?:\/\/.*)?\n/.exec(chunk.split('\n').slice(0, 3).join('\n') + '\n');
     if (named && !/^(auth|async|req|res|next)$/.test(named[1]))
@@ -38,9 +40,7 @@ function twoAddresses(API, rows, cache) {
       );
   }
   return {
-    mountedTwice: Object.entries(mountTwice)
-      .filter((e) => e[1].length > 1)
-      .map((e) => ({ at: e[0], addresses: e[1] })),
+    mountedTwice: Object.values(mountTwice).filter((one) => one.addresses.length > 1),
     sameNamedHandler: Object.entries(sameHandler)
       .filter((e) => e[1].length > 1)
       .map((e) => ({ handler: e[0], routes: e[1] })),
