@@ -28,13 +28,13 @@ const both = (files, fn) => [fn(files), fn(files.slice().reverse())];
 
 const differ = [file(12, 510), file(13, 12460)];
 both(differ, listed).forEach((one, n) => same([one.bank_minor, one.bank_minus_books_minor, one.same_day], [12460, 10910, { day: '2026-12-31', statements: 2 }], 'A list, order ' + n + ': the last added counts and the day is named'));
-both(differ, (files) => Page.keptOf(files, new Map())).forEach((kept, n) => same(kept.map((k) => [k.id, k.counts, k.same_day || null]).sort(), [['f12', false, null], ['f13', true, { day: '2026-12-31', statements: 2 }]], 'A page, order ' + n + ': the same statement is marked'));
+both(differ, (files) => Page.keptOf(files, new Map())).forEach((kept, n) => same(kept.map((k) => [k.id, k.counts !== false, k.same_day || null]).sort(), [['f12', false, null], ['f13', true,{ day: '2026-12-31', statements: 2 }]], 'A page, order ' + n + ': the same statement is marked'));
 
 both([file(12, 510), file(13, 510)], listed).forEach((one, n) => same([one.bank_minor, one.same_day], [510, null], 'B list, order ' + n + ': one closing, nothing to say'));
-same(Page.keptOf([file(12, 510), file(13, 510)], new Map()).filter((k) => k.counts).map((k) => [k.id, k.same_day || null]), [['f13', null]], 'B page: one of them counts');
+same(Page.keptOf([file(12, 510), file(13, 510)], new Map()).filter((k) => k.counts !== false).map((k) => [k.id, k.same_day || null]), [['f13', null]], 'B page: one of them counts');
 
 both([file(12, 510), file(13, null)], listed).forEach((one, n) => same([one.bank_minor, one.same_day], [510, null], 'C list, order ' + n + ': the one that carries a closing'));
-same(Page.keptOf([file(12, 510), file(13, null)], new Map()).filter((k) => k.counts).map((k) => k.id), ['f12'], 'C page: the one that carries a closing');
+same(Page.keptOf([file(12, 510), file(13, null)], new Map()).filter((k) => k.counts !== false).map((k) => k.id), ['f12'], 'C page: the one that carries a closing');
 
 same(listed([file(12, 510), file(13, 12460, { period_from: '2026-12-15', seq: '11' })]).bank_minor, 12460, 'D the later start counts before the later addition');
 same(listed([file(12, 510), file(13, null, { signed_minor: 999 })]).bank_minor, 510, 'D a closing the file carries counts before a signed one');
