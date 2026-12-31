@@ -90,7 +90,7 @@ async function main() {
     const line = (n, amount, words) => ({ ref: ref(n), date: D, amount_minor: amount, side: 'out', description: words || 'PAPERCO MONTHLY' });
     const bodyOf = (lines) => ({ account: bank, currency: 'AUD', lines, statement_refs: lines.map((one) => one.ref) });
     const post = (lines, who) => call(who || O, 'POST', '/api/books/bank/rules/post', { body: bodyOf(lines) });
-    const entries = async () => (await withEntity(M.id, (h) => h.query("SELECT entry_id, narration FROM journal_entry WHERE entity_id = $1 AND narration LIKE 'Posted by rule %' AND reverses_entry_id IS NULL ORDER BY entry_no", [M.id]))).rows;
+    const entries = async () => (await withEntity(M.id, (h) => h.query("SELECT j.entry_id, j.narration FROM journal_entry j JOIN bank_rule_run r ON r.entity_id = j.entity_id AND r.entry_id = j.entry_id WHERE j.entity_id = $1 AND j.reverses_entry_id IS NULL ORDER BY j.entry_no", [M.id]))).rows;
     const runs = async () => (await withEntity(M.id, (h) => h.query('SELECT count(*)::int AS n FROM bank_rule_run WHERE entity_id = $1', [M.id]))).rows[0].n;
     const waitOf = (r) => (r.body && r.body.waits || [])[0] ? r.body.waits[0].reason : null;
 

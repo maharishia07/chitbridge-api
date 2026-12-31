@@ -205,6 +205,7 @@ async function daybookVouch(handle, e, req, entries, rawOf) {
   await require('../lib/bank-rec-log').acceptedLinksIn(handle, e, entries);
   await Evidence.attach(handle, entries.map((entry) => vouchItem(entry, rawOf)), { pack: BooksLib.packOf(req.books), cur: curOf(req), flag: true });
   await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */
+  await require('../lib/books-narration').markByRule(handle, e, entries, countryOf(req));
   const answered = await LiveBill.markReverseAnswers(handle, e, entries);
   const markSide = await marksIn(handle, req, 'acc.audit', entries.map((item) => item.entry_id)); /* MARK & QUERY: the marks of these entries, read in this same transaction (null while b868 is not run) */
   if (markSide) for (const item of entries) item.mark = markSide.byId[String(item.entry_id)] || null;

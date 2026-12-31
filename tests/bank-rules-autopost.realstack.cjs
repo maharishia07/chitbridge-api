@@ -132,7 +132,7 @@ async function main() {
 
     /* the entry carries the bank line's words */
     const narration = (await withEntity(M.id, (h) => h.query('SELECT narration FROM journal_entry WHERE entity_id = $1 AND entry_id = $2', [M.id, high.body.posted[0] && high.body.posted[0].entry_id]))).rows[0];
-    ok('the entry says which bank line it was', !!narration && /^Posted by rule [0-9a-f]{8}, version \d{4}-\d{2}-\d{2}: HARBOUR FEE$/.test(narration.narration), JSON.stringify(narration));
+    ok('the entry says which bank line it was', !!narration && /^Bank statement \d{4}-\d{2}-\d{2}: HARBOUR FEE$/.test(narration.narration), JSON.stringify(narration));
 
     /* switched off and on again */
     await rules({ act: 'off', id: groups.id });
