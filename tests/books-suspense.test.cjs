@@ -28,7 +28,7 @@ assert.strictEqual(rev.items.find((item) => item.entry_no === 'MJ/1').open_minor
 assert.strictEqual(itemsOf([A, B, clearA], '2026-11-29').total_minor, 7500 - 3000 - 2500, 'the items add up to the ledger balance');
 const cav = S.caveatOf(out, (minor) => 'A$' + (minor / 100).toFixed(2));
 assert.deepStrictEqual([cav.count, cav.total_minor, cav.oldest, cav.items.length], [2, 2000, '2026-10-02', 2]);
-assert.ok(cav.words.startsWith('Includes A$20.00 of unreconciled items in suspense (2900): 2 items, oldest 2026-10-02.'), cav.words);
+assert.ok(cav.words.startsWith('Includes A$20.00 of unreconciled items in suspense (2900): 2 items, oldest 2 Oct 2026.'), cav.words);
 assert.ok(/ Tax treatment not determined/.test(cav.words), 'no pack named: the plain word');
 const named = (scheme, code) => S.caveatOf(out, String, undefined, { code, scheme }).words;
 assert.ok(/GST\/tax treatment not determined/.test(named('GST', '2900')) && /suspense \(2900\)/.test(named('GST', '2900')), 'the pack names the tax');
@@ -60,7 +60,7 @@ assert.deepStrictEqual([edge.items.length, edge.total_minor, edge.count], [1, -2
   const real = { query: async (sql, params) => (/ledger_account/.test(sql) ? { rows: [{ account_id: 'u1', code: '2900', name: 'Suspense', parent_id: null, is_group: false, nature: 'liability', role: 'suspense', currency: 'AUD', active: true }] } : handle.query(sql, params)) };
   const words = await S.caveatAsAt(real, 'e', '2026-11-29', (minor) => 'A$' + (minor / 100).toFixed(2), undefined, 'AUD');
   assert.deepStrictEqual([words.count, words.total_minor, words.items[0].amount_minor], [1, 7500, 7500]);
-  assert.ok(words.words.startsWith('Includes A$75.00 of unreconciled items in suspense (2900): 1 item, oldest 2026-10-02.'));
+  assert.ok(words.words.startsWith('Includes A$75.00 of unreconciled items in suspense (2900): 1 item, oldest 2 Oct 2026.'));
   assert.strictEqual(await S.caveatAsAt(real, 'e', undefined, String), null);
   console.log('books-suspense: ok · ' + checks + ' checks');
 })();

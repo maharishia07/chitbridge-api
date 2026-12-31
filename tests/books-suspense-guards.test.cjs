@@ -20,7 +20,7 @@ const answer = itemsOf([
 ], '2026-11-29');
 const one = S.caveatOf(answer, money, 'u2');
 assert.deepStrictEqual([one.count, one.total_minor, one.oldest, one.shop_total_minor, one.shop_count], [1, 5000, '2026-10-02', 2000, 2]);
-assert.ok(one.words.startsWith('Includes A$50.00 of unreconciled items in suspense (2900): 1 item, oldest 2026-10-02.'), one.words);
+assert.ok(one.words.startsWith('Includes A$50.00 of unreconciled items in suspense (2900): 1 item, oldest 2 Oct 2026.'), one.words);
 assert.ok(one.words.endsWith('Suspense holds A$20.00 in all.'), one.words);
 const two = S.caveatOf(answer, money, 'u5');
 assert.deepStrictEqual([two.count, two.total_minor], [1, -3000]);

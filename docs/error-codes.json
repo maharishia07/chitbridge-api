@@ -3076,6 +3076,7 @@
    "owner_area": "accounting",
    "since": "2026-12-02",
    "raised_by": [
+    "POST /api/books/bank/statements",
     "POST /api/books/gst/close"
    ]
   },
@@ -16348,11 +16349,14 @@
    "since": "2026-10-22",
    "raised_by": [
     "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
     "GET /api/books/daybook",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
     "GET /api/books/overview",
     "GET /api/books/period-end",
+    "GET /api/books/returns",
     "GET /api/books/risk",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
@@ -25563,6 +25567,23 @@
     "POST /api/till/shop",
     "PUT /api/governance/profile/vault"
    ]
+  },
+  {
+   "code": "WAGES_STILL_OWED",
+   "status": "200",
+   "title": "Wages are still owed",
+   "shopkeeper": "Wages or super from an earlier pay entry are still owed. If this money pays them, use Pay staff, or the cost is counted twice.",
+   "hint": "If it pays them, use Pay staff on the Bank page's line instead.",
+   "fix": {
+    "none": true,
+    "label": "Use Pay staff for this line"
+   },
+   "owner_area": "people",
+   "since": "2026-12-30",
+   "raised_by": [
+    "POST /api/books/preview"
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "WEBHOOK_BAD_SIGNATURE",

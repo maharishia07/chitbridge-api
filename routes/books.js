@@ -718,9 +718,9 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
 /** the whole dues answer this question reads, before the seat's cut and the page */
 async function duesWholeOf(req, { withFinance, sides, asOf }) {
   const entity = ctx(req);
-  const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
-  const byDay = require('../lib/books-credit-calendar').asks(req.query, withFinance); /* the Credit calendar */
-  const { rows: dueRows, payables, tbControl, notItemised, calendar } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, byDay, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1', billSearch: req.query.list === '1' }));
+  const asPayables = Dues.isPayables(withFinance, req.query.side), byDay = require('../lib/books-credit-calendar').asks(req.query, withFinance); /* F4 Payables: the supplier side of CB Finance · the Credit calendar */
+  const billNos = req.query.bill_nos === '1' && ((await require('../lib/cost').isCostBlind(req, entity)) ? 'customer' : 'all'); /* the Bills list's numbers; supplier ones only for a seat that may see costs */
+  const { rows: dueRows, payables, tbControl, notItemised, calendar } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, byDay, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1', billSearch: req.query.list === '1', billNos }));
   return {
     currency: curOf(req), asOf, calendar, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req), notItemised), ...(tbControl ? { tb_control: tbControl } : {})
   };
@@ -1168,7 +1168,7 @@ async function signOffStatement(req, entity, body) {
   const lockedWait = require('../lib/books-locked-wait');
   return withEntity(entity, async (handle) => {
     const account = await bankAccountOf(handle, entity, body.account, true);
-    const held = /^\d{4}-\d{2}-\d{2}$/.test(String(body.period_to || '')) ? await lockedWait.heldIfLocked(handle, entity, req.books, body.period_to) : null;
+    const held = await require('../lib/bank-rec-signoff').heldOnTheBooks(handle, entity, req.books, body.period_to);
     if (held) return { waiting: { words: await lockedWait.parkStatement(handle, entity, account, body, { by: byOf(req), acting: actingOf(req) }, held), posts_on: held.posts_on } };
     return { statement: await BANK_LOG.appendStatement(handle, entity, account, curOf(req), body, byOf(req), actingOf(req)) };
   });

@@ -33,6 +33,6 @@ t('a pack with only wages payable: its own balance, the other two null', ae.wage
 const bsRead = fs.readFileSync(path.join(API, 'lib', 'books-bs-read.js'), 'utf8');
 t('fails closed: an unreadable sheet or chart is null, never 0 owed', wagesOwedOf(AU, undefined) === null && wagesOwedOf(null, []) === null);
 t('the answer key is left out (not 0, not null) when the chart has no payroll ledger', JSON.stringify(wagesOwedKey([{ code: '2100', role: 'creditors' }], [])) === '{}' && wagesOwedKey(AU, lines(1, 2, 3)).wages_owed.wages_payable_minor === 3);
-t('the balance sheet answer carries wages_owed through the one selector', /\.\.\.wagesOwedKey\(chart\.accounts, liabilities\)/.test(bsRead) && /accounts: chart/.test(bsRead));
+t('the balance sheet answer carries wages_owed through the one selector', /\.\.\.wagesOwedKey\(chart\.accounts, liabilities, BooksLib\.packOf\(scope\.req\.books\)\)/.test(bsRead) && /accounts: chart/.test(bsRead));
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;

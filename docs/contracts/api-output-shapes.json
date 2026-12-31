@@ -6609,6 +6609,12 @@
               },
               "parties": {
                 "type": "number"
+              },
+              "owed_minor": {
+                "type": "number"
+              },
+              "paid_ahead_minor": {
+                "type": "number"
               }
             },
             "additionalProperties": false,
@@ -6627,6 +6633,12 @@
                 "type": "number"
               },
               "parties": {
+                "type": "number"
+              },
+              "owed_minor": {
+                "type": "number"
+              },
+              "paid_ahead_minor": {
                 "type": "number"
               },
               "held_minor": {

@@ -129,7 +129,7 @@ const thrown = (fn) => { try { fn(); } catch (e) { return e; } return null; };
     assert.deepStrictEqual(state.closed, ['2026-10', '2026-11']);
   });
 
-  const closedDeps = (named, still) => ({ closeSpan: () => ({ key: 'BAS:2026-10' }), namedPayments: async () => named, gstStillOwed: async () => still });
+  const closedDeps = (named, still) => ({ closeSpan: () => ({ key: 'BAS:2026-10' }), namedPayments: async () => named, gstStillOwed: async () => still, today: () => '2026-12-25' });
   await it('closed state: closed by set-off, 10000 paid on 2026-11-05, nothing left', async () => {
     const out = await Closed.closedStateOf(closedDeps({ ok: true, output: { gst: 10000 }, rcm: {}, lastDate: '2026-11-05' }, { still_minor: 0 }), {}, 'e', shop, {}, { state: 'set_off', period: '2026-10', start: '2026-10-01' });
     assert.deepStrictEqual(out, { closed: true, paid_minor: 10000, paid_on: '2026-11-05', still_to_pay_minor: 0 });
