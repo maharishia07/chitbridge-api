@@ -547,6 +547,42 @@
       "status": 422,
       "basis": "live from sit-in 2026-11-06"
     },
+    "GET /api/books/bank/batches": {
+      "file": "books.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "offline stub 30 Dec: a floor (the stub stops at a 422 before the rows are read); the cost with rows is not measured yet",
+      "awaiting_client": {
+        "pr": "web build/batch-1230: the Batch upload page",
+        "since": "2026-12-30"
+      }
+    },
+    "POST /api/books/bank/batches": {
+      "file": "books.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "offline stub 30 Dec: a floor (the stub stops at a 422 before the rows are read); the cost with rows is not measured yet",
+      "awaiting_client": {
+        "pr": "web build/batch-1230: the Batch upload page",
+        "since": "2026-12-30"
+      }
+    },
+    "POST /api/books/bank/batches/:id/state": {
+      "file": "books.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "offline stub 30 Dec: a floor (the stub stops at a 422 before the rows are read); the cost with rows is not measured yet",
+      "awaiting_client": {
+        "pr": "web build/batch-1230: the Batch upload page",
+        "since": "2026-12-30"
+      }
+    },
     "GET /api/books/bank/rules": {
       "file": "books.js",
       "trips": 6,
