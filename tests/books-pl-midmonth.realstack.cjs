@@ -63,6 +63,21 @@ const said = (reply) => JSON.stringify([reply.status, reply.body]).slice(0, 500)
     const nobody = '00000000-0000-4000-8000-000000000001';
     const statement = await withEntity(SHOP, (handle) => B.partyStatement(handle, SHOP, nobody, 'debtors', '2025-11-05', '2025-11-08')).then((read) => [read.opening_minor, read.rows.length, read.closing_minor], (error) => error.message);
     ok('a statement from 5 to 8 November, nothing of theirs that month: opening 0, no rows, closing 0', JSON.stringify(statement) === '[0,0,0]', JSON.stringify(statement));
+
+    /* a customer who has a history (posted last, so the figures above stand). HAND: they owe 50.00 from 20 Oct, 100.00 more on 10 Nov, 30.00 more on 5 Dec */
+    const customer = (await withEntity(SHOP, (h) => require(path.join(API, 'lib', 'local-identity')).addCustomer(h, SHOP, { name: 'Customer ' + RUN }))).local.identity_id;
+    const byRole = (role) => String(leaf.find((account) => account.role === role).code);
+    const statuses = [];
+    for (const [day, minor] of [['2025-10-20', 5000], ['2025-11-10', 10000], ['2025-12-05', 3000]]) {
+      const owed = await fetch(base + '/api/books/entries', { method: 'POST', headers: { 'content-type': 'application/json', 'x-test-as': JSON.stringify(owner) }, body: JSON.stringify({ date: day, narration: 'On account', client_ref: 'C' + day, lines: [{ account: byRole('debtors'), dr_minor: minor, party: customer }, { account: byRole('sales'), cr_minor: minor }] }) });
+      statuses.push(owed.status);
+    }
+    ok('the customer\'s three amounts post', statuses.join() === '200,200,200', statuses.join());
+    const theirs = async (from, to) => withEntity(SHOP, (handle) => B.partyStatement(handle, SHOP, customer, 'debtors', from, to)).then((read) => [read.opening_minor, read.rows.length, read.closing_minor], (error) => error.message);
+    const across = await theirs('2025-11-05', '2025-12-10');
+    ok('their statement from 5 November to 10 December: opening 50.00, two rows, closing 180.00', JSON.stringify(across) === '[5000,2,18000]', JSON.stringify(across));
+    const quiet = await theirs('2025-11-05', '2025-11-08');
+    ok('their statement from 5 to 8 November: opening 50.00, no rows, closing 50.00', JSON.stringify(quiet) === '[5000,0,5000]', JSON.stringify(quiet));
   } finally { server.close(); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })().catch((err) => { console.log('ERROR ' + (err && err.stack)); process.exit(1); });
