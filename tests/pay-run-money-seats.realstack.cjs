@@ -171,7 +171,12 @@ async function main() {
 
     /* the list of past runs: the figures by hand. Four live runs, one person: 100.00 paid by naming, 100.00 paid through the batch door, 90.00 entered again and not paid, 100.00 paid by the accepted payment */
     const runsAt = '/api/books/pay-runs';
-    const seen = await call(owner, 'GET', runsAt);
+    /* the trip counter counts a transaction once; the statements really sent are counted here, at the driver */
+    const Driver = require(require.resolve('pg', { paths: [API] })).Client;
+    const plain = Driver.prototype.query, sent = [];
+    Driver.prototype.query = function (statement, ...rest) { sent.push(String((statement && statement.text) || statement)); return plain.call(this, statement, ...rest); };
+    const seen = await call(owner, 'GET', runsAt).finally(() => { Driver.prototype.query = plain; });
+    const selects = sent.filter((one) => /^\s*(SELECT|WITH)\b/i.test(one)).length;
     const figures = (r) => ((r.body && r.body.runs) || []).map((one) => [one.net_minor, one.paid_minor, one.owed_minor, one.unnamed_minor, one.advance_minor]);
     const byHandFigures = [[10000, 10000, 0, 0, 0], [9000, 0, 9000, 0, 0], [10000, 10000, 0, 0, 0], [10000, 10000, 0, 0, 0]];
     ok('18 the owner reads the four live runs, newest booked first, each with what was to be paid, paid, still to pay, unnamed and advance', seen.status === 200 && seen.body.total === 4 && seen.body.currency === 'AUD' && JSON.stringify(figures(seen)) === JSON.stringify(byHandFigures), said(seen));
@@ -196,7 +201,8 @@ async function main() {
     const others = await call(otherOwner, 'GET', runsAt);
     ok('25 another shop reads its own runs: none', others.status === 200 && others.body.total === 0 && others.body.runs.length === 0, said(others));
     const listLine = require(path.join(API, 'round-trips.budget.json')).routes['GET /api/books/pay-runs'];
-    ok('26 the list costs no more round trips than its budget line', !!listLine && seen.trips > 0 && seen.trips <= listLine.trips, 'measured ' + seen.trips + ' for four runs, ' + paged.trips + ' for one, the line says ' + (listLine && listLine.trips));
+    ok('26 the list costs no more round trips than its budget line', !!listLine && seen.trips > 0 && seen.trips <= listLine.trips && (listLine.wire === null || sent.length <= listLine.wire), 'measured ' + seen.trips + ' for four runs, ' + paged.trips + ' for one, the line says ' + (listLine && listLine.trips));
+    console.log('     measured: ' + seen.trips + ' trips, ' + sent.length + ' statements sent, ' + selects + ' of them reads (SELECT or WITH), for four runs');
 
     /* a store that is not text: refused at each door, and the answer says nothing of the shop. The event door takes no store at all (422, not accepted here) */
     const rowsBefore = await rows();
