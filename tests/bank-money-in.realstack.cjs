@@ -88,13 +88,13 @@ async function main() {
       return got;
     };
     const till = [await sale(30000, 3000, { into: 'card', client_ref: 'till-card-' + RUN }), await sale(20000, 2000, { into: 'cash', client_ref: 'till-cash-' + RUN })];
-    const made = await call(who, 'POST', '/api/relationships/customers', { name: 'Hartwell Cafe ' + RUN });
-    const buyer = made.body && made.body.customer && (made.body.customer.customer_identity_id || made.body.customer.party_id || made.body.customer.id);
+    const customer = await call(who, 'POST', '/api/relationships/customers', { name: 'Hartwell Cafe ' + RUN });
+    const buyer = customer.body && customer.body.customer && (customer.body.customer.customer_identity_id || customer.body.customer.party_id || customer.body.customer.id);
     const invoice = await event({ date: E, kind: 'sale_invoice', customer: buyer, doc_no: 'INV-' + RUN, price_includes_tax: true, lines: [{ name: 'Goods', qty: 1, unit_price: 660, gst_rate: 10 }], client_ref: 'inv-' + RUN });
-    ok('setup: a till day of 330.00 by card and 220.00 in cash, and an open invoice of 660.00', till.every((one) => one.status === 200) && invoice.status === 200, said(till[0]) + said(till[1]) + said(made) + said(invoice));
+    ok('setup: a till day of 330.00 by card and 220.00 in cash, and an open invoice of 660.00', till.every((one) => one.status === 200) && invoice.status === 200, said(till[0]) + said(till[1]) + said(customer) + said(invoice));
     await stopped('the 330.00 card deposit answered Sale is held: the takings are still on the card account', 'clear_takings', () => sale(30000, 3000));
-    const net = await sale(29727, 2973);
-    ok('327.00, the card day less a fee, is near but not equal: it posts', net.status === 200, said(net));
+    const near = await sale(29727, 2973);
+    ok('327.00, the card day less a fee, is near but not equal: it posts', near.status === 200, said(near));
     const cash = await stopped('220.00 of takings still in cash in hand: a 220.00 Sale is held', 'move_cash', () => sale(20000, 2000));
     const otherRef = lineRef(), otherId = cash.body && cash.body.existing && cash.body.existing[0].entry_id;
     const other = [await sale(20000, 2000, { client_ref: otherRef, another_than: [otherId] }), await sale(20000, 2000, { client_ref: otherRef, another_than: [otherId] })];
