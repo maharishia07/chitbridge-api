@@ -17,4 +17,8 @@ assert.deepStrictEqual(figures(at(70000)), [0, 500000, 0, false], 'in credit: no
 assert.deepStrictEqual(figures(at(-120000, { limit_until: '2026-12-30' })), [120000, 0, 120000, true], 'ended yesterday');
 assert.deepStrictEqual(figures(at(-120000, { limit_until: '2026-12-31' })), [120000, 380000, 0, false], 'its last day still counts');
 assert.strictEqual(state({ limit_minor: 0, balance_minor: -1, today: '2026-12-31' }), null, 'no limit, nothing said');
+/* refused: a limit that is not a whole number of cents above zero gives no state, so nothing is offered to draw on */
+for (const limit of [-500000, 1500.5, '500000', undefined]) assert.strictEqual(at(-1, { limit_minor: limit }), null, 'a limit refused: ' + String(limit));
+/* fail closed: once the limit has ended it is closed: nothing is left to draw, even with the account in credit */
+assert.strictEqual(at(70000, { limit_until: '2026-12-30' }).left_minor, 0, 'an ended limit leaves nothing');
 console.log('  ok  an agreed limit');

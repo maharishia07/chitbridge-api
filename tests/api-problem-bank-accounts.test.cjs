@@ -54,7 +54,7 @@ function rowsFor(sql, params) {
   if (/SELECT vault FROM entity_profile/.test(sql)) rows = world.held[params[0]] ? [{ vault: world.held[params[0]] }] : [];
   else if (/UPDATE entity_profile SET vault/.test(sql)) world.writes += 1;
   else if (/FROM unnest/.test(sql)) rows = params[1].map((id) => ({ id, used: world.used }));
-  else if (/FROM account_balance\s+WHERE entity_id = \$1 AND account_id = \$2/.test(sql)) rows = [{ dr: world.net, cr: 0 }];
+  else if (/FROM account_balance\s+WHERE entity_id = \$1 AND account_id = ANY/.test(sql)) rows = params[1].map((id) => ({ account_id: id, dr: world.net, cr: 0 }));
   return { rows, rowCount: rows.length };
 }
 const mock = (relative, exported) => {

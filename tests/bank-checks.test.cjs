@@ -23,4 +23,15 @@ assert.deepStrictEqual(codes([account({ retired_on: '2026-12-01', last_entry: '2
 assert.deepStrictEqual(codes([account({ retired_on: '2026-12-01', last_entry: '2026-12-01' })]), [], 'an entry on the day is fine');
 assert.deepStrictEqual(codes([account({}), account({ name: 'Old', retired_on: '2026-12-01' })]), [], 'a retired account is no twin');
 assert.ok(!checksOf({ accounts: [account({}), account({ name: 'Savings', ledger_id: 'l2' })], books: true, currency: 'AUD', today: TODAY })[0].words.includes('111111'), 'no number in a sentence');
-console.log('bank-checks: 14 cases passed');
+/* refused and fail closed: when the database is unavailable, read rejects; it never answers with an empty list, which would read as nothing wrong */
+async function readFailsClosed() {
+  const schema = require.resolve('../lib/schema');
+  require.cache[schema] = { id: schema, filename: schema, loaded: true, exports: { hasTable: async () => true } };
+  const down = { query: async () => { throw new Error('database unavailable'); } };
+  await assert.rejects(require('../lib/bank-checks').read(down, 'e1', {}, [account({})], new Map()), /database unavailable/);
+}
+/* a failure ends the run non-zero, also one that arrives late */
+readFailsClosed().then(() => console.log('bank-checks: 15 cases passed'), (failure) => {
+  console.log('FAIL bank-checks: ' + failure.message);
+  process.exit(1);
+});
