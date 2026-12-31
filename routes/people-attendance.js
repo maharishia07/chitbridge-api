@@ -4,7 +4,7 @@
  * OWNER     cb-people
  * RISK      privacy
  * OWNS      POST /api/people/attendance/record · /cancel · /approve · /reopen and GET /week
- * FLOW      auth → schema check (lib/attendance-contract.js) → body checked (lib/attendance.js, pure) → whose: a person acts for themself, the owner and in-house accountant for anyone (lib/pay-details.payDetailsGate, the ONE seat check) → lib/attendance-store.js
+ * FLOW      auth → schema check (lib/attendance-contract.js) → body checked (lib/attendance.js, pure) → whose: a person acts for themself, the owner and a manager who can edit for anyone (lib/pay-details.hoursGate, the ONE hours seat check) → lib/attendance-store.js
  * CARD      17-people-employees-hr-and-payroll/attendance-shifts
  * CALLED BY server.js (mounted at /api/people/attendance, before /api/people)
  * ⭐ A PERSON SEES AND TOUCHES ONLY THEIR OWN: another person's id answers ATT_SEAT 403 for a plain seat; a shift that is not theirs answers like an unknown one (404).
@@ -28,7 +28,7 @@ const notReady = () => ({ status: 409, code: 'ATT_UNAVAILABLE', detail: attendan
 const noOne = () => ({ status: 404, code: 'NOT_FOUND', detail: 'We could not find that person.' });
 const noShift = () => ({ status: 404, code: 'NOT_FOUND', detail: 'We could not find that shift.' });
 const selfOf = (req) => String(req.identity.identity_id).toLowerCase();
-const mayAct = (req) => details.payDetailsGate(req);
+const mayAct = (req) => details.hoursGate(req);
 const seatFault = (req) => (mayAct(req) ? null : noSeat());
 const entityOf = (req) => auth.entityOf(req);
 const actorOf = (req) => req.identity.identity_id;
@@ -89,7 +89,7 @@ async function weekWork(req) {
   return { body: { available: true, person_id: whose.id, week_start: monday, shifts: found.shifts, worked_minutes: worked, approved: found.approved } };
 }
 
-/** approve a week (owner and in-house accountant only): the typed overtime is kept → { problem } or 201 { week } */
+/** approve a week (the hours seats only): the typed overtime is kept → { problem } or 201 { week } */
 async function approveWork(req) {
   const seat = seatFault(req);
   if (seat) return { problem: seat };
@@ -104,7 +104,7 @@ async function approveWork(req) {
   return { status: 201, body: { week: done.week } };
 }
 
-/** reopen an approved week with a note (owner and in-house accountant only) → { problem } or { reopened } */
+/** reopen an approved week with a note (the hours seats only) → { problem } or { reopened } */
 async function reopenWork(req) {
   const seat = seatFault(req);
   if (seat) return { problem: seat };

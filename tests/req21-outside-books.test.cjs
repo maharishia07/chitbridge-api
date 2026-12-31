@@ -2,7 +2,7 @@
 /**
  * req21-outside-books.test.cjs — requirement 21 changes who reads the BOOKS and the bank record, and nothing else.
  * HAND: for every person (hat × level × whole-business flag × sight of costs) the pages outside the books answer as they did before the requirement (develop 025ec1a5c), written out here by hand:
- *       outside = a manager who may edit, or a person of the whole business with sight of costs; pay details and attendance = a manager who may edit. Nobody loses and nobody gains.
+ *       outside = a manager who may edit, or a person of the whole business with sight of costs; attendance = a manager who may edit; pay details = a manager who may edit and holds the whole business.
  *       Every page outside the books asks that one answer (source), and the To do, a page of the books, does not.
  * Offline. Run: node tests/req21-outside-books.test.cjs
  */
@@ -11,7 +11,7 @@ const assert = require('./support/counted-assert.cjs');
 const fs = require('fs');
 const path = require('path');
 const { mayReadPartyMoney, mayReadBooks } = require('../lib/books-readers');
-const { payDetailsGate } = require('../lib/pay-details');
+const { payDetailsGate, hoursGate } = require('../lib/pay-details');
 
 const source = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
@@ -25,7 +25,8 @@ const source = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8
           const who = [hat, level, whole, costs].join(' ');
           const doesTheWork = hat === 'manager' && level === 'editor';
           assert.strictEqual(await mayReadPartyMoney(req, 'shop'), doesTheWork || (whole && costs), 'outside the books: ' + who);
-          assert.strictEqual(!!payDetailsGate(req), doesTheWork, 'pay details: ' + who);
+          assert.strictEqual(!!payDetailsGate(req), doesTheWork && whole, 'pay details: ' + who);
+          assert.strictEqual(!!hoursGate(req), doesTheWork, 'attendance: ' + who);
           if (mayReadBooks(req, 'book')) assert.ok(await mayReadPartyMoney(req, 'shop'), 'whoever reads the books reads outside them: ' + who);
           persons++;
         }
