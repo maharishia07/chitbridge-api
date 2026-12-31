@@ -7727,16 +7727,9 @@
      "SIGN_IN_FOR_LEDGER"
     ]
    },
-   "reads": [
-    "bank_rec_log",
-    "books_payment",
-    "chit_header",
-    "identities",
-    "journal_entry",
-    "journal_line"
-   ],
+   "reads": [],
    "writes": [],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -8541,7 +8534,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-bank-transfers.js",
    "line": 30,
-   "hash": "2c7c72209d288189",
+   "hash": "09bf9adfd7b99a91",
    "does": "A from and a to day in -> we read the moves between this shop's own bank accounts and which side a statement line has shown -> the accounts and the moves.",
    "errors": {
     "count": 1,
@@ -8557,7 +8550,9 @@
      "SIGN_IN_FOR_LEDGER"
     ]
    },
-   "reads": [],
+   "reads": [
+    "ledger_account"
+   ],
    "writes": [],
    "money": false,
    "actions": [],
@@ -8646,7 +8641,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · dd6b828bb, re-sign: the contract row declares the bank record gate the route already has (no gate change); the example names no country currency. Route and contract diff against develop read; 13 machine columns passed on the server register run of 3ba540982.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · S · 6f3f897da, re-sign: each account now also says statement_asked (additive, boolean, in the contract and the example): the one rule cash-roles.isAskedForStatement, with what is held read inside the same transaction under the shop id; gates, bounds, moves and refusals unchanged. One more statement is sent (the budget row is a floor, its signed-in cost still to measure live).",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -9746,7 +9741,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 751,
-   "hash": "bf7abf27e4415b8e",
+   "hash": "e77961189d04f275",
    "does": "Customer or supplier side, optionally the finance view, a search and a sort in -> we read who owes what by age (limits and interest for the owner only) -> one page of the dues list.",
    "errors": {
     "count": 1,
@@ -9853,7 +9848,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, re-sign: optional count, by, every adds by_period; the supplier column is left out for a reader without cost sight and cost_hidden says so. Route and contract diff against develop read; 13 machine columns pass on the register run.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · S · 6f3f897da, re-sign: new optional bill_nos=1 (bounded to that value): a row carries the numbers of its open bills; a seat that may not see costs gets customer numbers only, and null on a row with open supplier bills (cost.isCostBlind decides). Without it the answer keys are as before. The not-named ledger amounts now stop at the as-at day (same keys; figures of later-dated entries leave), and a typed bill now says its number.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11624,7 +11619,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 648,
-   "hash": "95db87cdc4c9e4a5",
+   "hash": "a2d339c0cae1b45d",
    "does": "A period word in -> we read sales, profit, owed, owing and cash ahead once, each by its own page's rule -> the overview for this reader.",
    "errors": {
     "count": 1,
@@ -11730,7 +11725,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-28 · S · onev head c0ca190e2, re-sign: since the version signed at 40536208b only the published answer shape moved (books_through, cash.in_transit, headline_includes, year_split declared; compare is object or null, as sent when there is no earlier range); handler, input, gate, codes and statuses unchanged. Read only, no test run.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · S · 6f3f897da, re-sign: to_collect and to_pay also say owed_minor and paid_ahead_minor (additive, allow-listed; absent when the side is not read, so a seat without cost sight gets no supplier figure); minor keeps its net meaning and stops at the as-at day. Handler and gates unchanged.",
     "lifecycle": "stable"
    },
    "status": "meets standard",

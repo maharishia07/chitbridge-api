@@ -251,6 +251,7 @@ INFRA.push('books-pl-compare.js'); /* requirements 14-16: lays the engine's own 
 PENDING.push('books-practice-bank.js'); /* ACC-675: bank less books per client and tile sums, through MoneyOps; cb-capability's call whether it moves to an engine */
 ENGINE.push('bank-recon.js', 'bank-recon-match.js'); /* engines v1.179.0: the bank matching, adopted */
 ENGINE.push('bank-rule-compare.js'); /* engines v1.181.0: a rule being written held against the rules there, adopted */
+ENGINE.push('bank-rule-posting.js'); /* engines v1.183.0: what holds for posting by itself, split out of bank-recon-match, adopted */
 INFRA.push('bank-log-lines.js', 'bank-transfers.js', 'books-action-body.js', 'books-bank-moves.js', 'books-returns-periods.js', 'books-todo-suspense.js'); /* 30 Dec join: reads laid side by side, a To do row, an action's body and the door that posts own-account moves through the books' writer; sums through MoneyOps, no posting or tax rule of their own */
 /* 27 Dec, the joined build's lib files */
 INFRA.push('bank-last4.js'); /* the last four digits of a bank account's number, one read and one write; no figure, no rule */
