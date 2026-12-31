@@ -651,6 +651,13 @@ jobs:
           NODE_ENV: test
           CB_WEB_REPO: .side/chitbridge-web
         run: node tests/bank-same-again-page.realstack.cjs
+      - name: BANK LINE AND A HELD BILL (31 Dec) · the Bank sheet's own code asks about a supplier's bill on hold before it is paid; real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: CB_WEB_DIR="$PWD/.side/chitbridge-web" node tests/bank-held-bill-page.realstack.cjs
       - name: DAYBOOK ONE READER (10 Dec) · total_minor, posted_by, needs / quiet per day on real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
