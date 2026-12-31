@@ -1,6 +1,49 @@
 {
   "_doc": "DB10: round-trip ceiling per route the web client calls. trips = X-DB-Trips, wire = statements sent. Lower it when a route gets cheaper (node tests/round-trips-all.test.cjs --write); never raise without saying why. fired:false = placeholder ceiling, the route could not be fired offline (see why). basis:\"live from sit-in <date>\" = the line is the dearer of the offline stub and round-trips.live.json (a real shop with data); registered_only = a registered route the web does not call, fired too so trips_budgeted can be met. A fired:false line with a 4xx why is a placeholder: the stub only reached a floor and the route needs a live measure.",
   "routes": {
+    "DELETE /api/governance/bank-accounts/:ref": {
+      "file": "governance.js",
+      "trips": 50,
+      "wire": null,
+      "fired": false,
+      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
+    },
+    "GET /api/governance/bank-accounts": {
+      "file": "governance.js",
+      "trips": 1,
+      "wire": 7,
+      "fired": true,
+      "status": 200,
+      "registered_only": true
+    },
+    "PATCH /api/governance/bank-accounts/:ref": {
+      "file": "governance.js",
+      "trips": 50,
+      "wire": null,
+      "fired": false,
+      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
+    },
+    "POST /api/governance/bank-accounts": {
+      "file": "governance.js",
+      "trips": 50,
+      "wire": null,
+      "fired": false,
+      "why": "stub answered 422 (a floor); needs a live measure on sit-in"
+    },
+    "POST /api/governance/bank-accounts/:ref/bring-back": {
+      "file": "governance.js",
+      "trips": 50,
+      "wire": null,
+      "fired": false,
+      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
+    },
+    "POST /api/governance/bank-accounts/:ref/retire": {
+      "file": "governance.js",
+      "trips": 50,
+      "wire": null,
+      "fired": false,
+      "why": "stub answered 404 (a floor); needs a live measure on sit-in"
+    },
     "GET /api/books-actions/drafts": {
       "file": "books-actions.js",
       "trips": 1,

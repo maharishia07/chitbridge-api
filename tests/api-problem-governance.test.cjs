@@ -489,7 +489,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   if (flagValue('--freeze')) return kit.freeze(flagValue('--freeze'), MINE);
   installStubs();
   const router = require(path.join(HERE, ROUTE_FILE));
-  const routes = kit.routesOf(router, MOUNT).filter(MINE);
+  const routes = Object.fromEntries(Object.entries(kit.routesOf(router, MOUNT)).filter(([route]) => MINE(route)));
   const app = express();
   app.use((req, res, next) => {
     req.id = 'req-test';

@@ -76,6 +76,9 @@
    "output_allowlist": true,
    "junk_fuzz": true
   },
+  "DELETE /api/governance/bank-accounts/:ref": {
+   "foreign_id_404": true
+  },
   "DELETE /api/keys/:jti": {
    "foreign_id_404": true,
    "output_allowlist": true,
@@ -290,6 +293,10 @@
    "output_allowlist": true,
    "bfla_role_check": true,
    "foreign_id_404": true
+  },
+  "GET /api/books/bank/transfers": {
+   "bfla_role_check": true,
+   "output_allowlist": true
   },
   "GET /api/books/bs": {
    "output_allowlist": true,
@@ -1509,6 +1516,9 @@
    "output_allowlist": true,
    "junk_fuzz": true
   },
+  "PATCH /api/governance/bank-accounts/:ref": {
+   "foreign_id_404": true
+  },
   "PATCH /api/products/:id": {
    "output_allowlist": true,
    "junk_fuzz": true
@@ -1747,6 +1757,10 @@
    "output_allowlist_basis": "recordings",
    "bfla_role_check": true,
    "foreign_id_404": true
+  },
+  "POST /api/books/bank/transfers/accept": {
+   "bfla_role_check": true,
+   "output_allowlist": true
   },
   "POST /api/books/check": {
    "output_allowlist": true,
@@ -2448,6 +2462,12 @@
   },
   "POST /api/governance/ai-draft": {
    "output_allowlist": true
+  },
+  "POST /api/governance/bank-accounts/:ref/bring-back": {
+   "foreign_id_404": true
+  },
+  "POST /api/governance/bank-accounts/:ref/retire": {
+   "foreign_id_404": true
   },
   "POST /api/governance/boilerplate/:key/adopt": {
    "output_allowlist": true,
@@ -3233,14 +3253,6 @@
   },
   "PUT /api/testing/cmdb/:ci": {
    "junk_fuzz": true
-  },
-  "GET /api/books/bank/transfers": {
-   "bfla_role_check": true,
-   "output_allowlist": true
-  },
-  "POST /api/books/bank/transfers/accept": {
-   "bfla_role_check": true,
-   "output_allowlist": true
   }
  },
  "junk_fuzz": {
