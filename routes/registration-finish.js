@@ -2,13 +2,15 @@
 /**
  * routes/registration-finish.js — STEP 3 OF REGISTERING: POST /api/entities/register/finish (a part of routes/entities.js, which uses it).
  * OWNS      the finish route and its cap · closeRegistration (the User ID claimed and the hold lifted in one statement) · the refusals of finish
- * USES      lib/registration-hold (the mark, the ticket, the sign-in answer) · routes/signin (onboardOwner, sessionRefused, note, jtiOf)
+ * USES      lib/registration-hold (the mark, the ticket, the sign-in answer) · lib/owner-onboarding · routes/signin (sessionRefused, note, jtiOf)
  * CARD      18-identity-sign-in-and-access/sign-in
  * OWNER     cb-security
  * RISK      security
  */
 const router = require('express').Router();
 const signin = require('./signin');
+const { onboardOwner } = require('../lib/owner-onboarding');
+const log = require('../lib/logger');
 const hold = require('../lib/registration-hold');
 const identityAuth = require('../lib/identity-auth');
 const sessions = require('../lib/person-session');
@@ -61,13 +63,13 @@ async function finishRegistration(req, res) {
       return refusedFinish(req, res, 409, { error: 'That User ID is taken', code: 'USER_ID_TAKEN', message: '"' + wanted.value + '" is already registered. Choose another.', suggestion: wanted.value + '-' + (10 + require('crypto').randomInt(90)) });
     }
     if (!identity) return refusedFinish(req, res, 409, FINISHED);
-    const constitution = await signin.onboardOwner(req, identity);
+    const constitution = await onboardOwner(req, identity);
     const token = await identityAuth.issueToken(query, identity, device);
     signin.note(req, identity, 'in', 'otp', null, signin.jtiOf(token));
     return res.json(hold.signedIn(identity, token, constitution));
   } catch (err) {
     if (signin.sessionRefused(err, req, res, identity, 'otp')) return;
-    console.error('Finish registration error:', err.message);
+    log.error('Finish registration error', { why: String(err && err.message) });
     problem(req, res, failed(err, req, 'Registration failed'));
   }
 }

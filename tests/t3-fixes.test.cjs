@@ -93,8 +93,8 @@ require.cache[require.resolve(path.join(API, 'db'))] = { id: 'db', loaded: true,
   t('the commit refuses a cut workbook before it writes', imp.indexOf('workbookCut') > 0 && imp.indexOf('workbookCut') < imp.indexOf('commitFields'));
 
   console.log('\n-- SIGNIN-CONST --');
-  const si = src('routes/signin.js');
-  const mint = si.slice(si.indexOf('INSERT INTO entity_governance'), si.indexOf('INSERT INTO entity_governance') + 600);
+  const si = src('lib/owner-onboarding.js'); /* the owner's onboarding moved out of routes/signin.js (size split) */
+  const mint =si.slice(si.indexOf('INSERT INTO entity_governance'), si.indexOf('INSERT INTO entity_governance') + 600);
   t('the stamp moves only when the request named it, or the key is unchanged',
     /WHERE \$5::boolean OR entity_governance\.constitution_key = EXCLUDED\.constitution_key/.test(mint), mint);
   t('"named" is the constitution actually found, not the default it fell back to',
