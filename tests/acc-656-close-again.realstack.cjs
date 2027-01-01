@@ -73,8 +73,9 @@ const balance = async (pg, shop, role) => Number((await pg.query('SELECT COALESC
 const monthStatus = async (pg, shop, month) => (await pg.query("SELECT status FROM fiscal_period WHERE entity_id = $1 AND fiscal_year = '2026-27' AND period = $2", [shop.entity, month])).rows[0].status;
 
 /** the quarter of the header, closed once (and `paid` paid before the close) */
-async function closedQuarter(pg, tag, paid, setUp) {
-  const shop = await newShop(pg, tag, setUp);
+async function closedQuarter(pg, tag, paid) {
+  /* this shop closes by the quarter, so it lodges by the quarter: the return page reads a period's state from the shop's own lodging period */
+  const shop = await newShop(pg, tag, Object.assign({}, AU, { particulars: { basis: 'accrual', period: 'quarterly' } }));
   await gst(shop, '2026-07-10', 132000, 0);
   await gst(shop, '2026-08-10', 0, 50000);
   const q1 = await periodOn(shop, 'quarterly', '2026-08-15');
@@ -203,8 +204,7 @@ const owes = (r, minor) => expect(r.status === 200 && Number(r.b.still_to_pay_to
       return said(again);
     });
     await kase('CA-G', 'ACC-667: a late entry in a closed quarter is said on the return, with close_again; closing again clears it', async () => {
-      /* the card reads a period's state by the shop's own lodging period, so this shop, asked about its quarter, lodges by the quarter */
-      const { shop, q1 } = await closedQuarter(pg, 'g', 0, Object.assign({}, AU, { particulars: { basis: 'accrual', period: 'quarterly' } }));
+      const { shop, q1 } = await closedQuarter(pg, 'g');
       const quiet = await closedState(shop, 'quarterly', '2026-08-15');
       expect(!quiet.changed_since && !quiet.close_again, 'nothing to say right after the close: ' + JSON.stringify(quiet));
       await open(shop, 3);
