@@ -94,7 +94,7 @@ async function main() {
     const pay = await call('POST', '/api/books/payments/preview', { party_id: one, direction: 'out', amount_minor: 12000, currency: 'AUD', allocate: 'oldest_first' });
     ok('before paying, it is said', (pay.body.warnings || []).some((w) => w.code === 'seems_duplicated'), pay.body);
 
-    const note = await call('POST', '/api/books/events', { event: 'purchase_return', date: DAY, client_ref: RUN + 'note', supplier: one, against_ref: 'CB-120', reason: 'sent back', lines: lines(20) });
+    const note = await call('POST', '/api/books/events', { event: 'debit_note', date: DAY, client_ref: RUN + 'note', supplier: one, against_ref: 'CB-120', lines: lines(20) });
     ok('a debit note naming the plain number is asked which, with both', note.status === 409 && /CB-120-01/.test(JSON.stringify(note.body)) && /CB-120-02/.test(JSON.stringify(note.body)), note);
 
     await posted(body(one, 'CB-120', 120));

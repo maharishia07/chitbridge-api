@@ -43,6 +43,7 @@ REVOKE ALL ON supplier_bill_twin FROM PUBLIC;
 REVOKE ALL ON supplier_bill_twin FROM cb_app;
 REVOKE ALL ON supplier_bill_twin FROM cb_backup;
 GRANT SELECT, INSERT ON supplier_bill_twin TO cb_app;
+REVOKE UPDATE, DELETE, TRUNCATE ON supplier_bill_twin FROM cb_app;   -- insert-only (DB-86): said beside its grant
 GRANT SELECT ON supplier_bill_twin TO cb_backup;
 
 COMMIT;
