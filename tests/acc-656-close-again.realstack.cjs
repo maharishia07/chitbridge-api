@@ -48,8 +48,8 @@ async function partiesOf(pg, shop, tag) {
   shop.pg = pg;
 }
 
-async function newShop(pg, tag, setUp) {
-  const shop = await freshShop(RUN + tag, 'Close again ' + tag, setUp || AU);
+async function newShop(pg, tag) {
+  const shop = await freshShop(RUN + tag, 'Close again ' + tag, AU);
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
   await pg.query("UPDATE books_setting SET enabled_at = '2025-07-02T05:00:00Z' WHERE entity_id = $1", [shop.entity]);
   shop.code = {};
@@ -74,8 +74,7 @@ const monthStatus = async (pg, shop, month) => (await pg.query("SELECT status FR
 
 /** the quarter of the header, closed once (and `paid` paid before the close) */
 async function closedQuarter(pg, tag, paid) {
-  /* this shop closes by the quarter, so it lodges by the quarter: the return page reads a period's state from the shop's own lodging period */
-  const shop = await newShop(pg, tag, Object.assign({}, AU, { particulars: { basis: 'accrual', period: 'quarterly' } }));
+  const shop = await newShop(pg, tag);
   await gst(shop, '2026-07-10', 132000, 0);
   await gst(shop, '2026-08-10', 0, 50000);
   const q1 = await periodOn(shop, 'quarterly', '2026-08-15');
@@ -210,7 +209,7 @@ const owes = (r, minor) => expect(r.status === 200 && Number(r.b.still_to_pay_to
       await open(shop, 3);
       await gst(shop, '2026-09-20', 10000, 0);
       const late = await closedState(shop, 'quarterly', '2026-08-15');
-      expect(Number(late.still_to_pay_minor) === 82000 && late.changed_since && Number(late.changed_since.tax_moved_minor) === 10000 && late.close_again === true, 'carried 820.00, changed by 100.00: ' + JSON.stringify(late));
+      expect(Number(late.still_to_pay_minor) === 82000 && late.changed_since && Number(late.changed_since.tax_moved_minor) === 10000 && late.close_again === true, 'carried 820.00, changed by 100.00: ' + JSON.stringify(late) + ' PROBE quiet=' + JSON.stringify(quiet) + ' ret=' + JSON.stringify((await j('/api/books/returns?frequency=quarterly&on=2026-08-15', { token: shop.token })).b, (k, v) => (k === 'boxes' || k === 'periods' ? (k === 'periods' ? v.filter((p) => p.start <= '2026-08-15' && p.end >= '2026-08-15') : undefined) : v)));
       owes(await close(shop, q1), 92000);
       const after = await closedState(shop, 'quarterly', '2026-08-15');
       expect(Number(after.still_to_pay_minor) === 92000 && !after.changed_since && !after.close_again, 'closed again: ' + JSON.stringify(after));
