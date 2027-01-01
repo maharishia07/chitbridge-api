@@ -499,6 +499,7 @@ jobs:
           node tests/bank-line-claim.realstack.cjs
           node tests/bank-line-backfill.realstack.cjs
           node tests/firm-bank-batch.realstack.cjs
+          node tests/bank-lines-count-from.realstack.cjs
       - name: BANK AND TAX RETURN (28 Dec) · a reversal read on its own day, a waiting credit read the same on the Ledger page, a payment answered again, a parked line on the To do - real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
