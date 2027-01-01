@@ -1418,7 +1418,8 @@
     "entries[].evidence.cite_status",
     "entries[].evidence.flag_why",
     "entries[].source_chit_id",
-    "entries[].evidence.reversal"
+    "entries[].evidence.reversal",
+    "entries[].evidence.own_record"
    ],
    "free": [
     "sales_by_day",

@@ -165,6 +165,14 @@ const actor = (level) => ({ identity: { identity_id: 'a1', identity_type: 'actor
   await Evidence.attentionIn(spy, SHOP, { pack: null, cur: 'AUD' }, '2026-01-01', '2026-12-31');
   check('with the columns, no_source and no_file exclude an entry that holds its own file', /e\.entry_id = je\.entry_id/.test(seen.join('\n')), seen[0]);
 
+  /* W2-46 (owner, 2027-01-01): "No receipt" is for what the shop buys: its own sales invoice and a customer's money are never counted as missing one, and their rows say so */
+  check('the no_source count leaves out our own sales and the money customers paid', seen.some((sql) => /je\.event_type = ANY\(ARRAY\['sale_bill','payment_received'\]\)/.test(sql)), seen);
+  handle.query = async () => ({ rows: [] });
+  storage.listForEntries = async () => [];
+  const typed = ['sale_bill', 'payment_received', 'purchase_bill', 'payment_made', 'expense'].map((type) => ({ item: { entry_id: ENTRY }, chit_id: null, entry: { event_type: type }, lines: [] }));
+  await Evidence.attach(handle, typed, { flag: false });
+  check('own_record is on our sale and on money received, and on nothing bought', typed.map((row) => row.item.evidence.own_record === true).join() === 'true,true,false,false,false', typed.map((row) => row.item.evidence));
+
   console.log('\n  ' + total + ' checks, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.log('  CRASH ' + (e && e.stack)); process.exit(1); });
