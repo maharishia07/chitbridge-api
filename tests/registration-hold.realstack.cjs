@@ -75,6 +75,15 @@ const mail = (tag) => RUN + '-' + tag + '@test.chitbridge';
     const found = await j('/api/entities/search?q=' + encodeURIComponent(hiddenName), { token: own.b.token });
     await check('R-1 name search does not find an unfinished shop', found.status === 200 && !JSON.stringify(found.b.results || []).includes(hiddenName), said(found));
 
+    /* R-8 a code past its 10 minutes: the row's clock is set back here in the test, the product's rule is untouched */
+    const late = mail('late');
+    ok(await register(late, RUN + '-late', 'Late ' + RUN), 'register, code left to expire');
+    const life = (await pg.query('SELECT extract(epoch FROM (otp_expires_at - NOW())) AS s FROM identities WHERE email = $1', [late])).rows[0];
+    await check('R-8 a registration code lives 10 minutes', Number(life.s) > 8 * 60 && Number(life.s) <= 10 * 60, JSON.stringify(life));
+    await pg.query("UPDATE identities SET otp_expires_at = NOW() - INTERVAL '1 second' WHERE email = $1", [late]);
+    const stale = await verify(late);
+    await check('R-8 an expired code is refused and opens nothing', stale.status >= 400 && stale.b.finish_registration === undefined && stale.b.token === undefined, said(stale));
+
     const old = mail('old');
     ok(await post('/api/entities/register', { email: old, user_id: RUN + '-oldway', display_name: 'Old way ' + RUN }), 'old register');
     const oldIn = await verify(old);

@@ -480,6 +480,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bank-seat.realstack.cjs
+      - name: REGISTER IN TWO STEPS (1 Jan) · the code gives no session, finish makes the shop once, a User ID is held only by a finished shop, real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/registration-hold.realstack.cjs
       - name: BANK LINE AGAIN (17 Dec) · Undo line then add again - a fresh entry under the SAME reference (b947), a non-bank reference stays once, real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
