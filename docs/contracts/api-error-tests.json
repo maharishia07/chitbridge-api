@@ -1473,6 +1473,7 @@
  "GET /api/people/pay-items": [
   401,
   403,
+  422,
   500
  ],
  "GET /api/people/payroll/calendar": [
@@ -2704,6 +2705,8 @@
  "POST /api/books/party/:id/bills/both-real": [
   401,
   403,
+  404,
+  409,
   422,
   500
  ],
