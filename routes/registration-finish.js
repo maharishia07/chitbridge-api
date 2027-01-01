@@ -3,6 +3,8 @@
  * routes/registration-finish.js — STEP 3 OF REGISTERING: POST /api/entities/register/finish (a part of routes/entities.js, which uses it).
  * OWNS      the finish route and its cap · closeRegistration (the User ID claimed and the hold lifted in one statement) · the refusals of finish
  * USES      lib/registration-hold (the mark, the ticket, the sign-in answer) · lib/owner-onboarding · routes/signin (sessionRefused, note, jtiOf)
+ * CALLED BY routes/entities.js (router.use)
+ * FLOW      finish ──▶ askedFinish (ticket, device, terms, User ID) ──▶ claimShop ──▶ onboardOwner ──▶ session
  * CARD      18-identity-sign-in-and-access/sign-in
  * OWNER     cb-security
  * RISK      security
@@ -45,26 +47,42 @@ function wantedUserId(typed) {
   return verdict.ok ? { value: verdict.value } : { words: { error: 'Choose a User ID', code: 'USER_ID_INVALID', message: verdict.reason } };
 }
 
+const refusal = (status, words) => ({ refused: { status, words } });
+const accepted = (given) => typeof given === 'string' && !isNaN(Date.parse(given));
+
+/** what finish was sent, judged → { identityId, device, userId } or { refused } */
+function askedFinish(req) {
+  const identityId = hold.ticketIdentity(req.body.registration_token);
+  if (!identityId) return refusal(401, EXPIRED);
+  const device = sessions.deviceOfSignin(req);
+  if (!sessions.deviceIdOf(device.device_id)) return refusal(400, NO_DEVICE_WORDS);
+  if (!accepted(req.body.agreed_at)) return refusal(400, { error: 'Accept the terms', code: 'TERMS_REQUIRED', message: 'Accept the terms to finish.' });
+  const wanted = wantedUserId(req.body.user_id);
+  if (wanted.words) return refusal(400, wanted.words);
+  return { identityId, device, userId: wanted.value };
+}
+
+/** the held shop becomes the caller's → { identity } or { refused }: the name taken meanwhile, or already finished */
+async function claimShop({ identityId, userId }) {
+  try {
+    const identity = await closeRegistration(identityId, userId);
+    return identity ? { identity } : refusal(409, FINISHED);
+  } catch (err) {
+    if (!(err && err.code === '23505')) throw err;
+    return refusal(409, { error: 'That User ID is taken', code: 'USER_ID_TAKEN', message: '"' + userId + '" is already registered. Choose another.', suggestion: userId + '-' + (10 + require('crypto').randomInt(90)) });
+  }
+}
+
 /** finishRegistration — step 3 of registering: the ticket of a confirmed mailbox, the User ID, the setup, the checked country details and the terms → the shop is made and signed in */
 async function finishRegistration(req, res) {
   let identity = null;
   try {
-    const identity_id = hold.ticketIdentity(req.body.registration_token);
-    if (!identity_id) return refusedFinish(req, res, 401, EXPIRED);
-    const device = sessions.deviceOfSignin(req);
-    if (!sessions.deviceIdOf(device.device_id)) return refusedFinish(req, res, 400, NO_DEVICE_WORDS);
-    if (!(typeof req.body.agreed_at === 'string' && !isNaN(Date.parse(req.body.agreed_at)))) return refusedFinish(req, res, 400, { error: 'Accept the terms', code: 'TERMS_REQUIRED', message: 'Accept the terms to finish.' });
-    const wanted = wantedUserId(req.body.user_id);
-    if (wanted.words) return refusedFinish(req, res, 400, wanted.words);
-    try {
-      identity = await closeRegistration(identity_id, wanted.value);
-    } catch (err) {
-      if (!(err && err.code === '23505')) throw err;
-      return refusedFinish(req, res, 409, { error: 'That User ID is taken', code: 'USER_ID_TAKEN', message: '"' + wanted.value + '" is already registered. Choose another.', suggestion: wanted.value + '-' + (10 + require('crypto').randomInt(90)) });
-    }
-    if (!identity) return refusedFinish(req, res, 409, FINISHED);
+    const asked = askedFinish(req);
+    const claimed = asked.refused ? asked : await claimShop(asked);
+    if (claimed.refused) return refusedFinish(req, res, claimed.refused.status, claimed.refused.words);
+    identity = claimed.identity;
     const constitution = await onboardOwner(req, identity);
-    const token = await identityAuth.issueToken(query, identity, device);
+    const token = await identityAuth.issueToken(query, identity, asked.device);
     signin.note(req, identity, 'in', 'otp', null, signin.jtiOf(token));
     return res.json(hold.signedIn(identity, token, constitution));
   } catch (err) {

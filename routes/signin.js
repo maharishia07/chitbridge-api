@@ -413,6 +413,12 @@ async function accountIdAfterRestart(req, row) {
   return row.identity_id;
 }
 
+/** an owner's ask on an account already here → its id (after a restart); a registration not yet proven gets the short-lived code */
+async function askedAccountId(req, row) {
+  if (req.signinDoor === 'register' && req.body.mode !== 'login' && row.status === 'pending') req.registrationCode = true;
+  return accountIdAfterRestart(req, row);
+}
+
 /** ask — the code door: find who was typed and send them a first code, answering every caller alike (SEC-81) */
 async function ask(req, res, next) {
   try {
@@ -472,8 +478,7 @@ async function ask(req, res, next) {
       display_name = sanitise(req.body.display_name || input);
       const existing = (await signinLookup.candidates(query, 'email', email)).filter(identityAuth.isAccount).filter((person) => person.identity_type === 'entity'); // SEC-130; an employee or a customer on this e-mail was answered above by the contact lookup (a removed one is not found, so no code goes to its address)
       if (existing.length > 0) {
-        identity_id = await accountIdAfterRestart(req, existing[0]);
-        if (req.signinDoor === 'register' && req.body.mode !== 'login' && existing[0].status === 'pending') req.registrationCode = true;
+        identity_id = await askedAccountId(req, existing[0]);
         console.log(`Existing entity login: ${identity_id}`); /* N2: ids in the host log, never addresses */
       } else if (req.signinDoor === 'register' && req.body.mode !== 'login') {
         return next(); // ⭐ a new e-mail at /api/entities/register is a REGISTRATION — routes/entities.js. No other door creates.
