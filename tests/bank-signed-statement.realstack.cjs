@@ -35,7 +35,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Lines = require(path.join(API, 'lib', 'books-todo-bank-lines'));
-const EXPECTED = 11; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 14; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bg' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -95,6 +95,10 @@ async function main() {
     const after = await toAnswer();
     ok('its one line is to answer', after.open === 1 && after.uncounted === 0, JSON.stringify(after));
     ok('the To do row says it', todoRow(after).length === 1 && todoRow(after)[0].n === 1 && /^1 bank line is still to answer\./.test(todoRow(after)[0].words), JSON.stringify(todoRow(after)));
+    const laterMonth = new Date(Date.parse(today + 'T00:00:00Z') + 62 * 86400000).toISOString().slice(0, 7);
+    const page = await call(owner, 'GET', '/api/books/bank/statement-files?months=1&to=' + laterMonth);
+    const keptIds = ((page.body && page.body.kept) || []).map((one) => one.id);
+    ok('a page of later months still carries it as an older unsigned statement, and not the signed one', keptIds.includes(later) && !keptIds.includes(first), JSON.stringify([page.status, keptIds, later, first]));
     const held = await signNow(today, 125000, sha());
     ok('the next sign-off is held: BANK_LINES_UNMATCHED', held.status === 409 && codeOf(held) === 'BANK_LINES_UNMATCHED', JSON.stringify(held.body));
     ok('the old sign-off stays', old.length === 1 && (await signedRows()).join() === old.join(), JSON.stringify([old, await signedRows()]));
@@ -105,6 +109,13 @@ async function main() {
     ok('answered: nothing left, the row goes', done.open === 0 && done.uncounted === 0 && todoRow(done).length === 0, JSON.stringify(done));
     const second = await signNow(today, 155000, laterSha);
     ok('and the later statement signs at 155000; both sign-offs stand', second.status === 201 && (await signedRows()).length === 2, JSON.stringify(second.body));
+
+    const ownSha = sha();
+    const onDevice = await signNow(today, 155000, ownSha.slice(0, 16));
+    ok('a sign-off made of a file before it is kept', onDevice.status === 201, JSON.stringify(onDevice.body));
+    await count(await keep('device.csv', today, ownSha), 1);
+    const mine = await toAnswer();
+    ok('the file it names stays signed when kept afterwards', mine.open === 0, JSON.stringify(mine));
   } finally {
     server.close();
   }
