@@ -5,16 +5,16 @@
   "routes": 772,
   "no_does": 8,
   "not_started": 0,
-  "partial": 13,
-  "meets": 759,
+  "partial": 11,
+  "meets": 761,
   "columns": {
    "strict_input": {
     "applies": 406,
-    "failing": 3
+    "failing": 0
    },
    "output_allowlist": {
     "applies": 772,
-    "failing": 2
+    "failing": 1
    },
    "foreign_id_404": {
     "applies": 240,
@@ -22,7 +22,7 @@
    },
    "idempotent_money_write": {
     "applies": 15,
-    "failing": 1
+    "failing": 0
    },
    "inbound_validated": {
     "applies": 6,
@@ -12713,7 +12713,7 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
@@ -12793,7 +12793,7 @@
     "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · M · 11727dabe, sign: new read: past pay runs with each person, behind the pay seat (an outside firm refused), never kept by a cache, the log carries no name or figure; page, limit and optional person, not an id is 422; closed run and person shapes; true total past the last page; every read is of this shop only. Two moneys on a run is 409 as registered. Every page reads all the shop's pay money rows, which grows with history. All 13 machine columns read yes on the register built here with the three generator result files of the server run at 11727dabe laid over, uncommitted; no tests run by the reviewer.",
     "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -34521,7 +34521,7 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
@@ -59287,12 +59287,12 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
-    "strict_input": false,
+    "strict_input": true,
     "output_allowlist": false,
     "foreign_id_404": false,
     "idempotent_money_write": true,
@@ -59417,15 +59417,15 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
     "status_codes": true,
-    "strict_input": false,
+    "strict_input": true,
     "output_allowlist": true,
     "foreign_id_404": true,
-    "idempotent_money_write": false,
+    "idempotent_money_write": true,
     "inbound_validated": true,
     "trips_budgeted": true
    },
@@ -59497,9 +59497,9 @@
     "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · M · 11727dabe, sign: new write: says whom money already paid was for, posts no entry; pay seat and owner or accountant, once-only key required, a second naming adds only up to what is left of the payment, an unknown, foreign or ill-formed run is one same 404; refusals name a row, never a person or a figure. All 13 machine columns read yes on the register built here with the three generator result files of the server run at 11727dabe laid over, uncommitted; no tests run by the reviewer.",
     "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
-   "offline": "online-only",
+   "offline": "idempotent",
    "round_trips": {
     "trips": 6,
     "wire": null,
@@ -73706,13 +73706,13 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
-    "strict_input": false,
-    "output_allowlist": false,
+    "strict_input": true,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
