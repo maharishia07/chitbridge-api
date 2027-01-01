@@ -1928,6 +1928,7 @@
    "foreign_id_404": true
   },
   "POST /api/books/party/:id/bills/both-real": {
+   "output_allowlist": true,
    "foreign_id_404": true
   },
   "POST /api/books/pay-runs/:run_id/money": {
