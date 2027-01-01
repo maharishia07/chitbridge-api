@@ -300,10 +300,6 @@
    "bfla_role_check": true
   },
   "GET /api/books/bank/transfers": {
-   "output_allowlist": true,
-   "bfla_role_check": true
-  },
-  "GET /api/books/bank/transfers": {
    "bfla_role_check": true,
    "output_allowlist": true
   },
@@ -466,6 +462,9 @@
    "junk_fuzz": true,
    "foreign_id_404": true,
    "bfla_role_check": true
+  },
+  "GET /api/books/pay-runs": {
+   "output_allowlist": true
   },
   "GET /api/books/payments/:id/advice": {
    "output_allowlist": true,
@@ -1517,8 +1516,8 @@
   },
   "PATCH /api/entities/profile": {
    "junk_fuzz": true,
-   "output_allowlist": true,
-   "bfla_role_check": true
+   "bfla_role_check": true,
+   "output_allowlist": true
   },
   "PATCH /api/folders/:id": {
    "output_allowlist": true,
@@ -1781,10 +1780,6 @@
    "bfla_role_check": true
   },
   "POST /api/books/bank/transfers/accept": {
-   "output_allowlist": true,
-   "bfla_role_check": true
-  },
-  "POST /api/books/bank/transfers/accept": {
    "bfla_role_check": true,
    "output_allowlist": true
   },
@@ -1930,6 +1925,10 @@
   "POST /api/books/parties/:id/dispute": {
    "output_allowlist": true,
    "junk_fuzz": true,
+   "foreign_id_404": true
+  },
+  "POST /api/books/pay-runs/:run_id/money": {
+   "output_allowlist": true,
    "foreign_id_404": true
   },
   "POST /api/books/payments": {
@@ -2390,6 +2389,9 @@
    "output_allowlist": true
   },
   "POST /api/entities/register": {
+   "output_allowlist": true
+  },
+  "POST /api/entities/register/finish": {
    "output_allowlist": true
   },
   "POST /api/entities/verify": {
@@ -3284,13 +3286,6 @@
   },
   "PUT /api/testing/cmdb/:ci": {
    "junk_fuzz": true
-  },
-  "GET /api/books/pay-runs": {
-   "output_allowlist": true
-  },
-  "POST /api/books/pay-runs/:run_id/money": {
-   "output_allowlist": true,
-   "foreign_id_404": true
   }
  },
  "junk_fuzz": {

@@ -88,7 +88,7 @@ function extras(tools) {
   const DEVICE = { 'x-device-id': 'dev-problem-world' };
   const FINISH = (more) => Object.assign({ registration_token: hold.ticket(SHOP), user_id: 'brand-new-shop', agreed_at: AT }, more);
   const F = (id, expect, more) => N(id, 'POST ' + at('/register/finish'), expect, Object.assign({ headers: DEVICE, body: FINISH() }, more));
-  const closed = (rows) => answering(/UPDATE identities SET .*registration_step/, rows);
+  const closed = (rows) => answering(/UPDATE identities SET [\s\S]*registration_step/, rows);
   const NEW_SHOP = { identity_id: SHOP, bridge_id: 'AAAA2222', display_name: 'Brand New Shop', email: 'new@example.com', email_verified: true, user_id: 'brand-new-shop', identity_type: 'entity' };
   const finishing = [
     F('finish-not-a-ticket', 401, { body: FINISH({ registration_token: 'not-a-ticket' }) }),
