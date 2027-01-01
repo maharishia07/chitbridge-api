@@ -5,8 +5,8 @@
   "routes": 772,
   "no_does": 8,
   "not_started": 0,
-  "partial": 3,
-  "meets": 769,
+  "partial": 0,
+  "meets": 772,
   "columns": {
    "strict_input": {
     "applies": 406,
@@ -14,11 +14,11 @@
    },
    "output_allowlist": {
     "applies": 772,
-    "failing": 1
+    "failing": 0
    },
    "foreign_id_404": {
     "applies": 240,
-    "failing": 1
+    "failing": 0
    },
    "idempotent_money_write": {
     "applies": 15,
@@ -30,7 +30,7 @@
    },
    "trips_budgeted": {
     "applies": 772,
-    "failing": 1
+    "failing": 0
    }
   },
   "reported": {
@@ -121,7 +121,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 797,
+   "line": 801,
    "hash": "fe362f9825c34528",
    "does": "Which co-assist in -> we let the owner wipe that person's PIN so they must set a new one at their next code sign-in -> a confirmation (owner only).",
    "errors": {
@@ -3657,7 +3657,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 940,
+   "line": 944,
    "hash": "57e0283ccbd7e633",
    "does": "Optional status, type and page in -> we list your co-assists with their role, load and access level, for you or a colleague -> a page of co-assists.",
    "errors": {
@@ -3796,7 +3796,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1529,
+   "line": 1533,
    "hash": "20b12c5271bd0e9d",
    "does": "A co-assist id and page in -> we find the chits currently assigned to that person in your shop -> their task list with their load and cap.",
    "errors": {
@@ -3925,7 +3925,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1714,
+   "line": 1718,
    "hash": "44d85fd5ee85c6f2",
    "does": "Optional person and page in -> we read the sign-in and access trail kept for your shop -> a page of who did what and when.",
    "errors": {
@@ -4051,7 +4051,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 716,
+   "line": 720,
    "hash": "da8032c1771607db",
    "does": "A typed co-assist login in, no sign-in needed -> we look nothing up, so nobody can learn who exists -> the same fixed answer for everyone (valid, no PIN known).",
    "errors": {
@@ -4173,7 +4173,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1399,
+   "line": 1403,
    "hash": "0756c97d3e81e58c",
    "does": "Nothing in -> we read your shop's rules for handing out work (pull or push, default load, auto-assign) and make the defaults if there are none -> the settings.",
    "errors": {
@@ -22651,7 +22651,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 278,
+   "line": 272,
    "hash": "e1f217bb146ef612",
    "does": "Nothing in (public, before sign-in) -> we read the business types and countries a new registrant may choose -> the choices with what each applies.",
    "errors": {
@@ -22776,7 +22776,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1293,
+   "line": 1287,
    "hash": "db30b880b18228d2",
    "does": "Signed-in business -> we read its plan and work out each quota and what its rules allow -> the plan, the quota states and the allowed envelope.",
    "errors": {
@@ -22903,7 +22903,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 396,
+   "line": 390,
    "hash": "1ecf5a03e800a3af",
    "does": "Signed-in business -> we read the facts and licences for its header, using its employer when an assistant calls -> the business, licences and trade-ready state.",
    "errors": {
@@ -23028,7 +23028,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 425,
+   "line": 419,
    "hash": "c66d39e2e9553ea5",
    "does": "Signed-in caller -> we read its own profile, settings and identity details -> the caller's own business record.",
    "errors": {
@@ -23179,7 +23179,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 472,
+   "line": 466,
    "hash": "f12cd611fc9dc327",
    "does": "Signed-in caller -> we check whether it may see cost prices and set rates -> yes or no for costs, whether it is the owner, and whether it may set a rate.",
    "errors": {
@@ -23308,7 +23308,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1206,
+   "line": 1200,
    "hash": "2b0e425dd70fe455",
    "does": "Platform operators only -> we total businesses across the platform by class and population, refusing everyone else outright -> the cross-business MIS report.",
    "errors": {
@@ -23441,7 +23441,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 365,
+   "line": 359,
    "hash": "483ef13c4056a125",
    "does": "Signed-in business -> we read its policy switches with the wording for its country and who may change each -> the flags, the schema and what the caller may do.",
    "errors": {
@@ -23574,7 +23574,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1096,
+   "line": 1090,
    "hash": "73a4fa82f4b44d9e",
    "does": "Platform operators only -> we read the registered populations with their desk and counts -> the list of populations.",
    "errors": {
@@ -23706,7 +23706,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 994,
+   "line": 988,
    "hash": "a4c1532f594d9363",
    "does": "Signed-in business -> we read where each kind of work is routed, plus its folders, people and teams to choose from -> the routing rows and the choices.",
    "errors": {
@@ -23836,7 +23836,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 895,
+   "line": 889,
    "hash": "4f367ca8d54a8d0d",
    "does": "Signed-in business with a work kind and details -> we show where such work would be routed, changing nothing -> the preview of who would get it.",
    "errors": {
@@ -23965,7 +23965,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 313,
+   "line": 307,
    "hash": "bf2c11365a898e91",
    "does": "A search text of two letters or more and a kind (signed-in) -> we search businesses or products across the network and asked places -> the matches, or a refusal if too short.",
    "errors": {
@@ -24096,7 +24096,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 331,
+   "line": 325,
    "hash": "65104f92f9bba64a",
    "does": "Nothing in (signed-in) -> we list the other installations that can be searched, active ones only -> the places for the Where picker.",
    "errors": {
@@ -24220,7 +24220,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 413,
+   "line": 407,
    "hash": "ff462dcb06f9ef9e",
    "does": "Signed-in business -> we read the three sides of its usage and impact, showing not yet where a source has no data -> the lean, use and impact sides.",
    "errors": {
@@ -24345,7 +24345,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 782,
+   "line": 776,
    "hash": "be2a4d84ff9be833",
    "does": "Signed-in business with an optional number of days -> we read its usage per day from the ledger -> the usage totals and the daily rows.",
    "errors": {
@@ -34493,14 +34493,14 @@
    "owner_agent": "cb-people",
    "file": "routes/people.js",
    "line": 103,
-   "hash": "70546d23c63e3b80",
+   "hash": "9e6e653db1a95d65",
    "does": "GET pay-items in -> the pack's pay items with what the shop changed (?with=basis: also how each person is paid, each one logged) -> { items, basis? }.",
    "errors": {
     "count": 0,
     "statuses": [
-     400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -34523,7 +34523,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -34541,9 +34541,9 @@
     "trips_budgeted": true
    },
    "declared": [
-    400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -34596,11 +34596,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "70546d23c63e3b80"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 03548aa3a, re-sign: optional ?with=basis adds how each person is paid, each one written to the log, same pay seat; a repeated ?with= is refused 422 and the row now declares 422, not a 400 that could not happen.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -45099,8 +45098,8 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 532,
-   "hash": "692dba974a5c7cd3",
+   "line": 534,
+   "hash": "21cc4bc2d50e980c",
    "does": "Name, role, phone, task cap or access level in -> we let the owner change that co-assist's profile, never their login key or status -> the updated co-assist (owner only).",
    "errors": {
     "count": 0,
@@ -45206,7 +45205,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-26 P2WAVE-SEC w5b: diff b1edc5fda..HEAD of routes/actors.js, lib/access-events.js, lib/employee-code.js read; the audit insert now takes inTransaction:true and runs under a SAVEPOINT so a failed audit row no longer aborts the transaction; success path, input schema, answer, codes and statuses unchanged; 13 machine columns still true.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 03548aa3a, re-sign: the phone is checked and kept by the one phone reader a party uses; a number it cannot read is 400 BAD_PHONE through problem(), before anything is written; no other change.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -46313,7 +46312,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 667,
+   "line": 661,
    "hash": "b49691babdffc213",
    "does": "A business id in the address (platform operators only) -> we mark it erased and refuse sealed system accounts -> a done answer, or not found when nothing matched.",
    "errors": {
@@ -46444,7 +46443,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 444,
+   "line": 438,
    "hash": "1034da9c780a8689",
    "does": "Switches for what is shown to customers (signed-in) -> we merge the known yes or no keys into the business defaults -> the saved switches.",
    "errors": {
@@ -46573,7 +46572,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 437,
+   "line": 431,
    "hash": "2df17b6b6ad14eca",
    "does": "A preference kind in the address and its value (signed-in) -> we save that preference for the caller -> the saved preference.",
    "errors": {
@@ -46704,7 +46703,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 377,
+   "line": 371,
    "hash": "62374d47751568a3",
    "does": "Policy switches to change (signed-in, owner only for the owner-held ones) -> we merge them into the business policy -> the flags now in force, or a refusal.",
    "errors": {
@@ -46844,7 +46843,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 580,
+   "line": 574,
    "hash": "5099d16bc53e13dd",
    "does": "Shop details to change (owner or an editor, and only the owner may change the tax number) -> we validate and save them, saying which rule failed -> the saved profile.",
    "errors": {
@@ -48850,7 +48849,7 @@
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
    "line": 273,
-   "hash": "a94f94db12f098a2",
+   "hash": "92cd9c0ac355ec6e",
    "does": "Name, optional e-mail, login key and role in -> we let the owner add a co-assist under the shop with a first sign-in code -> the new co-assist (owner only).",
    "errors": {
     "count": 0,
@@ -48956,7 +48955,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-26 batch 1131 re-sign (fix/idreads-1131, SEC-198/199 identity reads), diff origin/main 28a73d36d...HEAD read per route: the identities reads in the handler now go through lib/bound-read boundRead (same SQL, same params, same result rows, still ONE trip; a stub sees the plain statement) and the platform counts through lib/platform-count (one ops definer call, old read as fallback on 42883); no key, status, code or error text added or moved, no schema or contract change; 13 machine columns true",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 03548aa3a, re-sign: the same one phone check on a new person: 400 BAD_PHONE before anything is written; the answer holds the phone in its one form.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -48989,7 +48988,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 959,
+   "line": 963,
    "hash": "88c05cc1b9fd315d",
    "does": "Which co-assist in -> we let the owner issue a fresh one-time sign-in code for that person -> the new code details (owner only).",
    "errors": {
@@ -49124,7 +49123,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 842,
+   "line": 846,
    "hash": "58fccded03d568f2",
    "does": "Co-assist key and PIN or first code in -> we sign them in exactly as the common sign-in does (an old address kept alive) -> a session token or a refusal.",
    "errors": {
@@ -49252,7 +49251,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 720,
+   "line": 724,
    "hash": "18a7d03c0c2cc312",
    "does": "A new 4-digit PIN and its repeat in -> we save the PIN for the signed-in co-assist, the same as the common sign-in PIN door (old address) -> a confirmation.",
    "errors": {
@@ -59254,7 +59253,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-correct.js",
    "line": 71,
-   "hash": "a61ecf8820d0245c",
+   "hash": "718d2bb27d99b727",
    "does": "A supplier and one of two look-alike bills in -> we keep who said both are real (a reason when a paper is lost) and stop asking -> the words (the owner and the shop's accountant).",
    "errors": {
     "count": 1,
@@ -59285,11 +59284,11 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
-    "foreign_id_404": false,
+    "output_allowlist": true,
+    "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
     "trips_budgeted": true
@@ -59355,13 +59354,13 @@
     }
    },
    "human": {
-    "names_clear": null,
-    "sentence_plain": null,
-    "backward_compatible": null,
-    "signed_off_by_date": null,
-    "lifecycle": null
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 03548aa3a, sign: new route: owner or the shop accountant; reads and writes only under the signed-in shop, an id of another shop answers as an unknown one (404); a reason is needed when a paper is missing (409); success answer closed to ok and words.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -60324,7 +60323,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1619,
-   "hash": "23f7ac2ca09cbef1",
+   "hash": "02081ae8900d2f9c",
    "does": "A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.",
    "errors": {
     "count": 2,
@@ -60432,7 +60431,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · S · ac4aad1f2, re-sign: the same new body keys and the same seat check (403 OWNER_ONLY) before anything is built; nothing is written. All 13 machine columns read yes on the register built from the committed evidence; no tests run by the reviewer.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 03548aa3a, re-sign: answer gains optional line_totals, the engine total of each typed line; nothing is posted; same gates and seat check.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -73271,7 +73270,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 489,
+   "line": 483,
    "hash": "b14b1f9cf65d153d",
    "does": "Signed-in staff -> we mint a 15-minute token bound to their own shop -> the preview-only token the customer page holds, and how long it lives.",
    "errors": {
@@ -73393,7 +73392,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1183,
+   "line": 1177,
    "hash": "3d46ec654442a17c",
    "does": "A code, label and note (platform operators only) -> we add a new population to the registry -> the new population, or a sentence saying why not.",
    "errors": {
@@ -73528,8 +73527,8 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 262,
-   "hash": "0eea7b0e95d21ea9",
+   "line": 258,
+   "hash": "3d9b3143c3b38cfd",
    "does": "A new business's details (public, rate limited) -> we start its registration and send a code to confirm -> an asked answer, or a refusal saying what to fix.",
    "errors": {
     "count": 0,
@@ -73543,8 +73542,7 @@
    },
    "reads": [],
    "writes": [
-    "entity_governance",
-    "identities"
+    "entity_governance"
    ],
    "money": false,
    "actions": [],
@@ -73628,7 +73626,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 3e9910500, re-sign: diff from origin/develop read for the route, its contract row and the handler; body takes optional claim (only at_proof does anything: the User ID is noted and claimed at finish); the mailed code for this door lives 10 minutes; same public answer for held and free address.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 03548aa3a, re-sign: the claim=at_proof insert moved into lib/registration-hold claimInsert with the same columns; the body and the public answer are unchanged.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -73666,9 +73664,9 @@
    "path": "/api/entities/register/finish",
    "owner_area": "entities",
    "owner_agent": "cb-network",
-   "file": "routes/entities.js",
-   "line": 267,
-   "hash": "a112e640aafc1257",
+   "file": "routes/registration-finish.js",
+   "line": 78,
+   "hash": "585cace8d063b901",
    "does": "The proof of a confirmed e-mail plus the shop's setup and terms (public, rate limited) -> we finish the business and sign it in -> the sign-in answer, or a refusal saying what to fix.",
    "errors": {
     "count": 2,
@@ -73685,10 +73683,14 @@
     ]
    },
    "reads": [
-    "identities"
+    "constitution",
+    "identities",
+    "installation"
    ],
    "writes": [
-    "population"
+    "entity_governance",
+    "identities",
+    "signup_context"
    ],
    "money": false,
    "actions": [],
@@ -73710,7 +73712,7 @@
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
-    "trips_budgeted": false
+    "trips_budgeted": true
    },
    "applies": {
     "strict_input": true,
@@ -73770,18 +73772,18 @@
     }
    },
    "human": {
-    "names_clear": null,
-    "sentence_plain": null,
-    "backward_compatible": null,
-    "signed_off_by_date": null,
-    "lifecycle": null
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 03548aa3a, sign: new public route: a signed 30-minute ticket of a confirmed mailbox, its own cap, closed body; one statement claims the User ID and lifts the hold so a second finish is 409; a fault says nothing of its cause. The handler now lives in routes/registration-finish.js.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
-    "trips": null,
-    "wire": null,
+    "trips": 0,
+    "wire": 0,
     "screens": []
    },
    "measured": {
@@ -73798,7 +73800,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 264,
+   "line": 260,
    "hash": "6e7c98eabacf787a",
    "does": "The code from the registration e-mail (public, rate limited) -> we verify it and finish creating the business -> the new account's sign-in, or a refusal.",
    "errors": {
@@ -89573,7 +89575,7 @@
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 1079,
+   "line": 1003,
    "hash": "662e39b351cedc07",
    "does": "A mobile, e-mail or User ID typed at sign-in, no sign-in needed -> we find the account and send the first code (a new e-mail is not registered here but at /api/entities/register) -> a plain answer that never reveals who exists.",
    "errors": {
@@ -89831,7 +89833,7 @@
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 1083,
+   "line": 1007,
    "hash": "28d6e47cf43821c0",
    "does": "A new 4-digit PIN and its repeat in -> we save it for the signed-in co-assist so later sign-ins use it, refusing owners -> a confirmation.",
    "errors": {
@@ -90872,7 +90874,7 @@
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 1081,
+   "line": 1005,
    "hash": "6642f0a8121dcc9c",
    "does": "The code or PIN typed with the account id, no sign-in needed -> we check it, open the shop's account if first time and start a session -> a session token or a refusal.",
    "errors": {
@@ -97527,7 +97529,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1495,
+   "line": 1499,
    "hash": "05d936a5609b61cb",
    "does": "Which co-assist and who covers them on leave in -> we let the owner set that cover person, refusing self or an unfit person -> the saved delegate (owner only).",
    "errors": {
@@ -97664,7 +97666,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1037,
+   "line": 1041,
    "hash": "7c900382f80b0d26",
    "does": "Deactivate, remove or reactivate plus what to do with their tasks in -> we let the owner change that person's standing and hand their work on -> the updated status (owner only).",
    "errors": {
@@ -97807,7 +97809,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1628,
+   "line": 1632,
    "hash": "6c56aafbf9b01bf9",
    "does": "A chit and pool or another co-assist in -> we let the owner take it off this person and return it to the pool or give it to someone else, logged -> the routed task (owner only).",
    "errors": {
@@ -97939,7 +97941,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1377,
+   "line": 1381,
    "hash": "fb956d176ed0f656",
    "does": "A chit and pull, push or return in -> we move the assignment: take it, hand it to a named co-assist, or give it back to the pool -> the new assignment.",
    "errors": {
@@ -98080,7 +98082,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1251,
+   "line": 1255,
    "hash": "6d3d4f82441e4493",
    "does": "Short break, leave or end of break, and what to do with open tasks in -> we set the status, holding or passing the work on -> the new status (the owner may name the person).",
    "errors": {
@@ -98216,7 +98218,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 725,
+   "line": 729,
    "hash": "a8114240ca9833a0",
    "does": "Current PIN, new PIN and its repeat in -> we check the current one and save the new PIN for the signed-in co-assist -> a confirmation.",
    "errors": {
@@ -98347,7 +98349,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1421,
+   "line": 1425,
    "hash": "b48a31d99f5d4c3a",
    "does": "Assignment model, default load, visibility and auto-assign rules in -> we let the owner save how work is handed out in the shop -> the saved settings (owner only).",
    "errors": {
@@ -100480,7 +100482,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1153,
+   "line": 1147,
    "hash": "ed2d9f4a94431279",
    "does": "A population code and a desk business id, or empty to clear (platform operators only) -> we set which desk serves that population -> the updated population.",
    "errors": {
@@ -100615,7 +100617,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1038,
+   "line": 1032,
    "hash": "270ff3cb70896578",
    "does": "A work kind with a folder, person and team, or empty to clear (signed-in) -> we save where that kind of work goes -> an ok with the kind, or a refusal.",
    "errors": {
