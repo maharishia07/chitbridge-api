@@ -53,7 +53,7 @@ const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok   ' 
 (async () => {
   await t('the address and its contract row', () => {
     assert.strictEqual(route.address, '/pay-runs/:run_id/money');
-    assert.deepStrictEqual(asked, ['POST /pay-runs/:run_id/money']);
+    assert.deepStrictEqual(asked, ['GET /pay-runs', 'POST /pay-runs/:run_id/money']); /* the list of past pay runs came with the payroll pages (Athi, 1 Jan 2027) */
   });
   await t('gates: signed in, no key, the books seat, one attempt, switched on, the pay seat, and only then the body check', () => {
     assert.deepStrictEqual(route.handlers.slice(0, 7), [gates.auth, gates.noKey, gates.ownerOrAccountant, gates.onceOnly, gates.on, seat, bodyCheck]);
