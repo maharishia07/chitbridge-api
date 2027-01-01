@@ -6533,10 +6533,12 @@
     "duplicate": null
    },
    "optional": [
+    "line_totals",
     "lines[].party",
     "owed_minor"
    ],
    "also_optional": [
+    "line_totals",
     "lines[].party",
     "payee_id",
     "owed_minor"
