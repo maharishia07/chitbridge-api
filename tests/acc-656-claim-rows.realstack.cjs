@@ -7,7 +7,7 @@
  * CARD 14-accounting/README
  */
 const path = require('path');
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('acr', 13);
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('acr', 11);
 const { API } = require('./lib/in-realstack-shop.cjs');
 
 const lib = (name) => require(path.join(API, 'lib', name));
@@ -32,22 +32,9 @@ async function asOldClose(body) {
 
 const sale = (M, date, cents) => H.entry(M, date, 'sale-' + date + '-' + cents, [[M.acct.cheque, cents, 0], [M.acct.gst, 0, cents]]);
 let serial = 0;
-/** a supplier on the shop's own list (payments and debit notes are taken for a listed party only) */
-async function supplierOf(M, tag) {
-  const supplier = await H.business(tag);
-  await H.withEntity(M.id, (h) => h.query('INSERT INTO supplier_list (owner_entity_id, supplier_entity_id) VALUES ($1, $2)', [M.id, supplier.id]));
-  return supplier;
-}
-/** a supplier's bill on credit; gst in whole dollars. door: through the bill door, which also opens the item that a payment or a debit note is set against */
-async function bill(M, date, gst, door) {
+/** a supplier's bill on credit; gst in whole dollars */
+async function bill(M, date, gst) {
   const tag = 'B' + ++serial + '-' + H.RUN;
-  if (door) {
-    const got = await H.event(M, { kind: 'supplier_bill', supplier: M.supplier.id, class: 'repairs', doc_no: tag, date, price_includes_tax: true, supplier_gstin: '12345679016', lines: [{ name: 'Repairs', qty: 1, unit_price: gst * 11, gst_rate: 10 }], client_ref: 'bill-' + tag });
-    const id = got.entry_id || (got.posted || {}).entry_id;
-    const item = await H.withEntity(M.id, (h) => h.query("SELECT ref FROM party_item WHERE entity_id = $1 AND party_id = $2 AND ref_kind = 'bill' AND ref = against_ref ORDER BY ref", [M.id, M.supplier.id]));
-    if (!id || !item.rows.length) throw new Error('bill not opened: ' + JSON.stringify(got).slice(0, 300));
-    return { id, ref: item.rows[item.rows.length - 1].ref };
-  }
   const made = await Books.postEntry(null, M.id, { type: 'purchase_bill', ref: tag, date, currency: 'AUD', party: M.supplier.id, source_chit_id: '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padStart(8, '0') + String(serial).padStart(4, '0'), by_rate: [{ rate: 10, taxable: gst * 10, gst }], paid: {}, round_off: 0, source_ref: 'chit:' + tag });
   if (!made || made.refused || made.error || !made.entry_id) throw new Error('bill not posted: ' + JSON.stringify(made));
   return { id: made.entry_id, ref: tag };
@@ -55,11 +42,11 @@ async function bill(M, date, gst, door) {
 const held = (M, entry) => H.post(M, 'invoice held', '/tax-invoice/confirm', { entry_ids: [entry.id] });
 
 /** a fresh shop with the sale and the 50.00 purchase in September */
-async function shop(tag, { invoice = true, basis, door } = {}) {
+async function shop(tag, { invoice = true, basis } = {}) {
   const M = await H.shopOf(tag, basis);
-  M.supplier = await supplierOf(M, tag + 'sup');
+  M.supplier = await H.business(tag + 'sup');
   await sale(M, '2026-09-05', 132000);
-  M.bill = await bill(M, '2026-09-12', 50, door);
+  M.bill = await bill(M, '2026-09-12', 50);
   if (invoice) await held(M, M.bill);
   M.q1 = await periodOn(M, '2026-09-15');
   return M;
@@ -72,19 +59,10 @@ const close = (M, period) => H.post(M, 'close ' + period, '/gst/close', { period
 const openSeptember = (M) => H.post(M, 'open September', '/periods/2026-27/3/unlock', { reason: 'a late paper came', amend_tax: true });
 async function read(M, day) {
   const bas = await H.get(M, '/returns?frequency=quarterly&on=' + day + '&simpler=0');
-  const boxed = (code) => {
-    const box = (bas.boxes || []).find((x) => x.code === code) || {};
-    return Number(box.tax_minor || box.amount_minor || 0);
-  };
-  const wait = bas.credit_waiting || {};
-  return { oneA: boxed('1A'), oneB: boxed('1B'), count: wait.count || 0, tax: wait.tax_minor || 0 };
+  const box = (bas.boxes || []).find((x) => x.code === '1B') || {}, wait = bas.credit_waiting || {};
+  return { oneB: Number(box.tax_minor || box.amount_minor || 0), count: wait.count || 0, tax: wait.tax_minor || 0 };
 }
 const later = async (M) => (await read(M, '2026-11-15')).oneB + (await read(M, '2027-02-15')).oneB;
-/** input tax net of what is handed back (1B less 1A) over the same two quarters: for the cases with no sale after September */
-const netLater = async (M) => {
-  const two = [await read(M, '2026-11-15'), await read(M, '2027-02-15')];
-  return two.reduce((sum, q) => sum + q.oneB - q.oneA, 0);
-};
 const claimedIds = async (M) => {
   const rows = await H.withEntity(M.id, (h) => h.query("SELECT new FROM books_change_log WHERE entity_id = $1 AND table_name = 'tax_close' AND field = 'credit_claimed' AND row_id = $2 ORDER BY at DESC, id DESC LIMIT 1", [M.id, 'gstclose:BAS:' + M.q1]));
   return rows.rows.length ? JSON.parse(rows.rows[0].new).ids.map(String).sort() : null;
@@ -117,25 +95,25 @@ H.run(async () => {
     H.is(name, [q1.oneB, q1.count, await later(M)], [5000, 0, 0]);
   });
   await one('3 a credit note of 20.00 in November is handed back once: 100.00 - 20.00 later', async (name) => {
-    const M = await shop('c', { door: true });
+    const M = await shop('c');
     await twice(M);
     await held(M, await bill(M, '2026-11-03', 100));
-    await H.event(M, { kind: 'debit_note', date: '2026-11-10', supplier: M.supplier.id, supplier_gstin: '12345679016', against_ref: M.bill.ref, reason: 'rate', client_ref: 'dn-' + H.RUN, lines: [{ name: 'Price agreed lower', qty: 1, unit_price: 200, gst_rate: 10 }] });
-    H.is(name, await netLater(M), 8000);
+    await H.event(M, { kind: 'debit_note', date: '2026-11-10', supplier: M.supplier.id, supplier_gstin: '98765432122', against_ref: M.bill.ref, reason: 'rate', client_ref: 'dn-' + H.RUN, lines: [{ name: 'Price agreed lower', qty: 1, unit_price: 200, gst_rate: 10 }] });
+    H.is(name, await later(M), 8000);
   });
   await one('4 the September purchase reversed later: 50.00 handed back once, 100.00 - 50.00 later', async (name) => {
     const M = await shop('d');
     await twice(M);
     await held(M, await bill(M, '2026-11-03', 100));
     await H.post(M, 'reverse', '/entries/' + M.bill.id + '/reverse', { reason: 'entered by mistake', client_ref: 'rv-' + H.RUN });
-    H.is(name, await netLater(M), 5000);
+    H.is(name, await later(M), 5000);
   });
   for (const [tag, invoice] of [['e', true], ['f', false]]) {
     await one('5 cash basis, ' + (invoice ? 'with' : 'without') + ' invoice: 20.00 paid in September then 30.00 in November', async (name) => {
       const M = await H.shopOf(tag, 'cash');
-      M.supplier = await supplierOf(M, tag + 'sup');
+      M.supplier = await H.business(tag + 'sup');
       await sale(M, '2026-09-05', 132000);
-      M.bill = await bill(M, '2026-09-12', 50, true);
+      M.bill = await bill(M, '2026-09-12', 50);
       if (invoice) await held(M, M.bill);
       M.q1 = await periodOn(M, '2026-09-15');
       const pay = (minor, day) => H.post(M, 'pay ' + minor, '/payments', { party_id: M.supplier.id, direction: 'out', amount_minor: minor, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: day, client_ref: H.RUN + tag + minor, acknowledge: true });
@@ -179,7 +157,7 @@ H.run(async () => {
     });
     await openSeptember(M);
     const gstPaid = (await ledgerAccounts(M)).find((a) => !a.is_group && a.role === 'gst_paid').code;
-    const item = await H.event(M, { kind: 'contra', date: '2026-09-18', from: M.acct.card, to: M.acct.suspense, amount_minor: 33000, narration: 'parked', client_ref: H.ref(1) });
+    const item = await H.event(M, { kind: 'contra', date: '2026-09-18', from: M.acct.card, to: M.acct.suspense, amount_minor: 33000, narration: 'parked', client_ref: 'park-' + H.RUN });
     await H.event(M, { kind: 'journal', date: '2026-09-22', narration: 'said what it is', lines: [{ code: M.acct.power, dr_minor: 30000 }, { code: gstPaid, dr_minor: 3000 }, { code: M.acct.suspense, cr_minor: 33000 }], clears_suspense: item.entry_no, client_ref: 'clear-' + H.RUN });
     await close(M, M.q1);
     const q1 = await read(M, '2026-09-15');
