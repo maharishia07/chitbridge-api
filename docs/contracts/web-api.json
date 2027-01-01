@@ -6302,7 +6302,8 @@
       {
        "against_ref": "c0000000-0000-4000-8000-00000000000b",
        "bill_no": null,
-       "amount_minor": 20000
+       "amount_minor": 20000,
+       "open_after_minor": 0
       }
      ],
      "applied_minor": 20000,
