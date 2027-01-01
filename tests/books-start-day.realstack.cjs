@@ -28,10 +28,11 @@ const yearStart = (today, month) => { const year = Number(today.slice(0, 4)), no
   console.log('\n== the day the books start, judged before a write - real Postgres - ' + RUN + ' ==\n');
   const pg = new Client({ connectionString: DB });
   await pg.connect();
+  const call = async (path, opts) => { const reply = await j(path, opts); return Object.assign(reply, { s: reply.status }); }; /* the harness answers { status, b } */
   try {
     for (const cfg of SHOPS) {
       const today = hooks.dayOf(new Date(), cfg.timezone), first = yearStart(today, cfg.fy_start_month);
-      const enable = (shop, body) => j('/api/books/enable', { method: 'POST', token: shop.token, body });
+      const enable = (shop, body) => call('/api/books/enable', { method: 'POST', token: shop.token, body });
       const left = async (shop) => {
         const on = (await pg.query('SELECT COUNT(*)::int AS n FROM books_setting WHERE entity_id = $1 AND enabled', [shop.entity])).rows[0].n;
         const years = (await pg.query('SELECT COUNT(*)::int AS n FROM fiscal_period WHERE entity_id = $1', [shop.entity])).rows[0].n;
