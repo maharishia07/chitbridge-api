@@ -39,6 +39,7 @@ const auth = require('../middleware/auth');
 const { query, withTransaction, withEntity } = require('../db');
 const { tolerate: tolerateSecret } = require('../lib/identity-secret'); /* b874-tolerant credential view (as routes/actors.js) */
 const sessions = require('../lib/person-session');
+const hold = require('../lib/registration-hold');
 const identityAuth = require('../lib/identity-auth');
 const ACTOR_PIN = identityAuth.pinRule('actor'); // OWNER-LOCK L20: the one PIN length rule (an actor signs in with 4 digits), never a bare 4 in a route
 const signinLookup = require('../lib/signin-lookup'); // SEC-184: the one pre-binding reader of identities (ops.signin_candidates)
@@ -472,6 +473,7 @@ async function ask(req, res, next) {
       const existing = (await signinLookup.candidates(query, 'email', email)).filter(identityAuth.isAccount).filter((person) => person.identity_type === 'entity'); // SEC-130; an employee or a customer on this e-mail was answered above by the contact lookup (a removed one is not found, so no code goes to its address)
       if (existing.length > 0) {
         identity_id = await accountIdAfterRestart(req, existing[0]);
+        if (req.signinDoor === 'register' && req.body.mode !== 'login' && existing[0].status === 'pending') req.registrationCode = true;
         console.log(`Existing entity login: ${identity_id}`); /* N2: ids in the host log, never addresses */
       } else if (req.signinDoor === 'register' && req.body.mode !== 'login') {
         return next(); // ⭐ a new e-mail at /api/entities/register is a REGISTRATION — routes/entities.js. No other door creates.
@@ -497,16 +499,16 @@ async function ask(req, res, next) {
       console.log(`Display name login: ${identity_id}`);
     }
     note(req, { identity_id }, 'ask', 'otp');
-    return await mailedCode(answer, { identity_id, email, display_name });
+    return await mailedCode(answer, { identity_id, email, display_name }, req.registrationCode);
   } catch (err) {
     console.error('Register error:', err.message);
     problem(req, res, failed(err, req, 'Registration failed'));
   }
 }
 /** ask for an owner: a fresh code on the account, mailed after the answer (a store with no inbox has the code its network operator issued) */
-async function mailedCode(answer, { identity_id, email, display_name }) {
-  const code = await storeCode(identity_id);
-  if (email) askMail(sendOtpEmail(email, display_name, code));
+async function mailedCode(answer, { identity_id, email, display_name }, registering) {
+  const code = await storeCode(identity_id, registering ? hold.CODE_MS : undefined);
+  if (email) askMail(sendOtpEmail(email, display_name, code, registering ? hold.CODE_MAIL : undefined));
   return answer(null, code);
 }
 
@@ -550,6 +552,10 @@ function deviceRevoked(req, res, identity, method) {
  */
 function sessionRefused(err, req, res, identity, method) {
   const code = err && err.code;
+  if (code === 'REGISTRATION_UNFINISHED') {
+    res.json(hold.finishBody(identity, err.userId));
+    return true;
+  }
   if (code === 'DEVICE_REVOKED') {
     deviceRevoked(req, res, identity, method);
     return true;
@@ -602,6 +608,187 @@ async function accountsOfTypedId(req, res, secret) {
 const contactShaped = (typed) => typed.includes('@') || !!identityAuth.mobileOf(typed);
 const methodOf = (identity) => (identityAuth.needsPin(identity) ? 'pin' : 'otp');
 
+/** what a good sign-in answers, the same from verify and from finishing a registration */
+function signedIn(identity, token, mintedConstitution) {
+  return {
+    message: 'Verified successfully',
+    token,
+    /**
+     * ⭐ THE SET-PIN SIGNAL ON EVERY DOOR (2026-10-08, Athi: an employee's first sign-in "does NOT ask them to set a
+     * PIN"). /api/actors/login has always answered `requires_pin_setup` for a first-time co-assist; this door — which
+     * the stored `.br` id reaches from every page, because its dot after the '@' reads as an e-mail — signed the
+     * same person in and said nothing, so no page could show the step. Same word, same meaning, additive: present
+     * only when a co-assist just signed in by code and holds no PIN yet.
+     */
+    ...(identity.identity_type === 'actor' && !identity.pin_hash ? { requires_pin_setup: true } : {}),
+    entity: {
+      identity_id: identity.identity_id,
+      bridge_id: identity.bridge_id,
+      display_name: identity.display_name,
+      email: identity.email
+    },
+    // ⭐ the ONE shape lib/signin.js's keep() reads (a.identity || a.user) — `entity:` above is kept for its readers
+    identity: identityAuth.personShape(identity),
+    constitution: mintedConstitution
+  };
+}
+
+/**
+ * onboardOwner(req, identity) → the constitution stamped, or null. The owner's onboarding that rides a proof: the sign-up evidence and guess, the constitution, the default schema, the root link.
+ * Every part is best-effort: nothing here fails a sign-in. Called by verify (a finished shop) and by finishRegistration (the first time, once the shop is no longer held).
+ */
+async function onboardOwner(req, identity) {
+  let mintedConstitution = null;
+
+  /**
+   * ⭐⭐ THE GOVERNANCE LAYER THE BROWSER WORKED OUT ([REG-2]/[REG-3]). ⚠️ COALESCE, NEVER OVERWRITE — this runs on every
+   * owner sign-in; a derived value fills a BLANK, never corrects a choice. ⚠️ BEST-EFFORT: nothing here may fail a
+   * verification. The IP is read here because here is the only place it exists. b264 keeps the claim as an audit row.
+   */
+  try {
+    const ctx = req.body.context && typeof req.body.context === 'object' ? req.body.context : null;
+    if (ctx) {
+      const { cc, cur, tz } = await require('../lib/country-shown').guessBasics(ctx); /* ONE gate: a refused country guess takes its money and zone with it; the zone is an IANA name, never free text */
+      const langs = Array.isArray(ctx.languages) ? ctx.languages.filter((lang) => /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(String(lang))).slice(0, 3) : [];
+      if (cc || cur || tz) {
+        await boundRead(query, identity.identity_id, 
+          `UPDATE identities
+              SET country       = COALESCE(country, $2),
+                  currency_code = COALESCE(currency_code, $3),
+                  timezone      = COALESCE(timezone, $4)
+            WHERE identity_id = $1`,
+          [identity.identity_id, cc, cur, tz]
+        );
+      }
+      if (langs.length) {
+        await boundRead(query, identity.identity_id, 
+          `UPDATE identities
+              SET locale_prefs = COALESCE(locale_prefs, '{}'::jsonb) || jsonb_build_object('langs_seen', $2::jsonb)
+            WHERE identity_id = $1`,
+          [identity.identity_id, JSON.stringify(langs)]
+        );
+      }
+      /* ⚠️ AN UNPARSEABLE IP IS NULL, NOT AN ERROR — a proxy chain can hand over anything */
+      const rawIp = require('../lib/client-ip').clientIp(req); /* M8: the trusted-proxy rule (req.ip), never the caller-typed left end of X-Forwarded-For */
+      const signupIp = /^[0-9a-fA-F:.]{3,45}$/.test(rawIp) ? rawIp : null;
+      const agreed = typeof req.body.agreed_at === 'string' && !isNaN(Date.parse(req.body.agreed_at)) ? req.body.agreed_at : null;
+      /**
+       * ⭐ GOV-SPIN: THE COUNTRY THE REGISTRANT ACCEPTED with reg-agree (the register panel sends `country_source` only then). The server
+       * decides the source from the facts and moves the stored country only while nothing exists (CS.acceptAtSignup) — a later sign-in
+       * that sends the same keys changes nothing on a shop that trades. Its own try: a refusal here never costs the audit row below.
+       */
+      let accepted = null;
+      if (agreed && ctx.country_source) {
+        try {
+          const CS = require('../lib/country-setup');
+          const at = await CS.atSignup();
+          accepted = await withEntity(identity.identity_id, (h) => CS.acceptAtSignup(h, identity.identity_id, ctx, at));
+        } catch (e) {
+          /* STD2: through the logger — the shop keeps the country registration stored; Country setup shows it and lets the owner correct it */
+          require('../lib/logger').warn('signin.verify: accepted country NOT recorded — the registered country stands', {
+            identity_id: identity.identity_id,
+            why: String(e && e.message)
+          });
+        }
+      }
+      /* ⚠️ NO `RETURNING`, NO later UPDATE: cb_app only APPENDS here (b265, one INSERT policy), so under forced RLS both were refused (42501) and the row was lost; country_source (b383) rides in the INSERT */
+      await query(
+        `INSERT INTO signup_context
+           (identity_id, claimed_country, claimed_currency, claimed_timezone, claimed_locale,
+            claimed_languages, device, ip, user_agent, agreed_at, country_source)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8, $9, $10, $11)`,
+        [
+          identity.identity_id,
+          cc,
+          cur,
+          tz,
+          typeof ctx.locale === 'string' ? ctx.locale.slice(0, 40) : null,
+          JSON.stringify(langs),
+          JSON.stringify(ctx.device && typeof ctx.device === 'object' ? ctx.device : {}),
+          signupIp,
+          String(req.headers['user-agent'] || '').slice(0, 400) || null,
+          agreed,
+          accepted ? accepted.source : null
+        ]
+      );
+    }
+  } catch (e) {
+    /* ⚠️ STILL LOUD ON FAILURE: the sign-in continues, but a capture that drops what it captured says so */
+    require('../lib/logger').error('signup-context NOT STORED — the sign-up evidence row was lost', { identity_id: identity && identity.identity_id, code: e && e.code, why: String(e && e.message) });
+  }
+
+  // AUTO-MINT the governance stamp onto the CHOSEN vertical (else the default). BEST-EFFORT — can never fail verification.
+  try {
+    const chosen = (req.body.constitution && String(req.body.constitution).trim()) || 'base';
+    let c = (
+      await query(
+        `SELECT constitution_key, version FROM constitution WHERE constitution_key = $1 AND active = true ORDER BY (is_default IS TRUE) DESC, minted_at DESC LIMIT 1`,
+        [chosen]
+      )
+    ).rows[0];
+    if (!c) c = (await query(`SELECT constitution_key, version FROM constitution WHERE is_default = true AND active = true LIMIT 1`)).rows[0];
+    if (c) {
+      // place the entity on the INSTALLATION that serves its vertical (service-desk → the Mexico platform), else default
+      /* GOV-SPIN: else THIS installation (INSTALLATION_KEY) — a spin's shops were stamped India's platform-0 */
+      let installKey = require('../lib/country-setup').installationKey();
+      /* …and THIS installation first when it serves the vertical — platform-0 also serves 'base', and created_at alone picked it on every spin */
+      try {
+        const installationRow = await query(
+          `SELECT installation_key FROM installation WHERE vertical_key = $1 AND active = true ORDER BY (installation_key = $2) DESC, created_at LIMIT 1`,
+          [c.constitution_key, installKey]
+        );
+        if (installationRow.rows[0]) installKey = installationRow.rows[0].installation_key;
+      } catch (e) {
+        require('../lib/logger').warn('signin.verify: installation lookup failed — the shop is stamped on this installation', {
+          installKey,
+          why: String(e && e.message)
+        });
+      }
+      /**
+       * ⚠️⚠️ A SIGN-IN NEVER RE-STAMPS A SHOP'S CONSTITUTION (T3-FIXES, SIGNIN-CONST). This runs on EVERY owner verify, and a
+       * plain sign-in names no constitution — so `chosen` fell to 'base' and a pharma shop was re-stamped base each morning.
+       * The stamp moves only when THIS request named the constitution it got ($5); otherwise an existing row is refreshed
+       * (version, installation) only while it is already on the same constitution — a different key is kept as chosen.
+       */
+      const named = !!(req.body.constitution && String(req.body.constitution).trim() === c.constitution_key);
+      const st = await withEntity(identity.identity_id, (cl) =>
+        cl.query(
+          `INSERT INTO entity_governance (entity_id, constitution_key, constitution_version, installation_key) VALUES ($1,$2,$3,$4)
+         ON CONFLICT (entity_id) DO UPDATE SET constitution_key = EXCLUDED.constitution_key, constitution_version = EXCLUDED.constitution_version, installation_key = EXCLUDED.installation_key, minted_at = now()
+         WHERE $5::boolean OR entity_governance.constitution_key = EXCLUDED.constitution_key`,
+          [identity.identity_id, c.constitution_key, c.version, installKey, named]
+        )
+      );
+      if (st && st.rowCount === 0) {
+        require('../lib/logger').info('signin.verify: the shop keeps its own constitution — a sign-in does not re-stamp it', {
+          entity: identity.identity_id,
+          offered: c.constitution_key
+        });
+      } else {
+        mintedConstitution = require('../lib/versionref').format(c.constitution_key, c.version);
+        console.log(`Entity minted: ${identity.identity_id} → ${mintedConstitution} on ${installKey}`);
+      }
+    }
+  } catch (e) {
+    console.warn('entity auto-mint skipped:', (e && e.message) || e);
+  }
+
+  // BOOTSTRAP the default schema so catalogue/compose works at once. Non-fatal.
+  try {
+    await require('../lib/schema-bootstrap').ensureDefaultSchema(identity.identity_id);
+  } catch (e) {
+    log.fellBack('signin verify: the helper failed — carried on without it', e);
+  }
+
+  /* CONNECT to this deployment's root (lib/rootlink.js) — inert without PLATFORM_ROOT_ENTITY, and never fails verification */
+  try {
+    await require('../lib/rootlink').connect(identity.identity_id, req.id);
+  } catch (e) {
+    console.warn('root link skipped:', (e && e.message) || e);
+  }
+  return mintedConstitution;
+}
+
 /** verify — the sign-in door: the typed code or PIN with the account, then a session token or the one refusal */
 async function verify(req, res) {
   if (actorLoginDoor(req)) return actorLogin(req, res);
@@ -652,154 +839,11 @@ async function verify(req, res) {
      */
     let mintedConstitution = null;
     if (identity.identity_type !== 'actor' && identity.identity_type !== 'customer') {
+      const unfinished = identity.identity_type === 'entity' ? await hold.held(query, identity.identity_id) : { held: false };
       await markVerified(identity, req.body);
-
-      /**
-       * ⭐⭐ THE GOVERNANCE LAYER THE BROWSER WORKED OUT ([REG-2]/[REG-3]). ⚠️ COALESCE, NEVER OVERWRITE — this runs on every
-       * owner sign-in; a derived value fills a BLANK, never corrects a choice. ⚠️ BEST-EFFORT: nothing here may fail a
-       * verification. The IP is read here because here is the only place it exists. b264 keeps the claim as an audit row.
-       */
-      try {
-        const ctx = req.body.context && typeof req.body.context === 'object' ? req.body.context : null;
-        if (ctx) {
-          const { cc, cur, tz } = await require('../lib/country-shown').guessBasics(ctx); /* ONE gate: a refused country guess takes its money and zone with it; the zone is an IANA name, never free text */
-          const langs = Array.isArray(ctx.languages) ? ctx.languages.filter((lang) => /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(String(lang))).slice(0, 3) : [];
-          if (cc || cur || tz) {
-            await boundRead(query, identity.identity_id, 
-              `UPDATE identities
-                  SET country       = COALESCE(country, $2),
-                      currency_code = COALESCE(currency_code, $3),
-                      timezone      = COALESCE(timezone, $4)
-                WHERE identity_id = $1`,
-              [identity.identity_id, cc, cur, tz]
-            );
-          }
-          if (langs.length) {
-            await boundRead(query, identity.identity_id, 
-              `UPDATE identities
-                  SET locale_prefs = COALESCE(locale_prefs, '{}'::jsonb) || jsonb_build_object('langs_seen', $2::jsonb)
-                WHERE identity_id = $1`,
-              [identity.identity_id, JSON.stringify(langs)]
-            );
-          }
-          /* ⚠️ AN UNPARSEABLE IP IS NULL, NOT AN ERROR — a proxy chain can hand over anything */
-          const rawIp = require('../lib/client-ip').clientIp(req); /* M8: the trusted-proxy rule (req.ip), never the caller-typed left end of X-Forwarded-For */
-          const signupIp = /^[0-9a-fA-F:.]{3,45}$/.test(rawIp) ? rawIp : null;
-          const agreed = typeof req.body.agreed_at === 'string' && !isNaN(Date.parse(req.body.agreed_at)) ? req.body.agreed_at : null;
-          /**
-           * ⭐ GOV-SPIN: THE COUNTRY THE REGISTRANT ACCEPTED with reg-agree (the register panel sends `country_source` only then). The server
-           * decides the source from the facts and moves the stored country only while nothing exists (CS.acceptAtSignup) — a later sign-in
-           * that sends the same keys changes nothing on a shop that trades. Its own try: a refusal here never costs the audit row below.
-           */
-          let accepted = null;
-          if (agreed && ctx.country_source) {
-            try {
-              const CS = require('../lib/country-setup');
-              const at = await CS.atSignup();
-              accepted = await withEntity(identity.identity_id, (h) => CS.acceptAtSignup(h, identity.identity_id, ctx, at));
-            } catch (e) {
-              /* STD2: through the logger — the shop keeps the country registration stored; Country setup shows it and lets the owner correct it */
-              require('../lib/logger').warn('signin.verify: accepted country NOT recorded — the registered country stands', {
-                identity_id: identity.identity_id,
-                why: String(e && e.message)
-              });
-            }
-          }
-          /* ⚠️ NO `RETURNING`, NO later UPDATE: cb_app only APPENDS here (b265, one INSERT policy), so under forced RLS both were refused (42501) and the row was lost; country_source (b383) rides in the INSERT */
-          await query(
-            `INSERT INTO signup_context
-               (identity_id, claimed_country, claimed_currency, claimed_timezone, claimed_locale,
-                claimed_languages, device, ip, user_agent, agreed_at, country_source)
-             VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8, $9, $10, $11)`,
-            [
-              identity.identity_id,
-              cc,
-              cur,
-              tz,
-              typeof ctx.locale === 'string' ? ctx.locale.slice(0, 40) : null,
-              JSON.stringify(langs),
-              JSON.stringify(ctx.device && typeof ctx.device === 'object' ? ctx.device : {}),
-              signupIp,
-              String(req.headers['user-agent'] || '').slice(0, 400) || null,
-              agreed,
-              accepted ? accepted.source : null
-            ]
-          );
-        }
-      } catch (e) {
-        /* ⚠️ STILL LOUD ON FAILURE: the sign-in continues, but a capture that drops what it captured says so */
-        require('../lib/logger').error('signup-context NOT STORED — the sign-up evidence row was lost', { identity_id: identity && identity.identity_id, code: e && e.code, why: String(e && e.message) });
-      }
-
-      // AUTO-MINT the governance stamp onto the CHOSEN vertical (else the default). BEST-EFFORT — can never fail verification.
-      try {
-        const chosen = (req.body.constitution && String(req.body.constitution).trim()) || 'base';
-        let c = (
-          await query(
-            `SELECT constitution_key, version FROM constitution WHERE constitution_key = $1 AND active = true ORDER BY (is_default IS TRUE) DESC, minted_at DESC LIMIT 1`,
-            [chosen]
-          )
-        ).rows[0];
-        if (!c) c = (await query(`SELECT constitution_key, version FROM constitution WHERE is_default = true AND active = true LIMIT 1`)).rows[0];
-        if (c) {
-          // place the entity on the INSTALLATION that serves its vertical (service-desk → the Mexico platform), else default
-          /* GOV-SPIN: else THIS installation (INSTALLATION_KEY) — a spin's shops were stamped India's platform-0 */
-          let installKey = require('../lib/country-setup').installationKey();
-          /* …and THIS installation first when it serves the vertical — platform-0 also serves 'base', and created_at alone picked it on every spin */
-          try {
-            const installationRow = await query(
-              `SELECT installation_key FROM installation WHERE vertical_key = $1 AND active = true ORDER BY (installation_key = $2) DESC, created_at LIMIT 1`,
-              [c.constitution_key, installKey]
-            );
-            if (installationRow.rows[0]) installKey = installationRow.rows[0].installation_key;
-          } catch (e) {
-            require('../lib/logger').warn('signin.verify: installation lookup failed — the shop is stamped on this installation', {
-              installKey,
-              why: String(e && e.message)
-            });
-          }
-          /**
-           * ⚠️⚠️ A SIGN-IN NEVER RE-STAMPS A SHOP'S CONSTITUTION (T3-FIXES, SIGNIN-CONST). This runs on EVERY owner verify, and a
-           * plain sign-in names no constitution — so `chosen` fell to 'base' and a pharma shop was re-stamped base each morning.
-           * The stamp moves only when THIS request named the constitution it got ($5); otherwise an existing row is refreshed
-           * (version, installation) only while it is already on the same constitution — a different key is kept as chosen.
-           */
-          const named = !!(req.body.constitution && String(req.body.constitution).trim() === c.constitution_key);
-          const st = await withEntity(identity.identity_id, (cl) =>
-            cl.query(
-              `INSERT INTO entity_governance (entity_id, constitution_key, constitution_version, installation_key) VALUES ($1,$2,$3,$4)
-             ON CONFLICT (entity_id) DO UPDATE SET constitution_key = EXCLUDED.constitution_key, constitution_version = EXCLUDED.constitution_version, installation_key = EXCLUDED.installation_key, minted_at = now()
-             WHERE $5::boolean OR entity_governance.constitution_key = EXCLUDED.constitution_key`,
-              [identity.identity_id, c.constitution_key, c.version, installKey, named]
-            )
-          );
-          if (st && st.rowCount === 0) {
-            require('../lib/logger').info('signin.verify: the shop keeps its own constitution — a sign-in does not re-stamp it', {
-              entity: identity.identity_id,
-              offered: c.constitution_key
-            });
-          } else {
-            mintedConstitution = require('../lib/versionref').format(c.constitution_key, c.version);
-            console.log(`Entity minted: ${identity.identity_id} → ${mintedConstitution} on ${installKey}`);
-          }
-        }
-      } catch (e) {
-        console.warn('entity auto-mint skipped:', (e && e.message) || e);
-      }
-
-      // BOOTSTRAP the default schema so catalogue/compose works at once. Non-fatal.
-      try {
-        await require('../lib/schema-bootstrap').ensureDefaultSchema(identity.identity_id);
-      } catch (e) {
-        log.fellBack('signin verify: the helper failed — carried on without it', e);
-      }
-
-      /* CONNECT to this deployment's root (lib/rootlink.js) — inert without PLATFORM_ROOT_ENTITY, and never fails verification */
-      try {
-        await require('../lib/rootlink').connect(identity.identity_id, req.id);
-      } catch (e) {
-        console.warn('root link skipped:', (e && e.message) || e);
-      }
+      /* an unfinished registration: the mailbox is confirmed, nothing of the shop is made and no session is given; POST /entities/register/finish does both */
+      if (unfinished.held) return res.json(hold.finishBody(identity, unfinished.userId));
+      mintedConstitution = await onboardOwner(req, identity);
     }
 
     /**
@@ -810,33 +854,64 @@ async function verify(req, res) {
     note(req, identity, 'in', methodOf(identity), identityAuth.viaCode(check.via), jtiOf(token)); /* SEC-136: a tester-code sign-in is listed as one */
     console.log(`${identity.identity_type === 'actor' ? 'Coassist' : 'Entity'} verified: ${identity.identity_id}`);
 
-    res.json({
-      message: 'Verified successfully',
-      token,
-      /**
-       * ⭐ THE SET-PIN SIGNAL ON EVERY DOOR (2026-10-08, Athi: an employee's first sign-in "does NOT ask them to set a
-       * PIN"). /api/actors/login has always answered `requires_pin_setup` for a first-time co-assist; this door — which
-       * the stored `.br` id reaches from every page, because its dot after the '@' reads as an e-mail — signed the
-       * same person in and said nothing, so no page could show the step. Same word, same meaning, additive: present
-       * only when a co-assist just signed in by code and holds no PIN yet.
-       */
-      ...(identity.identity_type === 'actor' && !identity.pin_hash ? { requires_pin_setup: true } : {}),
-      entity: {
-        identity_id: identity.identity_id,
-        bridge_id: identity.bridge_id,
-        display_name: identity.display_name,
-        email: identity.email
-      },
-      // ⭐ the ONE shape lib/signin.js's keep() reads (a.identity || a.user) — `entity:` above is kept for its readers
-      identity: identityAuth.personShape(identity),
-      constitution: mintedConstitution
-    });
+    res.json(signedIn(identity, token, mintedConstitution));
   } catch (err) {
     if (sessionRefused(err, req, res, identity, identity && methodOf(identity))) return;
     console.error('Verify error:', err.message);
     problem(req, res, failed(err, req, 'Verification failed'));
   }
 }
+
+/** the shop's User ID is set and the hold lifted in ONE statement: a second finish finds no row, and a name another shop took is the unique index's 23505, nothing changed */
+async function closeRegistration(identity_id, userId) {
+  const patch = require('../lib/policy').patchSql([hold.HOLD_KEY], null, { op: 'remove' }, 3);
+  const done = await boundRead(query, identity_id, `UPDATE identities SET ${patch.sql}, user_id = COALESCE(user_id, $2), status = 'active', last_active_at = NOW()
+     WHERE identity_id = $1 AND policy_flags ->> 'registration_step' = 'details' AND COALESCE(status, '') NOT IN ('erased', 'closed')
+     RETURNING identity_id, bridge_id, display_name, email, email_verified, user_id, identity_type, owner_scope, parent_entity_id`, [identity_id, userId, ...patch.params]);
+  return (done && done.rows && done.rows[0]) || null;
+}
+const FINISHED = { error: 'Already finished', code: 'REGISTRATION_FINISHED', message: 'This registration is already finished. Sign in with your e-mail.' };
+const EXPIRED = { error: 'Start again', code: 'REGISTRATION_EXPIRED', message: 'That took too long. Sign in with your e-mail and you come back to this step.' };
+const NO_DEVICE_WORDS = { error: 'Sign-in failed', code: 'NO_DEVICE', message: 'This device did not say who it is. Sign in again.' };
+const refusedFinish = (req, res, status, words) => problem(req, res, { status, code: words.code, detail: words.message, legacy: words });
+
+/** the User ID sent with finish, judged → { value } or the words to refuse with */
+function wantedUserId(typed) {
+  const handle = require('../lib/handle');
+  const verdict = handle.checkRoot(textOf(typed) || '');
+  return verdict.ok ? { value: verdict.value } : { words: { error: 'Choose a User ID', code: 'USER_ID_INVALID', message: verdict.reason } };
+}
+
+/** finishRegistration — step 3 of registering: the ticket of a confirmed mailbox, the User ID, the setup, the checked country details and the terms → the shop is made and signed in */
+async function finishRegistration(req, res) {
+  let identity = null;
+  try {
+    const identity_id = hold.ticketIdentity(req.body.registration_token);
+    if (!identity_id) return refusedFinish(req, res, 401, EXPIRED);
+    const device = sessions.deviceOfSignin(req);
+    if (!sessions.deviceIdOf(device.device_id)) return refusedFinish(req, res, 400, NO_DEVICE_WORDS);
+    if (!(typeof req.body.agreed_at === 'string' && !isNaN(Date.parse(req.body.agreed_at)))) return refusedFinish(req, res, 400, { error: 'Accept the terms', code: 'TERMS_REQUIRED', message: 'Accept the terms to finish.' });
+    const wanted = wantedUserId(req.body.user_id);
+    if (wanted.words) return refusedFinish(req, res, 400, wanted.words);
+    try {
+      identity = await closeRegistration(identity_id, wanted.value);
+    } catch (err) {
+      if (!(err && err.code === '23505')) throw err;
+      return refusedFinish(req, res, 409, { error: 'That User ID is taken', code: 'USER_ID_TAKEN', message: '"' + wanted.value + '" is already registered. Choose another.', suggestion: wanted.value + '-' + (10 + require('crypto').randomInt(90)) });
+    }
+    if (!identity) return refusedFinish(req, res, 409, FINISHED);
+    const constitution = await onboardOwner(req, identity);
+    const token = await identityAuth.issueToken(query, identity, device);
+    note(req, identity, 'in', 'otp', null, jtiOf(token));
+    return res.json(signedIn(identity, token, constitution));
+  } catch (err) {
+    if (sessionRefused(err, req, res, identity, 'otp')) return;
+    console.error('Finish registration error:', err.message);
+    problem(req, res, failed(err, req, 'Registration failed'));
+  }
+}
+/** a ticket cannot be guessed, but the door that turns one into a session is still capped per address of the caller */
+const finishCap = rateLimit({ name: 'register-finish', windowMs: 15 * 60 * 1000, max: intFromEnv('REGISTER_FINISH_MAX', 30), standardHeaders: true, legacyHeaders: false, message: { error: 'Too many tries', message: 'Wait a few minutes and try again.' } });
 
 /**
  * actorSecretRefused — the secret step of the key@Display Name door: first sign-in takes the code (pin_hash NULL), a returning actor the PIN,
@@ -1009,5 +1084,5 @@ router.post('/pin', auth, ...contract.checked('POST /pin', schemaOptions), pinCh
 router.openapi = { paths: contract.pathsOf(), schemas: {} }; // S9: the five routes that read an input (lib/signin-contract.js)
 
 router.handlers = { ask: askDoor, verify: verifyDoor, pin, checkLogin };
-Object.assign(router, { askAnswerOf: () => (mailIsDown() ? MAIL_DOWN_ANSWER : ASK_ANSWER), askAccountCap, askAddressCap, sentWords, stagePendingUserId, markVerified, holdsNul, door, askChecks, verifyChecks, pinChecks, sendCode, events });
+Object.assign(router, { finishRegistration, finishCap, askAnswerOf: () => (mailIsDown() ? MAIL_DOWN_ANSWER : ASK_ANSWER), askAccountCap, askAddressCap, sentWords, stagePendingUserId, markVerified, holdsNul, door, askChecks, verifyChecks, pinChecks, sendCode, events });
 module.exports = router;

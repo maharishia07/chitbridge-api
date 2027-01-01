@@ -83,6 +83,7 @@ const { boundRead } = require('../lib/bound-read'); /* SEC-198: the identities r
  */
 const signin = require('./signin');
 const { textOf } = require('../lib/input-hygiene');
+const hold = require('../lib/registration-hold');
 const step1 = require('../lib/signin-step1'); // W3-03 P2: the register door's one answer, floor and User ID gate
 
 /**
@@ -195,7 +196,10 @@ async function registerNew(req, res) {
     const countrySetup = require('../lib/country-setup');
     const guess = require('../lib/country-shown').offerAtRegister(req.body.context, req.body.country, await countrySetup.atSignup());
     const more = await extraColumns(mark, guess);
-    const insert = registrationInsert([identityId, bridgeId, registrant.displayName, registrant.email, handle.handle, mark.entity_kind, guess?.country || null], more);
+    /* claim:'at_proof' (the register page): the User ID is only noted; it is claimed when the registration is finished, so a try that was never confirmed holds no name */
+    const atProof = req.body.claim === 'at_proof';
+    if (atProof) more.push(['policy_flags', hold.insertFlags(handle.handle)]);
+    const insert = registrationInsert([identityId, bridgeId, registrant.displayName, registrant.email, atProof ? null : handle.handle, mark.entity_kind, guess?.country || null], more);
     if (await emailHeldByNoAccount(insert.sql, insert.args, res)) return; /* answered: the words of a new address, a failed send included (SEC-148) */
     await noteGuessSource(countrySetup, identityId, guess);
     console.log(`New entity registered: ${registrant.displayName} / ${bridgeId}`);
@@ -258,6 +262,9 @@ const prefSetRoute = (fixedKind) =>
 router.post('/register', signin.door('register'), step1.floor(), signin.askAddressCap, ...checked('POST /register'), signin.askChecks, validate, require('../lib/country-shown').countryGate, step1.userIdGate, signin.handlers.ask, registerNew);
 // @does The code from the registration e-mail (public, rate limited) -> we verify it and finish creating the business -> the new account's sign-in, or a refusal.
 router.post('/verify', signin.door('entity-verify'), declaresStatuses(VERIFY_REFUSALS), ...checked('POST /verify'), signin.verifyChecks, validate, signin.handlers.verify);
+
+// @does The proof of a confirmed e-mail plus the shop's setup and terms (public, rate limited) -> we finish the business and sign it in -> the sign-in answer, or a refusal saying what to fix.
+router.post('/register/finish', signin.door('entity-verify'), signin.finishCap, declaresStatuses([401, 409, 429, 503]), ...checked('POST /register/finish'), signin.finishRegistration);
 
 // GET /entities/constitutions — PUBLIC (pre-auth): the verticals a registrant can choose from at sign-up. Reads the
 // shared constitution catalogue. Empty (chooser hidden) if the catalogue isn't there yet.
