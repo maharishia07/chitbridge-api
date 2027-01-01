@@ -43,7 +43,7 @@ ok('the two-step forms are caught too (a clock string cut later; the runner\'s U
 /* UNIT tests (tests/*.test.cjs, tests/support): the same rule, as a RATCHET. These files hold a UTC day from the clock today and pass because their stub shop has no
  * zone; each is listed with its file, the list may only SHRINK (fix the file, then delete its line). A new file with the shape fails here. The month a shop's
  * server reports is cut in the shop's zone (books-hooks.dayOf via tests/lib/shop-day.cjs), so the expected month comes from the same reader. */
-const UNIT_UTC_OK = ['acc192-debit-note.test.cjs', 'entities-header.test.cjs', 'in-v-f07-offrail-itc-3b.test.cjs', 'set87-registered-on.test.cjs', 'walkac-pay-order.test.cjs', 'support/books-capture.cjs'];
+const UNIT_UTC_OK = ['entities-header.test.cjs', 'in-v-f07-offrail-itc-3b.test.cjs', 'set87-registered-on.test.cjs', 'walkac-pay-order.test.cjs', 'support/books-capture.cjs'];
 const unitFiles = fs.readdirSync(TESTS).filter((f) => /\.test\.cjs$/.test(f) && f !== path.basename(__filename) && f !== 'shop-clock-guard.test.cjs')
   .concat(fs.existsSync(path.join(TESTS, 'support')) ? fs.readdirSync(path.join(TESTS, 'support')).filter((f) => /\.cjs$/.test(f)).map((f) => 'support/' + f) : []);
 const newOffenders = unitFiles.filter((f) => UNIT_UTC_OK.indexOf(f) < 0 && hits(fs.readFileSync(path.join(TESTS, f), 'utf8')).length);
