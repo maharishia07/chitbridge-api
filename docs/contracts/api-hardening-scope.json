@@ -17,6 +17,7 @@
   "POST /api/till/reward/claim"
  ],
  "money_reviewed_not_about": {
+  "POST /api/books/party/:id/bills/both-real": "cb-accounting 1 Jan 2027 (cb-api to confirm): not a money write. It keeps the word that two supplier bills under one number are both real, with who said it and the reason; no journal, payment or amount is written. A retry is safe: once said the pair is no longer asked about and the row is taken ON CONFLICT DO NOTHING, so nothing is added twice.",
     "POST /api/books/bank/batches/:id/state": "cb-finance 30 Dec 2026 (cb-api to confirm): not a money write. It pauses a batch or lets it go on; the entries are written by the server's loop, each once by the line's own key. A retry sets the same state.",
   "POST /api/books/bank/marks": "cb-api 30 Dec 2026 (cb-accounting to confirm): not a money write. A mark is a note on a statement line in the reconciliation log and a claim of that line by an entry already posted; no journal or payment row is written (the reach the check reports is a lookup of door names). A retry writes nothing: a mark equal to the line's newest mark is not written again and the claim is taken on its primary key.",
   "POST /api/connectors/ingest": "Athi 12 Nov 2026 (DECISIONS.md): not a money write. The value is a device reading; the chit carries total_value 0 and the value goes only into the subject and business_json. Replay dedupe built 14 Nov 2026 (CON-159): the caller's own Idempotency-Key or event_id only, never a payload hash (tests/con-159-ingest-replay.test.cjs).",
@@ -29,6 +30,7 @@
   "POST /api/books/tax-invoice/confirm": "FW5-02 (2026-12-23, cb-accounting; cb-api to confirm): not a money write. It posts no journal and moves no amount: it keeps the owner's word that the supplier's tax invoice is held (the same mark a bank line's explicit answer writes through recordHeld), and only for entries still flagged. A replay marks nothing twice (a confirmed entry leaves the flag), so an Idempotency-Key would add nothing; the credit it releases is claimed by the return's own period rule, not here (DECISIONS api contract, column 11)."
  },
  "money_reviewed_not": [
+  "POST /api/books/party/:id/bills/both-real",
     "POST /api/books/bank/batches/:id/state",
   "POST /api/books/tax-invoice/confirm",
   "POST /api/people/pay-run",
