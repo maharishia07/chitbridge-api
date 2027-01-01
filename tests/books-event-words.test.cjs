@@ -6,6 +6,8 @@
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
  * UNIT      lib/books-event-words.js
  * MIN unit-per-rule
+ * MIN refusal-path
+ * MIN fail-closed
  */
 // @guard
 'use strict';
@@ -39,7 +41,17 @@ async function lineTotals() {
   R.close();
 }
 
+/** the table itself: a kind's own word first, the shared one next, and nothing made up for a field it does not know */
+function theTable() {
+  const words = require('../lib/books-event-words');
+  eq("a kind's own word beats the shared one", [words.wordsFor('sale_invoice', 'date'), words.wordsFor('expense', 'date')], ['Invoice date', 'Date']);
+  eq('a field without a word has none (never its key)', words.wordsFor('expense', 'no_such_field'), null);
+  eq('and its tile field is left without a label', words.fieldWithWords('expense', { key: 'no_such_field' }, 'GST'), { key: 'no_such_field' });
+  eq("a label the pack gave is kept, a note's price column is a difference", [words.fieldWithWords('debit_note', { key: 'lines', label: 'Given' }, 'VAT').label, words.lineColumns('debit_note', 'VAT').unit_price, words.lineColumns('debit_note', 'VAT').gst_rate], ['Given', 'Rate difference', 'VAT %']);
+}
+
 (async () => {
+  theTable();
   for (const [country, currency] of SHOPS) everyTileHasWords(country, currency);
   await lineTotals();
   done();

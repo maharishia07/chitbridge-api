@@ -7,6 +7,7 @@
  * RUN       node tests/token-claims.test.cjs
  * CARD      18-identity-sign-in-and-access/sign-in
  */
+// @guard
 'use strict';
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
