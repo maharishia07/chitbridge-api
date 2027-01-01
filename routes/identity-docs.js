@@ -82,6 +82,7 @@ const CATALOGUE = {
     {
       scheme: 'PHONE',
       label: 'Mobile',
+      bad: 'That is not a mobile number. Type it with the country code, like +61 400 000 000.',
       pattern: /^[+]?[0-9]{10,15}$/,
       mask: (v) => '•••••' + v.slice(-4),
       store: true,
@@ -267,7 +268,7 @@ router.put('/documents/:scheme', auth, ...contract.checked('PUT /documents/:sche
      */
     const raw = spec.norm(valueText(req.body.value));
     if (!spec.pattern.test(raw)) {
-      const message = 'That does not look like a ' + spec.label + '. Check it and try again.';
+      const message = spec.bad || 'That does not look like a ' + spec.label + '. Check it and try again.';
       return problem(req, res, { status: 400, code: 'IDOC_INVALID_VALUE', field: want, detail: message, legacy: { error: 'Validation failed', field: want, message } });
     }
 
