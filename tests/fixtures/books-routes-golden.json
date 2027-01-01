@@ -1327,7 +1327,7 @@
  ],
  "GET /api/books/events|nothing-found": [
   200,
-  "8ccd881b973a0e61af3d7d022fd02c11c7a001f621a29e6764c057ff4b287545",
+  "58fcac25a992443f1d2d213736608a3eb5d4d8a775502701cc84a24f48731381",
   "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
   3
  ],
@@ -1339,13 +1339,13 @@
  ],
  "GET /api/books/events|staff-asks": [
   200,
-  "554ec748bf290af56b07b35e24248d0f6f977d30efabf3d14aa8f19b1e5d2bbc",
+  "ef26ab4dc2e5114e211dc029711c0ae7a0d26814f2c54fb7b722a6f073f7073d",
   "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
   3
  ],
  "GET /api/books/events|viewer-asks": [
   200,
-  "554ec748bf290af56b07b35e24248d0f6f977d30efabf3d14aa8f19b1e5d2bbc",
+  "ef26ab4dc2e5114e211dc029711c0ae7a0d26814f2c54fb7b722a6f073f7073d",
   "8ef4c264add8f0e1bfe6807e5498dfc89d4262fe298dec6887e301bc1c66bc16",
   3
  ],
