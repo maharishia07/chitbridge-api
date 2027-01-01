@@ -235,7 +235,7 @@ function harness(options) {
   }
 
   /** a body's random ids and clock stamps are the same answer on every run: they are masked before a body is kept or compared */
-  const steady = (text) => text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/g, 'UUID').replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z/g, 'STAMP').replace(/(?:localhost|127\.0\.0\.1):\d+/g, 'HOST').replace(/\bCB[A-Z0-9]{8}\b/g, 'BRIDGE'); /* a minted bridge id is random */
+  const steady = (text) => text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/g, 'UUID').replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z/g, 'STAMP').replace(/(?:localhost|127\.0\.0\.1):\d+/g, 'HOST').replace(/\bCB[A-Z0-9]{8}\b/g, 'BRIDGE').replace(/"(?:::ffff:)?127\.0\.0\.1"/g, '"::1"'); /* a minted bridge id is random; the caller's own address is spelled by the machine (IPv6 or IPv4 loopback) */
   /** what a capture keeps of an answer: enough to compare byte for byte later */
   const recordOf = (route, answer) => {
     const kept = answer.json ? steady(answer.text) : null;
