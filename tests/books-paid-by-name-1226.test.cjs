@@ -140,7 +140,7 @@ const it = async (name, run) => {
     const figure = CashReturn.returnPeriodFigure;
     CashReturn.returnPeriodFigure = async (db, entity, settings, asOf) => (asOf === TODAY ? { payable_minor: 0, start: DECEMBER } : figure(db, entity, settings, asOf));
     const deps = { closeSpan: Periods.closeSpan, namedPayments: Periods.namedPayments, gstStillOwed: async () => null, today: () => TODAY };
-    const card = (item) => Closed.closedStateOf(deps, {}, 'e1', SHOP, {}, { state: 'set_off', period: item.period, start: item.start }, { payable_minor: books.gst[item.period] });
+    const card = (item) => Closed.closedStateOf(deps, { query: async () => ({ rows: [] }) /* no close record to read back */ },'e1', SHOP, {}, { state: 'set_off', period: item.period, start: item.start }, { payable_minor: books.gst[item.period] });
     fresh({ closed: ['oct', 'nov'], named: { oct: { gst: 100000 } }, ledger: 150000 });
     const rows = await Still.closedUnpaidToday({}, 'e1', SHOP, PACK, TODAY);
     assert.deepStrictEqual(short(rows), [['nov', 150000]]);
