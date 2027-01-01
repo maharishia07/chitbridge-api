@@ -22,7 +22,7 @@ async function tb(shop) {
   return out;
 }
 const post = (s, b) => j('/api/books/events', { method: 'POST', token: s.token, body: Object.assign({ kind: 'expense', date: DAY, paid_from: 'bank', client_ref: RUN + '-' + (++n) }, b) });
-const shop = async (tag) => { const s = await freshShop(RUN + tag, 'Gst ' + tag, AU); ok(await j('/api/books/enable', { method: 'POST', token: s.token }), 'books on'); return s; };
+const shop = async (tag) => { const s = await freshShop(RUN + tag, 'Gst ' + tag, AU); ok(await j('/api/books/enable', { method: 'POST', token: s.token }), 'books on'); await require('./lib/shop-day.cjs').beganLongAgo(s); return s; };
 
 (async () => {
   console.log('\n== MNY-GST scenarios · run ' + RUN + ' ==');

@@ -81,6 +81,7 @@ async function main() {
     await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
     const on = await call(O, 'POST', '/api/books/enable', { body: {} });
     if (on.status !== 200) throw new Error('enable ' + said(on));
+    await require('./lib/shop-day.cjs').beganLongAgo(M);
     const grant = await call(O, 'POST', '/api/books-grants', { body: { grantee: P.id, purpose: 'bank lines', consent: true, preset: 'adviser', posting: 'adviser_posts' } });
     if (grant.status !== 201) throw new Error('grant ' + said(grant));
     const bank = (await withEntity(M.id, (h) => h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' AND is_group = false ORDER BY code LIMIT 1", [M.id]))).rows[0].code;

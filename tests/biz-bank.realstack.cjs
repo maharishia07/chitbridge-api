@@ -37,8 +37,10 @@ const says = (r, re, why) => expect(re.test(JSON.stringify(r.b)), why + ': the r
   ok(await j('/health'), 'health');
   const S = await freshShop(RUN, 'Bluegum', AU(true));
   ok(await j('/api/books/enable', { method: 'POST', token: S.token }), 'books on');
+  await require('./lib/shop-day.cjs').beganLongAgo(S);
   const D = await freshShop(RUN + 'd', 'Daisy', AU(false));
   ok(await j('/api/books/enable', { method: 'POST', token: D.token }), 'books on (Daisy)');
+  await require('./lib/shop-day.cjs').beganLongAgo(D);
   let BR = null; try { BR = require(path.join(ENG, 'bank-recon')); } catch (e) { console.log('  (engine bank-recon not loadable: ' + e.message + ')'); }
   const eng = (id, title, fn) => kase(id, title, async () => { expect(BR, 'the bank-recon engine file was not found at ' + ENG); return fn(); });
 

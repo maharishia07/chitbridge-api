@@ -62,6 +62,7 @@ async function main() {
     await withEntity(id, (h) => Setup.save(h, id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false }, source: { tax: 'typed' } }, id));
     const on = await call(who, 'POST', '/api/books/enable', {});
     if (on.status !== 200) throw new Error('enable ' + said(on));
+    await require('./lib/shop-day.cjs').beganLongAgo(id);
     const supplier = async (tag) => {
       const made = await identityOf(tag, 'Supplier ' + tag + ' ' + RUN);
       await withEntity(id, (h) => h.query('INSERT INTO supplier_list (owner_entity_id, supplier_entity_id, nickname) VALUES ($1, $2, $3)', [id, made.id, 'Supplier ' + tag]));

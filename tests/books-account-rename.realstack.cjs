@@ -71,6 +71,7 @@ async function main() {
     await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
     const on = await call(O, 'POST', '/api/books/enable', {});
     if (on.status !== 200) throw new Error('enable ' + said(on));
+    await require('./lib/shop-day.cjs').beganLongAgo(M);
     const Store = require(path.join(API, 'lib', 'books-store.js'));
     const chart = () => withEntity(M.id, (h) => Store.accounts(h, M.id));
     const first = await chart();

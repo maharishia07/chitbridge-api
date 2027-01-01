@@ -35,6 +35,7 @@ const entry = (s, tag, narration, lines, date) => j('/api/books/entries', { meth
 async function fixture(tag) {
   const s = await freshShop(RUN + tag, 'Rep ' + tag, AU);
   ok(await j('/api/books/enable', { method: 'POST', token: s.token }), 'books on');
+  await require('./lib/shop-day.cjs').beganLongAgo(s);
   const ids = {}; const supp = await party(s, 'supplier', 'Rex Pipes ' + RUN + tag);
   const post = async (k, narration, lines) => { const r = await entry(s, tag + k, narration, lines); if (r.status !== 200) throw new Error('fixture ' + k + ' refused: ' + say(r)); ids[k] = r.b.entry_id; };
   await post('E1', 'Capital in', [{ account: '1500', dr_minor: 500000 }, { account: '3000', cr_minor: 500000 }]);

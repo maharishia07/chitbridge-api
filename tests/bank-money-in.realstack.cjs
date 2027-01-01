@@ -65,6 +65,7 @@ async function main() {
     await withEntity(id, (h) => Setup.save(h, id, { country: 'AU', particulars: { period: 'quarterly', basis: 'cash' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, id));
     const on = await call(who, 'POST', '/api/books/enable', {});
     if (on.status !== 200) throw new Error('enable ' + said(on));
+    await require('./lib/shop-day.cjs').beganLongAgo(id);
     const bank = (await withEntity(id, (h) => h.query("SELECT code, parent_id FROM ledger_account WHERE entity_id = $1 AND role = 'bank' AND is_group = false ORDER BY code LIMIT 1", [id]))).rows[0];
     const added = await call(who, 'POST', '/api/books/accounts', { name: 'Second bank ' + RUN, parent_id: bank.parent_id });
     if (added.status >= 300) throw new Error('account ' + said(added));
