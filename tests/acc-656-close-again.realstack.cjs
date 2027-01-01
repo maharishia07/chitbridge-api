@@ -206,6 +206,27 @@ const owes = (r, minor) => expect(r.status === 200 && Number(r.b.still_to_pay_to
       expect(Number(july.still_to_pay_minor) === 0 && !july.earlier_unpaid, 'July paid: ' + JSON.stringify(july));
       return JSON.stringify(aug);
     });
+    await kase('CA-I', 'a first close that wrote no claim row: closed again, its 50.00 is not claimed a second time in Oct-Dec', async () => {
+      const shop = await newShop(pg, 'i');
+      const bill = { supplier_gstin: '98765432122', my_gstin: AU.tax.number, price_includes_tax: false, lines: [{ name: 'September purchase', qty: 1, unit_price: 500, gst_rate: 10 }] };
+      const bought = ok(await j('/api/books/events', { method: 'POST', token: shop.token, body: { kind: 'expense', class: 'sundry_expense', date: '2026-09-12', paid_from: 'bank', client_ref: RUN + '-i', narration: 'CA-I purchase', bill } }), 'purchase').b;
+      const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 7)]).toString('base64');
+      ok(await j('/api/attachments', { method: 'POST', token: shop.token, body: { entry_id: bought.entry_id, name: 'tax-invoice.png', mime: 'image/png', data_base64: png } }), 'tax invoice');
+      await pg.query("UPDATE cb_attachment SET created_at = '2026-09-13T02:00:00Z' WHERE entry_id = $1", [bought.entry_id]); /* held since September */
+      const q1 = await periodOn(shop, 'quarterly', '2026-08-15');
+      ok(await close(shop, q1), 'first close');
+      const rows = "FROM books_change_log WHERE entity_id = $1 AND table_name = 'tax_close' AND field = 'credit_claimed'";
+      const claimed = (await pg.query('SELECT new ' + rows, [shop.entity])).rows;
+      expect(claimed.length === 1 && JSON.parse(claimed[0].new).ids.length === 1, 'the first close claimed the purchase: ' + JSON.stringify(claimed));
+      await pg.query('DELETE ' + rows, [shop.entity]); /* a close that wrote no claim row */
+      await open(shop, 3);
+      ok(await close(shop, q1), 'closed again');
+      const q2 = await periodOn(shop, 'quarterly', '2026-11-15');
+      const bas = ok(await j('/api/books/returns?frequency=quarterly&period=' + encodeURIComponent(q2.period), { token: shop.token }), 'Oct-Dec BAS').b;
+      const input = (bas.boxes || []).find((b) => [b.code, b.id, b.box, b.key].map(String).includes('1B'));
+      expect(input && Number(input.amount_minor != null ? input.amount_minor : input.value_minor) === 0, 'Oct-Dec 1B must be 0, hand: 50.00 was claimed in Jul-Sep: ' + JSON.stringify(input));
+      return JSON.stringify(input);
+    });
   } finally {
     await pg.end();
   }
