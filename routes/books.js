@@ -848,17 +848,10 @@ function knownMode(body, shop) {
   const given = String(body.mode || '').toLowerCase();
   return Period().modesOf(shop, { cheque: true }).indexOf(given) >= 0 ? given : null;
 }
-/** how the body wants the money spread: 'none' · 'oldest_first', else null (the books decide) */
-function allocateOf(body) {
-  return body.allocate === 'none' ? 'none' : body.allocate === 'oldest_first' ? 'oldest_first' : null;
-}
 const { directionOf, payOut } = require('../lib/pay-out-gate').make({ UUID, isOwner, isInHouseAccountant, ctx, withEntity, store: Store, problem, refusalOf }); /* FIN-79 directionOf · AK-F-02 payOut: who may pay a supplier */
-/** the party a body names (party_id, else party), '' when neither */
-const partyIdOf = (body) => String(body.party_id || body.party || '');
-/** the bill-by-bill split a body spells out, null when it names none (the books then decide) */
-const spreadOf = (body) => (Array.isArray(body.allocations) && body.allocations.length ? body.allocations : null);
 /** the payment question a body asks — shared by /payments/preview and /payments; a refusal is { status, words } */
 function paymentQuestion(req, needMode, fxRate) {
+  const { allocateOf, partyIdOf, spreadOf } = require('../lib/books-input');
   const body = req.body || {}, currency = String(curOf(req)).toUpperCase(), party = partyIdOf(body);
   if (!UUID.test(party)) return { refuse: { status: 400, words: 'Which party?' } };
   const paidIn = paidInOf(body, currency, fxRate);
