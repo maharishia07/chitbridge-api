@@ -1,7 +1,7 @@
 'use strict';
 // @guard
 // @type: unit
-/* Athi 1 Jan 2027: signed belongs to the statement that was signed, never to a span of days. 30 Dec - 1 Jan was signed at 10:00; a statement of 1 Jan kept at 11:00 holds one new line: it is open. */
+/* Owner's rule, 1 Jan 2027: signed belongs to the statement that was signed, never to a span of days. 30 Dec - 1 Jan was signed at 10:00; a statement of 1 Jan kept at 11:00 holds one new line: it is open. */
 const assert = require('assert');
 const { covered, openOf } = require('../lib/books-todo-bank-lines');
 const spans = [{ account_id: 'a', from: '2026-12-30', to: '2027-01-01', signed_at: '2027-01-01T10:00:00.100000+00:00' }];

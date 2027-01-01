@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/bank-signed-statement.realstack.cjs - Athi 1 Jan 2027: signed belongs to the statement that was signed, never to a span of days. Real Postgres as cb_app (RLS on), through the real routes.
+ * tests/bank-signed-statement.realstack.cjs - the owner's rule of 1 Jan 2027: signed belongs to the statement that was signed, never to a span of days. Real Postgres as cb_app (RLS on), through the real routes.
  * OWNS      the proof that a statement kept after a sign-off of its days is open: counted, said on the To do row, and holding the next sign-off until it is answered; the old sign-off stays.
  * USES      lib/books-todo-bank-lines.js (covered, lineCounts) · lib/bank-rec-reopen.js (signedSpansSql) · lib/bank-rec-signoff.js (otherStatementsAnswered)
  * FAILS WHEN  the days alone decide "signed" again, or the sign-off's or the statement's own time is not read.
