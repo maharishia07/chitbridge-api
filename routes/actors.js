@@ -22,6 +22,25 @@ const STATUS_FILTER = new Map([
   ['inactive', ` AND break_status = 'deactivated'`],
   ['removed', ` AND break_status = 'removed'`]
 ]);
+/** the one phone check of both writes, as a party's phone takes it → { phone } as stored; null when it cannot be a number, the refusal already answered */
+function phoneTaken(req, res) {
+  const typed = require('../lib/local-identity').phoneOf(req.body.phone);
+  if (!typed.bad) return typed;
+  problem(req, res, { status: 400, ...words.badPhone() });
+  return null;
+}
+/** an e-mail as an employee's row keeps it: trimmed, lower case; an empty one clears it (null) */
+const emailStored = (typed) => String(typed || '').trim().toLowerCase() || null;
+/** the business's own handle row, read fresh for an employee's id → the row, or null when there is none or it cannot be read */
+async function handleRow(entity_id) {
+  try {
+    const found = await boundRead(db, entity_id, 'SELECT user_id, display_name, bridge_id FROM identities WHERE identity_id = $1', [entity_id]);
+    return found.rows[0] || null;
+  } catch (e) {
+    logger.fellBack('actors: the read failed — carried on without it', e); /* fall back to the name we already have — never print an empty handle */
+    return null;
+  }
+}
 const empCode = require('../lib/employee-code'); // M02: the one place an employee's first code is minted, e-mailed and shown
 /** The e-mail on file for an employee (identities.email), or '' — a read that can never fail the request. */
 const actorEmail = async (id) => {
@@ -348,20 +367,14 @@ router.post(
        * the bridge id (unique, non-null, stable). A display_name in a user_id would break the unique index the
        * first time two businesses shared a name.
        */
-      let entity_row = null;
-      try {
-        const _u = await boundRead(db, entity_id, 'SELECT user_id, display_name, bridge_id FROM identities WHERE identity_id = $1', [entity_id]);
-        entity_row = _u.rows[0] || null;
-        if (entity_row) entity_handle = entity_row.user_id || entity_row.display_name || entity_handle;
-      } catch (e) {
-        logger.fellBack('actors: the read failed — carried on without it', e); /* fall back to the name we already have — never print an empty handle */
-      }
+      const entity_row = await handleRow(entity_id);
+      if (entity_row) entity_handle = entity_row.user_id || entity_row.display_name || entity_handle;
       const entity_name = entity_handle;
       const display_name = sanitise(req.body.display_name);
       const actor_key = req.body.actor_key.toLowerCase().trim();
       const actor_role = sanitise(req.body.actor_role || '');
-      const typed = require('../lib/local-identity').phoneOf(req.body.phone); /* the one phone check, as a party's phone takes it */
-      if (typed.bad) return problem(req, res, { status: 400, ...words.badPhone() });
+      const typed = phoneTaken(req, res);
+      if (!typed) return;
       const phone = typed.phone;
       const max_tasks = req.body.max_tasks || 10;
       const list = ['view_only', 'act', 'audit', 'mis', 'manager'].includes(req.body.hat) ? req.body.hat : 'act';
@@ -589,8 +602,8 @@ router.patch(
       if ('can_see_costs' in req.body && req.identity.identity_type === 'actor') {
         return problem(req, res, { status: 403, ...words.costsOwnerOnly() });
       }
-      const typed = require('../lib/local-identity').phoneOf(req.body.phone);
-      if ('phone' in req.body && typed.bad) return problem(req, res, { status: 400, ...words.badPhone() });
+      const typed = phoneTaken(req, res);
+      if (!typed) return;
       const beforeRow = await accessRowBefore(actor_id, entity_id); /* the before-row of the audit trail: see accessRowBefore */
 
       const sets = [],
@@ -615,11 +628,7 @@ router.patch(
       /* PEOPLE-EMAIL (SEC2): editable, so a person added without one can still get a reset code; empty clears it */
       if ('email' in req.body) {
         sets.push(`email = $${index++}`);
-        vals.push(
-          String(req.body.email || '')
-            .trim()
-            .toLowerCase() || null
-        );
+        vals.push(emailStored(req.body.email));
       }
       /**
        * ⚠️⚠️ THE `$` HERE IS LOAD-BEARING AND I DELETED IT ONCE. Commit 5196018 turned a working

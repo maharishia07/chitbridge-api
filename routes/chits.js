@@ -6349,7 +6349,7 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
     }
 
     // same audience rule as GET disputes — never leak someone else's dispute
-    const d = await withEntity(entity_id, (db) =>
+    const mine = await withEntity(entity_id, (db) =>
       db.query(
         // per-copy: RLS returns MY OWN dispute copies
         `SELECT dispute_id, category, reason, status, created_at,
@@ -6362,7 +6362,7 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
       )
     );
 
-    const diagnoses = d.rows.map((x) => ({
+    const diagnoses = mine.rows.map((x) => ({
       dispute_id: x.dispute_id,
       category: x.category,
       reason: x.reason,
