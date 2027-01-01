@@ -608,34 +608,9 @@ async function accountsOfTypedId(req, res, secret) {
 const contactShaped = (typed) => typed.includes('@') || !!identityAuth.mobileOf(typed);
 const methodOf = (identity) => (identityAuth.needsPin(identity) ? 'pin' : 'otp');
 
-/** what a good sign-in answers, the same from verify and from finishing a registration */
-function signedIn(identity, token, mintedConstitution) {
-  return {
-    message: 'Verified successfully',
-    token,
-    /**
-     * ⭐ THE SET-PIN SIGNAL ON EVERY DOOR (2026-10-08, Athi: an employee's first sign-in "does NOT ask them to set a
-     * PIN"). /api/actors/login has always answered `requires_pin_setup` for a first-time co-assist; this door — which
-     * the stored `.br` id reaches from every page, because its dot after the '@' reads as an e-mail — signed the
-     * same person in and said nothing, so no page could show the step. Same word, same meaning, additive: present
-     * only when a co-assist just signed in by code and holds no PIN yet.
-     */
-    ...(identity.identity_type === 'actor' && !identity.pin_hash ? { requires_pin_setup: true } : {}),
-    entity: {
-      identity_id: identity.identity_id,
-      bridge_id: identity.bridge_id,
-      display_name: identity.display_name,
-      email: identity.email
-    },
-    // ⭐ the ONE shape lib/signin.js's keep() reads (a.identity || a.user) — `entity:` above is kept for its readers
-    identity: identityAuth.personShape(identity),
-    constitution: mintedConstitution
-  };
-}
-
 /**
  * onboardOwner(req, identity) → the constitution stamped, or null. The owner's onboarding that rides a proof: the sign-up evidence and guess, the constitution, the default schema, the root link.
- * Every part is best-effort: nothing here fails a sign-in. Called by verify (a finished shop) and by finishRegistration (the first time, once the shop is no longer held).
+ * Every part is best-effort: nothing here fails a sign-in. Called by verify (a finished shop) and by routes/registration-finish.js (the first time, once the shop is no longer held).
  */
 async function onboardOwner(req, identity) {
   let mintedConstitution = null;
@@ -854,64 +829,13 @@ async function verify(req, res) {
     note(req, identity, 'in', methodOf(identity), identityAuth.viaCode(check.via), jtiOf(token)); /* SEC-136: a tester-code sign-in is listed as one */
     console.log(`${identity.identity_type === 'actor' ? 'Coassist' : 'Entity'} verified: ${identity.identity_id}`);
 
-    res.json(signedIn(identity, token, mintedConstitution));
+    res.json(hold.signedIn(identity, token, mintedConstitution));
   } catch (err) {
     if (sessionRefused(err, req, res, identity, identity && methodOf(identity))) return;
     console.error('Verify error:', err.message);
     problem(req, res, failed(err, req, 'Verification failed'));
   }
 }
-
-/** the shop's User ID is set and the hold lifted in ONE statement: a second finish finds no row, and a name another shop took is the unique index's 23505, nothing changed */
-async function closeRegistration(identity_id, userId) {
-  const patch = require('../lib/policy').patchSql([hold.HOLD_KEY], null, { op: 'remove' }, 3);
-  const done = await boundRead(query, identity_id, `UPDATE identities SET ${patch.sql}, user_id = COALESCE(user_id, $2), status = 'active', last_active_at = NOW()
-     WHERE identity_id = $1 AND policy_flags ->> 'registration_step' = 'details' AND COALESCE(status, '') NOT IN ('erased', 'closed')
-     RETURNING identity_id, bridge_id, display_name, email, email_verified, user_id, identity_type, owner_scope, parent_entity_id`, [identity_id, userId, ...patch.params]);
-  return (done && done.rows && done.rows[0]) || null;
-}
-const FINISHED = { error: 'Already finished', code: 'REGISTRATION_FINISHED', message: 'This registration is already finished. Sign in with your e-mail.' };
-const EXPIRED = { error: 'Start again', code: 'REGISTRATION_EXPIRED', message: 'That took too long. Sign in with your e-mail and you come back to this step.' };
-const NO_DEVICE_WORDS = { error: 'Sign-in failed', code: 'NO_DEVICE', message: 'This device did not say who it is. Sign in again.' };
-const refusedFinish = (req, res, status, words) => problem(req, res, { status, code: words.code, detail: words.message, legacy: words });
-
-/** the User ID sent with finish, judged → { value } or the words to refuse with */
-function wantedUserId(typed) {
-  const handle = require('../lib/handle');
-  const verdict = handle.checkRoot(textOf(typed) || '');
-  return verdict.ok ? { value: verdict.value } : { words: { error: 'Choose a User ID', code: 'USER_ID_INVALID', message: verdict.reason } };
-}
-
-/** finishRegistration — step 3 of registering: the ticket of a confirmed mailbox, the User ID, the setup, the checked country details and the terms → the shop is made and signed in */
-async function finishRegistration(req, res) {
-  let identity = null;
-  try {
-    const identity_id = hold.ticketIdentity(req.body.registration_token);
-    if (!identity_id) return refusedFinish(req, res, 401, EXPIRED);
-    const device = sessions.deviceOfSignin(req);
-    if (!sessions.deviceIdOf(device.device_id)) return refusedFinish(req, res, 400, NO_DEVICE_WORDS);
-    if (!(typeof req.body.agreed_at === 'string' && !isNaN(Date.parse(req.body.agreed_at)))) return refusedFinish(req, res, 400, { error: 'Accept the terms', code: 'TERMS_REQUIRED', message: 'Accept the terms to finish.' });
-    const wanted = wantedUserId(req.body.user_id);
-    if (wanted.words) return refusedFinish(req, res, 400, wanted.words);
-    try {
-      identity = await closeRegistration(identity_id, wanted.value);
-    } catch (err) {
-      if (!(err && err.code === '23505')) throw err;
-      return refusedFinish(req, res, 409, { error: 'That User ID is taken', code: 'USER_ID_TAKEN', message: '"' + wanted.value + '" is already registered. Choose another.', suggestion: wanted.value + '-' + (10 + require('crypto').randomInt(90)) });
-    }
-    if (!identity) return refusedFinish(req, res, 409, FINISHED);
-    const constitution = await onboardOwner(req, identity);
-    const token = await identityAuth.issueToken(query, identity, device);
-    note(req, identity, 'in', 'otp', null, jtiOf(token));
-    return res.json(signedIn(identity, token, constitution));
-  } catch (err) {
-    if (sessionRefused(err, req, res, identity, 'otp')) return;
-    console.error('Finish registration error:', err.message);
-    problem(req, res, failed(err, req, 'Registration failed'));
-  }
-}
-/** a ticket cannot be guessed, but the door that turns one into a session is still capped per address of the caller */
-const finishCap = rateLimit({ name: 'register-finish', windowMs: 15 * 60 * 1000, max: intFromEnv('REGISTER_FINISH_MAX', 30), standardHeaders: true, legacyHeaders: false, message: { error: 'Too many tries', message: 'Wait a few minutes and try again.' } });
 
 /**
  * actorSecretRefused — the secret step of the key@Display Name door: first sign-in takes the code (pin_hash NULL), a returning actor the PIN,
@@ -1084,5 +1008,5 @@ router.post('/pin', auth, ...contract.checked('POST /pin', schemaOptions), pinCh
 router.openapi = { paths: contract.pathsOf(), schemas: {} }; // S9: the five routes that read an input (lib/signin-contract.js)
 
 router.handlers = { ask: askDoor, verify: verifyDoor, pin, checkLogin };
-Object.assign(router, { finishRegistration, finishCap, askAnswerOf: () => (mailIsDown() ? MAIL_DOWN_ANSWER : ASK_ANSWER), askAccountCap, askAddressCap, sentWords, stagePendingUserId, markVerified, holdsNul, door, askChecks, verifyChecks, pinChecks, sendCode, events });
+Object.assign(router, { onboardOwner, sessionRefused, note, jtiOf, askAnswerOf: () => (mailIsDown() ? MAIL_DOWN_ANSWER : ASK_ANSWER), askAccountCap, askAddressCap, sentWords, stagePendingUserId, markVerified, holdsNul, door, askChecks, verifyChecks, pinChecks, sendCode, events });
 module.exports = router;

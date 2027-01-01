@@ -100,10 +100,10 @@
    * P1a: a provider the api's GET /api/signin/providers lists with live:true (config present AND the hand-off door built) is a real button at sign-in; every other one stays grey.
    */
   var SOON = {
-    signin: { google: ['Continue with Google', 'Google sign-in is being switched on.'] },
-    register: { google: ['Sign up with Google', 'Google sign-up is being switched on.'] }
+    signin: { google: ['Continue with Google', 'Google sign-in is being switched on.'], microsoft: ['Continue with Microsoft', 'Microsoft sign-in is being switched on.'] },
+    register: { google: ['Sign up with Google', 'Google sign-up is being switched on.'], microsoft: ['Sign up with Microsoft', 'Microsoft sign-up is being switched on.'] }
   };
-  var SOON_ID = { signin: { google: 'SCR054-B11' }, register: { google: 'SCR053-B03' } };
+  var SOON_ID = { signin: { google: 'SCR054-B11', microsoft: 'SCR054-B12' }, register: { google: 'SCR053-B03', microsoft: 'SCR053-B04' } };
   /** the divider between the provider door(s) and the e-mail / mobile form (the leaders: the provider first, then "or") */
   function orRow(kind) {
     return '<p class="cbsi-or" role="separator" data-testid="' + kind + '-or"><span>' + WORDS.step.or + '</span></p>';
