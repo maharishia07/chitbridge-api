@@ -572,7 +572,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
  */
 
 /**
- * GET /party/:id/bills?side=customer|supplier&state=open|paid|all|part|unpaid&band&sort&dir&page&limit&asOf → { currency, party_id, side, asOf, bills: [{ ref, bill_no, date, due_date, days_overdue (null = not due), band, status, amount_minor, owed_minor,
+ * GET /party/:id/bills?side=customer|supplier&state=open|paid|all|part|unpaid&band&sort&dir&page&limit&asOf → { currency, party_id, side, asOf, bills: [{ ref, bill_no, date, due_date, days_overdue (null = not due), band, status, amount_minor, owed_minor, from_account_minor (money on account counted against it),
  *   disputed, no_terms, entry_id, mark, evidence_flag }], total, page, limit, counts { open, paid, all }, owed_minor, bands, on_account_minor, mark_actions, checks } — W15-107: what a Receivables / Payables row opens to.
  * A party that is not this shop's (unknown, another shop's, or no id) is the one 404 (S35), as the statement answers it.
  * Open bills only by default, newest first, a page at a time; paid bills only when asked for. The band and the days late are the ONE ageing (books-engines.billBands). Money is the books' own; a reader who may not see costs gets no supplier bills.
@@ -1550,9 +1550,10 @@ router.post('/cheques/:id/status', auth, editor, on, ...checked('POST /cheques/:
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const to = ['deposited', 'cleared', 'bounced'].indexOf(body.status) >= 0 ? body.status : null;
     if (!to) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Deposited, cleared or bounced?', 'Deposited, cleared or bounced?');
-    const out = await BooksLib.postEntry(null, e, { type: 'cheque_step', payment_id: id, to, date: dateQ(body.date, today(req)), strict_date: true, by: byOf(req) });
+    const out = await BooksLib.postEntry(null, e, { type: 'cheque_step', payment_id: id, to, date: dateQ(body.date, today(req)), strict_date: true, by: byOf(req), acknowledge: body.acknowledge });
     res.json({ ok: out.ok, off: out.off, status: out.status, items: out.items, posted: out.posted, reversed: out.reversed });
   } catch (err) {
+    if (err && err.code === 'ALREADY_PAID') return alreadyPaid(res, err); /* a doubled bill: the same question as a payment's */
     problem(req, res, refusalOf(err, req));
   }
 });
