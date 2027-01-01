@@ -19,33 +19,12 @@ const said = (r) => JSON.stringify([r.status, r.b]).slice(0, 900);
 const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, particulars: { basis: 'accrual', period: 'monthly' } };
 
 let serial = 0;
-/** one real paper carrying the GST asked: output > 0 = a sale invoice (negative: a sales credit note against it), paid > 0 = a supplier's bill with its tax invoice held (negative: a debit note against it).
- *  GST is 10 %, so the paper's total is eleven times the GST. A journal of tax and money alone is a payment to the tax office, not a sale or a purchase. */
+/** one journal: output > 0 = GST collected (negative: a credit note), paid > 0 = GST paid on a purchase */
 async function gst(shop, date, output, paid) {
+  const { code } = shop,
+    lines = output > 0 ? [{ code: code.cash, dr_minor: output }, { code: code.gst_collected, cr_minor: output }] : output < 0 ? [{ code: code.gst_collected, dr_minor: -output }, { code: code.cash, cr_minor: -output }] : paid < 0 ? [{ code: code.cash, dr_minor: -paid }, { code: code.gst_paid, cr_minor: -paid }] : [{ code: code.gst_paid, dr_minor: paid }, { code: code.cash, cr_minor: paid }]; /* paid < 0: a supplier credit note */
   serial += 1;
-  const tax = output || paid, total = (Math.abs(tax) * 11) / 100, number = RUN + '-' + serial;
-  const lines = [{ name: 'Goods', qty: 1, unit_price: total, gst_rate: 10 }];
-  const send = async (body) => ok(await j('/api/books/events', { method: 'POST', token: shop.token, body: Object.assign({ date, client_ref: number }, body) }), body.kind + ' ' + number);
-  if (output > 0) {
-    await send({ kind: 'sale_invoice', customer: shop.customer, doc_no: number, price_includes_tax: true, lines });
-    shop.invoice = number;
-  } else if (output < 0) {
-    await send({ kind: 'sale_credit_note', customer: shop.customer, against_ref: shop.invoice, amount: total, reason: 'Goods returned' });
-  } else if (paid > 0) {
-    await send({ kind: 'supplier_bill', supplier: shop.supplier, class: 'repairs', doc_no: number, price_includes_tax: true, tax_invoice: 'held', supplier_gstin: '12345679016', lines });
-    shop.bill = (await shop.pg.query("SELECT ref FROM party_item WHERE entity_id = $1 AND party_id = $2 AND ref_kind = 'bill' AND ref = against_ref ORDER BY ref DESC", [shop.entity, shop.supplier])).rows.map((row) => row.ref).find((ref) => String(ref).includes(number)) || shop.bill;
-  } else {
-    await send({ kind: 'debit_note', supplier: shop.supplier, against_ref: shop.bill, price_includes_tax: true, supplier_gstin: '12345679016', lines });
-  }
-}
-/** the shop's own customer and supplier records ('~' handle: not connected, so a sale is keyed, never sent) */
-async function partiesOf(pg, shop, tag) {
-  const made = async (role) => (await pg.query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id", ['CB' + RUN + tag + role, role + ' ' + RUN + tag, '~' + RUN + tag + role])).rows[0].identity_id;
-  shop.customer = await made('c');
-  shop.supplier = await made('s');
-  await pg.query("INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, nickname, added_via) VALUES ($1, $2, 'entity', 'Customer', 'manual')", [shop.entity, shop.customer]);
-  await pg.query('INSERT INTO supplier_list (owner_entity_id, supplier_entity_id) VALUES ($1, $2)', [shop.entity, shop.supplier]);
-  shop.pg = pg;
+  ok(await j('/api/books/events', { method: 'POST', token: shop.token, body: { event: { kind: 'journal', narration: 'GST ' + serial, date, lines, client_ref: RUN + '-' + serial } } }), 'journal ' + serial);
 }
 
 async function newShop(pg, tag) {
@@ -56,7 +35,6 @@ async function newShop(pg, tag) {
   (await pg.query("SELECT role, code FROM ledger_account WHERE entity_id = $1 AND role IN ('cash','gst_collected','gst_paid')", [shop.entity])).rows.forEach((row) => (shop.code[row.role] = row.code));
   for (let m = 1; m <= 12; m++) ok(await j('/api/books/periods/2025-26/' + m + '/lock', { method: 'POST', token: shop.token, body: { reason: 'month done' } }), 'lock ' + m);
   ok(await j('/api/books/year/2025-26/close', { method: 'POST', token: shop.token, body: { returns_lodged: true } }), 'FY26 close');
-  await partiesOf(pg, shop, tag);
   return shop;
 }
 const periodOn = async (shop, frequency, day) => {
