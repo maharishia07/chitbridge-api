@@ -4269,6 +4269,14 @@
       "status": 400,
       "extra": true
     },
+    "POST /api/entities/register/finish": {
+      "file": "entities.js",
+      "trips": 0,
+      "wire": 0,
+      "fired": true,
+      "status": 401,
+      "extra": true
+    },
     "POST /api/entities/verify": {
       "file": "entities.js",
       "trips": 0,
