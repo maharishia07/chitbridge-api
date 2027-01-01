@@ -109,8 +109,8 @@ async function main() {
     const paid = await supplier('c'), one = await bill(paid, 120);
     await bill(paid, 120);
     /* another supplier holds CB-120 already, so this one's is kept under the number and its own id: the payment names the bill as it is kept */
-    const kept = await withEntity(shop.id, async (h) => (await h.query('SELECT ref FROM party_item WHERE entity_id = $1 AND party_id = $2 AND ref = against_ref LIMIT 1', [shop.id, paid])).rows[0].ref);
-    const paidOut = await call('POST', '/api/books/payments', { party_id: paid, direction: 'out', amount_minor: 5000, mode: 'cash', received_at: DAY, client_ref: RUN + 'pay', allocations: [{ against_ref: kept, amount_minor: 5000 }] });
+    const kept = await withEntity(shop.id, async (h) => (await h.query('SELECT ref FROM party_item WHERE entity_id = $1 AND party_id = $2 AND ref = against_ref ORDER BY created_at, item_id LIMIT 1', [shop.id, paid])).rows[0].ref); /* the FIRST bill, the one reversed below */
+    const paidOut = await call('POST', '/api/books/payments', { party_id: paid, direction: 'out', amount_minor: 5000, mode: 'cash', received_at: DAY, client_ref: RUN + 'pay', allocations: [{ against_ref: kept, amount_minor: 5000 }], acknowledge: ['seems_duplicated'] /* two of 120.00: paying one is asked once */ });
     if (paidOut.status !== 200) throw new Error('payment ' + JSON.stringify(paidOut).slice(0, 600));
     await afterReversal('two bills of 120.00, 50.00 paid', creditors(paid, one, 7000));
 

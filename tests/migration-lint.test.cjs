@@ -169,6 +169,7 @@ const INSERT_ONLY = {
   books_compare_part: { says: 'b767' }, fx_rate: { says: 'b767' }, move_in_import: { says: 'b765 / b767' },
   party_contact_pref: { says: 'b306 append-only' }, signup_context: { says: 'b264 append-only' }, memberships: { says: 'b297 append-only' },
   reward_ledger: { says: 'b213 append-only by grant' }, stock_movement: { says: 'b214 append-only by grant' }, test_result: { says: 'b219 append-only by grant' },
+  supplier_bill_twin: { says: 'b996 insert-only: a bill mark is never changed or taken out' },
 };
 /** the table-level rights cb_app ends with, from SQL sources applied in order → Map(table → Set of privileges). Reads GRANT / REVOKE with one or several tables,
  *  quoted and schema-qualified names, ON ALL TABLES IN SCHEMA, and ignores -- and block comments. Role membership and PUBLIC are NOT read (DB-86 follow-up). */
