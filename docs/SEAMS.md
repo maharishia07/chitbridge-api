@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 347 | `rows` | `crm-rows.js` | still in them: |
-| 309 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 310 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 307 | `read` | `bank-checks.js` | the accounts of a shop that keeps Accounts, each with what the books and the statements say of it → checksOf. |
 | 274 | `books` | `bank-accounts.js` | Accounts on? with the chart, or null when the shop keeps none |
 | 271 | `words` | `move-in-pay-links.js` | the sentence both doors show |
@@ -33,7 +33,7 @@ of file each thing is; this says what already does the job.
 | 180 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 179 | `again` | `place-plmonths.js` | draw again from the answer already held: |
 | 174 | `held` | `bank-history.js` | the numbers of a vault, each once per tag: |
-| 169 | `name` | `pay-run-people.js` | POST /pay-runs/:run_id/money { payment_entry_id, people } → { ok, duplicate } · an unknown or foreign run or p |
+| 170 | `name` | `pay-run-people.js` | POST /pay-runs/:run_id/money { payment_entry_id, people } → { ok, duplicate } · an unknown or foreign run or p |
 | 169 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 168 | `money` | `cart.js` |  |
 | 167 | `again` | `bank-batch-run.js` | the loop: |
@@ -70,8 +70,8 @@ of file each thing is; this says what already does the job.
 | 102 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 100 | `once` | `risk-view.js` | one read run once, however many checks ask it |
+| 98 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 98 | `facts` | `bill-steps.js` | MY state_log — |
-| 97 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 97 | `register` | `compliance-register.js` | read(name) is the risk view's own cached read; facts = { asOf, currency, zone, day(moment, zone) → shop day (a |
 | 97 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 96 | `said` | `cap-books-focus.js` | a word as the screen's language says it |
