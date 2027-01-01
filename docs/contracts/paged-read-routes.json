@@ -99,6 +99,14 @@
    "unasked": "bounded"
   },
   {
+   "key": "GET /api/books/bank/batches",
+   "path": "/api/books/bank/batches",
+   "mode": "offset",
+   "default": null,
+   "max": 200,
+   "unasked": "unknown"
+  },
+  {
    "key": "GET /api/books/bank/log",
    "path": "/api/books/bank/log",
    "mode": "none",

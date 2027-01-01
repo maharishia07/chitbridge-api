@@ -245,7 +245,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   await X.B.enable(X.db, AUS, { by: AUS, today: '2026-08-01' });
   let acc = await X.store.accounts(X.db, AUS), st2 = await X.store.setting(X.db, AUS);
   ok('enable for Australia seeds GST collected · GST paid · Trade Debtors and NO CGST; the setting says AU · AUD · July; the year is 2026-27 (July)', acc.some((a) => a.role === 'gst_collected') && acc.some((a) => a.name === 'Trade Debtors' && a.is_group) && !acc.some((a) => a.role === 'output_cgst') && st2.country === 'AU' && st2.functional_currency === 'AUD' && st2.fy_start_month === 7 && (await X.store.periods(X.db, AUS))[0].fiscal_year === '2026-27', JSON.stringify({ n: acc.length, st2 }));
-  const re = await X.B.reseedUnposted(X.db, AUS, { country: 'AE', by: AUS });
+  const re = await X.B.reseedUnposted(X.db, AUS, { country: 'AE', by: AUS, today: '2026-08-01' }); /* the day the books were opened above, never the real clock: the UAE year changes on 1 January */
   acc = await X.store.accounts(X.db, AUS); st2 = await X.store.setting(X.db, AUS);
   ok('reseedUnposted (the country corrected to AE before any posting): the AU chart is gone, the UAE chart is seeded — Output VAT, no GST collected; AED · January; the year 2026', re && re.accounts_added > 0 && acc.some((a) => a.role === 'output_vat') && !acc.some((a) => a.role === 'gst_collected') && st2.country === 'AE' && st2.functional_currency === 'AED' && st2.fy_start_month === 1 && st2.enabled === true && (await X.store.periods(X.db, AUS)).every((p) => p.fiscal_year === '2026'), JSON.stringify({ re, st2 }));
   X.T.entries.push({ entity_id: AUS, posting_date: '2026-08-02', entry_no: 'SV/2026/000001' });
