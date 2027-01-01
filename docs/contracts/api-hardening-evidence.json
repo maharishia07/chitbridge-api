@@ -16,6 +16,9 @@
   "POST /api/entities/verify": {
    "strict_input": true
   },
+  "POST /api/entities/register/finish": {
+   "strict_input": true
+  },
   "GET /api/entities/search": {
    "output_allowlist": true
   },
@@ -1845,11 +1848,18 @@
   "POST /api/books/accounts/:id/rename": {
    "strict_input": true
   },
+  "POST /api/books/party/:id/bills/both-real": {
+   "strict_input": true
+  },
   "POST /api/books/events/batch": {
    "strict_input": true
   },
   "POST /api/books/tax-invoice/confirm": {
    "strict_input": true
+  },
+  "POST /api/books/pay-runs/:run_id/money": {
+   "strict_input": true,
+   "idempotent_money_write": true
   },
   "POST /api/books/money-check/resolve": {
    "strict_input": true

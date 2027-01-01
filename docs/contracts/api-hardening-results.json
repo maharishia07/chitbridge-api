@@ -67,6 +67,15 @@
     "why": "not reached: answered 400"
    }
   },
+  "POST /api/entities/register/finish": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 401"
+   }
+  },
   "GET /api/entities/constitutions": {
    "output_allowlist": {
     "pass": false,
@@ -5410,6 +5419,19 @@
     "why": "not reached: the caller's own id answered 404 too"
    }
   },
+  "POST /api/books/party/:id/bills/both-real": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   },
+   "foreign_id_404": {
+    "pass": false,
+    "why": "not reached: the caller's own id answered 404 too"
+   }
+  },
   "POST /api/books/events/batch": {
    "strict_input": {
     "pass": true
@@ -5432,6 +5454,28 @@
    "output_allowlist": {
     "pass": false,
     "why": "not reached: answered 404"
+   }
+  },
+  "GET /api/books/pay-runs": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   }
+  },
+  "POST /api/books/pay-runs/:run_id/money": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
+   },
+   "foreign_id_404": {
+    "pass": false,
+    "why": "not reached: the caller's own id answered 404 too"
+   },
+   "idempotent_money_write": {
+    "pass": true
    }
   },
   "POST /api/books/money-check/resolve": {

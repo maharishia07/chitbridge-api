@@ -3478,6 +3478,13 @@
   422,
   500
  ],
+ "POST /api/entities/register/finish": [
+  400,
+  401,
+  409,
+  500,
+  503
+ ],
  "POST /api/entities/verify": [
   400,
   403,
