@@ -5,12 +5,12 @@
   "routes": 771,
   "no_does": 8,
   "not_started": 0,
-  "partial": 9,
-  "meets": 762,
+  "partial": 6,
+  "meets": 765,
   "columns": {
    "strict_input": {
     "applies": 405,
-    "failing": 2
+    "failing": 0
    },
    "output_allowlist": {
     "applies": 771,
@@ -22,7 +22,7 @@
    },
    "idempotent_money_write": {
     "applies": 15,
-    "failing": 1
+    "failing": 0
    },
    "inbound_validated": {
     "applies": 6,
@@ -12713,7 +12713,7 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
@@ -12793,7 +12793,7 @@
     "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · M · 11727dabe, sign: new read: past pay runs with each person, behind the pay seat (an outside firm refused), never kept by a cache, the log carries no name or figure; page, limit and optional person, not an id is 422; closed run and person shapes; true total past the last page; every read is of this shop only. Two moneys on a run is 409 as registered. Every page reads all the shop's pay money rows, which grows with history. All 13 machine columns read yes on the register built here with the three generator result files of the server run at 11727dabe laid over, uncommitted; no tests run by the reviewer.",
     "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -34521,7 +34521,7 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
@@ -57204,7 +57204,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2410,
-   "hash": "7f5b35d3f4d4d6d1",
+   "hash": "7844717f8bfa49ab",
    "does": "A year and tax period in -> we set the month's input tax against output tax and post what is payable or carried -> the amounts and entry number (owner only).",
    "errors": {
     "count": 2,
@@ -57311,11 +57311,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "7f5b35d3f4d4d6d1"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -59286,12 +59285,12 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
-    "strict_input": false,
+    "strict_input": true,
     "output_allowlist": false,
     "foreign_id_404": false,
     "idempotent_money_write": true,
@@ -59416,15 +59415,15 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
+    "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
     "status_codes": true,
-    "strict_input": false,
+    "strict_input": true,
     "output_allowlist": true,
     "foreign_id_404": true,
-    "idempotent_money_write": false,
+    "idempotent_money_write": true,
     "inbound_validated": true,
     "trips_budgeted": true
    },
@@ -59496,9 +59495,9 @@
     "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · M · 11727dabe, sign: new write: says whom money already paid was for, posts no entry; pay seat and owner or accountant, once-only key required, a second naming adds only up to what is left of the payment, an unknown, foreign or ill-formed run is one same 404; refusals name a row, never a person or a figure. All 13 machine columns read yes on the register built here with the three generator result files of the server run at 11727dabe laid over, uncommitted; no tests run by the reviewer.",
     "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
-   "offline": "online-only",
+   "offline": "idempotent",
    "round_trips": {
     "trips": 6,
     "wire": null,
