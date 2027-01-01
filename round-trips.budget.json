@@ -3078,6 +3078,14 @@
       "fired": true,
       "status": 422
     },
+    "POST /api/books/party/:id/bills/both-real": {
+      "file": "books-correct.js",
+      "trips": 4,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "basis": "measured on sit-au 2027-01-01, api 7d3a2cd84, a throwaway stack with one made-up book (CB_TRIPS=1): X-DB-Trips of the answered press, 4 on each of 1 warm-up and 3 runs, each on a fresh pair"
+    },
     "POST /api/books/accounts/:id/rename": {
       "file": "books-correct.js",
       "trips": 4,
