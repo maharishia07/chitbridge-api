@@ -92,12 +92,20 @@ const NOT_READY = { status: 409, code: 'PAY_DETAILS_UNAVAILABLE', detail: detail
 const NO_PERSON = { status: 404, code: 'NOT_FOUND', detail: 'We could not find that person.' };
 const seatGate = (req, res, next) => (details.payDetailsGate(req) ? next() : problem(req, res, SEAT));
 router.param('id', uuidParam(() => NO_PERSON));
+/** how each person is paid, for the pay run sheet: one log line for each person read, as for their pay details */
+async function basisRead(req) {
+  const basis = await payStore.bases(auth.entityOf(req), req.identity.identity_id);
+  Object.keys(basis).forEach((id) => details.logAccess(req, id, 'read', ['pay_basis']));
+  return basis;
+}
 
-// @does GET pay-items in -> the pack's pay items with what the shop changed -> { items }.
+// @does GET pay-items in -> the pack's pay items with what the shop changed (?with=basis: also how each person is paid, each one logged) -> { items, basis? }.
 router.get('/pay-items', auth, seatGate, ...contract.checked('GET /pay-items'), async (req, res) => {
   try {
     const ready = await payStore.ready();
-    res.json({ items: await payStore.items(auth.entityOf(req), req.identity.identity_id, ready.items) });
+    const answer = { items: await payStore.items(auth.entityOf(req), req.identity.identity_id, ready.items) };
+    if (req.query.with === 'basis' && ready.pay) answer.basis = await basisRead(req);
+    res.json(answer);
   } catch (err) {
     problem(req, res, failed(err, req));
   }
