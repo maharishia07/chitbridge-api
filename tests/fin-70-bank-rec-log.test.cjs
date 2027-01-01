@@ -78,6 +78,7 @@ function standIn(posted) {
         return { rows: kind === 'mark' ? (/ORDER BY seq DESC/.test(sql) ? mine.slice().reverse() : mine) : mine.slice().reverse() }; /* the marks are read newest first now (l16 W15-100) */
       }
       if (/FROM identities/.test(sql)) return { rows: args[1].includes(STAFF) && args[0] === SHOP ? [{ identity_id: STAFF, display_name: 'Staff Sam' }] : [] }; /* the one names reader: shop first, then the ids */
+      if (/FROM books_bank_line/.test(sql)) return { rows: [] }; /* FIN-236: the lines a returned cheque holds; this book has none */
       if (/FROM journal_entry/.test(sql)) return { rows: posted };
       if (/pg_advisory_xact_lock/.test(sql)) return { rows: [] }; /* the accept takes the line's lock: nothing to answer */
       throw new Error('unexpected statement: ' + sql.slice(0, 80));
