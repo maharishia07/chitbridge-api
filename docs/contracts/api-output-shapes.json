@@ -3828,6 +3828,9 @@
                     "null"
                   ]
                 },
+                "lines_count_from": {
+                  "type": "string"
+                },
                 "starts_on": {
                   "type": [
                     "string",

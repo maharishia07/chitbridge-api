@@ -64,7 +64,7 @@ function moved(day, months) {
     setDay(enabledOn);
     await S.saveSetting(client, id, { enabled: false, country: item.country, fy_start_month: item.month, functional_currency: item.currency });
     await DB.withEntity(id, (h) => B.enable(h, id, { country: item.country, currency: item.currency, fy_start_month: item.month, today: enabledOn }));
-    await client.query('UPDATE books_setting SET enabled_at = $2 WHERE entity_id = $1', [id, enabledOn + 'T02:00:00Z']);
+    await require('./lib/shop-day.cjs').beganLongAgo(id, { at: enabledOn + 'T02:00:00Z', db: client });
     const accounts = await DB.withEntity(id, (h) => S.accounts(h, id));
     const pick = (role, nature, name) => {
       const found = accounts.find((account) => account.role === role) || accounts.find((account) => account.nature === nature && name.test(account.name));

@@ -26,7 +26,7 @@ const loan = (s, ref, amount) => j('/api/books/loans', { method: 'POST', token: 
 const emi = (s, ref, principal, interest, cref) => j('/api/books/loans/' + encodeURIComponent(ref) + '/emi', { method: 'POST', token: s.token, body: { principal_minor: principal, interest_minor: interest, client_ref: cref, date: DAY } });
 const reverse = (s, id, why) => j('/api/books/entries/' + id + '/reverse', { method: 'POST', token: s.token, body: { reason: why || 'scenario' } });
 const outstanding = async (s, ref) => { const r = ok(await j('/api/books/loans', { token: s.token }), 'loans').b; const l = (r.loans || r.rows || []).find((x) => x.ref === ref); return l ? Number(l.outstanding_minor != null ? l.outstanding_minor : l.outstanding) : null; };
-const shop = async (tag) => { const s = await freshShop(RUN + tag, 'Loan ' + tag, AU); ok(await j('/api/books/enable', { method: 'POST', token: s.token }), 'books on'); return s; };
+const shop = async (tag) => { const s = await freshShop(RUN + tag, 'Loan ' + tag, AU); ok(await j('/api/books/enable', { method: 'POST', token: s.token }), 'books on'); await require('./lib/shop-day.cjs').beganLongAgo(s); return s; };
 
 (async () => {
   console.log('\n== MNY-LOAN scenarios · run ' + RUN + ' ==');

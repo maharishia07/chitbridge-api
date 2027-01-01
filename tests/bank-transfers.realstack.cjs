@@ -57,7 +57,7 @@ async function shopOf(country, currency, timezone, fy) {
   const on = await call(biz.own, 'POST', '/api/books/enable', {});
   if (on.status !== 200) throw new Error('enable ' + said(on));
   /* ARM: books switched on 60 days ago. A shop whose financial year starts in January and that is switched on in January rightly refuses last year's bank lines; the lines below go back 40 days */
-  await withEntity(biz.id, (h) => h.query('UPDATE books_setting SET enabled_at = $2 WHERE entity_id = $1', [biz.id, new Date(Date.now() - 60 * 86400000).toISOString()]));
+  await require('./lib/shop-day.cjs').beganLongAgo(biz, { at: new Date(Date.now() - 60 * 86400000).toISOString() });
   require(path.join(API, 'lib', 'books-hooks')).forget(biz.id);
   return biz;
 }

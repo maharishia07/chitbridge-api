@@ -2,35 +2,35 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 768,
+  "routes": 771,
   "no_does": 8,
   "not_started": 0,
-  "partial": 0,
-  "meets": 768,
+  "partial": 9,
+  "meets": 762,
   "columns": {
    "strict_input": {
-    "applies": 403,
-    "failing": 0
+    "applies": 405,
+    "failing": 2
    },
    "output_allowlist": {
-    "applies": 768,
-    "failing": 0
+    "applies": 771,
+    "failing": 1
    },
    "foreign_id_404": {
-    "applies": 238,
-    "failing": 0
+    "applies": 240,
+    "failing": 1
    },
    "idempotent_money_write": {
-    "applies": 14,
-    "failing": 0
+    "applies": 15,
+    "failing": 1
    },
    "inbound_validated": {
     "applies": 6,
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 768,
-    "failing": 0
+    "applies": 771,
+    "failing": 1
    }
   },
   "reported": {
@@ -43,35 +43,35 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 768,
-    "failing": 572
+    "applies": 771,
+    "failing": 575
    },
    "role_matrix": {
-    "applies": 768,
-    "failing": 703
+    "applies": 771,
+    "failing": 706
    },
    "junk_fuzz": {
-    "applies": 768,
-    "failing": 127
+    "applies": 771,
+    "failing": 130
    },
    "resource_cap": {
-    "applies": 768,
+    "applies": 771,
     "failing": 0
    },
    "audit_logged": {
-    "applies": 452,
-    "failing": 391
+    "applies": 454,
+    "failing": 393
    },
    "stale_write_refused": {
     "applies": 69,
     "failing": 68
    },
    "documented_example": {
-    "applies": 768,
-    "failing": 761
+    "applies": 771,
+    "failing": 764
    },
    "paged_read": {
-    "applies": 86,
+    "applies": 87,
     "failing": 1
    }
   },
@@ -792,7 +792,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6575,
+   "line": 6582,
    "hash": "8b6269af3af81427",
    "does": "A chit id in -> we move your own copy to Trash if the rail allows it (never with a dispute open) and log it -> a confirmation, or the reason it is refused.",
    "errors": {
@@ -931,7 +931,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5482,
+   "line": 5489,
    "hash": "46e5ba719f495dec",
    "does": "A chit id in -> we clear the Mark-paid on your bill, close any payment still waiting for the books and name the books entry to reverse -> the cleared chit, or 404.",
    "errors": {
@@ -1068,7 +1068,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6844,
+   "line": 6851,
    "hash": "aed01235e1ea4bf9",
    "does": "A draft id in -> we permanently delete your own un-sent draft with its messages and attachments, never a real chit -> a confirmation, or the reason it is refused.",
    "errors": {
@@ -8384,7 +8384,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1268,
-   "hash": "d5db3d672488b90b",
+   "hash": "cbaea684dd3961ef",
    "does": "A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.",
    "errors": {
     "count": 3,
@@ -8404,6 +8404,7 @@
     ]
    },
    "reads": [
+    "cb_entity",
     "ledger_account"
    ],
    "writes": [],
@@ -8496,7 +8497,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-28 stage2 (the signer, not the builder), joined head d4b7aca63: contract row and handler read: who may read (the one books-readers test), the cost stop before any lookup, the 403 declared, seats as the route runs them. 13 machine columns true on the row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 2b6eda20e, re-sign: each account gains lines_count_from (a day, YYYY-MM-DD; absent when there is none), by the same rule the sign-off refuses with; books_start and months_due unchanged. Same door (no key, bank-record reader, cost-blind stopped), dates only. All 13 machine columns yes on a booked server.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -12420,7 +12421,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 581,
-   "hash": "cb2aaf2aff73e790",
+   "hash": "4d8d00e42f2df1a7",
    "does": "A party, a side and a filter in -> we read that party's bills with what is still owed, their age, mark and evidence flag -> one page of bills and the counts.",
    "errors": {
     "count": 1,
@@ -12524,10 +12525,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register. RE-SIGN 2026-12-18 PR#1951 84d123b96: hash unchanged; each evidence row of this answer may now carry evidence.doc_held (boolean, present only when true, never false: lib/books-evidence heldMark; the entry is posted from a bill the product holds, lib/chit-document, so the chip says held, not No file). Rows are open (array items, like evidence.bank_line), so no contract entry or fixture is needed and an older reader ignores the key; optional boolean in FIELDS.md (the row names daybook only; the same evidence object is served on ledger lines and party-bill rows, so the row should say Day book / ledger / bills evidence); one extra chit_header read inside the existing transaction and only when a row has a held-event entry with no file, so no new round trip; no other key, gate, status or problem() code changed; register 725 of 725 meet.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "4d8d00e42f2df1a7"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -12667,6 +12669,137 @@
     "screens": [
      "cap-books.js 1/44"
     ]
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "GET /api/books/pay-runs",
+   "method": "GET",
+   "path": "/api/books/pay-runs",
+   "owner_area": "books-pay-runs",
+   "owner_agent": "cb-people",
+   "file": "routes/books-pay-runs.js",
+   "line": 38,
+   "hash": "122a48d0bc69cc7a",
+   "does": "Which page, and if wanted which person in -> we read the past pay runs and what each person on them has been paid and is still to be paid -> the runs, newest first (owner or the shop's accountant).",
+   "errors": {
+    "count": 1,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500
+    ],
+    "codes": [
+     "SIGN_IN_FOR_LEDGER"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": false,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": true
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "list",
+     "mode": "offset",
+     "default": 12,
+     "max": 50,
+     "unasked": "bounded",
+     "via": "limitOf"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · M · 11727dabe, sign: new read: past pay runs with each person, behind the pay seat (an outside firm refused), never kept by a cache, the log carries no name or figure; page, limit and optional person, not an id is 422; closed run and person shapes; true total past the last page; every read is of this shop only. Two moneys on a run is 409 as registered. Every page reads all the shop's pay money rows, which grows with history. All 13 machine columns read yes on the register built here with the three generator result files of the server run at 11727dabe laid over, uncommitted; no tests run by the reviewer.",
+    "lifecycle": "stable"
+   },
+   "status": "partial",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 2,
+    "wire": 25,
+    "screens": []
    },
    "measured": {
     "server_ms_p50": null,
@@ -16465,7 +16598,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3988,
+   "line": 3995,
    "hash": "6e2aca806b436bbd",
    "does": "A chit id in -> we read your own copy with its lines, status, history and who holds it, and mark it read for you -> the full chit, with cost hidden from actors who may not see costs.",
    "errors": {
@@ -16648,7 +16781,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5216,
+   "line": 5223,
    "hash": "1dcc14d33ae534b4",
    "does": "A chit id and search words in -> we read your catalogue so an amend can pick an item and its price with currency -> the items and best match, or has_catalogue false.",
    "errors": {
@@ -16781,7 +16914,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4408,
+   "line": 4415,
    "hash": "f308778e43b196af",
    "does": "A chit id in -> we read the costs recorded on it, with totals only if you may see costs, otherwise just your own rows -> the cost rows and totals by kind and currency.",
    "errors": {
@@ -16912,7 +17045,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6314,
+   "line": 6321,
    "hash": "5df3b80151a2ff02",
    "does": "A chit id in -> we read your copy's disputes and line items and say what is wrong, who it concerns and how it is handled -> one diagnosis per dispute, or 404.",
    "errors": {
@@ -17042,7 +17175,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6267,
+   "line": 6274,
    "hash": "7624b8be2d5edb4c",
    "does": "A chit id in -> we read your copies of its disputes and work out who a new dispute may name -> the disputes and those parties, or 404.",
    "errors": {
@@ -17183,7 +17316,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5843,
+   "line": 5850,
    "hash": "d1c7cdc23a9ffa27",
    "does": "A chit id and thread filter in -> we read your copies of its messages, internal, external or dispute -> the message thread, or 404 if you are not on the chit.",
    "errors": {
@@ -17463,7 +17596,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4628,
+   "line": 4635,
    "hash": "fb9018a1e7dd429d",
    "does": "A chit id and optional line in -> we read the register entries on it, that line plus the order-level ones -> the entries, open and closed counts.",
    "errors": {
@@ -17594,7 +17727,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4743,
+   "line": 4750,
    "hash": "4b347999f4feb70c",
    "does": "A chit id in -> we read what each line of a bill you received is for, resale, use or asset, and whether it can still change -> the bill, lines and uses, or 409 if it is not a received bill.",
    "errors": {
@@ -17985,7 +18118,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6477,
+   "line": 6484,
    "hash": "130ec3b7e37eeef2",
    "does": "Status, side, search words and paging in -> we list the disputes on your own copies across all chits, open ones by default -> a page of disputes.",
    "errors": {
@@ -18122,7 +18255,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3472,
+   "line": 3479,
    "hash": "d6a4e142632bdf9f",
    "does": "A view of drafts, trash or archive with search and paging in -> we list that mailbox folder of yours, drafts only your own -> a page of chits.",
    "errors": {
@@ -18386,7 +18519,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3670,
+   "line": 3677,
    "hash": "5a01de0c3c484f20",
    "does": "Status, search, filters and paging in -> we list the chits you received that are not trashed or archived -> a page of chits.",
    "errors": {
@@ -18656,7 +18789,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3858,
+   "line": 3865,
    "hash": "10f28c9ee7686015",
    "does": "Nothing in -> we read when your chits, their statuses and logs last changed -> a short marker the screen polls to know whether to refresh.",
    "errors": {
@@ -18784,7 +18917,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4609,
+   "line": 4616,
    "hash": "b51207cab328c7db",
    "does": "Optional register and standard in -> we read every register entry you hold across all chits -> the entries counted by kind and disposition.",
    "errors": {
@@ -18913,7 +19046,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4438,
+   "line": 4445,
    "hash": "6c723ef8908ee772",
    "does": "Nothing in -> we list the kinds of thing a register can be attached to -> the attachable types.",
    "errors": {
@@ -19040,7 +19173,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4449,
+   "line": 4456,
    "hash": "211750c4fabb452d",
    "does": "Optional type and open-only flag in -> we list the registers you hold -> the registers with their open counts.",
    "errors": {
@@ -19169,7 +19302,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4494,
+   "line": 4501,
    "hash": "077c4a340f489f7d",
    "does": "Nothing in -> we read the library of reusable register wordings with how often each was raised and closed -> the templates.",
    "errors": {
@@ -19295,7 +19428,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4563,
+   "line": 4570,
    "hash": "ac296de840414378",
    "does": "A starting entry, direction and depth in -> we follow what it breaks, or backwards what broke it -> the hops reached and whether the walk was cut.",
    "errors": {
@@ -19426,7 +19559,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3568,
+   "line": 3575,
    "hash": "3a9c9bdf33a42011",
    "does": "Group by counterparty or state, direction and assignment in -> we count and total your live chits -> the grouped summary.",
    "errors": {
@@ -19559,7 +19692,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3404,
+   "line": 3411,
    "hash": "4de72bb96c6c272f",
    "does": "Search words, filters and paging in -> we list the chits you sent that are not drafts, trashed or archived -> a page of chits.",
    "errors": {
@@ -20107,7 +20240,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3886,
+   "line": 3893,
    "hash": "d8f1b677afb98da6",
    "does": "Nothing in -> we list the chits you have not read since they last changed, for actors only -> the unread chit ids.",
    "errors": {
@@ -34102,7 +34235,7 @@
    "owner_area": "people",
    "owner_agent": "cb-people",
    "file": "routes/people.js",
-   "line": 120,
+   "line": 128,
    "hash": "a143bd6c1c450c2c",
    "does": "GET :id/pay in -> a person's pay details, bank as its last four, the read logged -> { available, pay }.",
    "errors": {
@@ -34360,12 +34493,13 @@
    "owner_area": "people",
    "owner_agent": "cb-people",
    "file": "routes/people.js",
-   "line": 97,
-   "hash": "be1c1e917fb2b5ed",
-   "does": "GET pay-items in -> the pack's pay items with what the shop changed -> { items }.",
+   "line": 103,
+   "hash": "70546d23c63e3b80",
+   "does": "GET pay-items in -> the pack's pay items with what the shop changed (?with=basis: also how each person is paid, each one logged) -> { items, basis? }.",
    "errors": {
     "count": 0,
     "statuses": [
+     400,
      401,
      403,
      500
@@ -34373,6 +34507,7 @@
     "codes": []
    },
    "reads": [
+    "employee_pay",
     "pay_item"
    ],
    "writes": [],
@@ -34386,10 +34521,10 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": true,
+    "missing_input_answer": false,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -34407,6 +34542,7 @@
     "trips_budgeted": true
    },
    "declared": [
+    400,
     401,
     403,
     500
@@ -34461,10 +34597,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-22 NEW PR#2037 head ac4f63e8f (cb-api lane api-sign-2037, independent, not the builder; PPL-51): the pack's five pay items with the shop's changes; closed shape {items[{item_key,kind,label,ledger_role,enabled}]}; 13 machine columns pass on CI run 50915900187 (failing-per-column 0 on all six hardening columns); seat gate is the one payDetailsGate (owner or in-house accountant, else 403 PAY_DETAILS_SEAT before any read); a person of another shop answers the unknown-person 404 (person proved by join in the same statement); no tax file number anywhere in the contract, a TFN key or TFN-shaped value is refused PAY_TFN_REFUSED; bank only as last four in every answer; live trips 2 measured on sit-in per the lane (budget row raised from the stub's 0)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "70546d23c63e3b80"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -34486,7 +34623,7 @@
    "owner_area": "people",
    "owner_agent": "cb-people",
    "file": "routes/people.js",
-   "line": 208,
+   "line": 216,
    "hash": "cd62185d76dcc76f",
    "does": "GET payroll/calendar in -> the first and last day (at most 13 months) -> each pay day with its period and each person's pay, the dates that follow and the missed or late days (logged by field names) -> { available, pay_days, due, flags }.",
    "errors": {
@@ -34613,7 +34750,7 @@
    "owner_area": "people",
    "owner_agent": "cb-people",
    "file": "routes/people.js",
-   "line": 197,
+   "line": 205,
    "hash": "365c9816f5472e36",
    "does": "GET payroll/ytd in -> the day asked -> each person's pay for the pack's income year to that day from the people lines of posted pay runs (not reversed; logged by field names) -> { available, year, people, totals }.",
    "errors": {
@@ -55963,7 +56100,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-correct.js",
    "line": 46,
-   "hash": "4e538067d71b1c7e",
+   "hash": "9e0aca497538007b",
    "does": "An entry id, a reason and the right lines in -> we post the new journal and reverse the old entry in one transaction, or neither -> both numbers (the owner and the shop's accountant).",
    "errors": {
     "count": 2,
@@ -56070,10 +56207,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 4bf86f10d, sign: new route: owner or the shop accountant, one Idempotency-Key, live-bill guard, one transaction (reversal and new journal or neither); 404 for another shop; answer closed. Route and contract diff against develop read; 13 machine columns pass on the register run.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "9e0aca497538007b"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [],
    "offline": "idempotent",
    "round_trips": {
@@ -56096,7 +56234,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1677,
-   "hash": "15aa12f11a0aa9db",
+   "hash": "f4fee9e6501a745e",
    "does": "An entry id and a reason in -> we post its reversal and reopen the bills it settled, refusing a second reversal -> the reversal entry (the owner and the shop's Bookkeeper; held for the owner's OK when the shop asked).",
    "errors": {
     "count": 3,
@@ -56205,10 +56343,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-29 · S · acc-correct head d763ed814, re-sign: only the shared owner-or-accountant gate moved: the same two tests now sit in one helper (lib/books-may ownerOrBookkeeperAct), so who is let in is unchanged; handler, input, codes and answer unchanged. Read only, no test run.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "f4fee9e6501a745e"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-entry.js"
    ],
@@ -56235,7 +56374,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1630,
-   "hash": "44357e9a2d8630da",
+   "hash": "6e0891d315dc6863",
    "does": "A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).",
    "errors": {
     "count": 3,
@@ -56344,7 +56483,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 0c14b5834, re-sign: new body key supply_kind (bank_sale only, refused elsewhere), attachment checked before posting and kept after (the entry stands if keeping fails and the note says so; a held entry says the paper was not kept), lines[].note bounded to 200 plain characters, new 409 BANK_MONEY_STANDS with the entries it may be. Route and contract diff against develop read; 13 machine columns passed on the server register run of 0c14b5834.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · S · ac4aad1f2, re-sign: new optional body keys run_id, people, replaces, advance_ledger (staff pay); a new seat check before posting: naming who was paid asks the pay seat inside the business, taking a run back asks the owner (403 OWNER_ONLY). A firm proposal is answered before that check and can only be a bank line of four kinds, none of them a pay kind. New 409 PAY_RUN_* and a 422 listing every fault, all registered; earlier bodies are answered as before. All 13 machine columns read yes on the register built from the committed evidence; no tests run by the reviewer.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -57065,7 +57204,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2410,
-   "hash": "7844717f8bfa49ab",
+   "hash": "7f5b35d3f4d4d6d1",
    "does": "A year and tax period in -> we set the month's input tax against output tax and post what is payable or carried -> the amounts and entry number (owner only).",
    "errors": {
     "count": 2,
@@ -57172,10 +57311,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "7f5b35d3f4d4d6d1"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-period.js"
    ],
@@ -58431,7 +58571,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-opening.js",
    "line": 46,
-   "hash": "2882bf2bb35eade7",
+   "hash": "6e3bc55f4ee48aa3",
    "does": "A day, new rows and a reason in -> we reverse that day's opening entries and post the new rows in one transaction, logging each line old to new -> the new entry (owner only).",
    "errors": {
     "count": 1,
@@ -58538,10 +58678,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "6e3bc55f4ee48aa3"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-opening.js"
    ],
@@ -59101,6 +59242,267 @@
     "screens": [
      "cap-finance-pay.js 1/5"
     ]
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/books/party/:id/bills/both-real",
+   "method": "POST",
+   "path": "/api/books/party/:id/bills/both-real",
+   "owner_area": "books-correct",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books-correct.js",
+   "line": 71,
+   "hash": "a61ecf8820d0245c",
+   "does": "A supplier and one of two look-alike bills in -> we keep who said both are real (a reason when a paper is lost) and stop asking -> the words (the owner and the shop's accountant).",
+   "errors": {
+    "count": 1,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500
+    ],
+    "codes": [
+     "NOT_FOUND"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": false,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": false,
+    "status_codes": true,
+    "strict_input": false,
+    "output_allowlist": false,
+    "foreign_id_404": false,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": false
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "create"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": null,
+    "sentence_plain": null,
+    "backward_compatible": null,
+    "signed_off_by_date": null,
+    "lifecycle": null
+   },
+   "status": "partial",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": null,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/books/pay-runs/:run_id/money",
+   "method": "POST",
+   "path": "/api/books/pay-runs/:run_id/money",
+   "owner_area": "books-pay-runs",
+   "owner_agent": "cb-people",
+   "file": "routes/books-pay-runs.js",
+   "line": 52,
+   "hash": "9d93dcfbfc503d3a",
+   "does": "A pay run, a payment already made and who it paid in -> we keep the money against each person -> ok (owner or the shop's accountant).",
+   "errors": {
+    "count": 1,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500
+    ],
+    "codes": [
+     "SIGN_IN_FOR_LEDGER"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": true,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": false,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "money-posting"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · M · 11727dabe, sign: new write: says whom money already paid was for, posts no entry; pay seat and owner or accountant, once-only key required, a second naming adds only up to what is left of the payment, an unknown, foreign or ill-formed run is one same 404; refusals name a row, never a person or a figure. All 13 machine columns read yes on the register built here with the three generator result files of the server run at 11727dabe laid over, uncommitted; no tests run by the reviewer.",
+    "lifecycle": "stable"
+   },
+   "status": "partial",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 6,
+    "wire": null,
+    "screens": []
    },
    "measured": {
     "server_ms_p50": null,
@@ -59926,7 +60328,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1618,
-   "hash": "43c3ea334032978b",
+   "hash": "23f7ac2ca09cbef1",
    "does": "A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.",
    "errors": {
     "count": 2,
@@ -60034,7 +60436,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-30 · S · 0c14b5834, re-sign: the shared body contract gains supply_kind; no other change to the route. Route and contract diff against develop read; 13 machine columns passed on the server register run of 0c14b5834.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-31 · S · ac4aad1f2, re-sign: the same new body keys and the same seat check (403 OWNER_ONLY) before anything is built; nothing is written. All 13 machine columns read yes on the register built from the committed evidence; no tests run by the reviewer.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -64344,7 +64746,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5125,
+   "line": 5132,
    "hash": "853891bf48bea2f5",
    "does": "A chit id and line corrections in -> we record them as amendments on your held copy, never changing an issued invoice's money -> the recorded amendment, or the reason it is refused.",
    "errors": {
@@ -64485,7 +64887,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6731,
+   "line": 6738,
    "hash": "d20837aa4859ec4f",
    "does": "A chit id in -> we hide your copy from inbox and sent, refused while a dispute is open -> a confirmation, or 404.",
    "errors": {
@@ -64624,7 +65026,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4974,
+   "line": 4981,
    "hash": "f2ab6e0f20e8f672",
    "does": "A chit id and per-line assignees in -> we record who does which line, private to you, and log it -> the assignments.",
    "errors": {
@@ -64761,7 +65163,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5531,
+   "line": 5538,
    "hash": "bb3cdd74b0866f6c",
    "does": "A chit id in -> we mark the chit as sent to your books and signal the books screen, for a signed-in person only -> ok and the request time.",
    "errors": {
@@ -64898,7 +65300,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4389,
+   "line": 4396,
    "hash": "be0f4bc09d39ec60",
    "does": "A chit id and cost rows in -> we record the costs against the chit or a line, any shop holding a copy of the chit may enter -> the cost rows.",
    "errors": {
@@ -65025,7 +65427,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4779,
+   "line": 4786,
    "hash": "fb66e5b832e2fef1",
    "does": "A chit id and delivered quantities per line in -> we record the delivery on every party's copy, a negative quantity correcting an earlier one -> the delivery record.",
    "errors": {
@@ -65167,7 +65569,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6087,
+   "line": 6094,
    "hash": "6f9ccc28dc8d7632",
    "does": "A chit id, category and reason in -> we raise a dispute on a chit you hold, warning if it is already closed -> the new dispute.",
    "errors": {
@@ -65319,7 +65721,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5712,
+   "line": 5719,
    "hash": "11153dfb623d1d96",
    "does": "A chit id and message text in -> we post it to the chit thread, internal or external, read-only people may write internal only -> the posted message.",
    "errors": {
@@ -65458,7 +65860,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5449,
+   "line": 5456,
    "hash": "5e63a32afb42df92",
    "does": "A chit id with a payment reference in -> we mark your bill paid and post it to the books once per press -> the paid chit, or 409 if the bill was withdrawn.",
    "errors": {
@@ -66132,7 +66534,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4643,
+   "line": 4650,
    "hash": "8652c77336e4e918",
    "does": "A chit id and an entry in -> we record a risk, issue or other register entry on your chit or one of its lines -> the new entry.",
    "errors": {
@@ -66263,7 +66665,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4700,
+   "line": 4707,
    "hash": "f8826c1afe34fa9d",
    "does": "A chit id, an entry id and a disposition in -> we end that register entry, saying where a carried-forward one goes -> the closing record.",
    "errors": {
@@ -66394,7 +66796,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4721,
+   "line": 4728,
    "hash": "63475840b2c31f40",
    "does": "A chit id, an entry id and a dispute id in -> we link the register entry to a dispute raised the normal way -> the link.",
    "errors": {
@@ -66521,7 +66923,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4349,
+   "line": 4356,
    "hash": "8ed38300cd4d1e45",
    "does": "A chit id, optional lines and a preview flag in -> we price lines from your catalogue as amendments, or only show what would be priced -> the plan, or how many were applied.",
    "errors": {
@@ -66654,7 +67056,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6814,
+   "line": 6821,
    "hash": "8be18f42ce05cad0",
    "does": "A chit id in -> we bring your copy back from Trash and log it -> a confirmation, or 404.",
    "errors": {
@@ -66790,7 +67192,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6792,
+   "line": 6799,
    "hash": "ed5cf54ae4bb1bf2",
    "does": "A chit id in -> we put your archived copy back in inbox or sent -> a confirmation, or 404.",
    "errors": {
@@ -66925,7 +67327,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6773,
+   "line": 6780,
    "hash": "2fdd369694e6e116",
    "does": "A chit id in -> we mark your copy unread -> a confirmation, or 404.",
    "errors": {
@@ -67060,7 +67462,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 7013,
+   "line": 7020,
    "hash": "d19b76e595f35a71",
    "does": "Up to 200 chit ids and an actor in -> we assign them all to that person, honouring your assignment setting and their capacity, all or nothing -> the assigned counts.",
    "errors": {
@@ -67454,7 +67856,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4586,
+   "line": 4593,
    "hash": "494f01b18eb0122a",
    "does": "An entry id, authority level, rationale and review date in -> we record the signed acceptance of a residual risk -> the acceptance id and entry severity.",
    "errors": {
@@ -67581,7 +67983,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4552,
+   "line": 4559,
    "hash": "c9ebbbced3031efb",
    "does": "A register entry id and disposition in -> we end that entry wherever it lives -> the closing record.",
    "errors": {
@@ -67712,7 +68114,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4575,
+   "line": 4582,
    "hash": "4c193cc48b45d88b",
    "does": "A register entry id and new wording in -> we append a revision and keep what it said before -> the revision and what changed.",
    "errors": {
@@ -67843,7 +68245,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4464,
+   "line": 4471,
    "hash": "577d6bca39073155",
    "does": "A type, reference and name in -> we open the register for that thing, or reuse the one already open -> the register id.",
    "errors": {
@@ -67975,7 +68377,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4483,
+   "line": 4490,
    "hash": "780f291c1e88e385",
    "does": "A register id in -> we close it unless entries are still undispositioned, and name them if so -> the closing time, or a 409 listing what is outstanding.",
    "errors": {
@@ -68106,7 +68508,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4528,
+   "line": 4535,
    "hash": "c06b0ad1f8a30490",
    "does": "A register id and an entry in -> we record the entry on a standalone register that belongs to no order -> the new entry.",
    "errors": {
@@ -68237,7 +68639,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4506,
+   "line": 4513,
    "hash": "9c17cb7f0b8f6261",
    "does": "A risk or issue wording in -> we save it in the reusable library -> the template id.",
    "errors": {
@@ -68362,7 +68764,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 253,
+   "line": 260,
    "hash": "f36cfa31f7389903",
    "does": "A chit with its receivers in -> we check, seal, store and deliver it to each party, treating a lost duplicate race as a duplicate -> the sent chit, or the reason it was refused.",
    "errors": {
@@ -83305,7 +83707,7 @@
    "owner_area": "people",
    "owner_agent": "cb-people",
    "file": "routes/people.js",
-   "line": 161,
+   "line": 169,
    "hash": "30f111b33d7af9d3",
    "does": "POST pay-calc in -> a pay run's people, what they worked and the pay date -> each person's gross, tax withheld, super and net worked out (nothing saved, each person logged by field names) -> { pay_date, lines, totals }.",
    "errors": {
@@ -83435,7 +83837,7 @@
    "owner_area": "people",
    "owner_agent": "cb-people",
    "file": "routes/people.js",
-   "line": 187,
+   "line": 195,
    "hash": "06e961662d466eb3",
    "does": "POST pay-run in -> the pay run's people, hours, pay date, pay period and the basis shown at Preview -> pay worked out again on the server, posted through the one Pay run door (held for the owner when the shop asks) -> the posted entry, or the held action (202).",
    "errors": {
@@ -98614,7 +99016,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6394,
+   "line": 6401,
    "hash": "a62ee0a03099e2d9",
    "does": "A dispute id and resolution note in -> we let the shop that raised it resolve it, for one party or all, and post the note in its name -> the resolved dispute.",
    "errors": {
@@ -98756,7 +99158,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6621,
+   "line": 6628,
    "hash": "318b6e1fa44ca187",
    "does": "A chit id, a priority and a reason (urgent needs one) in -> we set your private queue priority, never shown to the other side -> the new priority.",
    "errors": {
@@ -98890,7 +99292,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6678,
+   "line": 6685,
    "hash": "2a4fe9a39ad56e94",
    "does": "A chit id and a priority flag in -> we set the customer priority once on every party's copy and lock it -> the flag, or 409 if already set.",
    "errors": {
@@ -99026,7 +99428,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6755,
+   "line": 6762,
    "hash": "e98258687776f959",
    "does": "A chit id in -> we toggle the star on your copy -> the new star state.",
    "errors": {
@@ -99160,7 +99562,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5576,
+   "line": 5583,
    "hash": "23e5cabc8b8d5f3f",
    "does": "A chit id, a new status and a note in -> we move your copy to that status if the rail allows and log it -> the updated status, or the reason it is refused.",
    "errors": {
@@ -99393,7 +99795,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4767,
+   "line": 4774,
    "hash": "d69dd72c18753c7c",
    "does": "A chit id and a use choice in -> we record what a received bill's goods are for on your copy, refused once accepted -> the saved use and what each line will post as.",
    "errors": {
@@ -99524,7 +99926,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6967,
+   "line": 6974,
    "hash": "ab40107dce95cc7e",
    "does": "A chit id and a reason in -> we withdraw your own copy as cancelled and ask each recipient to cancel, sender only -> a confirmation.",
    "errors": {
@@ -101302,7 +101704,7 @@
    "owner_area": "people",
    "owner_agent": "cb-people",
    "file": "routes/people.js",
-   "line": 151,
+   "line": 159,
    "hash": "ec7be25931e2fa08",
    "does": "PUT :id/pay in -> a person's pay details checked (no tax file number), the bank sealed, saved, the write logged -> { pay }.",
    "errors": {
@@ -101432,7 +101834,7 @@
    "owner_area": "people",
    "owner_agent": "cb-people",
    "file": "routes/people.js",
-   "line": 107,
+   "line": 115,
    "hash": "196be8f5b56f3562",
    "does": "PUT pay-items/:key in -> one item switched on or off or renamed -> { item }.",
    "errors": {

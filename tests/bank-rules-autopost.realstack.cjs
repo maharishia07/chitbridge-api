@@ -75,6 +75,7 @@ async function main() {
     await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
     const on = await call(O, 'POST', '/api/books/enable', { body: {} });
     if (on.status !== 200) throw new Error('enable ' + said(on));
+    await require('./lib/shop-day.cjs').beganLongAgo(M);
     const grant = await call(O, 'POST', '/api/books-grants', { body: { grantee: P.id, purpose: 'bank lines', consent: true, preset: 'adviser', posting: 'adviser_posts' } });
     if (grant.status !== 201) throw new Error('grant ' + said(grant));
     const bank = (await withEntity(M.id, (h) => h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' AND is_group = false ORDER BY code LIMIT 1", [M.id]))).rows[0].code;
@@ -177,7 +178,7 @@ async function main() {
     await withEntity(N.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, N.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false }, source: { tax: 'typed' } }, N.id));
     await call(owner, 'POST', '/api/books/enable', { body: {} });
     /* ARM: this shop has no entry, so its books begin on the switch-on day; on the 1st to 10th of a month D would lie in the month before them and could not be signed off */
-    await withEntity(N.id, (h) => h.query('UPDATE books_setting SET enabled_at = $2 WHERE entity_id = $1', [N.id, D + 'T02:00:00Z']));
+    await require('./lib/shop-day.cjs').beganLongAgo(N, { at: D + 'T02:00:00Z' });
     require(path.join(API, 'lib', 'books-hooks')).forget(N.id);
     const nBank = (await withEntity(N.id, (h) => h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' AND is_group = false ORDER BY code LIMIT 1", [N.id]))).rows[0].code;
     const wharf = rule('out', words(['wharf']), expense, { post_limit_minor: 10000 });

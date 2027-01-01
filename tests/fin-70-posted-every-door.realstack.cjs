@@ -35,6 +35,7 @@ const log = async () => (await call('GET', '/api/books/bank/log?account=bank')).
   console.log('\n══ FIN-70 · posted[] from every door · ' + RUN + ' ══\n');
   shop = await freshShop(RUN, 'Posted doors', AU);
   ok(await call('POST', '/api/books/enable'), 'books on');
+  await require('./lib/shop-day.cjs').beganLongAgo(shop);
   customer = idOf(ok(await call('POST', '/api/relationships/customers', { name: 'Brown Electrical' }), 'customer'), 'customer');
   supplier = idOf(ok(await call('POST', '/api/relationships/suppliers', { name: 'Jones Plumbing Supplies' }), 'supplier'), 'supplier');
 

@@ -30,7 +30,7 @@ async function party(s, kind, name) {
   return id;
 }
 const opening = (s, rows, ref, date) => j('/api/books/opening', { method: 'POST', token: s.token, body: { date: date || DAY, client_ref: RUN + ref, rows } });
-const shop = async (tag) => { const s = await freshShop(RUN + tag, 'Open ' + tag, AU); ok(await j('/api/books/enable', { method: 'POST', token: s.token }), 'books on'); return s; };
+const shop = async (tag) => { const s = await freshShop(RUN + tag, 'Open ' + tag, AU); ok(await j('/api/books/enable', { method: 'POST', token: s.token }), 'books on'); await require('./lib/shop-day.cjs').beganLongAgo(s); return s; };
 const rowsFor = (cust, supp, debtors) => [{ code: '1500', dr_minor: 250000 }, { code: '1300', dr_minor: debtors || 110000, party_id: cust }, { code: '2100', cr_minor: 80000, party_id: supp }, { code: '3000', cr_minor: 280000 }];
 
 (async () => {

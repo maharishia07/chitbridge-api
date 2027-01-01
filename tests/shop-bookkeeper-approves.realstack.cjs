@@ -160,6 +160,31 @@ const rent = (ref) => ({ kind: 'expense', class: 'rent', date: DAY, amount_minor
       expect(own.status === 403, 'owner prepare ' + said(own));
       return 'accept ' + accept.status + ', owner prepare ' + own.status;
     });
+
+    /* FIN-231, the finding's own figure: a bank line of 119.42 whose entry waits for the owner */
+    const line = 'bank:' + (RUN.replace(/[^0-9a-f]/g, 'a') + 'f'.repeat(24)).slice(0, 24) + '-1';
+    /* a line's own reference is what the Bank page sends as client_ref; each press is a different answer to the same line */
+    const fromLine = (press) => ({ kind: 'expense', class: 'rent', date: DAY, amount_minor: 11942, narration: 'Line 119.42 ' + press, paid_from: 'bank', client_ref: line });
+    const ofLine = async () => (await pg.query("SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1 AND narration LIKE 'Line 119.42%'", [shop.entity])).rows[0].n;
+    let waiting;
+
+    await kase('AP-11', "FIN-231: while the line's entry waits, the owner cannot answer it a second time; the server says what is waiting", async () => {
+      waiting = await books(R, 'POST', '/events', fromLine('w'));
+      expect(waiting.status === 202, 'held ' + said(waiting));
+      const second = await books(shop.token, 'POST', '/events', fromLine('o2'));
+      expect(second.status === 409 && /waiting for your OK/.test(JSON.stringify(second.b)), 'owner answers again ' + said(second));
+      expect((await ofLine()) === 0, 'an entry was posted');
+      return 'held, second answer ' + second.status;
+    });
+
+    await kase('AP-12', 'FIN-231: the approval posts the line once; another answer after it is refused; 119.42 once', async () => {
+      const done = await acts(shop.token, 'POST', '/' + waiting.b.action_id + '/accept', { body_hash: waiting.b.body_hash, total_minor: 11942, currency: 'INR' });
+      expect(done.status === 200, 'accept ' + said(done));
+      const late = await books(shop.token, 'POST', '/events', fromLine('o3'));
+      expect(late.status === 409, 'after the approval ' + said(late));
+      expect((await ofLine()) === 1, 'entries for the line: ' + (await ofLine()));
+      return 'one entry';
+    });
   } finally {
     await pg.end();
   }

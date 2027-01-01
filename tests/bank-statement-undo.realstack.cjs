@@ -46,7 +46,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = MODE === 'before' ? 4 : 51; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = MODE === 'before' ? 4 : 54; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bu' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -229,6 +229,18 @@ async function main() {
     const zUndo = await undo(Z, ZF, [Z1.entry_id]), zCounts = await toAnswer();
     ok('7 after Undo this statement: one statement not counted, the To do has its row', zUndo.status === 200 && zCounts.open === 0 && zCounts.uncounted === 1, JSON.stringify([zUndo.body, zCounts]));
     ok('7 and the Bank list says the same: open_lines null, not 0', (await listed()).open_lines === null, JSON.stringify(await listed()));
+
+    /* 8 - a count taken before a later entry on the account is not shown: one person counts, another posts (Athi 31 Dec: the account's number is the number of lines inside) */
+    const Q = await shopOf('q'), QF = await fileOf(Q, 'q.csv', today, today);
+    const count = (n) => call(ownerOf(Q), 'POST', '/api/books/bank/statement-files/' + QF + '/count', { open_lines: n });
+    const inList = async () => ((await call(ownerOf(Q), 'GET', '/api/books/bank/statement-files')).body.files || []).find((x) => x.id === QF) || {};
+    const inTodo = () => withEntity(Q.id, (h) => require(path.join(API, 'lib', 'books-todo-bank-lines')).lineCounts(h, Q.id));
+    await count(3);
+    ok('8 the count 3 is kept and shown', (await inList()).open_lines === 3 && (await inTodo()).open === 3, JSON.stringify(await inList()));
+    const Q1 = await post(Q, 'Q1', 0, 300, null);
+    ok('8 after an entry on the account: not counted in the list and in the To do, never the old 3', Q1.status === 200 &&(await inList()).open_lines === null && (await inTodo()).open === 0 && (await inTodo()).uncounted === 1, JSON.stringify([await inList(), await inTodo()]));
+    await count(2);
+    ok('8 read again, the count 2 is shown', (await inList()).open_lines === 2 && (await inTodo()).open === 2, JSON.stringify(await inList()));
 
     /* a file of another shop is never linked */
     const foreign = await fileOf(N, 'n.csv', today, today);

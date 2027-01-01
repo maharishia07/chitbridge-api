@@ -18,7 +18,7 @@ const said = (reply) => JSON.stringify([reply.status, reply.b]);
   try {
     const shop = await freshShop(RUN, 'Lodged Read', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016' } });
     ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
-    await pg.query("UPDATE books_setting SET enabled_at = '2025-07-02T05:00:00Z' WHERE entity_id = $1", [shop.entity]); /* ARM: the throwaway shop is switched on today; its ledger starts in FY 2025-26 so a closed past year can be declared lodged */
+    await require('./lib/shop-day.cjs').beganLongAgo(shop, { at: '2025-07-02T05:00:00Z', db: pg }); /* ARM: the throwaway shop is switched on today; its ledger starts in FY 2025-26 so a closed past year can be declared lodged */
     const code = {};
     (await pg.query("SELECT role, code FROM ledger_account WHERE entity_id = $1 AND role IN ('cash','gst_collected','gst_paid')", [shop.entity])).rows.forEach((row) => (code[row.role] = row.code));
     const journal = (lines, ref) => j('/api/books/events', { method: 'POST', token: shop.token, body: { event: { kind: 'journal', narration: 'GST ' + ref, date: '2025-08-10', lines, client_ref: RUN + ref } } });

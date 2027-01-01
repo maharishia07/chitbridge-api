@@ -189,11 +189,19 @@ const heads = (n) => [n.invoice.ValDtls.CgstVal || 0, n.invoice.ValDtls.SgstVal 
     });
     await t('the note is its OWN document: DocDtls = DBN, its own number, ITS issue date (not the original one); the original invoice (number, date) goes in PrecDocDtls; the money is carried untouched', async () => {
       PACK = PACKS.IN;
-      const out = await issueTimes('IN', [edit(0, line('Pump', 1, 1100, 18))], [line('Pump', 1, 1000, 18)], 1);
+      /* ACC-637: the note carries the SELLER's day. 31 March 20:00Z is already 1 April in India, so the UTC day would be the wrong one */
+      const shopClock = require('../lib/shop-clock');
+      shopClock.set('2026-03-31T20:00:00Z');
+      let out;
+      try {
+        out = await issueTimes('IN', [edit(0, line('Pump', 1, 1100, 18))], [line('Pump', 1, 1000, 18)], 1);
+      } finally {
+        shopClock.reset();
+      }
       const invoice = out.kept[0].body.business_json.invoice;
       assert.strictEqual(invoice.DocDtls.Typ, 'DBN');
       assert.strictEqual(invoice.DocDtls.No, out.kept[0].body.business_json.printed_as);
-      assert.strictEqual(invoice.DocDtls.Dt.slice(0, 10), new Date().toISOString().slice(0, 10), 'the note carries the day it is issued');
+      assert.strictEqual(invoice.DocDtls.Dt.slice(0, 10), '2026-04-01', 'the note carries the day it is issued, as the seller reads it');
       assert.notStrictEqual(invoice.DocDtls.Dt.slice(0, 10), '2025-06-01');
       assert.deepStrictEqual(invoice.PrecDocDtls, [{ InvNo: 'INV-7', InvDt: '2025-06-01T00:00:00Z' }]);
       assert.deepStrictEqual([invoice.ValDtls.AssVal, invoice.ValDtls.TotInvVal], [100, 118]);
