@@ -445,6 +445,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-daybook-entries-day.realstack.cjs
+      - name: Books start day (1 Jan) · the chosen day is judged before any write, refused days leave nothing, the stored day is the chosen one; AU IN AE NZ, real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-start-day.realstack.cjs
       - name: G1 LINES (15 Dec) · a return box lists ledger lines only when they add up to it, else none and a note; cash unpaid, cash part paid, accrual; real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
