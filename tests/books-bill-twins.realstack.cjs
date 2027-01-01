@@ -63,6 +63,7 @@ async function main() {
   const app = express();
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
+  app.use('/api/books', require(path.join(API, 'routes', 'books-correct.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
@@ -187,8 +188,10 @@ async function main() {
     await posted(body(moved, 'CB-44', 120));
     const added = await call('POST', '/api/books/accounts', { name: 'Trade creditors two', parent_id: await withEntity(shop.id, async (h) => (await h.query("SELECT parent_id FROM ledger_account WHERE entity_id = $1 AND role = 'creditors' AND is_group = false", [shop.id])).rows[0].parent_id) });
     await withEntity(shop.id, async (h) => {
-      await h.query("UPDATE ledger_account SET role = NULL WHERE entity_id = $1 AND role = 'creditors'", [shop.id]);
-      await h.query("UPDATE ledger_account SET role = 'creditors' WHERE entity_id = $1 AND account_id = $2", [shop.id, added.body.account.account_id]);
+      /* the code goes with the role: two ledgers never share one, and the books refuse a role whose code another ledger holds */
+      const code = (await h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'creditors' AND is_group = false", [shop.id])).rows[0].code;
+      await h.query("UPDATE ledger_account SET role = NULL, code = '2199' WHERE entity_id = $1 AND role = 'creditors' AND is_group = false", [shop.id]);
+      await h.query("UPDATE ledger_account SET role = 'creditors', code = $3 WHERE entity_id = $1 AND account_id = $2", [shop.id, added.body.account.account_id, code]);
     });
     const third = await call('POST', '/api/books/events', Object.assign({ date: DAY, client_ref: RUN + 'third' }, body(moved, 'CB-44', 120)));
     ok('E the creditors ledger changed in between: the third is saved and says -03, no error', third.status === 200 && /CB-44-03/.test(String(third.body.note || '')), { added, third });
