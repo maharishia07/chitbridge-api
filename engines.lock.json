@@ -3,7 +3,10 @@
   "pins": {
     "money": "1.163.0",
     "bank-recon": "1.182.0",
-    "bank-recon-match": "1.183.0",
+    "bank-recon-match": "1.183.1",
+    "bank-files": "1.183.1",
+    "bank-json": "1.183.1",
+    "bank-project": "1.183.1",
     "bank-entry": "1.182.0",
     "bank-entry-rated": "1.160.0",
     "bank-entry-takings": "1.182.0",
@@ -104,6 +107,15 @@
     ],
     "bank-recon-match": [
       "lib/bank-recon-match.js"
+    ],
+    "bank-files": [
+      "lib/bank-files.js"
+    ],
+    "bank-json": [
+      "lib/bank-json.js"
+    ],
+    "bank-project": [
+      "lib/bank-project.js"
     ],
     "bank-entry": [
       "lib/bank-entry.js"
@@ -440,6 +452,9 @@
   "sha256": {
     "bank-recon": "547dfa224787600441a3c07ec13e1087f17161eec9789c34cbfbbe543d5efb83",
     "bank-recon-match": "6dab6c7a4fe37099859d602759ebad3a389653f59f4c1baba101d7ddfc980615",
+    "bank-files": "0f848b676ab40e42522b475730946faf08bb03dac588203ada19b0bf60d6d3b3",
+    "bank-json": "cee97927825c9726eb85f3a3e618a45de4e1039409e2045790cbd7bf831c91f2",
+    "bank-project": "7a1392f557fed2247b8adb15629dafbb005797a93b63c885a3fa3530b4ea2cec",
     "bank-entry": "45067d4b8c6465dd37fd84ad0ec7bf097c1628351cf5887d1d163085e8b92b45",
     "bank-entry-rated": "05f6b361d0d05d54b4c186870b0e647bbc7674aa68105cb37d106339aa237c29",
     "bank-entry-takings": "0f8a1d98152cd2fb3f4dcf6a3d6e55884bf6298178d59ab329f80edae37accfa",

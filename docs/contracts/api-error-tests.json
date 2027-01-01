@@ -109,6 +109,15 @@
   500,
   503
  ],
+ "DELETE /api/governance/bank-accounts/:ref": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
  "DELETE /api/keys/:jti": [
   401,
   403,
@@ -337,6 +346,13 @@
   422,
   500,
   503
+ ],
+ "GET /api/books/bank/batches": [
+  401,
+  403,
+  404,
+  422,
+  500
  ],
  "GET /api/books/bank/log": [
   400,
@@ -1187,6 +1203,14 @@
   401,
   500
  ],
+ "GET /api/governance/bank-accounts": [
+  401,
+  403,
+  404,
+  422,
+  500,
+  503
+ ],
  "GET /api/governance/boilerplate/:key": [
   401,
   403,
@@ -1977,6 +2001,15 @@
   500,
   503
  ],
+ "PATCH /api/governance/bank-accounts/:ref": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
  "PATCH /api/products/:id": [
   400,
   401,
@@ -2286,6 +2319,23 @@
   500
  ],
  "POST /api/books/backfill": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
+ "POST /api/books/bank/batches": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
+ "POST /api/books/bank/batches/:id/state": [
   401,
   403,
   404,
@@ -3576,6 +3626,32 @@
   401,
   402,
   429,
+  500,
+  503
+ ],
+ "POST /api/governance/bank-accounts": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
+ "POST /api/governance/bank-accounts/:ref/bring-back": [
+  401,
+  403,
+  404,
+  422,
+  500,
+  503
+ ],
+ "POST /api/governance/bank-accounts/:ref/retire": [
+  401,
+  403,
+  404,
+  409,
+  422,
   500,
   503
  ],

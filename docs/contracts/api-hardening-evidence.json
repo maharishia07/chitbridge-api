@@ -1143,6 +1143,18 @@
   "POST /api/governance/verify": {
    "strict_input": true
   },
+  "POST /api/governance/bank-accounts": {
+   "strict_input": true
+  },
+  "PATCH /api/governance/bank-accounts/:ref": {
+   "strict_input": true
+  },
+  "POST /api/governance/bank-accounts/:ref/retire": {
+   "strict_input": true
+  },
+  "POST /api/governance/bank-accounts/:ref/bring-back": {
+   "strict_input": true
+  },
   "POST /api/governance/supplier-acceptance": {
    "strict_input": true,
    "output_allowlist": true
@@ -1679,6 +1691,13 @@
    "strict_input": true
   },
   "POST /api/books/bank/rules": {
+   "strict_input": true
+  },
+  "POST /api/books/bank/batches": {
+   "strict_input": true,
+   "idempotent_money_write": true
+  },
+  "POST /api/books/bank/batches/:id/state": {
    "strict_input": true
   },
   "POST /api/books/bank/statement-files": {

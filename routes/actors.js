@@ -1733,8 +1733,8 @@ router.get('/access-events', auth, ...checked('GET /access-events'), async (req,
      * statement, reads included. Fixing the write and leaving the read is indistinguishable, from the
      * outside, from not having fixed anything.
      */
-    const eventRows = await withEntity(entity_id, (edb) =>
-      edb.query(
+    const eventRows = await withEntity(entity_id, (tenantDb) =>
+      tenantDb.query(
         `SELECT e.event_id, e.subject_identity_id, s.display_name AS subject_name, s.actor_key,
                 e.action, e.before_value, e.after_value, e.reason, e.at,
                 e.changed_by, c.display_name AS changed_by_name
@@ -1748,7 +1748,7 @@ router.get('/access-events', auth, ...checked('GET /access-events'), async (req,
       )
     );
 
-    const answer = PL.pageOut('events', eventRows.rows, pg);
+    const answer = PL.pageOut('events', require('../lib/bank-facts').cutEvents(req, eventRows.rows), pg);
     /* S34: an event is the columns the statement above selects (access_events + the two identities it names: migrations/000_baseline_2026-10-21.sql), in its order; before_value and after_value
        stay the objects the trail wrote; LIMIT 200 under a 200-row page max, so the pager never cuts this list (no capped, no cap_note) */
     // prettier-ignore

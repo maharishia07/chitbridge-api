@@ -18,6 +18,7 @@ const INFRA = [
   'bank-open.js',
   'bank-statement-file.js',
   'bank-statement-page.js',
+  'bank-statement-closing.js', /* A1: which of two same-day statements' closings the two reads show; it compares and names, it works out no money */
   'bill-checks.js',
   'books-evidence.js',
   'books-dep-parts.js', /* the depreciation pieces split out of books-period: hand each asset's method to the engine, relay its answer, name a run's ref; the engine works every figure */
@@ -45,6 +46,7 @@ const INFRA = [
   'books-cash-ground.js', /* cash basis ground (CTRY-149): the declared ground, the own-turnover reading and the warnings; the pack's returns.basis.eligibility works the rule, nothing is decided here */
   'books-cash-docs.js', /* cash basis: reads the period's documents and their payments (party_item allocations) for the pack's returns.basis; no figure, no rule */
   'books-return-notes.js', /* split out of books-period.js, no behaviour change: the return answer's notes, the VAT201 pickers and the no-return refusal; words and the pack's own tables, no figure */
+  'books-asset-sale.js', /* ACC-620: which lines of an asset sale the returns and the cash documents count; reads through the store, the pack's boxes work the figures */
   'books-return-tax-basis.js', /* cash basis: the shop's dated tax basis and the options handed to the return; the pack's returns.basis works every figure */
   'books-period-state.js',
   'books-period-lock.js',
@@ -249,7 +251,7 @@ INFRA.push('books-grant-batch.js'); /* FIN-206: asks the same two tests a books 
 INFRA.push('test-trouble-contract.js'); /* the contract of GET /api/test/trouble: schema only */
 INFRA.push('books-pl-compare.js'); /* requirements 14-16: lays the engine's own P&L columns side by side; a change is movedOf, a share is shareOf: the class of books-pl-columns */
 PENDING.push('books-practice-bank.js'); /* ACC-675: bank less books per client and tile sums, through MoneyOps; cb-capability's call whether it moves to an engine */
-ENGINE.push('bank-recon.js', 'bank-recon-match.js'); /* engines v1.179.0: the bank matching, adopted */
+ENGINE.push('bank-recon.js', 'bank-recon-match.js', 'bank-files.js', 'bank-json.js', 'bank-project.js'); /* engines v1.179.0: the bank matching, adopted; the statement file readers and the line projection with it */
 ENGINE.push('bank-rule-compare.js'); /* engines v1.181.0: a rule being written held against the rules there, adopted */
 ENGINE.push('bank-rule-posting.js'); /* engines v1.183.0: what holds for posting by itself, split out of bank-recon-match, adopted */
 INFRA.push('bank-log-lines.js', 'bank-transfers.js', 'books-action-body.js', 'books-bank-moves.js', 'books-returns-periods.js', 'books-todo-suspense.js'); /* 30 Dec join: reads laid side by side, a To do row, an action's body and the door that posts own-account moves through the books' writer; sums through MoneyOps, no posting or tax rule of their own */

@@ -181,7 +181,7 @@
  ],
  "GET /api/books/assets|nothing-found": [
   200,
-  "32aa89da4a1f6d668ac853b8f12f84a38b52fbb2bc91c9857daa93b9059e710e",
+  "ad8fba861ccb7316be47eab36ac151f694ad7af17283228b8a445e4d3031a9db",
   "3658eb133f345d6992dc4dbad7accc7a329e723a638ed43b74360c75739a8661",
   14
  ],
@@ -1886,7 +1886,7 @@
  "GET /api/books/overview|nothing-found": [
   200,
   "02ef493feae027eccd33c1841d4245bcbccaf5435cb533b97db142708155b297",
-  "6ee55e6d172d57e52ba37a19848b5ecf1bbd43fba14711bacdad034905521ff5",
+  "1f459cf1475e3465a44e75118bd87cb18cf34458f80c9b837036bf0ff67b04d5",
   63
  ],
  "GET /api/books/overview|overview-period-unknown": [
@@ -2378,7 +2378,7 @@
  "GET /api/books/pl|nothing-found": [
   200,
   "a09f8b85e1322721af75226ec32c2a5b86dd795ca38ab304b6968bedd9d9734d",
-  "ccc11eb2bfbc14e2c764183fb7199ac01c6011e3019385853aea835faf4741bc",
+  "50ef5bb1b37ef5880ec1f7d9589ea4fd61106c46c5a2dc3dedb6ba9bb5ee029e",
   20
  ],
  "GET /api/books/pl|signed-out": [

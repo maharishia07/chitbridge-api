@@ -170,7 +170,7 @@
    "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
   },
   {
-   "fp": "PD routes/integrations.js :: Object.assign({ message: 'Profile updated from ' + source, written: m.written, kept: m.kept, rows: w.rows }, P",
+   "fp": "PD routes/integrations.js :: Object.assign({ message: (incoming.length ? 'Profile updated from ' + source : 'Nothing was updated') + held.w",
    "verdict": "FINE",
    "where": "-",
    "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"

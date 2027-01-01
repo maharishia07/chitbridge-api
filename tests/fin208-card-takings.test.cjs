@@ -33,7 +33,7 @@ const { ok, eq, done } = counter();
   eq('registered and told: sales 500.00 + GST 50.00', figures(await send('C-1', { amount: 500, output_tax_minor: 5000, tax_rate: '10' })), [200, 1, 50000, 5000]);
   const silent = await send('C-2', {});
   eq('registered and not told: nothing posted', figures(silent), [400, 0, 0, 0]);
-  ok('…and asked for the GST or "none"', /Say the GST inside these card takings, or say there is none/.test(silent.words), silent.words);
+  ok('…and asked for the GST or "none"', /Say the GST inside this money, or say there is none/.test(silent.words), silent.words);
   eq('registered, "there is none": sales 550.00', figures(await send('C-3', { tax_rate: '0' })), [200, 1, 55000, 0]);
   eq('a tax figure of 0 is not a word for "none": refused', figures(await send('C-3b', { output_tax_minor: 0 })).slice(1), [0, 0, 0]);
 

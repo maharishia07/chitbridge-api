@@ -43,7 +43,7 @@ const keyPaths = (value, at = '') =>
 const nullPaths = (value, at = '') =>
   value === null ? [at] : Array.isArray(value) ? value.flatMap((item) => nullPaths(item, at + '[]')) : value && typeof value === 'object' ? Object.keys(value).flatMap((key) => nullPaths(value[key], at + '.' + key)) : [];
 /* read with or without cost sight (the owner of the product, 27 Dec) */
-const EXEMPT = ['/bank/log', '/bank/transfers' /* the bank record: the accountant reads it, any other seat is refused (tests/bank-transfers.realstack.cjs) */,'/bank/statement-files', '/bank/statement-files/:id/file', '/bank/statements/:file_id/undo', '/pay-runs' /* pay: the pay seat decides who reads it (owner or the shop's accountant), not cost sight (tests/pay-run-money-seats.realstack.cjs) */];
+const EXEMPT = ['/bank/log', '/bank/transfers' /* the bank record: the accountant reads it, any other seat is refused (tests/bank-transfers.realstack.cjs) */,'/bank/statement-files', '/bank/statement-files/:id/file', '/bank/statements/:file_id/undo', '/bank/batches' /* the accountant reads it; another seat without cost sight is refused (lib/bank-batch-route) */, '/pay-runs' /* pay: the pay seat decides who reads it (owner or the shop's accountant), not cost sight (tests/pay-run-money-seats.realstack.cjs) */];
 
 /* ── EVERY books read of the contract has one answer for a person without cost sight. A new GET with none here fails the case. ── */
 /* refused before anything is looked up: the report holds costs */

@@ -54,7 +54,9 @@ async function call(who, method, route, body) {
   try { out = await res.json(); } catch (_) { out = null; }
   return { status: res.status, body: out };
 }
-const day = shopToday();
+const day = shopToday('Australia/Sydney'); /* both shops here are in Sydney */
+/** the BAS quarter that holds a day, by hand: the quarters count from July, the year is the calendar year of the quarter (2026-08-10 = 2026-Q1, 2027-01-01 = 2027-Q3; lib/reg-au.js basPeriods) */
+const quarterOf = (iso) => iso.slice(0, 4) + '-Q' + (Math.floor(((Number(iso.slice(5, 7)) + 5) % 12) / 3) + 1);
 const FP = (RUN.replace(/[^0-9a-f]/g, 'a') + 'a'.repeat(24)).slice(0, 24);
 const LINE = 'bank:' + FP + '-1';
 
@@ -146,10 +148,10 @@ async function main() {
     const p1 = await payAt('bank:' + FP + '-91', 2000, '2026-08-15'), p2 = await payAt('bank:' + FP + '-92', 13000, day);
     ok('8 20.00 in the first quarter and 130.00 in this one both post', p1.status === 200 && p2.status === 200, JSON.stringify([p1.status, p1.body, p2.status, p2.body]).slice(0, 700));
     const boxesFor = async (period) => ((await call(own2, 'GET', '/api/books/returns?period=' + period)).body.boxes || []).map((x) => [x.code, x.amount_minor]);
-    const q1 = await boxesFor('2026-Q1'), q2 = await boxesFor('2026-Q2');
-    show('quarter 1 and 2', [q1.filter((x) => x[1]), q2.filter((x) => x[1])]);
+    const q1 = await boxesFor('2026-Q1'), q2 = await boxesFor(quarterOf(day)); /* the owner, 1 Jan 2027: this quarter from today's date */
+    show('quarter 1 and ' + quarterOf(day), [q1.filter((x) => x[1]), q2.filter((x) => x[1])]);
     const box = (list, code) => (list.find((x) => x[0] === code) || [])[1];
-    ok('8 first quarter: G1 20.00, 1A 1.82; second quarter: G1 130.00, 1A 11.82; together 150.00 and 13.64', box(q1, 'G1') === 2000 && box(q1, '1A') === 182 && box(q2, 'G1') === 13000 && box(q2, '1A') === 1182, JSON.stringify([q1.filter((x) => x[1]), q2.filter((x) => x[1])]));
+    ok('8 first quarter: G1 20.00, 1A 1.82; this quarter: G1 130.00, 1A 11.82; together 150.00 and 13.64', box(q1, 'G1') === 2000 && box(q1, '1A') === 182 && box(q2, 'G1') === 13000 && box(q2, '1A') === 1182, JSON.stringify([q1.filter((x) => x[1]), q2.filter((x) => x[1])]));
   } finally {
     server.close();
   }
