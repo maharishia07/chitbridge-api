@@ -360,7 +360,9 @@ router.post(
       const display_name = sanitise(req.body.display_name);
       const actor_key = req.body.actor_key.toLowerCase().trim();
       const actor_role = sanitise(req.body.actor_role || '');
-      const phone = req.body.phone || null;
+      const typed = require('../lib/local-identity').phoneOf(req.body.phone); /* the one phone check, as a party's phone takes it */
+      if (typed.bad) return problem(req, res, { status: 400, ...words.badPhone() });
+      const phone = typed.phone;
       const max_tasks = req.body.max_tasks || 10;
       const list = ['view_only', 'act', 'audit', 'mis', 'manager'].includes(req.body.hat) ? req.body.hat : 'act';
 
@@ -587,6 +589,8 @@ router.patch(
       if ('can_see_costs' in req.body && req.identity.identity_type === 'actor') {
         return problem(req, res, { status: 403, ...words.costsOwnerOnly() });
       }
+      const typed = require('../lib/local-identity').phoneOf(req.body.phone);
+      if ('phone' in req.body && typed.bad) return problem(req, res, { status: 400, ...words.badPhone() });
       const beforeRow = await accessRowBefore(actor_id, entity_id); /* the before-row of the audit trail: see accessRowBefore */
 
       const sets = [],
@@ -602,7 +606,7 @@ router.patch(
       }
       if ('phone' in req.body) {
         sets.push(`phone = $${index++}`);
-        vals.push((req.body.phone || '').trim() || null);
+        vals.push(typed.phone);
       }
       if ('max_tasks' in req.body) {
         sets.push(`max_tasks = $${index++}`);

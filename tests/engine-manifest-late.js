@@ -20,5 +20,8 @@ module.exports.INFRA = [
   'sql-one-statement.js' /* is there more than one statement in an SQL text: asked by db/index.js before a batch read */,
   /* payroll 1e (cb-people): pay per person and per run read from the rows, a run redone or taken back with the advance following, who a payment was for; the sums are books-money-ops', no tax or money rule of their own */
   'pay-run-money.js', 'pay-run-redo.js', 'pay-run-people.js',
-  'pay-run-list.js' /* the past pay runs read: figures already posted and named, added up by the helpers above; no tax or money rule of its own */
+  'pay-run-list.js' /* the past pay runs read: figures already posted and named, added up by the helpers above; no tax or money rule of its own */,
+  'books-event-words.js' /* what each field of the entry grid is called, per kind: words only, no figure and no posting */,
+  'chit-seller.js' /* the seller's country, zone and money in one read, split out of chit-proposal.js; no rule of its own */,
+  'registration-hold.js' /* a registration that is not finished: the mark on the account and the proof its mailbox was confirmed; no chit, tax or money rule */
 ];
