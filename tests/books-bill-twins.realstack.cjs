@@ -29,7 +29,7 @@ const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
 const EXPECTED = 20; /* the checks below, counted; fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
-const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + JSON.stringify(info).slice(0, 900) : '')); } };
+const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + JSON.stringify(info).slice(0, 3000) : '')); } };
 const RUN = 'bt' + (Date.now() % 1e10).toString(36).padStart(6, '0');
 const DAY = shopDayAt(-5, 'Australia/Sydney');
 
@@ -56,6 +56,8 @@ async function rowsOf(party) {
     .map((bill) => ({ label: bill.duplicate ? bill.duplicate.label : null, words: bill.duplicate ? bill.duplicate.words : null, owed: Number(bill.owed_minor || 0), ref: bill.ref, no: bill.bill_no }))
     .sort((a, b) => String(a.label).localeCompare(String(b.label)));
 }
+/** money paid to the supplier that stands on no bill, as the same list says it (printed when a case is red) */
+const onAccount = async (party) => (await call('GET', '/api/books/party/' + party + '/bills?side=supplier&state=all&tab=all&limit=50')).body.on_account_minor;
 const owed = (rows) => rows.reduce((total, one) => total + one.owed, 0);
 const labels = (rows) => rows.map((one) => one.label).join();
 
@@ -145,7 +147,7 @@ async function main() {
     const a = await correctedPair('e', 'CB-11', 9000);
     ok('A corrected to 90.00: the 50.00 stays on it, 40.00 and 120.00 owed', a.done && a.rows.length === 2 && byLabel(a.rows, 'CB-11-01') === 4000 && byLabel(a.rows, 'CB-11-02') === 12000, a);
     const b = await correctedPair('f', 'CB-12', 3000);
-    ok('B corrected to 30.00: it is paid, the other still owes 120.00, and 20.00 is said to stay on account', b.done && (byLabel(b.rows, 'CB-12-01') || 0) === 0 && byLabel(b.rows, 'CB-12-02') === 12000 && /20\.00.*stays on account/.test(String(b.fixed.body.words || '')), b);
+    ok('B corrected to 30.00: it is paid, the other still owes 120.00, and 20.00 is said to stay on account', b.done && (byLabel(b.rows, 'CB-12-01') || 0) === 0 && byLabel(b.rows, 'CB-12-02') === 12000 && /20\.00.*stays on account/.test(String(b.fixed.body.words || '')), { rows: b.rows, onAccount: await onAccount(b.party), words: b.fixed.body.words, done: b.done });
     const c = await correctedPair('g', 'CB-13', 12000);
     const gone = await call('POST', '/api/books/entries/' + c.right.entry_id + '/reverse', { reason: 'typed twice' });
     rows = (await rowsOf(c.party)).filter((one) => one.owed > 0);
@@ -157,7 +159,7 @@ async function main() {
     const ahead = await payOn(unlike, (await rowsOf(unlike))[0].ref, 5000, DAY, 'payh');
     const off = await call('POST', '/api/books/entries/' + early.entry_id + '/reverse', { reason: 'not ours' });
     rows = (await rowsOf(unlike)).filter((one) => one.owed > 0);
-    ok('D 80.00 and 90.00, the paid 80.00 reversed: 90.00 owed on the other, and 50.00 is said to stay on account', ahead.status === 200 && off.status < 300 && owed(rows) === 9000 && rows[0].label === 'CB-7-02' && /50\.00 paid on CB-7-01 stays on account with this supplier/.test(String(off.body.words || '')), { ahead, off, rows });
+    ok('D 80.00 and 90.00, the paid 80.00 reversed: 90.00 owed on the other, and 50.00 is said to stay on account', ahead.status === 200 && off.status < 300 && owed(rows) === 9000 && rows[0].label === 'CB-7-02' && /50\.00 paid on CB-7-01 stays on account with this supplier/.test(String(off.body.words || '')), { rows, onAccount: await onAccount(unlike), words: off.body.words, off: off.status, ahead });
 
     const settled = await supplier('k');
     await posted(body(settled, 'CB-15', 120));
@@ -190,7 +192,7 @@ async function main() {
     await withEntity(shop.id, async (h) => {
       /* the code goes with the role: two ledgers never share one, and the books refuse a role whose code another ledger holds */
       const code = (await h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'creditors' AND is_group = false", [shop.id])).rows[0].code;
-      await h.query("UPDATE ledger_account SET role = NULL, code = '2199' WHERE entity_id = $1 AND role = 'creditors' AND is_group = false", [shop.id]);
+      await h.query("UPDATE ledger_account SET role = NULL, code = '2199', name = 'Old creditors' WHERE entity_id = $1 AND role = 'creditors' AND is_group = false", [shop.id]);
       await h.query("UPDATE ledger_account SET role = 'creditors', code = $3 WHERE entity_id = $1 AND account_id = $2", [shop.id, added.body.account.account_id, code]);
     });
     const third = await call('POST', '/api/books/events', Object.assign({ date: DAY, client_ref: RUN + 'third' }, body(moved, 'CB-44', 120)));
@@ -217,7 +219,7 @@ async function main() {
       return box ? Number(box.amount_minor) : null;
     };
     const quarters = [await claimed('2026-09-30'), await claimed('2026-10-05')];
-    ok('F cash basis: 55.00 paid on 5 October, the September twin reversed: 1B 0.00 in Jul-Sep and 5.00 in Oct-Dec', october.status === 200 && undo.status < 300 && quarters[0] === 0 && quarters[1] === 500, { october, undo, quarters });
+    ok('F cash basis: 55.00 paid on 5 October, the September twin reversed: 1B 0.00 in Jul-Sep and 5.00 in Oct-Dec', october.status === 200 && undo.status < 300 && quarters[0] === 0 && quarters[1] === 500, { quarters, undo: undo.body.words, undone: undo.status, october });
   } finally {
     server.close();
   }
