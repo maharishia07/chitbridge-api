@@ -1550,9 +1550,10 @@ router.post('/cheques/:id/status', auth, editor, on, ...checked('POST /cheques/:
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const to = ['deposited', 'cleared', 'bounced'].indexOf(body.status) >= 0 ? body.status : null;
     if (!to) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Deposited, cleared or bounced?', 'Deposited, cleared or bounced?');
-    const out = await BooksLib.postEntry(null, e, { type: 'cheque_step', payment_id: id, to, date: dateQ(body.date, today(req)), strict_date: true, by: byOf(req) });
+    const out = await BooksLib.postEntry(null, e, { type: 'cheque_step', payment_id: id, to, date: dateQ(body.date, today(req)), strict_date: true, by: byOf(req), acknowledge: body.acknowledge });
     res.json({ ok: out.ok, off: out.off, status: out.status, items: out.items, posted: out.posted, reversed: out.reversed });
   } catch (err) {
+    if (err && err.code === 'ALREADY_PAID') return alreadyPaid(res, err); /* a doubled bill: the same question as a payment's */
     problem(req, res, refusalOf(err, req));
   }
 });
