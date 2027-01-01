@@ -31,6 +31,7 @@ const DAY = shopDayAt(-1, 'Australia/Sydney');
   ok(await j('/health'), 'health');
   const shop = await freshShop(RUN + 'cs', 'Dues credit side', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false } });
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
+  await require('./lib/shop-day.cjs').beganLongAgo(shop);
   const customer = async (name) => idOf(ok(await j('/api/relationships/customers', { method: 'POST', token: shop.token, body: { name: name + ' ' + RUN } }), 'customer ' + name));
   const sale = async (party, amount) => { const id = chitId(), r = await Books.postEntry(null, shop.entity, { type: 'sale_bill', date: DAY, currency: 'AUD', party, source_chit_id: id, by_rate: [{ rate: 0, taxable: amount }], paid: {}, round_off: 0, source_ref: 'chit:' + id }); expect(r && !r.refused && !r.error, 'sale not posted: ' + JSON.stringify(r).slice(0, 200)); };
   const x = await customer('Credit X'), y = await customer('Owing Y'), w = await customer('Owing W');
@@ -83,6 +84,7 @@ const DAY = shopDayAt(-1, 'Australia/Sydney');
   /* a second fresh shop: a credit of exactly 0 and a party on BOTH lists (hand figures, A$ minor units): Z a sale of 11.00 paid in full 11.00 = 0, no row; B a sale of 11.00 to it and a purchase of 20.00 from the SAME party = net -900 */
   const two = await freshShop(RUN + 'c2', 'Dues credit side two', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false } });
   ok(await j('/api/books/enable', { method: 'POST', token: two.token }), 'books on (two)');
+  await require('./lib/shop-day.cjs').beganLongAgo(two);
   const mine = async (name) => idOf(ok(await j('/api/relationships/customers', { method: 'POST', token: two.token, body: { name: name + ' ' + RUN } }), 'customer ' + name));
   const entry = async (type, party, amount) => { const id = chitId(), r = await Books.postEntry(null, two.entity, { type, date: DAY, currency: 'AUD', party, source_chit_id: id, by_rate: [{ rate: 0, taxable: amount }], paid: {}, round_off: 0, source_ref: 'chit:' + id }); expect(r && !r.refused && !r.error, type + ' not posted: ' + JSON.stringify(r).slice(0, 200)); };
   const z = await mine('Exact Z'), both = await mine('Both B');

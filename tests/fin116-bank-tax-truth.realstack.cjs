@@ -43,6 +43,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   try {
     shop = await freshShop(RUN, 'Bank tax', AU);
     ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
+    await require('./lib/shop-day.cjs').beganLongAgo(shop);
 
     await kase('FT-1', 'a 22.00 AU fee (20.00 net + 200 tax) posts Dr 6090 20.00 · Dr 2210 2.00 · Cr 1500 22.00 in AUD, balanced', async () => {
       const r = await post(fee('a', { input_tax_minor: 200 }));

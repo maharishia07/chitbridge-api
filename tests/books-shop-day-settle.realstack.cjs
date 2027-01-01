@@ -36,7 +36,7 @@ const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padS
       await kase('DAY-' + cfg.country, cfg.name + ': settled and put on hold at ' + MOMENT + ' carry ' + DAY, async () => {
         const shop = await freshShop(RUN + cfg.tag, 'Shop day ' + cfg.name, cfg);
         ok(await books(shop.token, '/enable', {}), 'books on');
-        await pg.query("UPDATE books_setting SET enabled_at = '2026-10-01T00:00:00Z' WHERE entity_id = $1", [shop.entity]);
+        await require('./lib/shop-day.cjs').beganLongAgo(shop, { at: '2026-10-01T00:00:00Z', db: pg });
         const made = ok(await j('/api/relationships/customers', { method: 'POST', token: shop.token, body: { name: 'Buyer ' + cfg.tag + ' ' + RUN } }), 'the party').b.customer || {};
         const party = made.customer_identity_id || made.party_id || made.id;
         const sale = async (n) => {

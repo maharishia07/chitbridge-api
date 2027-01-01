@@ -25,7 +25,7 @@ const LINES = (price) => [{ name: 'Goods', qty: 1, unit_price: price, gst_rate: 
     const open = async (tag) => {
       const shop = await freshShop(RUN + tag, 'Noted ' + tag, AU);
       ok(await books(shop.token, '/enable', {}), 'books on');
-      await pg.query("UPDATE books_setting SET enabled_at = '2026-01-02T05:00:00Z' WHERE entity_id = $1", [shop.entity]);
+      await require('./lib/shop-day.cjs').beganLongAgo(shop, { at: '2026-01-02T05:00:00Z', db: pg });
       const made = ok(await j('/api/relationships/customers', { method: 'POST', token: shop.token, body: { name: tag + ' ' + RUN } }), 'the party').b.customer || {};
       return { shop, party: made.customer_identity_id || made.party_id || made.id };
     };

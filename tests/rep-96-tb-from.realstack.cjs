@@ -18,7 +18,7 @@ const said = (answer) => JSON.stringify([answer.status, answer.b]).slice(0, 900)
 async function newShop(pg) {
   const shop = await freshShop(RUN, 'REP96', AU);
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
-  await pg.query("UPDATE books_setting SET enabled_at = '2025-07-02T05:00:00Z' WHERE entity_id = $1", [shop.entity]);
+  await require('./lib/shop-day.cjs').beganLongAgo(shop, { at: '2025-07-02T05:00:00Z', db: pg });
   const accounts = (await pg.query('SELECT code, role, nature FROM ledger_account WHERE entity_id = $1 ORDER BY code', [shop.entity])).rows;
   const byRole = (role) => (accounts.find((row) => row.role === role) || {}).code;
   const code = { cash: byRole('cash'), capital: byRole('capital'), sales: byRole('sales'), gst: byRole('gst_paid'), rent: byRole('rent') || accounts.find((row) => row.nature === 'expense').code };

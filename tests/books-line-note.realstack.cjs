@@ -60,6 +60,7 @@ async function main() {
     await withEntity(id, (h) => Setup.save(h, id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false }, source: { tax: 'typed' } }, id));
     const on = await call(who, 'POST', '/api/books/enable', {});
     if (on.status !== 200) throw new Error('enable ' + said(on));
+    await require('./lib/shop-day.cjs').beganLongAgo(id);
     const codeOf = async (role) => (await withEntity(id, (h) => h.query('SELECT code FROM ledger_account WHERE entity_id = $1 AND role = $2 AND is_group = false ORDER BY code LIMIT 1', [id, role]))).rows[0].code;
     const bank = await codeOf('bank'), charges = await codeOf('bank_charges');
     const lines = (first) => [{ code: charges, dr_minor: 7000, note: first }, { code: charges, dr_minor: 5000 }, { code: bank, cr_minor: 12000, note: DEBIT }];

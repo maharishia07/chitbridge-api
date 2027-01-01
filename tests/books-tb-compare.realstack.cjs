@@ -41,7 +41,7 @@ const pct = (list, p) => list.slice().sort((a, b) => a - b)[Math.min(list.length
     shops.push(id); setDay(enabledOn);
     await S.saveSetting(c, id, { enabled: false, country: 'AU', fy_start_month: 7, functional_currency: 'AUD' });
     await DB.withEntity(id, (h) => B.enable(h, id, { country: 'AU', currency: 'AUD', fy_start_month: 7, today: enabledOn }));
-    await c.query('UPDATE books_setting SET enabled_at = $2 WHERE entity_id = $1', [id, enabledOn + 'T02:00:00Z']);
+    await require('./lib/shop-day.cjs').beganLongAgo(id, { at: enabledOn + 'T02:00:00Z', db: c });
     return id;
   };
   const sale = async (id, date, taxable, gst, ref) => { setDay(date); const r = await DB.withEntity(id, (h) => B.postEntry(h, id, { type: 'walkin_day', ref, date, currency: 'AUD', modes: { cash: taxable + gst }, by_rate: [{ rate: 10, taxable, gst }] })); if (!r || r.ok === false) throw new Error('post ' + ref + ' ' + JSON.stringify(r)); };

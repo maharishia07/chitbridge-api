@@ -27,8 +27,10 @@ const said = (x) => JSON.stringify(x);
   console.log('\n══ wages owed · real stack · ' + RUN + ' ══\n');
   const A = await freshShop(RUN + 'a', 'Cafe with staff', AU);
   ok(await j('/api/books/enable', { method: 'POST', token: A.token }), 'books on (A)');
+  await require('./lib/shop-day.cjs').beganLongAgo(A);
   const B = await freshShop(RUN + 'b', 'Cafe with three staff', AU);
   ok(await j('/api/books/enable', { method: 'POST', token: B.token }), 'books on (B)');
+  await require('./lib/shop-day.cjs').beganLongAgo(B);
 
   await kase('WO-0', 'before any pay run the AU chart reads 0 / 0 / 0, not null', async () => {
     const got = await owed(A.token);

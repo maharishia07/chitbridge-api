@@ -17,7 +17,7 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
   try {
     const shop = await freshShop(RUN, 'Bank Moves', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016' } });
     ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
-    await pg.query("UPDATE books_setting SET enabled_at = '2025-06-30T15:00:00Z' WHERE entity_id = $1", [shop.entity]);
+    await require('./lib/shop-day.cjs').beganLongAgo(shop, { at: '2025-06-30T15:00:00Z', db: pg });
     const code = {};
     (await pg.query("SELECT role, code FROM ledger_account WHERE entity_id = $1 AND role IN ('bank','sales')", [shop.entity])).rows.forEach((row) => (code[row.role] = row.code));
     const spent = (await pg.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND nature = 'expense' AND NOT is_group ORDER BY code LIMIT 1", [shop.entity])).rows[0].code;

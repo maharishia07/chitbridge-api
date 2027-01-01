@@ -27,7 +27,7 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => S
     const shopWith = async (tag, tax) => {
       const shop = await freshShop(RUN + tag, 'Asset ' + tag, tax ? Object.assign({}, AU, { tax }) : AU);
       ok(await books(shop.token, '/enable', {}), 'books on');
-      await pg.query("UPDATE books_setting SET enabled_at = '2026-01-02T05:00:00Z' WHERE entity_id = $1", [shop.entity]);
+      await require('./lib/shop-day.cjs').beganLongAgo(shop, { at: '2026-01-02T05:00:00Z', db: pg });
       return shop;
     };
     const van = async (shop) => {

@@ -59,6 +59,7 @@ async function shop(tag, tax) {
   if (tax) await say(tax);
   const on = await call(who, 'POST', '/api/books/enable', {});
   if (on.status !== 200) throw new Error('enable ' + said(on));
+  await require('./lib/shop-day.cjs').beganLongAgo(id);
   const bank = (await withEntity(id, (h) => h.query("SELECT code FROM ledger_account WHERE entity_id = $1 AND role = 'bank' AND is_group = false ORDER BY code LIMIT 1", [id]))).rows[0].code;
   const fp = (RUN + tag).replace(/[^0-9a-f]/g, 'c').padEnd(24, 'c').slice(0, 24);
   let n = 0;
