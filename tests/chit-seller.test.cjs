@@ -40,5 +40,5 @@ const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.string
   down = true;
   eq('the read is down: none, not an error', [await seller.sellerOf('e1'), await seller.sellerCurrency('e1')], [{ country: null, timezone: null }, null]);
   say(bad ? bad + ' failed' : 'all passed');
-  process.exit(bad ? 1 : 0);
+  process.exitCode = bad ? 1 : 0;
 })();

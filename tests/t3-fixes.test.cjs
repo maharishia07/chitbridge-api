@@ -98,7 +98,7 @@ require.cache[require.resolve(path.join(API, 'db'))] = { id: 'db', loaded: true,
   t('the stamp moves only when the request named it, or the key is unchanged',
     /WHERE \$5::boolean OR entity_governance\.constitution_key = EXCLUDED\.constitution_key/.test(mint), mint);
   t('"named" is the constitution actually found, not the default it fell back to',
-    /const asked = String\(req\.body\.constitution \|\| ''\)\.trim\(\);/.test(si) && /const named = asked === chosenRow\.constitution_key;/.test(si));
+    /const asked = typeof req\.body\.constitution === 'string' \? req\.body\.constitution\.trim\(\) : '';/.test(si) && /const named = asked === chosenRow\.constitution_key;/.test(si));
 
   console.log('\n' + (pass + fail) + ' checks · ' + pass + ' passed · ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

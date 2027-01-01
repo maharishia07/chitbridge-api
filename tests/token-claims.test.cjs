@@ -36,5 +36,5 @@ const actor = () => ({ identity_id: 'a1', identity_type: 'actor', parent_entity_
   const without = await parentClaims(answers({ own: new Error('down'), parent: new Error('down') }), down);
   t('the reads are down: the token is still made, the shop is not named and no level is written to the row', without.parent_entity_name === null && without.parent_bridge_id === null && down.access_level === undefined && without.parent_entity_id === 'p1', without);
   say(bad ? bad + ' failed' : 'all passed');
-  process.exit(bad ? 1 : 0);
+  process.exitCode = bad ? 1 : 0;
 })();
