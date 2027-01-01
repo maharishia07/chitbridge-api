@@ -8,7 +8,7 @@
 --       No money is kept here. Rows are added by the save of the second bill and never changed or deleted.
 -- PRIVACY. RLS by business, enabled and forced. RETENTION: goes with the business (cascade).
 -- OWNER: lib/books-bill-twins.js · cb-accounting, cb-db for the gate (DB-79).
--- ROLL BACK, then restart the api: DROP TABLE IF EXISTS supplier_bill_twin;
+-- ROLL BACK, then restart the api: DROP TABLE IF EXISTS supplier_bill_twin, supplier_bill_twin_real;
 -- CHECK (read-only, every row must read ok = true):
 --    SELECT 'RLS enabled and forced' AS what, relrowsecurity AND relforcerowsecurity AS ok FROM pg_class WHERE oid = 'public.supplier_bill_twin'::regclass
 --    UNION ALL SELECT 'cb_app may read and add, never change or delete', has_table_privilege('cb_app', 'supplier_bill_twin', 'SELECT') AND has_table_privilege('cb_app', 'supplier_bill_twin', 'INSERT') AND NOT has_table_privilege('cb_app', 'supplier_bill_twin', 'UPDATE') AND NOT has_table_privilege('cb_app', 'supplier_bill_twin', 'DELETE')
@@ -46,5 +46,34 @@ REVOKE ALL ON supplier_bill_twin FROM cb_backup;
 GRANT SELECT, INSERT ON supplier_bill_twin TO cb_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON supplier_bill_twin FROM cb_app;   -- insert-only (DB-86): said beside its grant
 GRANT SELECT ON supplier_bill_twin TO cb_backup;
+
+-- the answer "both are real": the bills of one number up to upto_ordinal are no longer said to seem duplicated. A later bill under the number is asked again.
+CREATE TABLE IF NOT EXISTS supplier_bill_twin_real (
+  entity_id     uuid        NOT NULL,
+  party_id      uuid        NOT NULL,
+  number_key    text        NOT NULL CHECK (char_length(number_key) BETWEEN 1 AND 200),
+  upto_ordinal  integer     NOT NULL CHECK (upto_ordinal > 0),
+  reason        text        CHECK (char_length(reason) <= 300),                            -- why, when a paper is lost
+  said_by       uuid,
+  said_name     text        CHECK (char_length(said_name) <= 200),
+  said_at       timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT supplier_bill_twin_real_pkey PRIMARY KEY (entity_id, party_id, number_key, upto_ordinal)
+);
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'supplier_bill_twin_real_entity_fkey' AND conrelid = 'public.supplier_bill_twin_real'::regclass) THEN
+    ALTER TABLE public.supplier_bill_twin_real ADD CONSTRAINT supplier_bill_twin_real_entity_fkey FOREIGN KEY (entity_id) REFERENCES public.identities (identity_id) ON DELETE CASCADE;
+  END IF;
+END $$;
+ALTER TABLE supplier_bill_twin_real ENABLE ROW LEVEL SECURITY;  ALTER TABLE supplier_bill_twin_real FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS rls_entity ON supplier_bill_twin_real;
+CREATE POLICY rls_entity ON supplier_bill_twin_real FOR ALL
+  USING (entity_id = NULLIF(current_setting('app.current_entity', true), '')::uuid)
+  WITH CHECK (entity_id = NULLIF(current_setting('app.current_entity', true), '')::uuid);
+REVOKE ALL ON supplier_bill_twin_real FROM PUBLIC;
+REVOKE ALL ON supplier_bill_twin_real FROM cb_app;
+REVOKE ALL ON supplier_bill_twin_real FROM cb_backup;
+GRANT SELECT, INSERT ON supplier_bill_twin_real TO cb_app;
+REVOKE UPDATE, DELETE, TRUNCATE ON supplier_bill_twin_real FROM cb_app;   -- insert-only (DB-86)
+GRANT SELECT ON supplier_bill_twin_real TO cb_backup;
 
 COMMIT;
