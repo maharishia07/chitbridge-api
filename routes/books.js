@@ -1618,7 +1618,7 @@ router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, re
 router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req, res) => {
   try {
     const out = await manualBook().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, reads: isOwner(req) || isInHouseAccountant(req) || !!req.acting_for_grant /* SEC-220 */, by: byOf(req), firm: !!req.acting_for_grant, reader: await billReader(req), auditor: !!req.acting_for_grant && req.identity.acting_preset === 'auditor' });
-    res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, payee_id: out.payee_id, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate, paper: out.paper /* ACC-598: its title and what it lacks */, owed_minor: out.owed_minor /* PPL-54c: beside a staff_payment refusal, absent otherwise */ });
+    res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, payee_id: out.payee_id, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate, owed_minor: out.owed_minor /* PPL-54c: beside a staff_payment refusal, absent otherwise */ });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1632,7 +1632,7 @@ router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /eve
     const paper = await require('../lib/books-evidence-attach').paperOf(req, ctx(req)); if (paper && paper.refuse) return problem(req, res, paper.refuse); /* a paper sent with the entry is checked before anything is posted */
     const out = await manualBook().post(ctx(req), req.books, req.body || {}, byOf(req), { reader: (req.body || {}).clears_suspense ? await billReader(req) : null }); const lost = paper ? await paper.keep(out) : null;
     const kept = await require('../lib/books-tax-invoice-mark').recordHeld(req, [{ word: (req.body || {}).tax_invoice, out }]); /* W-42: the owner's word that the tax invoice is held is kept (who, when); said in the note when it is not */
-    res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, place_of_supply: out.place_of_supply, payee_id: out.payee_id, paper: out.paper, note: [out.note, kept.said, lost].filter(Boolean).join(' ') || out.note, warnings: out.warnings });
+    res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, place_of_supply: out.place_of_supply, payee_id: out.payee_id, note: [out.note, kept.said, lost].filter(Boolean).join(' ') || out.note, warnings: out.warnings });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }

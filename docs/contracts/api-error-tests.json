@@ -475,12 +475,6 @@
   422,
   500
  ],
- "GET /api/books/entries/:id/paper": [
-  401,
-  403,
-  404,
-  500
- ],
  "GET /api/books/events": [
   401,
   403,
