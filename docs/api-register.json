@@ -5,8 +5,8 @@
   "routes": 772,
   "no_does": 8,
   "not_started": 0,
-  "partial": 11,
-  "meets": 761,
+  "partial": 3,
+  "meets": 769,
   "columns": {
    "strict_input": {
     "applies": 406,
@@ -30,7 +30,7 @@
    },
    "trips_budgeted": {
     "applies": 772,
-    "failing": 2
+    "failing": 1
    }
   },
   "reported": {
@@ -12525,11 +12525,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "4d8d00e42f2df1a7"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 3e9910500, re-sign: diff from origin/develop read for the route, its contract row and the handler; answer gains from_account_minor per bill and duplicate {label, words} on supplier rows (additive, bills array); paid/part now read from what stands on the bill itself; same seat, gate, query bounds and one 404.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -23030,7 +23029,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 425,
-   "hash": "fc397a5fd02f117a",
+   "hash": "c66d39e2e9553ea5",
    "does": "Signed-in caller -> we read its own profile, settings and identity details -> the caller's own business record.",
    "errors": {
     "count": 0,
@@ -23133,7 +23132,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): handler now calls lib/entities-me-read.readMe(req); same 2 query() calls and the same string literals/SQL apart from _xCol to cols.x renames; unknown caller still 404 meUnknown; auth stays on the route; string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 3e9910500, re-sign: an owner is now answered the shop's capabilities (the row selects the column; a staff seat still reads the shop's row), so the gated menu entries can show to owners; capabilities_debug leaves the answer, a diagnostic string that repeated part of the shop id and the raw column, with no reader in api or web 585b0cfcb, so removed at once and logged in the changelog. Same door and input. All 13 machine columns yes in the register of this head.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55115,11 +55114,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "337a7d9e3bbbab92"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 3e9910500, re-sign: diff from origin/develop read for the route, its contract row and the handler; body takes optional acknowledge; a new 409 ALREADY_PAID (through problem()) only for a supplier bill entered twice; same editor gate; no key removed.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
@@ -55827,7 +55825,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 242,
-   "hash": "a5881937d1dc26f7",
+   "hash": "66cd4e8a07d00f10",
    "does": "Optional walk-in grain in -> we check the country allows books, switch the shop's books on and lay the chart of accounts -> the opened setting (owner only).",
    "errors": {
     "count": 1,
@@ -55932,7 +55930,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 3e9910500, re-sign: a chosen start day is judged before anything is written, by the one startGate the backfill uses: not a real day, in the future or outside the books is 422 in a sentence and the books stay off. Answer and body unchanged. All 13 machine columns yes in the register of this head.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -56209,11 +56207,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "9e0aca497538007b"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 3e9910500, re-sign: diff from origin/develop read for the route, its contract row and the handler; answer gains optional words (declared in the closed schema); the new journal names the entry it corrects; one transaction, key and live-bill guard unchanged.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "idempotent",
    "round_trips": {
@@ -56345,11 +56342,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "f4fee9e6501a745e"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 3e9910500, re-sign: diff from origin/develop read for the route, its contract row and the handler; body takes optional bank_ref (the returned cheque line, locked and claimed inside the same transaction, under the signed-in shop); words may add what moved to another bill; gate and held-for-owner rule unchanged.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-entry.js"
    ],
@@ -58679,11 +58675,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "6e3bc55f4ee48aa3"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 3e9910500, re-sign: diff from origin/develop read for the route, its contract row and the handler; answer gains optional words (declared); a replaced opening moves no payment to another bill; owner only, all or nothing, unchanged.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-opening.js"
    ],
@@ -59297,7 +59292,7 @@
     "foreign_id_404": false,
     "idempotent_money_write": true,
     "inbound_validated": true,
-    "trips_budgeted": false
+    "trips_budgeted": true
    },
    "applies": {
     "strict_input": true,
@@ -59370,7 +59365,7 @@
    "callers": [],
    "offline": "online-only",
    "round_trips": {
-    "trips": null,
+    "trips": 4,
     "wire": null,
     "screens": []
    },
@@ -73633,11 +73628,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "0eea7b0e95d21ea9"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 3e9910500, re-sign: diff from origin/develop read for the route, its contract row and the handler; body takes optional claim (only at_proof does anything: the User ID is noted and claimed at finish); the mailed code for this door lives 10 minutes; same public answer for held and free address.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html",
     "cap-register.js",
@@ -73903,11 +73897,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "6e7c98eabacf787a"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 3e9910500, re-sign: diff from origin/develop read for the route, its contract row and the handler; only an account registered with claim at_proof can answer finish_registration and its ticket in place of token, entity and identity, so the success schema requires message alone; a finished shop is answered as before.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html",
     "intake.html",
@@ -101405,11 +101398,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "8a611a8ceace5bdf"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2027-01-01 · S · 3e9910500, re-sign: diff from origin/develop read for the route, its contract row and the handler; one refusal sentence is more exact for a mobile number; same code, status, schema and gate.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-iddocs.js",
     "cap-workforce.js"

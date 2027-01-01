@@ -16,7 +16,19 @@ process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = '';
 const dbPath = require.resolve(path.join(__dirname, '..', 'db'));
 const asked = [];
-const standIn = { query: async (sql) => { asked.push(String(sql)); return { rows: [], rowCount: 0 }; }, queryAs: async () => ({ rows: [] }), withEntity: async (id, fn) => fn({ query: async () => ({ rows: [] }) }), pool: {} };
+/* a case may seat a world: world.mine is the caller's own row, world.shop the parent's; a column comes back only when the statement NAMES it, as Postgres does */
+let world = null;
+const rowsFor = (sql) => {
+  if (!world || !/FROM identities WHERE identity_id = \$1/.test(sql)) return [];
+  if (/self_copy_pref/.test(sql)) {
+    const row = Object.assign({}, world.mine);
+    if (!/\bcapabilities\b/.test(sql.slice(0, sql.indexOf('FROM')))) delete row.capabilities;
+    return [row];
+  }
+  return /^SELECT capabilities/.test(sql.trim()) ? [Object.assign({}, world.shop)] : [];
+};
+const answer = async (sql) => { asked.push(String(sql)); const rows = rowsFor(String(sql)); return { rows, rowCount: rows.length }; };
+const standIn = { query: answer, queryAs: async (id, sql) => answer(sql), withEntity: async (id, fn) => fn({ query: answer }), pool: {} };
 require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: standIn };
 const meRead = require('../lib/entities-me-read');
 const profileSave = require('../lib/entities-profile-save');
@@ -35,9 +47,10 @@ const yes = async (what, fn) => { await fn(); checks++; console.log('  ok  ' + w
   });
   await yes('the entity block is the row plus what was read after it, the row itself untouched', () => {
     const row = { country: 'AU', email: 'a@example.com', user_id: 'shop', bridge_id: 'CB1' };
-    const out = meRead.entityOutOf(row, { capabilities: [], capabilities_debug: 'ok', governance: null, storefront_access: 'browse', catalogue_visibility: 'public', visibility_cap: {}, locale_prefs: {}, ui_prefs: {}, policy_flags: {}, ledger_on: false });
+    const out = meRead.entityOutOf(row, { capabilities: [], governance: null, storefront_access: 'browse', catalogue_visibility: 'public', visibility_cap: {}, locale_prefs: {}, ui_prefs: {}, policy_flags: {}, ledger_on: false });
     assert.strictEqual(out.country, 'AU');
-    assert.strictEqual(out.capabilities_debug, 'ok');
+    assert.deepStrictEqual(out.capabilities, []);
+    assert.ok(!('capabilities_debug' in out), 'no diagnostic field in the answer');
     assert.deepStrictEqual(Object.keys(row), ['country', 'email', 'user_id', 'bridge_id']);
   });
   await yes('an unknown caller is refused 404 and nothing is read after the row (fail closed)', async () => {
@@ -61,6 +74,29 @@ const yes = async (what, fn) => { await fn(); checks++; console.log('  ok  ' + w
     const actor = { body: { currency_code: 'AUD' }, identity: { identity_id: '22222222-2222-4222-8222-222222222222', parent_entity_id: '11111111-1111-4111-8111-111111111111', identity_type: 'actor' } };
     const refusal = await profileSave.saveProfile(actor, { writeProfileRow: async () => assert.fail('nothing is written'), visibilityCapFor: async () => assert.fail('nothing is read') });
     assert.strictEqual(refusal.status, 403);
+  });
+  /* 1 Jan 2027: the /me row never named `capabilities`, so every owner was answered [] whatever the shop held */
+  const SHOP_ID = '33333333-3333-4333-8333-333333333333', STAFF_ID = '44444444-4444-4444-8444-444444444444';
+  const asOwner = { identity: { identity_id: SHOP_ID, identity_type: 'entity' }, query: {}, id: 'r2' };
+  const asStaff = { identity: { identity_id: STAFF_ID, parent_entity_id: SHOP_ID, identity_type: 'actor' }, query: {}, id: 'r3' };
+  const capsOf = async (req, own, shop) => {
+    world = { mine: { identity_id: req.identity.identity_id, country: 'AU', capabilities: own }, shop: { capabilities: shop } };
+    const body = (await meRead.readMe(req)).body;
+    world = null;
+    assert.deepStrictEqual(body.entity.capabilities, body.capabilities, 'the copy inside entity (the one the web reads) is the same');
+    assert.ok(!('capabilities_debug' in body) && !('capabilities_debug' in body.entity), 'no diagnostic field in the answer');
+    return body.capabilities;
+  };
+  await yes('an owner whose shop holds a capability is answered it', async () => {
+    assert.deepStrictEqual(await capsOf(asOwner, ['connector', 'dispute'], ['connector', 'dispute']), ['connector', 'dispute']);
+  });
+  await yes('an owner whose shop holds none is answered [] (a column never set, and an empty list)', async () => {
+    assert.deepStrictEqual(await capsOf(asOwner, null, null), []);
+    assert.deepStrictEqual(await capsOf(asOwner, [], []), []);
+  });
+  await yes('a staff seat is answered the shop\'s list, never its own row\'s, as before', async () => {
+    assert.deepStrictEqual(await capsOf(asStaff, null, ['connector']), ['connector']);
+    assert.deepStrictEqual(await capsOf(asStaff, ['own-row'], []), []);
   });
   console.log('\n' + checks + ' checks');
 })().catch((err) => { console.error(err); process.exitCode = 1; });
