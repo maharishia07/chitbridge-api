@@ -27,6 +27,7 @@ async function db(sql, args) {
     if (readBreaks) throw new Error('read failed');
     return { rows: [{ auth_fail_count: row.auth_fail_count, auth_fail_at: row.auth_fail_at }], rowCount: 1 };
   }
+  if (/^SELECT policy_flags ->> 'registration_step' AS step, policy_flags ->> 'pending_user_id' AS asked FROM identities WHERE identity_id = \$1$/.test(s)) return { rows: [{ step: null, asked: null }], rowCount: 1 }; /* registration finished: not held */
   if (/^UPDATE identities SET auth_fail_count = CASE WHEN auth_fail_at IS NULL OR auth_fail_at < NOW\(\) - INTERVAL '24 hours' THEN 1 ELSE COALESCE\(auth_fail_count, 0\) \+ 1 END, auth_fail_at = NOW\(\) WHERE identity_id = \$1$/.test(s)) {
     const stale = !row.auth_fail_at || row.auth_fail_at < new Date(Date.now() - 24 * 3600 * 1000);
     row.auth_fail_count = stale ? 1 : (row.auth_fail_count || 0) + 1; row.auth_fail_at = new Date();
