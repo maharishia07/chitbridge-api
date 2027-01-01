@@ -136,12 +136,14 @@ function loadGov() {
     const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
     const files = fs.readdirSync(path.join(API, 'lib')).filter((f) => f.endsWith('.js') && f !== 'govresolve.js');
     const offenders = [];
+    /* the WRITER of the stamp at onboarding moved here from routes/signin.js (it is no resolver): it looks up the constitution it is about to stamp, and may still never read a shop's stamp */
+    const LIB_WRITER = 'owner-onboarding.js';
     for (const f of files) {
       const code = strip(fs.readFileSync(path.join(API, 'lib', f), 'utf8'));
       /* reading constitution_key out of entity_governance, or reading the constitution table, IS resolving */
       const readsStamp = /SELECT[^;]*constitution_key[^;]*FROM entity_governance/i.test(code);
       const readsConst = /FROM constitution\b/i.test(code);
-      if (readsStamp || readsConst) offenders.push(f);
+      if (readsStamp || (readsConst && f !== LIB_WRITER)) offenders.push(f);
     }
     assert.deepStrictEqual(offenders, [],
       'these resolve a constitution on their own: ' + offenders.join(', ')
@@ -152,7 +154,7 @@ function loadGov() {
     const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
     /* these WRITE the stamp (registration, boilerplate adoption) or LIST constitutions for a picker. They are not
        resolvers, and they are registered here so that a fourth one cannot arrive unnoticed. */
-    const WRITERS = ['entities.js', 'governance.js', 'signin.js'];   // signin.js: verify's onboarding stamp, moved from entities.js (M06)
+    const WRITERS = ['entities.js', 'governance.js'];   // verify's onboarding stamp (M06) is in lib/owner-onboarding.js now, named above
     const files = fs.readdirSync(path.join(API, 'routes')).filter((f) => f.endsWith('.js'));
     const offenders = [];
     for (const f of files) {

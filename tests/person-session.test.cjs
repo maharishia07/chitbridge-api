@@ -284,8 +284,8 @@ const dec = (tok) => jwt.decode(tok);
     r = await call('GET', '/api/probe', { token: tokA, device: DEV_A });
     t('  …device A is untouched by another device\'s removal', r.status === 200);
     t('the doors answer a removed device 403 DEVICE_REVOKED in words (not a 500)',
-      /* K-SEC PR A: both doors go through ONE helper (sessionRefused): DEVICE_REVOKED 403, SESSION_NOT_LISTED 503 */
-      (ent.match(/if \(sessionRefused\(err, req, res, /g) || []).length === 2 && /code === 'DEVICE_REVOKED'/.test(ent) && /status: 503/.test(ent));
+      /* K-SEC PR A: every door goes through ONE helper (sessionRefused): DEVICE_REVOKED 403, SESSION_NOT_LISTED 503. The third is finishing a registration (1 Jan) */
+      (ent.match(/if \(sessionRefused\(err, req, res, /g) || []).length === 3 && /code === 'DEVICE_REVOKED'/.test(ent) && /status: 503/.test(ent));
 
     console.log('\n── one shape ──');
     t('auth builds the session holder in lib/holder.js (one builder)', auth.holderOf === require(path.join(API, 'lib', 'holder')).holderOf);
