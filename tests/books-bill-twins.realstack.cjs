@@ -121,6 +121,14 @@ async function main() {
     rows = await rowsOf(monthly);
     ok('and still two rows, marked apart', labels(rows) === 'CB-7-01,CB-7-02' && owed(rows) === 17000, rows);
 
+    const asked = async (party, number, price) => ((await call('POST', '/api/books/preview', Object.assign({ date: DAY }, body(party, number, price)))).body.flags || []).filter((flag) => /Seems duplicated/.test(flag));
+    const held = await supplier('h');
+    await posted(body(held, 'CB-120', 120, { date: shopDayAt(-9, 'Australia/Sydney') }));
+    const writings = [await asked(held, 'CB-120', 110), await asked(held, 'cb 120', 110), await asked(held, 'CB120', 110)];
+    ok('before saving, the number is asked about at another day and amount, however it is written, naming the other bill', writings.every((flags) => flags.length === 1 && /bill CB-120 \(.*120\.00, /.test(flags[0])), writings);
+    const elsewhere = await asked(await supplier('i'), 'CB-120', 110);
+    ok('another supplier with that number is not asked', elsewhere.length === 0, elsewhere);
+
     const paid = await supplier('d');
     const mistake = await posted(body(paid, 'CB-9', 120));
     await posted(body(paid, 'CB-9', 120));
