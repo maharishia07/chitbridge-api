@@ -43,7 +43,7 @@ const lab = harness({
   here: HERE,
   mounts: [MOUNT],
   routeFiles: { [MOUNT]: FILE },
-  owns: (route) => route === CORRECT || route === RENAME,
+  owns: (route) => route === CORRECT || route === RENAME || route === 'POST ' + MOUNT + '/party/:id/bills/both-real',
   inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out',
   added: () => true, /* two new doors: nothing was answered before them, so nothing is frozen */
   before: () => require(path.join(HERE, 'lib', 'country-setup.js')).forget(SHOP)
@@ -129,7 +129,7 @@ const playFor = (port, route, modules) => async (who, planted) => {
     rename: require(path.join(HERE, 'lib', 'books-account-rename.js'))
   });
   const routes = lab.routesOf(router, MOUNT);
-  check('the router holds the two doors and no other', sameValue(Object.keys(routes).sort(), [RENAME, CORRECT].sort()), Object.keys(routes));
+  check('the router holds the three doors and no other', sameValue(Object.keys(routes).sort(), [RENAME, CORRECT, 'POST ' + MOUNT + '/party/:id/bills/both-real'].sort()), Object.keys(routes));
   const server = lab.appOf([{ mount: MOUNT, router }]).listen(0);
   const contract = require(path.join(HERE, 'lib', 'books-contract.js'));
   const mine = Object.fromEntries([CORRECT, RENAME].map((key) => [key, contract.OPERATIONS[key]]));
@@ -153,7 +153,7 @@ const playFor = (port, route, modules) => async (who, planted) => {
     allowlistWorld.writeEvidence(EVIDENCE_FILE, lab.mine, proved);
     FOREIGN.writeEvidence(EVIDENCE_FILE, lab.mine, foreign.proved());
   } else {
-    check('docs/contracts/api-error-tests.json lists exactly the statuses these scenes cover for the two doors', sameValue(own, coverage), { onDisk: own, covered: coverage });
+    check('docs/contracts/api-error-tests.json lists exactly the statuses these scenes cover for the three doors', sameValue(own, coverage), { onDisk: own, covered: coverage });
     check('docs/contracts/api-hardening-evidence-areas.json says foreign_id_404 for exactly the doors that held here', sameValue(FOREIGN.evidenceOf(EVIDENCE_FILE, lab.mine), foreign.proved()), foreign.proved());
     check('docs/contracts/api-hardening-evidence-areas.json says output_allowlist for exactly the doors whose success answers held here', sameValue(allowlistWorld.evidenceOf(EVIDENCE_FILE, lab.mine), proved), proved);
   }

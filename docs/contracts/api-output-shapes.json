@@ -18036,7 +18036,6 @@
         "required": [
           "entity",
           "capabilities",
-          "capabilities_debug",
           "governance"
         ],
         "properties": {
@@ -18048,9 +18047,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "capabilities_debug": {
-            "type": "string"
           },
           "governance": {
             "type": [

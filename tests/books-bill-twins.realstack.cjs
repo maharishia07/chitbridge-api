@@ -27,7 +27,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
-const EXPECTED = 20; /* the checks below, counted; fewer ran = a failure */
+const EXPECTED = 22; /* the checks below, counted; fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + JSON.stringify(info).slice(0, 3000) : '')); } };
 const RUN = 'bt' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -122,11 +122,11 @@ async function main() {
     ok('and still two rows, marked apart', labels(rows) === 'CB-7-01,CB-7-02' && owed(rows) === 17000, rows);
 
     const asked = async (party, number, price) => ((await call('POST', '/api/books/preview', Object.assign({ date: DAY }, body(party, number, price)))).body.flags || []).filter((flag) => /Seems duplicated/.test(flag));
-    const held = await supplier('h');
-    await posted(body(held, 'CB-120', 120, { date: shopDayAt(-9, 'Australia/Sydney') }));
-    const writings = [await asked(held, 'CB-120', 110), await asked(held, 'cb 120', 110), await asked(held, 'CB120', 110)];
+    const thrice = await supplier('y');
+    await posted(body(thrice, 'CB-120', 120, { date: shopDayAt(-9, 'Australia/Sydney') }));
+    const writings = [await asked(thrice, 'CB-120', 110), await asked(thrice, 'cb 120', 110), await asked(thrice, 'CB120', 110)];
     ok('before saving, the number is asked about at another day and amount, however it is written, naming the other bill', writings.every((flags) => flags.length === 1 && /bill CB-120 \(.*120\.00, /.test(flags[0])), writings);
-    const elsewhere = await asked(await supplier('i'), 'CB-120', 110);
+    const elsewhere = await asked(await supplier('z'), 'CB-120', 110);
     ok('another supplier with that number is not asked', elsewhere.length === 0, elsewhere);
 
     const paid = await supplier('d');

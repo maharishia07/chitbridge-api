@@ -124,7 +124,7 @@ const postVerdict = async (lib, owed, n) => {
   const gone = load(SRC.replace(/function judge\([^)]*\) \{/, 'function judge() { return;'));
   t('MUTANT (gate removed): the preview lets an over-owed payment through', (await previewVerdict(gone, 99800, note('net_wages', 99900))) === 'ok');
   const callSite = fs.readFileSync(path.join(API, 'lib', 'books-manual.js'), 'utf8');
-  t('POST /preview calls previewGate after the journal composed and before it is filled', /async function judgeComposed\([^\n]*\n[\s\S]{0,900}previewGate\(entity, built, composed, out, refused\);[^\n]*\n\}/.test(callSite) && /previewEntry\(null, entity, built\.ev\)[\s\S]*await judgeComposed\([^\n]*\n\s*return fillPreview/.test(callSite)); /* the gate moved into judgeComposed: the last judgement before the preview is filled */
+  t('POST /preview calls previewGate after the journal composed and before it is filled', /async function judgeComposed\([^\n]*\n(?:(?!\n\})[\s\S])*previewGate\(entity, built, composed, out, refused\);[^\n]*\n\}/.test(callSite) && /previewEntry\(null, entity, built\.ev\)[\s\S]*await judgeComposed\([^\n]*\n\s*return fillPreview/.test(callSite)); /* the gate moved into judgeComposed: the last judgement before the preview is filled */
   const callers = require('child_process').execSync('git grep -l "owedAt(" -- lib routes', { cwd: API, encoding: 'utf8', windowsHide: true }).split('\n').filter(Boolean).sort();
   t('owedAt is read only by books-staff-payment.js (defined in books-bs-read.js): one judge, one reader', callers.join() === 'lib/books-bs-read.js,lib/books-staff-payment.js', callers.join());
   console.log(pass + ' passed, ' + fail + ' failed');
