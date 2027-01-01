@@ -208,7 +208,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
       && p2.status === 200 && p2.body.payment.duplicate === true && p2.body.payment.payment_id === p1.body.payment.payment_id && p2.body.posted.entry_no === p1.body.posted.entry_no, JSON.stringify([p1.body, p2.body]));
     eq('…one payment, one entry, one allocation pair (+ the payment\'s own row) — never twice', [counts(X).payments - c0.payments, counts(X).entries - c0.entries, X.T.items.filter((i) => i.ref === 'pay:' + p1.body.payment.payment_id).length], [1, 1, 3]);
     ok('…the replay was not judged by the rule: the same ₹600.00 within 24 h would be W3, yet no 409 and no acknowledge was needed', p2.status === 200);
-    eq('the receive side reads in its own words', p1.body.outcome.words, 'Received ₹600.00 by UPI from Mala. Settled 1 bill (₹600.00).');
+    eq('the receive side reads in its own words', p1.body.outcome.words, 'Received ₹600.00 by UPI from Mala. ₹600.00 paid off invoice C1-0042, ₹450.00 still open.');
     eq('…balance: Mala still owes the rest of the bill', [p1.body.outcome.balance_minor, p1.body.outcome.balance_words], [45000, 'they owe you ₹450.00']);
     const p3 = await q('POST', '/payments', Object.assign({}, body, { amount_minor: 60000, client_ref: 'tap-10' }));
     const w3b = (p3.body.warnings || []).find((w) => w.code === 'same_again');
