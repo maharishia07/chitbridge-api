@@ -27139,9 +27139,6 @@
           "paid_note": {
             "type": "string"
           },
-          "closed_note": {
-            "type": "string"
-          },
           "pack_mismatch": {},
           "still_to_pay_rcm_minor": {
             "type": "object",
