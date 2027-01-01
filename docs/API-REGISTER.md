@@ -572,7 +572,7 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | POST | /api/entities/me/preview-token | entities | routes/entities.js:489 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | no | yes | no | yes |
 | POST | /api/entities/populations | entities | routes/entities.js:1183 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/entities/register | entities | routes/entities.js:262 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | partial | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/entities/register/finish | entities | routes/entities.js:267 | yes | yes | yes | no | no | no | yes | no | no | yes | yes | yes | no | partial | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/entities/register/finish | entities | routes/entities.js:267 | yes | yes | yes | yes | no | no | yes | no | no | yes | yes | yes | no | partial | yes | yes | yes | no | no | yes | no | yes | no | yes |
 | POST | /api/entities/verify | entities | routes/entities.js:264 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | partial | yes | yes | yes | no | yes | yes | no | yes | no | yes |
 | POST | /api/events/ticket | events | routes/events.js:26 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/flags | flags | routes/flags.js:42 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | no | yes | no | yes |
@@ -3197,7 +3197,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/entities/register/finish** · entities · cb-network · partial
 - does: The proof of a confirmed e-mail plus the shop's setup and terms (public, rate limited) -> we finish the business and sign it in -> the sign-in answer, or a refusal saying what to fix.
-- errors: 1 code(s) [USER_ID_TAKEN] · statuses 400, 401, 409, 500, 503 · money n (derived)
+- errors: 2 code(s) [TERMS_REQUIRED, USER_ID_TAKEN] · statuses 400, 401, 409, 500, 503 · money n (derived)
 - effect: offline online-only · round trips - · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): population · callers: - · actions: -
 

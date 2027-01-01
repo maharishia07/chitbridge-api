@@ -73677,7 +73677,7 @@
    "hash": "a112e640aafc1257",
    "does": "The proof of a confirmed e-mail plus the shop's setup and terms (public, rate limited) -> we finish the business and sign it in -> the sign-in answer, or a refusal saying what to fix.",
    "errors": {
-    "count": 1,
+    "count": 2,
     "statuses": [
      400,
      401,
@@ -73686,6 +73686,7 @@
      503
     ],
     "codes": [
+     "TERMS_REQUIRED",
      "USER_ID_TAKEN"
     ]
    },
@@ -73707,7 +73708,7 @@
     "schema_out": true,
     "missing_input_answer": false,
     "error_shape": true,
-    "codes_registered": false,
+    "codes_registered": true,
     "error_tests": false,
     "status_codes": true,
     "strict_input": false,
