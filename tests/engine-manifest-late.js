@@ -23,5 +23,6 @@ module.exports.INFRA = [
   'pay-run-list.js' /* the past pay runs read: figures already posted and named, added up by the helpers above; no tax or money rule of its own */,
   'books-event-words.js' /* what each field of the entry grid is called, per kind: words only, no figure and no posting */,
   'chit-seller.js' /* the seller's country, zone and money in one read, split out of chit-proposal.js; no rule of its own */,
-  'registration-hold.js' /* a registration that is not finished: the mark on the account and the proof its mailbox was confirmed; no chit, tax or money rule */
+  'registration-hold.js' /* a registration that is not finished: the mark on the account and the proof its mailbox was confirmed; no chit, tax or money rule */,
+  'owner-onboarding.js' /* what a proven mailbox sets up for an owner: the sign-up evidence, the constitution stamp, the default schema, the root link; moved out of routes/signin.js, no chit, tax or money rule */
 ];
