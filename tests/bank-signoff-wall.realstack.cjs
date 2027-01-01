@@ -9,7 +9,7 @@
  *   an account opened with a balance on 1 Oct              its September statement does not block October
  *   a statement inside an already signed span              does not block
  *   3 open, then 1,000.00 paid out after the count         list and To do: not counted; the sign-off still refuses (books 9,000.00) */
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('wall', 12);
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('wall', 15);
 
 const early = (M, code, open) => H.keep(M, code, '2026-09-01', '2026-09-15', 1000000, open);
 const later = (M) => H.keep(M, M.acct.cheque, '2026-09-16', '2026-09-30', 1000000, 0);

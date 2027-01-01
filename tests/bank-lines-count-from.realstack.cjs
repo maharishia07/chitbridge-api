@@ -5,7 +5,11 @@
  *   savings opened with a balance on 1 Oct                                list 2026-10-01 = the sign-off's day; cheque stays 2026-09-01
  *   node tests/bank-lines-count-from.realstack.cjs [--capture F] (F: the list's answers, for tools/api-allowlist.cjs) */
 const fs = require('fs');
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('from', 12);
+/* statements sent to the database, counted while `counting`: patched before the app connects (lib/dbwatch keeps the method it finds on each connection) */
+const pg = require('pg'), plain = pg.Client.prototype.query;
+let queries = 0, counting = false;
+pg.Client.prototype.query = function (...args) { if (counting) queries += 1; return plain.apply(this, args); };
+const H =require('./lib/honeycomb-shop.cjs').honeycomb('from', 5);
 const Capture = require('./support/books-capture.cjs');
 
 const ROUTE = 'GET /api/books/bank/statement-files';
@@ -23,11 +27,9 @@ const both = async (M, list, code) => [rowOf(list, code).lines_count_from, await
 H.run(async () => {
   const P = await H.shopOf('p');
   await H.keep(P, P.acct.cheque, '2026-09-01', '2026-09-30', 1000000, 0);
-  const pg = require('pg'), plain = pg.Client.prototype.query;
-  let queries = 0;
-  pg.Client.prototype.query = function (...args) { queries += 1; return plain.apply(this, args); };
+  counting = true;
   const first = await listOf(P);
-  pg.Client.prototype.query = plain;
+  counting = false;
   console.log('queries of one statement list: ' + queries);
   H.is('plain shop: one day, both places', await both(P, first, P.acct.cheque), ['2026-09-01', '2026-09-01']);
 
