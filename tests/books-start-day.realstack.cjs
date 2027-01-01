@@ -41,7 +41,8 @@ const yearStart = (today, month) => { const year = Number(today.slice(0, 4)), no
       await kase('START-' + cfg.country, 'refused days leave nothing; the year\'s first day is stored; twice is once', async () => {
         const shop = await freshShop(RUN + cfg.tag, 'Start ' + cfg.country, cfg);
         const before = await enable(shop, { start_date: shift(first, -1) }), future = await enable(shop, { start_date: shift(today, 2) });
-        const codes = [before, future].map((answer) => answer.s + ' ' + (answer.b && answer.b.code));
+        const nothere = await enable(shop, { start_date: first.slice(0, 4) + '-11-99' }), rolled = await enable(shop, { start_date: first.slice(0, 4) + '-11-31' }); /* days that do not exist */
+        const codes = [before, future, nothere, rolled].map((answer) => answer.s + ' ' + (answer.b && answer.b.code));
         const after = await left(shop);
         expect(codes.every((code) => code === '422 BOOKS_START_DATE') && after === 'on 0 · periods 0', 'before ' + codes[0] + ' · future ' + codes[1] + ' · left ' + after);
         const chosen = await enable(shop, { start_date: first }), again = await enable(shop, { start_date: first });
