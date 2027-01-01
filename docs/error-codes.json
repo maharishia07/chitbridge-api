@@ -23238,10 +23238,7 @@
    },
    "owner_area": "finance",
    "since": "2026-11-29",
-   "raised_by": [
-    "POST /api/books/bank/marks",
-    "POST /api/books/entries/:id/correct"
-   ]
+   "raised_by": []
   },
   {
    "code": "RETENTION_TOO_LONG",
@@ -26886,7 +26883,6 @@
     "POST /api/books/accounts/:id/rename",
     "POST /api/books/bank/batches",
     "POST /api/books/bank/batches/:id/state",
-    "POST /api/books/bank/marks",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/rules/post",
     "POST /api/books/bank/statement-files",

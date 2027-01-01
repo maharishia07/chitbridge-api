@@ -129,7 +129,8 @@ async function main() {
     const again = await event(eventBody('drawings', lineRef(1)));
     ok('5 the same press again: 200 duplicate true, the same number', again.status === 200 && again.body.duplicate === true && again.body.entry_no === first.body.entry_no, said(again));
 
-    /* 6 — hole (a): a held action waits, the owner enters the line, then accepts */
+    /* 6 — hole (a): a held action waits, so the line cannot be entered a second time (FIN-231); the accept posts it */
+    const waits = (answer) => answer.status === 409 && !!answer.body && answer.body.code === 'EVENT_REF_REUSED' && /has an entry waiting for your OK/.test(String(answer.body.error));
     const books = await withEntity(M.id, (h) => require(path.join(API, 'lib', 'books-store.js')).setting(h, M.id));
     const actions = require(path.join(API, 'lib', 'books-action.js'));
     const prepare = (ref) => actions.prepareAction(M.id, { identity_id: M.id, name: M.name, staff: true }, { kind: 'event', body: eventBody('expense', ref), client_ref: ref }, books).then((view) => ({ ok: true, view }), (e) => ({ ok: false, e }));
@@ -138,9 +139,9 @@ async function main() {
     const held = await prepare(lineRef(7));
     ok('6 the action is prepared, nothing posted', held.ok && (await liveOf(M, lineRef(7))).length === 0, held.e && held.e.message);
     const direct = await event(eventBody('drawings', lineRef(7)));
-    ok('6 the owner enters the line while it waits: 200', direct.status === 200, said(direct));
+    ok('6 the owner enters the line while it waits: 409 says an entry waits, nothing posted', waits(direct) && (await liveOf(M, lineRef(7))).length === 0, said(direct));
     const late = held.ok ? await accept(held.view) : { status: 0 };
-    ok('6 the later accept is 409 naming the entry', late.status === 409 && JSON.stringify(late.body).includes(String(direct.body && direct.body.entry_no)), said(late));
+    ok('6 the later accept posts', late.status === 200, said(late));
     ok('6 ONE live entry, bank 44.00 lower once', (await liveOf(M, lineRef(7))).length === 1 && before - (await bankBalance(M)) === 4400);
     /* 7 — hole (b): accepted first, then entered directly */
     before = await bankBalance(M);
@@ -153,12 +154,13 @@ async function main() {
     const second = await prepare(lineRef(8));
     ok('7 and preparing it again is ACTION_REF_POSTED', !second.ok && second.e.code === 'ACTION_REF_POSTED', second.ok ? 'prepared' : second.e.code);
 
-    /* 7b — a proposal waits, the owner books the line by hand through the typed journal, then through the transfer door: each later accept is refused naming that entry */
+    /* 7b — a proposal waits, the owner tries the line by hand through the typed journal, then through the transfer door: each is refused, and the accept posts (FIN-231) */
     for (const [n, byHand] of [[40, (ref) => call(own, 'POST', '/api/books/entries', journal(ref))], [41, (ref) => call(own, 'POST', '/api/books/contra', transferBody(ref))]]) {
       const proposed = await prepare(lineRef(n));
       const booked = await byHand(lineRef(n));
-      const tooLate = proposed.ok ? await accept(proposed.view) : { status: 0 };
-      ok('7b booked by hand (' + n + '), then the proposal accepted: 409 naming the entry', booked.status === 200 && tooLate.status === 409 && JSON.stringify(tooLate.body).includes(String(booked.body && booked.body.entry_no)), said(booked) + said(tooLate));
+      const nothingYet = (await liveOf(M, lineRef(n))).length === 0;
+      const taken7b = proposed.ok ? await accept(proposed.view) : { status: 0 };
+      ok('7b by hand (' + n + ') while a proposal waits: 409 and nothing posted, then the accept posts', waits(booked) && nothingYet && taken7b.status === 200, said(booked) + said(taken7b));
       ok('7b (' + n + ') ONE live entry', (await liveOf(M, lineRef(n))).length === 1);
     }
 

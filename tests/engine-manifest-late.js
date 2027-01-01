@@ -18,6 +18,7 @@ module.exports.INFRA = [
   'profile-import.js' /* moved out of routes/integrations.js: imported profile fields settled by the profile map */,
   'vault-locked.js' /* one writer's locked turn on the vault */,
   'sql-one-statement.js' /* is there more than one statement in an SQL text: asked by db/index.js before a batch read */,
+  'books-bill-twins.js' /* two supplier bills under one number kept as two, marked; SQL on its own two tables and words, every figure the store's and the engines' */,
   /* payroll 1e (cb-people): pay per person and per run read from the rows, a run redone or taken back with the advance following, who a payment was for; the sums are books-money-ops', no tax or money rule of their own */
   'pay-run-money.js', 'pay-run-redo.js', 'pay-run-people.js',
   'pay-run-list.js' /* the past pay runs read: figures already posted and named, added up by the helpers above; no tax or money rule of its own */,
