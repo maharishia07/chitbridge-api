@@ -27,7 +27,7 @@ require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, expo
 
 const net = require(path.join(API, 'src', 'services', 'network'));
 const Setup = require(path.join(API, 'lib', 'country-setup.js'));
-const EXPECTED = 19;/* the checks below, counted; fewer ran = a failure */
+const EXPECTED = 20; /* the checks below, counted; fewer ran = a failure */
 let pass = 0, fail = 0, base = '';
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + JSON.stringify(info).slice(0, 900) : '')); } };
 const RUN = 'bt' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -168,6 +168,18 @@ async function main() {
     await posted(body(settled, 'CB-16', 60));
     const afterwards = await asks(6000);
     ok('G one of the pair still open: it is asked; both paid: a payment for another bill is not asked', half.status === 200 && rest.status === 200 && whileOpen === true && afterwards === false, { half, rest, whileOpen, afterwards });
+
+    /* I a bank line of 120.00 for a doubled bill: asked first, nothing posted; "Pay anyway" posts it once */
+    const fromBank = await supplier('q');
+    await posted(body(fromBank, 'CB-17', 120));
+    await posted(body(fromBank, 'CB-17', 120));
+    const line = 'bank:' + crypto.randomBytes(12).toString('hex') + '-1';
+    const payLine = (extra) => call('POST', '/api/books/payments', Object.assign({ party_id: fromBank, direction: 'out', amount_minor: 12000, mode: 'bank', received_at: DAY, allocate: 'oldest_first', reference: line, client_ref: line }, extra));
+    const payments = () => withEntity(shop.id, async (h) => (await h.query('SELECT count(*)::int AS n FROM books_payment WHERE entity_id = $1 AND party_id = $2', [shop.id, fromBank])).rows[0].n);
+    const held = await payLine(), none = await payments();
+    const anyway = await payLine({ acknowledge: ['seems_duplicated'] }), once = await payments();
+    rows = await rowsOf(fromBank);
+    ok('I the bank line is asked first and posts nothing; "Pay anyway" posts one payment, 120.00 still owed', held.status === 409 && (held.body.warnings || []).some((w) => w.code === 'seems_duplicated') && none === 0 && anyway.status === 200 && once === 1 && owed(rows) === 12000, { held, none, anyway, once, rows });
 
     /* E stands last in this shop: it moves the creditors role to another ledger */
     const moved = await supplier('m2');
