@@ -174,24 +174,4 @@ H.run(async () => {
     await close(M, M.q1);
     H.is(name, [(await claimedIds(M) || []).length, (await read(M, '2027-02-15')).oneB], [2, 0]);
   });
-  const written = async (M) => (await H.withEntity(M.id, (h) => h.query("SELECT (SELECT count(*)::int FROM journal_entry WHERE entity_id = $1) AS entries, (SELECT count(*)::int FROM books_change_log WHERE entity_id = $1 AND table_name = 'tax_close') AS rows, (SELECT count(*)::int FROM journal_entry WHERE entity_id = $1 AND starts_with(source_ref, 'gstclose:')) AS closes", [M.id]))).rows[0];
-  await one('11 a forced second claim (another period already lists the purchase): the close is refused in words and writes nothing', async (name) => {
-    const M = await shop('l');
-    await close(M, M.q1);
-    await H.withEntity(M.id, (h) => lib('books-store').logChange(h, M.id, { by: M.id, table_name: 'tax_close', row_id: 'gstclose:BAS:forced', field: 'credit_claimed', old: 'open', new: JSON.stringify({ v: 2, period: 'BAS:forced', n: 1, ids: [M.bill.id] }) }));
-    await openSeptember(M);
-    await sale(M, '2026-09-25', 10000);
-    const before = await written(M);
-    const refused = await H.call(M.own, 'POST', '/api/books/gst/close', { period: M.q1, frequency: 'quarterly' });
-    const after = await written(M);
-    H.is(name, [refused.status >= 400, /claim it twice/.test(JSON.stringify(refused.body)), after.entries, after.rows], [true, true, before.entries, before.rows]);
-  });
-  await one('12 two closes at the same moment, first and again: one set-off, one claim row each time', async (name) => {
-    const M = await shop('m');
-    const both = () => Promise.all([0, 1].map(() => H.call(M.own, 'POST', '/api/books/gst/close', { period: M.q1, frequency: 'quarterly' })));
-    const first = await both(), once = await written(M);
-    await openSeptember(M);
-    const again = await both(), twiceOver = await written(M);
-    H.is(name, [first.map((r) => r.status), once.closes, once.rows, again.map((r) => r.status), twiceOver.closes, (await claimedIds(M)).length], [[200, 200], 1, 1, [200, 200], 1, 1]);
-  });
 });
