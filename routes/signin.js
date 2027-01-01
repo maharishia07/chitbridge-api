@@ -391,10 +391,10 @@ async function stagePendingUserId(row, typed) {
  * ⭐ SEC-109 · markVerified(identity, body) — the mailbox is proved (the code was right): email_verified, and a User ID staged while the account was pending is applied in one guarded UPDATE
  * (valid, nobody else holds it) ONLY IF the verify request body repeats that same id as user_id or id (the owner's consent to the value); otherwise verify succeeds without renaming. Either way the staging is cleared. No staged id → the one email_verified statement, as before.
  */
-async function markVerified(identity, body) {
+async function markVerified(identity, body, unfinished) {
   require('../lib/signin-existing').note(body, identity); /* W3-03: the lookup row's email_verified, read BEFORE the write below */ const marked = await boundRead(query, identity.identity_id, `UPDATE identities SET email_verified = TRUE WHERE identity_id = $1 RETURNING policy_flags->>'pending_user_id' AS pending_user_id`, [identity.identity_id]);
   const staged = marked && marked.rows && marked.rows[0] ? marked.rows[0].pending_user_id : null; // read on the write that proves the mailbox: the sign-in SELECT stays as it was
-  if (!staged) return;
+  if (!staged || unfinished) return; /* an unfinished registration keeps the User ID asked for: finish claims it */
   const typedUserId = (body && (body.user_id || body.id)) || '';
   const consented = String(typedUserId).trim().toLowerCase() === staged;
   try {
@@ -840,7 +840,7 @@ async function verify(req, res) {
     let mintedConstitution = null;
     if (identity.identity_type !== 'actor' && identity.identity_type !== 'customer') {
       const unfinished = identity.identity_type === 'entity' ? await hold.held(query, identity.identity_id) : { held: false };
-      await markVerified(identity, req.body);
+      await markVerified(identity, req.body, unfinished.held);
       /* an unfinished registration: the mailbox is confirmed, nothing of the shop is made and no session is given; POST /entities/register/finish does both */
       if (unfinished.held) return res.json(hold.finishBody(identity, unfinished.userId));
       mintedConstitution = await onboardOwner(req, identity);
