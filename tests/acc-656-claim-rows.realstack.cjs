@@ -80,10 +80,13 @@ async function read(M, day) {
   return { oneA: boxed('1A'), oneB: boxed('1B'), count: wait.count || 0, tax: wait.tax_minor || 0 };
 }
 const later = async (M) => (await read(M, '2026-11-15')).oneB + (await read(M, '2027-02-15')).oneB;
-/** input tax net of what is handed back (1B less 1A) over the same two quarters: for the cases with no sale after September */
-const netLater = async (M) => {
-  const two = [await read(M, '2026-11-15'), await read(M, '2027-02-15')];
-  return two.reduce((sum, q) => sum + q.oneB - q.oneA, 0);
+/** a quarter with later papers: Oct-Dec's own figure, then Oct-Dec closed and Jan-Mar read (while Oct-Dec is open, Jan-Mar shows its unclaimed tax too, so the two are not added).
+ *  net = input tax less what is handed back (1B less 1A), for the cases with no sale after September */
+const octThenJan = async (M, net) => {
+  const figure = (q) => q.oneB - (net ? q.oneA : 0);
+  const oct = figure(await read(M, '2026-11-15'));
+  await close(M, await periodOn(M, '2026-11-15'));
+  return [oct, figure(await read(M, '2027-02-15'))];
 };
 const claimedIds = async (M) => {
   const rows = await H.withEntity(M.id, (h) => h.query("SELECT new FROM books_change_log WHERE entity_id = $1 AND table_name = 'tax_close' AND field = 'credit_claimed' AND row_id = $2 ORDER BY at DESC, id DESC LIMIT 1", [M.id, 'gstclose:BAS:' + M.q1]));
@@ -121,14 +124,14 @@ H.run(async () => {
     await twice(M);
     await held(M, await bill(M, '2026-11-03', 100));
     await H.event(M, { kind: 'debit_note', date: '2026-11-10', supplier: M.supplier.id, supplier_gstin: '12345679016', against_ref: M.bill.ref, reason: 'rate', client_ref: 'dn-' + H.RUN, lines: [{ name: 'Price agreed lower', qty: 1, unit_price: 200, gst_rate: 10 }] });
-    H.is(name, await netLater(M), 8000);
+    H.is(name, await octThenJan(M, true), [8000, 0]);
   });
   await one('4 the September purchase reversed later: 50.00 handed back once, 100.00 - 50.00 later', async (name) => {
     const M = await shop('d');
     await twice(M);
     await held(M, await bill(M, '2026-11-03', 100));
     await H.post(M, 'reverse', '/entries/' + M.bill.id + '/reverse', { reason: 'entered by mistake', client_ref: 'rv-' + H.RUN });
-    H.is(name, await netLater(M), 5000);
+    H.is(name, await octThenJan(M, true), [5000, 0]);
   });
   for (const [tag, invoice] of [['e', true], ['f', false]]) {
     await one('5 cash basis, ' + (invoice ? 'with' : 'without') + ' invoice: 20.00 paid in September then 30.00 in November', async (name) => {
@@ -142,7 +145,7 @@ H.run(async () => {
       await pay(22000, '2026-09-20');
       await twice(M);
       await pay(33000, '2026-11-20');
-      H.is(name, [(await read(M, '2026-09-15')).oneB, await later(M)], [2000, 3000]);
+      H.is(name, [(await read(M, '2026-09-15')).oneB, await octThenJan(M)], [2000, [3000, 0]]);
     });
   }
   await one('6 the invoice confirmed between the two closes changes nothing', async (name) => {
