@@ -9,6 +9,7 @@
  *
  *   node tests/web-api-contract.test.cjs            check                       (offline, ~3 s)
  *   node tests/web-api-contract.test.cjs --write    rewrite the examples from the live answers — a DELIBERATE act: the diff is the shape change
+ *   node tests/web-api-contract.test.cjs --write-added   only add the keys the answers now send; nothing is removed or rewritten
  *
  * THE API'S COPY IS THE MASTER, and the only one anyone edits. After --write the web's e2e/fixtures/web-api.contract.json is NOT copied by hand: scripts/vendor-till.cjs
  * generates it at the api sha pinned in the web's vendor.lock.json (bump the pin: node tools/vendor-pin.cjs bump), and web CI fails a fixture that differs.
@@ -49,6 +50,22 @@ function droppedKeys(old, routes) {
   return out;
 }
 
+/** copy the one key at `at` (a.b[].c) from the fresh example into the contract's example → true when it was added */
+function addAt(into, from, at) {
+  const steps = at.split('.');
+  const element = (list) => (Array.isArray(list) ? list.find((x) => x && typeof x === 'object') : null);
+  for (let i = 0; i < steps.length - 1; i += 1) {
+    const name = steps[i].replace(/(\[\])+$/, '');
+    into = into && into[name];
+    from = from && from[name];
+    for (let depth = (steps[i].length - name.length) / 2; depth > 0; depth -= 1) { into = element(into); from = element(from); }
+  }
+  const last = steps[steps.length - 1];
+  if (!into || !from || last in into || !(last in from)) return false;
+  into[last] = from[last];
+  return true;
+}
+
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 
@@ -70,6 +87,27 @@ function capture(which) {
   const booksOff = !!(books && books.skipped);
   if (booksOff) console.log('   SKIP the books half: ' + books.skipped);
   const got = Object.assign({}, crm, work, repeat, tax, till, network, marketing, booksOff ? {} : books);
+
+  /* --write-added: ADD the keys the check names as sent and not listed, and touch nothing else. A full --write rebuilds every example from this run alone, so a key that only some data or
+     dates produce (kept by hand as optional, or inside a list that is empty today) is counted as dropped and the whole write is refused; adding a field must not depend on those */
+  if (process.argv.indexOf('--write-added') >= 0) {
+    let added = 0;
+    Object.keys(C.routes).forEach((route) => {
+      const want = C.routes[route], g = got[route];
+      if (!g) return;
+      const fresh = S.exampleOf(g.bodies), known = new Set((want.optional || []).concat(want.also_optional || [])), named = new Set();
+      g.bodies.forEach((body) => S.problems(want.example, body, known, '', want.free || []).forEach((message) => { const at = message.split(': the answer sends it')[0]; if (at !== message) named.add(at); }));
+      named.forEach((at) => {
+        if (!addAt(want.example, fresh.example, at)) return;
+        added += 1;
+        if (fresh.optional.indexOf(at) >= 0 && !known.has(at)) want.optional = (want.optional || []).concat(at);
+        console.log('   added ' + route + ' ' + at);
+      });
+    });
+    if (added) fs.writeFileSync(FILE, JSON.stringify(C, null, 1) + '\n');
+    console.log('   added ' + added + ' key(s)');
+    return done();
+  }
 
   if (WRITE) {
     const old = C.routes || {};

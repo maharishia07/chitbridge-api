@@ -4,6 +4,9 @@ One line per deprecation (API-STANDARD S13, S28): date, route, replacement, suns
 
 | Date | Route | Change | Replacement | Sunset |
 | --- | --- | --- | --- | --- |
+| 2027-01-01 | POST /api/actors, PATCH /api/actors/:id | a phone number that cannot be read is refused 400 BAD_PHONE; a good one is kept in one form | send digits, with the country code if there is one | none |
+| 2027-01-01 | POST /api/books/preview, GET /api/books/daybook, GET /api/books/events | answers gain line_totals; evidence.own_record; fields[].columns and .hint | none needed | none |
+| 2027-01-01 | POST /api/books/party/:id/bills/both-real | new: says two bills under one supplier number are both real | none (new) | none |
 | 2027-01-01 | GET /api/books/party/:id/bills | adds from_account_minor and, on supplier bills, duplicate {label, words}; status is the standing of the bill itself | none needed | none |
 | 2027-01-01 | POST /api/books/cheques/:id/status | takes optional acknowledge; answers 409 ALREADY_PAID for a bill entered twice | send acknowledge after the person confirms | none |
 | 2027-01-01 | POST /api/books/entries/:id/reverse | takes optional bank_ref, the bank line a returned cheque came back on | none needed | none |

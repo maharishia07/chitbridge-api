@@ -2586,9 +2586,16 @@
    "owner_area": "counters",
    "since": "2026-10-22",
    "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
     "POST /api/crm/leads",
     "POST /api/crm/walk-ins/add",
-    "POST /api/relationships/suppliers"
+    "POST /api/relationships/suppliers",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
    ]
   },
   {
@@ -7842,6 +7849,7 @@
    "since": "2026-11-08",
    "raised_by": [
     "GET /api/governance/country-setup",
+    "POST /api/entities/register/finish",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/network-design/build",
@@ -9254,6 +9262,7 @@
    "since": "2026-10-22",
    "raised_by": [
     "PATCH /api/entities/profile",
+    "POST /api/entities/register/finish",
     "POST /api/network-design/build"
    ]
   },
@@ -10801,6 +10810,7 @@
     "GET /api/entities/me",
     "PATCH /api/entities/me/prefs/:kind",
     "PATCH /api/entities/policy",
+    "POST /api/entities/register/finish",
     "POST /api/integrations/profile",
     "POST /api/till/shop",
     "PUT /api/governance/profile/vault"
@@ -10846,6 +10856,7 @@
     "GET /api/entities/me",
     "PATCH /api/entities/me/prefs/:kind",
     "PATCH /api/entities/policy",
+    "POST /api/entities/register/finish",
     "POST /api/integrations/profile",
     "POST /api/till/shop",
     "PUT /api/governance/profile/vault"
@@ -15297,6 +15308,7 @@
     "POST /api/counters/:id/release",
     "POST /api/ctp/deliver",
     "POST /api/ctp/query",
+    "POST /api/entities/register/finish",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/integrations/:actor_id/approve",
@@ -26147,6 +26159,7 @@
    "raised_by": [
     "GET /api/entities/me",
     "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/entities/register/finish",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/integrations/profile",
@@ -26902,6 +26915,7 @@
     "POST /api/counters/:id/release",
     "POST /api/ctp/deliver",
     "POST /api/ctp/query",
+    "POST /api/entities/register/finish",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/integrations/:actor_id/approve",
@@ -27395,6 +27409,7 @@
     "POST /api/counters/:id/release",
     "POST /api/ctp/deliver",
     "POST /api/ctp/query",
+    "POST /api/entities/register/finish",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/integrations/:actor_id/approve",

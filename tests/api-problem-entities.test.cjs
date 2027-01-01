@@ -217,7 +217,8 @@ function checkGolden(recording) {
   if (lab.flagValue('--freeze')) return lab.freeze(lab.flagValue('--freeze'));
   lab.installStubs();
   const router = require(path.join(HERE, ROUTE_FILE));
-  const routes = lab.routesOf(router, MOUNT);
+  /* step 3 of registering lives in its own part (routes/registration-finish.js), which the router uses: its route is one of these */
+  const routes = Object.assign(lab.routesOf(router, MOUNT), lab.routesOf(require(path.join(HERE, 'routes', 'registration-finish.js')), MOUNT));
   const server = lab.appOf([{ mount: MOUNT, router }]).listen(0);
   const recording = {};
   const capturing = lab.flagValue('--capture') || lab.flagValue('--compare');

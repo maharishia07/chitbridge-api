@@ -49,7 +49,7 @@ const lab = harness({
     require('../data/pay-door-register.json').packs.AU['1.0.17'] = scenario.live ? 'live' : 'draft'; /* PPL-61: the pack's register row is live for the scenarios that say so, in this process only; the file is never written */
   },
   inherited: (scenario, answer) => answer.status === 401 && scenario.id === 'signed-out',
-  notFrozen: (one, scenario) => one.status === 401 && scenario === 'signed-out'
+  notFrozen: (one, scenario) => (one.status === 401 && scenario === 'signed-out') || scenario === 'pay-items-bad-query' /* a refusal the ?with= argument added: nothing answered it before */
 });
 const { check } = lab;
 const WORLDS = [
@@ -204,6 +204,7 @@ const EXTRAS = [
   X('pay-items-unknown-key', 'PUT /api/people/pay-items/:key', 404, { url: '/api/people/pay-items/nothing', body: { enabled: false }, setup: { sqlRows: PAY_ROWS } }),
   X('pay-items-bad-label', 'PUT /api/people/pay-items/:key', 400, { url: '/api/people/pay-items/overtime', body: { label: '<b>' }, setup: { sqlRows: PAY_ROWS } }),
   X('pay-items-not-ready', 'PUT /api/people/pay-items/:key', 409, { url: '/api/people/pay-items/overtime', body: { enabled: false }, setup: {} }),
+  X('pay-items-bad-query', 'GET /api/people/pay-items', 422, { after: true /* a refusal ?with= added: nothing was frozen */, url: '/api/people/pay-items?with=basis&with=basis', setup: { sqlRows: PAY_ROWS } }),
   X('pay-items-db-fails', 'GET /api/people/pay-items', 500, { setup: { sqlRows: PAY_FAILS } }),
   X('pay-items-change-db-fails', 'PUT /api/people/pay-items/:key', 500, { url: '/api/people/pay-items/overtime', body: { enabled: false }, setup: { sqlRows: PAY_FAILS } }),
   X('pay-read', 'GET /api/people/:id/pay', 200, { url: PAY_URL, setup: { sqlRows: PAY_ROWS } }),
