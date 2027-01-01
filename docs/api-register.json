@@ -2,23 +2,23 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 770,
+  "routes": 771,
   "no_does": 8,
   "not_started": 0,
-  "partial": 8,
+  "partial": 9,
   "meets": 762,
   "columns": {
    "strict_input": {
-    "applies": 404,
-    "failing": 1
+    "applies": 405,
+    "failing": 2
    },
    "output_allowlist": {
-    "applies": 770,
-    "failing": 0
+    "applies": 771,
+    "failing": 1
    },
    "foreign_id_404": {
-    "applies": 239,
-    "failing": 0
+    "applies": 240,
+    "failing": 1
    },
    "idempotent_money_write": {
     "applies": 15,
@@ -29,8 +29,8 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 770,
-    "failing": 0
+    "applies": 771,
+    "failing": 1
    }
   },
   "reported": {
@@ -43,32 +43,32 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 770,
-    "failing": 574
+    "applies": 771,
+    "failing": 575
    },
    "role_matrix": {
-    "applies": 770,
-    "failing": 705
+    "applies": 771,
+    "failing": 706
    },
    "junk_fuzz": {
-    "applies": 770,
-    "failing": 129
+    "applies": 771,
+    "failing": 130
    },
    "resource_cap": {
-    "applies": 770,
+    "applies": 771,
     "failing": 0
    },
    "audit_logged": {
-    "applies": 453,
-    "failing": 392
+    "applies": 454,
+    "failing": 393
    },
    "stale_write_refused": {
     "applies": 69,
     "failing": 68
    },
    "documented_example": {
-    "applies": 770,
-    "failing": 763
+    "applies": 771,
+    "failing": 764
    },
    "paged_read": {
     "applies": 87,
@@ -59242,6 +59242,136 @@
     "screens": [
      "cap-finance-pay.js 1/5"
     ]
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/books/party/:id/bills/both-real",
+   "method": "POST",
+   "path": "/api/books/party/:id/bills/both-real",
+   "owner_area": "books-correct",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books-correct.js",
+   "line": 71,
+   "hash": "a61ecf8820d0245c",
+   "does": "A supplier and one of two look-alike bills in -> we keep who said both are real (a reason when a paper is lost) and stop asking -> the words (the owner and the shop's accountant).",
+   "errors": {
+    "count": 1,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500
+    ],
+    "codes": [
+     "NOT_FOUND"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": false,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": false,
+    "status_codes": true,
+    "strict_input": false,
+    "output_allowlist": false,
+    "foreign_id_404": false,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": false
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "create"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": null,
+    "sentence_plain": null,
+    "backward_compatible": null,
+    "signed_off_by_date": null,
+    "lifecycle": null
+   },
+   "status": "partial",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": null,
+    "wire": null,
+    "screens": []
    },
    "measured": {
     "server_ms_p50": null,

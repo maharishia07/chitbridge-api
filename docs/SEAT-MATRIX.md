@@ -18,6 +18,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /money-check/resolve` | Close the to-do item of a sale let through although the money did not add up (owner or editor) | yes | yes | yes | - | - | - | (contract) noKey > editor > on |
 | `POST /outbox/retry` | Try the waiting posts again; { forward: true } is the owner press that posts a locked-month day close or bank sign-off into the first open month | yes | - | - | - | - | - | auth > owner > on |
 | `GET /accounts` | The shop's chart of accounts | yes | yes | yes | yes | reads | reads | auth > on |
+| `POST /party/:id/bills/both-real` | Say that two bills under one supplier number are both real; a reason when a paper is lost (owner, accountant) | yes | yes | - | - | - | - | (contract) ownerOrAccountant > on |
 | `POST /accounts/:id/rename` | Change a ledger's name only: number, group, role and entries stay; the old name is kept | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /accounts` | Add a ledger to the chart under a group | yes | - | - | - | - | - | auth > owner > on |
 | `POST /accounts/:id/reclass` | Count a ledger in another group from the first day of next month; earlier months and lodged returns keep the old class (owner; dark until CB_RECLASS is on) | yes | - | - | - | - | - | auth > owner > on |
@@ -136,4 +137,4 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /fx-revalue` | What revaluing the foreign balances at month end would post | yes | - | - | - | - | - | auth > noKey > on > owner |
 | `POST /fx-revalue` | Post the revaluation and its reversal (owner); idempotent | yes | - | - | - | - | - | auth > noKey > on > owner |
 
-129 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
+130 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
