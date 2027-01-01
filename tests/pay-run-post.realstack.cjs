@@ -11,6 +11,7 @@
  * PR-06 approval on, the in-house accountant: 202 and ZERO entries; the owner accepts and ONE entry stands with the same lines; the accountant's own accept is refused
  * PR-08 an approved week (hand case 4: Pat 28 h at 32.00 = 896.00, PAYG 215.00, super 107.52, net 681.00) is paid once: the run posts, a second run naming the same week is refused ATTENDANCE_WEEK_PAID and posts nothing
  * PR-07 a firm-less employee seat is refused 403; a person of another shop answers 404, nothing posted
+ * PR-09 GET /api/people/pay-items?with=basis: salary or hourly per person, no rate, the pay seat only
  */
 const { Client } = require('pg');
 const H = require('./lib/truth-harness.cjs');
@@ -147,6 +148,17 @@ const HAND_DR = [90135, 751123], HAND_CR = [90135, 155600, 595523];
       expect(other.status === 404, 'another shop ' + said(other));
       expect((await entries()).length === before, 'an entry was posted');
     });
+    await kase('PR-09', 'how each person is paid, for the pay run sheet: salary or hourly only, no rate; without ?with=basis nothing about people; an employee seat is refused 403', async () => {
+      const plain = await j('/api/people/pay-items', { token: A.token });
+      expect(plain.status === 200 && plain.b.basis === undefined, 'plain ' + said(plain));
+      const asked = await j('/api/people/pay-items?with=basis', { token: A.token });
+      expect(asked.status === 200 && JSON.stringify(ids.map((id) => asked.b.basis[id])) === JSON.stringify(['salary', 'hourly', 'hourly']), 'basis ' + said(asked));
+      expect(Object.values(asked.b.basis).every((word) => word === 'salary' || word === 'hourly'), 'only the word: ' + JSON.stringify(asked.b.basis));
+      const emp = await signIn(await addActor(A, 'Ola Floor', 'ol'));
+      const refused = await j('/api/people/pay-items?with=basis', { token: emp });
+      expect(refused.status === 403 && !refused.b.basis, 'employee ' + said(refused));
+    });
+
     await kase('PR-08', 'an approved week is paid once: hand case 4 posts, a second run naming the same week is refused', async () => {
       const pat = await addActor(A, 'Pat Hours', 'pa'), patId = pat.actor.identity_id, patToken = await signIn(pat);
       ok(await j('/api/people/' + patId + '/pay', { method: 'PUT', token: A.token, body: person('hourly', 3200, 'weekly', { tax_free_threshold: false }) }), 'pat pay');

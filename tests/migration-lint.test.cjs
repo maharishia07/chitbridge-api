@@ -167,6 +167,7 @@ const INSERT_ONLY = {
   source_penetration: { says: 'b767' }, product_version: { says: 'b767' }, resolved_blueprint: { says: 'b767' }, erp_handoff: { says: 'b767' },
   usage_ledger: { says: 'b767' }, kyb_field_cache: { says: 'b767' }, definition_status_log: { says: 'b767' }, ai_usage: { says: 'b767' },
   books_compare_part: { says: 'b767' }, fx_rate: { says: 'b767' }, move_in_import: { says: 'b765 / b767' },
+  pay_run_line: { says: 'b935:89 REVOKE UPDATE, DELETE: a posted run\'s lines are never changed' }, pay_run_money: { says: 'b994: who was paid on a run, rows added only' },
   party_contact_pref: { says: 'b306 append-only' }, signup_context: { says: 'b264 append-only' }, memberships: { says: 'b297 append-only' },
   reward_ledger: { says: 'b213 append-only by grant' }, stock_movement: { says: 'b214 append-only by grant' }, test_result: { says: 'b219 append-only by grant' },
   supplier_bill_twin: { says: 'b996 insert-only: a bill mark is never changed or taken out' },

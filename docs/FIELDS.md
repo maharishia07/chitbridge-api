@@ -1880,6 +1880,22 @@ One row per person per posted pay run, written by lib/pay-run-staff.js in the jo
 | `pay_run_line.retain_until` | date NOT NULL | period_to + 7 years |
 | `pay_run_line.created_at` | timestamptz | when it was written |
 
+| `pay_run_line.run_id` · `replaces_entry_id` | uuid, NULL | b994: the run's lasting id (NULL reads as the line's own `entry_id`) · the entry this run takes the place of; no backfill |
+
+### `pay_run_money` · b994 (proposed) · owner area: People (cb-people)
+
+Who was paid what on a pay run, and what of it stands as an advance; insert-only; personal pay. Read by lib/pay-run-money.js (no route yet). A row whose entry is reversed stops counting from the reversal's posting date.
+
+| field | type | what it holds |
+|---|---|---|
+| `pay_run_money.entity_id` · `entry_id` · `run_id` | uuid | the shop, the journal entry that moved the money, the run |
+| `pay_run_money.person_key` · `employee_id` | text NOT NULL · uuid NOT NULL | copied from the run line; a line with no person id takes no money row |
+| `pay_run_money.kind` | text | `paid` · `to_advance` · `from_advance` |
+| `pay_run_money.amount_minor` · `currency` | bigint above 0 · text ISO 4217 | the money of the move |
+| `pay_run_money.ledger_code` | text, NULL | the person's advance ledger on an advance move |
+| `pay_run_money.retain_until` · `created_at` | date · timestamptz | kept at least as long as the run line |
+| `pay_run_money.naming_key` | text, 1 to 200 | the once-only key of the naming that wrote the row (`entry` when written with its own entry): more of a payment for the same person is a further row, the same press is not |
+
 ### `attendance_week_paid` · b964 (proposed) · owner area: People (cb-people)
 
 The paid link of an approved attendance week, written by lib/attendance-paid.js in the pay run's own transaction; insert-only; personal pay; written ONLY when the shop's `payroll_suite` flag is on and the table exists. A reversal of the run frees its weeks (the check joins `journal_entry.reverses_entry_id`).

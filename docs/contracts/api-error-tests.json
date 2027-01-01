@@ -588,6 +588,14 @@
   404,
   500
  ],
+ "GET /api/books/pay-runs": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
  "GET /api/books/payments/:id/advice": [
   401,
   403,
@@ -2691,6 +2699,14 @@
   403,
   404,
   409,
+  500
+ ],
+ "POST /api/books/pay-runs/:run_id/money": [
+  401,
+  403,
+  404,
+  409,
+  422,
   500
  ],
  "POST /api/books/payments": [
