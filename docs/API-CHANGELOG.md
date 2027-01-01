@@ -4,6 +4,7 @@ One line per deprecation (API-STANDARD S13, S28): date, route, replacement, suns
 
 | Date | Route | Change | Replacement | Sunset |
 | --- | --- | --- | --- | --- |
+| 2027-01-01 | GET /api/books/bank/statement-files | each account gains `lines_count_from`, the first day a line of it can be booked; absent when there is none | none | n/a |
 | 2027-01-01 | GET and POST /api/governance/bank-accounts | the list also holds bank ledgers without details (`no_details`, ref `ledger-<id>`, no `bank_name`); adding a number already on such a ledger is 409 `BANK_ACCOUNT_TWICE` | a reader treats `bank_name` as optional and offers only "add details" on a `no_details` row | n/a |
 | 2027-01-01 | GET and POST /api/books/bank/batches · POST /:id/state | open to an accountant whose client lets their bank lines post by themselves; GET adds `may_start` and per row `steer` for a firm; a file with a row whose amount is missing or below zero is 422 and nothing starts | none | n/a |
 | 2027-01-01 | POST /api/books/assets/:id/dispose · GET /api/books/assets | new body keys `tax_rate`, `no_tax_reason`: a registered business must say the tax of the sale (400 with a sentence, nothing posted); answers add `tax_minor`, `gain_minor`, `note`, `sale_tax`, `proceeds_tax_minor` | send `tax_rate` | n/a |
