@@ -5,12 +5,13 @@
  *   line 4 cleared to bank charges              no row
  *   line 5 parked, then the park reversed       a row, then no row
  *   money typed into Suspense by hand           refused 422, no row
- *   a statement with 3 open lines + 1 parked    two rows: 3 bank lines, 1 in Suspense
+ *   a statement counted 3 open, then 1 parked   two rows: its lines not counted yet (the account moved after the count), 1 in Suspense
+ *   counted again                               two rows: 3 bank lines, 1 in Suspense
  * Second shop: 88.00 parked on 20 Nov; November (10,000.00 to 9,912.00) is signed. Cleared on 5 Dec: Repairs 80.00, GST paid 8.00.
  *   cheque 9,912.00 unchanged, Suspense 0.00, Repairs 80.00, 1B 8.00 in Oct to Dec, November still signed, no row
  *   a parked amount cleared to another of its own bank accounts is refused with the way to do it
  * Third shop: 50.00 parked on 12 Oct and 30.00 on 20 Oct; October (10,000.00 to 9,920.00) is signed, difference 0.00; the answer carries the Suspense caveat for 2 items, 50.00 and 30.00; Suspense shows 80.00 */
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('park', 17);
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('park', 18);
 
 async function rows(M) {
   const list = await H.toDo(M);
@@ -33,9 +34,11 @@ H.run(async () => {
   H.is('the park reversed: the row goes', await rows(M), []);
   const byHand = await H.call(M.own, 'POST', '/api/books/entries', { narration: 'by hand into suspense', date: '2026-09-24', client_ref: 'hand-' + H.RUN, lines: [{ code: C.suspense, dr_minor: 500 }, { code: C.cheque, cr_minor: 500 }] });
   H.is('Suspense is never typed by hand, and still no row', [byHand.status, await rows(M)], [422, []]);
-  await H.keep(M, C.cheque, '2026-09-01', '2026-09-30', 1000000, 3);
+  const september = await H.keep(M, C.cheque, '2026-09-01', '2026-09-30', 1000000, 3);
   await park(M, 6, '2026-09-25', 2200);
-  H.is('open lines and a parked one: two rows', await rows(M), [['bank_lines', 3, '3 bank lines are still to answer. Open Bank and answer them.'], ONE]);
+  H.is('open lines and a parked one: two rows', await rows(M), [['bank_lines', 1, '1 statement has lines not counted yet. Open Bank and read it.'], ONE]);
+  await H.count(M, september, 3);
+  H.is('counted again: the number is back', await rows(M), [['bank_lines', 3, '3 bank lines are still to answer. Open Bank and answer them.'], ONE]);
 
   const N = await H.shopOf('n'), D = N.acct;
   const chart = await H.get(N, '/accounts');
