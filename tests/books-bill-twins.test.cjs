@@ -41,4 +41,11 @@ test('only supplier lines that add to what is owed are new bills', () => {
   const found = twins.newBills([line('creditors', 12000), line('debtors', 12000)], () => 'CB-120', '2026-12-01');
   assert.deepStrictEqual(found.map((doc) => [doc.ref, doc.amount_minor]), [['CB-120', 12000]]);
 });
+/* HAND: a bill of 120.00 with 50.00 paid. The payment has its own row and two allocation halves (against the bill -50.00, off the account +50.00) */
+const item = (item_id, ref, against_ref, ref_kind, amount_minor, extra) => Object.assign({ item_id, ref, against_ref, ref_kind, amount_minor, side: 'payable', currency: 'AUD', date: '2026-12-01' }, extra);
+const paidRows = [item(1, 'B', 'B', 'bill', 12000), item(2, 'P', 'P', 'on_account', -5000), item(3, 'P', 'B', 'allocation', -5000, { payment_id: 'x' }), item(4, 'P', 'P', 'allocation', 5000, { payment_id: 'x' })];
+const back = (...ids) => ids.map((id) => item(10 + id, paidRows[id - 1].ref, paidRows[id - 1].against_ref, 'reversal', -paidRows[id - 1].amount_minor, { reverses: id, entry_id: 'R' }));
+const freedOf = (...ids) => twins.takenBy(paidRows.concat(back(...ids)), 'R').freed.map((row) => row.item_id);
+test('the bill reversed alone: both halves come back, and the payment is freed', () => assert.deepStrictEqual(freedOf(1, 3, 4), [3]));
+test('the payment reversed with its bill (a cash expense): nothing is freed', () => assert.deepStrictEqual(freedOf(1, 2, 3, 4), []));
 process.exitCode = failed ? 1 : 0;
