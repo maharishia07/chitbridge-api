@@ -33,6 +33,7 @@ const figures = (reply) => ({
   const row = { country: 'AU', currency_code: 'AUD', gstn: '88100000028', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } };
   const R = await rig(row);
   if (!R) process.exit(0);
+  R.X.T.parties.push({ owner: R.SHOP, party_id: CUST, party_no: 'C-00001', name: 'Harbour Walk Trading', customer: true, credit_days: 30 }); /* the rig holds a supplier only */
   const services = here('lib/services'), taxLines = here('lib/tax-lines'), countrySetup = here('lib/country-setup');
   let registration = 'regular';
   countrySetup.registrationOfShop = async () => registration;
