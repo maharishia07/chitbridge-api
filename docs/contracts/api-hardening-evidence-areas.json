@@ -1842,7 +1842,8 @@
   },
   "POST /api/books/events": {
    "output_allowlist": true,
-   "junk_fuzz": true
+   "junk_fuzz": true,
+   "output_allowlist_basis": "recordings"
   },
   "POST /api/books/events/batch": {
    "output_allowlist": true,
@@ -1961,7 +1962,8 @@
   },
   "POST /api/books/preview": {
    "output_allowlist": true,
-   "junk_fuzz": true
+   "junk_fuzz": true,
+   "output_allowlist_basis": "recordings"
   },
   "POST /api/books/recurring": {
    "output_allowlist": true,

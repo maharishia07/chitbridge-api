@@ -995,6 +995,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -3523,6 +3524,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -4046,6 +4048,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -4946,6 +4949,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -5485,6 +5489,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -5865,10 +5870,26 @@
    "title": "Buyer tax number not accepted",
    "shopkeeper": "The buyer's tax number on this bill does not check out for your country.",
    "hint": "Check the buyer's number and send the bill again.",
+   "fix": {
+    "none": true,
+    "label": "Check the buyer's number"
+   },
    "owner_area": "chits",
    "since": "2026-10-30",
    "raised_by": [
-    "POST /api/chits/send"
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/chits/send",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -7715,6 +7736,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -9161,6 +9183,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -12559,6 +12582,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -13442,10 +13466,26 @@
    "title": "Bill is not a tax invoice yet",
    "shopkeeper": "The sale is saved as a bill, not a tax invoice: over the limit the buyer must be named.",
    "hint": "Name the buyer or add their tax number to issue the tax invoice.",
+   "fix": {
+    "none": true,
+    "label": "Name the buyer"
+   },
    "owner_area": "chits",
    "since": "2026-10-30",
    "raised_by": [
-    "POST /api/chits/send"
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/chits/send",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -13454,10 +13494,26 @@
    "title": "Bill is not a tax invoice yet",
    "shopkeeper": "The sale is saved as a bill, not a tax invoice: a line to a registered buyer has no HSN code.",
    "hint": "Add the HSN code to the line, then issue the tax invoice.",
+   "fix": {
+    "none": true,
+    "label": "Add the HSN code"
+   },
    "owner_area": "chits",
    "since": "2026-11-14",
    "raised_by": [
-    "POST /api/chits/send"
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/chits/send",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -13466,10 +13522,26 @@
    "title": "Bill is not a tax invoice yet",
    "shopkeeper": "The sale is saved as a bill, not a tax invoice: a line has a tax rate that is not in use on the bill's date.",
    "hint": "Pick the rate that applies today, then issue the tax invoice.",
+   "fix": {
+    "none": true,
+    "label": "Pick today's rate"
+   },
    "owner_area": "chits",
    "since": "2026-11-14",
    "raised_by": [
-    "POST /api/chits/send"
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/chits/send",
+    "POST /api/people/pay-run"
    ]
   },
   {
@@ -14154,6 +14226,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -16977,6 +17050,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -17840,6 +17914,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -18025,6 +18100,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -18285,6 +18361,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -19886,6 +19963,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -24538,6 +24616,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
@@ -26363,6 +26442,7 @@
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
+    "GET /api/books/entries/:id/paper",
     "GET /api/books/events",
     "GET /api/books/evidence/:id",
     "GET /api/books/fx-rates",
