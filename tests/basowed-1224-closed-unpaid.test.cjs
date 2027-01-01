@@ -71,7 +71,7 @@ const todoRow = async (pack, shop) => { const rows = []; Todo.addReturnOwed((kin
   await it('the return page of the closed Q1 says the same 2,330.00 still to pay, by part (closed_state.still_total_minor, still_payg_minor)', async () => {
     const deps = { closeSpan: () => ({ key: 'BAS:2026-Q1' }), namedPayments: async () => ({ ok: true, output: {}, rcm: {}, lastDate: null }), gstStillOwed: async () => ({ still_minor: 83000, closed: true }), today: () => TODAY };
     const form = { payable_minor: 83000, payg_payable_minor: 150000, total_payable_minor: 233000 };
-    const state = await Closed.closedStateOf(deps, {}, 'e1', Object.assign({ country: 'AU' }, SHOP), {}, { state: 'set_off', period: '2026-Q1', start: Q1.start }, form);
+    const state = await Closed.closedStateOf(deps, { query: async () => ({ rows: [] }) /* no close record to read back */ }, 'e1', Object.assign({ country: 'AU' }, SHOP), {}, { state: 'set_off', period: '2026-Q1', start: Q1.start }, form);
     assert.strictEqual(state.still_to_pay_minor, 83000);
     assert.strictEqual(state.still_payg_minor, 150000);
     assert.strictEqual(state.still_total_minor, listed[0].payable_minor);

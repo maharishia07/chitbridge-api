@@ -46,21 +46,28 @@ const CLOCK = require('../lib/shop-clock'); // ⭐ Y1b — a chit's sent_at/crea
  * ⚠️ Five minutes, not forever: a shop that corrects its country should not have to wait for a deploy.
  */
 const _countryMemo = new Map();
-/** the country of an entity (identities.country, else its GST number), remembered five minutes; null when it cannot be read */
+/** the country of an entity (identities.country, else its GST number), remembered five minutes with its stored zone name; null when it cannot be read */
 async function countryOfEntity(entity_id) {
   const cached = _countryMemo.get(entity_id);
   if (cached && cached.at > Date.now() - 300000) return cached.c;
-  let countryCode = null;
+  let countryCode = null,
+    zoneName = null;
   try {
-    const found = await boundRead(query, entity_id, `SELECT country, gstn FROM identities WHERE identity_id = $1`, [entity_id]);
+    const found = await boundRead(query, entity_id, `SELECT country, gstn, timezone FROM identities WHERE identity_id = $1`, [entity_id]);
     const row = found.rows[0] || {};
     countryCode = require('../lib/profile').countryOf({ country: row.country, gstin: row.gstn });
+    zoneName = row.timezone || null;
   } catch (e) {
     cbLog.fellBack('chits countryOfEntity: the read failed — carried on without it', e); /* ⚠️ a bill must never fail because we could not look up a country */
   }
-  _countryMemo.set(entity_id, { c: countryCode, at: Date.now() });
+  _countryMemo.set(entity_id, { c: countryCode, z: zoneName, at: Date.now() });
   return countryCode;
 }
+/** the entity's stored zone name, from the read countryOfEntity remembers (no further trip) */
+const zoneOfEntity = async (entity_id) => {
+  await countryOfEntity(entity_id);
+  return (_countryMemo.get(entity_id) || {}).z || null;
+};
 /* Cached "does the database actually have this?" probe — cheaper than a savepoint and truer than a guess. */
 const schema = require('../lib/schema');
 const { copyRetention } = require('../lib/retention'); /* SET-26: one copy's retention days + source (the one MAX) */
@@ -100,7 +107,7 @@ const { tillMaySend } = require('../lib/chits-till-send'); // the till key's one
 const sendBill = require('../lib/chits-send-bill'); /* the send steps that read a counter bill's own figures and names, and the party-list adds (read1129chits) */
 const { checkCounterInvoice, taxNotChargeableRefusal, sendTenderSum, sendReceiptLines, sendOversell, addReceiverToCustomerList, addNamedCounterCustomer } = sendBill;
 const sendBillNumber = sendBill.billNumberStep(countryOfEntity);
-const sendRailNumber = require('../lib/rail-invoice-number').railNumberStep(countryOfEntity); /* AS-F-03: a rail invoice's number is required, in the country's format, unique per seller per financial year */
+const sendRailNumber = require('../lib/rail-invoice-number').railNumberStep(countryOfEntity, undefined, null, undefined, zoneOfEntity); /* AS-F-03: a rail invoice's number is required, in the country's format, unique per seller per financial year */
 const sendCreditReason = sendBill.creditReasonStep(countryOfEntity); /* AR-F-02 */
 const sendMoneyScope = require('../lib/send-money'); /* ACC-206 A: which chits the engine bills at send, the engine call, the bridge verdict as data, the stamps */
 const billPaper = require('../lib/bill-paper'); /* CTRY-76: the paper a counter bill is, read once at send from the shop's pack — held, or a refused buyer tax id */
