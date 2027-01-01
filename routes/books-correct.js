@@ -50,7 +50,7 @@ router.post('/entries/:id/correct', auth, ownerOrAccountant, onceOnly, on, schem
     if (await Correct.heldSeat(req, entity, req.params.id, req.body)) return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: HELD_WORDS });
     const asked = await askFrom(req, entity);
     const out = await withEntity(entity, (handle) => Correct.correct(handle, entity, asked));
-    res.json({ ok: out.ok, duplicate: out.duplicate, reversal_no: out.reversal_no, reversal_id: out.reversal_id, entry_no: out.entry_no, entry_id: out.entry_id, posting_date: out.posting_date, reopened: out.reopened });
+    res.json({ ok: out.ok, duplicate: out.duplicate, reversal_no: out.reversal_no, reversal_id: out.reversal_id, entry_no: out.entry_no, entry_id: out.entry_id, posting_date: out.posting_date, reopened: out.reopened, words: out.words || undefined });
   } catch (err) {
     answerRefusal(req, res, err);
   }
