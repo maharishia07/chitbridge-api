@@ -4,6 +4,13 @@ One line per deprecation (API-STANDARD S13, S28): date, route, replacement, suns
 
 | Date | Route | Change | Replacement | Sunset |
 | --- | --- | --- | --- | --- |
+| 2027-01-01 | GET /api/books/party/:id/bills | adds from_account_minor and, on supplier bills, duplicate {label, words}; status is the standing of the bill itself | none needed | none |
+| 2027-01-01 | POST /api/books/cheques/:id/status | takes optional acknowledge; answers 409 ALREADY_PAID for a bill entered twice | send acknowledge after the person confirms | none |
+| 2027-01-01 | POST /api/books/entries/:id/reverse | takes optional bank_ref, the bank line a returned cheque came back on | none needed | none |
+| 2027-01-01 | POST /api/books/entries/:id/correct, POST /api/books/opening/replace | answer gains optional words | none needed | none |
+| 2027-01-01 | POST /api/entities/register, /register/finish, /verify | register takes optional claim=at_proof; such an account is finished by register/finish and verify answers it finish_registration instead of a session | clients that do not send claim are unchanged | none |
+| 2027-01-01 | GET /api/entities/me | `capabilities_debug` is no longer answered (a diagnostic string); an owner's `capabilities` now holds the shop's list instead of [] | none | n/a |
+| 2027-01-01 | POST /api/books/enable | a start day that cannot be taken is refused (422) before the books are switched on | none | n/a |
 | 2027-01-01 | GET /api/books/bank/statement-files | each account gains `lines_count_from`, the first day a line of it can be booked; absent when there is none | none | n/a |
 | 2027-01-01 | GET and POST /api/governance/bank-accounts | the list also holds bank ledgers without details (`no_details`, ref `ledger-<id>`, no `bank_name`); adding a number already on such a ledger is 409 `BANK_ACCOUNT_TWICE` | a reader treats `bank_name` as optional and offers only "add details" on a `no_details` row | n/a |
 | 2027-01-01 | GET and POST /api/books/bank/batches · POST /:id/state | open to an accountant whose client lets their bank lines post by themselves; GET adds `may_start` and per row `steer` for a firm; a file with a row whose amount is missing or below zero is 422 and nothing starts | none | n/a |
