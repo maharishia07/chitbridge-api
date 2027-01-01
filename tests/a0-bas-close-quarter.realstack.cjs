@@ -14,7 +14,7 @@ const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Austr
 async function newShop(pg, tag) {
   const shop = await freshShop(RUN + tag, 'A0 quarter ' + tag, AU);
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
-  await pg.query("UPDATE books_setting SET enabled_at = '2025-07-02T05:00:00Z' WHERE entity_id = $1", [shop.entity]);
+  await require('./lib/shop-day.cjs').beganLongAgo(shop, { at: '2025-07-02T05:00:00Z', db: pg });
   const code = {};
   (await pg.query("SELECT role, code FROM ledger_account WHERE entity_id = $1 AND role IN ('cash','gst_collected','gst_paid')", [shop.entity])).rows.forEach((row) => (code[row.role] = row.code));
   for (let m = 1; m <= 12; m++) ok(await j('/api/books/periods/2025-26/' + m + '/lock', { method: 'POST', token: shop.token, body: { reason: 'month done' } }), 'lock ' + m);

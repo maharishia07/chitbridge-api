@@ -21,10 +21,11 @@ const sentence = (r) => String(r.b.detail || r.b.message || r.b.error || '');
   try {
     const shop = await freshShop(RUN, 'Money2', { tax: { registered: false } });
     ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
+    await require('./lib/shop-day.cjs').beganLongAgo(shop, { at: '2026-04-05T06:00:00Z', db: pg }); /* F2's opening is dated 1 April 2026 */
     /* F1 needs a shop whose books began in 2023: the ONE precondition armed in the database (enabled_at, the day the books began); F2 uses a second shop with the normal start */
     const older = await freshShop(RUN + 'o', 'Money2 old', { tax: { registered: false } });
     ok(await j('/api/books/enable', { method: 'POST', token: older.token }), 'books on (older)');
-    await pg.query("UPDATE books_setting SET enabled_at = '2023-04-05T06:00:00Z' WHERE entity_id = $1", [older.entity]);
+    await require('./lib/shop-day.cjs').beganLongAgo(older, { at: '2023-04-05T06:00:00Z', db: pg });
     const chart = ok(await j('/api/books/accounts', { token: older.token }), 'accounts').b.accounts;
     const code = (role) => String(chart.find((a) => a.role === role).code);
     const cash = code('cash'), sales = code('sales'), debtors = code('debtors'), capital = code('capital'), bank = code('bank');

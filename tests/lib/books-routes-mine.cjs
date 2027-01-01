@@ -7,8 +7,8 @@
  * CARD      14-accounting/books
  */
 const MOUNTS = ['/api/books', '/api/tax', '/api/invoice'];
-/** GET /may first: it has no entry in the OPERATIONS words, the other two have */
-const ELSEWHERE = ['GET /api/books/may', 'POST /api/books/entries/:id/correct', 'POST /api/books/accounts/:id/rename'];
+/** GET /may first: it has no entry in the OPERATIONS words, the others have */
+const ELSEWHERE = ['GET /api/books/may', 'POST /api/books/entries/:id/correct', 'POST /api/books/accounts/:id/rename', 'POST /api/books/party/:id/bills/both-real'];
 /** a route under one of the mounts that no other file proves */
 const MINE = (route) => MOUNTS.some((mount) => route.includes(' ' + mount + '/')) && !ELSEWHERE.includes(route);
 

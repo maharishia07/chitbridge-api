@@ -18,6 +18,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /money-check/resolve` | Close the to-do item of a sale let through although the money did not add up (owner or editor) | yes | yes | yes | - | - | - | (contract) noKey > editor > on |
 | `POST /outbox/retry` | Try the waiting posts again; { forward: true } is the owner press that posts a locked-month day close or bank sign-off into the first open month | yes | - | - | - | - | - | auth > owner > on |
 | `GET /accounts` | The shop's chart of accounts | yes | yes | yes | yes | reads | reads | auth > on |
+| `POST /party/:id/bills/both-real` | Say that two bills under one supplier number are both real; a reason when a paper is lost (owner, accountant) | yes | yes | - | - | - | - | (contract) ownerOrAccountant > on |
 | `POST /accounts/:id/rename` | Change a ledger's name only: number, group, role and entries stay; the old name is kept | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /accounts` | Add a ledger to the chart under a group | yes | - | - | - | - | - | auth > owner > on |
 | `POST /accounts/:id/reclass` | Count a ledger in another group from the first day of next month; earlier months and lodged returns keep the old class (owner; dark until CB_RECLASS is on) | yes | - | - | - | - | - | auth > owner > on |
@@ -27,7 +28,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /party/:id/statement` | One party's statement over a range | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `GET /dues/ids` | The party ids of everyone the dues search matches (select all matching), at most 5,000; more is refused in a sentence and nothing is cut | yes | needs the Sees costs flag | - | - | - | - | auth > moneyReader > onDues > costBlindStops |
 | `GET /dues` | Who owes the shop and whom the shop owes, as at a day (minor units (integers) with the currency beside them) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > onDues > costBlindStops |
-| `GET /party/:id/bills` | One party's bills, open first, newest first, a page at a time, each with its age, mark and evidence flag (minor units (integers) with the currency beside them) | yes | yes | - | - | - | - | auth > moneyReader > on |
+| `GET /party/:id/bills` | One party's bills, open first, newest first, a page at a time, each with its age, mark and evidence flag; a supplier bill sharing its number carries duplicate { label, words } (minor units (integers) with the currency beside them) | yes | yes | - | - | - | - | auth > moneyReader > on |
 | `POST /tax-invoice/confirm` | Say you hold the tax invoice of purchases still not confirmed (owner or the shop's accountant); the credit then claims | yes | yes | - | - | - | - | (contract) noKey > ownerOrAccountant > on |
 | `GET /attention` | The Day book's evidence counts over a range — no tax invoice, no file, no source, open queries — or the entries behind one | yes | yes | yes | yes | reads | - | auth > noKey > on |
 | `GET /overview` | How the business is doing: sales, profit, owed, owing and cash ahead in one read (minor units (integers) with the currency beside them) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
@@ -72,6 +73,8 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /events` | Record an event as a journal entry | yes | yes | - | - | door | - | auth > noKey > ownerOrAccountant > on |
 | `POST /events/batch` | Record up to 100 events at once, one result per line (owner, accountant, or an adviser firm for bank lines only) | yes | yes | - | - | door | - | auth > noKey > ownerOrAccountant > on |
 | `POST /entries` | Post a manual journal entry | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
+| `GET /pay-runs` | The past pay runs, newest first: per run and per person what was to be paid, what has been paid, what is still to pay and what is held as an advance (owner or the shop's accountant) | yes | yes | - | - | - | - | auth > noKey > on > paySeat > noStore |
+| `POST /pay-runs/:run_id/money` | Say who money already paid on wages was for, person by person (owner or the shop's accountant); posts no entry | yes | yes | - | - | - | - | auth > noKey > ownerOrAccountant > onceOnly > on > paySeat |
 | `POST /entries/:id/reverse` | Reverse an entry with a mirror entry | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
 | `POST /entries/:id/correct` | Correct an entry in one step: a new journal and the reversal of the old one, both or neither (owner, accountant) | yes | yes | - | - | - | - | (contract) ownerOrAccountant > on |
 | `POST /write-off` | Write off what a customer owes | yes | - | - | - | - | - | auth > owner > on |
@@ -134,4 +137,4 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /fx-revalue` | What revaluing the foreign balances at month end would post | yes | - | - | - | - | - | auth > noKey > on > owner |
 | `POST /fx-revalue` | Post the revaluation and its reversal (owner); idempotent | yes | - | - | - | - | - | auth > noKey > on > owner |
 
-127 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
+130 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.

@@ -52,6 +52,7 @@ async function shop(tag) {
   M.own = { identity_id: M.id, bridge_id: bridgeId, identity_type: 'entity', parent_entity_id: null, display_name: identity.display_name };
   await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
   must('books on', await call(M.own, 'POST', '/api/books/enable', {}));
+  await require('./lib/shop-day.cjs').beganLongAgo(M);
   return M;
 }
 /** the shop uses `code` itself, under `name`: the country list's ledger is not there (books from before the version that added it, or moved in) */

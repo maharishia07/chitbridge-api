@@ -38,6 +38,7 @@ const db = async (sql, args) => {
   if (/^UPDATE identities SET pin_attempts = 0, pin_locked_at = NULL WHERE identity_id = \$1$/.test(s)) { row.pin_attempts = 0; row.pin_locked_at = null; return { rows: [], rowCount: 1 }; }
   if (/^UPDATE identities SET pin_hash = \$1/.test(s)) { row.pin_hash = args[0]; row.pin_attempts = 0; row.pin_locked_at = null; return { rows: [], rowCount: 1 }; }
   if (/^UPDATE identities SET pin_hash = NULL/.test(s)) { row.pin_hash = null; row.pin_attempts = 0; row.pin_locked_at = null; return { rows: [], rowCount: 1 }; }
+  if (/registration_step/.test(s)) return { rows: [], rowCount: 0 }; /* lib/registration-hold.held: this shop is finished */
   throw new Error('stand-in db: unknown statement ' + s.slice(0, 120));
 };
 const put = (rel, exports) => { const p = require.resolve(path.join(ROOT, rel)); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };

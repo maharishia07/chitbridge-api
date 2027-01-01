@@ -32,7 +32,7 @@ const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padS
     const open = async (tag) => {
       const shop = await freshShop(RUN + tag, 'Cash note ' + tag, AU);
       ok(await books(shop.token, '/enable', {}), 'books on');
-      await pg.query("UPDATE books_setting SET enabled_at = '2026-10-01T00:00:00Z' WHERE entity_id = $1", [shop.entity]);
+      await require('./lib/shop-day.cjs').beganLongAgo(shop, { at: '2026-10-01T00:00:00Z', db: pg });
       const party = async (kind, name) => { const made = ok(await j('/api/relationships/' + kind, { method: 'POST', token: shop.token, body: { name: name + ' ' + RUN } }), name).b[kind === 'suppliers' ? 'supplier' : 'customer'] || {}; return made.supplier_identity_id || made.customer_identity_id || made.supplier_entity_id || made.party_id || made.id; };
       return { shop, party };
     };

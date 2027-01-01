@@ -57,6 +57,7 @@ const signIn = async (person) => ok(await j('/api/actors/login', { method: 'POST
     console.log('  migration b887 on this database: ' + (MIGRATED ? 'YES (rows a-g run, h skipped)' : 'NO (row h runs, a-g skipped)'));
     const A = await freshShop(RUN + 'a', 'Evidence A', AU);
     ok(await j('/api/books/enable', { method: 'POST', token: A.token }), 'books on (A)');
+    await require('./lib/shop-day.cjs').beganLongAgo(A);
 
     if (!MIGRATED) {
       await kase('S1-h', 'migration not run: attach answers in words (503), the Day book is unchanged, no 500', async () => {
@@ -76,6 +77,7 @@ const signIn = async (person) => ok(await j('/api/actors/login', { method: 'POST
 
     const B = await freshShop(RUN + 'b', 'Evidence B', AU);
     ok(await j('/api/books/enable', { method: 'POST', token: B.token }), 'books on (B)');
+    await require('./lib/shop-day.cjs').beganLongAgo(B);
     const P = await freshShop(RUN + 'p', 'Evidence Firm', AU);
     /* the network edge first (books_grant_no_parent, lib/books-grant.js): the firm asks to be A's agency parent, A approves, then A grants the AUDITOR preset (the same three calls as toolset/sitfull/firm-door.cjs) */
     const edge = ok(await j('/api/network/connections', { method: 'POST', token: P.token, body: { childBridgeId: A.bridge, type: 'agency' } }), 'firm asks for the edge').b;

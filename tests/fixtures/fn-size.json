@@ -1,6 +1,6 @@
 {
   "limit": 80,
-  "long_functions": 87,
+  "long_functions": 86,
   "worst_complexity": 101,
   "worst_at": "lib/tax-engine.browser.js determine_",
   "long": {
@@ -165,8 +165,7 @@
       "GET /:chit_id"
     ],
     "routes/signin.js": [
-      "ask",
-      "verify"
+      "ask"
     ],
     "routes/testing.js": [
       "(anonymous)",

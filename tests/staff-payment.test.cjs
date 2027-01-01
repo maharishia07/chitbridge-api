@@ -73,7 +73,7 @@ t('the amounts are compared with the money operators, never ===', /diffMinor/.te
 /* the wiring: the guard runs inside the posting transaction, after a replay, under a lock, at the entry's own day */
 const guard = fs.readFileSync(path.join(API, 'lib', 'books-event-guard.js'), 'utf8');
 const bsRead = fs.readFileSync(path.join(API, 'lib', 'books-bs-read.js'), 'utf8');
-t('posted() hands the staff payment to opts.before (inside the posting transaction)', /built\.staff_payment \? \{ before: require\('\.\/books-staff-payment'\)\.beforePost\(entity, built\.staff_payment\) \}/.test(guard));
+t('posted() hands the staff payment to opts.before (inside the posting transaction)', /built\.staff_payment \? require\('\.\/books-staff-payment'\)\.steps\(entity, built\.staff_payment\)/.test(guard) && /const owedFirst = beforePost\(entity, note\);\s*if \(!note\.named\) return \{ before: owedFirst \};/.test(SRC)); /* the hand-off moved into steps(), which hands the same beforePost */
 t('the guard takes a lock per payable before it reads what is owed (checkOwed: owedAt then judge)', /lockKeys\(handle, entity, \['staff_payment\|' \+ note\.pays\]\)\s*;\s*await checkOwed\(handle, entity, note\)/.test(SRC) && /async function checkOwed[\s\S]*owedAt\(handle, entity, note\.settings, note\.cur, note\.day\)[\s\S]*judge\(/.test(SRC));
 t('what is owed is read at the entry day through the one sheet reader GET /bs uses', /async function owedAt/.test(bsRead) && /wagesOwedOf\(chart\.accounts, sheet\.liabilities, BooksLib\.packOf\(settings\)\)/.test(bsRead) && /\.\.\.wagesOwedKey\(chart\.accounts, liabilities, BooksLib\.packOf\(scope\.req\.books\)\)/.test(bsRead));
 const manualSrc = fs.readFileSync(path.join(API, 'lib', 'books-manual.js'), 'utf8');
@@ -124,7 +124,7 @@ const postVerdict = async (lib, owed, n) => {
   const gone = load(SRC.replace(/function judge\([^)]*\) \{/, 'function judge() { return;'));
   t('MUTANT (gate removed): the preview lets an over-owed payment through', (await previewVerdict(gone, 99800, note('net_wages', 99900))) === 'ok');
   const callSite = fs.readFileSync(path.join(API, 'lib', 'books-manual.js'), 'utf8');
-  t('POST /preview calls previewGate after the journal composed and before it is filled', /async function judgeComposed\([^\n]*\n[\s\S]{0,900}previewGate\(entity, built, composed, out, refused\);[^\n]*\n\}/.test(callSite) && /previewEntry\(null, entity, built\.ev\)[\s\S]*await judgeComposed\([^\n]*\n\s*return fillPreview/.test(callSite)); /* the gate moved into judgeComposed: the last judgement before the preview is filled */
+  t('POST /preview calls previewGate after the journal composed and before it is filled', /async function judgeComposed\([^\n]*\n(?:(?!\n\})[\s\S])*previewGate\(entity, built, composed, out, refused\);[^\n]*\n\}/.test(callSite) && /previewEntry\(null, entity, built\.ev\)[\s\S]*await judgeComposed\([^\n]*\n\s*return fillPreview/.test(callSite)); /* the gate moved into judgeComposed: the last judgement before the preview is filled */
   const callers = require('child_process').execSync('git grep -l "owedAt(" -- lib routes', { cwd: API, encoding: 'utf8', windowsHide: true }).split('\n').filter(Boolean).sort();
   t('owedAt is read only by books-staff-payment.js (defined in books-bs-read.js): one judge, one reader', callers.join() === 'lib/books-bs-read.js,lib/books-staff-payment.js', callers.join());
   console.log(pass + ' passed, ' + fail + ' failed');

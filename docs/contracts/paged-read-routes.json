@@ -227,6 +227,14 @@
    "unasked": "bounded"
   },
   {
+   "key": "GET /api/books/pay-runs",
+   "path": "/api/books/pay-runs",
+   "mode": "offset",
+   "default": 12,
+   "max": 50,
+   "unasked": "bounded"
+  },
+  {
    "key": "GET /api/books/recurring",
    "path": "/api/books/recurring",
    "mode": "offset",

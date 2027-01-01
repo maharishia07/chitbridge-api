@@ -3078,6 +3078,14 @@
       "fired": true,
       "status": 422
     },
+    "POST /api/books/party/:id/bills/both-real": {
+      "file": "books-correct.js",
+      "trips": 4,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "basis": "measured on sit-au 2027-01-01, api 7d3a2cd84, a throwaway stack with one made-up book (CB_TRIPS=1): X-DB-Trips of the answered press, 4 on each of 1 warm-up and 3 runs, each on a fresh pair"
+    },
     "POST /api/books/accounts/:id/rename": {
       "file": "books-correct.js",
       "trips": 4,
@@ -3377,6 +3385,24 @@
       "wire": 3,
       "fired": true,
       "status": 422
+    },
+    "GET /api/books/pay-runs": {
+      "file": "books-pay-runs.js",
+      "trips": 2,
+      "wire": 25,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "measured on sit-grund (pay-run money seats check 26, 2026-12-31), a page of four runs: the trip counter says 2 because one transaction is one tick; the driver sent 25 statements, 17 of them reads"
+    },
+    "POST /api/books/pay-runs/:run_id/money": {
+      "file": "books-pay-runs.js",
+      "trips": 6,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "registered_only": true,
+      "basis": "live X-DB-Trips on sit-in (pay-run money seats check 12b, 2026-12-31): 6 on the first naming of a payment, 4 on the next"
     },
     "POST /api/books/payments": {
       "file": "books.js",
@@ -4241,6 +4267,14 @@
       "wire": 0,
       "fired": true,
       "status": 400,
+      "extra": true
+    },
+    "POST /api/entities/register/finish": {
+      "file": "entities.js",
+      "trips": 0,
+      "wire": 0,
+      "fired": true,
+      "status": 401,
       "extra": true
     },
     "POST /api/entities/verify": {

@@ -35,6 +35,7 @@ const passes = (req) => ({
   moneyReader: () => owner.isOwner(req) || owner.isInHouseAccountant(req) /* mayReadMoney also lets a live grant and the shop's auditor through: the adviser and auditor columns */,
   bankRecordReader: () => owner.isOwner(req) || owner.isInHouseAccountant(req) /* requirement 21: the bank record's gate, the same one answer (lib/books-readers) */,
   basReader: () => owner.isOwner(req) || owner.isInHouseAccountant(req),
+  paySeat: () => require('../lib/pay-details').payDetailsGate(req) /* who may see pay: the one rule of the pay doors */,
   editor: () => owner.isOwner(req) || access.canEdit(req.identity),
   bankWriter: () => owner.isOwner(req) || owner.isInHouseAccountant(req) || false /* a firm under a live grant is the adviser column */,
   payOut: () => owner.isOwner(req) || 'money in' /* 22 Nov item 5: the accountant seat records money in only */,
@@ -43,6 +44,7 @@ const passes = (req) => ({
   costBlindOthers: () => owner.isOwner(req) || owner.isInHouseAccountant(req) || (req.identity && req.identity.can_see_costs === true) || 'needs the Sees costs flag',
   tillSeller: () => require('../lib/seat-abilities').maySell(req) /* UX-226 A5: the till's snapshot door */,
   noKey: () => true,
+  noStore: () => true /* a header on the answer, asks no seat */,
   on: () => true,
   onDues: () => true,
   onceOnly: () => true,
@@ -97,7 +99,7 @@ function seatDisagreement(key, row, chain, seat, cell) {
 
 /** { rows, problems }: a row per route of the books contract; a problem is a gate the tool does not know, or a declared staff answer that disagrees with the gates */
 function build() {
-  const chains = chainOf(['books', 'books-events-batch'].map((name) => fs.readFileSync(path.join(root, 'routes', name + '.js'), 'utf8')).join('\n')); /* the books routes and the batch door that moved out of them (1129): one gate-chain scan */
+  const chains = chainOf(['books', 'books-events-batch', 'books-pay-runs'].map((name) => fs.readFileSync(path.join(root, 'routes', name + '.js'), 'utf8')).join('\n')); /* the books routes and the batch door that moved out of them (1129): one gate-chain scan */
   const rows = [];
   const problems = [];
   Object.entries(contract.ROUTES).forEach(([key, row]) => {

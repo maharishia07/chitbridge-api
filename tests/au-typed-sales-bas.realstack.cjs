@@ -38,7 +38,7 @@ async function main() {
     const own = (method, route, b) => R.call(S.ownerOf(M), method, route, b);
     ok('setup: the ledger is on for a registered AU shop', (await own('POST', '/api/books/enable', {})).status === 200);
     /* ARM: every date here is in October 2026, so the shop's books begin on 1 October; switched on today, the quarter would lie before its books from 1 January on */
-    await S.withEntity(M.id, (h) => h.query("UPDATE books_setting SET enabled_at = '2026-10-01T02:00:00Z' WHERE entity_id = $1", [M.id]));
+    await require('./lib/shop-day.cjs').beganLongAgo(M, { at: '2026-10-01T02:00:00Z' });
     await S.withEntity(M.id, (h) => h.query("UPDATE entity_governance SET minted_at = '2026-10-01T02:00:00Z' WHERE entity_id = $1", [M.id])); /* made on that day too: while its books hold no entry, a shop made today owes no earlier quarter (books-return-registration) */
     require('../lib/books-hooks').forget(M.id);
 

@@ -66,6 +66,7 @@
   "GET /api/books/packs/:id/file",
   "GET /api/books/party/:id/bills",
   "GET /api/books/party/:id/statement",
+  "GET /api/books/pay-runs",
   "GET /api/books/payments/:id/advice",
   "GET /api/books/periods",
   "GET /api/books/pl",
@@ -1096,6 +1097,19 @@
    "exercised": false
   },
   "GET /api/books/party/:id/statement": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": false
+  },
+  "GET /api/books/pay-runs": {
    "0": {
     "trips": 1
    },

@@ -195,7 +195,7 @@ async function registerNew(req, res) {
     const countrySetup = require('../lib/country-setup');
     const guess = require('../lib/country-shown').offerAtRegister(req.body.context, req.body.country, await countrySetup.atSignup());
     const more = await extraColumns(mark, guess);
-    const insert = registrationInsert([identityId, bridgeId, registrant.displayName, registrant.email, handle.handle, mark.entity_kind, guess?.country || null], more);
+    const insert = require('../lib/registration-hold').claimInsert(req.body.claim, registrationInsert, [identityId, bridgeId, registrant.displayName, registrant.email, handle.handle, mark.entity_kind, guess?.country || null], more);
     if (await emailHeldByNoAccount(insert.sql, insert.args, res)) return; /* answered: the words of a new address, a failed send included (SEC-148) */
     await noteGuessSource(countrySetup, identityId, guess);
     console.log(`New entity registered: ${registrant.displayName} / ${bridgeId}`);
@@ -258,6 +258,7 @@ const prefSetRoute = (fixedKind) =>
 router.post('/register', signin.door('register'), step1.floor(), signin.askAddressCap, ...checked('POST /register'), signin.askChecks, validate, require('../lib/country-shown').countryGate, step1.userIdGate, signin.handlers.ask, registerNew);
 // @does The code from the registration e-mail (public, rate limited) -> we verify it and finish creating the business -> the new account's sign-in, or a refusal.
 router.post('/verify', signin.door('entity-verify'), declaresStatuses(VERIFY_REFUSALS), ...checked('POST /verify'), signin.verifyChecks, validate, signin.handlers.verify);
+router.use(require('./registration-finish')); /* step 3 of registering: POST /register/finish (a part) */
 
 // GET /entities/constitutions — PUBLIC (pre-auth): the verticals a registrant can choose from at sign-up. Reads the
 // shared constitution catalogue. Empty (chooser hidden) if the catalogue isn't there yet.

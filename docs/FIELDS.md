@@ -1879,6 +1879,22 @@ One row per person per posted pay run, written by lib/pay-run-staff.js in the jo
 | `pay_run_line.retain_until` | date NOT NULL | period_to + 7 years |
 | `pay_run_line.created_at` | timestamptz | when it was written |
 
+| `pay_run_line.run_id` · `replaces_entry_id` | uuid, NULL | b994: the run's lasting id (NULL reads as the line's own `entry_id`) · the entry this run takes the place of; no backfill |
+
+### `pay_run_money` · b994 (proposed) · owner area: People (cb-people)
+
+Who was paid what on a pay run, and what of it stands as an advance; insert-only; personal pay. Read by lib/pay-run-money.js (no route yet). A row whose entry is reversed stops counting from the reversal's posting date.
+
+| field | type | what it holds |
+|---|---|---|
+| `pay_run_money.entity_id` · `entry_id` · `run_id` | uuid | the shop, the journal entry that moved the money, the run |
+| `pay_run_money.person_key` · `employee_id` | text NOT NULL · uuid NOT NULL | copied from the run line; a line with no person id takes no money row |
+| `pay_run_money.kind` | text | `paid` · `to_advance` · `from_advance` |
+| `pay_run_money.amount_minor` · `currency` | bigint above 0 · text ISO 4217 | the money of the move |
+| `pay_run_money.ledger_code` | text, NULL | the person's advance ledger on an advance move |
+| `pay_run_money.retain_until` · `created_at` | date · timestamptz | kept at least as long as the run line |
+| `pay_run_money.naming_key` | text, 1 to 200 | the once-only key of the naming that wrote the row (`entry` when written with its own entry): more of a payment for the same person is a further row, the same press is not |
+
 ### `attendance_week_paid` · b964 (proposed) · owner area: People (cb-people)
 
 The paid link of an approved attendance week, written by lib/attendance-paid.js in the pay run's own transaction; insert-only; personal pay; written ONLY when the shop's `payroll_suite` flag is on and the table exists. A reversal of the run frees its weeks (the check joins `journal_entry.reverses_entry_id`).
@@ -2058,7 +2074,7 @@ The five ride beside `items[]`. web `public/app/core.js` SIBS now lists them, so
 
 | Route | Key | Meaning |
 |---|---|---|
-| GET /api/folders/:id/chits `chits[].bill` | `owed_minor` · `of_minor` · `part_paid` · `bill_date` · `party_id` · `party_uncovered_minor` · `waiting_to_post` | what the BOOKS still owe on this bill (integer minor, netted per party by lib/books-party-bills.owedRows, never the chit face value) · the bill face (minor) · true when the books still owe part of it and part is paid (owed > 0 and face > owed; false when none or all is owed) · the bill own date (ISO day, not the filing day) · the party · what the books owe that party beyond its open chits (minor) · true for a received bill the books do not hold yet. null (false for waiting_to_post) when the books are off or hold no such bill; `open` and `paid` follow owed_minor. A cost-blind reader never gets the money keys (lib/cost-view VIEW_BILL_KEEP drops them). |
+| GET /api/folders/:id/chits `chits[].bill` | `from_account_minor` (integer minor, 0 when none, null with no books fact: the money on account counted against this bill, as on GET /party/:id/bills; `part_paid` is false when that money is all that lowers it; dropped for a cost-blind reader) · `owed_minor` · `of_minor` · `part_paid` · `bill_date` · `party_id` · `party_uncovered_minor` · `waiting_to_post` | what the BOOKS still owe on this bill (integer minor, netted per party by lib/books-party-bills.owedRows, never the chit face value) · the bill face (minor) · true when the books still owe part of it and part is paid (owed > 0 and face > owed; false when none or all is owed) · the bill own date (ISO day, not the filing day) · the party · what the books owe that party beyond its open chits (minor) · true for a received bill the books do not hold yet. null (false for waiting_to_post) when the books are off or hold no such bill; `open` and `paid` follow owed_minor. A cost-blind reader never gets the money keys (lib/cost-view VIEW_BILL_KEEP drops them). |
 | GET /api/folders/:id/chits `counts` | `waiting` | integer: received bills waiting to post, in neither open nor closed; `open` + `closed` + `waiting` = `total`. GET /api/folders: a Bills folder `count` is the bills the books owe. |
 
 ## The Overview across the financial-year start · `year_split` (PF-2, 2026-11-30)
@@ -2208,6 +2224,7 @@ Additive only: every old key, its order and the default first page stay. Both ro
 | Route / key | Shape | Meaning |
 |---|---|---|
 | `GET /api/books/party/:id/bills` · `next` | integer or null | the `?page=` of the following page of bills (page + 1), null on the last page. Same filter, sort (ties by date then ref, so no bill is missed or shown twice), seat and shop as the page itself; `total`, `page` and `limit` are unchanged. Absent on the cost-blind supplier answer, which has no bills (it answers `limit: 0` and a literal of its own). Derived per read in lib/books-party-bills `nextPageOf`, nothing stored |
+| `GET /api/books/party/:id/bills` · `bills[].from_account_minor` | integer minor units, 0 when none | 1 Jan 2027, derived, never stored: the party's money on account (never set against any bill) that the one netting (lib/books-engines netOpen `covered_minor`, oldest bills first) counts against THIS bill. `owed_minor` is already net of it; `owed_minor` + this = what is open on the bill by what stands on it. `status` is now `part` only when something stands on that bill itself; a bill lowered by money on account alone is `unpaid` |
 | `GET /api/books-grants/log` · `total` | integer | the looks under the same `grant_id` filter (the whole log when none), counted in the same statement and the same shop and row security as the page; not narrowed by `after`. Derived per read, never stored |
 | `GET /api/books-grants/log` · `next` | text or null | the `?after=` cursor of the following (older) page of looks, null on the last page. Opaque: the moment of the last look kept (to the microsecond) and its log id, base64url. The order is `at DESC, log_id DESC`, so looks with the same moment are never missed or repeated. A cursor this list did not give is 400 `CURSOR_INVALID`. `limit` stays 50 by default, at most 200 |
 | `GET /api/books-grants/log` · `?after=` | the `next` of the last answer | new query word of the same route; absent = the newest page, as before |

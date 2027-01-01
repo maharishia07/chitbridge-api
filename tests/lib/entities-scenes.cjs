@@ -83,6 +83,24 @@ function extras(tools) {
     N('verify-db-fails', 'POST ' + at('/verify'), 500, { body: { email: 'ghost@example.com', otp: '123456' }, setup: failing })
   ];
 
+  /* ── finishing a registration (POST /register/finish, 1 Jan): the ticket is made by the route's own helper ── */
+  const hold = require('../../lib/registration-hold');
+  const DEVICE = { 'x-device-id': 'dev-problem-world' };
+  const FINISH = (more) => Object.assign({ registration_token: hold.ticket(SHOP), user_id: 'brand-new-shop', agreed_at: AT }, more);
+  const F = (id, expect, more) => N(id, 'POST ' + at('/register/finish'), expect, Object.assign({ headers: DEVICE, body: FINISH() }, more));
+  const closed = (rows) => answering(/UPDATE identities SET [\s\S]*registration_step/, rows);
+  const NEW_SHOP = { identity_id: SHOP, bridge_id: 'AAAA2222', display_name: 'Brand New Shop', email: 'new@example.com', email_verified: true, user_id: 'brand-new-shop', identity_type: 'entity' };
+  const finishing = [
+    F('finish-not-a-ticket', 401, { body: FINISH({ registration_token: 'not-a-ticket' }) }),
+    F('finish-unknown-key', 400, { body: FINISH({ colour: 'red' }) }),
+    F('finish-without-terms', 400, { body: FINISH({ agreed_at: undefined }) }),
+    F('finish-made', 200, { patch: verifying(async () => 'token-of-new-shop'), setup: { sqlRows: closed([NEW_SHOP]) } }),
+    F('finish-user-id-taken', 409, { setup: { sqlRows: raising(/registration_step/, '23505') } }),
+    F('finish-already', 409, {}),
+    F('finish-session-not-listed', 503, { patch: verifying(async () => { throw Object.assign(new Error('SESSION_NOT_LISTED'), { code: 'SESSION_NOT_LISTED' }); }), setup: { sqlRows: closed([NEW_SHOP]) } }),
+    F('finish-db-fails', 500, { setup: failing })
+  ];
+
   /* ── the public door and the reads ── */
   const reads = [
     X('constitutions-listed', 'GET ' + at('/constitutions'), 200, { setup: { sqlRows: answering(/FROM constitution/, [{ key: 'general', version: 1, label: 'General', vertical: 'general', capabilities: [], is_default: true }]) } }),
@@ -267,7 +285,7 @@ function extras(tools) {
     X('routing-save-fails', 'PUT ' + at('/routing'), 500, { body: { kind: 'incident' }, setup: failing }),
     N('routing-body-a-list', 'PUT ' + at('/routing'), 400, { body: [] })
   ];
-  return signin.concat(reads, policy, prefs, profile, platform, routing, readyBranch(tools));
+  return signin.concat(finishing, reads, policy, prefs, profile, platform, routing, readyBranch(tools));
 }
 
 /**

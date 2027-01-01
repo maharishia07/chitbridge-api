@@ -588,6 +588,14 @@
   404,
   500
  ],
+ "GET /api/books/pay-runs": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
  "GET /api/books/payments/:id/advice": [
   401,
   403,
@@ -1465,6 +1473,7 @@
  "GET /api/people/pay-items": [
   401,
   403,
+  422,
   500
  ],
  "GET /api/people/payroll/calendar": [
@@ -2693,6 +2702,22 @@
   409,
   500
  ],
+ "POST /api/books/party/:id/bills/both-real": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
+ "POST /api/books/pay-runs/:run_id/money": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500
+ ],
  "POST /api/books/payments": [
   400,
   401,
@@ -3461,6 +3486,13 @@
   409,
   422,
   500
+ ],
+ "POST /api/entities/register/finish": [
+  400,
+  401,
+  409,
+  500,
+  503
  ],
  "POST /api/entities/verify": [
   400,

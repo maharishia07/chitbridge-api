@@ -40,6 +40,7 @@ const delta = (a, b) => { const o = {}; new Set([...Object.keys(a), ...Object.ke
   try {
     const S = await freshShop(RUN, 'Payside', { tax: { registered: false } });
     ok(await j('/api/books/enable', { method: 'POST', token: S.token }), 'books on');
+    await require('./lib/shop-day.cjs').beganLongAgo(S);
     const accounts = ok(await j('/api/books/accounts', { token: S.token }), 'accounts').b.accounts;
     const codeOf = (role) => (accounts.find((a) => a.role === role) || {}).code;
     const DEBTORS = codeOf('debtors'), CREDITORS = codeOf('creditors');

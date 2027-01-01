@@ -243,7 +243,7 @@ router.post('/enable', auth, owner, ...checked('POST /enable'), async (req, res)
   try {
     const body = req.body || {};
     /* ⭐ CS1: the switch itself is refused for a pack-less country — the server decides, in the same sentence the screen shows */
-    await withEntity(ctx(req), async (handle) => { await countrySetup.gate(handle, ctx(req)); await require('../lib/country-setup-missing').requireAnswers(handle, ctx(req)); }); /* W-28: the gate, then every answer the pack requires */
+    await withEntity(ctx(req), async (handle) => { await countrySetup.gate(handle, ctx(req)); await require('../lib/country-setup-missing').requireAnswers(handle, ctx(req)); if (body.start_date) await require('../lib/books-backfill').judgeStartDay(handle, ctx(req), String(body.start_date)); }); /* W-28: the gate, every answer the pack requires, then the chosen start day: all before a write */
     const grain = ['day', 'shift', 'bill'].indexOf(body.walkin_grain) >= 0 ? body.walkin_grain : undefined;
     const enabled = await BooksLib.enable(null, ctx(req), { by: byOf(req), walkin_grain: grain });
     require('../lib/books-hooks').forget(ctx(req));
@@ -572,7 +572,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
  */
 
 /**
- * GET /party/:id/bills?side=customer|supplier&state=open|paid|all|part|unpaid&band&sort&dir&page&limit&asOf → { currency, party_id, side, asOf, bills: [{ ref, bill_no, date, due_date, days_overdue (null = not due), band, status, amount_minor, owed_minor,
+ * GET /party/:id/bills?side=customer|supplier&state=open|paid|all|part|unpaid&band&sort&dir&page&limit&asOf → { currency, party_id, side, asOf, bills: [{ ref, bill_no, date, due_date, days_overdue (null = not due), band, status, amount_minor, owed_minor, from_account_minor (money on account counted against it),
  *   disputed, no_terms, entry_id, mark, evidence_flag }], total, page, limit, counts { open, paid, all }, owed_minor, bands, on_account_minor, mark_actions, checks } — W15-107: what a Receivables / Payables row opens to.
  * A party that is not this shop's (unknown, another shop's, or no id) is the one 404 (S35), as the statement answers it.
  * Open bills only by default, newest first, a page at a time; paid bills only when asked for. The band and the days late are the ONE ageing (books-engines.billBands). Money is the books' own; a reader who may not see costs gets no supplier bills.
@@ -848,17 +848,10 @@ function knownMode(body, shop) {
   const given = String(body.mode || '').toLowerCase();
   return Period().modesOf(shop, { cheque: true }).indexOf(given) >= 0 ? given : null;
 }
-/** how the body wants the money spread: 'none' · 'oldest_first', else null (the books decide) */
-function allocateOf(body) {
-  return body.allocate === 'none' ? 'none' : body.allocate === 'oldest_first' ? 'oldest_first' : null;
-}
 const { directionOf, payOut } = require('../lib/pay-out-gate').make({ UUID, isOwner, isInHouseAccountant, ctx, withEntity, store: Store, problem, refusalOf }); /* FIN-79 directionOf · AK-F-02 payOut: who may pay a supplier */
-/** the party a body names (party_id, else party), '' when neither */
-const partyIdOf = (body) => String(body.party_id || body.party || '');
-/** the bill-by-bill split a body spells out, null when it names none (the books then decide) */
-const spreadOf = (body) => (Array.isArray(body.allocations) && body.allocations.length ? body.allocations : null);
 /** the payment question a body asks — shared by /payments/preview and /payments; a refusal is { status, words } */
 function paymentQuestion(req, needMode, fxRate) {
+  const { allocateOf, partyIdOf, spreadOf } = require('../lib/books-input');
   const body = req.body || {}, currency = String(curOf(req)).toUpperCase(), party = partyIdOf(body);
   if (!UUID.test(party)) return { refuse: { status: 400, words: 'Which party?' } };
   const paidIn = paidInOf(body, currency, fxRate);
@@ -989,7 +982,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
  * POST /payments { party_id, direction: in|out, amount_minor, currency, mode, reference?, cheque?: { number, bank, date }, received_at?, client_ref?,
  *                  allocations?: [{ against_ref, amount_minor }], allocate?: 'oldest_first'|'none', acknowledge?: [codes] }
  * → { ok, payment: { payment_id, status: 'recorded' | 'cheque_received', duplicate }, posted, allocation: null | { settled, items, allocated_minor },
- *     outcome: { words, settled: [{ against_ref, bill_no, amount_minor }], applied_minor, on_account_minor, balance_minor, balance_words },
+ *     outcome: { words, settled: [{ against_ref, bill_no, amount_minor, open_after_minor }], applied_minor, on_account_minor, balance_minor, balance_words },
  *     advice: null (a replay) | the GET /payments/:id/advice answer (M30: party.on_rail · may.send_advice / share_advice · words · body — the ready chit send body · share) }
  * ⭐ ONE CALL, ONE TRANSACTION (M26): the payment row, its entry and the bills it settles commit together or not at all — a refused
  *   allocation (confirmItems) rolls the payment back with it. `allocate: 'oldest_first'` with no list = the server's own proposal.
@@ -1259,8 +1252,8 @@ async function statementFilesRead(req, handle, entity, months, asked) {
   const chart = await Store.accounts(handle, entity);
   const accounts = asked.map((key) => BANK_LOG.accountIn(chart, key)).filter((item, at, all) => item && all.indexOf(item) === at);
   const box = await bankStatementPage.list(handle, entity, { accounts, chart, months, limit: req.query.limit, after: req.query.after, q: req.query.q }); /* PG-4: always the page (no limit = the first 50), never the whole box */
-  const booksStart = await require('../lib/books-start').liveStartOf(handle, entity, await BooksLib.settingOf(handle, entity)); /* MOVEIN-PAST-YEAR-1: the live floor; PATTERN-A (W-15): the books' start, so the sign-off grid leaves out the months before it */
-  return Object.assign(box, { accounts: await bankStatementFile.withStarts(handle, entity, box.accounts) /* FW4-02: each account's own first day, so the hub never asks for a month before it existed */, books_start: booksStart, months_due: bankStatementPage.monthsDueOf(months, booksStart, today(req)), unexplained: await BANK_LOG.unexplained(handle, entity), card_unsettled: await require('../lib/books-card-clearing').unsettledCard(handle, entity, chart, today(req), curOf(req)) }, req.query.asOf ? { signed_as_at: await BANK_LOG.signedAsAt(handle, entity, dateQ(req.query.asOf), chart) } : {}); /* the practice list's own rule (newest sign-off per account, in its currency): one figure per account and per currency, never added across */
+  const Start = require('../lib/books-start'), setting = await BooksLib.settingOf(handle, entity), dataStart = await Start.startOf(handle, entity, setting), booksStart = Start.floorOf(dataStart, setting); /* MOVEIN-PAST-YEAR-1: the live floor (= liveStartOf); PATTERN-A (W-15): the books' start, so the sign-off grid leaves out the months before it */
+  return Object.assign(box, { accounts: await bankStatementFile.withStarts(handle, entity, box.accounts, dataStart) /* FW4-02: each account's own first day; and its first bookable day, from the start the sign-off reads */, books_start: booksStart, months_due: bankStatementPage.monthsDueOf(months, booksStart, today(req)), unexplained: await BANK_LOG.unexplained(handle, entity), card_unsettled: await require('../lib/books-card-clearing').unsettledCard(handle, entity, chart, today(req), curOf(req)) }, req.query.asOf ? { signed_as_at: await BANK_LOG.signedAsAt(handle, entity, dateQ(req.query.asOf), chart) } : {}); /* the practice list's own rule (newest sign-off per account, in its currency): one figure per account and per currency, never added across */
 }
 const BANK_ACCOUNTS_ASKED_MAX = 200; /* 60 before 27 Dec 2026: a business with more bank accounts had the rest left off its Bank page without a word */
 /** GET /bank/statement-files?accounts=<codes>&months=6&to=YYYY-MM[&limit=25&after=<cursor>&q=<search>][&asOf=YYYY-MM-DD → also signed_as_at: { asOf, accounts: [{ account_id, currency, period_to, statement_minor, books_signed_minor, unexplained_minor (absolute: the remainder after the timing items, NOT statement minus books), tied, made_at }] } = the sign-off of each account on or before that day, newest period end first (the ONE rule, LATEST_SQL)] (the files are ALWAYS a page, newest first: limit 1 to 200, none asked = 50; lib/bank-statement-page; the cells and the count always cover the whole window) → { currency, today, months, books_start ('YYYY-MM-DD' | null: the day the books start, lib/books-start; a month whose last day is before it is "before your books", never a sign-off to do), card_unsettled: { threshold_days, accounts: [{ account_id, code, name, currency, balance_minor, aged_minor, since, age_days }] } (P2-11: card takings unsettled beyond threshold_days, oldest first in first out; empty when none), accounts: [{ account_id, code, name, label }], cells: [{ account_id, month, missing, file_ids }], unexplained: { accounts: [{ account_id, currency, unexplained_minor, to }], by_currency: [{ currency, unexplained_minor, to }], currency, unexplained_minor, to, count } (the newest sign-off of each account: the practice list's own rule), files: [{ id, account_id, label, period_from, period_to, name, size, source, overlaps, by_name, by_firm, for_client, added_at, read_at, reads }], older } — the page's own bank list names the accounts; a month with no file reads missing. Two reads. */
@@ -1550,9 +1543,10 @@ router.post('/cheques/:id/status', auth, editor, on, ...checked('POST /cheques/:
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const to = ['deposited', 'cleared', 'bounced'].indexOf(body.status) >= 0 ? body.status : null;
     if (!to) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Deposited, cleared or bounced?', 'Deposited, cleared or bounced?');
-    const out = await BooksLib.postEntry(null, e, { type: 'cheque_step', payment_id: id, to, date: dateQ(body.date, today(req)), strict_date: true, by: byOf(req) });
+    const out = await BooksLib.postEntry(null, e, { type: 'cheque_step', payment_id: id, to, date: dateQ(body.date, today(req)), strict_date: true, by: byOf(req), acknowledge: body.acknowledge });
     res.json({ ok: out.ok, off: out.off, status: out.status, items: out.items, posted: out.posted, reversed: out.reversed });
   } catch (err) {
+    if (err && err.code === 'ALREADY_PAID') return alreadyPaid(res, err); /* a doubled bill: the same question as a payment's */
     problem(req, res, refusalOf(err, req));
   }
 });
@@ -1615,10 +1609,10 @@ router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, re
  * Composed by lib/books.js composeEntry — the writer's own function. Writes nothing, takes no counter. A co-assist who may not post is told so and reads nothing (SEC-220).
  */
 // @does A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.
-router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req, res) => {
+router.post('/preview', auth, noKey, on, ...checked('POST /preview'), require('../lib/pay-run-people').seatGate(isOwner), async (req, res) => {
   try {
     const out = await manualBook().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, reads: isOwner(req) || isInHouseAccountant(req) || !!req.acting_for_grant /* SEC-220 */, by: byOf(req), firm: !!req.acting_for_grant, reader: await billReader(req), auditor: !!req.acting_for_grant && req.identity.acting_preset === 'auditor' });
-    res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, payee_id: out.payee_id, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate, owed_minor: out.owed_minor /* PPL-54c: beside a staff_payment refusal, absent otherwise */ });
+    res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, line_totals: out.line_totals || undefined /* the engine's total of each typed line, for the form to show */, place_of_supply: out.place_of_supply, payee_id: out.payee_id, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate, owed_minor: out.owed_minor /* PPL-54c: beside a staff_payment refusal, absent otherwise */ });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1627,7 +1621,7 @@ router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req
 /** what this caller may be told of a supplier's open bill (a clearing journal) */
 const billReader = (req) => require('../lib/books-suspense').readerOf(req, ctx(req));
 // @does A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).
-router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), require('../lib/books-approval').grantProposeGate(refusalOf), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
+router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), require('../lib/books-approval').grantProposeGate(refusalOf), require('../lib/pay-run-people').seatGate(isOwner), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
   try {
     const paper = await require('../lib/books-evidence-attach').paperOf(req, ctx(req)); if (paper && paper.refuse) return problem(req, res, paper.refuse); /* a paper sent with the entry is checked before anything is posted */
     const out = await manualBook().post(ctx(req), req.books, req.body || {}, byOf(req), { reader: (req.body || {}).clears_suspense ? await billReader(req) : null }); const lost = paper ? await paper.keep(out) : null;
@@ -1677,7 +1671,7 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
 router.post('/entries/:id/reverse', auth, ownerOrAccountant, on, ...checked('POST /entries/:id/reverse'), LiveBill.refuseLiveBill, require('../lib/books-approval').heldGate('reverse', refusalOf), async (req, res) => {
   try {
     if (!UUID.test(String(req.params.id))) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    const reversed = await BooksLib.reverseEntry(null, ctx(req), String(req.params.id), { by: byOf(req), reason: (req.body || {}).reason, before: require('../lib/books-suspense').reverseGuard(ctx(req), String(req.params.id)), date: (req.body || {}).date ? dateQ((req.body || {}).date, today(req)) : undefined /* BB-P1-1: the day the bank returned a cheque; none = the original's month, as before */ });
+    const reversed = await BooksLib.reverseEntry(null, ctx(req), String(req.params.id), { by: byOf(req), reason: (req.body || {}).reason, before: require('../lib/books-suspense').reverseGuard(ctx(req), String(req.params.id)), bank_ref: (req.body || {}).bank_ref, date: (req.body || {}).date ? dateQ(req.body.date, today(req)) : undefined /* BB-P1-1: the day the bank returned a cheque; none = the original's month, as before */ });
     if (reversed && reversed.duplicate) {
       const already = 'This entry was already reversed by ' + reversed.entry_no + '.';
       return problem(req, res, { status: 409, code: 'ALREADY_REVERSED', detail: already, legacy: { error: 'Already reversed', message: already, entry_no: reversed.entry_no, entry_id: reversed.entry_id, posting_date: reversed.posting_date || null } });

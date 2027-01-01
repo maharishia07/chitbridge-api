@@ -67,6 +67,7 @@ async function shop(tag, country = 'AU') {
   await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, SETUP[country], M.id));
   const on = await call(M.own, 'POST', '/api/books/enable', {});
   if (on.status !== 200) throw new Error('books on: ' + JSON.stringify(on.body));
+  await require('./lib/shop-day.cjs').beganLongAgo(M);
   M.keeper = await person(M, 'k', 'manager');
   await require(path.join(API, 'lib', 'policy.js')).set(M.id, { books_owner_approves: 'on' });
   return M;

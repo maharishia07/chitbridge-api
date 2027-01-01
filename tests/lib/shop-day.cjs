@@ -6,7 +6,7 @@
  * `new Date().toISOString().slice(0, 10)` (the UTC day) reads an empty day from 18:30 to 24:00 UTC when the shop is Asia/Kolkata (its day is already
  * tomorrow's): R1-03 went red that way on 17 Nov. So a test asks THIS file; it never slices a UTC ISO string.
  *
- * owns: shopToday · shopDayAt. Widen, never copy: the zone rule itself stays books-hooks.dayOf; this file only supplies the moment (+ N days).
+ * owns: shopToday · shopDayAt · beganLongAgo. Widen, never copy: the zone rule itself stays books-hooks.dayOf; this file only supplies the moment (+ N days).
  * called by: tests/lib/truth-harness.cjs (re-exports both) and every realstack that needs a day. Guard: tests/realstack-shop-day.test.cjs.
  * CARD 29-qa-test-tooling-ux-locale-and-design-system
  */
@@ -33,4 +33,23 @@ const periodRowOf = (periods, day) => {
   const row = rows.find((r) => String(r.start_date).slice(0, 10) <= day && String(r.end_date).slice(0, 10) >= day && Number(r.period) > 0);
   return row ? { fy: row.fiscal_year || periods.fiscal_year, pno: Number(row.period), row } : null;
 };
-module.exports = { shopToday, shopDayAt, asOfAll, endedMonthDay, periodRowOf, DEFAULT_ZONE };
+/**
+ * beganLongAgo(shop, { at, db }) — a shop whose books began long enough ago (1 Jan 2027, the calendar test). A shop made "today" has books that begin at its
+ * financial year's start, so on 1 Apr (India) or 1 Jul (Australia) an entry a few days back is refused "before this ledger began". Call it after the books are
+ * switched on. `shop` is the harness shop (.entity), { id } or the entity id. `at` = the switch-on moment (default 90 days back: the same financial year, so no
+ * change, except near a year's start). `db` = the test's own client; without it the run's TRUTH_DB, else the api's own door (db.withEntity).
+ */
+const beganLongAgo = async (shop, opts) => {
+  const o = opts || {}, id = (shop && (shop.entity || shop.id)) || shop;
+  const args = [id, o.at || shopDayAt(-90) + 'T02:00:00Z'], sql = 'UPDATE books_setting SET enabled_at = $2 WHERE entity_id = $1';
+  let done;
+  if (o.db) done = await o.db.query(sql, args);
+  else if (process.env.TRUTH_DB || !process.env.DATABASE_URL) {
+    const client = new (require('pg').Client)({ connectionString: process.env.TRUTH_DB || 'postgres://postgres:cblocal@127.0.0.1:55432/cb_local' });
+    await client.connect();
+    try { done = await client.query(sql, args); } finally { await client.end(); }
+  } else done = await require('../../db').withEntity(id, (handle) => handle.query(sql, args));
+  if (done.rowCount !== 1) throw new Error('beganLongAgo: no books_setting row for ' + id + ' (switch the books on first)');
+  require('../../lib/books-hooks').forget(id); /* a test that runs the app in its own process must not read the switch it cached before */
+};
+module.exports = { shopToday, shopDayAt, asOfAll, endedMonthDay, periodRowOf, beganLongAgo, DEFAULT_ZONE };

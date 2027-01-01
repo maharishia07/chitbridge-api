@@ -191,6 +191,7 @@ function extras(tools) {
   /* ── POST /api/actors: add a person ── */
   const create = [
     X('create-needs-a-name', 'POST ' + at(''), 400, { body: { actor_key: 'ravik' } }),
+    N('create-bad-phone', 'POST ' + at(''), 400, { body: Object.assign({ phone: '12' }, BODY_NEW), setup: { sqlRows: ENTITY_ROW } }),
     X('create-bad-email', 'POST ' + at(''), 400, { body: { display_name: 'Ravi Kumar', actor_key: 'ravik', email: 'nope' } }),
     X('create-over-the-shops-ceiling', 'POST ' + at(''), 400, { body: Object.assign({ max_tasks: 50 }, BODY_NEW), patch: { schema: { hasTable: async () => true } }, setup: { sqlRows: row(/SELECT default_max_tasks FROM entity_actor_settings/, { default_max_tasks: 20 }) } }),
     X('create-under-the-ceiling', 'POST ' + at(''), 200, { body: Object.assign({ max_tasks: 5 }, BODY_NEW), patch: { schema: { hasTable: async () => true } }, setup: { sqlRows: firstOf(row(/SELECT default_max_tasks FROM entity_actor_settings/, { default_max_tasks: 20 }), ENTITY_ROW) } }),
@@ -215,6 +216,7 @@ function extras(tools) {
   const edit = [
     X('edit-nothing-to-change', 'PATCH ' + at('/:id'), 400, { body: {} }),
     X('edit-name-too-short', 'PATCH ' + at('/:id'), 400, { body: { display_name: 'Z' } }),
+    N('edit-bad-phone', 'PATCH ' + at('/:id'), 400, { body: { phone: '12' }, setup: { sqlRows: SOMEONE } }),
     X('edit-over-the-shops-ceiling', 'PATCH ' + at('/:id'), 400, { body: { max_tasks: 50 }, patch: { schema: { hasTable: async () => true } }, setup: { sqlRows: row(/SELECT default_max_tasks FROM entity_actor_settings/, { default_max_tasks: 20 }) } }),
     X('edit-costs-by-an-actor', 'PATCH ' + at('/:id'), 403, { body: { can_see_costs: true }, setup: { who: ORPHAN_ACTOR } }),
     X('edit-unknown-person', 'PATCH ' + at('/:id'), 404, { body: { display_name: 'Ravi Kumar' } }),

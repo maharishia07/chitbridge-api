@@ -445,6 +445,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-daybook-entries-day.realstack.cjs
+      - name: Books start day (1 Jan) · the chosen day is judged before any write, refused days leave nothing, the stored day is the chosen one; AU IN AE NZ, real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-start-day.realstack.cjs
       - name: G1 LINES (15 Dec) · a return box lists ledger lines only when they add up to it, else none and a note; cash unpaid, cash part paid, accrual; real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
@@ -480,6 +487,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bank-seat.realstack.cjs
+      - name: REGISTER IN TWO STEPS (1 Jan) · the code gives no session, finish makes the shop once, a User ID is held only by a finished shop, real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/registration-hold.realstack.cjs
       - name: BANK LINE AGAIN (17 Dec) · Undo line then add again - a fresh entry under the SAME reference (b947), a non-bank reference stays once, real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
@@ -499,6 +513,8 @@ jobs:
           node tests/bank-line-claim.realstack.cjs
           node tests/bank-line-backfill.realstack.cjs
           node tests/firm-bank-batch.realstack.cjs
+          node tests/bank-lines-count-from.realstack.cjs
+          node tests/bank-signed-statement.realstack.cjs
       - name: BANK AND TAX RETURN (28 Dec) · a reversal read on its own day, a waiting credit read the same on the Ledger page, a payment answered again, a parked line on the To do - real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
@@ -757,6 +773,7 @@ jobs:
           node tests/acc-books-readers-firm.realstack.cjs
           node tests/acc-books-readers-seats.realstack.cjs
           node tests/acc-books-writer-hooks.realstack.cjs
+          node tests/pay-seat.realstack.cjs
       - name: RISK AND COMPLIANCE MONEY (26 Dec) · to collect, money by each bill's own age, the credit calendar - two made-up AU shops on real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
@@ -1283,7 +1300,7 @@ jobs:
           NODE_ENV: test
         run: |
           failed=0
-          for f in tests/payee-memo.realstack.cjs tests/in-hc4-typed-purchase-reversal.realstack.cjs tests/acc-323-issued-invoice-price.realstack.cjs tests/acc-449-registration-read.realstack.cjs tests/in-typed-sales-gstr1.realstack.cjs tests/in-bank-income-return.realstack.cjs tests/a0-bas-close-quarter.realstack.cjs tests/assign1-trips.realstack.cjs tests/books-baseline.realstack.cjs tests/books-signoff-independence.realstack.cjs tests/sec-117-source-doc-scope.realstack.cjs tests/books-tb-compare.realstack.cjs tests/crm-assign.realstack.cjs tests/job-read-doors.realstack.cjs tests/assign-race.realstack.cjs tests/assign-capacity.realstack.cjs tests/rw-assign.realstack.cjs tests/job-lists.realstack.cjs tests/rc2-1119-removal.realstack.cjs tests/flags-trips.realstack.cjs tests/gst-lodged-read.realstack.cjs tests/mis-practice-batch.realstack.cjs tests/money2-carry-opening.realstack.cjs tests/private-flag-day.realstack.cjs tests/s1-practice-w12.realstack.cjs tests/sec-186-identity-credentials.realstack.cjs tests/sod-grant.realstack.cjs tests/biz-firm.realstack.cjs tests/biz-gst.realstack.cjs tests/biz-rep.realstack.cjs tests/books-evidence-s1.realstack.cjs tests/h2-books-door.realstack.cjs tests/movein-firm-door.realstack.cjs tests/movein-second-file.realstack.cjs tests/books-two-bills-one-number.realstack.cjs tests/bank-rail-party-gstin.realstack.cjs tests/biz-bank-1590.realstack.cjs tests/biz-loan.realstack.cjs tests/biz-open.realstack.cjs tests/books-sold-totals.realstack.cjs tests/journal-balance.realstack.cjs tests/private-flag-isolation.realstack.cjs tests/sec-199-identities-as-app.realstack.cjs tests/books-baseline-route.realstack.cjs tests/books-change-reason.realstack.cjs tests/books-outbox-closed-restart.realstack.cjs tests/au-typed-sales-bas.realstack.cjs tests/country-period-ask-kinds.realstack.cjs tests/pay-details.realstack.cjs tests/ord-107-dead-order.realstack.cjs tests/ord-107-to-bill.realstack.cjs tests/ord-107-counter-bill.realstack.cjs tests/rep-96-tb-from.realstack.cjs tests/acc-676-journals.realstack.cjs tests/acc-676-approve.realstack.cjs tests/acc-668-release-waiting.realstack.cjs tests/req21-one-branch.realstack.cjs tests/journal-list-sight.realstack.cjs tests/bank-line-accept.realstack.cjs tests/bank-log-detail.realstack.cjs tests/books-bank-moves.realstack.cjs tests/books-returns-periods.realstack.cjs tests/legalforms-adopt.realstack.cjs tests/acc-620-asset-sale-gst.realstack.cjs tests/bas-w2-held-named.realstack.cjs; do
+          for f in tests/payee-memo.realstack.cjs tests/in-hc4-typed-purchase-reversal.realstack.cjs tests/acc-323-issued-invoice-price.realstack.cjs tests/acc-449-registration-read.realstack.cjs tests/in-typed-sales-gstr1.realstack.cjs tests/in-bank-income-return.realstack.cjs tests/a0-bas-close-quarter.realstack.cjs tests/assign1-trips.realstack.cjs tests/books-baseline.realstack.cjs tests/books-signoff-independence.realstack.cjs tests/sec-117-source-doc-scope.realstack.cjs tests/books-tb-compare.realstack.cjs tests/crm-assign.realstack.cjs tests/job-read-doors.realstack.cjs tests/assign-race.realstack.cjs tests/assign-capacity.realstack.cjs tests/rw-assign.realstack.cjs tests/job-lists.realstack.cjs tests/rc2-1119-removal.realstack.cjs tests/flags-trips.realstack.cjs tests/gst-lodged-read.realstack.cjs tests/mis-practice-batch.realstack.cjs tests/money2-carry-opening.realstack.cjs tests/private-flag-day.realstack.cjs tests/s1-practice-w12.realstack.cjs tests/sec-186-identity-credentials.realstack.cjs tests/sod-grant.realstack.cjs tests/biz-firm.realstack.cjs tests/biz-gst.realstack.cjs tests/biz-rep.realstack.cjs tests/books-evidence-s1.realstack.cjs tests/h2-books-door.realstack.cjs tests/movein-firm-door.realstack.cjs tests/movein-second-file.realstack.cjs tests/books-two-bills-one-number.realstack.cjs tests/bank-rail-party-gstin.realstack.cjs tests/biz-bank-1590.realstack.cjs tests/biz-loan.realstack.cjs tests/biz-open.realstack.cjs tests/books-sold-totals.realstack.cjs tests/journal-balance.realstack.cjs tests/private-flag-isolation.realstack.cjs tests/sec-199-identities-as-app.realstack.cjs tests/books-baseline-route.realstack.cjs tests/books-change-reason.realstack.cjs tests/books-outbox-closed-restart.realstack.cjs tests/au-typed-sales-bas.realstack.cjs tests/country-period-ask-kinds.realstack.cjs tests/pay-details.realstack.cjs tests/ord-107-dead-order.realstack.cjs tests/ord-107-to-bill.realstack.cjs tests/ord-107-counter-bill.realstack.cjs tests/rep-96-tb-from.realstack.cjs tests/acc-676-journals.realstack.cjs tests/acc-676-approve.realstack.cjs tests/acc-668-release-waiting.realstack.cjs tests/req21-one-branch.realstack.cjs tests/journal-list-sight.realstack.cjs tests/bank-line-accept.realstack.cjs tests/bank-log-detail.realstack.cjs tests/books-bank-moves.realstack.cjs tests/books-returns-periods.realstack.cjs tests/legalforms-adopt.realstack.cjs tests/acc-620-asset-sale-gst.realstack.cjs tests/bas-w2-held-named.realstack.cjs tests/fin-236-returned-cheque-line.realstack.cjs tests/books-bill-twins.realstack.cjs tests/pay-run-money-cases.realstack.cjs tests/pay-run-same-person.realstack.cjs tests/pay-run-money-seats.realstack.cjs tests/b994-pay-run-money-apply.realstack.cjs; do
             echo "::group::$f"
             a=""; grep -q "arg(.--base.)" "$f" && a="--base $API_BASE"   # the files that drive a server take it by flag (assign1-trips, crm-assign, sod-grant): the api on :3000, this job's JWT_SECRET
             if node "$f" $a; then echo "PASS $f"; else echo "FAIL $f"; failed=$((failed+1)); fi
@@ -1399,6 +1416,8 @@ jobs:
         run: node tests/suspense-parks-fresh-db.test.cjs
       - name: b935 · pay_run_line on the fresh database - the purge deletes past retention and keeps the rest; update, direct delete, a hand-set flag and cb_app are refused; a mutant guard is caught (PPL-52)
         run: node tests/pay-run-line-fresh-db.test.cjs
+      - name: b994 · pay_run_money on the fresh database - insert-only, one money row once, one redo per entry, the one purge takes past retention only
+        run: node tests/pay-run-money-fresh-db.test.cjs
       - name: b966 - a database that ran the first text of b935/b957 converges to the current columns and CHECKs; an old line without a currency stops the file and is never guessed; a no-stop mutant is caught
         run: node tests/payroll-columns-converge-fresh-db.test.cjs
       - name: b964 · attendance_week_paid on the fresh database - a week is paid in one run, a reversed run frees it, a reopened week is refused, update and delete are refused, a no-reversal-join mutant is caught (payroll S02)

@@ -7,8 +7,9 @@
  *   all of September open, October signed                  refused
  *   a statement of August (books start 1 Sep)              does not block
  *   an account opened with a balance on 1 Oct              its September statement does not block October
- *   a statement inside an already signed span              does not block */
-const H = require('./lib/honeycomb-shop.cjs').honeycomb('wall', 12);
+ *   a statement inside an already signed span              does not block
+ *   3 open, then 1,000.00 paid out after the count         list and To do: not counted; the sign-off still refuses (books 9,000.00) */
+const H = require('./lib/honeycomb-shop.cjs').honeycomb('wall', 15);
 
 const early = (M, code, open) => H.keep(M, code, '2026-09-01', '2026-09-15', 1000000, open);
 const later = (M) => H.keep(M, M.acct.cheque, '2026-09-16', '2026-09-30', 1000000, 0);
@@ -63,4 +64,14 @@ H.run(async () => {
   await own(I, first);
   await H.count(I, first, 2);
   H.is('inside a signed span: does not block', (await own(I, await later(I))).status, 201);
+
+  /* counted with 3 open, then 1,000.00 paid out of the account: the list and the To do no longer give the number, the sign-off still reads the count as kept */
+  const C = await H.shopOf('c');
+  const held = await early(C, C.acct.cheque, 3);
+  await H.event(C, { kind: 'expense', class: 'rent', date: '2026-09-10', amount_minor: 100000, paid_from: 'bank', narration: 'entered after the count', client_ref: H.ref(1) });
+  const listed = (await H.call(C.own, 'GET', '/api/books/bank/statement-files?months=12&to=2026-12')).body.files.filter((file) => file.id === held.id);
+  H.is('behind: the list says not counted', listed.map((file) => file.open_lines), [null]);
+  const asked = (await H.call(C.own, 'GET', '/api/books/todo')).body;
+  H.is('behind: the To do says not counted, no number of lines', /1 statement has lines not counted yet/.test(JSON.stringify(asked)) && !/3 bank lines/.test(JSON.stringify(asked)), true);
+  H.is('behind: the sign-off still refuses, naming the 3 lines', refusal(await own(C, await later(C), 900000)), [409, 'BANK_LINES_UNMATCHED', true]);
 });

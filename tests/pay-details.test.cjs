@@ -35,7 +35,7 @@ const codeOf = (body, country) => { const r = real.check(body, country || 'AU');
 /* seat */
 const seat = (identity, extra) => ({ identity, ...(extra || {}) });
 t('owner (no parent entity) may', real.payDetailsGate(seat({ identity_type: 'entity' })) === true);
-t('in-house accountant (manager who can edit) may', !!real.payDetailsGate(seat({ identity_type: 'actor', parent_entity_id: 'e1', hat: 'manager', access_level: 'editor' })));
+t('in-house accountant (manager who can edit) may', !!real.payDetailsGate(seat({ identity_type: 'actor', parent_entity_id: 'e1', hat: 'manager', access_level: 'editor', whole_entity: true })));
 t('a manager who cannot edit may not', !real.payDetailsGate(seat({ identity_type: 'actor', parent_entity_id: 'e1', hat: 'manager', access_level: 'viewer' })));
 t('a plain employee may not', !real.payDetailsGate(seat({ identity_type: 'actor', parent_entity_id: 'e1', hat: 'act', access_level: 'editor' })));
 t('a key may not', !real.payDetailsGate({ api_key: 'k', identity: { identity_type: 'actor', parent_entity_id: 'e1', hat: 'manager', access_level: 'editor' } }));

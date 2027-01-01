@@ -1,7 +1,7 @@
 'use strict';
 /**
  * routes/books-correct.js — THE TWO CORRECTIONS OF THE DAY BOOK AND LEDGERS PAGES
- * OWNS      POST /api/books/entries/:id/correct · POST /api/books/accounts/:id/rename
+ * OWNS      POST /api/books/entries/:id/correct · POST /api/books/accounts/:id/rename · POST /api/books/party/:id/bills/both-real (a supplier's bill entered twice)
  * OWNER     cb-accounting
  * RISK      money (a correction posts two entries; a rename changes the name a ledger is read by)
  * CALLED BY server.js (mounted beside routes/books.js at /api/books)
@@ -21,7 +21,7 @@ const { owner, ownerOrAccountant, on } = require('./books').gates;
 const LiveBill = require('../lib/books-live-bill');
 const Correct = require('../lib/books-correct');
 const Rename = require('../lib/books-account-rename');
-const ROUTES = ['POST /entries/:id/correct', 'POST /accounts/:id/rename'];
+const ROUTES = ['POST /entries/:id/correct', 'POST /accounts/:id/rename', 'POST /party/:id/bills/both-real'];
 /* correct posts: one Idempotency-Key per attempt (the web sends a new one each press); client_ref still names the correction itself */
 const onceOnly = require('../middleware/idempotency').requireKey();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,7 +50,7 @@ router.post('/entries/:id/correct', auth, ownerOrAccountant, onceOnly, on, schem
     if (await Correct.heldSeat(req, entity, req.params.id, req.body)) return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: HELD_WORDS });
     const asked = await askFrom(req, entity);
     const out = await withEntity(entity, (handle) => Correct.correct(handle, entity, asked));
-    res.json({ ok: out.ok, duplicate: out.duplicate, reversal_no: out.reversal_no, reversal_id: out.reversal_id, entry_no: out.entry_no, entry_id: out.entry_id, posting_date: out.posting_date, reopened: out.reopened });
+    res.json({ ok: out.ok, duplicate: out.duplicate, reversal_no: out.reversal_no, reversal_id: out.reversal_id, entry_no: out.entry_no, entry_id: out.entry_id, posting_date: out.posting_date, reopened: out.reopened, words: out.words || undefined });
   } catch (err) {
     answerRefusal(req, res, err);
   }
@@ -64,6 +64,18 @@ router.post('/accounts/:id/rename', auth, owner, on, schemaValidate(operationFor
     res.json(await withEntity(entity, (handle) => Rename.rename(handle, entity, { accountId: req.params.id, name: (req.body || {}).name, by: (req.identity && req.identity.identity_id) || null })));
   } catch (err) {
     answerRefusal(req, res, err);
+  }
+});
+
+// @does A supplier and one of two look-alike bills in -> we keep who said both are real (a reason when a paper is lost) and stop asking -> the words (the owner and the shop's accountant).
+router.post('/party/:id/bills/both-real', auth, ownerOrAccountant, on, schemaValidate(operationFor(ROUTES[2])), async (req, res) => {
+  try {
+    if (!UUID.test(String(req.params.id))) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found' });
+    const entity = auth.entityOf(req), body = req.body || {};
+    const who = req.identity || {};
+    res.json(await withEntity(entity, (handle) => require('../lib/books-bill-twins').bothReal(handle, entity, { party: req.params.id, ref: String(body.against_ref), reason: body.reason, by: who.identity_id || null, name: who.display_name || null })));
+  } catch (err) {
+    answerRefusal(req, res, err.status && !err.words ? Object.assign(err, { words: err.message }) : err);
   }
 });
 

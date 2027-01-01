@@ -89,6 +89,7 @@ async function ledgerOn(M) {
   await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
   const on = await call(ownerOf(M), 'POST', '/api/books/enable', {});
   ok('the ledger of ' + M.tag + ' is on', on.status === 200, JSON.stringify(on));
+  await require('./lib/shop-day.cjs').beganLongAgo(M);
 }
 async function accountsOf(M) {
   const rows = (await withEntity(M.id, (h) => h.query('SELECT account_id, code, role FROM ledger_account WHERE entity_id = $1 AND NOT is_group ORDER BY code', [M.id]))).rows;

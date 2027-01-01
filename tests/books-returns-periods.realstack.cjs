@@ -21,7 +21,7 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
   try {
     const shop = await freshShop(RUN, 'Returns Periods', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016' } });
     ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
-    await pg.query("UPDATE books_setting SET enabled_at = '2025-07-02T05:00:00Z' WHERE entity_id = $1", [shop.entity]);
+    await require('./lib/shop-day.cjs').beganLongAgo(shop, { at: '2025-07-02T05:00:00Z', db: pg });
     const code = {};
     (await pg.query("SELECT role, code FROM ledger_account WHERE entity_id = $1 AND role IN ('cash','sales','gst_collected','gst_paid')", [shop.entity])).rows.forEach((row) => (code[row.role] = row.code));
     const journal = (lines, ref, date) => j('/api/books/events', { method: 'POST', token: shop.token, body: { event: { kind: 'journal', narration: 'GST ' + ref, date, lines, client_ref: RUN + ref } } });
@@ -75,7 +75,7 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
     /* a credit carried in: Q1 collected 10.00, paid 40.00 (held over 30.00); Q2 collected 50.00, so its close owes 20.00 while its boxes, worked, make 50.00 */
     const two = await freshShop(RUN + 'c', 'Returns Carried', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016' } });
     ok(await j('/api/books/enable', { method: 'POST', token: two.token }), 'books on (second shop)');
-    await pg.query("UPDATE books_setting SET enabled_at = '2025-07-02T05:00:00Z' WHERE entity_id = $1", [two.entity]);
+    await require('./lib/shop-day.cjs').beganLongAgo(two, { at: '2025-07-02T05:00:00Z', db: pg });
     const codes = {};
     (await pg.query("SELECT role, code FROM ledger_account WHERE entity_id = $1 AND role IN ('cash','sales','gst_collected','gst_paid')", [two.entity])).rows.forEach((row) => (codes[row.role] = row.code));
     const spentTwo = await bought(two.entity);
@@ -109,7 +109,7 @@ const said = (value) => JSON.stringify(value).slice(0, 900);
         const [lastYear] = YEARS.returnYears(pack, CLOCK.today(item.timezone), []);
         const startYear = ENGINES.ymd(packs.fyRange(lastYear, pack).start).slice(0, 4);
         const august = startYear + '-08-10', november = startYear + '-11-10';
-        await pg.query('UPDATE books_setting SET enabled_at = $2 WHERE entity_id = $1', [other.entity, startYear + '-07-02T05:00:00Z']);
+        await require('./lib/shop-day.cjs').beganLongAgo(other, { at: startYear + '-07-02T05:00:00Z', db: pg });
         const roles = {};
         (await pg.query('SELECT role, code FROM ledger_account WHERE entity_id = $1 AND role = ANY($2::text[])', [other.entity, ['cash', 'sales', item.out, item.input]])).rows.forEach((row) => (roles[row.role] = row.code));
         const send = async (lines, ref, date) => ok(await j('/api/books/events', { method: 'POST', token: other.token, body: { event: { kind: 'journal', narration: 'tax ' + ref, date, lines, client_ref: RUN + item.country + ref } } }), ref);

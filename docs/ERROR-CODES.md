@@ -828,6 +828,9 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | REFUND_TENDER_MISMATCH | 409 | Refund by another tender | This refund goes back by a different tender than the bill was paid with. | Refund by the tender the bill was paid with, or ask the owner or a manager to approve it with a reason. | - | chits | 2026-11-21 |
 | REFUSED | varies | Refused | That could not be done as asked. | Read the line shown, change what you sent and try again. | - | crm | 2026-10-23 |
 | REGION_STORE_MISSING | 503 | Regions not ready | Regional scatter arrives after the next update. No regional figures are shown meanwhile. | Try again after the next update. | - | assist | 2026-11-07 |
+| REGISTRATION_EXPIRED | 401 | Registration took too long | That took too long. | Sign in with your e-mail and you come back to this step. | - | entities | 2027-01-01 |
+| REGISTRATION_FINISHED | 409 | Registration already finished | This registration is already finished. | Sign in with your e-mail. | - | entities | 2027-01-01 |
+| REGISTRATION_UNFINISHED | 409 | Registration not finished | This registration is not finished yet. | Finish the last step of registering. | - | entities | 2027-01-01 |
 | REG_KIND_NOT_OFFERED | 400 | Registration kind not offered | That kind of tax registration is not offered in your country. | Pick one of the kinds listed. | - | policy | 2026-10-23 |
 | REL_EXISTS | 409 | Already on your list | They are already on your list. | Open the list to find them. | - | relationships | 2026-10-23 |
 | REL_ID_BUSY | 409 | Could not make an id | We could not give them an id just now. | Try once more. | - | relationships | 2026-10-23 |
@@ -913,6 +916,23 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | SSO_NOT_LINKED | 403 | No account connected to that sign-in | No account here is connected to that sign-in. Sign in with your mobile number or e-mail and the code we send you. | Sign in with your code, then connect it in Settings. | - | auth | 2026-11-22 |
 | SSO_STATE | 400 | Sign-in expired | That sign-in took too long or was already used. | Start again from the sign-in page. | - | auth | 2026-11-17 |
 | SSO_TOKEN | 401 | Sign-in not accepted | The provider answer could not be trusted, so nobody was signed in. | Start again. If it keeps happening, use your code or PIN. | - | auth | 2026-11-17 |
+| PAY_RUN_ADVANCE_LEDGER | 409 | Which advance ledger | Some money already paid is now an advance and the staff advance ledger for it is not clear. | Add or choose a staff advance ledger. | action:fix-field ~ Choose the ledger | people | 2026-12-31 |
+| PAY_RUN_ADVANCE_RECOVERED | 409 | Advance already got back | Money has come back on the advance ledger since this advance was entered, and the books cannot tell whose. | Reverse those entries first, do this again, then enter them again. | none ~ Reverse the recovery first | people | 2026-12-31 |
+| PAY_RUN_ADVANCE_WITH_PAYMENT | 409 | Goes back with its payment | This advance came from money paid on a pay run and goes back only with that payment. | Reverse the payment instead. | none ~ Reverse the payment | people | 2026-12-31 |
+| PAY_RUN_HAS_MONEY | 409 | Money was paid on this run | Money was paid on this pay run, so it is not reversed on its own. | Redo the run, or take it back from Pay. | none ~ Redo the run | people | 2026-12-31 |
+| PAY_RUN_NOT_SWITCHED_ON | 409 | Not switched on yet | Keeping who was paid on a run is not switched on for this shop yet. | Try again after the next update. | none ~ Try later | people | 2026-12-31 |
+| PAY_RUN_REPLACED | 409 | Run already redone | This pay run was already redone, so nothing was posted. | Open the run again. | none ~ Open the run again | people | 2026-12-31 |
+| PAY_RUN_UNNAMED_MONEY | 409 | Say who was paid first | Money was paid on this run without saying who it paid. | Say who it paid, then redo the run. | none ~ Say who was paid | people | 2026-12-31 |
+| STAFF_PAYMENT_ABOVE_PAYMENT | 409 | More than the payment | The people add up to more than is left of that payment. | Lower the amounts. | action:fix-field ~ Lower the amount | people | 2026-12-31 |
+| STAFF_PAYMENT_ABOVE_RUN_OWED | 409 | More than the run owes them | One amount is more than the pay run still owes that person. | Lower that amount. | action:fix-field ~ Lower the amount | people | 2026-12-31 |
+| STAFF_PAYMENT_PERSON_NOT_LINKED | 409 | Not linked to a person | That line of the pay run is known by name alone, so no money can be put against it. | Take the run back and enter it again with the person chosen. | none ~ Enter the run again | people | 2026-12-31 |
+| STAFF_PAYMENT_PERSON_NOT_ON_RUN | 409 | Not on that run | That person is not on that pay run. | Choose a person on the run. | action:fix-field ~ Choose the person | people | 2026-12-31 |
+| ABOVE_PAYMENT | 422 | People add up to too much | The people add up to more than the payment. | Lower the amounts. | action:fix-field ~ Lower the amount | people | 2026-12-31 |
+| AMOUNT_INVALID | 422 | Amount needed | A person on this list has no amount above nothing. | Enter each amount. | action:fix-field ~ Enter the amount | people | 2026-12-31 |
+| PEOPLE_MISSING | 422 | Say who was paid | The list of who was paid is empty. | Add each person and amount. | action:fix-field ~ Add the people | people | 2026-12-31 |
+| PERSON_MISSING | 422 | Name the person | A row of the list names nobody. | Choose the person. | action:fix-field ~ Choose the person | people | 2026-12-31 |
+| PERSON_TWICE | 422 | Same person twice | The same person is on the list twice. | Keep one row for each person. | action:fix-field ~ Remove the row | people | 2026-12-31 |
+| RUN_MISSING | 422 | Which pay run | The pay run these people are on was not said. | Choose the pay run. | action:fix-field ~ Choose the run | people | 2026-12-31 |
 | STAFF_PAYMENT_ABOVE_OWED | 409 | More than is owed | The amount paid is more than the wages or super still owed on that day, so nothing was posted. | Pay no more than is owed. | action:fix-field ~ Lower the amount | people | 2026-12-21 |
 | STAFF_PAYMENT_NEEDS_PART | 409 | Confirm a part payment | This pays less than the wages or super still owed, so nothing was posted until you say it is a part payment. | Confirm the part payment, or enter the full amount owed. | action:fix-field ~ Confirm part payment | people | 2026-12-21 |
 | STAFF_PAYMENT_NOT_APPLICABLE | 409 | No payroll ledger | This shop has no wages or super ledger to pay off, so nothing was posted. | Record the pay run first. | action:fix-field ~ Record the pay run | people | 2026-12-21 |
@@ -959,6 +979,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | TAX_SHELF_UNREADABLE | 503 | Tax not checked | The shop’s tax details could not be read, so this was not made. Nothing was saved. | Try again in a moment; if it repeats, tell us. | - | accounting | 2026-11-21 |
 | TAX_RATE_STARTS_LATER | 409 | No tax rate for today | An item has no tax rate for today, so this was not made. Nothing was saved. | The shop sets today’s rate in Setup, Taxes. | - | accounting | 2026-12-26 |
 | TENDER_SUM_MISMATCH | 422 | Payments do not match the bill | The payments taken do not add up to the bill, so it was not saved. Take the payments again, or put the rest On credit. | Check the amounts taken and send the bill again. | - | counter | 2026-11-21 |
+| TERMS_REQUIRED | 400 | Terms not accepted | Accept the terms to finish. | Tick the box and finish. | - | entities | 2027-01-01 |
 | TERMS_NOT_MIGRATED | 503 | Terms update pending | Terms arrive after the next update. | Try again after the update. | none ~ Tell support the code | books | 2026-10-22 |
 | TESTING_BAD_REQUEST | 400 | The test board needs something else | The test board could not take that, and the sentence says why. | Read the sentence shown, fix it and try again. | - | testing | 2026-10-23 |
 | TESTING_NOT_DEPLOYED | 500 | Test data missing on this server | The test cases or records are not on this server yet. | Tell us: the server needs to be deployed again. | - | testing | 2026-10-23 |

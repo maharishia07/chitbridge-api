@@ -34,6 +34,7 @@ const byRole = (pay, role) => ((pay.accounts || []).find((row) => row.role === r
   try {
     const shop = await freshShop(RUN, 'Cafe with staff', AU);
     ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
+    await require('./lib/shop-day.cjs').beganLongAgo(shop);
     const ravi = await addActor(shop, 'Ravi Books', 'r', { hat: 'manager' });
     const meena = await addActor(shop, 'Meena Counter', 'm', { hat: 'act' });
     const R = await signIn(ravi), M = await signIn(meena);
@@ -81,6 +82,7 @@ const byRole = (pay, role) => ((pay.accounts || []).find((row) => row.role === r
     /* PPL-59 part 2: the next pay day, derived. Expected dates are worked out below on the calendar, not by the code under test. A fresh shop: its runs are the only ones. */
     const cal = await freshShop(RUN + 'c', 'Cafe, pay calendar', AU);
     ok(await j('/api/books/enable', { method: 'POST', token: cal.token }), 'books on (calendar shop)');
+    await require('./lib/shop-day.cjs').beganLongAgo(cal);
     const calPolicy = (body) => j('/api/entities/policy', { method: 'PATCH', token: cal.token, body });
     const plusDays = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
     const monthLater = (day) => {

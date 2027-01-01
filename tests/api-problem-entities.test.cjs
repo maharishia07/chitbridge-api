@@ -36,6 +36,8 @@ const ROUTE_FILE = 'routes/entities.js';
 /** sign-in and sign-up: recorded byte for byte, never judged (their refusals are routes/signin.js's, an area of its own) */
 /** POST /register is the sign-up (routes/signin.js's ask handler, a sweep of its own): run, not judged. POST /verify is JUDGED since the 7 Nov pass: the contract declares it and every status is tested; it has no frozen body to replay. */
 const SIGN_IN = ['POST ' + MOUNT + '/register'];
+/* a route that is new since the sweep: nothing was answered before it, so nothing is frozen for it */
+const NEW_ROUTE = 'POST ' + MOUNT + '/register/finish';
 const VERIFY = 'POST ' + MOUNT + '/verify';
 /** CMP-30: an erasure that matched no entity now answers 404 where it answered 200 "done", so the worlds that reach an empty store (staff-asks, nothing-found) meet a refusal the sweep adds: nothing was frozen */
 const ERASE_NOW_404 = (route, scenario) => route === 'PATCH ' + MOUNT + '/:id/erase' && ['staff-asks', 'nothing-found'].includes(scenario);
@@ -48,8 +50,8 @@ const lab = harness({
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
   before: () => require(path.join(HERE, 'lib', 'schema'))._reset(), /* every scenario meets the column probes (lib/schema.js caches a yes for good) as the first read of a fresh process does */
   inherited: (scenario, answer) => (answer.status === 401 && scenario.id === 'signed-out') || SIGN_IN.includes(scenario.route) || scenario.route === VERIFY,
-  added: (route, scenario) => ERASE_NOW_404(route, scenario) || ABN_HOME_422(route, scenario),
-  notFrozen: (one, scenario) => (one.status === 401 && scenario === 'signed-out') || AFTER.has(scenario) || ERASE_NOW_404(one.route, scenario) || ABN_HOME_422(one.route, scenario) || SIGN_IN.includes(one.route) || one.route === VERIFY,
+  added: (route, scenario) => NEW_ROUTE === route || ERASE_NOW_404(route, scenario) || ABN_HOME_422(route, scenario),
+  notFrozen: (one, scenario) => NEW_ROUTE === one.route || (one.status === 401 && scenario === 'signed-out') ||AFTER.has(scenario) || ERASE_NOW_404(one.route, scenario) || ABN_HOME_422(one.route, scenario) || SIGN_IN.includes(one.route) || one.route === VERIFY,
   cannotRide: (route, scenario) => (HINT_SCENES.includes(scenario) && route.endsWith('/routing') ? ['hint'] : HINT_SCENES.includes(scenario) && route.endsWith('/desk') ? ['hint'] : []) /* the Problem owns `hint`: a null hint cannot ride */
 });
 const { check, world } = lab;
@@ -135,7 +137,7 @@ function checkContractShape(routes) {
   const operations = Object.keys(contract.OPERATIONS);
   const swept = Object.keys(routes);
   check('every route the router holds has an operation, and every operation a route (' + operations.length + ')', sameValue(operations.slice().sort(), swept.sort()), operations.filter((key) => !routes[key]));
-  check('the contract holds 25 operations: all 25 routes (POST /register since SEC-130 (A); POST /me/preview-token since CUSTOMER-DELINK 2)', operations.length === 25 && Object.keys(routes).length === 25, [operations.length, Object.keys(routes).length]);
+  check('the contract holds 26 operations: all 26 routes (POST /register since SEC-130 (A); POST /me/preview-token since CUSTOMER-DELINK 2; POST /register/finish since 1 Jan 2027)', operations.length === 26 && Object.keys(routes).length === 26, [operations.length, Object.keys(routes).length]);
   const bodies = operations.filter((key) => contract.OPERATIONS[key].requestBody);
   check('every write declares a body that is an object (a list is the schema\'s 400)', bodies.every((key) => contract.OPERATIONS[key].requestBody.content['application/json'].schema.type === 'object'), bodies);
   check('every refusal an operation declares is a Problem', operations.every((key) => Object.keys(contract.OPERATIONS[key].responses).filter((status) => Number(status) >= 400).every((status) => JSON.stringify(contract.OPERATIONS[key].responses[status]).includes('Problem'))));
@@ -215,7 +217,8 @@ function checkGolden(recording) {
   if (lab.flagValue('--freeze')) return lab.freeze(lab.flagValue('--freeze'));
   lab.installStubs();
   const router = require(path.join(HERE, ROUTE_FILE));
-  const routes = lab.routesOf(router, MOUNT);
+  /* step 3 of registering lives in its own part (routes/registration-finish.js), which the router uses: its route is one of these */
+  const routes = Object.assign(lab.routesOf(router, MOUNT), lab.routesOf(require(path.join(HERE, 'routes', 'registration-finish.js')), MOUNT));
   const server = lab.appOf([{ mount: MOUNT, router }]).listen(0);
   const recording = {};
   const capturing = lab.flagValue('--capture') || lab.flagValue('--compare');
