@@ -162,8 +162,9 @@ const rent = (ref) => ({ kind: 'expense', class: 'rent', date: DAY, amount_minor
     });
 
     /* FIN-231, the finding's own figure: a bank line of 119.42 whose entry waits for the owner */
-    const line = 'bank:' + RUN + '-11942';
-    const fromLine = (ref) => ({ kind: 'expense', class: 'rent', date: DAY, amount_minor: 11942, narration: 'Line 119.42', paid_from: 'bank', client_ref: RUN + ref, bank_ref: line });
+    const line = 'bank:' + (RUN.replace(/[^0-9a-f]/g, 'a') + 'f'.repeat(24)).slice(0, 24) + '-1';
+    /* a line's own reference is what the Bank page sends as client_ref; each press is a different answer to the same line */
+    const fromLine = (press) => ({ kind: 'expense', class: 'rent', date: DAY, amount_minor: 11942, narration: 'Line 119.42 ' + press, paid_from: 'bank', client_ref: line });
     const ofLine = async () => (await pg.query("SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1 AND narration LIKE 'Line 119.42%'", [shop.entity])).rows[0].n;
     let waiting;
 
