@@ -43,7 +43,7 @@ const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + w
 const RUN = 'bp' + (Date.now() % 1e10).toString(36).padStart(6, '0');
 async function business(tag) {
   const bridgeId = 'CB' + RUN + tag;
-  const { rows: [identity] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id, display_name", [bridgeId, 'Paper ' + tag + ' ' + RUN, bridgeId.toLowerCase()]);
+  const { rows: [identity] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id, display_name", [bridgeId, 'Paper ' + tag + ' ' + RUN, (tag === 'c' ? '~' : '') + bridgeId.toLowerCase()]); /* the customer is the shop's own record ('~' handle): one who is connected is sent the invoice, never keyed */
   return { tag, bridgeId, id: identity.identity_id, name: identity.display_name, node: await net.nodeOf(identity.identity_id, { ensure: true }) };
 }
 const ownerOf = (biz) => ({ identity_id: biz.id, bridge_id: biz.bridgeId, identity_type: 'entity', parent_entity_id: null, display_name: biz.name });
