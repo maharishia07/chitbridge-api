@@ -7914,6 +7914,20 @@
    ]
   },
   {
+   "code": "CREDIT_CLAIMED_TWICE",
+   "status": "409",
+   "title": "Purchase tax already claimed",
+   "shopkeeper": "A purchase in this return is already claimed in another return, so nothing was closed.",
+   "hint": "Ask your tax agent which return it belongs on.",
+   "fix": {
+    "link": "/accounts.html#gstclose",
+    "label": "Open the tax close"
+   },
+   "owner_area": "cb-accounting",
+   "since": "2027-01-01",
+   "raised_by": []
+  },
+  {
    "code": "CREDIT_CLAIMS_TOO_MANY",
    "status": "422",
    "title": "Too many purchases to claim at once",
@@ -7925,9 +7939,7 @@
    },
    "owner_area": "cb-accounting",
    "since": "2026-12-04",
-   "raised_by": [
-    "POST /api/books/gst/close"
-   ],
+   "raised_by": [],
    "mark": "defence",
    "mark_test": "tests/error-raise-proof.test.cjs"
   },
@@ -22449,6 +22461,7 @@
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/books/periods/:fy/:p/:act",
+    "POST /api/books/periods/:fy/:p/reopen",
     "POST /api/books/preview",
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post",
@@ -22543,6 +22556,7 @@
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/books/periods/:fy/:p/:act",
+    "POST /api/books/periods/:fy/:p/reopen",
     "POST /api/books/preview",
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post",
