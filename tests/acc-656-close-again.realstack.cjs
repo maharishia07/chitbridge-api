@@ -209,7 +209,7 @@ const owes = (r, minor) => expect(r.status === 200 && Number(r.b.still_to_pay_to
       await open(shop, 3);
       await gst(shop, '2026-09-20', 10000, 0);
       const late = await closedState(shop, 'quarterly', '2026-08-15');
-      expect(Number(late.still_to_pay_minor) === 82000 && late.changed_since && Number(late.changed_since.tax_moved_minor) === 10000 && late.close_again === true, 'carried 820.00, changed by 100.00: ' + JSON.stringify(late) + ' PROBE quiet=' + JSON.stringify(quiet) + ' ret=' + JSON.stringify((await j('/api/books/returns?frequency=quarterly&on=2026-08-15', { token: shop.token })).b, (k, v) => (k === 'boxes' || k === 'periods' ? (k === 'periods' ? v.filter((p) => p.start <= '2026-08-15' && p.end >= '2026-08-15') : undefined) : v)));
+      expect(Number(late.still_to_pay_minor) === 82000 && late.changed_since && Number(late.changed_since.tax_moved_minor) === 10000 && late.close_again === true, 'carried 820.00, changed by 100.00: ' + JSON.stringify(late));
       owes(await close(shop, q1), 92000);
       const after = await closedState(shop, 'quarterly', '2026-08-15');
       expect(Number(after.still_to_pay_minor) === 92000 && !after.changed_since && !after.close_again, 'closed again: ' + JSON.stringify(after));

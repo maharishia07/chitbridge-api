@@ -130,9 +130,8 @@ const thrown = (fn) => { try { fn(); } catch (e) { return e; } return null; };
   });
 
   const closedDeps = (named, still) => ({ closeSpan: () => ({ key: 'BAS:2026-10' }), namedPayments: async () => named, gstStillOwed: async () => still, today: () => '2026-12-25' });
-  const noRecords = { query: async () => ({ rows: [] }) }; /* the store holds no close record to read back */
   await it('closed state: closed by set-off, 10000 paid on 2026-11-05, nothing left', async () => {
-    const out = await Closed.closedStateOf(closedDeps({ ok: true, output: { gst: 10000 }, rcm: {}, lastDate: '2026-11-05' }, { still_minor: 0 }), noRecords,'e', shop, {}, { state: 'set_off', period: '2026-10', start: '2026-10-01' });
+    const out = await Closed.closedStateOf(closedDeps({ ok: true, output: { gst: 10000 }, rcm: {}, lastDate: '2026-11-05' }, { still_minor: 0 }), {}, 'e', shop, {}, { state: 'set_off', period: '2026-10', start: '2026-10-01' });
     assert.deepStrictEqual(out, { closed: true, paid_minor: 10000, paid_on: '2026-11-05', still_to_pay_minor: 0 });
   });
   await it('closed state: an open period or one locked with its months reads null', async () => {
@@ -141,7 +140,7 @@ const thrown = (fn) => { try { fn(); } catch (e) { return e; } return null; };
     assert.strictEqual(await Closed.closedStateOf(closedDeps({}, null), {}, 'e', shop, {}, null), null);
   });
   await it('closed state: payments that cannot be read give null amounts, never 0', async () => {
-    const out = await Closed.closedStateOf(closedDeps({ ok: false, note: 'x' }, null), noRecords,'e', shop, {}, { state: 'set_off', period: '2026-10', start: '2026-10-01' });
+    const out = await Closed.closedStateOf(closedDeps({ ok: false, note: 'x' }, null), {}, 'e', shop, {}, { state: 'set_off', period: '2026-10', start: '2026-10-01' });
     assert.deepStrictEqual(out, { closed: true, paid_minor: null, paid_on: null, still_to_pay_minor: null });
   });
   console.log(pass + ' passed');
