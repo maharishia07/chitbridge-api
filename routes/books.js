@@ -204,7 +204,7 @@ const vouchItem = (entry, rawOf) => ({ item: entry, chit_id: entry.source && ent
 async function daybookVouch(handle, e, req, entries, rawOf) {
   await require('../lib/bank-rec-log').acceptedLinksIn(handle, e, entries);
   await Evidence.attach(handle, entries.map((entry) => vouchItem(entry, rawOf)), { pack: BooksLib.packOf(req.books), cur: curOf(req), flag: true });
-  await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */
+  await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */ await require('../lib/books-narration').markByRule(handle, e, entries);
   const answered = await LiveBill.markReverseAnswers(handle, e, entries);
   const markSide = await marksIn(handle, req, 'acc.audit', entries.map((item) => item.entry_id)); /* MARK & QUERY: the marks of these entries, read in this same transaction (null while b868 is not run) */
   if (markSide) for (const item of entries) item.mark = markSide.byId[String(item.entry_id)] || null;
@@ -1203,6 +1203,7 @@ require('../lib/bank-rules-save-route')(router, { auth, noKey, editor, bankWrite
 require('../lib/books-risk-route')(router, { auth, noKey, ownerOrAccountant, on, declaresStatuses, checked, ctx, withEntity, curOf, partyNames, refusalOf, problem, costBlindSay: REPORT_COST_BLIND_SAY }); /* router.get('/risk') is mounted here from its own file (this one may not grow); the register reads the card from this line */
 // @does A year (or none) in -> we read each month's entries, bank, things to clear up, return and lock from their own readers -> one line a month with its open steps (no amounts).
 require('../lib/books-period-end-route')(router, { auth, periodsReader, on, declaresStatuses, checked, ctx, withEntity, isOwner, curOf, ownerOnly: SAID.ownerOnly, refusalOf, problem }); /* router.get('/period-end') is mounted here */
+require('../lib/bank-batch-route')(router, { auth, noKey, editor, bankWriter, on, onceOnly, bankRecordReader, declaresStatuses, checked, costBlindStops, isTheAccountant, ctx, withEntity, refusalOf, problem }); /* router.get('/bank/batches') router.post('/bank/batches') router.post('/bank/batches/:id/state') are mounted from their own file (this one may not grow) */
 /** GET /bank/log?account&from&to[&marks_limit=0..5000&marks_before=<seq>] → (marks: the newest marks_limit, oldest first, marks_next = the cursor of the next older page or null) { currency, account: { account_id, code, name }, marks (oldest first), statements (newest first), posted: [{ ref, entry_no, posting_date, made_at, made_by }] (the bank lines already posted, both ref forms), exceptions: [{ code: POSTED_NOT_ACCEPTED, entry_no, amount_minor, currency, … }] } — any login with the Ledger on. One transaction. */
 // @does A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.
 router.get('/bank/log', auth, noKey, bankRecordReader, on, ...checked('GET /bank/log'), async (req, res) => {
@@ -1597,7 +1598,6 @@ router.post('/parties/:id/dispute', auth, editor, on, ...checked('POST /parties/
     problem(req, res, refusalOf(err, req));
   }
 });
-
 /* ── the "＋ Entry" door: the grid, the preview, the everyday events ───────────────────────────────────────────── */
 const manualBook = () => require('../lib/books-manual');
 /** GET /events → { events: [{ kind, words, icon, band, voucher, fields, ledger_group, preview, post | route }], picks, pending, golden } — the grid; the screen holds no rules */
@@ -2372,7 +2372,7 @@ const route = (method, p, fn, gates) =>
 router.get('/assets', auth, owner, on, ...checked('GET /assets'), async (req, res) => {
   try {
     const assetBook = await Period().listAssets(ctx(req), req.books, dateQ(req.query.asOf, today(req)));
-    res.json({ currency: assetBook.currency, asOf: assetBook.asOf, assets: assetBook.assets, net_block: assetBook.net_block, total_wdv_minor: assetBook.total_wdv_minor });
+    res.json({ currency: assetBook.currency, asOf: assetBook.asOf, sale_tax: assetBook.sale_tax, assets: assetBook.assets, net_block: assetBook.net_block, total_wdv_minor: assetBook.total_wdv_minor });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }

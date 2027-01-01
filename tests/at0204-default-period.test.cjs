@@ -29,4 +29,15 @@ const two = [q('2026-Q0', '2026-04-01', '2026-06-30'), q('2026-Q1', '2026-07-01'
 assert.strictEqual(pick(two.map(stated), {}, null), '2026-Q0', 'earliest ended and unclosed first');
 assert.strictEqual(pick(two.map((p, i) => (i ? stated(p) : p)), {}, null), '2026-Q1', 'a period the books carry no state for (before they began) is not the one that needs action');
 assert.strictEqual(pick(two.map((p, i) => stated(i ? p : Object.assign({}, p, { closed: true }))), {}, null), '2026-Q1', 'first closed: the next one that needs action');
-console.log('at0204-default-period: 11 passed');
+/* the page's quarter: Apr-Jun ended with nothing, Jul-Sep ended with entries, Oct-Dec running. It opens on Jul-Sep and names Apr-Jun; both empty: the running one, both named */
+const { openedPeriod } = require('../lib/books-period');
+const open = two.map((item, i) => Object.assign(stated(item), { label: ['Apr-Jun', 'Jul-Sep', 'Oct-Dec'][i] }));
+(async () => {
+  const mixed = await openedPeriod(open, {}, null, TODAY, async (item) => item.period === '2026-Q1');
+  assert.strictEqual(mixed.period.period, '2026-Q1');
+  assert.deepStrictEqual(mixed.lateEmpty, { period: '2026-Q0', label: 'Apr-Jun', count: 1 });
+  const none = await openedPeriod(open, {}, null, TODAY, async () => false);
+  assert.strictEqual(none.period.period, '2026-Q2');
+  assert.deepStrictEqual(none.lateEmpty, { period: '2026-Q0', label: 'Apr-Jun, Jul-Sep', count: 2 });
+  console.log('at0204-default-period: 15 passed');
+})().catch((error) => { console.error(error); process.exitCode = 1; });

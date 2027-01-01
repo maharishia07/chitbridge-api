@@ -57,8 +57,6 @@ const zonelessIn = (text) => text.split('\n').map((l, i) => [i + 1, l]).filter((
 /* the ratchet, dated 30 Nov 2026: [file, the line's own text (a shifted line number does not matter), line at that date, owner]. MAY ONLY SHRINK. */
 const ZONELESS_OK = [
   ['lib/books.js', 'date: CLOCK.today(), amount: given.amount', 759, 'AS-AT G9: the posting preview; as-at build (same line, moved into suggestionFor by FIN-173)'],
-  ['lib/books.js', 'confirmItems(items, confirmed, isoDay(entryEvent.date) || CLOCK.today())', 1067, 'AS-AT G1: books confirm day; as-at build'],
-  ['lib/books.js', '    isoDay(entryEvent.date) || CLOCK.today()', 1101, 'AS-AT G1: books confirm day; as-at build'],
   ['lib/books.js', 'const today = options.today || CLOCK.today(),', 1561, 'AS-AT G4: the dues / ageing default day; as-at build'],
   ['lib/books-action-queue.js', "require('./shop-clock').today(), -14)", 77, 'AS-AT G10: the action queue window; as-at build'],
   ['lib/books-pack-pin.js', "if (!day) day = require('./shop-clock').today();", 28, 'AS-AT G6: the pack in force today; as-at build'],

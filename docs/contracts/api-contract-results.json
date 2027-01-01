@@ -130,6 +130,14 @@
     400
    ]
   },
+  "DELETE /api/governance/bank-accounts/:ref": {
+   "cases": 3,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "DELETE /api/keys/:jti": {
    "cases": 3,
    "failed": 0,
@@ -380,6 +388,14 @@
   },
   "GET /api/books/bank/answers": {
    "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "GET /api/books/bank/batches": {
+   "cases": 4,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -1282,6 +1298,14 @@
     422
    ]
   },
+  "GET /api/governance/bank-accounts": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/governance/boilerplate/:key": {
    "cases": 3,
    "failed": 0,
@@ -2050,6 +2074,14 @@
     400
    ]
   },
+  "PATCH /api/governance/bank-accounts/:ref": {
+   "cases": 18,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "PATCH /api/products/:id": {
    "cases": 7,
    "failed": 0,
@@ -2388,6 +2420,22 @@
   },
   "POST /api/books/backfill": {
    "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/books/bank/batches": {
+   "cases": 6,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/books/bank/batches/:id/state": {
+   "cases": 6,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -3724,6 +3772,30 @@
   },
   "POST /api/governance/ai-draft": {
    "cases": 5,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/governance/bank-accounts": {
+   "cases": 20,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/governance/bank-accounts/:ref/bring-back": {
+   "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/governance/bank-accounts/:ref/retire": {
+   "cases": 4,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [

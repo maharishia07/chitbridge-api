@@ -88973,6 +88973,1216 @@
      }
     }
    ]
+  },
+  "GET /api/books/bank/batches": {
+   "answers": [
+    {
+     "scenario": "batch-list-bad-page",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "limit must be at least 1.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "limit",
+      "errors": [
+       {
+        "field": "limit",
+        "code": "WRONG_VALUE",
+        "detail": "limit must be at least 1."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "limit must be at least 1.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "limit",
+      "errors": [
+       {
+        "field": "limit",
+        "code": "WRONG_VALUE",
+        "detail": "limit must be at least 1."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "batch-list-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in to use the ledger.",
+      "message": "Sign in to use the ledger.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to use the ledger.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     },
+     "fixture": {
+      "error": "Sign in to use the ledger.",
+      "message": "Sign in to use the ledger.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to use the ledger.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     }
+    },
+    {
+     "scenario": "ledger-off",
+     "status": 404,
+     "body_keys": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     },
+     "fixture": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    }
+   ]
+  },
+  "POST /api/books/bank/batches/:id/state": {
+   "answers": [
+    {
+     "scenario": "bad-id",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "act is needed.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "act",
+      "errors": [
+       {
+        "field": "act",
+        "code": "MISSING_FIELD",
+        "detail": "act is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "act is needed.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "act",
+      "errors": [
+       {
+        "field": "act",
+        "code": "MISSING_FIELD",
+        "detail": "act is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "batch-state-bad-act",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "act must be one of: pause, go, stop.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "act",
+      "errors": [
+       {
+        "field": "act",
+        "code": "WRONG_VALUE",
+        "detail": "act must be one of: pause, go, stop."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "act must be one of: pause, go, stop.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "act",
+      "errors": [
+       {
+        "field": "act",
+        "code": "WRONG_VALUE",
+        "detail": "act must be one of: pause, go, stop."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "batch-state-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "batch-stop-finished-nothing-waiting",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/batch_cannot_stop",
+      "title": "Cannot stop this upload",
+      "status": 409,
+      "code": "BATCH_CANNOT_STOP",
+      "detail": "This upload is finished. There is nothing to stop.",
+      "hint": "Reload the list to see where the upload stands.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/batch_cannot_stop",
+      "title": "Cannot stop this upload",
+      "status": 409,
+      "code": "BATCH_CANNOT_STOP",
+      "detail": "This upload is finished. There is nothing to stop.",
+      "hint": "Reload the list to see where the upload stands.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "batch-stop-while-running",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/batch_cannot_stop",
+      "title": "Cannot stop this upload",
+      "status": 409,
+      "code": "BATCH_CANNOT_STOP",
+      "detail": "Pause it first, then stop it.",
+      "hint": "Reload the list to see where the upload stands.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/batch_cannot_stop",
+      "title": "Cannot stop this upload",
+      "status": 409,
+      "code": "BATCH_CANNOT_STOP",
+      "detail": "Pause it first, then stop it.",
+      "hint": "Reload the list to see where the upload stands.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in to use the ledger.",
+      "message": "Sign in to use the ledger.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to use the ledger.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     },
+     "fixture": {
+      "error": "Sign in to use the ledger.",
+      "message": "Sign in to use the ledger.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to use the ledger.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     }
+    },
+    {
+     "scenario": "ledger-off",
+     "status": 404,
+     "body_keys": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     },
+     "fixture": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "act is needed.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "act",
+      "errors": [
+       {
+        "field": "act",
+        "code": "MISSING_FIELD",
+        "detail": "act is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "act is needed.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "act",
+      "errors": [
+       {
+        "field": "act",
+        "code": "MISSING_FIELD",
+        "detail": "act is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "message": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "may": false,
+      "why": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "message": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "may": false,
+      "why": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "stale-page",
+     "status": 409,
+     "body_keys": {
+      "error": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "message": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "type": "https://chitbridge.com/problems/store_mismatch",
+      "title": "Another store is open",
+      "status": 409,
+      "code": "STORE_MISMATCH",
+      "detail": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "hint": "Open the store again.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "message": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "type": "https://chitbridge.com/problems/store_mismatch",
+      "title": "Another store is open",
+      "status": 409,
+      "code": "STORE_MISMATCH",
+      "detail": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "hint": "Open the store again.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Your access is view-only. You can read this chit but not change it.",
+      "message": "Your access is view-only. You can read this chit but not change it.",
+      "why": "read_only",
+      "type": "https://chitbridge.com/problems/read_only",
+      "title": "View only",
+      "status": 403,
+      "code": "READ_ONLY",
+      "detail": "Your access is view-only. You can read this chit but not change it.",
+      "hint": "Ask the owner for edit access.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Your access is view-only. You can read this chit but not change it.",
+      "message": "Your access is view-only. You can read this chit but not change it.",
+      "why": "read_only",
+      "type": "https://chitbridge.com/problems/read_only",
+      "title": "View only",
+      "status": 403,
+      "code": "READ_ONLY",
+      "detail": "Your access is view-only. You can read this chit but not change it.",
+      "hint": "Ask the owner for edit access.",
+      "request_id": "req-test"
+     }
+    }
+   ]
+  },
+  "POST /api/books/bank/batches": {
+   "answers": [
+    {
+     "scenario": "batch-account-not-in-book",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/books_not_found",
+      "title": "Bank account not found",
+      "status": 404,
+      "code": "BOOKS_NOT_FOUND",
+      "detail": "That bank account is not in this book. Nothing was started.",
+      "hint": "Pick the bank account from the list and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Pick the bank account from the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/books_not_found",
+      "title": "Bank account not found",
+      "status": 404,
+      "code": "BOOKS_NOT_FOUND",
+      "detail": "That bank account is not in this book. Nothing was started.",
+      "hint": "Pick the bank account from the list and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Pick the bank account from the list"
+      }
+     }
+    },
+    {
+     "scenario": "batch-db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "batch-file-of-another-account",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "That statement is not one kept for this bank account. Nothing was started.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "That statement is not one kept for this bank account. Nothing was started.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "refresh",
+       "label": "Reload the list"
+      }
+     }
+    },
+    {
+     "scenario": "batch-file-other-money",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/currency_mismatch",
+      "title": "Wrong currency",
+      "status": 409,
+      "code": "CURRENCY_MISMATCH",
+      "detail": "That file is not in the book's currency. Nothing was started.",
+      "hint": "Use the currency of this document or account, or leave the currency out; an amount is never converted.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Use this document's currency"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/currency_mismatch",
+      "title": "Wrong currency",
+      "status": 409,
+      "code": "CURRENCY_MISMATCH",
+      "detail": "That file is not in the book's currency. Nothing was started.",
+      "hint": "Use the currency of this document or account, or leave the currency out; an amount is never converted.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Use this document's currency"
+      }
+     }
+    },
+    {
+     "scenario": "batch-not-allowed-to-post",
+     "status": 403,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/rules_may_not_post",
+      "title": "Posting not allowed",
+      "status": 403,
+      "code": "RULES_MAY_NOT_POST",
+      "detail": "Your entries do not post by themselves here, so a batch cannot run for you. Add the lines on the Bank page. Nothing was started.",
+      "hint": "Ask the owner for posting access.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/rules_may_not_post",
+      "title": "Posting not allowed",
+      "status": 403,
+      "code": "RULES_MAY_NOT_POST",
+      "detail": "Your entries do not post by themselves here, so a batch cannot run for you. Add the lines on the Bank page. Nothing was started.",
+      "hint": "Ask the owner for posting access.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "batch-same-file-again",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/batch_already_running",
+      "title": "Batch not finished",
+      "status": 409,
+      "code": "BATCH_ALREADY_RUNNING",
+      "detail": "This statement has a batch that is not finished, so a second one was not started.",
+      "hint": "Open Batch upload and let it finish.",
+      "request_id": "req-test",
+      "fix": {
+       "link": "/accounts.html#bankbatch",
+       "label": "Open Batch upload"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/batch_already_running",
+      "title": "Batch not finished",
+      "status": 409,
+      "code": "BATCH_ALREADY_RUNNING",
+      "detail": "This statement has a batch that is not finished, so a second one was not started.",
+      "hint": "Open Batch upload and let it finish.",
+      "request_id": "req-test",
+      "fix": {
+       "link": "/accounts.html#bankbatch",
+       "label": "Open Batch upload"
+      }
+     }
+    },
+    {
+     "scenario": "batch-seat-without-costs",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "message": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "may": false,
+      "why": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "message": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "may": false,
+      "why": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "batch-switched-off",
+     "status": 503,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/books_not_migrated",
+      "title": "Ledger update pending",
+      "status": 503,
+      "code": "BOOKS_NOT_MIGRATED",
+      "detail": "Batch upload arrives after the next update. Nothing was started.",
+      "hint": "Try again after the next update.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/books_not_migrated",
+      "title": "Ledger update pending",
+      "status": 503,
+      "code": "BOOKS_NOT_MIGRATED",
+      "detail": "Batch upload arrives after the next update. Nothing was started.",
+      "hint": "Try again after the next update.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     },
+     "fixture": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test",
+      "fix": {
+       "none": true,
+       "label": "Tell support the code"
+      }
+     }
+    },
+    {
+     "scenario": "key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Sign in to use the ledger.",
+      "message": "Sign in to use the ledger.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to use the ledger.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     },
+     "fixture": {
+      "error": "Sign in to use the ledger.",
+      "message": "Sign in to use the ledger.",
+      "type": "https://chitbridge.com/problems/sign_in_for_ledger",
+      "title": "Sign in as a person",
+      "status": 403,
+      "code": "SIGN_IN_FOR_LEDGER",
+      "detail": "Sign in to use the ledger.",
+      "hint": "A counter or device key cannot use the ledger.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "signin",
+       "label": "Sign in as a person"
+      }
+     }
+    },
+    {
+     "scenario": "ledger-off",
+     "status": 404,
+     "body_keys": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     },
+     "fixture": {
+      "error": "Not found",
+      "type": "https://chitbridge.com/problems/ledger_off",
+      "title": "Ledger switched off",
+      "status": 404,
+      "code": "LEDGER_OFF",
+      "detail": "This shop has not switched the ledger on.",
+      "hint": "The owner can switch it on.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner to switch it on"
+      }
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "account",
+      "errors": [
+       {
+        "field": "account",
+        "code": "MISSING_FIELD",
+        "detail": "account is needed."
+       },
+       {
+        "field": "file_id",
+        "code": "MISSING_FIELD",
+        "detail": "file_id is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "account",
+      "errors": [
+       {
+        "field": "account",
+        "code": "MISSING_FIELD",
+        "detail": "account is needed."
+       },
+       {
+        "field": "file_id",
+        "code": "MISSING_FIELD",
+        "detail": "file_id is needed."
+       }
+      ],
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix the fields listed"
+      }
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "message": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "may": false,
+      "why": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     },
+     "fixture": {
+      "error": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "message": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "may": false,
+      "why": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner or the shop's accountant or bookkeeper may keep or sign off a bank reconciliation.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "ask-owner",
+       "who": "owner",
+       "label": "Ask the owner for access"
+      }
+     }
+    },
+    {
+     "scenario": "stale-page",
+     "status": 409,
+     "body_keys": {
+      "error": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "message": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "type": "https://chitbridge.com/problems/store_mismatch",
+      "title": "Another store is open",
+      "status": 409,
+      "code": "STORE_MISMATCH",
+      "detail": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "hint": "Open the store again.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "message": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "type": "https://chitbridge.com/problems/store_mismatch",
+      "title": "Another store is open",
+      "status": 409,
+      "code": "STORE_MISMATCH",
+      "detail": "This page is open on another store than the one you are working in. Nothing was saved. Open the store again.",
+      "hint": "Open the store again.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Your access is view-only. You can read this chit but not change it.",
+      "message": "Your access is view-only. You can read this chit but not change it.",
+      "why": "read_only",
+      "type": "https://chitbridge.com/problems/read_only",
+      "title": "View only",
+      "status": 403,
+      "code": "READ_ONLY",
+      "detail": "Your access is view-only. You can read this chit but not change it.",
+      "hint": "Ask the owner for edit access.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Your access is view-only. You can read this chit but not change it.",
+      "message": "Your access is view-only. You can read this chit but not change it.",
+      "why": "read_only",
+      "type": "https://chitbridge.com/problems/read_only",
+      "title": "View only",
+      "status": 403,
+      "code": "READ_ONLY",
+      "detail": "Your access is view-only. You can read this chit but not change it.",
+      "hint": "Ask the owner for edit access.",
+      "request_id": "req-test"
+     }
+    }
+   ]
   }
  },
  "global": {

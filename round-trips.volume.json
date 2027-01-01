@@ -30,6 +30,7 @@
   "GET /api/books/attention",
   "GET /api/books/backfill",
   "GET /api/books/bank/answers",
+  "GET /api/books/bank/batches",
   "GET /api/books/bank/log",
   "GET /api/books/bank/rail",
   "GET /api/books/bank/rules",
@@ -113,6 +114,7 @@
   "GET /api/folders/:id/rules",
   "GET /api/forms/:key",
   "GET /api/forms/instances/:id",
+  "GET /api/governance/bank-accounts",
   "GET /api/governance/boilerplate/:key",
   "GET /api/governance/entities/:id",
   "GET /api/governance/readiness/:bridge_id",
@@ -626,6 +628,19 @@
    "exercised": false
   },
   "GET /api/books/bank/answers": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": false
+  },
+  "GET /api/books/bank/batches": {
    "0": {
     "trips": 1
    },
@@ -2496,6 +2511,19 @@
    },
    "grows": false,
    "exercised": true
+  },
+  "GET /api/governance/bank-accounts": {
+   "0": {
+    "trips": 0
+   },
+   "10": {
+    "trips": 0
+   },
+   "100": {
+    "trips": 0
+   },
+   "grows": false,
+   "exercised": false
   },
   "GET /api/governance/boilerplate/:key": {
    "0": {

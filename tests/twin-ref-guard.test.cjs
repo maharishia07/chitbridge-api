@@ -34,6 +34,8 @@ r = pick('feat/none', 'area/x', 'feat/', 'area/'); ok(/ref=develop kind=develop/
 /* guard: the script itself must name develop as the fallback before main */
 const src = fs.readFileSync(path.join(root, 'tools', 'twin-ref.sh'), 'utf8');
 ok(/elif exists develop; then ref=develop/.test(src), 'twin-ref.sh falls back to develop before main (undo it and the stacked-base cases fail)');
+/* 1 Jan: inside a checkout git sent the stored sign-in of THIS repo, so the private engines read as "no branch" and the run took their old main; the read must drop it */
+ok(/NOHEAD="http\.https:\/\/github\.com\/\.extraheader="/.test(src) && /exists\(\) \{[^\n]*git -c "\$NOHEAD" ls-remote/.test(src), 'twin-ref.sh asks for a branch without the sign-in the checkout stored (a private twin is found from inside a checkout)');
 r = pick('feat/none', ''); ok(/ref=develop kind=base/.test(r.out), 'push run on a feature branch -> develop');
 /* platform 1202: a twin branch whose PR is merged (not in the open list) is stale: fall to the base; an open one still wins */
 r = pickWith({ TWIN_OPEN_LIST: '' }, 'feat/has-twin', 'develop'); ok(/ref=develop kind=base/.test(r.out), 'a same-named branch with no OPEN PR (merged twin) -> base, not the stale twin');

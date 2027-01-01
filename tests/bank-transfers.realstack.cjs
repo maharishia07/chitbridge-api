@@ -56,6 +56,9 @@ async function shopOf(country, currency, timezone, fy) {
   biz.own = { identity_id: biz.id, bridge_id: bridgeId, identity_type: 'entity', parent_entity_id: null, display_name: identity.display_name };
   const on = await call(biz.own, 'POST', '/api/books/enable', {});
   if (on.status !== 200) throw new Error('enable ' + said(on));
+  /* ARM: books switched on 60 days ago. A shop whose financial year starts in January and that is switched on in January rightly refuses last year's bank lines; the lines below go back 40 days */
+  await withEntity(biz.id, (h) => h.query('UPDATE books_setting SET enabled_at = $2 WHERE entity_id = $1', [biz.id, new Date(Date.now() - 60 * 86400000).toISOString()]));
+  require(path.join(API, 'lib', 'books-hooks')).forget(biz.id);
   return biz;
 }
 const moneyIn = (M, code) => withEntity(M.id, (h) => h.query('SELECT COALESCE(SUM(l.dr_minor - l.cr_minor), 0)::bigint AS held FROM journal_line l JOIN ledger_account a ON a.account_id = l.account_id AND a.entity_id = l.entity_id WHERE l.entity_id = $1 AND a.code = $2', [M.id, code])).then((r) => Number(r.rows[0].held));

@@ -272,7 +272,12 @@
   "POST /api/ctp/query": 44,
   "POST /api/till/pair/claim": 1,
   "GET /api/signin/provider/:key/start": 2,
-  "GET /api/signin/provider/:key/callback": 3
+  "GET /api/signin/provider/:key/callback": 3,
+  "POST /api/governance/bank-accounts": 1,
+  "PATCH /api/governance/bank-accounts/:ref": 2,
+  "POST /api/governance/bank-accounts/:ref/retire": 2,
+  "POST /api/governance/bank-accounts/:ref/bring-back": 1,
+  "DELETE /api/governance/bank-accounts/:ref": 1
  },
  "measured": {
   "POST /api/network/entities": {
@@ -916,6 +921,36 @@
    "status": 302,
    "basis": "measured 2026-11-18 on a throwaway postgres:16 + api at ed59beebf (sit-root), CB_TRIPS=1, mock OIDC provider (oauth2-mock-server, SIGNIN_STANDIN); 302 is the route's answer",
    "at": "2026-11-18"
+  },
+  "POST /api/governance/bank-accounts": {
+   "trips": 1,
+   "status": 201,
+   "basis": "live from sit-in 2026-12-31 (a second api of this source beside the box's own, a shop made by the run; the dearest of 8 calls)",
+   "at": "2026-12-31"
+  },
+  "PATCH /api/governance/bank-accounts/:ref": {
+   "trips": 2,
+   "status": 200,
+   "basis": "live from sit-in 2026-12-31 (a second api of this source beside the box's own, a shop made by the run; the dearest of 8 calls)",
+   "at": "2026-12-31"
+  },
+  "POST /api/governance/bank-accounts/:ref/retire": {
+   "trips": 2,
+   "status": 200,
+   "basis": "live from sit-in 2026-12-31 (a second api of this source beside the box's own, a shop made by the run; the dearest of 8 calls)",
+   "at": "2026-12-31"
+  },
+  "POST /api/governance/bank-accounts/:ref/bring-back": {
+   "trips": 1,
+   "status": 200,
+   "basis": "live from sit-in 2026-12-31 (a second api of this source beside the box's own, a shop made by the run; the dearest of 8 calls)",
+   "at": "2026-12-31"
+  },
+  "DELETE /api/governance/bank-accounts/:ref": {
+   "trips": 1,
+   "status": 200,
+   "basis": "live from sit-in 2026-12-31 (a second api of this source beside the box's own, a shop made by the run; the dearest of 8 calls)",
+   "at": "2026-12-31"
   }
  },
  "_about": "Live counts of the routes the harness reached (tools/live-trips.cjs, SPD-39): measured[route] = { trips, status, basis, at }; routes[route] carries the same trips for tests/round-trips-all.test.cjs."

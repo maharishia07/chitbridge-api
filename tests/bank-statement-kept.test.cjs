@@ -43,7 +43,7 @@ const ask = (db, extra) => Page.list(db, 'e1', Object.assign({ accounts: ACCOUNT
   assert.strictEqual(first.kept_capped, false);
   assert.strictEqual(first.kept[0].open_lines, 2);
   assert.strictEqual(first.kept[0].closing_minor, 1000);
-  assert.deepStrictEqual(Object.keys(first.kept[0]).sort(), ['account_id', 'added_at', 'by_firm', 'by_name', 'closing_minor', 'currency', 'id', 'name', 'open_lines', 'overlaps', 'period_from', 'period_to'], 'only what the page reads');
+  assert.deepStrictEqual(Object.keys(first.kept[0]).sort(), ['account_id', 'added_at', 'by_firm', 'by_name', 'closing_minor', 'counting_minor', 'currency', 'id', 'name', 'open_lines', 'overlaps', 'period_from', 'period_to'], 'only what the page reads');
   assert.ok(first.cells.every((cell) => !cell.missing), 'every account month has its statement');
 
   const next = await ask(database(), { after: first.next });

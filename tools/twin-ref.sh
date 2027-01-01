@@ -11,7 +11,10 @@ head="${HEAD_REF:-}"; base="${BASE_REF:-}"
 urlbase="${TWIN_URL_BASE:-https://github.com/maharishia07}"
 url="$urlbase/$repo"
 [ -n "${TWIN_TOKEN:-}" ] && url="${url/https:\/\//https://x-access-token:${TWIN_TOKEN}@}"
-exists() { [ -n "$1" ] && git ls-remote --exit-code --heads "$url" "$1" >/dev/null 2>&1; }
+# Run inside a checkout, git sends the sign-in actions/checkout stored there (this repo only) instead of the token in the address: a private twin then reads as "no such branch"
+# and the run silently took its main (1 Jan: two bank files ran against engines of 28 Nov). The empty header drops that stored sign-in for these reads.
+NOHEAD="http.https://github.com/.extraheader="
+exists() { [ -n "$1" ] && git -c "$NOHEAD" ls-remote --exit-code --heads "$url" "$1" >/dev/null 2>&1; }
 twin="$head"
 if [ -n "$from" ]; then case "$head" in "$from"*) twin="$to${head#"$from"}";; esac; fi
 if [ -z "$base" ]; then case "$head" in main|develop) base="$head";; *) base="develop";; esac; fi

@@ -8,6 +8,7 @@
    "body": {
     "currency": "INR",
     "asOf": "2026-09-30",
+    "sale_tax": null,
     "assets": [
      {
       "entity": "11111111-1111-4111-8111-111111111111",
@@ -57,6 +58,7 @@
    "body": {
     "currency": "INR",
     "asOf": "2027-03-31",
+    "sale_tax": null,
     "assets": [
      {
       "entity": "11111111-1111-4111-8111-111111111111",
@@ -106,6 +108,7 @@
    "body": {
     "currency": "INR",
     "asOf": "2026-06-30",
+    "sale_tax": null,
     "assets": [
      {
       "entity": "11111111-1111-4111-8111-111111111111",
@@ -506,6 +509,7 @@
     ],
     "cite": "ato.gov.au › GST labels on your BAS; Simpler BAS (turnover under A$10 million)",
     "credit_waiting": {
+     "words": null,
      "count": 0,
      "tax_minor": 0,
      "currency": "AUD",
@@ -522,6 +526,7 @@
       "tax_minor": 0
      }
     },
+    "tax_basis": "accrual",
     "reconciliation": {
      "currency": "AUD",
      "basis": "accrual",
@@ -677,7 +682,9 @@
     "moved": false,
     "lines": 4,
     "items": 0,
-    "note": null,
+    "note": "GST on this sale is not worked out here yet.",
+    "tax_minor": 0,
+    "gain_minor": -520000,
     "asset": {
      "entity": "11111111-1111-4111-8111-111111111111",
      "asset_id": "55555555-5555-4555-8555-000000000001",
@@ -696,6 +703,7 @@
      "disposal_entry_id": "00000000-0000-4000-8000-000000000119",
      "proceeds_minor": 2000000,
      "created_by": "11111111-1111-4111-8111-111111111111",
+     "proceeds_tax_minor": 0,
      "wdv_minor": 0
     }
    }
@@ -742,7 +750,9 @@
     "moved": false,
     "lines": 4,
     "items": 0,
-    "note": null,
+    "note": "GST on this sale is not worked out here yet.",
+    "tax_minor": 0,
+    "gain_minor": -1000,
     "asset": {
      "entity": "22222222-2222-4222-8222-222222222222",
      "asset_id": "55555555-5555-4555-8555-000000000002",
@@ -761,6 +771,7 @@
      "disposal_entry_id": "00000000-0000-4000-8000-000000000249",
      "proceeds_minor": 5000,
      "created_by": "22222222-2222-4222-8222-222222222222",
+     "proceeds_tax_minor": 0,
      "wdv_minor": 0
     }
    }
