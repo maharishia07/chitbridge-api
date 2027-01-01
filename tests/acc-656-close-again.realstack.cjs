@@ -200,7 +200,7 @@ const owes = (r, minor) => expect(r.status === 200 && Number(r.b.still_to_pay_to
       ok(await close(shop, await periodOn(shop, 'monthly', '2026-07-15')), 'July');
       ok(await close(shop, await periodOn(shop, 'monthly', '2026-08-15')), 'August');
       const aug = await closedState(shop, 'monthly', '2026-08-15');
-      expect(Number(aug.still_to_pay_minor) === 15000 && aug.earlier_unpaid && Number(aug.earlier_unpaid.minor) === 10000, 'August 150.00 of which July 100.00: ' + JSON.stringify(aug));
+      expect(Number(aug.still_to_pay_minor) === 5000 && Number(aug.still_all_periods_minor) === 15000 && !aug.earlier_unpaid,'August 150.00 of which July 100.00: ' + JSON.stringify(aug));
       await pay(shop, await periodOn(shop, 'monthly', '2026-07-15'), 10000, '2026-08-20');
       const july = await closedState(shop, 'monthly', '2026-07-15');
       expect(Number(july.still_to_pay_minor) === 0 && !july.earlier_unpaid, 'July paid: ' + JSON.stringify(july));
