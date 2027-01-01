@@ -27,6 +27,7 @@ const WRITE_ALLOW = {
   /* public by design — the caller has no login yet, or proves itself another way */
   'POST /api/actors/login': 'sign-in door for a co-assist (rate-limited signin.door + verifyChecks)',
   'POST /api/entities/register': 'a new shop registers itself (signin.door + askChecks)',
+  'POST /api/entities/register/finish': 'a new shop finishes registering: public, opens only with the 30-minute ticket a right e-mail code gave (signin.door + finishCap)',
   'POST /api/entities/verify': 'sign-in code check (signin.door + verifyChecks)',
   'POST /api/signin/ask': 'sign-in code request (signin.door)',
   'POST /api/signin/verify': 'sign-in code check (signin.door + verifyChecks)',

@@ -983,6 +983,7 @@
    "owner_area": "books",
    "since": "2026-10-22",
    "raised_by": [
+    "GET /api/books/assets/:id/missed-years",
     "GET /api/books/bank/answers",
     "GET /api/books/bank/batches",
     "GET /api/books/bank/log",
@@ -1007,22 +1008,55 @@
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books-actions/drafts/:id/send",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/assets/:id/method",
+    "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/batches",
     "POST /api/books/bank/batches/:id/state",
     "POST /api/books/bank/rules",
     "POST /api/books/bank/rules/post",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/transfers/accept",
     "POST /api/books/check",
+    "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
     "POST /api/books/enable",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/correct",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
+    "POST /api/books/move-in/import",
     "POST /api/books/move-in/preview",
+    "POST /api/books/opening",
+    "POST /api/books/opening/replace",
     "POST /api/books/outbox/retry",
     "POST /api/books/packs",
+    "POST /api/books/parties/:id/dispute",
     "POST /api/books/payments",
+    "POST /api/books/payments/:id/confirm",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/write-off",
+    "POST /api/books/year/:fy/close",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
+    "POST /api/people/pay-run",
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
@@ -10449,6 +10483,7 @@
     "POST /api/assist/conform",
     "POST /api/catalogue/:bridge_id/login/verify",
     "POST /api/catalogue/:bridge_id/order/confirm",
+    "POST /api/entities/register/finish",
     "POST /api/signin/provider/choose",
     "POST /api/signin/provider/handoff",
     "POST /api/signin/renew",
@@ -13151,6 +13186,7 @@
     "POST /api/definitions",
     "POST /api/definitions/freeze",
     "POST /api/entities/register",
+    "POST /api/entities/register/finish",
     "POST /api/entities/verify",
     "POST /api/folders",
     "POST /api/folders/:id/rules",
@@ -17615,6 +17651,7 @@
     "POST /api/ctp/deliver",
     "POST /api/definitions",
     "POST /api/definitions/freeze",
+    "POST /api/entities/register/finish",
     "POST /api/flags",
     "POST /api/flags/:id/messages",
     "POST /api/flags/:id/remove",
@@ -17899,6 +17936,7 @@
    "raised_by": [
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/signin/provider/:key/callback",
+    "POST /api/entities/register/finish",
     "POST /api/session/pin",
     "POST /api/session/pin/remove",
     "POST /api/session/unlock",
@@ -18436,6 +18474,7 @@
     "GET /api/signin/provider/:key/start",
     "POST /api/catalogue/:bridge_id/login/verify",
     "POST /api/catalogue/:bridge_id/order/confirm",
+    "POST /api/entities/register/finish",
     "POST /api/signin/provider/choose",
     "POST /api/signin/provider/handoff",
     "POST /api/signin/provider/link/start",
@@ -22090,6 +22129,7 @@
     "POST /api/ctp/deliver",
     "POST /api/ctp/query",
     "POST /api/entities/register",
+    "POST /api/entities/register/finish",
     "POST /api/products/bulk",
     "POST /api/products/import",
     "POST /api/products/import/preflight",
@@ -22541,6 +22581,47 @@
    "since": "2026-11-07",
    "raised_by": [
     "PUT /api/assist/catalogue-source"
+   ]
+  },
+  {
+   "code": "REGISTRATION_EXPIRED",
+   "status": "401",
+   "title": "Registration took too long",
+   "shopkeeper": "That took too long.",
+   "hint": "Sign in with your e-mail and you come back to this step.",
+   "owner_area": "entities",
+   "since": "2027-01-01",
+   "raised_by": [
+    "POST /api/entities/register/finish"
+   ]
+  },
+  {
+   "code": "REGISTRATION_FINISHED",
+   "status": "409",
+   "title": "Registration already finished",
+   "shopkeeper": "This registration is already finished.",
+   "hint": "Sign in with your e-mail.",
+   "owner_area": "entities",
+   "since": "2027-01-01",
+   "raised_by": [
+    "POST /api/entities/register/finish"
+   ]
+  },
+  {
+   "code": "REGISTRATION_UNFINISHED",
+   "status": "409",
+   "title": "Registration not finished",
+   "shopkeeper": "This registration is not finished yet.",
+   "hint": "Finish the last step of registering.",
+   "owner_area": "entities",
+   "since": "2027-01-01",
+   "raised_by": [
+    "POST /api/catalogue/:bridge_id/login/verify",
+    "POST /api/catalogue/:bridge_id/order/confirm",
+    "POST /api/entities/register/finish",
+    "POST /api/signin/provider/choose",
+    "POST /api/signin/provider/handoff",
+    "POST /api/signin/verify"
    ]
   },
   {
@@ -24141,6 +24222,7 @@
     "POST /api/assist/conform",
     "POST /api/catalogue/:bridge_id/login/verify",
     "POST /api/catalogue/:bridge_id/order/confirm",
+    "POST /api/entities/register/finish",
     "POST /api/signin/provider/choose",
     "POST /api/signin/provider/handoff",
     "POST /api/signin/provider/link/start",
@@ -24159,11 +24241,17 @@
    "owner_area": "identity-auth",
    "since": "2026-10-22",
    "raised_by": [
+    "DELETE /api/signin/provider/links/:link_id",
     "POST /api/catalogue/:bridge_id/login/verify",
     "POST /api/catalogue/:bridge_id/order/confirm",
+    "POST /api/entities/register/finish",
+    "POST /api/session/pin/remove",
     "POST /api/signin/provider/choose",
     "POST /api/signin/provider/handoff",
-    "POST /api/signin/verify"
+    "POST /api/signin/provider/link/start",
+    "POST /api/signin/verify",
+    "PUT /api/actors/change-pin",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -26251,6 +26339,18 @@
    "mark": "api-only"
   },
   {
+   "code": "TERMS_REQUIRED",
+   "status": "400",
+   "title": "Terms not accepted",
+   "shopkeeper": "Accept the terms to finish.",
+   "hint": "Tick the box and finish.",
+   "owner_area": "entities",
+   "since": "2027-01-01",
+   "raised_by": [
+    "POST /api/entities/register/finish"
+   ]
+  },
+  {
    "code": "TESTING_BAD_REQUEST",
    "status": "400",
    "title": "The test board needs something else",
@@ -26866,6 +26966,7 @@
    "raised_by": [
     "GET /api/entities/me",
     "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/entities/register/finish",
     "POST /api/integrations/profile",
     "POST /api/till/shop",
     "PUT /api/governance/profile/vault"
@@ -26882,6 +26983,7 @@
    "raised_by": [
     "GET /api/entities/me",
     "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/entities/register/finish",
     "POST /api/integrations/profile",
     "POST /api/till/shop",
     "PUT /api/governance/profile/vault"
@@ -27190,6 +27292,7 @@
    "raised_by": [
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/signin/provider/:key/callback",
+    "POST /api/entities/register/finish",
     "POST /api/session/pin",
     "POST /api/session/pin/remove",
     "POST /api/session/unlock",

@@ -828,6 +828,9 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | REFUND_TENDER_MISMATCH | 409 | Refund by another tender | This refund goes back by a different tender than the bill was paid with. | Refund by the tender the bill was paid with, or ask the owner or a manager to approve it with a reason. | - | chits | 2026-11-21 |
 | REFUSED | varies | Refused | That could not be done as asked. | Read the line shown, change what you sent and try again. | - | crm | 2026-10-23 |
 | REGION_STORE_MISSING | 503 | Regions not ready | Regional scatter arrives after the next update. No regional figures are shown meanwhile. | Try again after the next update. | - | assist | 2026-11-07 |
+| REGISTRATION_EXPIRED | 401 | Registration took too long | That took too long. | Sign in with your e-mail and you come back to this step. | - | entities | 2027-01-01 |
+| REGISTRATION_FINISHED | 409 | Registration already finished | This registration is already finished. | Sign in with your e-mail. | - | entities | 2027-01-01 |
+| REGISTRATION_UNFINISHED | 409 | Registration not finished | This registration is not finished yet. | Finish the last step of registering. | - | entities | 2027-01-01 |
 | REG_KIND_NOT_OFFERED | 400 | Registration kind not offered | That kind of tax registration is not offered in your country. | Pick one of the kinds listed. | - | policy | 2026-10-23 |
 | REL_EXISTS | 409 | Already on your list | They are already on your list. | Open the list to find them. | - | relationships | 2026-10-23 |
 | REL_ID_BUSY | 409 | Could not make an id | We could not give them an id just now. | Try once more. | - | relationships | 2026-10-23 |
@@ -976,6 +979,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | TAX_SHELF_UNREADABLE | 503 | Tax not checked | The shop’s tax details could not be read, so this was not made. Nothing was saved. | Try again in a moment; if it repeats, tell us. | - | accounting | 2026-11-21 |
 | TAX_RATE_STARTS_LATER | 409 | No tax rate for today | An item has no tax rate for today, so this was not made. Nothing was saved. | The shop sets today’s rate in Setup, Taxes. | - | accounting | 2026-12-26 |
 | TENDER_SUM_MISMATCH | 422 | Payments do not match the bill | The payments taken do not add up to the bill, so it was not saved. Take the payments again, or put the rest On credit. | Check the amounts taken and send the bill again. | - | counter | 2026-11-21 |
+| TERMS_REQUIRED | 400 | Terms not accepted | Accept the terms to finish. | Tick the box and finish. | - | entities | 2027-01-01 |
 | TERMS_NOT_MIGRATED | 503 | Terms update pending | Terms arrive after the next update. | Try again after the update. | none ~ Tell support the code | books | 2026-10-22 |
 | TESTING_BAD_REQUEST | 400 | The test board needs something else | The test board could not take that, and the sentence says why. | Read the sentence shown, fix it and try again. | - | testing | 2026-10-23 |
 | TESTING_NOT_DEPLOYED | 500 | Test data missing on this server | The test cases or records are not on this server yet. | Tell us: the server needs to be deployed again. | - | testing | 2026-10-23 |
