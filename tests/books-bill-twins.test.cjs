@@ -48,4 +48,20 @@ const back = (...ids) => ids.map((id) => item(10 + id, paidRows[id - 1].ref, pai
 const freedOf = (...ids) => twins.takenBy(paidRows.concat(back(...ids)), 'R').freed.map((row) => row.item_id);
 test('the bill reversed alone: both halves come back, and the payment is freed', () => assert.deepStrictEqual(freedOf(1, 3, 4), [3]));
 test('the payment reversed with its bill (a cash expense): nothing is freed', () => assert.deepStrictEqual(freedOf(1, 2, 3, 4), []));
-process.exitCode = failed ? 1 : 0;
+/* the doors with no database: the schema answer and the one read are stood in */
+const schema = require('../lib/schema');
+const door = async (what, run) => {
+  try { await run(); console.log('  ok   ' + what); } catch (error) { failed++; console.log('  FAIL ' + what + ' ' + error.message); }
+};
+const noMarks = { query: async () => ({ rows: [] }) };
+const both = () => twins.bothReal(noMarks, 'shop', { party: 'supplier', ref: 'CB-120' });
+(async () => {
+  schema.hasTable = async () => true;
+  await door('"Both are real" for a bill that is not asked about is refused', () => assert.rejects(both, (error) => error.status === 404 && /Nothing was changed/.test(error.message)));
+  schema.hasTable = async () => false;
+  await door('with the marks table unavailable it is closed: nothing is marked and the answer is refused', async () => {
+    assert.strictEqual(await twins.place(noMarks, 'shop', { type: 'expense' }, [], {}), null);
+    await assert.rejects(both, (error) => error.status === 404);
+  });
+  process.exitCode = failed ? 1 : 0;
+})();

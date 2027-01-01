@@ -2701,6 +2701,12 @@
   409,
   500
  ],
+ "POST /api/books/party/:id/bills/both-real": [
+  401,
+  403,
+  422,
+  500
+ ],
  "POST /api/books/pay-runs/:run_id/money": [
   401,
   403,
